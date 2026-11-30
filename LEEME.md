@@ -5,7 +5,7 @@ Hecha desde cero el 26-nov-2026. No reutiliza nada visual del boceto morado. Nom
 ## Concepto vigente (versión 3, 26-nov noche): asistente con IA
 Pedido: «futurista, con funciones de IA increíbles, moderno, pero que no parezca hecho con IA; para familias y alumnos».
 Lo futurista está en lo que hace, no en la decoración: nada de brillos, degradados, cristal, chispas ✨ ni fondos oscuros con luces.
-- Letra Geist, fondo casi blanco, tinta casi negra y un azul propio (#2346F5). Mapa real (Leaflet + Esri) y fotos reales de Unsplash.
+- Estilo «cuaderno editorial»: titulares en serif (Newsreader), texto en Schibsted Grotesk y notas a mano en Caveat. Papel crema, tinta casi negra, verde pizarra de marca (botones, `--butano`), rojo tomate para subrayar (`--tomate`) y amarillo fosforito (`--sol`). Esquinas pequeñas, bordes finos y una sombra de tinta al pasar el ratón. Pie y sección de la nota de voz en verde pizarra. Todo se define en las variables del principio de `web/assets/estilo.css`. Mapa real (Leaflet + Esri) y fotos reales de Unsplash.
 - Portada (`index.html`), todo se puede probar:
   1. **Escríbelo con tus palabras** (o dictado por voz): el asistente enseña lo que ha entendido (curso, asignatura, barrio, días, presupuesto…) y propone 3 profes con el % de encaje y el porqué, en el mapa.
   2. **Foto del examen**: marca los fallos, los agrupa por tipo y dice por dónde empezar.
