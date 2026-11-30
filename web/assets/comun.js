@@ -226,6 +226,7 @@
     clases: '<path d="M2.5 9 12 5l9.5 4-9.5 4z"/><path d="M6.5 11v4.5c1.5 1.4 3.5 2.1 5.5 2.1s4-.7 5.5-2.1V11M21.5 9v5"/>',
     campana: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
     cerrar: '<path d="M6 6l12 12M18 6 6 18"/>',
+    instalar: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3M10.5 18.5h3"/>',
     flecha: '<path d="m9 6 6 6-6 6"/>'
   };
   const BARRA = {
@@ -291,7 +292,8 @@
         <div class="hoja-app-cab"><span class="asa" aria-hidden="true"></span><b>Más</b><button type="button" class="cerrar-app" data-cerrar aria-label="Cerrar">${ico(ICO.cerrar)}</button></div>
         ${cuenta}
         <div class="lista-app">${MAS[t].map(([h, txt, ic]) => `<a href="${h}"${esActual(h) ? ' aria-current="page"' : ''}><span class="ico-fila">${ico(ICO[ic])}</span><span>${txt}</span>${ico(ICO.flecha, 'ico-app chev')}</a>`).join('')}
-          <button type="button" data-tema><span class="ico-fila">${ico(ICO.tema)}</span><span>Tema claro u oscuro</span></button></div>
+          <button type="button" data-tema><span class="ico-fila">${ico(ICO.tema)}</span><span>Tema claro u oscuro</span></button>
+          ${window.ClasApp && ClasApp.puedeInstalar() ? `<button type="button" data-instalar-app><span class="ico-fila instalar">${ico(ICO.instalar)}</span><span>Instalar la app<small>Con su icono, a pantalla completa</small></span></button>` : ''}</div>
       </div>`;
   }
   let ultimoFoco = null;
@@ -313,6 +315,7 @@
   hojaMas.addEventListener('click', e => {
     if (e.target.closest('[data-cerrar]')) return cerrarMas();
     if (e.target.closest('[data-tema]')) { cab.querySelector('.tema-btn').click(); return; }
+    if (e.target.closest('[data-instalar-app]')) { cerrarMas(); setTimeout(() => window.ClasApp && ClasApp.instalar(), 330); return; }
     if (e.target.closest('a')) setTimeout(cerrarMas, 30); // dentro del panel solo cambia la sección (#), así que hay que cerrarla
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarMas(); });
@@ -449,4 +452,7 @@
   }))).observe(document.body, { childList: true, subtree: true });
 
   window.U = { cara, estrellas, coma, modoTxt, placa, tarjetaProfe, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
+
+  // La web como app instalable (service worker, «Instalar la app», arranque): assets/app.js
+  const app = document.createElement('script'); app.src = 'assets/app.js'; document.body.append(app);
 })();

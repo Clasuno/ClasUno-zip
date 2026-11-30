@@ -484,3 +484,51 @@ button.pl-dia:hover{border-color:var(--linea-2)}
 .pl-check[aria-pressed="true"]{background:var(--pl-estudio);border-color:var(--pl-estudio);color:#fff}
 .plan-dia,.pl-detalle{container-type:inline-size}
 @container (max-width:480px){.pl-item{grid-template-columns:4px minmax(0,1fr)}.pl-acc{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center}}
+
+/* ---------- La web como app instalable (assets/app.js) ---------- */
+.cab{padding-top:env(safe-area-inset-top)}
+/* Abierta desde el icono: sin pie de web en el móvil y sin el «rebote» blanco al arrastrar */
+@media (max-width:1080px){
+  .app-instalada .pie{display:none}
+  .app-instalada body{overscroll-behavior-y:none}
+  .app-instalada .barra-app,.app-instalada .hoja-app-cab{-webkit-user-select:none;user-select:none}
+}
+.app-instalada a,.app-instalada button{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+/* Pantalla de arranque: el icono crece un poco y todo se desvanece hacia la página */
+.arranque-app{position:fixed;inset:0;z-index:3000;display:grid;place-content:center;justify-items:center;gap:16px;background:#0B0C0E;color:#F2F3F5;
+  transition:opacity .55s cubic-bezier(.2,.85,.25,1),visibility .55s}
+.arranque-app img{width:96px;height:96px;border-radius:24px;animation:arranque-ico .9s cubic-bezier(.16,1,.3,1) both}
+.arranque-app span{font-size:19px;font-weight:650;letter-spacing:-.02em;opacity:0;animation:arranque-txt .6s .2s cubic-bezier(.16,1,.3,1) forwards}
+.arranque-app.fuera{opacity:0;visibility:hidden}
+.arranque-app.fuera img{transform:scale(1.35);transition:transform .55s cubic-bezier(.2,.85,.25,1)}
+@keyframes arranque-ico{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes arranque-txt{from{transform:translateY(8px)}to{transform:none;opacity:.85}}
+/* Tarjeta «ClasUno en tu móvil»: sube por encima de la barra de abajo */
+.tarjeta-instalar{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:1004;max-width:520px;margin:0 auto;
+  display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:center;padding:14px;border-radius:24px;background:var(--hoja);border:1px solid var(--linea);
+  box-shadow:0 18px 44px -14px rgba(12,13,16,.4);transform:translateY(calc(100% + 140px));transition:transform .55s cubic-bezier(.16,1,.3,1)}
+.tarjeta-instalar.dentro{transform:none}
+.con-hoja .tarjeta-instalar.dentro{transform:translateY(calc(100% + 140px))}
+.tarjeta-instalar img{width:48px;height:48px;border-radius:12px}
+.tarjeta-instalar b{display:block;font-size:16px;line-height:1.25;letter-spacing:-.01em}
+.tarjeta-instalar small{display:block;color:var(--tinta-2);font-size:13.5px;line-height:1.35;margin-top:2px}
+.tarjeta-instalar .acc{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.tarjeta-instalar .acc .boton{flex:1;justify-content:center}
+.tarjeta-instalar .ahora-no{border:0;background:transparent;color:var(--tinta-2);font:inherit;font-size:15px;font-weight:600;padding:10px 14px;border-radius:99px}
+.tarjeta-instalar .ahora-no:hover{background:var(--papel-2);color:var(--tinta)}
+@media (max-width:1080px){.tarjeta-instalar{bottom:calc(98px + env(safe-area-inset-bottom))}}
+/* Fila «Instalar la app» en la hoja «Más» */
+.lista-app small{display:block;font-size:13px;font-weight:500;color:var(--tinta-2)}
+.ico-fila.instalar{background:var(--butano);color:var(--butano-t)}
+/* Guía para iPhone y iPad */
+.guia-icono{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:var(--papel-2);margin:4px 0 6px}
+.guia-icono img{border-radius:15px}
+.guia-icono b{display:block;font-size:17px}.guia-icono small{color:var(--tinta-2);font-size:14px}
+.pasos-ios{list-style:none;margin:8px 0 18px;padding:0;display:grid}
+.pasos-ios li{display:flex;gap:14px;align-items:center;padding:13px 4px;border-bottom:1px solid var(--linea);font-size:16px;line-height:1.4}
+.pasos-ios li:last-child{border-bottom:0}
+.pasos-ios .num{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--tinta);color:var(--papel);font-weight:700;font-size:14px}
+.ico-ios{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--papel-2);color:#0A84FF;vertical-align:middle;margin:0 2px}
+.ico-ios svg{width:19px;height:19px}
+.guia-ios .boton.ancho{width:100%;justify-content:center}
+@media (prefers-reduced-motion:reduce){.arranque-app img,.arranque-app span{animation:none;opacity:1}.tarjeta-instalar{transition:none}}

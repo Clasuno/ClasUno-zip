@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sin conexión · ClasUno</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FAFAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#111316" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="assets/estilo.css">
+<style>
+.sin-red{max-width:560px;margin:0 auto;padding:56px 0 40px}
+.sin-red .señal{width:64px;height:64px;border-radius:20px;background:var(--papel-2);display:grid;place-items:center;margin-bottom:22px}
+.sin-red .señal svg{width:32px;height:32px}
+.sin-red .señal path.barra{animation:parpadeo 1.6s ease-in-out infinite}
+.sin-red .señal path.barra:nth-of-type(2){animation-delay:.2s}.sin-red .señal path.barra:nth-of-type(3){animation-delay:.4s}
+@keyframes parpadeo{0%,100%{opacity:.18}50%{opacity:1}}
+.sin-red h1{font-size:clamp(30px,6vw,42px);line-height:1.08;letter-spacing:-.03em}
+.sin-red .entr{color:var(--tinta-2);font-size:18px;margin-top:12px}
+.sin-red .acciones{display:flex;gap:10px;margin:26px 0 34px;flex-wrap:wrap}
+.guardadas h2{font-size:15px;font-weight:600;color:var(--tinta-2);margin-bottom:6px}
+.guardadas .vacio{color:var(--tinta-2);font-size:15px}
+.reintentando{font-size:14px;color:var(--tinta-2);display:flex;align-items:center;gap:8px}
+.reintentando i{width:8px;height:8px;border-radius:50%;background:var(--butano);animation:parpadeo 1.2s infinite}
+</style>
+</head>
+<body>
+<main class="envoltura sin-red">
+  <div class="señal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="barra" d="M5 19v-3"/><path class="barra" d="M10 19v-7"/><path class="barra" d="M15 19V8"/><path d="M20 19V4" opacity=".18"/></svg></div>
+  <h1>Ahora mismo no hay conexión.</h1>
+  <p class="entr">Esta página aún no se había guardado en tu móvil. Las que ya has abierto sí funcionan: aquí las tienes.</p>
+  <div class="acciones">
+    <button class="boton" type="button" id="reintentar">Volver a intentarlo</button>
+    <span class="reintentando"><i></i>Se recarga sola cuando vuelva la red</span>
+  </div>
+  <section class="guardadas">
+    <h2>Guardado en este móvil</h2>
+    <div class="lista-app" id="lista"><p class="vacio">Buscando…</p></div>
+  </section>
+</main>
+<script src="assets/datos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="assets/supa.js"></script>
+<script src="assets/comun.js"></script>
+<script>
+(async () => {
+  const NOMBRES = {
+    'index.html': ['Inicio', 'inicio'], 'panel.html': ['Mi panel', 'persona'], 'buscar.html': ['Buscar profe', 'buscar'], 'deberes.html': ['Corregir deberes', 'ia'],
+    'grupos.html': ['Grupos de estudio', 'grupos'], 'ayuda.html': ['Ayuda', 'ayuda'], 'como-se-paga.html': ['Cómo se paga', 'pagos'], 'dar-clases.html': ['Dar clases', 'clases'],
+    'profe.html': ['Ficha de un profe', 'persona'], 'grupo.html': ['Tu grupo', 'grupos'], 'legal.html': ['Aviso legal', 'informes'], 'entrar.html': ['Entrar', 'entrar']
+  };
+  const ICO = '<svg class="ico-app" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/><path d="M14 3.5V8h4"/></svg>';
+  const FLECHA = '<svg class="ico-app chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
+  const lista = document.getElementById('lista');
+  const vistas = new Map();
+  try {
+    for (const k of await caches.keys()) {
+      if (!k.startsWith('clasuno-app-')) continue;
+      for (const r of await (await caches.open(k)).keys()) {
+        const u = new URL(r.url); if (u.origin !== location.origin) continue;
+        const p = u.pathname.split('/').pop() || 'index.html';
+        if (!NOMBRES[p] || vistas.has(p + u.search)) continue;
+        vistas.set(p + u.search, { href: p + u.search, nombre: NOMBRES[p][0] });
+      }
+    }
+  } catch (e) {}
+  lista.innerHTML = vistas.size
+    ? [...vistas.values()].sort((a, b) => Object.keys(NOMBRES).indexOf(a.href.split('?')[0]) - Object.keys(NOMBRES).indexOf(b.href.split('?')[0]))
+        .map(v => `<a href="${U.esc(v.href)}"><span class="ico-fila">${ICO}</span><span>${U.esc(v.nombre)}</span>${FLECHA}</a>`).join('')
+    : '<p class="vacio">Todavía no hay nada guardado. Abre la web una vez con conexión y quedará disponible.</p>';
+  const volver = () => location.reload();
+  document.getElementById('reintentar').onclick = volver;
+  addEventListener('online', () => setTimeout(volver, 400));
+})();
+</script>
+</body>
+</html>
