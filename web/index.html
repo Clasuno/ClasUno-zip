@@ -73,12 +73,10 @@
 @keyframes pop{45%{transform:scale(1.14);color:var(--butano)}}
 
 /* Las demos se ponen en marcha al llegar: el plan se reparte, la nota de voz se dibuja */
-.js-anim .linea-plan:not(.vista) .semana-p,.js-anim .linea-plan:not(.vista) .pz i,.js-anim .ondas:not(.vista) i{animation-play-state:paused}
-.js-anim .semana-p .pz{animation-delay:inherit}
-.js-anim .semana-p .pz i{animation:crece .9s var(--sal) both;animation-delay:inherit;transform-origin:0 50%}
-@keyframes crece{from{transform:scaleX(0)}}
-.js-anim .linea-plan.vista .semana-p.ultima{animation:aparecePlan .5s both cubic-bezier(.2,.8,.2,1),destaca 2.6s ease-out}
-@keyframes destaca{0%,35%{box-shadow:0 0 0 0 color-mix(in srgb,var(--butano) 60%,transparent)}100%{box-shadow:0 0 0 16px transparent}}
+.js-anim .ondas:not(.vista) i{animation-play-state:paused}
+/* El calendario del plan aparece día a día la primera vez que se ve */
+.js-anim #pCal:not(.vista):not(.visto) .pl-dia{opacity:0}
+.js-anim #pCal.vista .pl-dia{animation:aparecePlan .45s both cubic-bezier(.2,.8,.2,1);animation-delay:calc(var(--n,0) * 22ms)}
 .js-anim .ondas i{animation:ola .8s var(--rebote) both;animation-delay:calc(var(--n,0) * 16ms)}
 @keyframes ola{from{transform:scaleY(.06)}}
 .corr-barrido.repaso:not(.on){animation:repaso 1.7s cubic-bezier(.45,0,.25,1) var(--retraso,0ms) both}
@@ -150,19 +148,13 @@
 .subir{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 
 /* 3. Plan */
-.controles-plan{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.controles-plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .temas{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.linea-plan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);gap:10px;overflow-x:auto;margin-top:22px;padding-bottom:10px}
-.semana-p{border:1px solid var(--linea);border-radius:16px;padding:16px;background:var(--hoja);animation:aparecePlan .5s both cubic-bezier(.2,.8,.2,1)}
-.semana-p.ultima{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
-.semana-p small{color:var(--tinta-2);font-size:13px}
-.semana-p.ultima small{color:#A2A8B2}
-.semana-p b{display:block;margin:8px 0 10px;font-size:16px;letter-spacing:-.02em}
-.semana-p .pz{display:flex;gap:4px;flex-wrap:wrap}
-.semana-p .pz i{height:8px;width:22px;border-radius:9px;background:var(--butano)}
-.semana-p .pz i.solo{background:var(--linea-2)}
+.plan-demo{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;margin-top:22px;align-items:start}
+.plan-dia{border-left:1px solid var(--linea);padding-left:22px;min-height:200px}
 @keyframes aparecePlan{from{opacity:0;transform:translateY(12px)}}
-@media (max-width:700px){.controles-plan{grid-template-columns:1fr}}
+@media (max-width:1000px){.controles-plan{grid-template-columns:1fr 1fr}.plan-demo{grid-template-columns:1fr}.plan-dia{border-left:0;padding-left:0;border-top:1px solid var(--linea);padding-top:18px;min-height:0}}
+@media (max-width:560px){.controles-plan{grid-template-columns:1fr}}
 
 /* 4. Resumen de voz */
 .oscura{background:#0C0D10;color:#F1F2F4}
@@ -308,19 +300,23 @@
   <section class="seccion" style="background:var(--papel-2);padding-top:clamp(64px,9vw,110px)">
     <div class="envoltura">
       <p class="etq-ia"><i></i>Plan de estudio</p>
-      <h2>Un plan hasta el día del examen, <em class="clave">semana a semana</em>.</h2>
-      <p class="entradilla">Pon la fecha y el tiempo que tiene. El plan reparte clases con el profe y rato de estudio solo, y deja la última semana para un simulacro.</p>
+      <h2>Un plan hasta el día del examen, <em class="clave">día a día</em>.</h2>
+      <p class="entradilla">Pon la fecha y el tiempo que tiene. ClasUno reparte las clases con el profe en sus huecos libres, los ratos de estudio con una tarea concreta, un simulacro y el repaso de la víspera. Y lo pasas a tu calendario.</p>
       <div class="hoja panel-f" style="margin-top:36px">
         <div class="controles-plan">
           <label class="campo"><span>Asignatura</span><select class="entrada" id="pAsig"></select></label>
           <label class="campo"><span>Fecha del examen</span><input class="entrada" type="date" id="pFecha"></label>
-          <label class="campo"><span>Horas a la semana: <b id="pHorasTxt">4</b></span><input type="range" id="pHoras" min="2" max="8" value="4" style="margin-top:14px"></label>
+          <label class="campo"><span>Estudio a la semana: <b id="pHorasTxt">4 h</b></span><input type="range" id="pHoras" min="2" max="10" value="4" style="margin-top:14px"></label>
+          <label class="campo"><span>Clases con el profe</span><select class="entrada" id="pClases"><option value="0">Sin clases</option><option value="1" selected>1 a la semana</option><option value="2">2 a la semana</option></select></label>
         </div>
         <div class="temas" id="pTemas"></div>
-        <div class="linea-plan" id="lineaPlan"></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px">
-          <p class="suave" style="font-size:14px"><span style="display:inline-block;width:18px;height:8px;border-radius:9px;background:var(--butano);vertical-align:middle"></span> clase con el profe &nbsp; <span style="display:inline-block;width:18px;height:8px;border-radius:9px;background:var(--linea-2);vertical-align:middle"></span> estudio solo (1 h)</p>
-          <button class="boton sec peq" type="button" onclick="U.tostada('Plan añadido a tu calendario')">Añadir al calendario</button>
+        <div class="plan-demo">
+          <div class="pl-cal" id="pCal"></div>
+          <div class="plan-dia" id="pDia" aria-live="polite"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px">
+          <p class="suave" style="font-size:14px" id="pResumen"></p>
+          <button class="boton sec peq" type="button" id="pIcs">Añadir a mi calendario</button>
         </div>
       </div>
     </div>
@@ -506,8 +502,8 @@
     // Corrector: un barrido de prueba sobre la hoja y luego el botón llama
     ['#fotoExamen', () => { const b = document.getElementById('barrido'); llamar(b, 'repaso', 500);
       const a = document.getElementById('analizar'); llamar(a, 'brilla', 2100); setTimeout(() => llamar(a, 'llama', 0), 2300); }],
-    // Plan: las semanas se reparten y la del simulacro se marca
-    ['#lineaPlan', el => el.classList.add('vista')],
+    // Plan: los días del calendario aparecen uno tras otro (solo la primera vez)
+    ['#pCal', el => { el.querySelectorAll('.pl-dia').forEach((d, i) => d.style.setProperty('--n', i)); el.classList.add('vista'); setTimeout(() => { el.classList.remove('vista'); el.classList.add('visto'); }, 1600); }],
     // Nota de voz: las ondas se dibujan y el ▶ invita a pulsarlo
     ['#ondas', el => { [...el.children].forEach((b, i) => b.style.setProperty('--n', i)); el.classList.add('vista'); llamar(document.getElementById('play'), 'llama', 1200); }],
     // Tutor: la primera respuesta invita a probar
@@ -567,6 +563,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="assets/mapa.js"></script>
 <script src="assets/ia.js"></script>
+<script src="assets/plan.js"></script>
 <script src="assets/deberes.js"></script>
 <script>
 D.listo.then(() => {
@@ -695,22 +692,32 @@ D.listo.then(() => {
   const TEMAS = { mat: ['Ecuaciones', 'Funciones', 'Geometría', 'Probabilidad'], ing: ['Gramática', 'Listening', 'Writing', 'Speaking'], fyq: ['Formulación', 'Estequiometría', 'Cinemática', 'Energía'],
     len: ['Sintaxis', 'Comentario de texto', 'Literatura', 'Ortografía'], bio: ['Célula', 'Genética', 'Ecología', 'Anatomía'], his: ['Edad Moderna', 'Siglo XIX', 'Siglo XX', 'Arte'] };
   Object.keys(TEMAS).forEach(id => $('#pAsig').insertAdjacentHTML('beforeend', `<option value="${id}">${D.asig(id).nombre}</option>`));
-  const f0 = new Date(); f0.setDate(f0.getDate() + 35); $('#pFecha').value = f0.toISOString().slice(0, 10);
+  const f0 = new Date(); f0.setDate(f0.getDate() + 12); $('#pFecha').value = Plan.iso(f0); $('#pFecha').min = Plan.iso(new Date());
   let temasSel = [];
   const pintarTemas = () => {
     const ts = TEMAS[$('#pAsig').value]; temasSel = ts.slice(0, 2);
     $('#pTemas').innerHTML = ts.map(t => `<button type="button" class="placa-calle" style="--c:var(--butano)" aria-pressed="${temasSel.includes(t)}" data-t="${t}">${t}</button>`).join('');
   };
+  // El mismo plan que en el panel (assets/plan.js), con un profe de ejemplo de esa asignatura
+  let plDemo = null, plDia = null; const plHechas = {};
   const pintarPlan = () => {
-    const pl = IA.plan({ asig: $('#pAsig').value, fecha: $('#pFecha').value, horas: +$('#pHoras').value, temas: temasSel });
-    $('#pHorasTxt').textContent = $('#pHoras').value;
-    $('#lineaPlan').innerHTML = pl.semanas.map((s, i) => `<div class="semana-p ${s.ultima ? 'ultima' : ''}" style="animation-delay:${i * 60}ms">
-      <small>Semana ${s.semana} · ${s.ini.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</small>
-      <b>${s.tema}</b>
-      <div class="pz">${'<i></i>'.repeat(s.clases)}${'<i class="solo"></i>'.repeat(s.solo)}</div></div>`).join('');
+    const asig = $('#pAsig').value, profe = D.PROFES.find(p => p.asig.includes(asig) && p.libre && p.libre.length) || null;
+    $('#pHorasTxt').textContent = $('#pHoras').value + ' h';
+    const hoy0 = new Date(); hoy0.setHours(0, 0, 0, 0);
+    if (!$('#pFecha').value || new Date($('#pFecha').value + 'T00:00') < hoy0) { const f = new Date(); f.setDate(f.getDate() + 14); $('#pFecha').value = Plan.iso(f); }
+    plDemo = Plan.crear({ asig, asigNombre: D.asig(asig).nombre, examen: $('#pFecha').value, temas: temasSel, horas: +$('#pHoras').value, clasesSemana: +$('#pClases').value, profe });
+    if (!plDemo) return;
+    if (!plDia || !plDemo.dias.some(x => x.f === plDia)) plDia = (plDemo.dias.find(x => x.ses.length) || plDemo.dias[0]).f;
+    $('#pCal').innerHTML = Plan.rejilla(plDemo, { sel: plDia, hechas: plHechas }) + Plan.leyenda();
+    $('#pDia').innerHTML = Plan.detalle(plDemo, plDia, { hechas: plHechas, accion: s => s.tipo === 'clase' && s.profe ? `<a class="boton peq" href="profe.html?id=${s.profe}">Ver a ${U.esc(profe.nombre.split(' ')[0])}</a>` : null });
+    const r = plDemo.resumen;
+    $('#pResumen').textContent = `${r.dias} días · ${r.clases} ${r.clases === 1 ? 'clase' : 'clases'} con el profe · ${Plan.durTxt(r.estudioMin)} de estudio en ${r.sesiones} ratos${r.simulacro ? ' · 1 simulacro' : ''}`;
   };
+  $('#pCal').onclick = e => { const b = e.target.closest('[data-pl-dia]'); if (!b) return; plDia = b.dataset.plDia; pintarPlan(); };
+  $('#pDia').onclick = e => { const b = e.target.closest('[data-pl-hecha]'); if (!b) return; const id = b.dataset.plHecha; if (plHechas[id]) delete plHechas[id]; else plHechas[id] = true; pintarPlan(); };
+  $('#pIcs').onclick = () => { if (plDemo) { Plan.descargarIcs(plDemo); U.tostada('Abre el archivo descargado para pasarlo a tu calendario'); } };
   $('#pAsig').onchange = () => { pintarTemas(); pintarPlan(); };
-  $('#pFecha').onchange = pintarPlan; $('#pHoras').oninput = pintarPlan;
+  $('#pFecha').onchange = pintarPlan; $('#pHoras').oninput = pintarPlan; $('#pClases').onchange = pintarPlan;
   $('#pTemas').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const t = b.dataset.t; temasSel = temasSel.includes(t) ? temasSel.filter(x => x !== t) : [...temasSel, t]; b.setAttribute('aria-pressed', temasSel.includes(t)); pintarPlan(); };
   pintarTemas(); pintarPlan();
 

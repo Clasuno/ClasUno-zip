@@ -27,6 +27,8 @@ window.Plan = (() => {
     const horas = Math.max(1, Math.min(14, +o.horas || 4));
     const clasesSemana = Math.max(0, Math.min(3, o.clasesSemana == null ? 1 : +o.clasesSemana));
     const temas = (o.temas || []).filter(Boolean);
+    // Lo que más cuesta según los informes de los profes: se recuerda en las clases y al practicar
+    const cuesta = (o.cuesta || []).filter(Boolean).map(c => c.charAt(0).toLowerCase() + c.slice(1));
     const lista = temas.length ? temas : ['Repaso general'];
     const profe = o.profe || null, nomProfe = profe ? profe.nombre.split(' ')[0] : null;
     const out = Array.from({ length: n + 1 }, (_, i) => { const d = mas(hoy, i); return { f: iso(d), d, letra: LETRA[d.getDay()], ses: [] }; });
@@ -52,7 +54,7 @@ window.Plan = (() => {
     // Repaso de la víspera: corto y sin nada nuevo
     ponId(vispera, { tipo: 'repaso', titulo: 'Repaso final', min: 30, detalle: 'Solo los resúmenes y los fallos que has ido apuntando. Nada nuevo. Deja la mochila lista y a dormir pronto.' });
     // Simulacro: el último día libre antes de la víspera (si quedan 4 días o más)
-    const simu = n >= 4 ? libres.filter(x => x !== vispera).pop() : null;
+    const simu = n >= 4 ? (libres.filter(x => x !== vispera && !x.ses.length).pop() || libres.filter(x => x !== vispera).pop()) : null;
     if (simu) ponId(simu, { tipo: 'simulacro', titulo: 'Simulacro de examen', min: horas >= 6 ? 90 : 60,
       detalle: `Un examen de práctica de ${asigNombre} con el reloj delante, como el día de verdad. Después, corrígelo con el asistente y apunta los fallos: son lo que toca repasar.` });
 
@@ -75,10 +77,10 @@ window.Plan = (() => {
       for (const x of cand) if (elegidos.length < quedan && elegidos.every(y => Math.abs(entre(y.d, x.d)) >= 2)) elegidos.push(x);
       for (const x of cand) if (elegidos.length < quedan && !elegidos.includes(x)) elegidos.push(x);
       elegidos.sort((a, b) => a.d - b.d).forEach(x => {
-        const cerca = entre(x.d, fin) <= 4, tema = lista[nClase % lista.length]; nClase++;
+        const cerca = entre(x.d, fin) <= 4, tema = lista[nClase % lista.length], c = cuesta[nClase % Math.max(1, cuesta.length)]; nClase++;
         ponId(x, { tipo: 'clase', recomendada: true, titulo: profe ? `Clase con ${nomProfe}` : `Clase con un profe de ${asigNombre}`, hora: huecoDe(x).hora, min: 60, tema: cerca ? '' : tema, profe: profe && profe.id,
           detalle: cerca ? 'Clase de dudas antes del examen: lleva los ejercicios que no te salgan y haced un par tipo examen juntos.'
-            : `Para lo que más cuesta: ${tema}. Lleva apuntadas las dudas de tus ratos de estudio.` });
+            : `${tema}.${c ? ` Que insista en lo que más cuesta: ${c}.` : ''} Lleva apuntadas las dudas de tus ratos de estudio.` });
       });
     });
 
@@ -95,7 +97,8 @@ window.Plan = (() => {
         practicar: `Ejercicios tipo examen de ${tema}, sin mirar la solución hasta acabar. Corrígelos con el asistente.`,
         repasar: `Vuelve a hacer los ejercicios que fallaste de ${tema}. Explícalo en voz alta, como si se lo contaras a alguien.` }[fase];
       ponId(x, { tipo: 'estudio', titulo: { entender: 'Estudio: entender', practicar: 'Estudio: practicar', repasar: 'Estudio: repasar fallos' }[fase], min: porSesion, tema, fase,
-        detalle: tarea + (antes1 && antes1 !== tema ? ` Antes, 10 minutos sin apuntes: ¿qué recuerdas de ${antes1}?` : '') });
+        detalle: tarea + (fase !== 'entender' && cuesta.length ? ` Ojo con lo que más cuesta: ${cuesta[i % cuesta.length]}.` : '')
+          + (antes1 && antes1 !== tema ? ` Antes, 10 minutos sin apuntes: ¿qué recuerdas de ${antes1}?` : '') });
     });
     conClase.forEach(x => {
       const c = x.ses.find(s => s.tipo === 'clase' || s.tipo === 'reservada');
@@ -150,12 +153,12 @@ window.Plan = (() => {
     const linea = t => String(t).replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
     const dt = (f, h) => f.replace(/-/g, '') + (h ? 'T' + h.replace(':', '') + '00' : '');
     const sello = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-    const ev = plan.dias.flatMap(x => x.ses.filter(s => s.tipo !== 'reservada').map(s => {
+    const ev = plan.dias.flatMap(x => x.ses.filter(s => s.tipo !== 'reservada').flatMap(s => {
       const sig = iso(mas(x.d, 1));
       const cuando = s.hora ? [`DTSTART:${dt(x.f, s.hora)}`, `DTEND:${dt(x.f, `${String(+s.hora.slice(0, 2) + Math.ceil((s.min || 60) / 60)).padStart(2, '0')}:${s.hora.slice(3)}`)}`]
         : [`DTSTART;VALUE=DATE:${dt(x.f)}`, `DTEND;VALUE=DATE:${dt(sig)}`];
       const tit = `${s.tipo === 'examen' ? '📝 ' : ''}${s.titulo}${s.min && !s.hora ? ' · ' + durTxt(s.min) : ''}${quien ? ' · ' + quien : ''}`;
-      return ['BEGIN:VEVENT', `UID:${s.id}-${plan.asig || 'plan'}@clasuno`, `DTSTAMP:${sello}`, ...cuando, `SUMMARY:${linea(tit)}`, `DESCRIPTION:${linea([s.tema, s.detalle].filter(Boolean).join('. '))}`, 'END:VEVENT'];
+      return ['BEGIN:VEVENT', `UID:${s.id}-${plan.asig || 'plan'}-${plan.examen}@clasuno`, `DTSTAMP:${sello}`, ...cuando, `SUMMARY:${linea(tit)}`, `DESCRIPTION:${linea([s.tema, s.detalle].filter(Boolean).join('. '))}`, 'END:VEVENT'];
     }));
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ClasUno//Plan de estudio//ES', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${linea('Plan de ' + plan.asigNombre)}`, ...ev, 'END:VCALENDAR'].join('\r\n');
   }

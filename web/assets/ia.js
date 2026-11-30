@@ -117,38 +117,6 @@ window.IA = (() => {
   };
   const temasDeCurso = (asig, curso) => { const f = curso && (TEMAS_CURSO[asig] || []).find(([re]) => re.test(curso)); return f ? f[1] : []; };
 
-  /* Plan de estudio hasta una fecha */
-  function plan({ asig, fecha, horas, temas, porDias = false }) {
-    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-    const fin = new Date(fecha); fin.setHours(0, 0, 0, 0);
-    // Con menos de dos semanas (y si se pide), el plan va día a día
-    const quedan = Math.round((fin - hoy) / 864e5);
-    if (porDias && quedan >= 1 && quedan <= 13) {
-      const ts = temas.length ? temas : ['Repaso general'];
-      const out = Array.from({ length: quedan }, (_, i) => {
-        const d = new Date(hoy); d.setDate(hoy.getDate() + i); const faltan = quedan - i;
-        const tema = faltan === 1 ? 'Repaso ligero de los resúmenes y a descansar pronto'
-          : faltan === 2 && quedan >= 3 ? 'Simulacro: un examen de práctica con el reloj delante'
-          : `${ts[i % ts.length]}: ejercicios, empezando por los fallos`;
-        return { semana: i + 1, ini: d, tema, etiqueta: d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' }), clases: 1, solo: 0, ultima: faltan === 1 };
-      });
-      return { semanas: out, dias: quedan, asig, porDias: true };
-    }
-    const dias = Math.max(7, quedan);
-    const semanas = Math.min(10, Math.max(1, Math.ceil(dias / 7)));
-    const ts = temas.length ? temas : ['Repaso general'];
-    const out = [];
-    for (let i = 0; i < semanas; i++) {
-      const ini = new Date(hoy); ini.setDate(hoy.getDate() + i * 7);
-      const ultima = i === semanas - 1;
-      const tema = ultima ? 'Simulacro y repaso de errores' : ts[Math.min(ts.length - 1, Math.floor(i / Math.max(1, (semanas - 1) / ts.length)))];
-      const clases = ultima ? 1 : Math.max(1, Math.round(horas / 2));
-      const solo = Math.max(0, horas - clases);
-      out.push({ semana: i + 1, ini, tema, clases, solo, ultima });
-    }
-    return { semanas: out, dias, asig };
-  }
-
   /* Texto que se va escribiendo letra a letra */
   async function escribir(el, txt, vel = 14) {
     el.textContent = '';
@@ -156,5 +124,5 @@ window.IA = (() => {
   }
   const espera = ms => new Promise(r => setTimeout(r, ms));
 
-  return { interpretar, recomendar, plan, temasDeCurso, escribir, espera, normal, DIA_TXT };
+  return { interpretar, recomendar, temasDeCurso, escribir, espera, normal, DIA_TXT };
 })();

@@ -325,6 +325,73 @@ button.hoy-c.blanca:hover{background:var(--hoja);transform:translateY(-1px)}
 .puntos-c i.cancelada,.leyenda-c i.cancelada{background:transparent;border:1.5px solid var(--aviso)}
 .puntos-c i.sinAceptar,.leyenda-c i.sinAceptar{background:transparent;border:1.5px solid var(--butano)}
 .puntos-c i.hecha,.leyenda-c i.hecha{background:var(--tinta-2);opacity:.6}
+/* Plan de estudio en el calendario del mes: una rayita (para no confundirla con los grupos) y el examen en rojo */
+.puntos-c i.plan,.leyenda-c i.plan{width:11px;height:4px;border-radius:2px;background:var(--pl-estudio);align-self:center}
+.puntos-c i.examen,.leyenda-c i.examen{background:var(--pl-examen)}
+.fila-clase.fila-plan{grid-template-columns:4px minmax(0,1fr) auto}
+.fila-plan.estudio{--c:var(--pl-estudio)}.fila-plan.simulacro{--c:var(--pl-simu)}.fila-plan.repaso{--c:var(--pl-repaso)}.fila-plan.examen{--c:var(--pl-examen)}.fila-plan.clase{--c:var(--pl-clase)}
+.fila-plan .pl-barra{min-height:40px}
+.fila-plan.clase .pl-barra{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
+@media (max-width:700px){.fila-clase.fila-plan{grid-template-columns:4px minmax(0,1fr)}.fila-clase.fila-plan>:last-child{grid-column:2}}
+/* ---------- Plan de estudio (vista) ---------- */
+.pl-intro{margin:-10px 0 22px;max-width:700px;font-size:17px}
+.pl-exs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.pl-vacio{padding:30px;display:grid;gap:12px;justify-items:start;max-width:640px}
+.pl-resumen{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 26px;align-items:center;padding:24px 26px;margin-bottom:16px;border-left:5px solid var(--c)}
+.pl-cuenta{display:grid;justify-items:center;line-height:1;min-width:84px}
+.pl-cuenta b{font-size:52px;font-weight:700;letter-spacing:-.03em}
+.pl-cuenta span{font-size:14px;color:var(--tinta-2);margin-top:6px}
+.pl-res-txt .kicker{margin-bottom:4px}
+.pl-res-txt h2{font-size:var(--t-seccion);letter-spacing:-.02em;margin:0}
+.pl-res-txt p.suave{margin-top:4px}
+.pl-cifras{display:flex;gap:22px}
+.pl-cifras>div{display:grid;gap:2px;min-width:70px}
+.pl-cifras b{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.pl-cifras span{font-size:13px;color:var(--tinta-2);line-height:1.3;max-width:120px}
+.pl-progreso{grid-column:1/-1;display:grid;gap:6px;margin-top:6px}
+.pl-barra-p{height:8px;border-radius:99px;background:var(--papel-2);overflow:hidden}
+.pl-barra-p i{display:block;height:100%;border-radius:99px;background:var(--pl-estudio);transition:width .4s}
+.pl-progreso small{color:var(--tinta-2);font-size:13.5px}
+.pl-botones{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.pl-ajustes{padding:0;margin-bottom:16px}
+.pl-ajustes summary{list-style:none;cursor:pointer;padding:16px 22px;display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap}
+.pl-ajustes summary::-webkit-details-marker{display:none}
+.pl-ajustes summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--tinta-2);border-bottom:2px solid var(--tinta-2);transform:rotate(-45deg);transition:transform .2s;align-self:center;margin-right:4px}
+.pl-ajustes[open] summary::before{transform:rotate(45deg)}
+.pl-ajustes summary .suave{font-size:14.5px}
+.pl-aj-cuerpo{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 28px;padding:0 22px 22px;border-top:1px solid var(--linea)}
+.pl-aj-cuerpo .etq-aj{margin-bottom:8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pl-aj-cuerpo input[type=range]{width:100%}
+.pl-aj-temas{grid-column:1/-1}
+.pl-seg{display:inline-flex;border:1px solid var(--linea-2);border-radius:12px;overflow:hidden}
+.pl-seg button{border:0;background:var(--hoja);color:var(--tinta);min-width:42px;padding:9px 0;font-weight:600;font-size:14.5px}
+.pl-seg button+button{border-left:1px solid var(--linea)}
+.pl-seg button[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
+.pl-temas{display:flex;gap:8px;flex-wrap:wrap}
+.pl-tema{display:inline-flex;align-items:center;gap:4px;padding:6px 6px 6px 13px;border-radius:99px;background:var(--papel-2);font-size:14.5px;font-weight:550}
+.pl-tema button{border:0;background:transparent;color:var(--tinta-2);width:24px;height:24px;border-radius:50%;font-size:17px;line-height:1}
+.pl-tema button:hover{background:var(--linea);color:var(--tinta)}
+.pl-tema-form{display:flex;gap:8px;margin-top:12px;max-width:440px}
+.pl-tema-form .entrada{flex:1;min-width:0}
+.pl-nota{font-size:13.5px;margin-top:10px}
+.pl-cuerpo{display:grid;gap:16px;align-items:start}
+.pl-cal{padding:18px}
+.pl-detalle{padding:20px 22px 8px}
+.pl-envoltura{container-type:inline-size}
+@container (min-width:1180px){.pl-cuerpo{grid-template-columns:minmax(0,1fr) 360px}.pl-detalle{position:sticky;top:90px}}
+.pl-hoy{flex-wrap:wrap}
+.pl-hoy.hecha b{text-decoration:line-through;opacity:.6}
+.pl-hoy-acc{margin-left:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pl-mini td:last-child{text-align:left;font-weight:500;padding-left:12px}
+.pl-mini td:first-child{white-space:nowrap;font-weight:600;vertical-align:top}
+@media (max-width:760px){
+  .pl-resumen{grid-template-columns:auto minmax(0,1fr);padding:20px}
+  .pl-cifras{grid-column:1/-1;justify-content:space-between;gap:12px}
+  .pl-cuenta{min-width:0}.pl-cuenta b{font-size:42px}
+  .pl-cal{padding:12px}
+  .pl-detalle{padding:18px 16px 6px}
+  .pl-hoy-acc{margin-left:48px}
+}
 .estado-ev.sinAceptar{color:var(--butano)}
 /* Inicio del profe: la agenda del día, sin cajas ni adornos */
 .ini-profe{max-width:980px}
@@ -551,6 +618,7 @@ button.hoy-c.blanca:hover{background:var(--hoja);transform:translateY(-1px)}
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
 <script src="assets/ia.js"></script>
+<script src="assets/plan.js"></script>
 <script src="assets/deberes.js"></script>
 <script src="assets/corrector.js"></script>
 <script>
@@ -1017,7 +1085,7 @@ D.listo.then(async () => {
 
   // ---------- Menús ----------
   const MENUS = {
-    familia: [['inicio', 'Inicio'], ['corrector', 'Asistente IA'], ['calendario', 'Calendario'], ['profes', 'Mis profes', MIS_PROFES.length], ['grupos', 'Mis grupos', MIS_GRUPOS.length], ['mensajes', 'Mensajes', REAL ? 0 : 1], ['informes', 'Informes', INFORMES.length], ['asistente', 'Seguimiento'], ['pagos', 'Pagos y bonos'], ['ajustes', 'Ajustes']],
+    familia: [['inicio', 'Inicio'], ['corrector', 'Asistente IA'], ['calendario', 'Calendario'], ['plan', 'Plan de estudio'], ['profes', 'Mis profes', MIS_PROFES.length], ['grupos', 'Mis grupos', MIS_GRUPOS.length], ['mensajes', 'Mensajes', REAL ? 0 : 1], ['informes', 'Informes', INFORMES.length], ['asistente', 'Seguimiento'], ['pagos', 'Pagos y bonos'], ['ajustes', 'Ajustes']],
     // Con cuenta de profe, Inicio, Calendario, Mensajes y Perfil van en la cabecera y se ven solos;
     // el menú lateral («Mi panel») tiene el resto. En la maqueta se deja todo en el lateral.
     profe: REAL
@@ -1077,6 +1145,7 @@ D.listo.then(async () => {
       inicio: () => `${U.param('nuevo') ? `<div class="hoja bienvenida"><div><b style="font-size:22px">¡Cuenta creada, ${U.esc(s.nombre)}!</b><p>Ya puedes escribir a profes. Tu primera clase con cada profe es a prueba.</p></div><a class="boton sec" href="buscar.html${s.zona ? '?zona=' + s.zona : ''}">Buscar profe</a></div>` : ''}
         ${vistaInicioFamilia()}`,
       calendario: vistaCalendario,
+      plan: vistaPlan,
       profes: vistaMisProfes,
       grupos: vistaMisGrupos,
       mensajes: vistaChat,
@@ -1182,7 +1251,7 @@ D.listo.then(async () => {
         return `<button type="button" class="hoy-c" data-ev-dia="${e.f}">${icoHoy('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')}<span><b>${U.esc(e.titulo)}</b><small>Hoy a las ${U.esc(cuandoEv(e))}${e.lugar ? ' · ' + U.esc(e.lugar) : ''}${ESTADO_EV[e.estado] ? ' · ' + ESTADO_EV[e.estado] : ''}</small>${vivo}</span></button>`; }).join('')
       : `<div class="hoy-c">${icoHoy('<path d="M3 15c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2M3 19c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2"/><circle cx="12" cy="8" r="3"/>')}<span><b>No tienes clases hoy</b></span></div>`;
     const quien = !esAlumno && s.hijos && s.hijos.length ? `los deberes de ${U.esc(hijo.nombre)}` : 'tus deberes';
-    return `<h2 class="hoy-tit">Hoy</h2><div class="hoy-lista">${clases}${tarjetaFaltaCurso()}
+    return `<h2 class="hoy-tit">Hoy</h2><div class="hoy-lista">${clases}${tarjetasPlanHoy()}${tarjetaFaltaCurso()}
       <button type="button" class="hoy-c blanca" data-ir="corrector">${icoHoy('<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/>')}<span><b>Corrige ${quien} con el asistente</b><small>Haz una foto y te dice qué está bien y dónde falla</small></span></button>
       ${porValorar()[0] ? tarjetaValora(porValorar()[0]) : ''}${tarjetasHueco()}</div>`;
   }
@@ -1212,7 +1281,7 @@ D.listo.then(async () => {
     const tarjetasEx = prox.map(x => { const n = diasHasta(x.fecha), d = deIso(x.fecha);
       return `<article class="hoja ex-c ${n <= 3 ? 'cerca' : ''}"><div class="fecha"><span>${fmt(d, { weekday: 'short' }).replace('.', '')}</span><b>${d.getDate()}</b><small>${fmt(d, { month: 'short' }).replace('.', '')}</small></div>
         <div class="ex-txt"><b>${U.esc(asigNom(x.asignatura))}${quienEx(x)}</b><small>${x.tema ? U.esc(x.tema) : 'Examen'}</small><span class="ex-cuenta">${may(cuandoExamen(x.fecha))}</span></div>
-        <div class="ex-acc"><button type="button" class="boton sec peq" data-plan-examen="${x.id}"><span class="punto-ia"></span>Plan de repaso</button><button type="button" class="ex-borrar" data-borrar-examen="${x.id}" aria-label="Borrar el examen de ${U.esc(asigNom(x.asignatura))}">✕</button></div></article>`; }).join('');
+        <div class="ex-acc"><button type="button" class="boton sec peq" data-abrir-plan="${x.id}"><span class="punto-ia"></span>Plan de estudio</button><button type="button" class="ex-borrar" data-borrar-examen="${x.id}" aria-label="Borrar el examen de ${U.esc(asigNom(x.asignatura))}">✕</button></div></article>`; }).join('');
     const tarjetasNota = sinNota.slice(0, 2).map(x => `<article class="hoja ex-c pide-nota"><div class="ex-txt"><b>${hijosLista().length ? `¿Qué nota ha sacado ${quienTxt(x)}` : "¿Qué nota has sacado"} en ${U.esc(asigNom(x.asignatura))}?</b><small>Examen del ${fmt(deIso(x.fecha), { weekday: 'long', day: 'numeric' })}${x.tema ? ' · ' + U.esc(x.tema) : ''}. Así ves cómo avanza.</small></div>
       <div class="nota-rapida"><input class="entrada" type="text" inputmode="decimal" maxlength="5" placeholder="Nota" aria-label="Nota sobre 10" data-nota-de="${x.id}"><button type="button" class="boton peq" data-guardar-nota-ex="${x.id}">Guardar</button>
         <button type="button" class="boton sec peq" data-foto-nota-ex="${x.id}" title="Leer la nota de una foto del examen">📷</button><button type="button" class="enlace-sec" data-sin-nota="${x.id}">Aún no la sabemos</button></div></article>`).join('');
@@ -1229,6 +1298,121 @@ D.listo.then(async () => {
   async function nuevaNota(n) { const r = REAL ? await SUPA.guardarNota(n) : { ...n, id: 'n' + Date.now() }; r.nota = Number(r.nota); NOTAS.push(r); guardarLocalEN(); }
   async function borrarExamen(id) { if (REAL) await SUPA.borrarExamen(id); EXAMENES = EXAMENES.filter(x => x.id !== id); guardarLocalEN(); }
   async function borrarNota(id) { if (REAL) await SUPA.borrarNota(id); NOTAS = NOTAS.filter(x => x.id !== id); guardarLocalEN(); }
+  // ---------- Plan de estudio: calendario día a día hasta cada examen (assets/plan.js) ----------
+  // Los ajustes del plan y lo que ya está hecho se guardan en este navegador, por examen.
+  let planEx = null, planDia = null, planAjAbierto = false;
+  const examenesFuturos = () => EXAMENES.filter(x => x.fecha >= isoD(new Date())).sort((a, b) => a.fecha < b.fecha ? -1 : 1);
+  const AJ_PLAN = { dias: ['L', 'M', 'X', 'J', 'V'], horas: 4, clases: 1, temas: null, hechas: {} };
+  const ajPlan = ex => Object.assign({}, AJ_PLAN, leerLS('plan:' + ex.id, {}));
+  const ponerAjPlan = (ex, cambios) => ponerLS('plan:' + ex.id, Object.assign(ajPlan(ex), cambios));
+  const alumnoDeEx = ex => (ex && ex.alumno && (s.hijos || []).find(h => h && h.nombre === ex.alumno)) || hijo;
+  // Temas: el del examen, lo que más cuesta según los informes de sus profes y, si faltan, los típicos de su curso
+  const informesDe = asig => INFORMES.filter(r => { const p = D.profe(r.profe); return p && p.asig.includes(asig); }).sort((a, b) => b.d - a.d);
+  function temasPlan(ex) {
+    const asig = ex.asignatura, al = alumnoDeEx(ex), curso = al && U.CURSOS.includes(al.curso) ? al.curso : '';
+    // Sin repetir temas que dicen lo mismo con otras palabras («Factorización de polinomios» y «Polinomios y factorización»)
+    const palabras = t => new Set(IA.normal(t).split(/[^a-z0-9]+/).filter(w => w.length > 3));
+    const out = [];
+    [ex.tema, ...informesDe(asig).slice(0, 3).map(r => r.tema), ...IA.temasDeCurso(asig, curso)].filter(Boolean).map(t => t.trim()).filter(t => t.length <= 80).forEach(t => {
+      const w = palabras(t);
+      if (!out.some(o => { const ow = palabras(o); return o.toLowerCase() === t.toLowerCase() || [...w].filter(x => ow.has(x)).length >= 2; })) out.push(t);
+    });
+    return out.slice(0, 4);
+  }
+  // Lo que más cuesta según los últimos informes de esa asignatura (se usa como aviso, no como tema)
+  const cuestaPlan = ex => [...new Set(informesDe(ex.asignatura).slice(0, 3).map(r => (r.cuesta || '').trim().replace(/\.$/, '')).filter(Boolean))];
+  // El profe de esa asignatura: primero el que escribe informes, luego cualquiera de los tuyos
+  const profePlan = asig => { const id = [...INFORMES.map(i => i.profe), ...MIS_PROFES].find(i => D.profe(i) && D.profe(i).asig.includes(asig)); return id ? D.profe(id) : null; };
+  // Clases ya reservadas de esa asignatura hasta el examen (sueltas y de grupo)
+  function reservadasPlan(ex) {
+    const desde = new Date(hoy); desde.setHours(0, 0, 0, 0);
+    return eventos(desde, deIso(ex.fecha)).filter(e => e.estado !== 'cancelada' && !e.hecha && (e.tipo === 'grupo' ? e.grupo.asig === ex.asignatura : (D.profe(e.profe) || { asig: [] }).asig.includes(ex.asignatura)))
+      .map(e => ({ f: e.f, hora: e.hora && e.hora !== 'Por decidir' ? e.hora : null, titulo: e.titulo, detalle: e.tipo === 'grupo' ? 'Tu grupo de estudio. Lleva las dudas que te hayan salido estudiando.' : (e.estado === 'pedida' ? 'Esperando a que el profe la acepte. ' : '') + 'Lleva apuntadas las dudas de tus ratos de estudio.' }));
+  }
+  function planDe(ex) {
+    const a = ajPlan(ex);
+    return Plan.crear({ asig: ex.asignatura, asigNombre: asigNom(ex.asignatura), examen: ex.fecha, tema: ex.tema, temas: a.temas && a.temas.length ? a.temas : temasPlan(ex), cuesta: cuestaPlan(ex),
+      dias: a.dias, horas: a.horas, clasesSemana: a.clases, profe: profePlan(ex.asignatura), reservadas: reservadasPlan(ex), hoy: new Date() });
+  }
+  const checkPlan = (ex, sId, hechas) => `<button type="button" class="pl-check" data-pl-hecha="${sId}" data-pl-exid="${ex.id}" aria-pressed="${!!hechas[sId]}">${hechas[sId] ? '✓ Hecho' : 'Marcar como hecho'}</button>`;
+  const accionPlan = (ex, hechas) => s => s.tipo === 'clase'
+    ? (s.profe ? `<a class="boton peq" href="profe.html?id=${s.profe}">Pedir clase</a><button type="button" class="enlace-sec" data-chat="${s.profe}">Escribir</button>`
+      : `<a class="boton peq" href="buscar.html?asig=${ex.asignatura}">Buscar profe</a>`)
+    : s.tipo === 'reservada' ? `<button type="button" class="boton sec peq" data-ev-dia="${s.f}">Ver en el calendario</button>`
+    : s.tipo === 'examen' ? ''
+    : checkPlan(ex, s.id, hechas) + (s.tipo === 'simulacro' || s.fase === 'practicar' ? '<button type="button" class="enlace-sec" data-ir="corrector">Corregir con el asistente</button>' : '');
+  function vistaPlan() {
+    const futuros = examenesFuturos(), tuSu = esAlumno ? 'tu' : 'su';
+    const intro = `<h1>Plan de estudio</h1><p class="suave pl-intro">ClasUno reparte el tiempo hasta cada examen: clases con ${tuSu} profe en los huecos que tiene libres, ratos de estudio con una tarea concreta, un simulacro y el repaso de la víspera.</p>`;
+    if (!futuros.length) return `${intro}<div class="hoja pl-vacio"><h3>Apunta un examen y te hacemos el plan</h3><p class="suave">Con la fecha, la asignatura y lo que ${esAlumno ? 'te' : 'le'} cuesta, el plan sale solo, día a día. Lo puedes pasar a tu calendario.</p><button class="boton" type="button" data-nuevo-examen>+ Apuntar un examen</button></div>`;
+    const ex = futuros.find(x => x.id === planEx) || futuros[0]; planEx = ex.id;
+    const pl = planDe(ex), a = ajPlan(ex), hechas = a.hechas || {}, r = pl.resumen, n = r.dias;
+    if (!planDia || !pl.dias.some(x => x.f === planDia)) planDia = pl.dias[0].f;
+    const hechasN = r.ids.filter(id => hechas[id]).length, pct = r.sesiones ? Math.round(hechasN / r.sesiones * 100) : 0;
+    const p = pl.profe, nomP = p ? U.esc(p.nombre.split(' ')[0]) : null;
+    const simuDia = pl.dias.find(x => x.ses.some(y => y.tipo === 'simulacro'));
+    const proxClase = pl.dias.flatMap(x => x.ses).find(y => y.tipo === 'clase');
+    const chips = futuros.length > 1 ? `<div class="pl-exs">${futuros.map(x => `<button type="button" class="placa-calle" style="--c:${(D.asig(x.asignatura) || {}).c || 'var(--butano)'}" aria-pressed="${x === ex}" data-pl-ex="${x.id}">${U.esc(asigNom(x.asignatura))}${quienEx(x)} · ${fmt(deIso(x.fecha), { day: 'numeric', month: 'short' }).replace('.', '')}</button>`).join('')}</div>` : '';
+    const cifra = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
+    const temasAhora = a.temas && a.temas.length ? a.temas : temasPlan(ex);
+    const diasTxt = a.dias.length === 7 ? 'todos los días' : a.dias.length === 5 && !a.dias.includes('S') && !a.dias.includes('D') ? 'de lunes a viernes' : a.dias.map(l => ({ L: 'lun', M: 'mar', X: 'mié', J: 'jue', V: 'vie', S: 'sáb', D: 'dom' })[l]).join(', ');
+    return `${intro}${chips}
+      <section class="hoja pl-resumen" style="--c:${(D.asig(ex.asignatura) || {}).c || 'var(--butano)'}">
+        <div class="pl-cuenta"><b>${n === 0 ? 'Hoy' : n}</b><span>${n === 0 ? 'es el examen' : n === 1 ? 'día' : 'días'}</span></div>
+        <div class="pl-res-txt"><p class="kicker">Examen de ${U.esc(asigNom(ex.asignatura))}${quienEx(ex)}</p><h2>${may(fmt(deIso(ex.fecha), { weekday: 'long', day: 'numeric', month: 'long' }))}</h2>
+          ${ex.tema ? `<p class="suave">${U.esc(ex.tema)}</p>` : ''}</div>
+        <div class="pl-cifras">${cifra(r.clases, r.clases === 1 ? 'clase' : 'clases')}${cifra(Plan.durTxt(r.estudioMin), `de estudio en ${r.sesiones} ${r.sesiones === 1 ? 'rato' : 'ratos'}`)}${cifra(simuDia ? fmt(simuDia.d, { weekday: 'short', day: 'numeric' }).replace('.', '') : '—', 'simulacro')}</div>
+        ${r.sesiones ? `<div class="pl-progreso"><div class="pl-barra-p" role="progressbar" aria-valuemin="0" aria-valuemax="${r.sesiones}" aria-valuenow="${hechasN}" aria-label="Ratos de estudio hechos"><i style="width:${pct}%"></i></div><small>${hechasN} de ${r.sesiones} ratos de estudio hechos</small></div>` : ''}
+        <div class="pl-botones"><button class="boton peq" type="button" data-pl-ics>Añadir a mi calendario</button>${proxClase ? (p ? `<a class="boton sec peq" href="profe.html?id=${p.id}">Pedir clase a ${nomP}</a>` : `<a class="boton sec peq" href="buscar.html?asig=${ex.asignatura}">Buscar profe de ${U.esc(asigNom(ex.asignatura).toLowerCase())}</a>`) : ''}</div>
+      </section>
+      <details class="hoja pl-ajustes" id="plAjustes" ${planAjAbierto ? 'open' : ''}>
+        <summary><b>Ajustar el plan</b><span class="suave">${diasTxt} · ${a.horas} h a la semana · ${a.clases ? a.clases + (a.clases === 1 ? ' clase' : ' clases') + ' a la semana' : 'sin clases'}</span></summary>
+        <div class="pl-aj-cuerpo">
+          <div><p class="etq-aj">Días para estudiar</p><div class="pl-seg">${Plan.SEMANA.map(l => `<button type="button" data-pl-diaest="${l}" aria-pressed="${a.dias.includes(l)}" aria-label="${({ L: 'lunes', M: 'martes', X: 'miércoles', J: 'jueves', V: 'viernes', S: 'sábado', D: 'domingo' })[l]}">${l}</button>`).join('')}</div></div>
+          <div><p class="etq-aj">Estudio a la semana: <b id="plHorasTxt">${a.horas} h</b></p><input type="range" id="plHoras" min="2" max="12" step="1" value="${a.horas}" aria-label="Horas de estudio a la semana"></div>
+          <div><p class="etq-aj">Clases con ${p ? nomP : 'el profe'} a la semana</p><div class="pl-seg">${[0, 1, 2, 3].map(k => `<button type="button" data-pl-clases="${k}" aria-pressed="${a.clases === k}">${k}</button>`).join('')}</div></div>
+          <div class="pl-aj-temas"><p class="etq-aj">Temas, por orden de prioridad ${a.temas && a.temas.length ? '<button type="button" class="enlace-sec" data-pl-temas-auto>Volver a los propuestos</button>' : ''}</p>
+            <div class="pl-temas">${temasAhora.map(t => `<span class="pl-tema">${U.esc(t)}<button type="button" data-pl-quitar-tema="${U.esc(t)}" aria-label="Quitar ${U.esc(t)}">×</button></span>`).join('')}</div>
+            <form class="pl-tema-form" id="plTemaForm"><input class="entrada" id="plTemaNuevo" maxlength="60" placeholder="Añadir un tema…" aria-label="Añadir un tema"><button class="boton sec peq">Añadir</button></form>
+            <p class="suave pl-nota">Salen del examen, de lo que han visto ${esAlumno ? 'tus' : 'sus'} profes en los informes y de los temas de ${U.esc(alumnoDeEx(ex).curso || 'su curso')}.${cuestaPlan(ex).length ? ` Lo que más ${esAlumno ? 'te' : 'le'} cuesta (${U.esc(cuestaPlan(ex)[0].charAt(0).toLowerCase() + cuestaPlan(ex)[0].slice(1))}) se trabaja en las clases y al practicar.` : ''}</p></div>
+        </div>
+      </details>
+      <div class="pl-envoltura"><div class="pl-cuerpo">
+        <section class="hoja pl-cal" aria-label="Calendario del plan">${Plan.rejilla(pl, { sel: planDia, hechas })}${Plan.leyenda()}</section>
+        <section class="hoja pl-detalle" id="plDetalle" aria-live="polite">${Plan.detalle(pl, planDia, { hechas, accion: accionPlan(ex, hechas) })}</section>
+      </div></div>`;
+  }
+  // Repinta el plan sin perder el sitio (y devuelve el foco al botón pulsado)
+  function repintarPlan(foco) {
+    const v = $('#vista .vista'); if (!v || actual !== 'plan') return;
+    v.innerHTML = vistaPlan(); DESPUES.plan();
+    if (foco) { const el = v.querySelector(foco); if (el) el.focus({ preventScroll: true }); }
+  }
+  function marcarPlan(exId, sId, btn) {
+    const ex = EXAMENES.find(y => y.id === exId); if (!ex) return;
+    const hechas = Object.assign({}, ajPlan(ex).hechas); if (hechas[sId]) delete hechas[sId]; else hechas[sId] = true;
+    ponerAjPlan(ex, { hechas });
+    if (actual === 'plan') return repintarPlan(`[data-pl-hecha="${sId}"]`);
+    if (btn) { btn.setAttribute('aria-pressed', !!hechas[sId]); btn.textContent = hechas[sId] ? '✓ Hecho' : 'Marcar como hecho'; btn.closest('.pl-hoy')?.classList.toggle('hecha', !!hechas[sId]); }
+    if (hechas[sId]) U.tostada('¡Bien! Un rato menos para el examen');
+  }
+  // Inicio → «Hoy»: lo que toca hoy según el plan del examen más cercano
+  function tarjetasPlanHoy() {
+    const ex = examenesFuturos().find(x => diasHasta(x.fecha) >= 1 && diasHasta(x.fecha) <= 60); if (!ex) return '';
+    const pl = planDe(ex); if (!pl) return '';
+    const x = pl.dias.find(d => d.f === isoD(new Date())); if (!x) return '';
+    const hechas = ajPlan(ex).hechas || {};
+    return x.ses.filter(y => ['estudio', 'simulacro', 'repaso'].includes(y.tipo)).map(y => `<div class="hoy-c blanca pl-hoy${hechas[y.id] ? ' hecha' : ''}">${icoHoy('<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>')}
+        <span><b>Hoy toca ${y.tipo === 'simulacro' ? 'simulacro' : y.tipo === 'repaso' ? 'repaso final' : y.fase === 'clase' ? 'repasar la clase' : 'estudiar'} · ${Plan.durTxt(y.min)}</b><small>${y.tema ? U.esc(y.tema) + ' · ' : ''}examen de ${U.esc(asigNom(ex.asignatura).toLowerCase())} ${cuandoExamen(ex.fecha)}</small></span>
+        <span class="pl-hoy-acc">${checkPlan(ex, y.id, hechas)}<button type="button" class="enlace-sec" data-abrir-plan="${ex.id}">Ver el plan</button></span></div>`).join('');
+  }
+  // Calendario del mes: lo que toca cada día según los planes de los exámenes que vienen
+  function planPorDia() {
+    const por = {};
+    examenesFuturos().forEach(ex => { const pl = planDe(ex); if (!pl) return;
+      pl.dias.forEach(x => x.ses.filter(y => !['reservada', 'examen'].includes(y.tipo)).forEach(y => (por[x.f] = por[x.f] || []).push({ ...y, ex }))); });
+    return por;
+  }
   // Profes con los que hay clase y que dan esa asignatura (a ellos se les puede atribuir la nota)
   function profesDeAsig(asig) {
     const ids = REAL ? [...new Set(CLASES.filter(c => c.familia_id === yo && ['pedida', 'aceptada', 'hecha'].includes(c.estado)).map(c => c.teacher_id))] : MIS_PROFES;
@@ -1458,23 +1642,29 @@ D.listo.then(async () => {
     if (!calMes) { const p = proximosEv(1)[0]; calMes = new Date(p ? p.d : hoy); calMes.setDate(1); calMes.setHours(0, 0, 0, 0); }
     const m = calMes, primero = new Date(m.getFullYear(), m.getMonth(), 1), ultimo = new Date(m.getFullYear(), m.getMonth() + 1, 0);
     const por = {}; eventos(primero, ultimo).forEach(e => (por[e.f] = por[e.f] || []).push(e));
+    const esP = rol === 'profe', plan = esP ? {} : planPorDia(); // familia: también lo que toca estudiar según el plan
+    const exPor = {}; if (!esP) examenesFuturos().forEach(x => (exPor[x.fecha] = exPor[x.fecha] || []).push(x));
     const hoyF = isoD(hoy); let celdas = '';
     for (let i = 0; i < (primero.getDay() + 6) % 7; i++) celdas += '<span class="cdia fuera"></span>';
     for (let d = 1; d <= ultimo.getDate(); d++) {
-      const f = isoD(new Date(m.getFullYear(), m.getMonth(), d)), es = por[f] || [];
-      const puntos = es.slice(0, 3).map(e => `<i class="${e.tipo} ${e.estado}"></i>`).join('');
-      celdas += `<button type="button" class="cdia ${f === hoyF ? 'hoy' : ''} ${f === calDia ? 'sel' : ''} ${f < hoyF ? 'pasada' : ''}" data-cdia="${f}" aria-label="${fmt(deIso(f), { weekday: 'long', day: 'numeric', month: 'long' })}${es.length ? ': ' + es.length + (es.length > 1 ? ' clases' : ' clase') : ''}">${d}${puntos ? `<span class="puntos-c">${puntos}</span>` : ''}</button>`;
+      const f = isoD(new Date(m.getFullYear(), m.getMonth(), d)), es = por[f] || [], pl = plan[f] || [], exs = exPor[f] || [];
+      const puntos = es.slice(0, 3).map(e => `<i class="${e.tipo} ${e.estado}"></i>`).join('') + (exs.length ? '<i class="examen"></i>' : '') + (pl.length ? '<i class="plan"></i>' : '');
+      celdas += `<button type="button" class="cdia ${f === hoyF ? 'hoy' : ''} ${f === calDia ? 'sel' : ''} ${f < hoyF ? 'pasada' : ''}" data-cdia="${f}" aria-label="${fmt(deIso(f), { weekday: 'long', day: 'numeric', month: 'long' })}${es.length ? ': ' + es.length + (es.length > 1 ? ' clases' : ' clase') : ''}${exs.length ? ', examen' : ''}${pl.length ? ', plan de estudio' : ''}">${d}${puntos ? `<span class="puntos-c">${puntos}</span>` : ''}</button>`;
     }
     const delDia = calDia ? eventos(deIso(calDia), deIso(calDia)) : null, lista = proximosEv(8);
-    const esP = rol === 'profe';
-    return `<h1>Calendario</h1><p class="suave" style="margin:-10px 0 22px">${esP ? 'Tus clases con cada familia: las aceptadas, las que tienes por aceptar y las que ya has dado.' : 'Todas tus clases juntas: las de cada profe y las de tus grupos de estudio.'}</p>
+    // Lo del plan para el día elegido (sin las clases, que ya salen arriba)
+    const planDelDia = !esP && calDia ? [...(exPor[calDia] || []).map(x => ({ tipo: 'examen', titulo: 'Examen de ' + asigNom(x.asignatura), ex: x })), ...(plan[calDia] || [])] : [];
+    const filasPlan = planDelDia.map(y => `<div class="fila-clase fila-plan ${y.tipo}"><span class="pl-barra"></span>
+        <div><b>${U.esc(y.titulo)}</b><p class="suave" style="font-size:14px">${[y.hora ? 'a las ' + y.hora : '', y.min ? Plan.durTxt(y.min) : '', y.tema, 'plan de ' + asigNom(y.ex.asignatura).toLowerCase()].filter(Boolean).map(U.esc).join(' · ')}</p></div>
+        <div><button type="button" class="boton sec peq" data-abrir-plan="${y.ex.id}" data-pl-f="${calDia}">Ver en el plan</button></div></div>`).join('');
+    return `<h1>Calendario</h1><p class="suave" style="margin:-10px 0 22px">${esP ? 'Tus clases con cada familia: las aceptadas, las que tienes por aceptar y las que ya has dado.' : 'Todas tus clases juntas, las de cada profe y las de tus grupos, con tus exámenes y lo que toca estudiar cada día según tu plan.'}</p>
       <div class="cal-p">
         <div class="hoja cal-mes"><div class="cal-cab"><button type="button" data-cmes="-1" aria-label="Mes anterior">‹</button><h3>${may(fmt(m, { month: 'long', year: 'numeric' }))}</h3><button type="button" data-cmes="1" aria-label="Mes siguiente">›</button></div>
           <div class="cal-sem">${['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map(x => `<span>${x}</span>`).join('')}</div>
           <div class="cal-rej">${celdas}</div>
           <div class="leyenda-c">${esP ? '<span><i class="clase clase"></i>Clase</span><span><i class="clase sinAceptar"></i>Sin aceptar</span><span><i class="clase hecha"></i>Hecha</span>'
-            : '<span><i class="clase clase"></i>Clase con un profe</span><span><i class="grupo clase"></i>Grupo de estudio</span><span><i class="grupo cancelada"></i>Cancelada</span>'}</div></div>
-        <div style="min-width:0">${delDia ? `<div class="hoja" style="margin-bottom:16px"><h3 class="tit-lista">${may(fmt(deIso(calDia), { weekday: 'long', day: 'numeric', month: 'long' }))}</h3>${delDia.length ? delDia.map(filaEvento).join('') : '<p class="suave" style="padding:10px 20px 18px">Este día no tienes clase.</p>'}</div>` : ''}
+            : '<span><i class="clase clase"></i>Clase con un profe</span><span><i class="grupo clase"></i>Grupo de estudio</span><span><i class="examen"></i>Examen</span><span><i class="plan"></i>Plan de estudio</span><span><i class="grupo cancelada"></i>Cancelada</span>'}</div></div>
+        <div style="min-width:0">${delDia ? `<div class="hoja" style="margin-bottom:16px"><h3 class="tit-lista">${may(fmt(deIso(calDia), { weekday: 'long', day: 'numeric', month: 'long' }))}</h3>${delDia.length ? delDia.map(filaEvento).join('') : filasPlan ? '' : '<p class="suave" style="padding:10px 20px 18px">Este día no tienes clase.</p>'}${filasPlan}</div>` : ''}
           <div class="hoja"><h3 class="tit-lista">Próximas clases</h3>${lista.length ? lista.map(filaEvento).join('') : esP ? '<p class="suave" style="padding:10px 20px 18px">No tienes clases por delante. Cuando aceptes una solicitud, saldrá aquí.</p>' : `<p class="suave" style="padding:10px 20px 18px">No tienes clases. <a href="buscar.html">Busca profe</a> o <a href="grupos.html">únete a un grupo</a>.</p>`}</div></div>
       </div>`;
   }
@@ -1932,21 +2122,17 @@ D.listo.then(async () => {
       const m = t.match(/dia (\d{1,2})/);
       const asigTxt = D.ASIG.find(a => t.includes(IA.normal(a.nombre)) || (a.id === 'mat' && /mates/.test(t)));
       const ex = futuros.find(y => (!asigTxt || y.asignatura === asigTxt.id) && (!m || deIso(y.fecha).getDate() === +m[1])) || (!asigTxt && !m ? futuros[0] : null);
-      const f = ex ? deIso(ex.fecha) : new Date(hoy);
-      if (!ex) { if (m) { f.setDate(+m[1]); if (f <= hoy) f.setMonth(f.getMonth() + 1); } else f.setDate(f.getDate() + 21); }
-      const asig = ex ? ex.asignatura : asigTxt ? asigTxt.id : 'mat';
-      // Lo que más le cuesta en esa asignatura según los informes de sus profes (si no hay, de cualquiera)
-      const deAsig = INFORMES.filter(r => { const p = D.profe(r.profe); return p && p.asig.includes(asig); });
-      // El curso del perfil (el del hijo del examen, si hay varios): si no hay informes, salen los temas típicos de ese curso
-      const alumnoEx = (ex && ex.alumno && (s.hijos || []).find(h => h && h.nombre === ex.alumno)) || hijo;
-      const cursoEx = alumnoEx && U.CURSOS.includes(alumnoEx.curso) ? alumnoEx.curso : '';
-      const deInformes = [...new Set([ex && ex.tema, ...(deAsig.length ? deAsig : INFORMES).slice(0, 3).flatMap(r => [r.cuesta.replace(/\.$/, ''), r.tema])].filter(Boolean))];
-      const temas = [...new Set([...deInformes, ...IA.temasDeCurso(asig, cursoEx)])].slice(0, 3);
-      if (ex && diasHasta(ex.fecha) === 0) return { txt: `El examen de ${asigNom(asig).toLowerCase()} es hoy. Ya no toca estudiar más: un repaso ligero de los resúmenes, desayunar bien y confiar en lo trabajado. ¡Mucho ánimo!` };
-      const pl = IA.plan({ asig, fecha: f, horas: 3, temas: temas.length ? temas : ["Repaso general"], porDias: true });
-      const porQue = INFORMES.length ? `, empezando por lo que más ${esAlumno ? 'te' : 'le'} cuesta según ${esAlumno ? 'tus' : 'sus'} profes` : cursoEx && IA.temasDeCurso(asig, cursoEx).length ? `, con los temas de ${cursoEx}` : '';
-      return { txt: `Hasta el examen ${ex ? 'de ' + asigNom(asig).toLowerCase() + ' ' : ''}del ${DIAS_L(f)} ${pl.dias === 1 ? 'queda 1 día' : `quedan ${pl.dias} días`}. Te propongo esto${porQue}:`,
-        extra: `<table class="mini-tabla">${pl.semanas.map(x => `<tr><td>${x.etiqueta ? may(x.etiqueta) : `Semana ${x.semana} · ${fmt(x.ini, { day: "numeric", month: "short" })}`}</td><td>${U.esc(x.tema)}</td></tr>`).join('')}</table>` };
+      // Sin examen apuntado no hay fecha: se pide primero
+      if (!ex) return { txt: `Para hacerte el plan necesito el examen: apunta la asignatura y la fecha y te lo reparto día a día, con clases, ratos de estudio y un simulacro.`,
+        extra: '<p style="margin-top:10px"><button type="button" class="boton peq" data-nuevo-examen>+ Apuntar un examen</button></p>' };
+      const asig = ex.asignatura;
+      if (diasHasta(ex.fecha) === 0) return { txt: `El examen de ${asigNom(asig).toLowerCase()} es hoy. Ya no toca estudiar más: un repaso ligero de los resúmenes, desayunar bien y confiar en lo trabajado. ¡Mucho ánimo!` };
+      const pl = planDe(ex), r = pl.resumen;
+      const porQue = informesDe(asig).length ? `con lo que han visto ${esAlumno ? 'tus' : 'sus'} profes y lo que más ${esAlumno ? 'te' : 'le'} cuesta` : `con los temas de ${U.esc(alumnoDeEx(ex).curso || 'su curso')}`;
+      const prox = pl.dias.filter(x => x.ses.length).slice(0, 4);
+      return { txt: `Hasta el examen de ${asigNom(asig).toLowerCase()} del ${DIAS_L(deIso(ex.fecha))} ${r.dias === 1 ? 'queda 1 día' : `quedan ${r.dias} días`}. Te he hecho un plan ${porQue}: ${r.clases ? `${r.clases} ${r.clases === 1 ? 'clase' : 'clases'} con ${pl.profe ? pl.profe.nombre.split(' ')[0] : 'un profe'}, ` : ''}${Plan.durTxt(r.estudioMin)} de estudio en ${r.sesiones} ratos${r.simulacro ? ' y un simulacro' : ''}. Lo primero:`,
+        extra: `<table class="mini-tabla pl-mini">${prox.map(x => `<tr><td>${may(fmt(x.d, { weekday: 'long', day: 'numeric' }))}</td><td>${x.ses.filter(y => y.tipo !== 'examen').map(y => U.esc(y.titulo.replace(/^Estudio: /, 'Estudiar: ') + (y.min ? ' · ' + Plan.durTxt(y.min) : '') + (y.tema ? ' · ' + y.tema : ''))).join('<br>') || 'Examen'}</td></tr>`).join('')}</table>
+          <p style="margin-top:12px"><button type="button" class="boton peq" data-abrir-plan="${ex.id}">Ver el plan en el calendario</button></p>` };
     }
     if (/gast|pagad|dinero|cuanto llevamos/.test(t)) {
       if (!GASTOS.length) return { txt: 'Este mes no lleváis nada gastado.' };
@@ -2083,6 +2269,17 @@ D.listo.then(async () => {
   }
 
   const DESPUES = {
+    plan: () => {
+      const aj = $('#plAjustes'); if (aj) aj.addEventListener('toggle', () => { planAjAbierto = aj.open; });
+      const ex = EXAMENES.find(y => y.id === planEx); if (!ex) return;
+      const rango = $('#plHoras');
+      if (rango) { rango.oninput = () => { $('#plHorasTxt').textContent = rango.value + ' h'; }; rango.onchange = () => { ponerAjPlan(ex, { horas: +rango.value }); repintarPlan('#plHoras'); }; }
+      const ft = $('#plTemaForm');
+      if (ft) ft.onsubmit = e => { e.preventDefault(); const t = $('#plTemaNuevo').value.trim().replace(/\s+/g, ' '); if (!t) return;
+        const ts = ajPlan(ex).temas && ajPlan(ex).temas.length ? ajPlan(ex).temas : temasPlan(ex);
+        if (ts.some(x => x.toLowerCase() === t.toLowerCase())) return U.tostada('Ese tema ya está');
+        ponerAjPlan(ex, { temas: [...ts, t].slice(0, 8) }); repintarPlan('#plTemaNuevo'); };
+    },
     estadisticas: async () => {
       if (REAL && !EST) {
         try { EST = await SUPA.misEstadisticas(); }
@@ -2277,8 +2474,26 @@ D.listo.then(async () => {
     // Exámenes y notas
     if (e.target.closest('[data-nuevo-examen]')) return formExamen();
     if (e.target.closest('[data-nueva-nota]')) return formNota(null);
-    const pe = e.target.closest('[data-plan-examen]');
-    if (pe) { const x = EXAMENES.find(y => y.id === pe.dataset.planExamen); if (!x) return; preguntaPendiente = `Hazme un plan para el examen de ${asigNom(x.asignatura).toLowerCase()} del día ${deIso(x.fecha).getDate()}`; return ir('asistente'); }
+    // Plan de estudio
+    const pa = e.target.closest('[data-abrir-plan]');
+    if (pa) { planEx = pa.dataset.abrirPlan || null; planDia = pa.dataset.plF || null; return ir('plan'); }
+    const px = e.target.closest('[data-pl-ex]'); if (px) { planEx = px.dataset.plEx; planDia = null; return repintarPlan(); }
+    const pd = e.target.closest('[data-pl-dia]'); if (pd) { planDia = pd.dataset.plDia; repintarPlan(`[data-pl-dia="${planDia}"]`);
+      const det = document.getElementById('plDetalle'), cal = document.querySelector('.pl-cal');
+      if (det && cal && det.offsetTop > cal.offsetTop + 20) det.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+    const ph = e.target.closest('[data-pl-hecha]'); if (ph) return marcarPlan(ph.dataset.plExid || planEx, ph.dataset.plHecha, ph);
+    if (e.target.closest('[data-pl-ics]')) { const ex = EXAMENES.find(y => y.id === planEx); if (!ex) return;
+      Plan.descargarIcs(planDe(ex), { quien: variosHijos() && ex.alumno ? ex.alumno : '' }); return U.tostada('Abre el archivo descargado para pasarlo a tu calendario (Google, Apple u Outlook)'); }
+    const pde = e.target.closest('[data-pl-diaest]');
+    if (pde) { const ex = EXAMENES.find(y => y.id === planEx); if (!ex) return; const a = ajPlan(ex), l = pde.dataset.plDiaest;
+      const dias = a.dias.includes(l) ? a.dias.filter(x => x !== l) : [...a.dias, l]; if (!dias.length) return U.tostada('Deja al menos un día para estudiar');
+      ponerAjPlan(ex, { dias: Plan.SEMANA.filter(x => dias.includes(x)) }); return repintarPlan(`[data-pl-diaest="${l}"]`); }
+    const pcl = e.target.closest('[data-pl-clases]');
+    if (pcl) { const ex = EXAMENES.find(y => y.id === planEx); if (!ex) return; ponerAjPlan(ex, { clases: +pcl.dataset.plClases }); return repintarPlan(`[data-pl-clases="${pcl.dataset.plClases}"]`); }
+    const pqt = e.target.closest('[data-pl-quitar-tema]');
+    if (pqt) { const ex = EXAMENES.find(y => y.id === planEx); if (!ex) return; const ts = (ajPlan(ex).temas || temasPlan(ex)).filter(t => t !== pqt.dataset.plQuitarTema);
+      if (!ts.length) return U.tostada('Deja al menos un tema'); ponerAjPlan(ex, { temas: ts }); return repintarPlan('#plTemaNuevo'); }
+    if (e.target.closest('[data-pl-temas-auto]')) { const ex = EXAMENES.find(y => y.id === planEx); if (!ex) return; ponerAjPlan(ex, { temas: null }); return repintarPlan('#plTemaNuevo'); }
     const be = e.target.closest('[data-borrar-examen]');
     if (be) { if (!confirm('¿Borrar este examen?')) return; return borrarExamen(be.dataset.borrarExamen).then(() => ir(actual, true), x => U.tostada(x.message)); }
     const bn = e.target.closest('[data-borrar-nota]');
