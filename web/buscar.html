@@ -176,7 +176,7 @@ D.listo.then(() => {
   $('#asig').onchange = e => { f.asig = e.target.value; pintar(); };
   // Si se borra la barra de búsqueda, se quita también lo que buscaba por nombre o tema
   $('#textoIA').oninput = e => { if (!e.target.value.trim() && (f.texto || !$('#entendidoIA').hidden)) { f.texto = ''; $('#entendidoIA').hidden = true; pintar(); } };
-  $('#nivel').onchange = e => { f.nivel = e.target.value; pintar(); };
+  $('#nivel').onchange = e => { f.nivel = e.target.value; if (/cámbialo en «Curso»/.test($('#entendidoIA').textContent)) $('#entendidoIA').hidden = true; pintar(); };
   $('#zona').onchange = e => { f.zona = e.target.value; pintar(true); };
   $('#precio').oninput = e => { f.precio = +e.target.value; $('#precioTxt').textContent = f.precio + ' €'; pintar(); };
   $('#orden').onchange = e => { f.orden = e.target.value; pintar(); };
@@ -211,6 +211,13 @@ D.listo.then(() => {
     pintar(true);
   }
   $('#fIA').onsubmit = e => { e.preventDefault(); const t = $('#textoIA').value.trim(); if (t) aplicarIA(t); };
+  // El curso del perfil se pone solo como filtro (se puede cambiar o quitar arriba)
+  const perfil = U.cursoPerfil();
+  if (perfil && perfil.nivel && !U.param('nivel')) {
+    f.nivel = perfil.nivel; $('#nivel').value = perfil.nivel;
+    const e = $('#entendidoIA'); e.hidden = false;
+    e.innerHTML = `Profes de <b>${U.esc(perfil.curso || perfil.nivel)}</b>, ${perfil.alumno ? 'tu curso' : perfil.quien ? 'el curso de ' + U.esc(perfil.quien) : 'el curso de tus hijos'}. Si buscas para otro curso, cámbialo en «Curso».`;
+  } else if (U.param('nivel') && D.NIVELES.includes(U.param('nivel'))) { f.nivel = U.param('nivel'); $('#nivel').value = f.nivel; }
   if (U.param('q')) { $('#textoIA').value = U.param('q'); aplicarIA(U.param('q')); } else
   pintar(!!f.zona);
 });

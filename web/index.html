@@ -615,6 +615,9 @@ D.listo.then(() => {
     pasos.forEach(p => p.className = '');
     $('#entendido').innerHTML = ''; $('#matches').innerHTML = ''; $('#mapaResCaja').hidden = true;
     const n = IA.interpretar(txt);
+    // Si no dice el curso, se usa el del perfil
+    const perfil = U.cursoPerfil();
+    if (!n.nivel && perfil && perfil.nivel) { n.nivel = perfil.nivel; n.curso = perfil.curso; }
     // Paso 1
     pasos[0].classList.add('on'); await espera(650); pasos[0].classList.add('ok'); pasos[0].querySelector('span').textContent = '✓';
     $('#entendido').innerHTML = CAMPOS.map(([k, f]) => { const v = f(n); return `<div class="dato-ia"><span>${k}</span><b class="${v ? '' : 'vacio'}">${v ? U.esc(v) : 'Sin indicar'}</b></div>`; }).join('');

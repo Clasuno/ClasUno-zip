@@ -88,6 +88,35 @@ window.IA = (() => {
     return lista.slice(0, cuantos).map(x => ({ ...x, encaje: Math.max(62, Math.min(98, Math.round(x.s / max * 97))) }));
   }
 
+  /* Temas habituales de cada curso (para el plan de estudio cuando aún no hay informes de los profes) */
+  const TEMAS_CURSO = {
+    mat: [
+      [/[1-4]º primaria/i, ['Operaciones y cálculo mental', 'Problemas con enunciado', 'Medidas y geometría']],
+      [/[56]º primaria/i, ['Fracciones y decimales', 'Problemas con enunciado', 'Geometría y medida']],
+      [/[12]º eso/i, ['Números enteros y fracciones', 'Proporcionalidad y porcentajes', 'Ecuaciones de primer grado', 'Geometría plana']],
+      [/[34]º eso/i, ['Polinomios y factorización', 'Ecuaciones y sistemas', 'Funciones y gráficas', 'Geometría y trigonometría']],
+      [/1º bach/i, ['Trigonometría', 'Números complejos y vectores', 'Funciones y límites', 'Derivadas']],
+      [/2º bach/i, ['Matrices y determinantes', 'Derivadas y sus aplicaciones', 'Integrales', 'Geometría en el espacio', 'Probabilidad']]
+    ],
+    fyq: [
+      [/[23]º eso/i, ['La materia y sus cambios', 'Formulación inorgánica', 'Movimiento y fuerzas', 'Energía']],
+      [/4º eso/i, ['Cinemática y dinámica', 'Formulación', 'Reacciones químicas y estequiometría', 'Trabajo y energía']],
+      [/1º bach/i, ['Formulación orgánica e inorgánica', 'Estequiometría', 'Cinemática', 'Dinámica y energía']],
+      [/2º bach/i, ['Campo gravitatorio', 'Campo eléctrico y magnético', 'Ondas', 'Física moderna']]
+    ],
+    ing: [
+      [/primaria/i, ['Vocabulario', 'Present simple y continuous', 'Lectura']],
+      [/eso/i, ['Tiempos verbales', 'Vocabulario del tema', 'Reading', 'Writing']],
+      [/bach/i, ['Voz pasiva y estilo indirecto', 'Condicionales', 'Reading de examen', 'Writing de opinión']]
+    ],
+    len: [
+      [/primaria/i, ['Ortografía', 'Comprensión lectora', 'Gramática', 'Redacción']],
+      [/eso/i, ['Ortografía', 'Morfología', 'Sintaxis de la oración simple', 'Comentario de texto']],
+      [/bach/i, ['Sintaxis de la oración compuesta', 'Comentario crítico', 'Literatura', 'Ortografía y redacción']]
+    ]
+  };
+  const temasDeCurso = (asig, curso) => { const f = curso && (TEMAS_CURSO[asig] || []).find(([re]) => re.test(curso)); return f ? f[1] : []; };
+
   /* Plan de estudio hasta una fecha */
   function plan({ asig, fecha, horas, temas, porDias = false }) {
     const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
@@ -127,5 +156,5 @@ window.IA = (() => {
   }
   const espera = ms => new Promise(r => setTimeout(r, ms));
 
-  return { interpretar, recomendar, plan, escribir, espera, normal, DIA_TXT };
+  return { interpretar, recomendar, plan, temasDeCurso, escribir, espera, normal, DIA_TXT };
 })();

@@ -558,7 +558,9 @@ D.listo.then(async () => {
   const D = window.D, $ = s => document.querySelector(s);
   const s = U.sesion() || { nombre: 'Marta', rol: 'familia', hijos: [{ nombre: 'Lucas', curso: '3º ESO' }, { nombre: 'Sofía', curso: '6º Primaria' }] };
   let rol = U.param('rol') === 'profe' ? 'profe' : 'familia';
-  const hijo = (s.hijos && s.hijos[0]) || { nombre: s.nombre, curso: '' };
+  let hijo = (s.hijos && s.hijos[0]) || { nombre: s.nombre, curso: '' };
+  // Cuenta del propio alumno (adulto): el «hijo» es él mismo y se le habla de tú
+  let esAlumno = s.rol === 'alumno';
   const hoy = new Date();
   const dia = n => { const d = new Date(hoy); d.setDate(hoy.getDate() + n); return d; };
   const fmt = (d, o) => d.toLocaleDateString('es-ES', o);
@@ -1179,10 +1181,16 @@ D.listo.then(async () => {
         const vivo = e.hecha ? `<em class="hoy-ok">✓ Clase hecha</em>` : e.llegada ? `<em class="hoy-ok">✓ ${quien} ha llegado a las ${hora(new Date(e.llegada))}</em>` : '';
         return `<button type="button" class="hoy-c" data-ev-dia="${e.f}">${icoHoy('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')}<span><b>${U.esc(e.titulo)}</b><small>Hoy a las ${U.esc(cuandoEv(e))}${e.lugar ? ' · ' + U.esc(e.lugar) : ''}${ESTADO_EV[e.estado] ? ' · ' + ESTADO_EV[e.estado] : ''}</small>${vivo}</span></button>`; }).join('')
       : `<div class="hoy-c">${icoHoy('<path d="M3 15c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2M3 19c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2"/><circle cx="12" cy="8" r="3"/>')}<span><b>No tienes clases hoy</b></span></div>`;
-    const quien = s.hijos && s.hijos.length ? `los deberes de ${U.esc(hijo.nombre)}` : 'tus deberes';
-    return `<h2 class="hoy-tit">Hoy</h2><div class="hoy-lista">${clases}
+    const quien = !esAlumno && s.hijos && s.hijos.length ? `los deberes de ${U.esc(hijo.nombre)}` : 'tus deberes';
+    return `<h2 class="hoy-tit">Hoy</h2><div class="hoy-lista">${clases}${tarjetaFaltaCurso()}
       <button type="button" class="hoy-c blanca" data-ir="corrector">${icoHoy('<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/>')}<span><b>Corrige ${quien} con el asistente</b><small>Haz una foto y te dice qué está bien y dónde falla</small></span></button>
       ${porValorar()[0] ? tarjetaValora(porValorar()[0]) : ''}${tarjetasHueco()}</div>`;
+  }
+  // Cuentas creadas antes de pedir el curso: se pide una vez, y se queda en el perfil
+  function tarjetaFaltaCurso() {
+    const falta = esAlumno ? !(hijo.curso && U.CURSOS.includes(hijo.curso)) : (s.hijos || []).some(h => h && h.nombre && !U.CURSOS.includes(h.curso));
+    if (!falta) return '';
+    return `<button type="button" class="hoy-c blanca" data-ir="ajustes">${icoHoy('<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c0 1.2 2.2 2.5 5 2.5s5-1.3 5-2.5v-4.5"/>')}<span><b>${esAlumno ? 'Dinos qué curso estudias' : 'Falta el curso de tus hijos'}</b><small>Con el curso te enseñamos profes de ${esAlumno ? 'tu' : 'su'} nivel y te hacemos planes de estudio a medida</small></span></button>`;
   }
   // «Ya tiene hueco»: los profes que pediste que te avisaran cuando vuelvan a tener horario
   function tarjetasHueco() {
@@ -1358,8 +1366,8 @@ D.listo.then(async () => {
         <p class="prog-tend">${tend}</p>${tiraNotas(notasDe(s.asig.id, s.alumno))}</article>`;
     }).join('')}</div>`;
   }
-  const titProgreso = () => !(s.hijos && s.hijos.length) ? 'Cómo vas' : s.hijos.length > 1 ? 'Cómo van tus hijos' : 'Cómo va ' + U.esc(hijo.nombre);
-  const notaProgreso = () => `<p class="prog-nota">La seguridad en cada tema, de 1 a 5, que apunta ${s.hijos && s.hijos.length ? 'su' : 'tu'} profe en el informe de cada clase.</p>`;
+  const titProgreso = () => esAlumno || !(s.hijos && s.hijos.length) ? 'Cómo vas' : s.hijos.length > 1 ? 'Cómo van tus hijos' : 'Cómo va ' + U.esc(hijo.nombre);
+  const notaProgreso = () => `<p class="prog-nota">La seguridad en cada tema, de 1 a 5, que apunta ${!esAlumno && s.hijos && s.hijos.length ? 'su' : 'tu'} profe en el informe de cada clase.</p>`;
   // Globo con la fecha, el nivel y el tema al pasar el dedo o el ratón por un punto
   const verPunto = g => {
     const caja = g.closest('.prog-graf'), tip = caja && caja.querySelector('.prog-tip'); if (!tip) return;
@@ -1685,8 +1693,7 @@ D.listo.then(async () => {
   }
 
   // ---------- Ajustes (familia y profe) ----------
-  const CURSOS = ['1º Primaria', '2º Primaria', '3º Primaria', '4º Primaria', '5º Primaria', '6º Primaria', '1º ESO', '2º ESO', '3º ESO', '4º ESO',
-    '1º Bachillerato', '2º Bachillerato', 'FP Grado medio', 'FP Grado superior', 'Universidad', 'Adultos'];
+  const CURSOS = U.CURSOS;
   const AVISOS = {
     familia: [['informe', 'Informe después de cada clase'], ['recordatorio', 'Recordatorio el día antes de cada clase'], ['mensajes', 'Mensajes nuevos de profes'], ['grupos', 'Grupos de estudio nuevos en mi zona']],
     profe: [['solicitudes', 'Solicitudes de clase nuevas'], ['mensajes', 'Mensajes nuevos de familias'], ['recordatorio', 'Recordatorio el día antes de cada clase'], ['resumen', 'Resumen semanal de clases e ingresos']]
@@ -1700,9 +1707,10 @@ D.listo.then(async () => {
     // Lo que se ve en el resto del panel y en la cabecera
     if ('first_name' in datos) s.nombre = datos.first_name;
     if ('last_name' in datos) s.apellidos = datos.last_name;
-    if ('hijos' in datos) s.hijos = datos.hijos;
+    if ('hijos' in datos) { s.hijos = datos.hijos; hijo = s.hijos[0] || { nombre: s.nombre, curso: '' }; }
     if ('zona' in datos) s.zona = datos.zona;
-    try { const ss = JSON.parse(localStorage.getItem('sesion') || 'null'); if (ss) { Object.assign(ss, { nombre: s.nombre, apellidos: s.apellidos, hijos: s.hijos, zona: s.zona }); localStorage.setItem('sesion', JSON.stringify(ss)); } } catch (x) {}
+    if ('tipo' in datos && rol !== 'profe') { s.rol = datos.tipo; esAlumno = datos.tipo === 'alumno'; }
+    try { const ss = JSON.parse(localStorage.getItem('sesion') || 'null'); if (ss) { Object.assign(ss, { nombre: s.nombre, apellidos: s.apellidos, hijos: s.hijos, zona: s.zona }, ss.rol === 'profe' ? {} : { rol: s.rol }); localStorage.setItem('sesion', JSON.stringify(ss)); } } catch (x) {}
     U.pintarCuenta();
   }
   function vistaAjustes() {
@@ -1713,7 +1721,7 @@ D.listo.then(async () => {
     const v = x => U.esc(x == null ? '' : x);
     const zonas = [...D.ZONAS].sort((a, b) => a.nombre.localeCompare(b.nombre)).map(z => `<option value="${z.id}" ${c.zona === z.id ? 'selected' : ''}>${z.nombre}</option>`).join('');
     const opcCurso = sel => CURSOS.map(x => `<option ${x === sel ? 'selected' : ''}>${x}</option>`).join('');
-    const filaHijo = h => `<div class="hijo-aj"><input class="entrada" data-hijo-nombre value="${v(h.nombre)}" placeholder="Nombre" maxlength="40" aria-label="Nombre"><select class="entrada" data-hijo-curso aria-label="Curso">${opcCurso(h.curso)}</select><button type="button" class="boton sec peq" data-quitar-hijo>Quitar</button></div>`;
+    const filaHijo = h => `<div class="hijo-aj"><input class="entrada" data-hijo-nombre value="${v(h.nombre)}" placeholder="Nombre" maxlength="40" aria-label="Nombre"><select class="entrada" data-hijo-curso aria-label="Curso">${CURSOS.includes(h.curso) ? '' : '<option value="">Elige el curso…</option>'}${opcCurso(h.curso)}</select><button type="button" class="boton sec peq" data-quitar-hijo>Quitar</button></div>`;
     const sec = (id, titulo, cuerpo, sub = '') => `<section class="hoja sec-aj" id="aj-${id}"><h3>${titulo}</h3>${sub ? `<p class="suave sub-aj">${sub}</p>` : ''}${cuerpo}</section>`;
     return `<h1>Ajustes</h1>
     <nav class="indice-aj" aria-label="Apartados">${[['cuenta', 'Tu cuenta'], ...(esProfe ? [['perfil', 'Perfil y cobros']] : [['alumnos', esProfe ? '' : 'Quién da clase']]), ['acceso', 'Correo y contraseña'], ['avisos', 'Avisos'], ['aspecto', 'Apariencia'], ['datos', 'Privacidad y datos'], ['sesion', 'Sesión']]
@@ -1732,7 +1740,7 @@ D.listo.then(async () => {
           <div class="seg-aj" role="radiogroup">${[['familia', 'Soy madre, padre o tutor'], ['alumno', 'Soy alumno adulto']].map(([k, t]) => `<label><input type="radio" name="tipo" value="${k}" ${tipo === k ? 'checked' : ''}> ${t}</label>`).join('')}</div>
           <div id="ajHijos" ${tipo === 'alumno' ? 'hidden' : ''}><p class="etq-aj">Tus hijos</p><div id="listaHijos">${hijos.map(filaHijo).join('')}</div>
             <p style="margin-top:10px"><button type="button" class="boton sec peq" id="masHijo">+ Añadir otro hijo</button></p></div>
-          <div id="ajAdulto" ${tipo === 'alumno' ? '' : 'hidden'}><label class="campo" style="margin-top:12px"><span>Qué estudias</span><select class="entrada" name="cursoAdulto">${opcCurso((c.hijos && c.hijos[0] && c.hijos[0].curso) || 'Universidad')}</select></label></div>
+          <div id="ajAdulto" ${tipo === 'alumno' ? '' : 'hidden'}><label class="campo" style="margin-top:12px"><span>Tu curso</span><select class="entrada" name="cursoAdulto">${tipo === 'alumno' && c.hijos && c.hijos[0] && CURSOS.includes(c.hijos[0].curso) ? '' : '<option value="">Elige…</option>'}${opcCurso(tipo === 'alumno' && c.hijos && c.hijos[0] && c.hijos[0].curso)}</select></label></div>
           <p style="margin-top:16px"><button class="boton">Guardar</button></p></form>`, 'Los profes a los que pides clase ven el nombre y el curso, para preparar la clase.')}
 
       ${sec('acceso', 'Correo y contraseña', REAL ? `<p>Entras con <b>${v(SUPA.correo())}</b>.</p>
@@ -1884,7 +1892,7 @@ D.listo.then(async () => {
       const t = rol === 'profe'
         ? (ult && /problema|martes/i.test(ult[1]) ? 'Claro que sí. El martes empezamos con 10 minutos de signos y luego problemas con enunciado. Le llevo ejercicios preparados.' : '¡Gracias! Lucas va mejorando mucho. El martes seguimos con problemas con enunciado.')
         : (ult ? (/ejercicio|deberes/i.test(ult[1]) ? '¡Muchas gracias! Le recuerdo que los haga. ¿Te parece si el martes veis también problemas con enunciado?' : '¡Perfecto, gracias! Nos vemos en la próxima clase.')
-          : `Hola, ${p.nombre.split(' ')[0]}. Mi hijo está en ${hijo.curso || '3º ESO'} y le cuesta ${D.asig(p.asig[0]).nombre.toLowerCase()}. ¿Tendrías hueco ${d0 ? 'el ' + d0 : 'esta semana'} por la tarde para una primera clase a prueba?`);
+          : `Hola, ${p.nombre.split(' ')[0]}. ${esAlumno ? (hijo.curso ? `Estoy en ${hijo.curso} y me cuesta` : 'Me cuesta') : (hijo.curso ? `Mi hijo está en ${hijo.curso} y le cuesta` : 'A mi hijo le cuesta')} ${D.asig(p.asig[0]).nombre.toLowerCase()}. ¿Tendrías hueco ${d0 ? 'el ' + d0 : 'esta semana'} por la tarde para una primera clase a prueba?`);
       const inp = $('#fMsj input'); inp.value = ''; inp.focus();
       for (let i = 1; i <= t.length; i += 2) { inp.value = t.slice(0, i); await IA.espera(8); }
       inp.value = t;
@@ -1929,10 +1937,15 @@ D.listo.then(async () => {
       const asig = ex ? ex.asignatura : asigTxt ? asigTxt.id : 'mat';
       // Lo que más le cuesta en esa asignatura según los informes de sus profes (si no hay, de cualquiera)
       const deAsig = INFORMES.filter(r => { const p = D.profe(r.profe); return p && p.asig.includes(asig); });
-      const temas = [...new Set([ex && ex.tema, ...(deAsig.length ? deAsig : INFORMES).slice(0, 3).flatMap(r => [r.cuesta.replace(/\.$/, ''), r.tema])].filter(Boolean))].slice(0, 3);
+      // El curso del perfil (el del hijo del examen, si hay varios): si no hay informes, salen los temas típicos de ese curso
+      const alumnoEx = (ex && ex.alumno && (s.hijos || []).find(h => h && h.nombre === ex.alumno)) || hijo;
+      const cursoEx = alumnoEx && U.CURSOS.includes(alumnoEx.curso) ? alumnoEx.curso : '';
+      const deInformes = [...new Set([ex && ex.tema, ...(deAsig.length ? deAsig : INFORMES).slice(0, 3).flatMap(r => [r.cuesta.replace(/\.$/, ''), r.tema])].filter(Boolean))];
+      const temas = [...new Set([...deInformes, ...IA.temasDeCurso(asig, cursoEx)])].slice(0, 3);
       if (ex && diasHasta(ex.fecha) === 0) return { txt: `El examen de ${asigNom(asig).toLowerCase()} es hoy. Ya no toca estudiar más: un repaso ligero de los resúmenes, desayunar bien y confiar en lo trabajado. ¡Mucho ánimo!` };
       const pl = IA.plan({ asig, fecha: f, horas: 3, temas: temas.length ? temas : ["Repaso general"], porDias: true });
-      return { txt: `Hasta el examen ${ex ? 'de ' + asigNom(asig).toLowerCase() + ' ' : ''}del ${DIAS_L(f)} ${pl.dias === 1 ? 'queda 1 día' : `quedan ${pl.dias} días`}. Te propongo esto${INFORMES.length ? ', empezando por lo que más le cuesta según sus profes' : ''}:`,
+      const porQue = INFORMES.length ? `, empezando por lo que más ${esAlumno ? 'te' : 'le'} cuesta según ${esAlumno ? 'tus' : 'sus'} profes` : cursoEx && IA.temasDeCurso(asig, cursoEx).length ? `, con los temas de ${cursoEx}` : '';
+      return { txt: `Hasta el examen ${ex ? 'de ' + asigNom(asig).toLowerCase() + ' ' : ''}del ${DIAS_L(f)} ${pl.dias === 1 ? 'queda 1 día' : `quedan ${pl.dias} días`}. Te propongo esto${porQue}:`,
         extra: `<table class="mini-tabla">${pl.semanas.map(x => `<tr><td>${x.etiqueta ? may(x.etiqueta) : `Semana ${x.semana} · ${fmt(x.ini, { day: "numeric", month: "short" })}`}</td><td>${U.esc(x.tema)}</td></tr>`).join('')}</table>` };
     }
     if (/gast|pagad|dinero|cuanto llevamos/.test(t)) {
@@ -2084,7 +2097,7 @@ D.listo.then(async () => {
       Corrector.montar(el, { curso: cursoHijo, compacto: false });
     },
     asistente: () => {
-      $('#asisMsjs').innerHTML = `<div class="burbuja ia">Hola, ${U.esc(s.nombre)}. Tengo los informes, las clases y los pagos de ${U.esc(hijo.nombre)}. ¿Qué quieres saber?</div>`;
+      $('#asisMsjs').innerHTML = `<div class="burbuja ia">Hola, ${U.esc(s.nombre)}. Tengo ${esAlumno ? 'tus informes, tus clases y tus pagos' : `los informes, las clases y los pagos de ${U.esc(hijo.nombre)}`}${hijo.curso ? ` (${U.esc(hijo.curso)})` : ''}. ¿Qué quieres saber?</div>`;
       $('#asisSug').onclick = e => { const b = e.target.closest('button'); if (b) preguntar(b.textContent); };
       $('#fAsis').onsubmit = e => { e.preventDefault(); const i = e.target.querySelector('input'); const q = i.value.trim(); if (q) { i.value = ''; preguntar(q); } };
       if (preguntaPendiente) { const q = preguntaPendiente; preguntaPendiente = null; preguntar(q); }
@@ -2178,6 +2191,8 @@ D.listo.then(async () => {
           const hijos = tipo === 'alumno' ? [{ nombre: nombreYo, curso: fa.cursoAdulto.value }]
             : [...fa.querySelectorAll('.hijo-aj')].map(r => ({ nombre: r.querySelector('[data-hijo-nombre]').value.trim(), curso: r.querySelector('[data-hijo-curso]').value })).filter(h => h.nombre);
           if (tipo === 'familia' && !hijos.length) return U.tostada('Escribe el nombre de al menos un hijo');
+          const sinCurso = hijos.find(h => !h.curso);
+          if (sinCurso) return U.tostada(tipo === 'alumno' ? 'Elige tu curso' : `Elige el curso de ${sinCurso.nombre}`);
           conBoton(fa, async () => { await guardarCuenta({ tipo, hijos }); U.tostada('Guardado'); });
         };
       }

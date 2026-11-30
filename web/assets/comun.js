@@ -82,6 +82,23 @@
   // Sesión simulada (en la versión real: Supabase Auth)
   function sesion() { try { return JSON.parse(localStorage.getItem('sesion') || 'null'); } catch (e) { return null; } }
 
+  // Cursos que se eligen al crear la cuenta (y en Ajustes). Forman parte del perfil del alumno.
+  const CURSOS = ['1º Primaria', '2º Primaria', '3º Primaria', '4º Primaria', '5º Primaria', '6º Primaria', '1º ESO', '2º ESO', '3º ESO', '4º ESO',
+    '1º Bachillerato', '2º Bachillerato', 'FP Grado medio', 'FP Grado superior', 'Universidad', 'Adultos'];
+  // «3º ESO» → «ESO» (el nivel con el que filtra el buscador)
+  const nivelDeCurso = c => !c ? '' : /primaria/i.test(c) ? 'Primaria' : /\beso\b/i.test(c) ? 'ESO' : /bach/i.test(c) ? 'Bachillerato'
+    : /^fp\b/i.test(c) ? 'FP' : /universidad/i.test(c) ? 'Universidad' : /adult/i.test(c) ? 'Adultos' : '';
+  // El curso guardado en el perfil: el del alumno o, en una familia, el de sus hijos (nivel solo si todos van al mismo)
+  function cursoPerfil() {
+    const s = sesion(); if (!s || s.rol === 'profe') return null;
+    const todos = (s.hijos || []).filter(x => x && (x.nombre || x.curso));
+    const h = todos.filter(x => CURSOS.includes(x.curso));
+    // Si a alguno le falta el curso, no se adivina: mejor no filtrar
+    if (!h.length || h.length < todos.length) return null;
+    const niveles = [...new Set(h.map(x => nivelDeCurso(x.curso)))];
+    return { curso: h.length === 1 ? h[0].curso : null, nivel: niveles.length === 1 ? niveles[0] : '', quien: h.length === 1 ? h[0].nombre : null, alumno: s.rol === 'alumno', todos: h };
+  }
+
   const favs = () => { try { return JSON.parse(localStorage.getItem('favs') || '[]'); } catch (e) { return []; } };
   const alternarFav = id => { const f = favs(); const i = f.indexOf(id); i < 0 ? f.push(id) : f.splice(i, 1); try { localStorage.setItem('favs', JSON.stringify(f)); } catch (e) {} if (window.SUPA) SUPA.fav(id, i < 0).catch(() => {}); contarFavs(); return i < 0; };
   // Los profes guardados se ven en Mi panel → Mis profes (ya no hay pestaña «Guardados» en la cabecera)
@@ -431,5 +448,5 @@
     if (n.tagName === 'SELECT') combo(n); else if (n.querySelector && n.querySelector('select')) mejorar(n);
   }))).observe(document.body, { childList: true, subtree: true });
 
-  window.U = { cara, estrellas, coma, modoTxt, placa, tarjetaProfe, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
+  window.U = { cara, estrellas, coma, modoTxt, placa, tarjetaProfe, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
 })();

@@ -71,6 +71,9 @@
         <label class="campo"><span>Contraseña</span><input class="entrada" type="password" name="clave" autocomplete="new-password" minlength="8" required><p class="ayuda">Mínimo 8 caracteres.</p></label>
         <label class="campo"><span>Tu barrio <span class="suave">(para enseñarte lo más cerca)</span></span><select class="entrada" name="zona" id="zona"></select></label>
       </div>
+      <div id="bloqueAlumno" class="campos" style="margin-top:16px" hidden>
+        <label class="campo"><span>Tu curso</span><select class="entrada" name="cursoAlumno" id="cursoAlumno"></select><p class="ayuda">Se queda en tu perfil: con él te enseñamos profes de tu nivel y te preparamos los planes de estudio. Lo puedes cambiar en Ajustes.</p></label>
+      </div>
       <div id="bloqueHijos" style="margin-top:22px">
         <p style="font-weight:650">Tus hijos <span class="suave" style="font-weight:400">— los mensajes con profes llegan a tu cuenta</span></p>
         <div id="hijos" class="campos" style="margin-top:10px"></div>
@@ -102,18 +105,20 @@
   document.querySelector('.pestanas').onclick = e => { const b = e.target.closest('button'); if (b) pestana(b.dataset.t); };
   if (U.param('alta')) pestana('alta');
 
-  const CURSOS = ['1º Primaria', '2º Primaria', '3º Primaria', '4º Primaria', '5º Primaria', '6º Primaria', '1º ESO', '2º ESO', '3º ESO', '4º ESO', '1º Bachillerato', '2º Bachillerato', 'FP Grado medio', 'FP Grado superior', 'Universidad'];
+  // El curso se elige siempre (no viene uno puesto por defecto) y se guarda en el perfil
+  const opcCursos = (adulto = false) => '<option value="">Elige…</option>' + U.CURSOS.filter(c => !adulto || !/primaria/i.test(c)).map(c => `<option>${c}</option>`).join('');
+  $('#cursoAlumno').innerHTML = opcCursos(true);
   const anadirHijo = () => {
     const d = document.createElement('div'); d.className = 'hijo';
     d.innerHTML = `<label class="campo"><span>Nombre</span><input class="entrada" name="hijo"></label>
-      <label class="campo"><span>Curso</span><select class="entrada" name="curso">${CURSOS.map(c => `<option>${c}</option>`).join('')}</select></label>
+      <label class="campo"><span>Curso</span><select class="entrada" name="curso">${opcCursos()}</select></label>
       <button type="button" class="quitar" aria-label="Quitar">×</button>`;
     d.querySelector('.quitar').onclick = () => { if ($('#hijos').children.length > 1) d.remove(); };
     $('#hijos').append(d);
   };
   anadirHijo();
   $('#otroHijo').onclick = anadirHijo;
-  fA.addEventListener('change', e => { if (e.target.name === 'tipo') $('#bloqueHijos').hidden = e.target.value !== 'familia'; });
+  fA.addEventListener('change', e => { fA.querySelector('.error').textContent = ''; if (e.target.name === 'tipo') { const adulto = e.target.value === 'alumno'; $('#bloqueHijos').hidden = adulto; $('#bloqueAlumno').hidden = !adulto; } });
 
   const err = (f, t) => { f.querySelector('.error').textContent = t; return false; };
   const ocupado = (f, on, txt) => { const b = f.querySelector('button.boton:not([type=button])'); b.disabled = on; if (txt) b.textContent = txt; };
@@ -136,8 +141,17 @@
     if (!/^\S+@\S+\.\S+$/.test(v('correo'))) return err(fA, 'Escribe un correo válido.');
     if (fA.clave.value.length < 8) return err(fA, 'La contraseña necesita al menos 8 caracteres.');
     const tipo = fA.tipo.value;
-    const hijos = [...document.querySelectorAll('.hijo')].map(h => ({ nombre: h.querySelector('[name=hijo]').value.trim(), curso: h.querySelector('[name=curso]').value })).filter(h => h.nombre);
-    if (tipo === 'familia' && !hijos.length) return err(fA, 'Añade al menos el nombre de un hijo.');
+    let hijos;
+    if (tipo === 'alumno') {
+      // El alumno adulto se guarda como su propio «alumno», con su curso: así lo usan el buscador, los planes y los profes
+      if (!fA.cursoAlumno.value) return err(fA, 'Elige tu curso.');
+      hijos = [{ nombre: v('nombre'), curso: fA.cursoAlumno.value }];
+    } else {
+      hijos = [...document.querySelectorAll('.hijo')].map(h => ({ nombre: h.querySelector('[name=hijo]').value.trim(), curso: h.querySelector('[name=curso]').value })).filter(h => h.nombre);
+      if (!hijos.length) return err(fA, 'Añade al menos el nombre de un hijo.');
+      const sinCurso = hijos.find(h => !h.curso);
+      if (sinCurso) return err(fA, `Elige el curso de ${sinCurso.nombre}.`);
+    }
     if (!fA.terminos.checked) return err(fA, 'Acepta los términos y la política de privacidad.');
     if (!window.SUPA) return err(fA, 'No hay conexión con el servidor. Inténtalo en un rato.');
     ocupado(fA, true, 'Creando cuenta…');
