@@ -47,7 +47,7 @@ Lo futurista está en lo que hace, no en la decoración: nada de brillos, degrad
 - `web/assets/app.js` (lo carga `comun.js`): registra el service worker; tarjeta «Ten ClasUno en tu móvil» en el móvil desde la segunda visita («Ahora no» la quita 14 días; también deslizándola); fila **Instalar la app** en la hoja «Más»; en iPhone/iPad, guía de 3 pasos (Compartir → Añadir a pantalla de inicio). Abierta desde el icono: pantalla de arranque, sin pie de web y, con sesión, directa a Mi panel. La barra de estado sigue el tema claro/oscuro.
 - `web/_headers` (Netlify) evita que `sw.js` y el manifiesto se queden en caché.
 - Solo funciona en `https` o en `localhost`. El navegador integrado de Claude no deja registrar service workers: para probarlo, Chrome o el móvil.
-- Para las tiendas (App Store / Google Play) el siguiente paso sería envolver esto mismo con Capacitor o, en Android, con una TWA (Bubblewrap).
+- **App nativa para App Store y Google Play:** carpeta `app/` (Capacitor), ver `app/LEEME.md`. `web/vista-app.html` enseña cómo se ve en un iPhone o un Android.
 
 **Desplegables:** todos los `<select>` de la web se convierten solos (en `assets/comun.js`) en una casilla en la que se puede escribir: «cham» deja solo Chamartín y Chamberí, sin importar acentos ni mayúsculas, y «2 bach» encuentra «2º Bachillerato». El `<select>` de verdad sigue dentro, oculto, así que el resto del código no cambia. Para dejar uno normal, ponle `data-nativo`.
 

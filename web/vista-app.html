@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClasUno en el móvil</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml">
+<style>
+/* Vista previa de ClasUno como app en un iPhone o un Android. La app de dentro es la web real (mismas páginas, mismos datos). */
+:root{--fondo:#E9E9E6;--tinta:#0C0D10;--tinta-2:#62666F;--linea:#D5D5D1;--hoja:#fff;--azul:#2346F5;--sal:cubic-bezier(.16,1,.3,1)}
+@media (prefers-color-scheme:dark){:root{--fondo:#0B0C0E;--tinta:#F1F2F4;--tinta-2:#A2A8B2;--linea:#2C3036;--hoja:#16181C;--azul:#7D93FF}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--fondo);color:var(--tinta);font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  display:grid;grid-template-columns:auto minmax(260px,380px);gap:56px;align-items:center;justify-content:center;padding:28px 24px}
+/* ---------- Teléfono ---------- */
+.escala{width:calc(417px * var(--k));height:calc(876px * var(--k))}
+.movil{--k:1;width:417px;height:876px;transform:scale(var(--k));transform-origin:0 0;position:relative;border-radius:68px;padding:12px;
+  background:linear-gradient(145deg,#3A3B3F,#1B1C1F 40%,#2B2C30);box-shadow:0 0 0 1.5px #55565B inset,0 40px 80px -30px rgba(0,0,0,.55),0 12px 30px -12px rgba(0,0,0,.4)}
+.movil::before,.movil::after{content:"";position:absolute;width:4px;border-radius:2px;background:#2A2B2F}
+.movil::before{left:-3px;top:180px;height:64px;box-shadow:0 84px 0 #2A2B2F}
+.movil::after{right:-3px;top:230px;height:100px}
+.pantalla{position:relative;width:393px;height:852px;border-radius:56px;overflow:hidden;background:#000;isolation:isolate}
+/* Barra de estado */
+.estado{position:absolute;inset:0 0 auto;height:54px;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 46px;
+  font:600 16.5px/1 -apple-system,"SF Pro Text",Geist,sans-serif;letter-spacing:-.01em;color:var(--c-estado,#fff);transition:color .4s,background .4s;background:var(--f-estado,transparent);pointer-events:none}
+.estado .ico{display:flex;gap:6px;align-items:center}
+.estado svg{height:12px;fill:currentColor}
+.isla{position:absolute;top:11px;left:50%;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000;z-index:6}
+.android .isla{width:12px;height:12px;margin-left:-6px;top:16px;border-radius:50%}
+.android .estado{padding:4px 26px 0 30px;font-size:14px;height:40px}
+.android .movil{border-radius:44px}.android .pantalla{border-radius:34px}
+/* Raya de abajo (volver al inicio) */
+.raya{position:absolute;bottom:8px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:var(--c-estado,#fff);z-index:7;opacity:.85;cursor:pointer;transition:background .4s}
+.raya::after{content:"";position:absolute;inset:-14px -20px}
+/* Pantalla de inicio */
+.inicio{position:absolute;inset:0;background-color:#1F2A44;background-image:radial-gradient(120% 80% at 20% 10%,#5B78FF 0,transparent 55%),radial-gradient(120% 90% at 90% 100%,#0B0C0E 0,transparent 60%);background-size:cover;background-position:center;display:flex;flex-direction:column;padding:72px 24px 30px;transition:transform .5s var(--sal),filter .5s}
+.inicio::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.05) 40%,rgba(0,0,0,.35))}
+.inicio>*{position:relative}
+.reloj{color:#fff;text-align:center;margin-top:10px}
+.reloj small{display:block;font-size:17px;font-weight:550;opacity:.9}
+.reloj b{display:block;font-size:84px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.rejilla{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:22px 0;justify-items:center;margin-bottom:26px}
+.app-ico{display:grid;justify-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;color:#fff;font:500 12px Geist,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.app-ico img{width:62px;height:62px;border-radius:15px;box-shadow:0 6px 16px -6px rgba(0,0,0,.5);transition:transform .2s}
+.app-ico:active img{transform:scale(.9)}
+.toca{grid-column:1/-1;justify-self:center;margin-top:6px;font-size:13px;color:#fff;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:7px 14px;border-radius:99px;animation:latido 2s ease-in-out infinite}
+@keyframes latido{50%{transform:translateY(-4px)}}
+.dock{display:flex;justify-content:center;padding:14px;border-radius:32px;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
+.dock .app-ico span{display:none}
+/* La app: sale del icono y se cierra hacia él */
+.app{position:absolute;inset:0;z-index:3;background:#0B0C0E;border-radius:56px;overflow:hidden;transform-origin:var(--ox,50%) var(--oy,50%);
+  transform:scale(.16);opacity:0;pointer-events:none;transition:transform .6s var(--sal),opacity .35s,border-radius .6s var(--sal)}
+.abierta .app{transform:none;opacity:1;pointer-events:auto;border-radius:0}
+.abierta .inicio{transform:scale(.92);filter:blur(6px) brightness(.7)}
+.app iframe{position:absolute;left:0;right:0;bottom:0;top:var(--alto-estado,54px);width:100%;height:calc(100% - var(--alto-estado,54px));border:0;background:var(--f-estado,#fff);opacity:0;transition:opacity .35s}
+.app.lista iframe{opacity:1}
+.arranque{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;color:#F2F3F5;font-weight:650;font-size:19px;transition:opacity .4s}
+.arranque img{width:92px;height:92px;border-radius:22px}
+.app.lista .arranque{opacity:0;pointer-events:none}
+/* ---------- Mandos ---------- */
+.mandos h1{font-size:34px;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}
+.mandos p{color:var(--tinta-2);font-size:16px;line-height:1.5;margin:0 0 22px}
+.grupo{margin-bottom:20px}
+.grupo h2{font-size:13px;font-weight:600;color:var(--tinta-2);margin:0 0 8px}
+.botones{display:flex;flex-wrap:wrap;gap:8px}
+.botones button{font:600 14.5px Geist,sans-serif;padding:9px 15px;border-radius:99px;border:1px solid var(--linea);background:var(--hoja);color:var(--tinta);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.botones button:hover{border-color:var(--tinta-2)}
+.botones button[aria-pressed="true"]{background:var(--tinta);color:var(--fondo);border-color:var(--tinta)}
+.nota{font-size:14px;color:var(--tinta-2);border-top:1px solid var(--linea);padding-top:16px;line-height:1.5}
+.nota b{color:var(--tinta)}
+@media (max-width:860px){body{grid-template-columns:1fr;justify-items:center;gap:28px}.mandos{max-width:417px}}
+</style>
+</head>
+<body>
+<div class="escala" id="escala">
+  <div class="movil" id="movil">
+    <div class="pantalla" id="pantalla">
+      <div class="isla"></div>
+      <div class="estado" id="estado"><span id="hora">9:41</span>
+        <span class="ico"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg>
+          <svg viewBox="0 0 16 12"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8 .4 10.4 10.4 0 0 0 .8 3.3L2 4.6a8.6 8.6 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.6 6.6 0 0 0 8 4a6.6 6.6 0 0 0-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3zm0 3.5c-.5 0-1 .2-1.3.5L8 11.2l1.3-1.4c-.3-.3-.8-.5-1.3-.5z"/></svg>
+          <svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="8" rx="2"/><path d="M25 4v4c.8-.3 1.3-1.1 1.3-2S25.8 4.3 25 4z" opacity=".4"/></svg></span></div>
+      <div class="inicio" id="inicio" style="background-image:url('https://images.unsplash.com/photo-1517971129774-8a2b38fa128e?auto=format&fit=crop&w=900&q=70'),radial-gradient(120% 80% at 20% 10%,#5B78FF 0,transparent 55%)">
+        <div class="reloj"><small id="fecha">lunes, 30 de noviembre</small><b id="hora-grande">9:41</b></div>
+        <div class="rejilla"><button class="app-ico" id="icono" type="button" aria-label="Abrir ClasUno"><img src="assets/marca/icono-512.png" alt=""><span>ClasUno</span></button>
+          <span class="toca">Toca el icono para abrirla</span></div>
+      </div>
+      <div class="app" id="app">
+        <div class="arranque"><img src="assets/marca/icono-512.png" alt=""><span>ClasUno</span></div>
+        <iframe id="marco" title="ClasUno"></iframe>
+      </div>
+      <div class="raya" id="raya" title="Volver a la pantalla de inicio"></div>
+    </div>
+  </div>
+</div>
+
+<section class="mandos">
+  <h1>ClasUno en el móvil</h1>
+  <p>Toca el icono para abrir la app. Dentro funciona todo como de verdad: menús, buscador, mapa, corrector de deberes y tu panel. La raya de abajo vuelve a la pantalla de inicio.</p>
+  <div class="grupo"><h2>Ir a</h2><div class="botones" id="pantallas">
+    <button type="button" data-p="index.html">Inicio</button><button type="button" data-p="buscar.html">Buscar profe</button>
+    <button type="button" data-p="deberes.html">Corregir deberes</button><button type="button" data-p="grupos.html">Grupos</button>
+    <button type="button" data-p="panel.html">Mi panel</button></div></div>
+  <div class="grupo"><h2>Teléfono</h2><div class="botones" id="tel">
+    <button type="button" data-t="ios" aria-pressed="true">iPhone</button><button type="button" data-t="android">Android</button></div></div>
+  <div class="grupo"><h2>Tema de la app</h2><div class="botones" id="tema">
+    <button type="button" data-tema="light">Claro</button><button type="button" data-tema="dark">Oscuro</button></div></div>
+  <p class="nota"><b>Lo que ves es la web real dentro del teléfono.</b> Para la App Store y Google Play se mete esta misma web en una app nativa (Capacitor) y se compila en un Mac con Xcode; por fuera y por dentro se vería así.</p>
+</section>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const pantalla = $('#pantalla'), app = $('#app'), marco = $('#marco'), icono = $('#icono');
+  let pagina = 'index.html', abierta = false;
+
+  // Hora y fecha de verdad
+  const pintarHora = () => {
+    const d = new Date(), h = d.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' });
+    $('#hora').textContent = h; $('#hora-grande').textContent = h;
+    $('#fecha').textContent = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  };
+  pintarHora(); setInterval(pintarHora, 15000);
+
+  // El teléfono cabe entero en la ventana
+  const ajustar = () => {
+    const k = Math.min(1, (innerHeight - 56) / 876, (innerWidth - 48) / 417);
+    $('#movil').style.setProperty('--k', k); $('#escala').style.setProperty('--k', k);
+  };
+  ajustar(); addEventListener('resize', ajustar);
+
+  // La barra de estado toma el color de la cabecera de la app
+  function colorEstado() {
+    try {
+      const doc = marco.contentDocument, cab = doc.querySelector('.cab') || doc.body;
+      const f = getComputedStyle(cab).backgroundColor, oscuro = doc.defaultView.getComputedStyle(doc.documentElement).colorScheme === 'dark';
+      pantalla.style.setProperty('--f-estado', f); pantalla.style.setProperty('--c-estado', oscuro ? '#fff' : '#000');
+    } catch (e) {}
+  }
+  function quitarEstado() { pantalla.style.removeProperty('--f-estado'); pantalla.style.removeProperty('--c-estado'); }
+
+  // Dentro del marco la web se comporta como instalada: sin pie, sin tarjeta de instalar y con el hueco de la raya de abajo
+  marco.addEventListener('load', () => {
+    try {
+      const doc = marco.contentDocument;
+      doc.documentElement.classList.add('app-instalada');
+      const st = doc.createElement('style');
+      st.textContent = '.tarjeta-instalar{display:none!important}html,*{scrollbar-width:none}::-webkit-scrollbar{display:none}.barra-app{padding-bottom:26px!important}body{padding-bottom:122px!important}.hoja-app-caja{padding-bottom:30px!important}';
+      doc.head.append(st);
+      // Quita la fila «Instalar la app» de «Más»: ya está instalada
+      if (doc.defaultView.ClasApp) doc.defaultView.ClasApp.puedeInstalar = () => false;
+      new doc.defaultView.MutationObserver(colorEstado).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      pagina = doc.location.pathname.split('/').pop() || 'index.html';
+      marcarPantalla();
+    } catch (e) {}
+    colorEstado();
+    if (abierta) setTimeout(() => app.classList.add('lista'), 250);
+  });
+
+  function abrir(p) {
+    const r = icono.querySelector('img').getBoundingClientRect(), base = pantalla.getBoundingClientRect(), k = base.width / 393;
+    app.style.setProperty('--ox', ((r.left + r.width / 2 - base.left) / k) + 'px'); app.style.setProperty('--oy', ((r.top + r.height / 2 - base.top) / k) + 'px');
+    if (p) pagina = p;
+    app.classList.remove('lista'); pantalla.classList.add('abierta'); abierta = true;
+    const destino = pagina + (pagina.includes('?') ? '' : '');
+    if (marco.getAttribute('src') !== destino) marco.setAttribute('src', destino);
+    else setTimeout(() => { app.classList.add('lista'); colorEstado(); }, 650);
+  }
+  function cerrar() {
+    if (!abierta) return; abierta = false;
+    pantalla.classList.remove('abierta'); quitarEstado();
+  }
+  icono.addEventListener('click', () => abrir());
+  $('#raya').addEventListener('click', cerrar);
+
+  function marcarPantalla() { document.querySelectorAll('#pantallas button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === pagina))); }
+  $('#pantallas').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (!abierta) return abrir(b.dataset.p);
+    pagina = b.dataset.p; marco.setAttribute('src', pagina); marcarPantalla();
+  });
+  $('#tel').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.body.classList.toggle('android', b.dataset.t === 'android');
+    pantalla.style.setProperty('--alto-estado', b.dataset.t === 'android' ? '40px' : '54px');
+    document.querySelectorAll('#tel button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
+  $('#tema').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    try { localStorage.setItem('tema', b.dataset.tema); marco.contentDocument.documentElement.dataset.theme = b.dataset.tema; } catch (x) {}
+    document.querySelectorAll('#tema button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    setTimeout(colorEstado, 50);
+  });
+  try { const t = localStorage.getItem('tema'); if (t) document.querySelector(`#tema [data-tema="${t}"]`)?.setAttribute('aria-pressed', 'true'); } catch (e) {}
+})();
+</script>
+</body>
+</html>

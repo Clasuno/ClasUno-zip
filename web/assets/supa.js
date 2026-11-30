@@ -1,6 +1,14 @@
 /* Conexión con Supabase (proyecto ClasUno, zlugjjcoatjdvvepilhx, organización Clasuno).
    La clave es la «publishable»: está hecha para ir en el navegador. La seguridad la ponen las reglas (RLS) de la base de datos.
    Si Supabase no responde o todavía no hay profes aprobados, la web sigue con los datos de ejemplo (D.modo = 'ejemplo'). */
+// Dirección pública de la web para los enlaces que salen fuera (correos, invitaciones a grupos).
+// En el navegador es la de la propia página; dentro de la app nativa (capacitor://localhost, https://localhost) es la web publicada.
+window.WEB_PUBLICA = 'https://clasuno.com/';
+window.urlWeb = (pagina = '') => {
+  const nativa = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+  return (nativa ? WEB_PUBLICA : location.origin + location.pathname.replace(/[^/]*$/, '')) + pagina;
+};
+
 window.SUPA = (() => {
   const URL_SB = 'https://zlugjjcoatjdvvepilhx.supabase.co';
   const KEY = 'sb_publishable_lOPLTjFBizSW4zwLd34L6w_B4GWWTAb';
@@ -130,7 +138,7 @@ window.SUPA = (() => {
   async function registrar({ email, clave, nombre, apellidos, rol, extra = {} }) {
     const { data, error } = await sb.auth.signUp({ email, password: clave, options: {
       data: { role: rol === 'profe' ? 'teacher' : 'student', first_name: nombre, last_name: apellidos, ...extra },
-      emailRedirectTo: location.origin + location.pathname.replace(/[^/]*$/, '') + (rol === 'profe' ? 'panel.html?rol=profe' : 'panel.html')
+      emailRedirectTo: urlWeb(rol === 'profe' ? 'panel.html?rol=profe' : 'panel.html')
     } });
     if (error) throw new Error(errorBonito(error));
     return data; // data.session es null si hay que confirmar el correo
@@ -142,7 +150,7 @@ window.SUPA = (() => {
   }
   async function salir() { await sb.auth.signOut(); try { localStorage.removeItem('sesion'); } catch (e) {} }
   async function recuperar(email) {
-    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname.replace(/[^/]*$/, '') + 'entrar.html' });
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: urlWeb('entrar.html') });
     if (error) throw new Error(errorBonito(error));
   }
 
@@ -359,7 +367,7 @@ window.SUPA = (() => {
   const datosCuenta = () => (usuario && usuario.user_metadata) || {};
   const correo = () => (usuario && usuario.email) || '';
   async function cambiarCorreo(nuevo) {
-    const { error } = await sb.auth.updateUser({ email: nuevo }, { emailRedirectTo: location.origin + location.pathname.replace(/[^/]*$/, '') + 'panel.html#ajustes' });
+    const { error } = await sb.auth.updateUser({ email: nuevo }, { emailRedirectTo: urlWeb('panel.html#ajustes') });
     if (error) throw new Error(errorBonito(error));
   }
   async function cambiarClave(nueva) { const { error } = await sb.auth.updateUser({ password: nueva }); if (error) throw new Error(errorBonito(error)); }

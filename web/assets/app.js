@@ -5,7 +5,16 @@
    - La barra de estado del móvil sigue el tema claro/oscuro elegido. */
 (() => {
   const html = document.documentElement;
-  const enApp = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true;
+  // Dentro de la app nativa (Capacitor, carpeta app/) no hay nada que instalar ni service worker: lo nativo va en nativo.js
+  const nativa = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+  if (nativa) {
+    const s = document.createElement('script'); s.src = 'assets/nativo.js'; document.body.append(s);
+    // Al abrir la app con la sesión iniciada, directa a Mi panel (solo la primera vez; luego «Inicio» sí lleva a la portada)
+    const pag = location.pathname.split('/').pop() || 'index.html';
+    if (pag === 'index.html' && !sessionStorage.getItem('arrancada') && window.U && U.sesion()) { sessionStorage.setItem('arrancada', '1'); location.replace('panel.html'); return; }
+    sessionStorage.setItem('arrancada', '1');
+  }
+  const enApp = () => nativa || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true;
   const ua = navigator.userAgent;
   const esIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const esSafariIOS = esIOS && /safari/i.test(ua) && !/crios|fxios|edgios|opios/i.test(ua);
@@ -44,7 +53,7 @@
   new MutationObserver(() => requestAnimationFrame(colorBarra)).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
 
   // ---------- Service worker ----------
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  if (!nativa && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
 

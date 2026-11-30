@@ -169,7 +169,7 @@ window.PanelGrupo = (() => {
   const enGrupo = () => G.ocupadas + (!real || G.dentro ? 1 : 0);
   const hayProfe = () => !!(profeDe(G) || G.profeInfo);
   const nombreProfe = () => (profeDe(G) || {}).nombre || (G.profeInfo || {}).nombre || '';
-  const enlaceGrupo = () => location.origin + location.pathname.replace(/grupo\.html$/, 'grupos.html') +
+  const enlaceGrupo = () => urlWeb('grupos.html') +
     (G.privado && G.codigo ? '?invitacion=' + encodeURIComponent(G.codigo) : '?grupo=' + encodeURIComponent(G.id));
   const cuando = () => (!G.dia || G.dia === 'Por decidir') ? 'Día por decidir' : G.dia + (G.hora && G.hora !== 'Por decidir' ? ' a las ' + G.hora : ' · hora por decidir');
 

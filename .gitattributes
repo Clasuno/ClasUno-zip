@@ -1,0 +1,3 @@
+# Scripts que se ejecutan en Linux/Mac (Codemagic): siempre con saltos de línea LF
+app/android/gradlew text eol=lf
+*.sh text eol=lf

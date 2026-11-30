@@ -1,0 +1,31 @@
+{
+  "name": "clasuno-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ClasUno como app nativa (iPhone y Android) con Capacitor. La app lleva dentro la web de ../web.",
+  "scripts": {
+    "web": "node scripts/copiar-web.mjs",
+    "sync": "node scripts/copiar-web.mjs && cap sync",
+    "iconos": "capacitor-assets generate --iconBackgroundColor \"#0B0C0E\" --iconBackgroundColorDark \"#0B0C0E\" --splashBackgroundColor \"#0B0C0E\" --splashBackgroundColorDark \"#0B0C0E\"",
+    "android": "node scripts/copiar-web.mjs && cap sync android && cap open android",
+    "ios": "node scripts/copiar-web.mjs && cap sync ios && cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/haptics": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/keyboard": "^7.0.0",
+    "@capacitor/share": "^7.0.0",
+    "@capacitor/splash-screen": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0"
+  },
+  "allowScripts": {
+    "sharp@0.32.6": true
+  }
+}

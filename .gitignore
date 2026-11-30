@@ -16,3 +16,23 @@ desktop.ini
 # Netlify / Vercel locales
 .netlify/
 .vercel/
+
+# App nativa (Capacitor): lo que se genera solo
+app/node_modules/
+app/www/
+app/ios/App/Pods/
+app/ios/App/App/public/
+app/ios/App/App/capacitor.config.json
+app/ios/App/App/config.xml
+app/android/app/src/main/assets/public/
+app/android/app/src/main/assets/capacitor.config.json
+app/android/app/src/main/assets/capacitor.plugins.json
+app/android/.gradle/
+app/android/build/
+app/android/app/build/
+app/android/local.properties
+app/android/.idea/
+*.keystore
+*.jks
+*.p12
+*.mobileprovision

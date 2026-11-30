@@ -32,3 +32,8 @@ Proyecto `zlugjjcoatjdvvepilhx` (organización Clasuno). La seguridad la ponen l
 - Familia: «Marta Prueba Familia» (`familia.prueba@clasuno.com`), hijo Lucas, 3º ESO, Chamberí.
 - Profe 2: «Javier Ortega Prueba Profe» (`profe2.prueba@clasuno.com`), Física y Química y Matemáticas, ESO y Bachillerato, Chamberí, 20 €/h. Creado y aprobado el 28-nov-2026 (sale en el buscador).
 Las contraseñas no se apuntan aquí.
+
+## App nativa (iPhone y Android)
+- `app/` — proyecto Capacitor que lleva dentro la web de `web/`. Detalle y pasos para publicar en `app/LEEME.md`.
+- Tras cambiar la web, `cd app && npm run sync` la copia a los proyectos nativos. Lo propio de la app va en `web/assets/nativo.js` (solo se carga dentro de la app).
+- Compilación en la nube con `codemagic.yaml` (se publica al crear una etiqueta `app-x.y.z`). Firmas y claves solo en Codemagic, nunca en el repositorio.
