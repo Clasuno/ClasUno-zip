@@ -26,7 +26,7 @@
   ];
   // Alumno o familia con la sesión iniciada: el Asistente IA (corrector) entra en la cabecera; «Cómo se paga» queda en el pie
   const NAV_FAMILIA = [
-    ['buscar.html', 'Buscar profesor'], ['grupos.html', 'Grupos de estudio'], ['panel.html#corrector', 'Asistente IA'], ['ayuda.html', 'Ayuda']
+    ['buscar.html', 'Buscar profesor'], ['grupos.html', 'Grupos de estudio'], ['panel.html#corrector', 'Corregir deberes'], ['ayuda.html', 'Ayuda']
   ];
   const esProfe = () => { const s = sesion(); return !!(s && s.rol === 'profe'); };
   const actualNav = (h, grupo) => {
@@ -230,13 +230,13 @@
     flecha: '<path d="m9 6 6 6-6 6"/>'
   };
   const BARRA = {
-    visita: [['index.html', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['grupos.html', 'Grupos', 'grupos'], ['deberes.html', 'Asistente', 'ia'], ['#mas', 'Más', 'mas']],
+    visita: [['index.html', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['grupos.html', 'Grupos', 'grupos'], ['deberes.html', 'Deberes', 'ia'], ['#mas', 'Más', 'mas']],
     familia: [['panel.html#inicio', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['panel.html#mensajes', 'Mensajes', 'mensajes'], ['panel.html#calendario', 'Calendario', 'calendario'], ['#mas', 'Más', 'mas']],
     profe: [['panel.html#inicio', 'Inicio', 'inicio'], ['panel.html#mensajes', 'Mensajes', 'mensajes'], ['panel.html#calendario', 'Calendario', 'calendario'], ['panel.html#solicitudes', 'Solicitudes', 'solicitudes'], ['#mas', 'Más', 'mas']]
   };
   const MAS = {
     visita: [['entrar.html', 'Entrar', 'entrar'], ['entrar.html?alta=familia', 'Crear cuenta de familia', 'persona'], ['dar-clases.html', 'Quiero dar clases', 'clases'], ['como-se-paga.html', 'Cómo se paga', 'pagos'], ['ayuda.html', 'Ayuda', 'ayuda']],
-    familia: [['panel.html#corrector', 'Asistente IA', 'ia'], ['panel.html#profes', 'Mis profes', 'persona'], ['panel.html#grupos', 'Mis grupos', 'grupos'], ['grupos.html', 'Buscar grupos de estudio', 'buscar'], ['panel.html#informes', 'Informes de clase', 'informes'],
+    familia: [['panel.html#corrector', 'Deberes', 'ia'], ['panel.html#profes', 'Mis profes', 'persona'], ['panel.html#grupos', 'Mis grupos', 'grupos'], ['grupos.html', 'Buscar grupos de estudio', 'buscar'], ['panel.html#informes', 'Informes de clase', 'informes'],
       ['panel.html#asistente', 'Seguimiento', 'seguimiento'], ['panel.html#pagos', 'Pagos y bonos', 'pagos'], ['panel.html#ajustes', 'Ajustes', 'ajustes'], ['ayuda.html', 'Ayuda', 'ayuda']],
     profe: [['panel.html#perfil', 'Mi perfil', 'persona'], ['panel.html#preparar', 'Preparar clase', 'preparar'], ['panel.html#informe', 'Escribir informe', 'escribir'], ['panel.html#estadisticas', 'Estadísticas', 'informes'], ['panel.html#alumnos', 'Mis alumnos', 'grupos'],
       ['panel.html#ingresos', 'Ingresos', 'ingresos'], ['panel.html#ajustes', 'Ajustes', 'ajustes'], ['ayuda.html', 'Ayuda', 'ayuda']]

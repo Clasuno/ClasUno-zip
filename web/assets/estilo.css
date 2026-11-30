@@ -1,8 +1,8 @@
 /* ==========================================================
-   ClasUno · estilo común — «cuaderno editorial»
-   Papel crema, tinta, verde pizarra de marca y rojo tomate para subrayar.
-   Titulares en serif (Newsreader), texto en Schibsted Grotesk.
-   Esquinas pequeñas, líneas finas, poca sombra: parece impreso, no «app de IA».
+   ClasUno · estilo común — editorial y sobrio
+   Papel crema, tinta casi negra, verde pizarra de marca. Titulares en serif (Newsreader),
+   texto en Schibsted Grotesk. Esquinas pequeñas, líneas finas y sombras suaves.
+   Sin adornos: nada de garabatos, sellos ni efectos llamativos.
    Los nombres de las variables se mantienen (--butano = color de marca) para no tocar cada página.
    ========================================================== */
 :root{
@@ -44,9 +44,6 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--papel);color:var(--tinta);font-family:var(--f);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"ss01"}
 /* Grano de papel muy suave detrás de todo */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--grano);opacity:.22;mix-blend-mode:multiply}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body::before{opacity:.5;mix-blend-mode:screen;filter:invert(1)}}
-:root[data-theme="dark"] body::before{opacity:.5;mix-blend-mode:screen;filter:invert(1)}
 ::selection{background:var(--sol);color:#1D1B16}
 img,svg{display:block;max-width:100%}
 a{color:inherit}
@@ -71,8 +68,8 @@ h3{font-size:var(--t-tarjeta);font-weight:650;letter-spacing:-.015em;line-height
 .t-pagina{font-size:var(--t-pagina)!important}
 .t-app{font-size:var(--t-app)!important}
 .t-seccion{font-size:var(--t-seccion)!important;letter-spacing:-.02em}
-/* Frase clave de un título: cursiva en rojo tomate con un trazo de rotulador debajo */
-.clave{font-style:italic;color:var(--tomate);background:var(--trazo) no-repeat 0 96%/100% .2em;padding-bottom:.04em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* Frase clave de un título: en cursiva y en el color de marca */
+.clave{font-style:italic;color:var(--butano);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 /* Subrayado fosforito (para resaltar dentro de un texto) */
 .fosfo{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--sol) 70%,transparent) 58% 92%,transparent 92%);padding:0 .08em}
 /* Nota escrita a mano en el margen */
@@ -91,11 +88,11 @@ p{margin:0}
 .logo{display:flex;align-items:center;text-decoration:none;flex:none;color:var(--tinta);border-radius:6px}
 .logo svg{height:26px;width:auto}
 .logo .punto-logo{fill:var(--tomate);transform-box:fill-box;transform-origin:center;transition:transform .5s var(--rebote)}
-.logo:hover .punto-logo{transform:scale(1.35) translateY(-8%)}
+
 .pie .logo svg{height:30px}
 .nav{display:flex;gap:2px;margin-left:auto;align-items:center}
 .nav a{position:relative;text-decoration:none;font-weight:500;font-size:15px;padding:8px 12px;border-radius:8px;color:var(--tinta-2);transition:color .2s}
-.nav a:not(.boton)::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:.32em;background:var(--trazo) no-repeat 0 100%/100% 100%;clip-path:inset(0 100% 0 0);transition:clip-path .45s var(--sal)}
+.nav a:not(.boton)::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:1.5px;background:currentColor;clip-path:inset(0 100% 0 0);transition:clip-path .45s var(--sal)}
 .nav a:not(.boton):hover{color:var(--tinta)}
 .nav a:not(.boton):hover::after,.nav a[aria-current="page"]:not(.boton)::after{clip-path:inset(0 0 0 0)}
 .nav a[aria-current="page"]{color:var(--tinta)}
@@ -194,14 +191,14 @@ html.con-hoja{overflow:hidden}
   font-weight:600;letter-spacing:-.005em;padding:12px 21px;border-radius:10px;text-decoration:none;
   transition:background .2s,transform .25s var(--sal),box-shadow .25s var(--sal),border-color .2s}
 @media (hover:hover){
-  .boton:hover{background:var(--butano-2);transform:translate(-2px,-2px);box-shadow:var(--sombra-dura)}
-  .boton.sec:hover{background:var(--hoja);border-color:var(--tinta)}
+  .boton:hover{background:var(--butano-2)}
+  .boton.sec:hover{background:var(--papel-2);border-color:var(--tinta-2)}
 }
-.boton:active{transform:translate(0,0);box-shadow:0 0 0 var(--tinta);transition-duration:.08s}
+.boton:active{transform:scale(.98);transition-duration:.08s}
 .boton.sec{background:var(--hoja);color:var(--tinta);border-color:var(--linea-2)}
 .boton.placa{background:var(--tinta);color:var(--papel)}
 .boton.peq{padding:7px 13px;font-size:14px;border-radius:8px}
-.boton.peq:hover{box-shadow:2px 2px 0 var(--tinta);transform:translate(-1px,-1px)}
+
 .boton[disabled]{opacity:.45;pointer-events:none}
 .enlace-btn{background:none;border:0;padding:0;font-weight:600;color:var(--butano);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;transition:text-decoration-color .2s,color .2s}
 .enlace-btn:hover{color:var(--tomate)}
@@ -281,12 +278,12 @@ input[type=range]{width:100%;accent-color:var(--butano)}
 .etiqueta.ok{background:color-mix(in srgb,var(--ok) 13%,transparent);color:var(--ok)}
 .etiqueta.naranja{background:var(--tomate-claro);color:var(--tomate)}
 .kicker{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:650;color:var(--tinta-2);margin-bottom:14px;letter-spacing:.14em;text-transform:uppercase}
-.kicker::before{content:"";width:22px;height:2px;background:var(--tomate);flex:none}
+.kicker::before{content:"";width:22px;height:1px;background:currentColor;opacity:.6;flex:none}
 
 /* ---------- Tarjetas ---------- */
 .hoja{background:var(--hoja);border:1px solid var(--linea);border-radius:var(--r);box-shadow:var(--sombra)}
 .tarjeta-profe{display:grid;grid-template-columns:60px 1fr auto;gap:14px;padding:18px;align-items:start;text-decoration:none;transition:box-shadow .3s var(--sal),border-color .2s,transform .3s var(--sal);position:relative}
-.tarjeta-profe:hover,.tarjeta-profe.foco{border-color:var(--tinta);box-shadow:4px 4px 0 var(--tinta);transform:translate(-2px,-2px)}
+.tarjeta-profe:hover,.tarjeta-profe.foco{border-color:var(--linea-2);box-shadow:0 1px 2px rgba(60,45,20,.06),0 18px 40px -18px rgba(60,45,20,.32)}
 .cara{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-weight:650;font-size:20px;color:#fff;position:relative;flex:none;letter-spacing:-.02em}
 .cara.g{width:112px;height:112px;font-size:38px}
 .cara.p{width:40px;height:40px;font-size:14px}
@@ -309,7 +306,7 @@ input[type=range]{width:100%;accent-color:var(--butano)}
 .seccion{padding:clamp(64px,9vw,120px) 0}
 .seccion.tinta{background:var(--pizarra);color:var(--tiza)}
 .seccion.tinta .suave{color:var(--tiza-2)}
-.seccion.tinta .clave{color:var(--sol);background-image:none;text-decoration:underline wavy color-mix(in srgb,var(--sol) 70%,transparent);text-decoration-thickness:2px;text-underline-offset:.18em}
+.seccion.tinta .clave{color:var(--sol)}
 .seccion.tinta .hoja{color:var(--tinta)}
 .regla{border:0;border-top:1px solid var(--linea);margin:0}
 .foto{border-radius:var(--r);overflow:hidden;background:var(--papel-2)}
@@ -350,7 +347,7 @@ html.mapa-abierto,html.mapa-abierto body{overflow:hidden}
 /* Pie en verde pizarra, con tiza */
 .pie{--tinta:var(--tiza);--tinta-2:var(--tiza-2);--linea:color-mix(in srgb,var(--tiza) 16%,transparent);
   position:relative;overflow:hidden;padding:72px 0 40px;margin-top:40px;background:var(--pizarra);color:var(--tiza)}
-.pie::after{content:"clasuno.";position:absolute;right:-.04em;bottom:-.26em;font-family:var(--serif);font-style:italic;font-size:clamp(120px,22vw,320px);line-height:1;letter-spacing:-.05em;
+
   color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--tiza) 20%,transparent);pointer-events:none;white-space:nowrap}
 .pie .envoltura{position:relative;z-index:1}
 .pie .logo{color:var(--tiza)}

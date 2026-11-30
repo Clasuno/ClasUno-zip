@@ -3,151 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Clases particulares con asistente</title>
+<title>ClasUno · Clases particulares en Madrid</title>
 <meta name="description" content="Cuéntanos qué le pasa con los estudios y te proponemos profes de tu barrio, un plan hasta el examen y un resumen después de cada clase.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&family=Caveat:wght@500..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#F4EEE2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15130F" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
-/* Etiqueta de cada apartado: número de sección en cursiva roja, raya y nombre en versalitas */
+/* Etiqueta de cada apartado: número de sección, raya fina y nombre en versalitas */
 main{counter-reset:apartado}
 .etq-ia{display:inline-flex;align-items:center;gap:12px;font-size:12.5px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta-2);margin-bottom:22px}
-.seccion .etq-ia::before,.personas .etq-ia::before{counter-increment:apartado;content:counter(apartado,decimal-leading-zero);font-family:var(--serif);font-style:italic;font-weight:500;font-size:22px;letter-spacing:0;text-transform:none;color:var(--tomate);line-height:1}
-.etq-ia i{width:26px;height:1.5px;background:currentColor;opacity:.6;transform-origin:0 50%}
+.seccion .etq-ia::before,.personas .etq-ia::before{counter-increment:apartado;content:counter(apartado,decimal-leading-zero);font-variant-numeric:tabular-nums;letter-spacing:.06em;color:var(--butano)}
+.etq-ia i{width:26px;height:1px;background:currentColor;opacity:.5;transform-origin:0 50%}
 .seccion h2{max-width:860px}
 .entradilla{font-size:19px;color:var(--tinta-2);max-width:640px;margin-top:20px;line-height:1.6}
 
-/* ---------- Animaciones al hacer scroll ---------- */
-/* Barra de progreso de lectura */
-.barra-scroll{position:fixed;top:0;left:0;right:0;height:3px;z-index:1001;pointer-events:none;background:var(--tomate);transform-origin:0 50%;transform:scaleX(var(--prog,0))}
-/* Piezas que entran: cada una con su forma */
-.js-anim .rv{opacity:0;transition:opacity .9s var(--sal),transform 1.2s var(--sal),filter .9s var(--sal),clip-path 1.4s var(--sal);transition-delay:var(--d,0ms)}
-.js-anim .rv.sube{transform:translateY(44px)}
-.js-anim .rv.izq{transform:translate3d(-80px,24px,0) rotate(-2deg)}
-.js-anim .rv.der{transform:translate3d(80px,24px,0) rotate(2deg)}
-.js-anim .rv.zoom{transform:perspective(1400px) rotateX(18deg) translateY(60px) scale(.94);transform-origin:50% 0}
-.js-anim .rv.carta{transform:perspective(900px) rotateX(-40deg) translateY(60px);transform-origin:50% 100%}
-.js-anim .rv.pastilla{transform:translateY(16px) scale(.7);transition-timing-function:var(--sal),var(--rebote)}
-.js-anim .rv.cortina{opacity:1;clip-path:inset(16% 12% 16% 12% round 60px)}
-.js-anim .rv.cortina img{transform:scale(1.4);transition:transform 2s var(--sal) var(--d,0ms)}
-.js-anim .rv.dentro{opacity:1;transform:none;filter:none;clip-path:inset(0 round var(--r))}
-.js-anim .rv.cortina.dentro img{transform:none}
+/* ---------- Animaciones al hacer scroll: sobrias, solo aparecer y subir un poco ---------- */
+.js-anim .rv{opacity:0;transition:opacity .8s var(--sal),transform .9s var(--sal);transition-delay:var(--d,0ms)}
+.js-anim .rv.sube,.js-anim .rv.izq,.js-anim .rv.der,.js-anim .rv.zoom,.js-anim .rv.carta{transform:translateY(24px)}
+.js-anim .rv.pastilla{transform:translateY(8px)}
+.js-anim .rv.cortina{transform:translateY(24px)}
+.js-anim .rv.dentro{opacity:1;transform:none}
 .js-anim .rv.dentro.vacio{opacity:.35}
 /* La raya de la etiqueta se dibuja de izquierda a derecha */
-.js-anim .etq-ia.rv i{transform:scaleX(0);transition:transform .9s var(--sal) calc(var(--d,0ms) + 250ms)}
+.js-anim .etq-ia.rv i{transform:scaleX(0);transition:transform .9s var(--sal) calc(var(--d,0ms) + 200ms)}
 .js-anim .etq-ia.rv.dentro i{transform:none}
-/* Los ✓ de seguridad aparecen girando */
-.js-anim .personas li.rv::before{transform:scale(0) rotate(-120deg);transition:transform .7s var(--rebote) calc(var(--d,0ms) + 200ms)}
-.js-anim .personas li.rv.dentro::before{transform:none}
-/* Títulos: cada palabra sube desde detrás de una línea */
+/* Títulos: las palabras suben suavemente, una detrás de otra */
 .js-anim .tit .pal{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .14em;margin:0 -.04em -.14em}
-.js-anim .tit .pal > span{display:inline-block;transform:translateY(110%) rotate(6deg);transform-origin:0 100%;transition:transform 1.1s var(--sal);transition-delay:calc(var(--d,0ms) + var(--k) * 55ms)}
+.js-anim .tit .pal > span{display:inline-block;transform:translateY(105%);transition:transform .9s var(--sal);transition-delay:calc(var(--d,0ms) + var(--k) * 40ms)}
 .js-anim .tit.dentro .pal > span{transform:none}
-/* Fotos con un poco de profundidad al hacer scroll */
-.js-anim .personas .foto img,.js-anim .puerta img{scale:1.14}
-/* La sección oscura se abre hasta ocupar todo el ancho */
-.js-anim .seccion.oscura{clip-path:inset(0 calc((1 - var(--abre,1)) * 6vw) round calc((1 - var(--abre,1)) * 56px))}
-.hechos b{font-variant-numeric:tabular-nums;transform-origin:0 70%}
+.hechos b{font-variant-numeric:tabular-nums}
 .js-anim main{overflow-x:clip}
-@media (max-width:960px){.js-anim .rv.izq,.js-anim .rv.der{transform:translateY(50px) scale(.97)}}
+/* Frase clave en la sección oscura */
+.oscura .clave{color:var(--sol)}
 
-/* Lo importante de cada título (estilo .clave en estilo.css): el trazo de rotulador se dibuja cuando ya han subido las palabras */
-.js-anim .tit .clave{background-size:0% .2em;transition:background-size 1s cubic-bezier(.6,0,.2,1) var(--fin,0ms)}
-.js-anim .tit.dentro .clave{background-size:100% .2em}
-.oscura .clave{color:var(--sol);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'%3E%3Cpath d='M3 12C50 7 110 4 170 9s95 4 125 1' fill='none' stroke='%23EFEADC' stroke-opacity='.75' stroke-width='4' stroke-linecap='round' stroke-dasharray='14 7'/%3E%3C/svg%3E")}
-
-/* Llamadas de atención: un brillo cruza el botón principal y un anillo late en lo que hay que tocar */
-.brilla{position:relative;overflow:hidden;isolation:isolate}
-.brilla::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,var(--brillo,rgba(255,255,255,.55)) 50%,transparent 70%);transform:translateX(-110%);animation:brillo 1.3s var(--sal) var(--retraso,0ms) 2 both}
-.boton.sec.brilla,.puerta .boton.brilla{--brillo:color-mix(in srgb,var(--sol) 55%,transparent)}
-@keyframes brillo{to{transform:translateX(110%)}}
-.llama{animation:llamada 1.7s ease-out var(--retraso,0ms) 3}
-@keyframes llamada{0%{box-shadow:0 0 0 0 var(--anillo,color-mix(in srgb,var(--butano) 50%,transparent))}75%,100%{box-shadow:0 0 0 16px transparent}}
-.play.llama{--anillo:rgba(241,242,244,.45)}
-.caja-ia.luce{animation:cajaLuz 2.4s var(--sal) var(--retraso,0ms) both}
-@keyframes cajaLuz{0%,100%{}30%{border-color:var(--butano);box-shadow:0 0 0 6px var(--butano-claro),0 30px 60px -30px rgba(12,13,16,.25)}}
-.hechos b.pop{animation:pop .6s var(--rebote)}
-@keyframes pop{45%{transform:scale(1.1);color:var(--tomate)}}
+/* Restos de las llamadas de atención (brillos, anillos): ya no se usan */
+.brilla::after{content:none}
+.llama,.caja-ia.luce,.hechos b.pop{animation:none}
 
 /* Las demos se ponen en marcha al llegar: el plan se reparte, la nota de voz se dibuja */
 .js-anim .ondas:not(.vista) i{animation-play-state:paused}
 /* El calendario del plan aparece día a día la primera vez que se ve */
 .js-anim #pCal:not(.vista):not(.visto) .pl-dia{opacity:0}
-.js-anim #pCal.vista .pl-dia{animation:aparecePlan .45s both cubic-bezier(.2,.8,.2,1);animation-delay:calc(var(--n,0) * 22ms)}
-.js-anim .ondas i{animation:ola .8s var(--rebote) both;animation-delay:calc(var(--n,0) * 16ms)}
+.js-anim #pCal.vista .pl-dia{animation:aparecePlan .45s both cubic-bezier(.2,.8,.2,1);animation-delay:calc(var(--n,0) * 18ms)}
+.js-anim .ondas i{animation:ola .7s var(--sal) both;animation-delay:calc(var(--n,0) * 12ms)}
 @keyframes ola{from{transform:scaleY(.06)}}
 .corr-barrido.repaso:not(.on){animation:repaso 1.7s cubic-bezier(.45,0,.25,1) var(--retraso,0ms) both}
 @keyframes repaso{0%{top:0;opacity:0}12%,85%{opacity:1}100%{top:100%;opacity:0}}
 
-/* Con ratón: las tarjetas se inclinan y siguen la luz */
-.puerta{transition:transform .7s var(--sal)}
-.puerta .reflejo{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(460px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.2),transparent 60%)}
-.puerta:hover .reflejo{opacity:1}
-.hechos .hoja.foco{background-image:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--sol) 30%,transparent),transparent 70%)}
-.iman{transition:translate .5s var(--sal)}
-
 /* ---------- 1. Consola ---------- */
-/* Papel cuadriculado detrás del titular, que se difumina hacia abajo */
-.consola{position:relative;padding:78px 0 56px;isolation:isolate}
-.consola::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background-image:linear-gradient(color-mix(in srgb,var(--linea-2) 55%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--linea-2) 55%,transparent) 1px,transparent 1px);
-  background-size:34px 34px;background-position:-1px -1px;-webkit-mask-image:radial-gradient(ellipse 90% 75% at 50% 0%,#000 35%,transparent 80%);mask-image:radial-gradient(ellipse 90% 75% at 50% 0%,#000 35%,transparent 80%)}
+.consola{position:relative;padding:84px 0 72px;border-bottom:1px solid var(--linea)}
 .consola .envoltura{position:relative}
 .consola h1{max-width:980px}
-/* Sello que gira junto al titular */
-.sello{position:absolute;right:20px;top:-6px;width:168px;height:168px;color:var(--tinta);pointer-events:none}
-.sello svg{width:100%;height:100%;overflow:visible}
-.sello .aro{animation:giraSello 26s linear infinite;transform-origin:50% 50%}
-.sello text{font-family:var(--f);font-size:11.2px;font-weight:650;letter-spacing:.2em;text-transform:uppercase;fill:currentColor}
-.sello .centro{fill:var(--tomate)}
-.sello .estrella{stroke:#FFF6EC;transform-origin:50% 50%;animation:latido 3.2s var(--rebote) infinite}
-@keyframes giraSello{to{transform:rotate(360deg)}}
-@keyframes latido{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.18) rotate(20deg)}}
-.js-anim .sello{opacity:0;transform:scale(.4) rotate(-90deg);transition:opacity .6s,transform 1.2s var(--rebote);transition-delay:.9s}
-.js-anim .sello.dentro{opacity:1;transform:none}
-@media (max-width:1180px){.sello{width:128px;height:128px;top:-40px;right:12px}}
-@media (max-width:760px){.sello{display:none}}
-/* La caja para escribir es una hoja de libreta: renglones y margen rojo */
-.caja-ia{position:relative;margin-top:44px;background:var(--hoja);border:1px solid var(--linea-2);border-radius:var(--r);box-shadow:var(--sombra);transition:border-color .25s,box-shadow .35s var(--sal),transform .35s var(--sal)}
-.caja-ia:focus-within{border-color:var(--tinta);box-shadow:6px 6px 0 var(--tinta);transform:translate(-3px,-3px)}
-.caja-ia textarea{display:block;width:100%;border:0;resize:none;padding:28px 30px 10px 58px;font-size:clamp(19px,2.2vw,26px);line-height:1.5;letter-spacing:-.015em;min-height:150px;outline:none;
-  font-family:var(--serif);font-weight:400;
-  background:linear-gradient(90deg,transparent 38px,color-mix(in srgb,var(--tomate) 45%,transparent) 38px 39.5px,transparent 39.5px) 0 0/100% 100% no-repeat,
-    repeating-linear-gradient(to bottom,transparent 0 calc(1lh - 1px),var(--linea) calc(1lh - 1px) 1lh) 0 28px/100% calc(100% - 28px) no-repeat;background-attachment:local}
-.caja-ia textarea::placeholder{color:color-mix(in srgb,var(--tinta-2) 65%,transparent);font-style:italic}
-.pie-ia{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 14px 14px 58px;flex-wrap:wrap;border-top:1px dashed var(--linea-2)}
+.caja-ia{position:relative;margin-top:44px;background:var(--hoja);border:1px solid var(--linea-2);border-radius:var(--r);box-shadow:var(--sombra);transition:border-color .2s,box-shadow .2s}
+.caja-ia:focus-within{border-color:var(--butano);box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 14%,transparent),var(--sombra)}
+.caja-ia textarea{display:block;width:100%;border:0;background:transparent;resize:none;padding:26px 28px 10px;font-size:clamp(19px,2vw,23px);line-height:1.45;letter-spacing:-.01em;min-height:130px;outline:none}
+.caja-ia textarea::placeholder{color:color-mix(in srgb,var(--tinta-2) 70%,transparent)}
+.pie-ia{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 14px 14px 28px;flex-wrap:wrap}
 .pie-ia small{color:var(--tinta-2);font-size:14px}
-/* Nota a mano que señala los ejemplos */
-.nota-mano{display:flex;align-items:flex-end;gap:6px;margin:24px 0 0 6px;color:var(--tomate);font-size:21px}
-.nota-mano svg{width:46px;height:40px;flex:none;margin-bottom:-10px}
-.nota-mano path{stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.js-anim .nota-mano path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s cubic-bezier(.6,0,.2,1) 1.9s}
-.js-anim .nota-mano.dentro path{stroke-dashoffset:0}
-.js-anim .nota-mano .a-mano{display:inline-block;opacity:0;transform:rotate(-6deg) translateY(6px);transition:opacity .5s 1.6s,transform .7s var(--rebote) 1.6s}
-.js-anim .nota-mano.dentro .a-mano{opacity:1;transform:rotate(-2deg)}
-.ejemplos{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.ejemplos button{border:1px solid var(--linea-2);background:var(--hoja);border-radius:8px;padding:8px 13px;font-size:14px;color:var(--tinta-2);text-align:left;transition:color .2s,border-color .2s,transform .3s var(--sal),box-shadow .3s var(--sal)}
-.ejemplos button:hover{color:var(--tinta);border-color:var(--tinta);transform:translate(-2px,-2px) rotate(-.4deg);box-shadow:3px 3px 0 var(--tomate)}
-.voz{width:48px;height:48px;border-radius:50%;border:1px solid var(--linea-2);background:var(--hoja);display:grid;place-items:center;transition:border-color .2s,transform .3s var(--rebote)}
-.voz:hover{border-color:var(--tinta);transform:scale(1.06)}
-
-/* Cintas de asignaturas que cruzan la página */
-.cintas{position:relative;height:170px;margin:10px 0 0;overflow:hidden}
-.cinta{position:absolute;left:-5%;right:-5%;top:50%;display:flex;overflow:hidden;white-space:nowrap;padding:14px 0}
-.cinta.delante{background:var(--tinta);color:var(--papel);transform:translateY(-50%) rotate(-2.4deg);z-index:1;box-shadow:0 14px 30px -18px rgba(0,0,0,.5)}
-.cinta.detras{background:var(--tomate);color:#FFF6EC;transform:translateY(-50%) rotate(2deg);padding:9px 0}
-.cinta-pista{display:flex;flex:none;align-items:center;gap:28px;padding-right:28px;animation:cintaVa 46s linear infinite}
-.cinta.detras .cinta-pista{animation-duration:38s;animation-direction:reverse}
-.cinta.delante span{font-family:var(--serif);font-style:italic;font-size:clamp(26px,3vw,40px);font-weight:400;letter-spacing:-.02em;line-height:1}
-.cinta.detras span{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
-.cinta i{font-style:normal;color:var(--tomate);font-size:.9em}
-.cinta.detras i{color:#FFF6EC;opacity:.7}
-.cintas:hover .cinta-pista{animation-play-state:paused}
-@keyframes cintaVa{to{transform:translateX(-100%)}}
-@media (max-width:700px){.cintas{height:120px}}
+.ejemplos{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.ejemplos button{border:1px solid var(--linea-2);background:transparent;border-radius:8px;padding:8px 13px;font-size:14px;color:var(--tinta-2);text-align:left;transition:color .2s,border-color .2s,background .2s}
+.ejemplos button:hover{color:var(--tinta);border-color:var(--tinta-2);background:var(--hoja)}
+.voz{width:48px;height:48px;border-radius:50%;border:1px solid var(--linea-2);background:var(--hoja);display:grid;place-items:center;transition:border-color .2s}
+.voz:hover{border-color:var(--tinta-2)}
 .voz.grabando{background:#E5484D;border-color:#E5484D;color:#fff;animation:late 1s infinite}
 @keyframes late{50%{transform:scale(1.08)}}
 
@@ -205,7 +125,6 @@ main{counter-reset:apartado}
 /* 4. Resumen de voz */
 /* La sección de la nota de voz es una pizarra: verde, con polvo de tiza */
 .oscura{position:relative;background:var(--pizarra);color:var(--tiza);isolation:isolate}
-.oscura::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:var(--grano);opacity:.35;mix-blend-mode:screen;filter:invert(1)}
 .oscura .suave,.oscura .entradilla,.oscura .etq-ia{color:var(--tiza-2)}
 .oscura .etq-ia::before{color:var(--sol)!important}
 .oscura .numero-f{color:var(--sol)}
@@ -256,26 +175,19 @@ main{counter-reset:apartado}
 
 /* Personas */
 .personas{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
-.personas .foto{aspect-ratio:5/4;border-radius:4px}
-/* Foto pegada en el cuaderno con dos tiras de cinta */
-.pegada{position:relative;margin:0;padding:12px 12px 52px;background:#FFFDF8;box-shadow:0 1px 1px rgba(60,40,10,.08),0 22px 40px -22px rgba(60,40,10,.45);transform:rotate(-1.6deg);transition:transform .8s var(--sal)}
-.pegada:hover{transform:rotate(-.4deg) translateY(-4px)}
-.pegada::before,.pegada::after{content:"";position:absolute;z-index:2;width:110px;height:30px;background:color-mix(in srgb,var(--sol) 55%,rgba(255,255,255,.4));box-shadow:0 1px 2px rgba(0,0,0,.08);-webkit-backdrop-filter:blur(1px)}
-.pegada::before{top:-12px;left:-20px;transform:rotate(-24deg)}
-.pegada::after{top:-10px;right:-18px;transform:rotate(18deg)}
-.pegada figcaption{position:absolute;left:18px;right:18px;bottom:12px;font-family:var(--mano);font-size:24px;font-weight:600;color:#3A342A;line-height:1.1}
+.personas .foto{aspect-ratio:5/4}
 .personas ul{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:0;border-top:1px solid var(--linea-2)}
 .personas li{display:grid;grid-template-columns:30px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--linea-2)}
-.personas li::before{content:"✓";font-family:var(--mano);font-size:30px;line-height:.8;color:var(--tomate);font-weight:700}
+.personas li::before{content:"✓";width:24px;height:24px;border-radius:50%;background:var(--butano-claro);color:var(--butano);display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:1px}
 @media (max-width:900px){.personas{grid-template-columns:1fr}}
 
 /* Puertas */
 .puertas{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .puerta{position:relative;border-radius:var(--r);overflow:hidden;min-height:420px;display:flex;align-items:flex-end;text-decoration:none;color:#FFF8EE}
-.puerta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.85) sepia(.12);transition:transform .9s var(--sal),filter .6s}
+.puerta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--sal)}
 .puerta::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(24,18,8,.78))}
-.puerta:nth-child(2)::after{background:linear-gradient(180deg,transparent 30%,rgba(16,42,33,.85))}
-.puerta:hover img{transform:scale(1.05);filter:saturate(1) sepia(0)}
+
+.puerta:hover img{transform:scale(1.03)}
 .puerta div{position:relative;z-index:1;padding:34px}
 .puerta h2{font-size:clamp(38px,4.4vw,60px)}
 .puerta p{margin:10px 0 20px;opacity:.9;max-width:380px}
@@ -288,16 +200,8 @@ main{counter-reset:apartado}
   <!-- 1. Consola -->
   <section class="consola">
     <div class="envoltura">
-      <p class="etq-ia"><i></i>Asistente para familias y alumnos</p>
+      <p class="etq-ia"><i></i>Clases particulares en Madrid</p>
       <h1>Cuéntanos <em class="clave">qué le pasa</em> con los estudios.</h1>
-      <div class="sello" aria-hidden="true">
-        <svg viewBox="0 0 200 200">
-          <defs><path id="selloAro" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs>
-          <g class="aro"><text><textPath href="#selloAro" textLength="498" lengthAdjust="spacing">Profes revisados uno a uno · En tu barrio · Sin cuotas ·</textPath></text></g>
-          <circle class="centro" cx="100" cy="100" r="46"/>
-          <g class="estrella"><path d="M100 76v48M76 100h48M83 83l34 34M117 83l-34 34" fill="none" stroke-width="6" stroke-linecap="round"/></g>
-        </svg>
-      </div>
       <form class="caja-ia" id="fIA">
         <label for="texto" class="oculto">Qué necesitáis</label>
         <textarea id="texto" rows="3" placeholder=""></textarea>
@@ -309,10 +213,6 @@ main{counter-reset:apartado}
           </div>
         </div>
       </form>
-      <p class="nota-mano" aria-hidden="true">
-        <svg viewBox="0 0 46 40"><path pathLength="1" d="M6 4c-3 12 2 24 16 28 5 1.4 10 1 15-1M30 24l8 7-10 4"/></svg>
-        <span class="a-mano">o prueba con uno de estos</span>
-      </p>
       <div class="ejemplos" id="ejemplos">
         <button type="button">Mi hijo está en 3º de ESO y suspende mates, le cuestan las ecuaciones. Vivimos en Chamberí, martes o jueves por la tarde, hasta 20 €</button>
         <button type="button">Necesito preparar la PAU de física, online, fines de semana</button>
@@ -330,7 +230,7 @@ main{counter-reset:apartado}
             </ol>
           </div>
           <div class="hoja entendido">
-            <h3>Lo que he entendido</h3>
+            <h3>Lo que buscas</h3>
             <div id="entendido"></div>
             <button class="enlace-btn" type="button" id="corregir" style="margin-top:12px;font-size:14px">Corregir algo</button>
           </div>
@@ -343,11 +243,6 @@ main{counter-reset:apartado}
     </div>
   </section>
 
-  <!-- Cintas con las asignaturas (decorativas) -->
-  <div class="cintas" aria-hidden="true">
-    <div class="cinta detras"><div class="cinta-pista" id="cintaAtras"></div><div class="cinta-pista"></div></div>
-    <div class="cinta delante"><div class="cinta-pista" id="cintaDelante"></div><div class="cinta-pista"></div></div>
-  </div>
 
   <!-- 2. Foto del examen -->
   <section class="seccion">
@@ -407,7 +302,7 @@ main{counter-reset:apartado}
     <div class="envoltura">
       <p class="etq-ia" style="color:#9BA0A9"><i></i>Resumen de cada clase</p>
       <h2>El profe habla <em class="clave">30 segundos</em>. La familia recibe el resumen, <em class="clave">en su idioma</em>.</h2>
-      <p class="entradilla">Al acabar, el profe graba una nota de voz. El asistente la convierte en un resumen claro: qué ha ido bien, qué cuesta y qué toca después.</p>
+      <p class="entradilla">Al acabar, el profe graba una nota de voz. ClasUno la convierte en un resumen claro: qué ha ido bien, qué cuesta y qué toca después.</p>
       <div class="funcion">
         <div class="tarjeta-osc">
           <p class="numero-f">Nota de voz de Laura · 0:28</p>
@@ -458,7 +353,7 @@ main{counter-reset:apartado}
       <p class="etq-ia"><i></i>Precios</p>
       <h2><em class="clave">Sin cuotas.</em> Solo pagas las clases.</h2>
       <div class="hechos">
-        <div class="hoja"><b>0 €</b><p>Por buscar, escribir a profes y usar el asistente.</p></div>
+        <div class="hoja"><b>0 €</b><p>Por buscar, escribir a profes, corregir deberes y hacer el plan de estudio.</p></div>
         <div class="hoja"><b>15 → 5 %</b><p>Nuestra comisión baja cuanto más tiempo seguís con el mismo profe.</p></div>
         <div class="hoja"><b>Prueba</b><p>Si la primera clase no encaja, te devolvemos el dinero.</p></div>
         <div class="hoja"><b>−50 %</b><p>Por alumno en grupos de estudio de cuatro, con alumnos de tu zona y del mismo curso.</p></div>
@@ -470,13 +365,12 @@ main{counter-reset:apartado}
   <!-- Personas -->
   <section class="envoltura" style="padding-bottom:100px">
     <div class="personas">
-      <figure class="pegada">
+      <div>
         <div class="foto"><img src="https://images.unsplash.com/photo-1758525861793-9258e09708e2?auto=format&fit=crop&w=1200&q=70" alt="Una profesora ayuda a una niña con los deberes" loading="lazy"></div>
-        <figcaption>Clases cara a cara, cerca de casa</figcaption>
-      </figure>
+      </div>
       <div>
         <p class="etq-ia"><i></i>Seguridad</p>
-        <h2>El asistente ayuda. A los profes los <em class="clave">revisan personas</em>.</h2>
+        <h2>A cada profe lo conocemos <em class="clave">en persona</em> antes de publicarlo.</h2>
         <ul>
           <li>Videollamada con cada profe y títulos comprobados antes de publicar su perfil.</li>
           <li>Certificado de delitos sexuales, obligatorio para dar clase a menores.</li>
@@ -501,21 +395,10 @@ main{counter-reset:apartado}
 </main>
 
 <script>
-/* Cintas de asignaturas: cada pista se repite dos veces para que el movimiento no tenga corte */
-(() => {
-  const A = ['Matemáticas', 'Física y Química', 'Inglés', 'Lengua', 'Biología', 'Historia', 'Programación', 'Francés', 'Economía', 'Música', 'Selectividad'];
-  const B = ['Primaria', 'ESO', 'Bachillerato', 'FP', 'Universidad', 'Adultos', 'En casa', 'Online', 'Grupos de estudio'];
-  const pintar = (id, lista, sep) => { const p = document.getElementById(id); if (!p) return;
-    const html = lista.concat(lista).map(t => `<span>${t}</span><i>${sep}</i>`).join('');
-    p.innerHTML = html; p.nextElementSibling.innerHTML = html; };
-  pintar('cintaDelante', A, '✳'); pintar('cintaAtras', B, '●');
-})();
 /* Cada apartado entra con una animación al llegar a él (si el sistema no pide menos movimiento) */
 (() => {
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.documentElement.classList.add('js-anim');
-  // El sello y la nota a mano de la portada aparecen solos al cargar
-  setTimeout(() => document.querySelectorAll('.sello, .nota-mano').forEach(el => el.classList.add('dentro')), 80);
   const TIPOS = [
     ['h1, h2', 'tit'],
     ['.etq-ia, .entradilla, .caja-ia, .seccion > .envoltura > p:last-child, .personas li', 'sube'],
@@ -609,45 +492,6 @@ main{counter-reset:apartado}
   }), { threshold: .45 });
   DEMOS.forEach(([sel]) => { const el = document.querySelector(sel); if (el) demo.observe(el); });
 
-  // Con ratón: tarjetas que se inclinan con reflejo, precios con foco de luz y botones «imán»
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    document.querySelectorAll('.puerta').forEach(p => {
-      const luz = document.createElement('span'); luz.className = 'reflejo'; p.insertBefore(luz, p.querySelector('div'));
-      p.addEventListener('pointermove', e => {
-        const r = p.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        p.style.setProperty('--mx', x * 100 + '%'); p.style.setProperty('--my', y * 100 + '%');
-        if (p.classList.contains('rv')) return;
-        p.style.transition = 'transform .25s ease-out';
-        p.style.transform = `perspective(1100px) rotateX(${((.5 - y) * 7).toFixed(2)}deg) rotateY(${((x - .5) * 9).toFixed(2)}deg) translateY(-4px)`;
-      });
-      p.addEventListener('pointerleave', () => { p.style.transition = ''; p.style.transform = ''; });
-    });
-    document.querySelectorAll('.hechos .hoja').forEach(h => {
-      h.addEventListener('pointermove', e => { const r = h.getBoundingClientRect(); h.style.setProperty('--mx', e.clientX - r.left + 'px'); h.style.setProperty('--my', e.clientY - r.top + 'px'); h.classList.add('foco'); });
-      h.addEventListener('pointerleave', () => h.classList.remove('foco'));
-    });
-    document.querySelectorAll('#buscarIA, #analizar').forEach(b => {
-      b.classList.add('iman');
-      b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.translate = `${((e.clientX - r.left - r.width / 2) * .22).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * .3).toFixed(1)}px`; });
-      b.addEventListener('pointerleave', () => { b.style.translate = ''; });
-    });
-  }
-
-  // Efectos que siguen al scroll: barra de progreso, profundidad de las fotos y sección oscura que se abre
-  const barra = document.createElement('div'); barra.className = 'barra-scroll'; barra.setAttribute('aria-hidden', 'true'); document.body.append(barra);
-  const fotos = [...document.querySelectorAll('.personas .foto img, .puerta img')];
-  const osc = document.querySelector('.seccion.oscura');
-  let pendiente = false;
-  const mover = () => {
-    pendiente = false; const vh = innerHeight, max = document.documentElement.scrollHeight - vh;
-    barra.style.setProperty('--prog', max > 0 ? (scrollY / max).toFixed(4) : 0);
-    fotos.forEach(img => { const r = img.parentElement.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
-      img.style.translate = `0 ${(-(r.top + r.height / 2 - vh / 2) / vh * 26).toFixed(1)}px`; });
-    if (osc) { const r = osc.getBoundingClientRect(); osc.style.setProperty('--abre', Math.max(0, Math.min(1, (vh - r.top) / (vh * .75))).toFixed(3)); }
-  };
-  addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(mover); } }, { passive: true });
-  addEventListener('resize', mover);
-  mover();
 })();
 </script>
 <script src="assets/datos.js"></script>
@@ -875,7 +719,7 @@ D.listo.then(() => {
     pistas += g.pista || 0;
     const esc = document.createElement('div'); esc.className = 'escribiendo-t'; esc.innerHTML = '<i></i><i></i><i></i>'; chat.appendChild(esc); chat.scrollTop = chat.scrollHeight;
     await espera(900); esc.remove();
-    burbuja('asis', g.asis, 'Asistente');
+    burbuja('asis', g.asis, 'ClasUno');
     actualizarVF(k === 'fin');
     mostrarOps(k);
   }
@@ -887,7 +731,7 @@ D.listo.then(() => {
     $('#vfProfe').textContent = fin ? (pistas ? `Lucas se ha atascado ${pistas} vez${pistas > 1 ? 'es' : ''} con los signos al pasar términos. Sugerencia: 10 minutos de eso al empezar la próxima clase.` : 'Lucas ha resuelto la ecuación sin ayuda. Puedes subir de nivel en la próxima clase.') : 'Todavía nada. Cuando practique, Laura verá dónde se ha atascado.';
   }
   resp.onclick = e => { const b = e.target.closest('[data-s]'); if (b) paso(b.dataset.s); };
-  burbuja('asis', 'Hola, Lucas. ¿Con qué estás?', 'Asistente');
+  burbuja('asis', 'Hola, Lucas. ¿Con qué estás?', 'ClasUno');
   resp.innerHTML = `<button type="button" data-s="inicio">${GUION.inicio.yo}</button>`;
 
   observarApariciones();

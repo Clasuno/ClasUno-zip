@@ -91,7 +91,7 @@ window.Deberes = (() => {
 
   async function corregir({ imagenes = [], texto = '', curso = '', asignatura = '', enfoque = 'corregir' }) {
     const r = await llamar({ modo: 'corregir', imagenes: imagenes.map(i => ({ tipo: i.tipo, datos: i.datos })), texto, curso, asignatura, enfoque });
-    if (r.sinIA) return { ok: true, resultado: EJEMPLO, ia: false, imagenesEjemplo: [IMG_EJEMPLO], aviso: 'La corrección con IA todavía no está activada en esta versión de la web. Mientras tanto, así es como corrige una hoja de ejemplo.' };
+    if (r.sinIA) return { ok: true, resultado: EJEMPLO, ia: false, imagenesEjemplo: [IMG_EJEMPLO], aviso: 'La corrección automática todavía no está activada en esta versión de la web. Mientras tanto, así es como corrige una hoja de ejemplo.' };
     if (r.ok && r.resultado) return { ok: true, resultado: normalizar(r.resultado), ia: true };
     return { ok: false, error: r.error || 'No se ha podido corregir. Vuelve a intentarlo.' };
   }
@@ -200,7 +200,7 @@ window.Deberes = (() => {
     cont.innerHTML = `
       ${res.aviso ? `<div class="corr-aviso">${esc(res.aviso)}</div>` : ''}
       <section class="hoja corr-resumen">
-        <p class="corr-meta">${res.ia ? '<span class="corr-ia">Corregido con IA</span>' : '<span class="corr-ia ej">Ejemplo</span>'} ${esc(r.asignatura)} · ${esc(r.curso)} · ${esc(r.tema)}</p>
+        <p class="corr-meta">${res.ia ? '<span class="corr-ia">Corregido</span>' : '<span class="corr-ia ej">Ejemplo</span>'} ${esc(r.asignatura)} · ${esc(r.curso)} · ${esc(r.tema)}</p>
         <div class="corr-cabeza">
           <div class="corr-nota"><b>${b}<small>/${n}</small></b><span>bien a la primera</span></div>
           <p class="corr-res">${esc(r.resumen)}</p>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi panel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&family=Caveat:wght@500..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#F4EEE2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15130F" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
@@ -1086,7 +1086,7 @@ D.listo.then(async () => {
 
   // ---------- Menús ----------
   const MENUS = {
-    familia: [['inicio', 'Inicio'], ['corrector', 'Asistente IA'], ['calendario', 'Calendario'], ['plan', 'Plan de estudio'], ['profes', 'Mis profes', MIS_PROFES.length], ['grupos', 'Mis grupos', MIS_GRUPOS.length], ['mensajes', 'Mensajes', REAL ? 0 : 1], ['informes', 'Informes', INFORMES.length], ['asistente', 'Seguimiento'], ['pagos', 'Pagos y bonos'], ['ajustes', 'Ajustes']],
+    familia: [['inicio', 'Inicio'], ['corrector', 'Corregir deberes'], ['calendario', 'Calendario'], ['plan', 'Plan de estudio'], ['profes', 'Mis profes', MIS_PROFES.length], ['grupos', 'Mis grupos', MIS_GRUPOS.length], ['mensajes', 'Mensajes', REAL ? 0 : 1], ['informes', 'Informes', INFORMES.length], ['asistente', 'Seguimiento'], ['pagos', 'Pagos y bonos'], ['ajustes', 'Ajustes']],
     // Con cuenta de profe, Inicio, Calendario, Mensajes y Perfil van en la cabecera y se ven solos;
     // el menú lateral («Mi panel») tiene el resto. En la maqueta se deja todo en el lateral.
     profe: REAL
@@ -1162,7 +1162,7 @@ D.listo.then(async () => {
         ${INFORMES.length ? '<h2 class="prog-h2">Todos los informes</h2>' : ''}
         ${INFORMES.length ? INFORMES.map(tarjetaInforme).join('') : '<p class="suave">Todavía no hay informes. El profe lo escribe al acabar cada clase. Con ellos verás aquí cómo avanza en cada asignatura.</p>'}`,
       // Asistente IA: el corrector de deberes (assets/corrector.js), con el curso del hijo ya elegido
-      corrector: () => `<h1>Asistente IA</h1><p class="suave" style="margin:-10px 0 22px;font-size:18px;max-width:680px">Haz una foto a los deberes o escribe el ejercicio: te dice qué está bien, en qué paso falla cada uno y te da la solución explicada. Si te queda una duda, pregúntale.</p>
+      corrector: () => `<h1>Corregir deberes</h1><p class="suave" style="margin:-10px 0 22px;font-size:18px;max-width:680px">Haz una foto a los deberes o escribe el ejercicio: te dice qué está bien, en qué paso falla cada uno y te da la solución explicada. Si te queda una duda, pregúntale.</p>
         <div id="corrPanel" aria-label="Corrector de deberes"></div>`,
       asistente: () => `<h1>Seguimiento</h1><p class="suave" style="margin:-10px 0 20px">Pregunta lo que quieras sobre las clases de ${U.esc(hijo.nombre)}. Responde con lo que han escrito sus profes.</p>
         <div class="hoja asis"><div class="asis-msjs" id="asisMsjs"></div>
@@ -2251,7 +2251,7 @@ D.listo.then(async () => {
     btn.disabled = false; btn.textContent = t0;
     let inf, aviso = 'Listo. Revísalo y envíalo a la familia.';
     if (r && r.ok && r.resultado) inf = r.resultado;
-    else if (r && r.sinIA) { inf = informeSinIA(txt); aviso = 'Lo hemos repartido por frases (la IA aún no está activada). Revísalo antes de enviarlo.'; }
+    else if (r && r.sinIA) { inf = informeSinIA(txt); aviso = 'Lo hemos repartido por frases (la redacción automática aún no está activada). Revísalo antes de enviarlo.'; }
     else return U.tostada((r && r.error) || 'No se ha podido convertir. Escríbelo a mano esta vez.');
     for (const [sel, v] of [['#infTema', inf.tema], ['#infBien', inf.bien], ['#infCuesta', inf.cuesta], ['#infLuego', inf.luego]]) {
       const el = $(sel); if (!el || !v) continue; el.value = '';
