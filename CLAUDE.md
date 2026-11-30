@@ -24,7 +24,7 @@ Servidor `clasuno-web` (puerto 8130) en `.claude/launch.json`. Usa `.claude/serv
 Se activa por ordenador con un hook «Stop» en `.claude/settings.local.json` (no va a GitHub), y entonces se ejecuta solo al terminar cada turno de Claude. Para activarlo en otro ordenador Windows, pedir a Claude: «activa la subida automática a GitHub».
 
 ## Supabase
-Proyecto `zlugjjcoatjdvvepilhx` (organización Clasuno). La seguridad la ponen las reglas RLS.
+Proyecto `zlugjjcoatjdvvepilhx` (organización Clasuno). La seguridad la ponen las reglas RLS. Web publicada: `https://clasuno.com/` (`WEB_PUBLICA` en `web/assets/supa.js`, la usan la app nativa y los enlaces de los correos).
 - **Pendiente antes de abrir al público:** volver a activar «Confirm email» (Authentication → Sign In / Providers → Email) con un SMTP propio.
 
 ## Cuentas de prueba

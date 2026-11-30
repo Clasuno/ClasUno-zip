@@ -20,7 +20,7 @@ App de verdad para la App Store y Google Play, hecha con **Capacitor 7**. Lleva 
 - Android: el botón «atrás» cierra la hoja «Más» y, si no hay nada abierto, vuelve atrás o sale.
 - Compartir con la hoja del sistema (`navigator.share` y `ClasNativo.compartir`).
 - Al abrirla con sesión iniciada, va directa a Mi panel.
-- Los enlaces que salen fuera (correos de alta y contraseña, invitaciones a grupos) usan la web publicada: `WEB_PUBLICA` en `web/assets/supa.js` (**confirmar que es `https://clasuno.com/`**). En Supabase → Authentication → URL Configuration, esa dirección tiene que estar en *Redirect URLs*.
+- Los enlaces que salen fuera (correos de alta y contraseña, invitaciones a grupos) usan la web publicada: `WEB_PUBLICA` en `web/assets/supa.js` (`https://clasuno.com/`, confirmada el 30-nov-2026). En Supabase → Authentication → URL Configuration, esa dirección tiene que estar en *Redirect URLs*.
 - No se instala el service worker ni sale «Instalar la app».
 
 ## Cambiar algo y volver a meterlo en la app
