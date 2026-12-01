@@ -4,295 +4,341 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ClasUno · Clases particulares en Madrid</title>
-<meta name="description" content="Cuéntanos qué le pasa con los estudios y te proponemos profes de tu barrio, un plan hasta el examen y un resumen después de cada clase.">
+<meta name="description" content="Profes particulares de confianza en tu barrio de Madrid: comprobados en persona, sin cuotas y con la primera clase a prueba. Para Primaria, ESO, Bachillerato y universidad.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1211" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B0F0D" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
-/* Etiqueta de cada apartado: píldora con un punto verde */
-.etq-ia{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:550;color:var(--tinta-2);margin-bottom:22px;padding:5px 14px 5px 10px;border:1px solid var(--linea);border-radius:99px;background:var(--hoja)}
+/* ---------- Cabecera de cada apartado ---------- */
+.sec-cab{max-width:720px}
+.sec-cab h2{max-width:720px}
+.entradilla{font-size:clamp(17px,1.4vw,18.5px);color:var(--tinta-2);max-width:620px;margin-top:16px;line-height:1.6}
+/* Título a la izquierda y texto + botón a la derecha */
+.sec-cab.dos{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 64px;align-items:end}
+.sec-cab.dos .entradilla{margin-top:0}
+.sec-cab.dos .sec-acc{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+@media (max-width:900px){.sec-cab.dos{grid-template-columns:1fr;align-items:start}}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-.etq-ia i{width:7px;height:7px;border-radius:50%;background:var(--butano);box-shadow:0 0 0 3px var(--butano-claro)}
-.seccion h2{max-width:860px}
-.entradilla{font-size:19px;color:var(--tinta-2);max-width:640px;margin-top:20px;line-height:1.6}
-
-/* ---------- Animaciones al hacer scroll: sobrias, solo aparecer y subir un poco ---------- */
-.js-anim .rv{opacity:0;transition:opacity .8s var(--sal),transform .9s var(--sal);transition-delay:var(--d,0ms)}
-.js-anim .rv.sube,.js-anim .rv.izq,.js-anim .rv.der,.js-anim .rv.zoom,.js-anim .rv.carta{transform:translateY(24px)}
-.js-anim .rv.pastilla{transform:translateY(8px)}
-.js-anim .rv.cortina{transform:translateY(24px)}
+/* ---------- Aparecer al bajar: solo un fundido y una subida corta ---------- */
+.js-anim .rv{opacity:0;transform:translateY(16px);transition:opacity .7s var(--sal),transform .8s var(--sal);transition-delay:var(--d,0ms)}
 .js-anim .rv.dentro{opacity:1;transform:none}
-.js-anim .rv.dentro.vacio{opacity:.35}
-/* El punto de la etiqueta aparece con un pequeño salto */
-.js-anim .etq-ia.rv i{transform:scale(0);transition:transform .6s var(--rebote) calc(var(--d,0ms) + 250ms)}
-.js-anim .etq-ia.rv.dentro i{transform:none}
-/* Títulos: las palabras suben suavemente, una detrás de otra */
-.js-anim .tit .pal{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .14em;margin:0 -.04em -.14em}
-.js-anim .tit .pal > span{display:inline-block;transform:translateY(105%);transition:transform .9s var(--sal);transition-delay:calc(var(--d,0ms) + var(--k) * 40ms)}
-.js-anim .tit.dentro .pal > span{transform:none}
-.hechos b{font-variant-numeric:tabular-nums}
 .js-anim main{overflow-x:clip}
-/* Frase clave en la sección oscura */
-.oscura .clave{color:var(--sol)}
-
-/* Restos de las llamadas de atención (brillos, anillos): ya no se usan */
-.brilla::after{content:none}
-.llama,.caja-ia.luce,.hechos b.pop{animation:none}
-
 /* Las demos se ponen en marcha al llegar: el plan se reparte, la nota de voz se dibuja */
 .js-anim .ondas:not(.vista) i{animation-play-state:paused}
-/* El calendario del plan aparece día a día la primera vez que se ve */
 .js-anim #pCal:not(.vista):not(.visto) .pl-dia{opacity:0}
 .js-anim #pCal.vista .pl-dia{animation:aparecePlan .45s both cubic-bezier(.2,.8,.2,1);animation-delay:calc(var(--n,0) * 18ms)}
 .js-anim .ondas i{animation:ola .7s var(--sal) both;animation-delay:calc(var(--n,0) * 12ms)}
 @keyframes ola{from{transform:scaleY(.06)}}
-.corr-barrido.repaso:not(.on){animation:repaso 1.7s cubic-bezier(.45,0,.25,1) var(--retraso,0ms) both}
-@keyframes repaso{0%{top:0;opacity:0}12%,85%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes aparecePlan{from{opacity:0;transform:translateY(12px)}}
 
-/* ---------- 1. Consola ---------- */
-.consola{position:relative;padding:clamp(52px,7vw,92px) 0 80px;isolation:isolate;overflow:hidden}
-/* Luz de marca arriba y una trama de puntos muy suave que se desvanece hacia abajo */
-.consola::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(900px 440px at 8% -12%,color-mix(in srgb,var(--butano) 17%,transparent),transparent 70%),radial-gradient(700px 380px at 98% -6%,color-mix(in srgb,var(--sol) 15%,transparent),transparent 70%)}
-.consola::after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background-image:radial-gradient(color-mix(in srgb,var(--tinta) 13%,transparent) 1px,transparent 1.4px);background-size:24px 24px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%);opacity:.55}
-.consola .envoltura{position:relative}
-.consola-cab{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(24px,4vw,56px);align-items:center}
-.consola h1{font-size:clamp(44px,6.6vw,96px)}
-.consola-sub{font-size:clamp(17px,1.6vw,20px);color:var(--tinta-2);max-width:620px;margin-top:20px;line-height:1.55}
-/* Tres tarjetas que cuentan cómo funciona, flotando */
-.consola-visual{position:relative;height:310px}
-.vi-tarjeta{position:absolute;background:var(--hoja);border:1px solid var(--linea);border-radius:18px;box-shadow:var(--sombra-alta);padding:14px 16px;font-size:14px;line-height:1.35;animation:viFlota 7s ease-in-out infinite}
-.vi-tarjeta small{display:block;color:var(--tinta-2);font-size:12.5px}
-.vi-tarjeta b{font-size:15px;letter-spacing:-.01em}
-.vi-1{top:4px;left:8%;right:4%;rotate:-2.5deg}
-.vi-1 small{margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
-.vi-chips{display:flex;flex-wrap:wrap;gap:6px}
-.vi-chips span{background:var(--butano-claro);color:var(--butano);font-weight:650;font-size:13px;border-radius:99px;padding:4px 10px}
-.vi-2{top:112px;left:0;right:10%;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;rotate:1.5deg;animation-delay:-2.3s}
-.vi-caras{display:flex}
-.vi-caras i{width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center;border:2px solid var(--hoja);margin-left:-8px}
-.vi-caras i:first-child{margin-left:0}
-.vi-enc{font-family:var(--serif);font-weight:800;font-size:24px;letter-spacing:-.03em;color:var(--butano)}
-.vi-3{top:212px;left:18%;right:0;display:flex;gap:12px;align-items:center;rotate:-1deg;animation-delay:-4.6s}
-.vi-ok{width:34px;height:34px;border-radius:50%;background:var(--tomate);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
-@keyframes viFlota{50%{translate:0 -7px}}
-@media (prefers-reduced-motion:reduce){.vi-tarjeta{animation:none}}
-@media (max-width:1120px){.consola-cab{grid-template-columns:1fr}.consola-visual{display:none}}
-.consola-sellos{list-style:none;display:flex;gap:10px 24px;flex-wrap:wrap;margin:26px 0 0;padding:0;font-size:14.5px;font-weight:650;color:var(--tinta-2)}
-.consola-sellos li{display:flex;align-items:center;gap:8px}
-.consola-sellos li::before{content:"✓";width:20px;height:20px;border-radius:50%;background:var(--butano-claro);color:var(--butano);display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
-.ejemplos-tit{font-size:13.5px;font-weight:700;color:var(--tinta-2);align-self:center;margin-right:2px}
-.voz svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.caja-ia{position:relative;margin-top:40px;background:var(--hoja);border:1px solid var(--linea-2);border-radius:26px;box-shadow:0 1px 2px rgba(16,24,20,.04),0 30px 60px -30px rgba(16,24,20,.28);transition:border-color .2s,box-shadow .25s}
-.caja-ia:focus-within{border-color:var(--butano);box-shadow:0 0 0 5px color-mix(in srgb,var(--butano) 14%,transparent),0 30px 60px -30px rgba(16,24,20,.28)}
-.caja-ia textarea{display:block;width:100%;border:0;background:transparent;resize:none;padding:26px 28px 10px;font-size:clamp(19px,2vw,23px);line-height:1.45;letter-spacing:-.01em;min-height:130px;outline:none}
-.caja-ia textarea::placeholder{color:color-mix(in srgb,var(--tinta-2) 70%,transparent)}
-.pie-ia{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 14px 14px 28px;flex-wrap:wrap}
-.pie-ia small{color:var(--tinta-2);font-size:14px}
-.ejemplos{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.ejemplos button{border:1px solid var(--linea-2);background:transparent;border-radius:99px;padding:8px 15px;font-size:14px;color:var(--tinta-2);text-align:left;transition:color .2s,border-color .2s,background .2s}
-.ejemplos button:hover{color:var(--tinta);border-color:var(--tinta-2);background:var(--hoja)}
-.voz{width:48px;height:48px;border-radius:50%;border:1px solid var(--linea-2);background:var(--hoja);display:grid;place-items:center;transition:border-color .2s}
-.voz:hover{border-color:var(--tinta-2)}
+/* ---------- 1. Portada: titular, buscador y foto ---------- */
+.portada{padding:clamp(36px,5.5vw,72px) 0 clamp(40px,5vw,64px)}
+.portada-rejilla{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,5vw,72px);align-items:center}
+.portada h1{max-width:640px}
+.portada-sub{font-size:clamp(17px,1.45vw,19px);color:var(--tinta-2);max-width:560px;margin-top:20px;line-height:1.6}
+/* El buscador: una tarjeta con dos pestañas (por asignatura o con tus palabras) */
+.buscador{position:relative;z-index:5;margin-top:32px;background:var(--hoja);border:1px solid var(--linea-2);border-radius:18px;box-shadow:var(--sombra-alta);padding:6px}
+.bus-pestanas{display:flex;gap:2px;padding:2px 2px 6px;border-bottom:1px solid var(--linea);margin:0 0 6px}
+.bus-pestanas button{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;padding:8px 12px;border-radius:9px;font-size:14px;font-weight:600;color:var(--tinta-2);transition:background .15s,color .15s}
+.bus-pestanas button:hover{color:var(--tinta)}
+.bus-pestanas button[aria-selected="true"]{background:var(--papel-2);color:var(--tinta)}
+.bus-pestanas .ico{width:16px;height:16px}
+.bus-pestanas button{white-space:nowrap}
+.bus-campos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:stretch}
+.bus-campo{position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:9px 16px 10px;border-radius:12px;cursor:pointer;min-width:0;transition:background .15s}
+.bus-campo:hover,.bus-campo:focus-within{background:var(--papel-2)}
+.bus-campo+.bus-campo::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:1px;background:var(--linea)}
+.bus-campo:hover::before,.bus-campo:hover+.bus-campo::before,.bus-campo:focus-within::before,.bus-campo:focus-within+.bus-campo::before{opacity:0}
+.bus-campo>span{font-size:12.5px;font-weight:600;color:var(--tinta);letter-spacing:.005em}
+.bus-campo .bus-sel{width:100%;border:0;background:transparent;padding:0 22px 0 0!important;font-size:15px;color:var(--tinta-2);box-shadow:none;outline:none;text-overflow:ellipsis;cursor:pointer}
+.bus-campo .combo::after{right:2px;width:6px;height:6px}
+.bus-campo .combo-lista{left:-16px;right:auto;min-width:260px;top:calc(100% + 16px)}
+.bus-ir{margin:4px;padding:0 26px;border-radius:12px;font-size:16px;min-height:52px}
+.bus-ir .ico{width:18px;height:18px;stroke-width:2.2}
+@media (max-width:720px){
+  .bus-campos{grid-template-columns:1fr}
+  .bus-campo{padding:11px 14px}
+  .bus-campo+.bus-campo::before{left:14px;right:14px;top:0;bottom:auto;width:auto;height:1px}
+  .bus-ir{margin:6px 4px 4px;min-height:50px}
+  .bus-campo .combo-lista{left:-14px;min-width:0;width:calc(100% + 28px)}
+}
+/* Con tus palabras: lo interpreta el asistente (assets/ia.js) */
+.caja-ia textarea{display:block;width:100%;border:0;background:transparent;resize:none;padding:10px 14px 6px;font-size:17px;line-height:1.5;min-height:84px;outline:none}
+.caja-ia textarea::placeholder{color:color-mix(in srgb,var(--tinta-2) 75%,transparent)}
+.pie-ia{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 4px 4px 14px;flex-wrap:wrap}
+.pie-ia small{color:var(--tinta-2);font-size:13.5px}
+.pie-ia-bot{display:flex;gap:8px;align-items:center;margin-left:auto}
+.voz{width:44px;height:44px;border-radius:11px;border:1px solid var(--linea-2);background:var(--hoja);display:grid;place-items:center;color:var(--tinta);transition:background .15s}
+.voz:hover{background:var(--papel-2)}
+.voz svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .voz.grabando{background:#E5484D;border-color:#E5484D;color:#fff;animation:late 1s infinite}
-@keyframes late{50%{transform:scale(1.08)}}
+@keyframes late{50%{opacity:.7}}
+.caja-ia .boton{min-height:44px;border-radius:11px}
+/* Búsquedas frecuentes */
+.ejemplos{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.ejemplos-tit{font-size:13.5px;font-weight:600;color:var(--tinta-2);margin-right:4px}
+.ejemplos button{border:1px solid var(--linea-2);background:var(--hoja);border-radius:99px;padding:6px 13px;font-size:13.5px;font-weight:500;color:var(--tinta-2);transition:color .15s,border-color .15s}
+.ejemplos button:hover{color:var(--tinta);border-color:color-mix(in srgb,var(--tinta) 30%,var(--linea-2))}
+/* La foto, con una ficha encima */
+.portada-media{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/4.6;background:var(--papel-2);box-shadow:var(--sombra-alta)}
+.portada-media img{width:100%;height:100%;object-fit:cover}
+.portada-ficha{position:absolute;display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:14px;padding:12px 16px 12px 12px;color:#0D1210;box-shadow:0 12px 32px -12px rgba(0,0,0,.35)}
+.portada-ficha.f1{left:18px;bottom:18px;max-width:calc(100% - 36px)}
+.portada-ficha.f2{right:18px;top:18px;padding:9px 14px 9px 10px}
+.portada-ficha b{display:block;font-size:14.5px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.portada-ficha small{display:block;font-size:13px;color:#5B635F;line-height:1.35}
+.pf-ico{width:36px;height:36px;border-radius:10px;background:#0B6B4C;color:#fff;display:grid;place-items:center;flex:none}
+.pf-ico .ico{width:19px;height:19px;stroke-width:2}
+.f2 .pf-ico{width:28px;height:28px;border-radius:8px;background:#FBE6DF;color:#B23C24}
+.f2 .pf-ico .ico{width:16px;height:16px}
+@media (max-width:980px){.portada-rejilla{grid-template-columns:1fr}.portada-media{display:none}}
 
-/* Resultado */
-.resultado{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;margin-top:26px;align-items:start}
+/* Resultado del asistente */
+.resultado{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;margin-top:36px;align-items:start;scroll-margin-top:90px}
 .resultado[hidden]{display:none}
-/* El asistente responde como en una conversación: lo que ha entendido en etiquetas y, si falta algo, te lo pregunta */
 .as-conv{display:grid;gap:12px;align-content:start;position:sticky;top:90px}
-.as-msj{border-radius:22px;padding:14px 18px;font-size:16px;line-height:1.5;animation:sube .35s both}
+.as-msj{border-radius:16px;padding:14px 18px;font-size:15.5px;line-height:1.5;animation:sube .35s both}
 .as-msj.yo{justify-self:end;max-width:92%;background:var(--tinta);color:var(--papel);border-bottom-right-radius:6px}
 .as-msj.bot{background:var(--hoja);border:1px solid var(--linea);box-shadow:var(--sombra);border-bottom-left-radius:6px}
-.as-quien{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--tinta-2);margin-bottom:6px}
+.as-quien{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--tinta-2);margin-bottom:6px}
 .as-quien i{width:8px;height:8px;border-radius:50%;background:var(--tomate)}
 .as-escribe{display:inline-flex;gap:5px;padding:6px 0}
 .as-escribe i{width:7px;height:7px;border-radius:50%;background:var(--tinta-2);animation:corrPunto 1s infinite}
 .as-escribe i:nth-child(2){animation-delay:.15s}.as-escribe i:nth-child(3){animation-delay:.3s}
 .as-etq{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-.as-etq button{display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--butano) 35%,var(--linea));background:var(--butano-claro);color:var(--tinta);border-radius:99px;padding:6px 8px 6px 13px;font:inherit;font-size:14px;font-weight:550;cursor:pointer;transition:background .2s,border-color .2s}
-.as-etq button span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:15px;line-height:1;color:var(--tinta-2);background:color-mix(in srgb,var(--hoja) 70%,transparent)}
-.as-etq button:hover{border-color:#E5484D;background:color-mix(in srgb,#E5484D 10%,var(--hoja))}
+.as-etq button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--linea-2);background:var(--papel-2);color:var(--tinta);border-radius:8px;padding:5px 6px 5px 11px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s}
+.as-etq button span{width:18px;height:18px;border-radius:5px;display:grid;place-items:center;font-size:14px;line-height:1;color:var(--tinta-2)}
+.as-etq button:hover{border-color:#E5484D;background:color-mix(in srgb,#E5484D 8%,var(--hoja))}
 .as-etq button:hover span{background:#E5484D;color:#fff}
 .as-preg{margin-top:14px;padding-top:12px;border-top:1px solid var(--linea)}
 .as-preg p{font-weight:600}
 .as-op{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.as-op button{border:1px solid var(--tinta);background:var(--hoja);color:var(--tinta);border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
-.as-op button:hover{background:var(--tinta);color:var(--papel)}
+.as-op button{border:1px solid var(--linea-2);background:var(--hoja);color:var(--tinta);border-radius:8px;padding:7px 13px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+.as-op button:hover{background:var(--papel-2);border-color:var(--tinta-2)}
 .as-cambiar{margin-top:12px;font-size:14px}
 @keyframes corrPunto{50%{opacity:.2}}
 .coincidencias{display:grid;gap:14px}
 .mapa-res .mapa-caja{aspect-ratio:auto;height:240px}
-.match{padding:20px;display:grid;grid-template-columns:56px 1fr auto;gap:16px;align-items:start;opacity:0;transform:translateY(14px);transition:all .5s cubic-bezier(.2,.8,.2,1)}
+.match{padding:20px;display:grid;grid-template-columns:56px 1fr auto;gap:16px;align-items:start;opacity:0;transform:translateY(10px);transition:all .45s cubic-bezier(.2,.8,.2,1)}
 .match.ver{opacity:1;transform:none}
 .match ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px;font-size:14.5px;color:var(--tinta-2)}
 .match li::before{content:"✓";color:var(--ok);font-weight:700;margin-right:8px}
 .encaje{text-align:right;min-width:92px}
-.encaje b{font-size:30px;letter-spacing:-.04em;display:block;line-height:1}
+.encaje b{font-size:28px;font-weight:650;letter-spacing:-.04em;display:block;line-height:1}
 .encaje small{color:var(--tinta-2);font-size:12px}
-.barra-enc{height:6px;border-radius:9px;background:var(--papel-2);margin-top:8px;overflow:hidden}
+.barra-enc{height:5px;border-radius:9px;background:var(--papel-2);margin-top:8px;overflow:hidden}
 .barra-enc i{display:block;height:100%;width:0;background:var(--butano);transition:width 1s cubic-bezier(.2,.8,.2,1)}
 .acciones-match{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 @media (max-width:960px){.resultado{grid-template-columns:1fr}.as-conv{position:static}.match{grid-template-columns:48px 1fr}.encaje{grid-column:1/-1;text-align:left;display:flex;gap:12px;align-items:baseline}.encaje .barra-enc{flex:1}}
 
-/* ---------- Bloques de función ---------- */
-.funcion{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:44px;align-items:stretch}
+/* ---------- 2. Por qué ClasUno: cuatro garantías en una banda ---------- */
+.confianza{list-style:none;margin:0;padding:30px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+.confianza li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start}
+.confianza .c-ico{width:40px;height:40px;border-radius:10px;background:var(--butano-claro);color:var(--butano);display:grid;place-items:center}
+.confianza b{display:block;font-size:15.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+.confianza span{display:block;font-size:14px;color:var(--tinta-2);line-height:1.45;margin-top:2px}
+@media (max-width:980px){.confianza{grid-template-columns:1fr 1fr}}
+@media (max-width:540px){.confianza{grid-template-columns:1fr;gap:20px}}
+
+/* ---------- 3. Cómo funciona: tres pasos con una pequeña muestra de la pantalla ---------- */
+.pasos-c{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.pasos-c li{display:flex;flex-direction:column;border:1px solid var(--linea);border-radius:18px;background:var(--hoja);overflow:hidden}
+.paso-vis{height:170px;background:var(--papel-2);border-bottom:1px solid var(--linea);display:grid;place-items:center;padding:22px;position:relative}
+.paso-txt{padding:22px 24px 26px}
+.paso-n{display:block;font-size:13px;font-weight:600;color:var(--butano);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.paso-txt p{color:var(--tinta-2);font-size:15px;margin-top:6px;line-height:1.55}
+.mini{width:100%;max-width:300px;background:var(--hoja);border:1px solid var(--linea);border-radius:12px;box-shadow:var(--sombra);font-size:13px;color:var(--tinta)}
+.mini-bus{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px}
+.mini-bus span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tinta-2)}
+.mini-bus span b{color:var(--tinta);font-weight:600}
+.mini-bus i{width:30px;height:30px;border-radius:8px;background:var(--butano);color:var(--butano-t);display:grid;place-items:center;flex:none}
+.mini-bus .ico{width:15px;height:15px;stroke-width:2.2}
+.mini-profe{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:12px}
+.mini-profe>i{width:38px;height:38px;border-radius:50%;background:#2F5AA8;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:650;font-size:15px}
+.mini-profe b{display:block;font-size:13.5px;font-weight:600}
+.mini-profe small{display:block;color:var(--tinta-2);font-size:12px}
+.mini-profe em{font-style:normal;font-weight:650;font-size:14px}
+.mini-sello{display:inline-flex;align-items:center;gap:4px;margin-top:3px;font-size:11.5px;font-weight:600;color:var(--ok)}
+.mini-sello .ico{width:12px;height:12px;stroke-width:2.4}
+.mini-cita{display:flex;align-items:center;gap:12px;padding:12px}
+.mini-cita .dia{width:40px;border-radius:8px;overflow:hidden;text-align:center;border:1px solid var(--linea);flex:none}
+.mini-cita .dia small{display:block;background:var(--tomate);color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em;padding:1px 0}
+.mini-cita .dia b{display:block;font-size:16px;font-weight:650;padding:2px 0}
+.mini-cita div b{display:block;font-size:13.5px;font-weight:600}
+.mini-cita div small{display:block;color:var(--ok);font-size:12px;font-weight:600}
+.mini{position:relative;z-index:1}
+.mini.atras{position:absolute;z-index:0;width:calc(100% - 64px);max-width:268px;opacity:.6;transform:translateY(-30px) scale(.92);box-shadow:none}
+@media (max-width:900px){.pasos-c{grid-template-columns:1fr}.paso-vis{height:150px}}
+
+/* ---------- 4. Asignaturas ---------- */
+.asig-rej{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:40px}
+.asig-c{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--linea);border-radius:14px;background:var(--hoja);text-decoration:none;color:var(--tinta);transition:border-color .15s,box-shadow .15s}
+.asig-c:hover{border-color:var(--linea-2);box-shadow:var(--sombra)}
+.asig-ico{width:42px;height:42px;border-radius:11px;background:color-mix(in srgb,var(--c) 12%,var(--hoja));color:var(--c);display:grid;place-items:center;font-weight:700;font-size:14px;letter-spacing:-.02em;flex:none}
+.asig-c b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.asig-c small{display:block;font-size:13px;color:var(--tinta-2)}
+.asig-c .ico{margin-left:auto;width:17px;height:17px;color:var(--tinta-2);transition:transform .2s var(--sal),color .15s}
+.asig-c:hover .ico{transform:translateX(3px);color:var(--tinta)}
+@media (max-width:1000px){.asig-rej{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.asig-rej{grid-template-columns:1fr 1fr}}
+@media (max-width:440px){.asig-rej{grid-template-columns:1fr}}
+
+/* Bloques de función */
+.funcion{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:44px;align-items:stretch}
 .panel-f{padding:26px;position:relative;overflow:hidden}
-.numero-f{font-size:14px;font-weight:600;color:var(--butano);margin-bottom:8px}
+.numero-f{font-size:13.5px;font-weight:600;color:var(--butano);margin-bottom:8px}
 @media (max-width:960px){.funcion{grid-template-columns:1fr}}
 
-/* 2. Corrector de deberes: libreta + panel (estilos de la libreta y de las tarjetas en estilo.css, «cx-» y «cu-») */
-.ch-asig{display:flex;gap:8px;flex-wrap:wrap;margin-top:34px}
-.ch-asig button{border:1px solid var(--linea-2);background:var(--hoja);color:var(--tinta);border-radius:99px;padding:8px 16px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s}
+/* ---------- 5. Corrector de deberes: libreta + panel («cx-» y «cu-» en estilo.css) ---------- */
+.ch-asig{display:flex;gap:6px;flex-wrap:wrap;margin-top:40px}
+.ch-asig button{border:1px solid var(--linea-2);background:var(--hoja);color:var(--tinta);border-radius:8px;padding:7px 13px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s}
 .ch-asig button:hover{border-color:var(--tinta-2)}
 .ch-asig button[aria-pressed="true"]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
-.ch-mesa{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:26px;margin-top:18px;align-items:start}
-.ch-hoja{transform:rotate(-.6deg);transition:transform .5s var(--sal)}
-.ch-hoja:hover{transform:none}
-.ch-ayuda{font-size:13px;color:var(--tinta-2);text-align:center;margin-top:12px;transform:rotate(.6deg)}
+.ch-mesa{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;margin-top:16px;align-items:start}
+.ch-ayuda{font-size:13px;color:var(--tinta-2);text-align:center;margin-top:12px}
 .ch-panel{background:var(--hoja);border:1px solid var(--linea);border-radius:var(--r);box-shadow:var(--sombra);padding:clamp(18px,2.4vw,26px);min-height:300px;container-type:inline-size}
 .ch-espera{display:flex;align-items:center;gap:8px;color:var(--tinta-2);padding:20px 0}
 .ch-ej{margin-top:18px;border-top:1px solid var(--linea);padding-top:16px;animation:sube .35s both}
 .ch-ej header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:12px}
-.ch-ej header b{font-size:17px;letter-spacing:-.01em}
+.ch-ej header b{font-size:16.5px;font-weight:600;letter-spacing:-.01em}
 .ch-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;font-size:13.5px;color:var(--tinta-2)}
-.ch-nav button{width:36px;height:36px;border-radius:50%;border:1px solid var(--linea-2);background:var(--hoja);color:var(--tinta);font-size:20px;line-height:1;cursor:pointer}
+.ch-nav button{width:36px;height:36px;border-radius:9px;border:1px solid var(--linea-2);background:var(--hoja);color:var(--tinta);font-size:20px;line-height:1;cursor:pointer}
 .ch-nav button:disabled{opacity:.35;cursor:default}
-.ch-cta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:26px}
+.ch-cta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:22px}
 .ch-cta .suave{font-size:13.5px}
-.ch-foto{cursor:pointer;padding:15px 22px;font-size:16.5px}
-.ch-foto svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
-@media (max-width:900px){.ch-mesa{grid-template-columns:1fr}.ch-hoja,.ch-ayuda{transform:none}}
+.ch-foto{cursor:pointer}
+.ch-foto svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+@media (max-width:900px){.ch-mesa{grid-template-columns:1fr}}
 
-/* 3. Plan */
+/* ---------- 6. Plan ---------- */
 .controles-plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .temas{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .plan-demo{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;margin-top:22px;align-items:start}
 .plan-dia{border-left:1px solid var(--linea);padding-left:22px;min-height:200px}
-@keyframes aparecePlan{from{opacity:0;transform:translateY(12px)}}
 @media (max-width:1000px){.controles-plan{grid-template-columns:1fr 1fr}.plan-demo{grid-template-columns:1fr}.plan-dia{border-left:0;padding-left:0;border-top:1px solid var(--linea);padding-top:18px;min-height:0}}
 @media (max-width:560px){.controles-plan{grid-template-columns:1fr}}
 
-/* 4. Resumen de voz */
-/* La sección de la nota de voz es una pizarra: verde, con polvo de tiza */
+/* ---------- 7. Resumen de voz: sección oscura ---------- */
 .oscura{position:relative;background:var(--pizarra);color:var(--tiza);isolation:isolate}
 .oscura .suave,.oscura .entradilla{color:var(--tiza-2)}
-.oscura .etq-ia{background:transparent;border-color:color-mix(in srgb,var(--tiza) 18%,transparent);color:var(--tiza-2)}
-.oscura .etq-ia i{background:var(--sol);box-shadow:0 0 0 3px color-mix(in srgb,var(--sol) 25%,transparent)}
-
-.oscura .numero-f{color:var(--sol)}
+.oscura .kicker{color:#8FDDB8}
+.oscura .clave{color:#8FDDB8}
+.oscura .numero-f{color:#8FDDB8}
 .oscura .hoja{color:var(--tinta)}
-.tarjeta-osc{background:var(--pizarra-2);border:1px solid color-mix(in srgb,var(--tiza) 14%,transparent);border-radius:var(--r);padding:26px}
+.tarjeta-osc{background:var(--pizarra-2);border:1px solid color-mix(in srgb,var(--tiza) 12%,transparent);border-radius:var(--r);padding:26px}
 .reproductor{display:flex;gap:14px;align-items:center;margin-top:16px}
-.play{width:56px;height:56px;border-radius:50%;border:0;background:var(--tiza);color:var(--pizarra);font-size:18px;flex:none;transition:transform .3s var(--rebote)}
-.play:hover{transform:scale(1.08)}
+.play{width:52px;height:52px;border-radius:50%;border:0;background:var(--tiza);color:var(--pizarra);font-size:17px;flex:none;transition:transform .2s var(--sal)}
+.play:hover{transform:scale(1.05)}
 .ondas{flex:1;display:flex;align-items:center;gap:3px;height:44px}
-.ondas i{flex:1;background:color-mix(in srgb,var(--tiza) 22%,transparent);border-radius:9px;transition:background .15s}
-.ondas i.on{background:var(--sol)}
-.transcripcion{margin-top:18px;font-size:17px;line-height:1.6;color:var(--tiza);min-height:100px}
+.ondas i{flex:1;background:color-mix(in srgb,var(--tiza) 20%,transparent);border-radius:9px;transition:background .15s}
+.ondas i.on{background:#8FDDB8}
+.transcripcion{margin-top:18px;font-size:16.5px;line-height:1.6;color:var(--tiza);min-height:100px}
 .idiomas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
-.idiomas button{border:1px solid var(--linea-2);background:transparent;border-radius:99px;padding:6px 12px;font-size:13px}
+.idiomas button{border:1px solid var(--linea-2);background:transparent;border-radius:8px;padding:5px 11px;font-size:13px}
 .idiomas button[aria-pressed="true"]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
 .informe-ia .tres-i{display:grid;gap:14px;margin-top:16px}
-.informe-ia .tres-i div{border-left:3px solid var(--butano);padding-left:14px}
+.informe-ia .tres-i div{border-left:2px solid var(--butano);padding-left:14px}
 .informe-ia .tres-i p:first-child{font-size:13px;color:var(--tinta-2);font-weight:600}
 .informe-ia{transition:opacity .3s}
-.informe-ia.vacio{opacity:.35}
+.informe-ia.vacio{opacity:.4}
 
-/* 5. Tutor */
+/* ---------- 8. Tutor ---------- */
 .chat-t{display:flex;flex-direction:column;gap:10px;height:400px;overflow-y:auto;padding-right:4px;scroll-behavior:smooth}
-.bocadillo{max-width:82%;padding:12px 16px;border-radius:18px;background:var(--papel-2);animation:aparecePlan .35s both}
+.bocadillo{max-width:82%;padding:11px 15px;border-radius:16px;background:var(--papel-2);font-size:15.5px;animation:aparecePlan .35s both}
 .bocadillo.yo{align-self:flex-end;background:var(--tinta);color:var(--papel);border-bottom-right-radius:6px}
 .bocadillo.asis{border-bottom-left-radius:6px}
 .bocadillo .quien{display:block;font-size:12px;color:var(--tinta-2);margin-bottom:2px;font-weight:600}
 .respuestas{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.respuestas button{border:1px solid var(--tinta);background:var(--hoja);border-radius:99px;padding:8px 14px;font-size:14px}
-.respuestas button:hover{background:var(--tinta);color:var(--papel)}
-.escribiendo-t{display:inline-flex;gap:4px;padding:14px 16px;background:var(--papel-2);border-radius:18px;align-self:flex-start}
+.respuestas button{border:1px solid var(--linea-2);background:var(--hoja);border-radius:8px;padding:8px 13px;font-size:14px;font-weight:500}
+.respuestas button:hover{background:var(--papel-2);border-color:var(--tinta-2)}
+.escribiendo-t{display:inline-flex;gap:4px;padding:14px 16px;background:var(--papel-2);border-radius:16px;align-self:flex-start}
 .escribiendo-t i{width:6px;height:6px;border-radius:50%;background:var(--tinta-2);animation:pt 1s infinite}
 .escribiendo-t i:nth-child(2){animation-delay:.15s}.escribiendo-t i:nth-child(3){animation-delay:.3s}
 @keyframes pt{50%{opacity:.2}}
 .vista-familia{background:var(--papel-2);border-radius:var(--r);padding:20px;border:1px solid var(--linea)}
-.vista-familia .fila-vf{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--linea);font-size:15px}
+.vista-familia .fila-vf{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--linea);font-size:15px}
 
-/* Modelo */
-.hechos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}
-.hechos .hoja{padding:26px 24px 28px;transition:transform .35s var(--sal),box-shadow .35s var(--sal),border-color .2s}
-.hechos .hoja:hover{transform:translateY(-3px);box-shadow:var(--sombra-alta);border-color:var(--linea-2)}
-
-.hechos b{display:block;font-family:var(--serif);font-weight:700;font-size:clamp(40px,4.2vw,54px);line-height:1;letter-spacing:-.035em;margin-bottom:14px;color:var(--butano)}
-.hechos p{color:var(--tinta-2);font-size:15px}
+/* ---------- 9. Precios ---------- */
+.hechos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:44px}
+.hechos .hoja{padding:24px 22px 26px;box-shadow:none}
+.hechos b{display:block;font-weight:650;font-size:clamp(32px,3.2vw,40px);line-height:1.05;letter-spacing:-.04em;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.hechos p{color:var(--tinta-2);font-size:15px;line-height:1.5}
 @media (max-width:900px){.hechos{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.hechos{grid-template-columns:1fr}}
 
-/* Personas */
-.personas{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
-.personas .foto{aspect-ratio:5/4}
-.personas ul{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:14px}
-.personas li{display:grid;grid-template-columns:30px 1fr;gap:14px;}
-.personas li::before{content:"✓";width:24px;height:24px;border-radius:50%;background:var(--butano-claro);color:var(--butano);display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:1px}
+/* ---------- 10. Seguridad ---------- */
+.personas{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,72px);align-items:center}
+.personas .foto{aspect-ratio:5/4;border-radius:18px}
+.personas ul{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:0}
+.personas li{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--linea);font-size:15.5px;line-height:1.55}
+.personas li:last-child{border-bottom:1px solid var(--linea)}
+.personas li::before{content:"✓";width:22px;height:22px;border-radius:6px;background:var(--butano-claro);color:var(--butano);display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:2px}
 @media (max-width:900px){.personas{grid-template-columns:1fr}}
 
-/* Puertas */
+/* ---------- 11. Dos puertas ---------- */
 .puertas{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.puerta{position:relative;border-radius:28px;overflow:hidden;min-height:420px;display:flex;align-items:flex-end;text-decoration:none;color:#FFF8EE}
-.puerta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--sal)}
-.puerta::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(24,18,8,.78))}
-
-.puerta:hover img{transform:scale(1.03)}
-.puerta div{position:relative;z-index:1;padding:34px}
-.puerta h2{font-size:clamp(38px,4.4vw,60px)}
-.puerta p{margin:10px 0 20px;opacity:.9;max-width:380px}
-.puerta .boton{background:#fff;color:#111412}
-@media (max-width:800px){.puertas{grid-template-columns:1fr}.puerta{min-height:320px}}
+.puerta{position:relative;border-radius:20px;overflow:hidden;min-height:400px;display:flex;align-items:flex-end;text-decoration:none;color:#FFFFFF;isolation:isolate}
+.puerta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .8s var(--sal)}
+.puerta::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,12,10,0) 30%,rgba(8,12,10,.82))}
+.puerta:hover img{transform:scale(1.025)}
+.puerta div{padding:32px}
+.puerta h2{font-size:clamp(28px,3vw,38px);color:#FFFFFF}
+.puerta p{margin:10px 0 20px;color:rgba(255,255,255,.86);max-width:400px;font-size:16px}
+.puerta .boton{background:#FFFFFF;color:#0D1210;box-shadow:none}
+@media (max-width:800px){.puertas{grid-template-columns:1fr}.puerta{min-height:320px}.puerta div{padding:24px}}
 </style>
 </head>
 <body>
 <main>
-  <!-- 1. Consola -->
-  <section class="consola">
-    <div class="envoltura">
-      <div class="consola-cab">
-        <div>
-          <p class="etq-ia"><i></i>Clases particulares en Madrid</p>
-          <h1>Cuéntanos <em class="clave">qué le pasa</em> con los estudios.</h1>
-          <p class="consola-sub">Te proponemos profes de tu barrio, comprobados en persona, que encajan con su curso y vuestro horario. La primera clase es a prueba.</p>
-        </div>
-        <!-- Cómo funciona, en tres tarjetas (decorativo) -->
-        <div class="consola-visual" aria-hidden="true">
-          <div class="vi-tarjeta vi-1"><small>Lo que buscas</small><div class="vi-chips"><span>Matemáticas</span><span>3º ESO</span><span>Chamberí</span><span>Martes tarde</span></div></div>
-          <div class="vi-tarjeta vi-2"><div class="vi-caras"><i style="--c:#17694D">L</i><i style="--c:#2F5AA8">J</i><i style="--c:#D2492F">M</i></div><div><b>3 profes encajan</b><small>Cerca de casa y comprobados</small></div><span class="vi-enc">97 %</span></div>
-          <div class="vi-tarjeta vi-3"><span class="vi-ok">✓</span><div><b>Primera clase a prueba</b><small>Si no encaja, no la pagas</small></div></div>
-        </div>
-      </div>
-      <form class="caja-ia" id="fIA">
-        <label for="texto" class="oculto">Qué necesitáis</label>
-        <textarea id="texto" rows="3" placeholder=""></textarea>
-        <div class="pie-ia">
-          <small>Escríbelo con tus palabras: curso, qué le cuesta, barrio, días, presupuesto…</small>
-          <div style="display:flex;gap:10px;align-items:center">
-            <button class="voz" type="button" id="voz" aria-label="Dictar con la voz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
-            <button class="boton" id="buscarIA">Buscar profe →</button>
+  <!-- 1. Portada -->
+  <section class="portada">
+    <div class="envoltura portada-rejilla">
+      <div>
+        <p class="kicker">Clases particulares en Madrid</p>
+        <h1>Profes particulares de confianza, cerca de casa.</h1>
+        <p class="portada-sub">Para Primaria, ESO, Bachillerato y universidad. Conocemos a cada profe en persona, la primera clase es a prueba y no hay cuotas.</p>
+        <div class="buscador">
+          <div class="bus-pestanas" role="tablist" aria-label="Cómo quieres buscar">
+            <button type="button" role="tab" id="tabCampos" aria-selected="true" aria-controls="fBus"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Buscar profe</button>
+            <button type="button" role="tab" id="tabIA" aria-selected="false" aria-controls="fIA"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/></svg>Con tus palabras</button>
           </div>
+          <form class="bus-campos" id="fBus" action="buscar.html" role="tabpanel" aria-labelledby="tabCampos">
+            <label class="bus-campo"><span>Asignatura</span><select class="bus-sel" name="asig" id="bAsig" aria-label="Asignatura"><option value="">Todas</option></select></label>
+            <label class="bus-campo"><span>Curso</span><select class="bus-sel" name="nivel" id="bNivel" aria-label="Curso"><option value="">Cualquiera</option></select></label>
+            <label class="bus-campo"><span>Dónde</span><select class="bus-sel" name="zona" id="bZona" aria-label="Barrio"><option value="">Toda Madrid</option></select></label>
+            <button class="boton bus-ir" type="submit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Buscar</button>
+          </form>
+          <form class="caja-ia" id="fIA" role="tabpanel" aria-labelledby="tabIA" hidden>
+            <label for="texto" class="oculto">Qué necesitáis</label>
+            <textarea id="texto" rows="2" placeholder=""></textarea>
+            <div class="pie-ia">
+              <small>Curso, qué le cuesta, barrio, días, presupuesto…</small>
+              <div class="pie-ia-bot">
+                <button class="voz" type="button" id="voz" aria-label="Dictar con la voz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
+                <button class="boton" id="buscarIA">Buscar profe</button>
+              </div>
+            </div>
+          </form>
         </div>
-      </form>
-      <div class="ejemplos" id="ejemplos">
-        <span class="ejemplos-tit">Prueba con:</span>
-        <button type="button">Mi hijo está en 3º de ESO y suspende mates, le cuestan las ecuaciones. Vivimos en Chamberí, martes o jueves por la tarde, hasta 20 €</button>
-        <button type="button">Necesito preparar la PAU de física, online, fines de semana</button>
-        <button type="button">Mi hija de 6º de primaria se distrae con los deberes, buscamos algo en grupo con sus amigas en Hortaleza</button>
-        <button type="button">Inglés para el B2 en Getafe, máximo 18 euros</button>
+        <div class="ejemplos" id="ejemplos">
+          <span class="ejemplos-tit">Lo más buscado:</span>
+          <button type="button">Matemáticas 3º ESO en Chamberí</button>
+          <button type="button">Inglés B2 online</button>
+          <button type="button">Física 2º Bachillerato</button>
+          <button type="button">Deberes de Primaria en grupo</button>
+        </div>
       </div>
-      <ul class="consola-sellos">
-        <li>Profes comprobados en persona</li>
-        <li>Primera clase a prueba</li>
-        <li>Sin cuotas ni permanencia</li>
-        <li>En tu barrio u online</li>
-      </ul>
-
+      <div class="portada-media">
+        <img src="https://images.unsplash.com/photo-1758525861793-9258e09708e2?auto=format&fit=crop&w=1200&h=1380&q=75" alt="Una profesora ayuda a una niña con los deberes" fetchpriority="high">
+        <div class="portada-ficha f2" aria-hidden="true"><span class="pf-ico"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><b>Primera clase a prueba</b></div>
+        <div class="portada-ficha f1" aria-hidden="true"><span class="pf-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><div><b>Comprobado en persona</b><small>Videollamada, títulos y certificado para dar clase a menores</small></div></div>
+      </div>
+    </div>
+    <div class="envoltura">
       <div class="resultado" id="resultado" hidden>
         <div class="as-conv" id="asConv" aria-live="polite"></div>
         <div class="coincidencias">
@@ -303,8 +349,18 @@
     </div>
   </section>
 
+  <!-- 2. Garantías -->
+  <section class="envoltura">
+    <ul class="confianza">
+      <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><div><b>Comprobados en persona</b><span>Videollamada y títulos revisados antes de publicar a cada profe.</span></div></li>
+      <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9.5 15 1.8 1.8 3.4-3.4"/></svg></span><div><b>Primera clase a prueba</b><span>Si no encaja, te devolvemos el dinero.</span></div></li>
+      <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 7.2A6.5 6.5 0 1 0 17.5 16.8"/><path d="M4.5 10.5h8M4.5 13.5h8"/></svg></span><div><b>Sin cuotas</b><span>Buscar y escribir es gratis. Solo pagas las clases.</span></div></li>
+      <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><div><b>En tu barrio u online</b><span>Profes de tu zona de Madrid, en casa o por videollamada.</span></div></li>
+    </ul>
+  </section>
+
   <!-- Lanzamiento: qué hace cada uno hasta que abrimos (lo rellena assets/lanzamiento.js; desaparece al abrir) -->
-  <section class="envoltura lz-portada" id="lzPortada" hidden>
+  <section class="envoltura lz-portada" id="lzPortada" hidden style="margin-top:56px">
     <div class="hoja lz-portada-caja">
       <div class="lz-portada-cab"><p class="kicker">Lanzamiento</p><h2 id="lzPortadaTit">Abrimos pronto.</h2>
         <div class="lz-cuenta" data-cuenta-atras aria-label="Tiempo que falta para abrir"></div></div>
@@ -317,12 +373,48 @@
     </div>
   </section>
 
-  <!-- 2. Corrector de deberes: una hoja de cuaderno que se corrige sola, con boli (assets/cuaderno.js + deberes.js) -->
-  <section class="seccion ch">
+  <!-- 3. Cómo funciona -->
+  <section class="seccion">
     <div class="envoltura">
-      <p class="etq-ia"><i></i>Corrector de deberes · gratis</p>
-      <h2>Haz una foto a los deberes. Te los corrige <em class="clave">como un buen profe</em>.</h2>
-      <p class="entradilla">Marca cada ejercicio, subraya el paso exacto donde está el fallo y te da una pista para que lo vuelvas a intentar tú. Si aun así no sale, te lo explica paso a paso.</p>
+      <div class="sec-cab">
+        <p class="kicker">Cómo funciona</p>
+        <h2>De «suspende mates» a la primera clase, en tres pasos.</h2>
+      </div>
+      <ol class="pasos-c">
+        <li>
+          <div class="paso-vis" aria-hidden="true"><div class="mini mini-bus"><span><b>Matemáticas</b> · 3º ESO · Chamberí</span><i><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></i></div></div>
+          <div class="paso-txt"><span class="paso-n">01</span><h3>Cuéntanos qué necesitáis</h3><p>Asignatura, curso, barrio y horario. O escríbelo con tus palabras y lo entendemos nosotros.</p></div>
+        </li>
+        <li>
+          <div class="paso-vis" aria-hidden="true"><div class="mini atras mini-profe"><i style="background:#D2492F">M</i><div><b>Marta</b><small>Inglés</small></div><em>16 €</em></div><div class="mini mini-profe"><i>J</i><div><b>Javier · Física y Mates</b><small>Chamberí · ESO y Bachillerato</small><span class="mini-sello"><svg class="ico" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Comprobado</span></div><em>20 €</em></div></div>
+          <div class="paso-txt"><span class="paso-n">02</span><h3>Elige a tu profe</h3><p>Ves su formación, su precio y cuándo tiene hueco. Escríbele antes de reservar, sin compromiso.</p></div>
+        </li>
+        <li>
+          <div class="paso-vis" aria-hidden="true"><div class="mini mini-cita"><span class="dia"><small>JUE</small><b>14</b></span><div><b>Primera clase · 17:00</b><small>✓ A prueba: si no encaja, no la pagas</small></div></div></div>
+          <div class="paso-txt"><span class="paso-n">03</span><h3>Primera clase a prueba</h3><p>Si no encaja, te devolvemos el dinero. Después de cada clase recibes un resumen del profe.</p></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4. Asignaturas -->
+  <section class="seccion" style="padding-top:0">
+    <div class="envoltura">
+      <div class="sec-cab dos">
+        <div><p class="kicker">Asignaturas</p><h2>Encuentra profe para cada asignatura.</h2></div>
+        <div><p class="entradilla">Desde los deberes de Primaria hasta la Selectividad, la universidad o un idioma para el trabajo.</p></div>
+      </div>
+      <div class="asig-rej" id="asigRej"></div>
+    </div>
+  </section>
+
+  <!-- 5. Corrector de deberes: una hoja de cuaderno que se corrige sola (assets/cuaderno.js + deberes.js) -->
+  <section class="seccion" style="background:var(--papel-2);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)">
+    <div class="envoltura">
+      <div class="sec-cab dos">
+        <div><p class="kicker">Corrector de deberes · gratis</p><h2>Haz una foto a los deberes. Te los corrige <em class="clave">como un buen profe</em>.</h2></div>
+        <div><p class="entradilla">Marca cada ejercicio, señala el paso exacto donde está el fallo y da una pista para que lo intente otra vez. Si aun así no sale, lo explica paso a paso.</p></div>
+      </div>
       <div class="ch-asig" id="chAsig" role="group" aria-label="Elige una hoja de ejemplo"></div>
       <div class="ch-mesa">
         <div class="ch-hoja"><div class="cx-libreta" id="chLibreta"></div><p class="ch-ayuda" id="chAyuda">Toca un ejercicio de la hoja para ver qué le dice.</p></div>
@@ -330,19 +422,20 @@
       </div>
       <div class="ch-cta">
         <label class="boton ch-foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg>Corregir mis deberes<input type="file" accept="image/*" capture="environment" id="chSubir" class="oculto"></label>
-        <a class="boton sec" href="deberes.html">Más opciones: varias fotos, escribirlo, solo pistas</a>
+        <a class="boton sec" href="deberes.html">Más opciones</a>
         <span class="suave">Las fotos no se guardan: se corrigen y se borran.</span>
       </div>
     </div>
   </section>
 
-  <!-- 3. Plan -->
-  <section class="seccion" style="background:var(--papel-2);padding-top:clamp(64px,9vw,110px)">
+  <!-- 6. Plan -->
+  <section class="seccion">
     <div class="envoltura">
-      <p class="etq-ia"><i></i>Plan de estudio</p>
-      <h2>Un plan hasta el día del examen, <em class="clave">día a día</em>.</h2>
-      <p class="entradilla">Pon la fecha y el tiempo que tiene. ClasUno reparte las clases con el profe en sus huecos libres, los ratos de estudio con una tarea concreta, un simulacro y el repaso de la víspera. Y lo pasas a tu calendario.</p>
-      <div class="hoja panel-f" style="margin-top:36px">
+      <div class="sec-cab dos">
+        <div><p class="kicker">Plan de estudio · gratis</p><h2>Un plan hasta el examen, día a día.</h2></div>
+        <div><p class="entradilla">Pon la fecha y el tiempo que tiene. ClasUno reparte las clases con el profe, los ratos de estudio con una tarea concreta, un simulacro y el repaso de la víspera. Y lo pasas a tu calendario.</p></div>
+      </div>
+      <div class="hoja panel-f" style="margin-top:40px">
         <div class="controles-plan">
           <label class="campo"><span>Asignatura</span><select class="entrada" id="pAsig"></select></label>
           <label class="campo"><span>Fecha del examen</span><input class="entrada" type="date" id="pFecha"></label>
@@ -362,12 +455,13 @@
     </div>
   </section>
 
-  <!-- 4. Nota de voz → resumen -->
+  <!-- 7. Nota de voz → resumen -->
   <section class="seccion oscura">
     <div class="envoltura">
-      <p class="etq-ia" style="color:#9BA0A9"><i></i>Resumen de cada clase</p>
-      <h2>El profe habla <em class="clave">30 segundos</em>. La familia recibe el resumen <em class="clave">al momento</em>.</h2>
-      <p class="entradilla">Al acabar, el profe graba una nota de voz. ClasUno la convierte en un resumen claro: qué ha ido bien, qué cuesta y qué toca después.</p>
+      <div class="sec-cab dos">
+        <div><p class="kicker">Resumen de cada clase</p><h2>El profe habla 30 segundos. La familia recibe el resumen al momento.</h2></div>
+        <div><p class="entradilla">Al acabar, el profe graba una nota de voz. ClasUno la convierte en un resumen claro: qué ha ido bien, qué cuesta y qué toca después. En el idioma de la familia.</p></div>
+      </div>
       <div class="funcion">
         <div class="tarjeta-osc">
           <p class="numero-f">Nota de voz de Laura · 0:28</p>
@@ -384,12 +478,13 @@
     </div>
   </section>
 
-  <!-- 5. Tutor entre clases -->
+  <!-- 8. Tutor entre clases -->
   <section class="seccion">
     <div class="envoltura">
-      <p class="etq-ia"><i></i>Ayuda entre clases <span class="etiqueta" style="margin-left:6px">Próximamente</span></p>
-      <h2>Le ayuda con los deberes <em class="clave">sin hacérselos</em>.</h2>
-      <p class="entradilla">Pregunta, da pistas y espera a que el alumno piense. Usa los apuntes de su profe, y el profe ve en qué se ha atascado antes de la siguiente clase.</p>
+      <div class="sec-cab dos">
+        <div><p class="kicker">Ayuda entre clases <span class="etiqueta" style="margin-left:4px">Próximamente</span></p><h2>Le ayuda con los deberes sin hacérselos.</h2></div>
+        <div><p class="entradilla">Pregunta, da pistas y espera a que el alumno piense. Usa los apuntes de su profe, y el profe ve en qué se ha atascado antes de la siguiente clase.</p></div>
+      </div>
       <div class="funcion">
         <div class="hoja panel-f">
           <div class="chat-t" id="chatT"></div>
@@ -412,149 +507,88 @@
     </div>
   </section>
 
-  <!-- Modelo -->
+  <!-- 9. Precios -->
   <section class="seccion" style="padding-top:0">
     <div class="envoltura">
-      <p class="etq-ia"><i></i>Precios</p>
-      <h2><em class="clave">Sin cuotas.</em> Solo pagas las clases.</h2>
+      <div class="sec-cab dos">
+        <div><p class="kicker">Precios</p><h2>Sin cuotas. Solo pagas las clases.</h2></div>
+        <div><p class="entradilla">Cada profe pone su precio por hora. Nosotros cobramos una comisión pequeña, que baja cuanto más tiempo seguís juntos.</p><p class="sec-acc"><a class="boton sec" href="como-se-paga.html">Ver cómo se paga</a></p></div>
+      </div>
       <div class="hechos">
         <div class="hoja"><b>0 €</b><p>Por buscar, escribir a profes, corregir deberes y hacer el plan de estudio.</p></div>
         <div class="hoja"><b>15 → 5 %</b><p>Nuestra comisión baja cuanto más tiempo seguís con el mismo profe.</p></div>
         <div class="hoja"><b>Prueba</b><p>Si la primera clase no encaja, te devolvemos el dinero.</p></div>
         <div class="hoja"><b>−50 %</b><p>Por alumno en grupos de estudio de cuatro, con alumnos de tu zona y del mismo curso.</p></div>
       </div>
-      <p style="margin-top:22px"><a class="enlace-btn" href="como-se-paga.html">Ver cómo se paga</a></p>
     </div>
   </section>
 
-  <!-- Personas -->
-  <section class="envoltura" style="padding-bottom:100px">
-    <div class="personas">
-      <div>
-        <div class="foto"><img src="https://images.unsplash.com/photo-1758525861793-9258e09708e2?auto=format&fit=crop&w=1200&q=70" alt="Una profesora ayuda a una niña con los deberes" loading="lazy"></div>
-      </div>
-      <div>
-        <p class="etq-ia"><i></i>Seguridad</p>
-        <h2>A cada profe lo conocemos <em class="clave">en persona</em> antes de publicarlo.</h2>
-        <ul>
-          <li>Videollamada con cada profe y títulos comprobados antes de publicar su perfil.</li>
-          <li>Certificado de delitos sexuales, obligatorio para dar clase a menores.</li>
-          <li>Solo se ve el barrio, nunca la dirección. Con menores, los mensajes llegan a la familia.</li>
-        </ul>
+  <!-- 10. Seguridad -->
+  <section class="seccion" style="background:var(--papel-2);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)">
+    <div class="envoltura">
+      <div class="personas">
+        <div class="foto"><img src="https://images.unsplash.com/photo-1758687126493-c31e40d92dbd?auto=format&fit=crop&w=1200&q=70" alt="Un profesor ayuda a un niño con los deberes" loading="lazy"></div>
+        <div>
+          <p class="kicker">Seguridad</p>
+          <h2>A cada profe lo conocemos en persona antes de publicarlo.</h2>
+          <ul>
+            <li>Videollamada con cada profe y títulos comprobados antes de publicar su perfil.</li>
+            <li>Certificado de delitos sexuales, obligatorio para dar clase a menores.</li>
+            <li>Solo se ve el barrio, nunca la dirección. Con menores, los mensajes llegan a la familia.</li>
+          </ul>
+          <p style="margin-top:24px"><a class="enlace-btn" href="ayuda.html#seguridad">Todo lo que hacemos por la seguridad</a></p>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="envoltura" style="padding-bottom:60px">
-    <div class="puertas">
-      <a class="puerta" href="entrar.html?alta=familia">
-        <img src="https://images.unsplash.com/photo-1758687126375-e2c1683219e9?auto=format&fit=crop&w=1100&q=70" alt="Padre e hijo estudiando juntos" loading="lazy">
-        <div><h2>Busco profe</h2><p>Crea la cuenta de la familia y añade a cada hijo con su curso.</p><span class="boton">Crear cuenta</span></div>
-      </a>
-      <a class="puerta" href="dar-clases.html">
-        <img src="https://images.unsplash.com/photo-1517971129774-8a2b38fa128e?auto=format&fit=crop&w=1100&q=70" alt="Una chica preparando apuntes" loading="lazy">
-        <div><h2>Quiero dar clases</h2><p>Perfil gratis, alumnos cerca de casa y el resumen de cada clase hecho en 30 segundos.</p><span class="boton">Ver cómo funciona</span></div>
-      </a>
+  <!-- 11. Dos puertas -->
+  <section class="seccion">
+    <div class="envoltura">
+      <div class="puertas">
+        <a class="puerta" href="entrar.html?alta=familia">
+          <img src="https://images.unsplash.com/photo-1758687126375-e2c1683219e9?auto=format&fit=crop&w=1100&q=70" alt="Padre e hijo estudiando juntos" loading="lazy">
+          <div><h2>Busco profe</h2><p>Crea la cuenta de la familia y añade a cada hijo con su curso.</p><span class="boton">Crear cuenta</span></div>
+        </a>
+        <a class="puerta" href="dar-clases.html">
+          <img src="https://images.unsplash.com/photo-1517971129774-8a2b38fa128e?auto=format&fit=crop&w=1100&q=70" alt="Una chica preparando apuntes" loading="lazy">
+          <div><h2>Quiero dar clases</h2><p>Perfil gratis, alumnos cerca de casa y el resumen de cada clase hecho en 30 segundos.</p><span class="boton">Ver cómo funciona</span></div>
+        </a>
+      </div>
     </div>
   </section>
 </main>
 
 <script>
-/* Cada apartado entra con una animación al llegar a él (si el sistema no pide menos movimiento) */
-(() => {
+/* Al bajar, cada bloque aparece con un fundido corto (si el sistema no pide menos movimiento).
+   Se prepara cuando la página ya está pintada, y solo con lo que todavía no se ve: así nada parpadea. */
+window.animarPortada = () => {
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.documentElement.classList.add('js-anim');
-  const TIPOS = [
-    ['h1, h2', 'tit'],
-    ['.etq-ia, .entradilla, .caja-ia, .seccion > .envoltura > p:last-child, .personas li', 'sube'],
-    ['.ejemplos > button', 'pastilla'],
-    ['.hechos > .hoja', 'carta'],
-    ['.funcion > :first-child', 'izq'],
-    ['.funcion > :last-child', 'der'],
-    ['.seccion > .envoltura > .hoja.panel-f', 'zoom'],
-    ['.personas .foto, .puerta', 'cortina']
-  ];
-  const piezas = new Set();
-  for (const [sel, tipo] of TIPOS) document.querySelectorAll('main ' + sel.split(', ').join(', main ')).forEach(el => {
-    if (el.closest('#resultado') || piezas.has(el)) return;
-    el.classList.add(tipo === 'tit' ? 'tit' : 'rv', tipo); piezas.add(el);
-    if (tipo === 'tit') partir(el);
-  });
-
-  // Los títulos se parten en palabras, respetando la frase clave (el lector de pantalla sigue leyendo la frase entera)
-  function partir(h) {
-    h.setAttribute('aria-label', h.textContent.trim().replace(/\s+/g, ' '));
-    let k = 0;
-    const recorrer = nodo => [...nodo.childNodes].forEach(n => {
-      if (n.nodeType === 1) return recorrer(n);
-      if (n.nodeType !== 3) return;
-      const frag = document.createDocumentFragment();
-      n.textContent.split(/(\s+)/).forEach(t => {
-        if (!t) return;
-        if (/^\s+$/.test(t)) return frag.append(' ');
-        const pal = document.createElement('span'), s = document.createElement('span');
-        pal.className = 'pal'; pal.setAttribute('aria-hidden', 'true'); s.style.setProperty('--k', k++); s.textContent = t;
-        pal.append(s); frag.append(pal);
-      });
-      n.replaceWith(frag);
-    });
-    recorrer(h);
-  }
-
-  // Las cifras de precios cuentan desde cero y dan un pequeño salto al llegar
-  const contar = b => {
-    const orig = b.textContent; if (!/\d/.test(orig)) return;
-    const t0 = performance.now();
-    const paso = t => { const p = Math.min(1, (t - t0) / 1500), e = 1 - Math.pow(1 - p, 4);
-      b.textContent = p < 1 ? orig.replace(/\d+/g, n => Math.round(+n * e)) : orig;
-      if (p < 1) requestAnimationFrame(paso); else b.classList.add('pop'); };
-    requestAnimationFrame(paso);
-  };
-  // Llamada de atención con retraso: brillo, anillo o luz
-  const llamar = (el, clase, retraso) => { if (!el) return; el.style.setProperty('--retraso', retraso + 'ms'); el.classList.remove(clase); void el.offsetWidth; el.classList.add(clase); };
-  // Al entrar algunas piezas, se señala lo que hay que tocar
-  const AL_ENTRAR = [
-    ['.caja-ia', (el, d) => { llamar(el, 'luce', d + 900); llamar(document.getElementById('buscarIA'), 'brilla', d + 1500); }],
-    ['.puerta', (el, d) => llamar(el.querySelector('.boton'), 'brilla', d + 1300)]
-  ];
-  // Lo que entra con cortina está recortado y el navegador no lo «ve» bien: se vigila su contenedor
-  const vigilados = new Map();
-  piezas.forEach(el => { const v = el.classList.contains('cortina') ? el.parentElement : el; vigilados.set(v, [...(vigilados.get(v) || []), el]); });
-  // Las que entran a la vez salen una detrás de otra
-  const io = new IntersectionObserver(entradas => {
-    const nuevas = entradas.filter(e => e.isIntersecting).flatMap(e => { io.unobserve(e.target); return vigilados.get(e.target) || []; })
-      .sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  const piezas = [...document.querySelectorAll('main .sec-cab, main .confianza > li, main .pasos-c > li, main .asig-rej > a, main .ch-mesa, main .seccion > .envoltura > .hoja.panel-f, main .funcion > *, main .hechos > .hoja, main .personas > *, main .puerta, main .lz-portada-caja')]
+    .filter(el => el.getBoundingClientRect().top > innerHeight * .92);
+  piezas.forEach(el => el.classList.add('rv'));
+  const io = new IntersectionObserver(es => {
     let ms = 0;
-    nuevas.forEach(el => {
-      el.style.setProperty('--d', ms + 'ms');
-      el.classList.add('dentro');
-      const n = el.querySelectorAll('.pal').length;
-      if (n) el.style.setProperty('--fin', (ms + n * 55 + 450) + 'ms'); // la frase clave se subraya cuando ya han subido las palabras
-      if (el.classList.contains('carta')) setTimeout(() => contar(el.querySelector('b')), ms + 200);
-      AL_ENTRAR.forEach(([sel, f]) => el.matches(sel) && f(el, ms));
-      // Al acabar se le quitan las clases para que vuelvan sus efectos de siempre (hover, etc.)
-      if (el.classList.contains('rv')) setTimeout(() => { el.classList.remove('rv', 'dentro', 'sube', 'izq', 'der', 'zoom', 'carta', 'pastilla', 'cortina'); el.style.removeProperty('--d'); }, ms + 2400);
-      ms += el.classList.contains('tit') ? 140 + el.querySelectorAll('.pal').length * 35 : el.classList.contains('pastilla') ? 60 : 120;
+    es.filter(e => e.isIntersecting).forEach(e => {
+      io.unobserve(e.target); const el = e.target;
+      el.style.setProperty('--d', ms + 'ms'); el.classList.add('dentro'); ms += 80;
+      setTimeout(() => { el.classList.remove('rv', 'dentro'); el.style.removeProperty('--d'); }, ms + 1000);
     });
   }, { threshold: .12, rootMargin: '0px 0px -6% 0px' });
-  vigilados.forEach((_, v) => io.observe(v));
+  piezas.forEach(el => io.observe(el));
 
   // Las demos se ponen en marcha cuando se ven bien (una sola vez)
   const DEMOS = [
-    // Plan: los días del calendario aparecen uno tras otro (solo la primera vez)
     ['#pCal', el => { el.querySelectorAll('.pl-dia').forEach((d, i) => d.style.setProperty('--n', i)); el.classList.add('vista'); setTimeout(() => { el.classList.remove('vista'); el.classList.add('visto'); }, 1600); }],
-    // Nota de voz: las ondas se dibujan y el ▶ invita a pulsarlo
-    ['#ondas', el => { [...el.children].forEach((b, i) => b.style.setProperty('--n', i)); el.classList.add('vista'); llamar(document.getElementById('play'), 'llama', 1200); }],
-    // Tutor: la primera respuesta invita a probar
-    ['#respT', el => llamar(el.querySelector('button'), 'llama', 700)]
+    ['#ondas', el => { [...el.children].forEach((b, i) => b.style.setProperty('--n', i)); el.classList.add('vista'); }]
   ];
   const demo = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return; demo.unobserve(e.target);
     DEMOS.find(([sel]) => e.target.matches(sel))[1](e.target);
   }), { threshold: .45 });
   DEMOS.forEach(([sel]) => { const el = document.querySelector(sel); if (el) demo.observe(el); });
-
-})();
+};
 </script>
 <script src="assets/datos.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
@@ -570,11 +604,46 @@
 <script>
 D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s), { espera } = IA;
-  // Número de profes que hay en la web (no uno fijo)
-  if ($('#nProfes')) $('#nProfes').textContent = D.PROFES.length;
+  const FLECHA = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
-  /* ---------- 1. Consola ---------- */
+  /* ---------- 1. Portada: el buscador ---------- */
   const ta = $('#texto');
+  // Pestañas: por asignatura (lleva a buscar.html) o con tus palabras (lo interpreta el asistente)
+  const pestana = cual => {
+    const ia = cual === 'ia';
+    $('#tabCampos').setAttribute('aria-selected', !ia); $('#tabIA').setAttribute('aria-selected', ia);
+    $('#tabCampos').tabIndex = ia ? -1 : 0; $('#tabIA').tabIndex = ia ? 0 : -1;
+    $('#fBus').hidden = ia; $('#fIA').hidden = !ia;
+  };
+  $('#tabCampos').onclick = () => pestana('campos');
+  $('#tabIA').onclick = () => { pestana('ia'); ta.focus(); };
+  $('.bus-pestanas').onkeydown = e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const aIA = document.activeElement === $('#tabCampos'); pestana(aIA ? 'ia' : 'campos'); (aIA ? $('#tabIA') : $('#tabCampos')).focus();
+  };
+  pestana('campos');
+  // Los tres campos: asignatura, curso y barrio (con lo del perfil ya puesto si hay sesión)
+  D.ASIG.forEach(a => $('#bAsig').insertAdjacentHTML('beforeend', `<option value="${U.esc(a.id)}">${U.esc(a.nombre)}</option>`));
+  D.NIVELES.forEach(n => $('#bNivel').insertAdjacentHTML('beforeend', `<option>${U.esc(n)}</option>`));
+  [...D.ZONAS].sort((a, b) => a.nombre.localeCompare(b.nombre)).forEach(z => $('#bZona').insertAdjacentHTML('beforeend', `<option value="${U.esc(z.id)}">${U.esc(z.nombre)}</option>`));
+  const perfil0 = U.cursoPerfil(), ses0 = U.sesion();
+  if (perfil0 && perfil0.nivel) $('#bNivel').value = perfil0.nivel;
+  if (ses0 && ses0.zona && D.zona(ses0.zona)) $('#bZona').value = ses0.zona;
+  // Al buscar, en la dirección solo van los campos elegidos
+  $('#fBus').onsubmit = e => {
+    e.preventDefault();
+    const q = new URLSearchParams();
+    ['asig', 'nivel', 'zona'].forEach(k => { const v = $('#fBus').elements[k].value; if (v) q.set(k, v); });
+    location.href = 'buscar.html' + (q.toString() ? '?' + q : '');
+  };
+
+  /* ---------- Asignaturas: una tarjeta por asignatura, que lleva al buscador ya filtrado ---------- */
+  const sigla = n => { const w = n.split(/\s+/).filter(x => !/^(y|de|la|el)$/i.test(x)); return w.length > 1 ? (w[0][0] + w[1][0]).toUpperCase() : n.slice(0, 2); };
+  $('#asigRej').innerHTML = D.ASIG.map(a => `<a class="asig-c" href="buscar.html?asig=${encodeURIComponent(a.id)}" style="--c:${U.esc(a.c || '#0B6B4C')}"><span class="asig-ico">${U.esc(sigla(a.nombre))}</span><span><b>${U.esc(a.nombre)}</b><small>Ver profes</small></span>${FLECHA}</a>`).join('')
+    + `<a class="asig-c" href="buscar.html?nivel=Bachillerato" style="--c:#0B6B4C"><span class="asig-ico">PAU</span><span><b>Selectividad (PAU)</b><small>2º de Bachillerato</small></span>${FLECHA}</a>`
+    + `<a class="asig-c" href="kids.html" style="--c:#C98A00"><span class="asig-ico">K</span><span><b>ClasUno Kids</b><small>Primaria: deberes y hábitos</small></span>${FLECHA}</a>`;
+
+  /* ---------- Con tus palabras: el asistente ---------- */
   // Placeholder que se escribe solo
   const EJ = ['Mi hijo está en 3º de ESO y suspende mates…', 'Necesito preparar la PAU de física, online…', 'Busco inglés para el B2 en Getafe, máximo 18 €…'];
   let ejI = 0, parado = false;
@@ -588,7 +657,8 @@ D.listo.then(() => {
   })();
   ta.addEventListener('focus', () => { parado = true; ta.placeholder = 'Escribe aquí…'; });
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#fIA').requestSubmit(); } });
-  $('#ejemplos').onclick = e => { const b = e.target.closest('button'); if (!b) return; parado = true; ta.value = b.textContent; $('#fIA').requestSubmit(); };
+  // Lo más buscado: se pasa a la pestaña «con tus palabras» y se busca
+  $('#ejemplos').onclick = e => { const b = e.target.closest('button'); if (!b) return; parado = true; pestana('ia'); ta.value = b.textContent; $('#fIA').requestSubmit(); };
 
   // Dictado con la voz (si el navegador lo permite)
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -865,6 +935,7 @@ D.listo.then(() => {
   resp.innerHTML = `<button type="button" data-s="inicio">${GUION.inicio.yo}</button>`;
 
   observarApariciones();
+  requestAnimationFrame(() => window.animarPortada && animarPortada());
 }).catch(e => { console.error(e); U.tostada('Algo ha fallado al cargar. Recarga la página.'); });
 </script>
 </body>
