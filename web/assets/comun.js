@@ -39,7 +39,17 @@
     if (hash) return pagina === p && location.hash.slice(1) === hash;
     return h === pagina || (h === 'grupos.html' && pagina === 'grupo.html');
   };
-  const enlacesNav = () => (esProfe() ? NAV_PROFE : sesion() ? NAV_FAMILIA : NAV).map(([h, t, ic, grupo]) => `<a class="nav-enlace${ic ? ' con-icono' : ''}" href="${h}"${actualNav(h, grupo) ? ' aria-current="page"' : ''}>${ic || ''}${t}</a>`).join('');
+  // «ClasUno Kids» lleva a Uno, la mascota, asomándose por encima de la palabra (se dibuja con assets/uno.js en ponerUnoNav)
+  const enlacesNav = () => (esProfe() ? NAV_PROFE : sesion() ? NAV_FAMILIA : NAV).map(([h, t, ic, grupo]) => {
+    const kids = h === 'kids.html';
+    return `<a class="nav-enlace${ic ? ' con-icono' : ''}${kids ? ' nav-kids' : ''}" href="${h}"${actualNav(h, grupo) ? ' aria-current="page"' : ''}>${ic || ''}${t}${kids ? '<span class="uno-nav" aria-hidden="true"></span>' : ''}</a>`;
+  }).join('');
+  function ponerUnoNav() {
+    const hueco = cab.querySelector('.uno-nav'); if (!hueco || hueco.firstChild) return;
+    if (window.UNO) { hueco.innerHTML = UNO.svg(); return; }
+    if (document.querySelector('script[data-uno]')) return;
+    const s = document.createElement('script'); s.src = 'assets/uno.js'; s.dataset.uno = '1'; s.onload = ponerUnoNav; document.head.appendChild(s);
+  }
   // «Dar clases» va aparte, justo a la izquierda del botón «Entrar»
   const darClases = `<a class="boton sec peq" href="dar-clases.html"${pagina === 'dar-clases.html' ? ' aria-current="page"' : ''}>Dar clases</a>`;
   const cab = document.createElement('header');
@@ -179,6 +189,7 @@
     const nav = cab.querySelector('.nav'), tema = cab.querySelector('.tema-btn'); if (!nav || !tema) return;
     nav.querySelectorAll('.nav-enlace').forEach(a => a.remove());
     tema.insertAdjacentHTML('beforebegin', enlacesNav());
+    ponerUnoNav();
   }
   window.addEventListener('hashchange', () => pintarCuenta());
   function pintarCuenta() {

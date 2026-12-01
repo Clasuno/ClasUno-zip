@@ -798,6 +798,15 @@ button.pl-dia:hover{border-color:var(--linea-2);box-shadow:var(--sombra);transfo
 @keyframes unoSalta{0%{transform:none}35%{transform:translateY(-26px) scale(1.04,.96)}70%{transform:translateY(0) scale(1.05,.95)}100%{transform:none}}
 button.uno{border:0;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button.uno:focus-visible{outline:3px solid var(--k-cielo);outline-offset:6px;border-radius:24px}
+/* Uno se asoma por encima de «ClasUno Kids» en la cabecera (comun.js → ponerUnoNav): solo se le ven el birrete y los ojos */
+.nav-kids{position:relative}
+.uno-nav{position:absolute;right:9px;bottom:calc(100% - 13px);width:34px;height:22px;overflow:hidden;pointer-events:none}
+.uno-nav .uno-svg{width:34px;transform:translateY(2px);animation:unoNavAsoma 7s ease-in-out infinite}
+.uno-nav .uno-sombra{display:none}
+.uno-nav .uno-ojos{animation:unoParpadea 4s infinite}
+.uno-nav .uno-borla{animation:unoBorla 2.4s ease-in-out infinite}
+.nav-kids:hover .uno-nav .uno-svg,.nav-kids:focus-visible .uno-nav .uno-svg{animation:none;transform:translateY(0)}
+@keyframes unoNavAsoma{0%,100%{transform:translateY(22px)}12%,80%{transform:translateY(2px)}}
 
 /* ---------- Lanzamiento (assets/lanzamiento.js, lanzamiento.html, checklist del profe) ---------- */
 
