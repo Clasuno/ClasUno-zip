@@ -110,7 +110,8 @@ window.Deberes = (() => {
   /* ---------- Chat de dudas sobre un ejercicio ---------- */
   async function preguntar({ resultado, ejercicio, historial, pregunta, ia }) {
     if (ia) {
-      const r = await llamar({ modo: 'pregunta', pregunta, historial, ejercicio, contexto: { asignatura: resultado.asignatura, curso: resultado.curso, tema: resultado.tema } });
+      // Con «Solo pistas» el chat tampoco da la solución
+      const r = await llamar({ modo: 'pregunta', pregunta, historial, ejercicio, enfoque: resultado.enfoque || (ejercicio.solucion ? 'corregir' : 'pistas'), contexto: { asignatura: resultado.asignatura, curso: resultado.curso, tema: resultado.tema } });
       if (r.ok) return { ok: true, respuesta: r.respuesta, ia: true };
       if (!r.sinIA) return { ok: false, error: r.error };
     }
@@ -149,13 +150,17 @@ window.Deberes = (() => {
   }
 
   /* ---------- ¿Ahora está bien? Compara una respuesta con la solución ---------- */
-  const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[−–—]/g, '-').replace(/[·×]/g, '*').replace(/\s+/g, ' ').trim();
+  // Subíndices y superíndices (H₂O, x¹⁰, m/s²) se pasan a cifras normales
+  const SUB = '₀₁₂₃₄₅₆₇₈₉', SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  const cifras = s => String(s ?? '').replace(/[₀-₉]/g, c => SUB.indexOf(c)).replace(/[⁰¹²³⁴-⁹]/g, c => SUP.indexOf(c));
+  const norm = s => cifras(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[−–—]/g, '-').replace(/[·×]/g, '*').replace(/\s+/g, ' ').trim();
   // De «3x = 20 − 5 = 15 → x = 5» se queda con lo último: «x = 5»
   const finalDe = s => { const p = String(s ?? '').split(/→|=>/); return p[p.length - 1].trim(); };
-  const numeros = s => (norm(s).replace(/(\d),(\d)/g, '$1.$2').match(/-?\d+(?:\.\d+)?(?:\s*\/\s*-?\d+(?:\.\d+)?)?/g) || [])
+  // Los números «pegados» a una letra (el 2 de m/s², el 2 de H₂O, el 10 de x¹⁰) son parte de una unidad o de una fórmula, no un resultado
+  const numeros = s => (norm(s).replace(/(\d),(\d)/g, '$1.$2').match(/(?<![a-z\d.^])-?\d+(?:\.\d+)?(?:\s*\/\s*-?\d+(?:\.\d+)?)?/g) || [])
     .map(x => x.includes('/') ? (+x.split('/')[0]) / (+x.split('/')[1]) : +x).filter(isFinite);
   // En las respuestas de texto las tildes cuentan («exámen» no es «examen»): aquí no se quitan
-  const palabras = s => String(s ?? '').normalize('NFC').toLowerCase().replace(/[−–—]/g, '-').replace(/[^\p{L}\p{N}' ]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const palabras = s => cifras(s).normalize('NFC').toLowerCase().replace(/[−–—]/g, '-').replace(/[^\p{L}\p{N}' ]/gu, ' ').replace(/\s+/g, ' ').trim();
   function comprobar(resp, sol) {
     if (!String(resp || '').trim() || !sol) return null;
     const fin = finalDe(sol), nS = numeros(fin), nR = numeros(resp);
@@ -164,7 +169,8 @@ window.Deberes = (() => {
       const ok = a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 1e-6 * Math.max(1, Math.abs(v)));
       // Unidades: si la solución las lleva y la respuesta no, se avisa
       const unidad = (norm(fin).match(/\d\s*([a-z][a-z/²³·*^0-9]*)\s*$/) || [])[1];
-      return { ok, aviso: ok && unidad && !norm(resp).includes(unidad) ? `Está bien, pero pon también las unidades (${unidad}).` : '' };
+      const comoSeEscribe = (String(fin).match(/([^\s\d.,=−-][^\s]*)\s*(?:\([^)]*\))?\s*$/) || [])[1] || unidad;
+      return { ok, aviso: ok && unidad && !norm(resp).includes(unidad) ? `Está bien, pero pon también las unidades (${comoSeEscribe}).` : '' };
     }
     const a = palabras(fin), b = palabras(resp);
     return { ok: !!a && (a === b || a.replace(/^(el|la|los|las) /, '') === b.replace(/^(el|la|los|las) /, '')), aviso: '' };
@@ -298,7 +304,8 @@ window.Deberes = (() => {
       <section class="cx-resumen">
         <div class="cx-res-cab">${anillo(b, n)}
           <div><p class="cx-meta">${res.ia ? '<span class="cx-chip">Corregido</span>' : '<span class="cx-chip ej">Ejemplo</span>'} ${esc(r.asignatura)} · ${esc(r.curso)}${r.tema ? ' · ' + esc(r.tema) : ''}</p>
-            <p class="cx-res-txt">${esc(r.resumen)}</p></div></div>
+            <p class="cx-res-txt">${esc(r.resumen)}</p>
+            ${r.nivel_dominio || r.tiempo_estimado ? `<p class="cx-dominio">${r.nivel_dominio ? `Dominio del tema <span aria-label="${+r.nivel_dominio} de 5">${'●'.repeat(Math.max(0, Math.min(5, +r.nivel_dominio)))}${'○'.repeat(5 - Math.max(0, Math.min(5, +r.nivel_dominio)))}</span>` : ''}${r.nivel_dominio && r.tiempo_estimado ? ' · ' : ''}${r.tiempo_estimado ? `Práctica recomendada: ${+r.tiempo_estimado} min` : ''}</p>` : ''}</div></div>
         ${r.tipos_error.length ? `<div class="cx-fallos"><h4>Lo que más se repite</h4>${r.tipos_error.map(t => `<div class="cx-fallo"><div><b>${esc(t.tipo)}</b><span>${(t.ejercicios || []).map(x => `<button type="button" class="cx-ir" data-ir="${esc(x)}" aria-label="Ir al ejercicio ${esc(x)}">${esc(x)}</button>`).join('')}</span></div>${t.explicacion ? `<p>${esc(t.explicacion)}</p>` : ''}</div>`).join('')}</div>` : ''}
         ${r.por_donde_empezar ? `<div class="cx-empezar"><b>Por dónde empezar</b><p>${esc(r.por_donde_empezar)}</p></div>` : ''}
         ${r.lo_que_hace_bien ? `<div class="cx-bien"><b>Lo que haces bien</b><p>${esc(r.lo_que_hace_bien)}</p></div>` : ''}
