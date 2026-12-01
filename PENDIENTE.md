@@ -2,7 +2,7 @@
 
 Actualizado el 1-dic-2026. Fechas clave: **altas de profes hoy, 1 de diciembre, a las 17:00** · **familias con cuenta reservan desde el domingo 3 de enero** · **abrimos a todos el miércoles 6 de enero de 2027**.
 
-Comprobado hoy en Supabase con la clave pública: los SQL del 1 al 8 están ejecutados y la función `corregir-deberes` está desplegada, pero sin clave de Claude. El 9 todavía no se ha ejecutado.
+Supabase: los SQL del 1 al 10 están ejecutados (el 9 y el 10, el 1 de diciembre). Comprobado: la lista de espera y las cifras funcionan, y las funciones del equipo solo las puede usar un admin. La función `corregir-deberes` está desplegada, pero sin clave de Claude.
 
 ---
 
@@ -10,9 +10,9 @@ Comprobado hoy en Supabase con la clave pública: los SQL del 1 al 8 están ejec
 
 ### 1. Hoy, antes de las 17:00
 - [ ] **Netlify:** clasuno.com enseña todavía la página «soon». En app.netlify.com → sitio **clasuno** → *Site configuration* → *Build & deploy* → *Build settings*, poner **Base directory** vacío y **Publish directory** `web`. Guardar y, en *Deploys*, pulsar **Trigger deploy**. Sin esto los profes no pueden darse de alta.
-- [ ] **Supabase → SQL Editor:** pegar y ejecutar **`supabase/9-lanzamiento.sql`** (lista de espera, cifras y página del equipo).
-- [ ] **Supabase → SQL Editor:** pegar y ejecutar **`supabase/10-reservas-tras-apertura.sql`** (la base de datos no deja reservar, escribir a profes ni entrar en grupos hasta el 3 de enero).
-- [ ] **Supabase → SQL Editor:** daros acceso a la página del equipo, cambiando los dos correos por los vuestros:
+- [x] Supabase: `supabase/9-lanzamiento.sql` (hecho el 1 de diciembre).
+- [x] Supabase: `supabase/10-reservas-tras-apertura.sql` (hecho el 1 de diciembre).
+- [ ] **Supabase → SQL Editor (lo hacéis más tarde):** daros acceso a la página del equipo, cambiando los dos correos por los vuestros:
   ```sql
   update public.profiles set is_admin = true
   where id in (select id from auth.users where email in ('CORREO_SOCIO_1', 'CORREO_SOCIO_2'));
