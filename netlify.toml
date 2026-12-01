@@ -1,0 +1,5 @@
+# Netlify (clasuno.com): se publica la web completa de la carpeta web/ (en modo prelanzamiento hasta la apertura, ver LANZA en web/assets/supa.js).
+# Antes se publicaba la página «soon» (carpeta soon/). Para volver a ella: publish = "soon".
+[build]
+  publish = "web"
+  command = ""
