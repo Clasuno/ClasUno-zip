@@ -18,7 +18,7 @@ window.urlWeb = (pagina = '') => {
 // Las familias con cuenta pueden reservar antes que nadie desde ANTICIPADO. Para cambiar la fecha, solo hay que tocar estas dos líneas.
 // El equipo prueba la web abierta con ?probar=1 (se quita con ?probar=0) o entrando con una cuenta @clasuno.com.
 window.LANZA = (() => {
-  const ALTA_PROFES = new Date('2026-12-01T17:00:00+01:00');  // desde aquí los profes pueden crear su perfil
+  const ALTA_PROFES = new Date('2026-12-02T12:00:00+01:00');  // desde aquí los profes pueden crear su perfil
   const APERTURA = new Date('2027-01-06T09:00:00+01:00');     // abre la web a todo el mundo
   const ANTICIPADO = new Date('2027-01-03T09:00:00+01:00');   // las familias con cuenta reservan antes
   const q = new URLSearchParams(location.search);

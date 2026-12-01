@@ -26,7 +26,7 @@ Lo futurista está en lo que hace, no en la decoración: nada de brillos, degrad
 7. Informe para la familia después de cada clase (bien / cuesta / siguiente).
 
 ## Lanzamiento (decidido el 1-dic-2026)
-**Las altas de profes abren el martes 1 de diciembre de 2026 a las 17:00** y **la web abre a todo el mundo el miércoles 6 de enero de 2027**. Las familias con cuenta pueden reservar desde el **domingo 3 de enero** (acceso anticipado). Lo decidió el usuario el 1-dic-2026. Las tres fechas (`ALTA_PROFES`, `APERTURA`, `ANTICIPADO`) están solo en `LANZA` al principio de `web/assets/supa.js`: si se cambian ahí, cambia toda la web. Antes de las 17:00 del 1-dic, `alta-profe.html` enseña una cuenta atrás, qué tener preparado y «Avisadme cuando abran».
+**Las altas de profes abren el miércoles 2 de diciembre de 2026 a las 12:00** (se retrasó desde el 1 a las 17:00) y **la web abre a todo el mundo el miércoles 6 de enero de 2027**. Las familias con cuenta pueden reservar desde el **domingo 3 de enero** (acceso anticipado). Lo decidió el usuario el 1-dic-2026. Las tres fechas (`ALTA_PROFES`, `APERTURA`, `ANTICIPADO`) están solo en `LANZA` al principio de `web/assets/supa.js`: si se cambian ahí, cambia toda la web. Antes de esa hora, `alta-profe.html` enseña una cuenta atrás, qué tener preparado y «Avisadme cuando abran».
 - **Hasta entonces (prelanzamiento):**
   - Los profes se dan de alta, eligen hueco para la videollamada y ven en su Inicio la «Lista para el 6 de enero»: foto, «Sobre ti», 4 huecos, videollamada, certificado, ficha publicada e invitar a otro profe.
   - Las familias crean cuenta o se apuntan a la **lista de espera** (correo, barrio, curso, asignaturas) y usan ya el corrector y el plan de estudio.

@@ -1,6 +1,6 @@
 # ClasUno · Qué está hecho y qué falta
 
-Actualizado el 1-dic-2026. Fechas clave: **altas de profes hoy, 1 de diciembre, a las 17:00** · **familias con cuenta reservan desde el domingo 3 de enero** · **abrimos a todos el miércoles 6 de enero de 2027**.
+Actualizado el 1-dic-2026. Fechas clave: **altas de profes el miércoles 2 de diciembre a las 12:00** · **familias con cuenta reservan desde el domingo 3 de enero** · **abrimos a todos el miércoles 6 de enero de 2027**.
 
 Supabase: los SQL del 1 al 10 están ejecutados (el 9 y el 10, el 1 de diciembre). Comprobado: la lista de espera y las cifras funcionan, y las funciones del equipo solo las puede usar un admin. La función `corregir-deberes` está desplegada, pero sin clave de Claude.
 
@@ -8,7 +8,7 @@ Supabase: los SQL del 1 al 10 están ejecutados (el 9 y el 10, el 1 de diciembre
 
 ## Lo que falta, por orden
 
-### 1. Hoy, antes de las 17:00
+### 1. Antes de mañana, miércoles 2 de diciembre, a las 12:00
 - [ ] **Netlify:** clasuno.com enseña todavía la página «soon». En app.netlify.com → sitio **clasuno** → *Site configuration* → *Build & deploy* → *Build settings*, poner **Base directory** vacío y **Publish directory** `web`. Guardar y, en *Deploys*, pulsar **Trigger deploy**. Sin esto los profes no pueden darse de alta.
   - Si lo subís a mano con el zip (en *Deploys*, arrastrando `clasuno-web.zip`), funciona, pero los cambios siguientes no se publican solos: habría que subir otro zip cada vez. Por eso conviene dejar puesta la carpeta `web`.
 - [x] Supabase: `supabase/9-lanzamiento.sql` (hecho el 1 de diciembre).
@@ -58,7 +58,7 @@ Supabase: los SQL del 1 al 10 están ejecutados (el 9 y el 10, el 1 de diciembre
 - Fechas en un solo sitio (`LANZA`, en `web/assets/supa.js`).
 - Franja arriba con la cuenta atrás, página `lanzamiento.html` (calendario, qué hace cada uno, preguntas) y bloque en la portada.
 - Lista de espera con barrio, curso y asignaturas. Mientras no esté el SQL 9, los apuntados llegan al buzón de soporte.
-- Antes de las 17:00 de hoy, «Crear perfil de profe» enseña una cuenta atrás y qué tener preparado.
+- Hasta el miércoles 2 de diciembre a las 12:00, «Crear perfil de profe» enseña una cuenta atrás, qué tener preparado y «Avisadme cuando abran».
 - Profes fundadores: pantalla final del alta, lista en su Inicio e invitar a otros profes con su enlace.
 - Familias: tarjeta en su panel («tu cuenta está lista; reservas desde el 3 de enero»). Corrector y plan de estudio disponibles ya.
 - Antes de abrir no se reserva, ni se escribe a profes, ni se entra en grupos: sale «Avisadme». Con el SQL 10, también en la base de datos.
