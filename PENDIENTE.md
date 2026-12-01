@@ -10,6 +10,7 @@ Supabase: los SQL del 1 al 10 están ejecutados (el 9 y el 10, el 1 de diciembre
 
 ### 1. Hoy, antes de las 17:00
 - [ ] **Netlify:** clasuno.com enseña todavía la página «soon». En app.netlify.com → sitio **clasuno** → *Site configuration* → *Build & deploy* → *Build settings*, poner **Base directory** vacío y **Publish directory** `web`. Guardar y, en *Deploys*, pulsar **Trigger deploy**. Sin esto los profes no pueden darse de alta.
+  - Si lo subís a mano con el zip (en *Deploys*, arrastrando `clasuno-web.zip`), funciona, pero los cambios siguientes no se publican solos: habría que subir otro zip cada vez. Por eso conviene dejar puesta la carpeta `web`.
 - [x] Supabase: `supabase/9-lanzamiento.sql` (hecho el 1 de diciembre).
 - [x] Supabase: `supabase/10-reservas-tras-apertura.sql` (hecho el 1 de diciembre).
 - [ ] **Supabase → SQL Editor (lo hacéis más tarde):** daros acceso a la página del equipo, cambiando los dos correos por los vuestros:
@@ -71,7 +72,7 @@ Supabase: los SQL del 1 al 10 están ejecutados (el 9 y el 10, el 1 de diciembre
 
 **Asistente de la portada**
 - Responde como en una conversación: enseña lo que ha entendido en etiquetas que se quitan y pregunta lo que falta (asignatura, curso, barrio).
-- Un agente lo está «entrenando» con más de 200 frases de familias. Se subirá cuando acabe.
+- «Entrenado» con 264 frases reales de familias, más 68 de control: acierta todos los datos en el 93 % de frases nuevas (antes, el 28 %). Entiende faltas, edades, «EBAU», más de 150 barrios y negaciones. Para pasar las pruebas: `node pruebas/ia/probar.mjs`.
 
 **Arreglos antes de abrir**
 - Seguridad: los textos de profes y familias se limpian antes de enseñarlos, y la foto solo puede venir de vuestro almacén.
