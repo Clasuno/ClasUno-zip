@@ -129,4 +129,6 @@ Proyecto `zlugjjcoatjdvvepilhx` (organización Clasuno). La web usa la clave pú
 
 **Antes del 3 de enero (sin esto no se puede abrir):** pasarela de pago (Stripe Connect) con la comisión de fundador; datos de la empresa en `legal.html` (razón social, NIF, domicilio, correos) y revisión del texto por un gestor; «Confirm email» activado con un SMTP propio; profes de verdad aprobados en cada barrio (mirar la pestaña Barrios de `admin.html`); correo de aviso a la lista de espera el 2 de enero.
 
+**Pendiente (decidido el 1-dic-2026):** una verificación de profes más profesional, tipo Uber: identidad con un proveedor externo, certificado y titulación revisados con su estado y fecha. Se hará más adelante; de momento se queda la videollamada y el certificado visto en `admin.html`.
+
 **Falta:** pasarela de pago (Stripe Connect para la comisión variable) y conectar el resto del asistente a la API de Claude (hoy son reglas en el navegador). El **corrector de deberes**, el **informe por voz** y **leer la nota de una foto** ya están hechos para Claude, en la misma función: solo falta activarla en Supabase (clave en *Secrets* + desplegar `corregir-deberes`, unos 10 minutos: `supabase/functions/corregir-deberes/LEEME.md`).
