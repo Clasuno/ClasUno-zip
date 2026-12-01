@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ClasUno Kids · Clases de Primaria con profes jóvenes</title>
+<meta name="description" content="Clases particulares para niños de 1º a 6º de Primaria en Madrid. Puede darlas cualquier persona mayor de edad con Bachillerato, Grado Medio o más: una forma de ganar dinero compatible con tus estudios.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Geist:wght@300..800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1211" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="assets/estilo.css">
+<style>
+/* ClasUno Kids: el mismo estilo de la web, con el amarillo («sol») como color propio */
+.k-marca{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:6px 14px 6px 8px;border-radius:99px;background:var(--hoja);border:1px solid var(--linea);margin-bottom:20px}
+.k-marca i{font-style:normal;background:var(--sol);color:#2A2200;border-radius:99px;padding:2px 9px;font-size:12.5px;letter-spacing:.02em}
+.k-cab{position:relative;padding:80px 0 90px;overflow:hidden;border-bottom:1px solid var(--linea)}
+.k-cab::before{content:"";position:absolute;inset:0;background:radial-gradient(48% 60% at 88% 18%,color-mix(in srgb,var(--sol) 30%,transparent),transparent 100%),radial-gradient(40% 55% at 4% 100%,color-mix(in srgb,var(--butano) 12%,transparent),transparent 100%);pointer-events:none}
+.k-cab .envoltura{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center}
+.k-cab h1{font-size:var(--t-pagina)}
+.k-cab .entra{font-size:19px;color:var(--tinta-2);max-width:600px;margin-top:22px;line-height:1.55}
+.k-botones{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.k-cursos{display:flex;gap:6px;flex-wrap:wrap;margin-top:26px}
+.k-cursos span{font-size:13px;font-weight:650;padding:5px 11px;border-radius:99px;background:var(--hoja);border:1px solid var(--linea)}
+/* Escena de la cabecera: una clase Kids y lo que gana el profe */
+.k-escena{position:relative;min-height:400px}
+.k-tarjeta{position:absolute;background:var(--hoja);border:1px solid var(--linea);border-radius:22px;box-shadow:var(--sombra-alta);padding:20px}
+.k-clase{left:0;right:34px;top:20px}
+.k-clase .fila{display:flex;gap:14px;align-items:center}
+.k-cara{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:19px;flex:none}
+.k-cara.a{background:var(--butano-claro);color:var(--butano)}
+.k-cara.b{background:color-mix(in srgb,var(--sol) 35%,var(--hoja));color:var(--tinta)}
+.k-clase small{display:block;color:var(--tinta-2);font-size:13.5px}
+.k-clase .linea{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.k-clase .linea span{font-size:12.5px;font-weight:600;background:var(--papel-2);border-radius:99px;padding:4px 10px}
+.k-clase .profe{margin-top:16px;padding-top:16px;border-top:1px solid var(--linea)}
+.k-gana{right:0;bottom:10px;width:230px;background:var(--pizarra);color:var(--tiza);border-color:transparent}
+.k-gana p{font-size:13px;color:var(--tiza-2)}
+.k-gana b{display:block;font-family:var(--serif);font-weight:450;font-size:46px;letter-spacing:-.03em;line-height:1.05;color:var(--sol);margin-top:4px}
+.k-gana .barras{display:flex;align-items:flex-end;gap:5px;height:38px;margin-top:12px}
+.k-gana .barras i{flex:1;border-radius:4px 4px 2px 2px;background:color-mix(in srgb,var(--sol) 75%,transparent)}
+.k-nota{left:0;bottom:24px;padding:12px 16px;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;border-radius:16px}
+.k-nota .ok{width:26px;height:26px;border-radius:50%;background:var(--ok);color:var(--hoja);display:grid;place-items:center;font-size:14px}
+.js-k .k-tarjeta{opacity:0;transform:translateY(18px);transition:opacity .7s var(--sal,cubic-bezier(.2,.8,.2,1)),transform .8s cubic-bezier(.2,.8,.2,1)}
+.js-k .k-tarjeta.k-gana{transition-delay:.25s}.js-k .k-tarjeta.k-nota{transition-delay:.5s}
+.js-k.listo .k-tarjeta{opacity:1;transform:none}
+/* Bloques */
+.k-titulo{max-width:820px}
+.k-titulo h2{font-size:clamp(32px,4.4vw,56px)}
+.k-titulo p{font-size:19px;color:var(--tinta-2);margin-top:16px;max-width:660px;line-height:1.55}
+.k-que{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:40px}
+.k-que .hoja{padding:24px}
+.k-ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:16px;background:color-mix(in srgb,var(--c) 14%,var(--hoja));color:var(--c)}
+.k-ico svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.k-que h3{font-size:19px}
+.k-que p{color:var(--tinta-2);margin-top:6px;font-size:15px}
+/* Para jóvenes: bloque oscuro con la calculadora */
+.k-joven{background:var(--pizarra);color:var(--tiza)}
+.k-joven .k-titulo p,.k-joven .suave{color:var(--tiza-2)}
+.k-joven .clave{color:var(--sol)}
+.k-joven .k-marca{background:transparent;border-color:color-mix(in srgb,var(--tiza) 22%,transparent);color:var(--tiza)}
+.k-joven-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;margin-top:44px;align-items:start}
+.k-requisitos{display:grid;gap:12px}
+.k-req{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:16px;background:var(--pizarra-2);border:1px solid color-mix(in srgb,var(--tiza) 10%,transparent)}
+.k-req .ck{flex:none;width:28px;height:28px;border-radius:50%;background:var(--sol);color:#2A2200;display:grid;place-items:center;font-weight:800;font-size:14px}
+.k-req b{display:block;color:var(--tiza);font-size:16px}
+.k-req p{color:var(--tiza-2);font-size:14.5px;margin-top:2px}
+.k-calc{background:var(--hoja);color:var(--tinta);border-radius:24px;padding:28px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.k-calc label.campo+label.campo{margin-top:20px}
+.k-cifra{font-family:var(--serif);font-weight:450;font-size:clamp(58px,7vw,88px);letter-spacing:-.04em;line-height:1;color:var(--butano);margin-top:24px}
+.k-calc .cuenta{color:var(--tinta-2);font-size:15px;margin-top:8px}
+.k-calc .ventajas{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.k-calc .ventajas span{font-size:13px;font-weight:600;background:var(--butano-claro);color:var(--butano);border-radius:99px;padding:5px 11px}
+.k-calc .boton{width:100%;margin-top:22px}
+.k-pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:40px;counter-reset:p}
+.k-paso{padding:26px;counter-increment:p}
+.k-paso::before{content:counter(p);width:38px;height:38px;border-radius:12px;background:var(--sol);color:#2A2200;font-weight:800;display:grid;place-items:center;margin-bottom:16px}
+.k-paso p{color:var(--tinta-2);margin-top:6px}
+/* Para familias */
+.k-familias{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:40px}
+.k-familias .hoja{padding:30px}
+.k-lista{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.k-lista li{display:flex;gap:10px;align-items:flex-start}
+.k-lista li::before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;background:var(--butano-claro);color:var(--butano);display:grid;place-items:center;font-size:12px;font-weight:800;margin-top:2px}
+.k-faq{max-width:820px;margin-top:34px;display:grid;gap:10px}
+.k-faq details{background:var(--hoja);border:1px solid var(--linea);border-radius:16px;padding:0 22px}
+.k-faq summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:650;font-size:17px;display:flex;justify-content:space-between;gap:16px}
+.k-faq summary::-webkit-details-marker{display:none}
+.k-faq summary::after{content:"+";font-size:22px;line-height:1;color:var(--tinta-2);transition:transform .2s}
+.k-faq details[open] summary::after{transform:rotate(45deg)}
+.k-faq details p{padding:0 0 18px;color:var(--tinta-2);line-height:1.6}
+.k-final{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;padding:40px;border-radius:28px;background:color-mix(in srgb,var(--sol) 22%,var(--hoja));border:1px solid color-mix(in srgb,var(--sol) 45%,var(--linea))}
+.k-final h2{font-size:clamp(28px,3.4vw,40px)}
+@media (max-width:980px){
+  .k-cab .envoltura,.k-joven-cols{grid-template-columns:minmax(0,1fr)}
+  .k-escena{min-height:380px;max-width:520px}
+  .k-que{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .k-cab{padding:48px 0 60px}
+  .k-que,.k-pasos,.k-familias{grid-template-columns:minmax(0,1fr)}
+  .k-escena{min-height:520px}
+  .k-clase{right:0}
+  .k-gana{width:200px}.k-gana b{font-size:38px}
+  .k-nota{left:0;top:270px;bottom:auto}
+  .k-calc,.k-final{padding:24px}
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="k-cab">
+    <div class="envoltura">
+      <div>
+        <p class="k-marca">ClasUno <i>Kids</i></p>
+        <h1>Clases para niños de <span class="clave">Primaria</span>, con profes jóvenes.</h1>
+        <p class="entra">ClasUno Kids es la parte de ClasUno para niños <b>de 1º a 6º de Primaria</b>: deberes, lectura, mates, inglés y hábitos de estudio. Las clases las dan chicos y chicas jóvenes del barrio. Para darlas basta con ser mayor de edad y tener <b>Bachillerato o Grado Medio</b>, o cualquier estudio superior.</p>
+        <p class="k-botones"><a class="boton" href="alta-profe.html?kids=1">Quiero dar clases Kids</a><a class="boton sec" href="entrar.html?alta=kids">Busco clases para mi hijo</a></p>
+        <div class="k-cursos" aria-label="Cursos de ClasUno Kids"><span>1º</span><span>2º</span><span>3º</span><span>4º</span><span>5º</span><span>6º de Primaria</span></div>
+      </div>
+      <div class="k-escena" aria-hidden="true">
+        <div class="k-tarjeta k-clase">
+          <div class="fila"><span class="k-cara b">L</span><div><b>Lucía · 3º de Primaria</b><small>Mates y lectura · Chamberí</small></div></div>
+          <div class="linea"><span>Martes 17:30</span><span>1 hora</span><span>En casa</span></div>
+          <div class="fila profe"><span class="k-cara a">P</span><div><b>Con Pablo, 19 años</b><small>Bachillerato · estudia 1º de Magisterio</small></div></div>
+        </div>
+        <div class="k-tarjeta k-nota"><span class="ok">✓</span>Deberes hechos y entendidos</div>
+        <div class="k-tarjeta k-gana"><p>Lo que gana Pablo este mes</p><b id="escenaCifra">250 €</b>
+          <div class="barras"><i style="height:30%"></i><i style="height:45%"></i><i style="height:40%"></i><i style="height:62%"></i><i style="height:75%"></i><i style="height:100%"></i></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="envoltura">
+      <div class="k-titulo">
+        <p class="kicker">Para niños de Primaria</p>
+        <h2>Lo que más ayuda <span class="clave">a esa edad</span>.</h2>
+        <p>En Primaria hace falta alguien cercano y paciente que acompañe a hacer los deberes, explique lo que no se ha entendido en clase y ayude a coger buenos hábitos.</p>
+      </div>
+      <div class="k-que">
+        <div class="hoja aparece" style="--c:var(--butano)"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg></span><h3>Deberes del día</h3><p>Hacerlos con alguien al lado, entenderlos y no dejarlos para el último momento.</p></div>
+        <div class="hoja aparece" style="--c:var(--boli)"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="M5 19V5h9a4 4 0 0 1 0 8H5"/><path d="M12 13l5 6"/></svg></span><h3>Leer y escribir</h3><p>Lectura en voz alta, comprensión, ortografía y redacciones.</p></div>
+        <div class="hoja aparece" style="--c:var(--tomate)"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="M5 7h6M8 4v6M14 7h5M5 17h6M14 15l5 5M19 15l-5 5"/></svg></span><h3>Mates e inglés</h3><p>Sumas, tablas, problemas, fracciones y el inglés del cole, con juegos y ejemplos.</p></div>
+        <div class="hoja aparece" style="--c:#B7791F"><span class="k-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg></span><h3>Hábitos de estudio</h3><p>Organizar la mochila y la semana, concentrarse y aprender a estudiar solos.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion k-joven" id="jovenes">
+    <div class="envoltura">
+      <div class="k-titulo">
+        <p class="k-marca">Para jóvenes · ClasUno <i>Kids</i></p>
+        <h2>¿Tienes Bachillerato o Grado Medio? <span class="clave">Ya puedes ganar dinero dando clases.</span></h2>
+        <p>No necesitas carrera ni experiencia. Si eres mayor de edad y tienes Bachillerato, Grado Medio o algo más (Grado Superior, carrera, máster…), puedes dar clases Kids a niños de Primaria de tu barrio. Es un buen trabajo para compaginar con tus estudios: eliges los días, pones tu precio y cobras cada clase.</p>
+      </div>
+      <div class="k-joven-cols">
+        <div class="k-requisitos">
+          <div class="k-req aparece"><span class="ck">✓</span><div><b>Bachillerato o Grado Medio, o más</b><p>Grado Superior, carrera, máster… También si estás estudiando ahora mismo.</p></div></div>
+          <div class="k-req aparece"><span class="ck">✓</span><div><b>Mayor de 18 años</b><p>Y una cuenta bancaria española para cobrar.</p></div></div>
+          <div class="k-req aparece"><span class="ck">✓</span><div><b>Certificado de delitos sexuales</b><p>El certificado negativo. Es gratis y se pide online en unos minutos. Con niños es obligatorio.</p></div></div>
+          <div class="k-req aparece"><span class="ck">✓</span><div><b>Paciencia y ganas</b><p>Lo comprobamos en una videollamada de 15 minutos. No hace falta experiencia.</p></div></div>
+        </div>
+        <div class="k-calc aparece">
+          <p class="kicker">Echa cuentas</p>
+          <label class="campo"><span>Tu precio por hora: <b id="tPrecio">12 €</b></span><input type="range" id="precio" min="8" max="20" value="12"></label>
+          <label class="campo"><span>Horas a la semana: <b id="tHoras">6 h</b></span><input type="range" id="horas" min="1" max="20" value="6"></label>
+          <div class="k-cifra" id="cifra">0 €</div>
+          <p class="cuenta" id="cuenta"></p>
+          <div class="ventajas"><span>Tú eliges los días</span><span>Cerca de casa</span><span>Cobro a las 48 h</span><span>Suma en tu CV</span></div>
+          <a class="boton" href="alta-profe.html?kids=1">Crear mi perfil de profe Kids</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="envoltura">
+      <div class="k-titulo">
+        <p class="kicker">Cómo empiezas</p>
+        <h2>En tres pasos estás <span class="clave">dando clases</span>.</h2>
+      </div>
+      <div class="k-pasos">
+        <div class="hoja k-paso aparece"><h3>Creas tu perfil</h3><p>Diez minutos: foto, tus estudios, tu barrio y tu precio. Marca «ClasUno Kids» y elige Primaria.</p></div>
+        <div class="hoja k-paso aparece"><h3>Te conocemos</h3><p>Una videollamada de 15 minutos para comprobar tu título y el certificado.</p></div>
+        <div class="hoja k-paso aparece"><h3>Te escriben familias</h3><p>Sales en el buscador de tu barrio con la etiqueta Kids y te llegan las primeras clases.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" style="padding-top:0">
+    <div class="envoltura">
+      <div class="k-titulo">
+        <p class="kicker">Para las familias</p>
+        <h2>Profes jóvenes, <span class="clave">comprobados en persona</span>.</h2>
+      </div>
+      <div class="k-familias">
+        <div class="hoja aparece">
+          <h3>Por qué funciona</h3>
+          <ul class="k-lista">
+            <li>A los niños les resulta más fácil con alguien joven y cercano: se parece a un hermano mayor.</li>
+            <li>Viven en tu barrio, así que las clases pueden ser en casa y a la salida del cole.</li>
+            <li>Precios pensados para Primaria, más bajos que los de ESO o Bachillerato.</li>
+          </ul>
+        </div>
+        <div class="hoja aparece">
+          <h3>Tu tranquilidad</h3>
+          <ul class="k-lista">
+            <li>Conocemos a cada profe en una videollamada y comprobamos sus estudios.</li>
+            <li>Nadie da clases Kids sin el certificado negativo de delitos sexuales.</li>
+            <li>Después de cada clase te llega un informe de lo que han hecho.</li>
+          </ul>
+          <p class="k-botones" style="margin-top:22px"><a class="boton" href="entrar.html?alta=kids">Crear cuenta Kids</a><a class="boton sec" href="buscar.html?nivel=Primaria">Ver profes de Primaria</a></p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:64px;font-size:var(--t-seccion)">Preguntas frecuentes</h3>
+      <div class="k-faq" style="margin-top:20px">
+        <details><summary>¿Puedo dar clases si todavía estoy estudiando?</summary><p>Sí. Si tienes Bachillerato o Grado Medio terminado, puedes dar clases Kids aunque ahora estés en la universidad o en un ciclo. Las clases suelen ser por la tarde, así que se compaginan bien con las clases de la mañana.</p></details>
+        <details><summary>¿Necesito experiencia dando clases?</summary><p>No. Lo importante es la paciencia y saber explicar. En la videollamada te damos ideas para la primera clase.</p></details>
+        <details><summary>¿Cuánto cobro?</summary><p>Tú pones el precio. Para Primaria te recomendamos entre 10 y 15 € la hora. ClasUno se queda una comisión pequeña que baja cuanto más tiempo sigues con la misma familia: el 15 % en las 5 primeras clases, el 10 % hasta la 20 y el 5 % después.</p></details>
+        <details><summary>¿Y si tengo 17 años?</summary><p>Para dar clases en ClasUno hay que ser mayor de edad. Te esperamos el día que cumplas 18.</p></details>
+        <details><summary>Con Bachillerato, ¿puedo dar clases de ESO?</summary><p>Con Bachillerato o Grado Medio das clases Kids, es decir, de Primaria. Para ESO o Bachillerato hace falta un Grado Superior, una carrera o estar estudiándola.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="envoltura" style="padding-bottom:80px">
+    <div class="k-final">
+      <div><h2>¿Empiezas este mes?</h2><p class="suave" style="margin-top:8px">Perfil gratis, sin permanencia. Lo pausas cuando tengas exámenes.</p></div>
+      <p class="k-botones" style="margin:0"><a class="boton" href="alta-profe.html?kids=1">Quiero dar clases Kids</a><a class="boton sec" href="entrar.html?alta=kids">Soy familia</a></p>
+    </div>
+  </section>
+</main>
+<script src="assets/datos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="assets/supa.js"></script>
+<script src="assets/comun.js"></script>
+<script>
+(() => {
+  const D = window.D, $ = s => document.querySelector(s);
+  // La escena de la cabecera entra suave (sin movimiento si se ha pedido menos animación)
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.body.classList.add('js-k'); requestAnimationFrame(() => setTimeout(() => document.body.classList.add('listo'), 120)); }
+  // Calculadora: lo que te queda al mes con la comisión media de los primeros meses (una clase por semana y familia)
+  const comMes = m => { let s = 0; for (let c = 1; c <= 4; c++) s += D.comision((m - 1) * 4 + c); return s / 4 / 100; };
+  const pintar = () => {
+    const precio = +$('#precio').value, horas = +$('#horas').value;
+    $('#tPrecio').textContent = precio + ' €'; $('#tHoras').textContent = horas + ' h';
+    const bruto = precio * horas * 4.3, primero = Math.round(bruto * (1 - comMes(1))), luego = Math.round(bruto * (1 - comMes(6)));
+    U.contar($('#cifra'), luego, 500, ' €');
+    $('#cuenta').textContent = `al mes, cuando llevas medio año con tus familias. El primer mes: ${primero.toLocaleString('es-ES')} €. Por ejemplo, ${horas} ${horas === 1 ? 'hora' : 'horas'} a la semana a ${precio} € la hora.`;
+  };
+  ['precio', 'horas'].forEach(id => $('#' + id).oninput = pintar); pintar();
+})();
+</script>
+</body>
+</html>

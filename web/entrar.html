@@ -23,6 +23,10 @@
 .quien label:has(input:checked){background:var(--tinta);color:var(--papel)}
 .quien input{position:absolute;opacity:0}
 .quien b{display:block}
+/* ClasUno Kids: ocupa toda la fila, con el amarillo de Kids */
+.quien .quien-kids{grid-column:1/-1;background:color-mix(in srgb,var(--sol) 14%,var(--hoja));border-color:color-mix(in srgb,var(--sol) 50%,var(--linea-2))}
+.quien-kids b i{font-style:normal;background:var(--sol);color:#2A2200;border-radius:99px;padding:1px 8px;font-size:13px;margin-left:2px}
+.quien .quien-kids:has(input:checked){background:var(--tinta);color:var(--papel)}
 .hijo{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;animation:entraH .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes entraH{from{opacity:0;transform:translateY(-8px)}}
 .quitar{border:1px solid var(--linea-2);background:var(--hoja);border-radius:10px;width:44px;height:46px;font-size:18px}
@@ -62,6 +66,7 @@
       <div class="quien">
         <label><input type="radio" name="tipo" value="familia" checked><b>Soy madre, padre o tutor</b><span style="font-size:13px;opacity:.8">Busco profe para mis hijos</span></label>
         <label><input type="radio" name="tipo" value="alumno"><b>Soy alumno adulto</b><span style="font-size:13px;opacity:.8">Tengo 18 años o más</span></label>
+        <label class="quien-kids"><input type="radio" name="tipo" value="kids"><b>ClasUno <i>Kids</i></b><span style="font-size:13px;opacity:.8">Para niños de Primaria (1º a 6º), con profes jóvenes del barrio</span></label>
       </div>
       <div class="campos">
         <div class="dos">
@@ -76,7 +81,7 @@
         <label class="campo"><span>Tu curso</span><select class="entrada" name="cursoAlumno" id="cursoAlumno"></select><p class="ayuda">Se queda en tu perfil: con él te enseñamos profes de tu nivel y te preparamos los planes de estudio. Lo puedes cambiar en Ajustes.</p></label>
       </div>
       <div id="bloqueHijos" style="margin-top:22px">
-        <p style="font-weight:650">Tus hijos <span class="suave" style="font-weight:400">— los mensajes con profes llegan a tu cuenta</span></p>
+        <p style="font-weight:650" id="tituloHijos">Tus hijos <span class="suave" style="font-weight:400">— los mensajes con profes llegan a tu cuenta</span></p>
         <div id="hijos" class="campos" style="margin-top:10px"></div>
         <button type="button" class="enlace-btn" id="otroHijo" style="margin-top:12px">+ Añadir otro hijo</button>
       </div>
@@ -107,19 +112,28 @@
   if (U.param('alta')) pestana('alta');
 
   // El curso se elige siempre (no viene uno puesto por defecto) y se guarda en el perfil
-  const opcCursos = (adulto = false) => '<option value="">Elige…</option>' + U.CURSOS.filter(c => !adulto || !/primaria/i.test(c)).map(c => `<option>${c}</option>`).join('');
-  $('#cursoAlumno').innerHTML = opcCursos(true);
+  // ClasUno Kids: solo cursos de Primaria; alumno adulto: sin Primaria
+  const opcCursos = (modo = '') => '<option value="">Elige…</option>' + U.CURSOS.filter(c => modo === 'adulto' ? !/primaria/i.test(c) : modo === 'kids' ? /primaria/i.test(c) : true).map(c => `<option>${c}</option>`).join('');
+  $('#cursoAlumno').innerHTML = opcCursos('adulto');
+  const esKids = () => fA.tipo.value === 'kids';
   const anadirHijo = () => {
     const d = document.createElement('div'); d.className = 'hijo';
     d.innerHTML = `<label class="campo"><span>Nombre</span><input class="entrada" name="hijo"></label>
-      <label class="campo"><span>Curso</span><select class="entrada" name="curso">${opcCursos()}</select></label>
+      <label class="campo"><span>Curso</span><select class="entrada" name="curso">${opcCursos(esKids() ? 'kids' : '')}</select></label>
       <button type="button" class="quitar" aria-label="Quitar">×</button>`;
     d.querySelector('.quitar').onclick = () => { if ($('#hijos').children.length > 1) d.remove(); };
     $('#hijos').append(d);
   };
   anadirHijo();
   $('#otroHijo').onclick = anadirHijo;
-  fA.addEventListener('change', e => { fA.querySelector('.error').textContent = ''; if (e.target.name === 'tipo') { const adulto = e.target.value === 'alumno'; $('#bloqueHijos').hidden = adulto; $('#bloqueAlumno').hidden = !adulto; } });
+  // Al cambiar de tipo: el alumno adulto pone su curso; la familia y Kids, sus hijos (en Kids, solo cursos de Primaria)
+  const ponerTipo = t => {
+    const adulto = t === 'alumno'; $('#bloqueHijos').hidden = adulto; $('#bloqueAlumno').hidden = !adulto;
+    $('#tituloHijos').innerHTML = t === 'kids' ? 'Tus hijos de Primaria <span class="suave" style="font-weight:400">— los mensajes con profes llegan a tu cuenta</span>' : 'Tus hijos <span class="suave" style="font-weight:400">— los mensajes con profes llegan a tu cuenta</span>';
+    document.querySelectorAll('.hijo [name=curso]').forEach(s => { const v = s.value; s.innerHTML = opcCursos(t === 'kids' ? 'kids' : ''); if ([...s.options].some(o => o.value === v)) s.value = v; });
+  };
+  fA.addEventListener('change', e => { fA.querySelector('.error').textContent = ''; if (e.target.name === 'tipo') ponerTipo(e.target.value); });
+  if (U.param('alta') === 'kids') { fA.querySelector('input[name=tipo][value=kids]').checked = true; ponerTipo('kids'); }
 
   const err = (f, t) => { f.querySelector('.error').textContent = t; return false; };
   const ocupado = (f, on, txt) => { const b = f.querySelector('button.boton:not([type=button])'); b.disabled = on; if (txt) b.textContent = txt; };
@@ -157,7 +171,9 @@
     if (!window.SUPA) return err(fA, 'No hay conexión con el servidor. Inténtalo en un rato.');
     ocupado(fA, true, 'Creando cuenta…');
     try {
-      const r = await SUPA.registrar({ email: v('correo').toLowerCase(), clave: fA.clave.value, nombre: v('nombre'), apellidos: v('apellidos'), rol: 'familia', extra: { tipo, zona: v('zona'), hijos } });
+      // Kids es una cuenta de familia con hijos de Primaria (se guarda como familia y se marca «kids»)
+      const extra = tipo === 'kids' ? { tipo: 'familia', kids: true, zona: v('zona'), hijos } : { tipo, zona: v('zona'), hijos };
+      const r = await SUPA.registrar({ email: v('correo').toLowerCase(), clave: fA.clave.value, nombre: v('nombre'), apellidos: v('apellidos'), rol: 'familia', extra });
       if (r.session) { location.href = 'panel.html?nuevo=1'; return; }
       fA.innerHTML = `<h1 style="font-size:var(--t-app)">Mira tu correo.</h1><p class="suave" style="margin-top:12px;font-size:18px">Te hemos mandado un enlace a <b>${U.esc(v('correo'))}</b>. Púlsalo para confirmar la cuenta y entrarás directamente en tu panel.</p>`;
     } catch (x) { err(fA, x.message); ocupado(fA, false, 'Crear cuenta'); }

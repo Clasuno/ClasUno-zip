@@ -31,6 +31,10 @@
 .requisitos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:30px}
 .req{display:flex;gap:14px;align-items:flex-start;padding:18px}
 .req .ck{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-weight:800}
+.banda-kids{display:flex;align-items:center;gap:16px;padding:20px 24px;text-decoration:none;color:var(--tinta);background:color-mix(in srgb,var(--sol) 14%,var(--hoja));border:1px solid color-mix(in srgb,var(--sol) 45%,var(--linea));box-shadow:var(--sombra-alta);transition:transform .2s}
+.banda-kids:hover{transform:translateY(-2px)}
+.banda-kids>span:nth-child(2){flex:1;font-size:16px}
+@media (max-width:700px){.banda-kids{flex-direction:column;align-items:flex-start}}
 @media (max-width:900px){.calc,.requisitos{grid-template-columns:1fr}.pasos{grid-template-columns:1fr 1fr}.paso:nth-child(2){border-right:0}.paso{border-bottom:1px solid var(--linea)}}
 @media (max-width:520px){.pasos{grid-template-columns:1fr}.paso{border-right:0}}
 </style>
@@ -45,6 +49,14 @@
       <p style="font-size:19px;margin-top:20px;max-width:620px;opacity:.9">Perfil gratis, alumnos de tu barrio, grupos ya formados y cobro a las 48 horas de cada clase. Cuanto más tiempo sigues con una familia, menos comisión pagas.</p>
       <p style="margin-top:30px;display:flex;gap:12px;flex-wrap:wrap"><a class="boton" href="alta-profe.html">Crear mi perfil</a><a class="boton sec" href="#calculadora">¿Cuánto ganaría?</a></p>
     </div>
+  </section>
+
+  <section class="envoltura" style="margin-top:-40px;position:relative">
+    <a class="hoja banda-kids" href="kids.html#jovenes">
+      <span class="etiqueta kids">ClasUno Kids</span>
+      <span><b>¿Tienes Bachillerato o Grado Medio?</b> Ya puedes ganar dinero dando clases a niños de Primaria de tu barrio, aunque estés estudiando.</span>
+      <span class="boton peq">Ver ClasUno Kids →</span>
+    </a>
   </section>
 
   <section class="seccion" id="calculadora">
@@ -79,7 +91,7 @@
       </div>
       <div class="requisitos">
         <div class="hoja req aparece"><span class="ck">✓</span><div><b>Foto en la que se te vea la cara</b><p class="suave">Las familias quieren saber quién va a ir a casa.</p></div></div>
-        <div class="hoja req aparece"><span class="ck">✓</span><div><b>Estudios de lo que enseñas</b><p class="suave">Grado, ciclo, máster, conservatorio o estar cursándolos.</p></div></div>
+        <div class="hoja req aparece"><span class="ck">✓</span><div><b>Estudios de lo que enseñas</b><p class="suave">Grado, ciclo, máster, conservatorio o estar cursándolos. Para <a href="kids.html">ClasUno Kids</a> (Primaria) basta con Bachillerato o Grado Medio.</p></div></div>
         <div class="hoja req aparece"><span class="ck">✓</span><div><b>Mayor de 18 años</b><p class="suave">Y con cuenta bancaria española para cobrar.</p></div></div>
         <div class="hoja req aparece"><span class="ck">✓</span><div><b>Un barrio aproximado</b><p class="suave">Si das clases en persona. Nunca mostramos tu dirección.</p></div></div>
       </div>
