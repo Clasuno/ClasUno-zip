@@ -1,6 +1,6 @@
 # ClasUno — reglas para trabajar en este repositorio
 
-Plataforma de clases particulares (profes y familias, Madrid). Web estática en `web/` + Supabase. Lee `LEEME.md` para el detalle del producto y del modelo de negocio.
+Plataforma de clases particulares (profes y familias, Madrid). Web estática en `web/` + Supabase. Lee `LEEME.md` para el detalle del producto y del modelo de negocio. Lo que falta por hacer (en orden) está en `PENDIENTE.md`: mantenlo al día.
 
 ## Reglas (obligatorias)
 1. **Antes de tocar nada, trae lo último de GitHub**: `git pull` en `main`. Trabajan dos cuentas sobre este mismo repositorio; si no, se pisan los cambios.

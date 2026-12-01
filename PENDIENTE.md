@@ -1,0 +1,84 @@
+# ClasUno · Qué está hecho y qué falta
+
+Actualizado el 1-dic-2026. Fechas clave: **altas de profes hoy, 1 de diciembre, a las 17:00** · **familias con cuenta reservan desde el domingo 3 de enero** · **abrimos a todos el miércoles 6 de enero de 2027**.
+
+Comprobado hoy en Supabase con la clave pública: los SQL del 1 al 8 están ejecutados y la función `corregir-deberes` está desplegada, pero sin clave de Claude. El 9 todavía no se ha ejecutado.
+
+---
+
+## Lo que falta, por orden
+
+### 1. Hoy, antes de las 17:00
+- [ ] **Netlify:** clasuno.com enseña todavía la página «soon». En app.netlify.com → sitio **clasuno** → *Site configuration* → *Build & deploy* → *Build settings*, poner **Base directory** vacío y **Publish directory** `web`. Guardar y, en *Deploys*, pulsar **Trigger deploy**. Sin esto los profes no pueden darse de alta.
+- [ ] **Supabase → SQL Editor:** pegar y ejecutar **`supabase/9-lanzamiento.sql`** (lista de espera, cifras y página del equipo).
+- [ ] **Supabase → SQL Editor:** pegar y ejecutar **`supabase/10-reservas-tras-apertura.sql`** (la base de datos no deja reservar, escribir a profes ni entrar en grupos hasta el 3 de enero).
+- [ ] **Supabase → SQL Editor:** daros acceso a la página del equipo, cambiando los dos correos por los vuestros:
+  ```sql
+  update public.profiles set is_admin = true
+  where id in (select id from auth.users where email in ('CORREO_SOCIO_1', 'CORREO_SOCIO_2'));
+  ```
+- [ ] **Supabase → Authentication → URL Configuration:** *Site URL* `https://clasuno.com` y, en *Redirect URLs*, `https://clasuno.com/**`. Sin esto, los enlaces de los correos (alta y «He olvidado la contraseña») no vuelven a la web.
+- [ ] **Correo gestion@clasuno.com:** que exista y que lo leáis. Ahí mandan los profes el certificado y el título.
+
+### 2. Esta semana
+- [ ] **Activar el corrector de deberes con la IA** (pasos en `supabase/functions/corregir-deberes/LEEME.md`):
+  - En Supabase → *Edge Functions* → *Secrets*, añadir `ANTHROPIC_API_KEY`.
+  - Volver a desplegar `corregir-deberes`: la versión nueva está en el repositorio.
+  - Opcional: el secreto `CLAVE_PRUEBAS` para pasar la batería de 45 pruebas, que cuesta unos 3–5 $ la pasada.
+  - Mientras no se active, la web enseña hojas de ejemplo y lo dice.
+- [ ] **Primeros profes:** cada mañana, mirar `clasuno.com/admin.html`. Por cada profe:
+  - videollamada (ver su DNI, sin guardarlo);
+  - revisar en gestion@clasuno.com su certificado y su título;
+  - marcar «Certificado visto» y pulsar «Aprobar y publicar»;
+  - **borrar el correo con los documentos** (lo promete la política de privacidad).
+- [ ] **Supabase → Authentication → Sign In / Providers → Email:** volver a activar **«Confirm email»** con un SMTP propio, para no depender del correo gratuito de Supabase, que manda muy pocos al día.
+
+### 3. Antes del 3 de enero (sin esto no se puede abrir)
+- [ ] **Pagos con Stripe Connect.** Ahora no se cobra nada. Hay que montarlo con la comisión que baja (15 → 10 → 5 %) y la **comisión de fundador: 5 % hasta el 30 de junio de 2027** para los profes publicados el 6 de enero.
+- [ ] **Datos de la empresa en `web/legal.html`:** razón social, NIF, domicilio y correos (están en gris), y que lo revise un gestor o abogado.
+- [ ] **Profes en todos los barrios:** mirar en `admin.html` la pestaña **Barrios**, que enseña dónde hay familias esperando y no hay profes.
+- [ ] **El 2 de enero**, escribir a la lista de espera: en `admin.html` → *Lista de espera* → «Copiar correos», mandarlo en CCO y luego «Marcar como avisados».
+
+### 4. Cuando queráis
+- [ ] **App en App Store y Google Play:** cuentas de Apple Developer (99 $/año) y Google Play (25 $), y conectar Codemagic. Pasos en `app/LEEME.md`.
+- [ ] **Verificación de profes más profesional**, tipo Uber, con un proveedor de identidad. Aparcada a propósito: de momento va por correo.
+- [ ] **Si cambiáis la fecha de apertura:** cambiarla en `LANZA` (`web/assets/supa.js`) y en `supabase/10-reservas-tras-apertura.sql`, y volver a ejecutar ese SQL.
+
+---
+
+## Lo que está hecho (todo en `main`)
+
+**Lanzamiento**
+- Fechas en un solo sitio (`LANZA`, en `web/assets/supa.js`).
+- Franja arriba con la cuenta atrás, página `lanzamiento.html` (calendario, qué hace cada uno, preguntas) y bloque en la portada.
+- Lista de espera con barrio, curso y asignaturas. Mientras no esté el SQL 9, los apuntados llegan al buzón de soporte.
+- Antes de las 17:00 de hoy, «Crear perfil de profe» enseña una cuenta atrás y qué tener preparado.
+- Profes fundadores: pantalla final del alta, lista en su Inicio e invitar a otros profes con su enlace.
+- Familias: tarjeta en su panel («tu cuenta está lista; reservas desde el 3 de enero»). Corrector y plan de estudio disponibles ya.
+- Antes de abrir no se reserva, ni se escribe a profes, ni se entra en grupos: sale «Avisadme». Con el SQL 10, también en la base de datos.
+- Página del equipo `admin.html`: profes pendientes, lista de espera (copiar correos, CSV) y barrios.
+- El equipo ve la web abierta con `?probar=1` o entrando con una cuenta @clasuno.com. Las cuentas «Prueba» no salen al público.
+
+**Verificación de profes (provisional)**
+- El alta y el panel del profe le piden mandar el certificado y el título a gestion@clasuno.com, con un botón que abre el correo ya escrito. El DNI se enseña en la videollamada.
+
+**Corrector de deberes (rehecho entero)**
+- La hoja se ve como una libreta escrita a mano y se corrige con boli: ticks, el paso que falla subrayado en rojo, notas al margen y la nota en un círculo.
+- Ejemplos de Mates 3º ESO, Física 4º ESO, Inglés 2º ESO, Lengua 1º ESO y Mates 4º Primaria.
+- Cada ejercicio: pista, «Inténtalo otra vez» (te dice si tu nueva respuesta está bien), paso a paso y un chat de dudas al lado.
+- Práctica que se comprueba al momento y resumen para la familia.
+- Instrucciones de la IA mucho más precisas (resuelve antes de juzgar, guía por asignatura, «Solo pistas» sin dar la solución) y batería de 45 pruebas.
+
+**Asistente de la portada**
+- Responde como en una conversación: enseña lo que ha entendido en etiquetas que se quitan y pregunta lo que falta (asignatura, curso, barrio).
+- Un agente lo está «entrenando» con más de 200 frases de familias. Se subirá cuando acabe.
+
+**Arreglos antes de abrir**
+- Seguridad: los textos de profes y familias se limpian antes de enseñarlos, y la foto solo puede venir de vuestro almacén.
+- Buscador: sin tope de precio y «Avisarme» funcionando.
+- Solicitudes del profe: «Aceptar» y «Proponer otra hora» funcionan de verdad, y el chat ya no mete frases de ejemplo.
+- Recuperar la contraseña, volver a donde estabas tras crear la cuenta, contacto urgente con teléfono, privacidad completa y textos que prometían cosas que no existían.
+
+**App (preparada, sin publicar)**
+- Web instalable en el móvil (PWA) y proyecto nativo para iPhone y Android con Capacitor, que se compila en Codemagic.
+- Iconos con el punto rojo del logo nuevo.
