@@ -28,7 +28,7 @@ Proyecto `zlugjjcoatjdvvepilhx` (organización Clasuno). La seguridad la ponen l
 - **Pendiente antes de abrir al público:** volver a activar «Confirm email» (Authentication → Sign In / Providers → Email) con un SMTP propio.
 
 ## Lanzamiento
-- Apertura: lunes 11-ene-2027; acceso anticipado para familias con cuenta: viernes 8-ene-2027. Se cambian solo en `LANZA` (`web/assets/supa.js`). Detalle en `LEEME.md` → «Lanzamiento».
+- Altas de profes: desde el 1-dic-2026 a las 17:00. Apertura al público: miércoles 6-ene-2027; acceso anticipado para familias con cuenta: domingo 3-ene-2027. Se cambian solo en `LANZA` (`web/assets/supa.js`). Detalle en `LEEME.md` → «Lanzamiento».
 - El equipo ve la web abierta con `?probar=1` o con una cuenta `@clasuno.com`. Página del equipo: `web/admin.html` (necesita `supabase/9-lanzamiento.sql` y `is_admin`).
 - Los datos de ejemplo solo valen en `localhost` o con `?demo=1`; en la web publicada salen marcados como ejemplo.
 

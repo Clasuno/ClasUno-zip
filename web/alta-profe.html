@@ -177,6 +177,32 @@
 <script>
 (() => {
   const D = window.D, $ = s => document.querySelector(s), form = $('#form');
+  // Las altas de profes abren a una hora concreta (LANZA.ALTA_PROFES); antes, cuenta atrás y qué tener preparado
+  if (!LANZA.altasAbiertas()) {
+    document.title = 'Altas de profes · ClasUno';
+    $('main.alta').outerHTML = `<main class="envoltura lz-pagina" style="padding:clamp(48px,8vw,100px) 20px 80px">
+      <p class="kicker">Para profes</p>
+      <h1 style="font-family:var(--serif);font-weight:450;font-size:clamp(40px,6vw,76px);letter-spacing:-.03em;line-height:1.02;max-width:860px">Las altas de profes abren el ${U.esc(LANZA.altas)}.</h1>
+      <p class="lz-sub">Los que entren antes de que abramos al público (el ${U.esc(LANZA.fecha)}) serán <b>profes fundadores</b>: comisión mínima del 5 % los primeros meses, sello en su ficha y primeros en su barrio.</p>
+      <div class="lz-cuenta" id="cuentaAltas" aria-label="Tiempo que falta para abrir las altas"></div>
+      <div class="hoja lz-camino" style="margin-top:34px;max-width:760px"><h2 style="font-size:26px">Ten esto preparado (10 minutos)</h2>
+        <ol class="lz-check" style="margin-top:14px">
+          <li><b>Una foto</b> en la que se te vea bien la cara.</li>
+          <li><b>Tu titulación</b> (o la carrera o el ciclo que estás estudiando) y el centro.</li>
+          <li><b>Qué das y a qué cursos</b>, tu barrio, tu precio por hora y los huecos que tienes libres.</li>
+          <li><b>El certificado negativo de delitos de naturaleza sexual</b>: gratis en la <a href="https://sede.mjusticia.gob.es/" target="_blank" rel="noopener">sede electrónica del Ministerio de Justicia</a>. Nos lo enseñas en la videollamada.</li>
+        </ol>
+        <p class="lz-acc-cam"><button class="boton" type="button" data-apuntarme data-tipo="profe" data-origen="alta-profe · antes de abrir">Avisadme cuando abran</button><a class="boton sec" href="lanzamiento.html#profes">Cómo funciona</a></p></div>
+    </main>`;
+    const fin = LANZA.ALTA_PROFES, caja = document.getElementById('cuentaAltas');
+    const pintar = () => {
+      const ms = fin - Date.now(); if (ms <= 0) return location.reload();
+      const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
+      caja.innerHTML = (d ? [[d, 'días']] : []).concat([[h, 'horas'], [m, 'min'], [s, 'seg']]).map(([v, t]) => `<div><b>${String(v).padStart(2, '0')}</b><span>${t}</span></div>`).join('');
+    };
+    pintar(); setInterval(pintar, 1000);
+    return;
+  }
   UNO.vivo($('#miniUno'));
   const TOTAL = 7; let paso = 1;
   const est = { asig: [], niveles: [], modo: 'ambas', zona: null, libre: [], foto: null, video: null };

@@ -18,8 +18,9 @@ window.urlWeb = (pagina = '') => {
 // Las familias con cuenta pueden reservar antes que nadie desde ANTICIPADO. Para cambiar la fecha, solo hay que tocar estas dos líneas.
 // El equipo prueba la web abierta con ?probar=1 (se quita con ?probar=0) o entrando con una cuenta @clasuno.com.
 window.LANZA = (() => {
-  const APERTURA = new Date('2027-01-11T09:00:00+01:00');
-  const ANTICIPADO = new Date('2027-01-08T09:00:00+01:00');
+  const ALTA_PROFES = new Date('2026-12-01T17:00:00+01:00');  // desde aquí los profes pueden crear su perfil
+  const APERTURA = new Date('2027-01-06T09:00:00+01:00');     // abre la web a todo el mundo
+  const ANTICIPADO = new Date('2027-01-03T09:00:00+01:00');   // las familias con cuenta reservan antes
   const q = new URLSearchParams(location.search);
   try {
     if (q.get('probar') === '1') localStorage.setItem('clasuno-probar', '1');
@@ -39,7 +40,10 @@ window.LANZA = (() => {
   // La hoja «Apúntate» vive en assets/lanzamiento.js (lo carga comun.js); si aún no ha llegado, se espera
   const ui = () => window.LANZA_UI ? Promise.resolve(window.LANZA_UI) : new Promise(ok => addEventListener('lanza-ui', () => ok(window.LANZA_UI), { once: true }));
   const apuntarme = (o = {}) => ui().then(u => u.apuntarme(o));
-  return { APERTURA, ANTICIPADO, abierto, puedeReservar, probando, dias, ref, apuntarme,
+  const altasAbiertas = () => Date.now() >= ALTA_PROFES || probando();
+  const horaAltas = ALTA_PROFES.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  return { APERTURA, ANTICIPADO, ALTA_PROFES, abierto, puedeReservar, probando, dias, ref, apuntarme, altasAbiertas,
+    altas: `${largo(ALTA_PROFES)} a las ${horaAltas}`, altasCorto: `${corto(ALTA_PROFES)} a las ${horaAltas}`, horaAltas,
     fecha: largo(APERTURA), fechaCorta: corto(APERTURA), anticipado: largo(ANTICIPADO), anticipadoCorto: corto(ANTICIPADO),
     cerrado: `Abrimos las reservas el ${largo(APERTURA)}. Apúntate y te avisamos antes que a nadie.` };
 })();

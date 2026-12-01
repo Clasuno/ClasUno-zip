@@ -21,27 +21,30 @@
     if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'dlg-lanza'; document.body.append(dlg); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); }
     const zonas = D.ZONAS.filter(z => z.id !== 'online');
     const asigSel = new Set(o.asig ? [o.asig] : profe ? profe.asig.slice(0, 1) : []);
+    // Profes que llegan antes de que abran las altas: solo correo, barrio y lo que dan
+    const esProfe = o.tipo === 'profe';
     dlg.innerHTML = `<button class="dlg-cerrar" type="button" aria-label="Cerrar">×</button>
       <form class="dlg-cuerpo lanza-form" novalidate>
-        <p class="kicker">Abrimos el ${esc(L.fecha)}</p>
-        <h2>${profe ? `Te avisamos para reservar con ${esc(profe.nombre.split(' ')[0])}.` : 'Te avisamos antes que a nadie.'}</h2>
-        <p class="suave" style="margin-top:8px">${L.abierto() ? 'Déjanos tu correo y te contamos cuando haya profes de lo que buscas en tu barrio.'
+        <p class="kicker">${esProfe ? `Altas de profes: ${esc(L.altasCorto)}` : `Abrimos el ${esc(L.fecha)}`}</p>
+        <h2>${esProfe ? 'Te avisamos en cuanto abran las altas.' : profe ? `Te avisamos para reservar con ${esc(profe.nombre.split(' ')[0])}.` : 'Te avisamos antes que a nadie.'}</h2>
+        <p class="suave" style="margin-top:8px">${esProfe ? `Las altas de profes abren el <b>${esc(L.altas)}</b>. Los que estén publicados el ${esc(L.fecha)} serán profes fundadores.`
+          : L.abierto() ? 'Déjanos tu correo y te contamos cuando haya profes de lo que buscas en tu barrio.'
           : `Las familias apuntadas pueden reservar desde el <b>${esc(L.anticipado)}</b>, tres días antes de abrir a todo el mundo. La primera clase es a prueba: si no encaja, no la pagas.`}</p>
-        <div class="segmentado-lz" role="radiogroup" aria-label="¿Quién eres?">
+        ${esProfe ? '<input type="hidden" name="tipo" value="profe">' : `<div class="segmentado-lz" role="radiogroup" aria-label="¿Quién eres?">
           ${[['familia', 'Madre, padre o tutor'], ['alumno', 'Alumno adulto'], ['kids', 'Kids (Primaria)']].map(([v, t], i) => `<label><input type="radio" name="tipo" value="${v}" ${(s.rol === 'alumno' ? v === 'alumno' : (o.tipo || 'familia') === v) ? 'checked' : ''}><span>${t}</span></label>`).join('')}
-        </div>
+        </div>`}
         <label class="campo"><span>Correo</span><input type="email" name="email" autocomplete="email" required value="${esc(s.email || yaEmail || '')}" placeholder="tucorreo@ejemplo.com"></label>
         <label class="campo"><span>Nombre <small class="suave">(opcional)</small></span><input name="nombre" autocomplete="given-name" maxlength="80" value="${esc(s.nombre || '')}"></label>
         <div class="lanza-2">
           <label class="campo"><span>Barrio</span><select name="zona" data-nativo><option value="">Elige…</option>${zonas.map(z => `<option value="${z.id}" ${(o.zona || s.zona || (profe && profe.zona)) === z.id ? 'selected' : ''}>${esc(z.nombre)}</option>`).join('')}<option value="online">Me vale online</option></select></label>
-          <label class="campo"><span>Curso</span><select name="curso" data-nativo><option value="">Elige…</option>${U.CURSOS.map(c => `<option ${hijo.curso === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+          ${esProfe ? '' : `<label class="campo"><span>Curso</span><select name="curso" data-nativo><option value="">Elige…</option>${U.CURSOS.map(c => `<option ${hijo.curso === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>`}
         </div>
-        <p class="lanza-et">¿Qué asignaturas? <small class="suave">(las que quieras)</small></p>
+        <p class="lanza-et">${esProfe ? '¿Qué das?' : '¿Qué asignaturas?'} <small class="suave">(las que quieras)</small></p>
         <div class="lanza-asig">${D.ASIG.map(a => `<button type="button" class="placa-calle" style="--c:${a.c}" data-a="${a.id}" aria-pressed="${asigSel.has(a.id)}">${esc(a.nombre)}</button>`).join('')}</div>
         <label class="lanza-ok"><input type="checkbox" name="acepto" required> <span>Quiero que ClasUno me escriba para avisarme de la apertura. He leído la <a href="legal.html#privacidad" target="_blank">política de privacidad</a>. Me puedo borrar cuando quiera.</span></label>
         <p class="error" role="alert"></p>
         <button class="boton" type="submit" style="width:100%">Apuntarme</button>
-        <p class="suave" style="font-size:13px;margin-top:12px;text-align:center">¿Eres profe? <a href="alta-profe.html">Crea tu perfil de profe fundador</a>.</p>
+        ${esProfe ? '' : '<p class="suave" style="font-size:13px;margin-top:12px;text-align:center">¿Eres profe? <a href="alta-profe.html">Crea tu perfil de profe fundador</a>.</p>'}
       </form>`;
     const f = dlg.querySelector('form'), err = f.querySelector('.error');
     dlg.querySelector('.dlg-cerrar').onclick = () => dlg.close();
@@ -55,10 +58,17 @@
       const btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Apuntando…';
       try {
         await SUPA.apuntarme({ email, nombre: f.nombre.value.trim(), tipo: f.tipo.value, zona: f.zona.value === 'online' ? 'Online' : f.zona.value ? SUPA.nombreZonaBD(f.zona.value) : null,
-          curso: f.curso.value, asignaturas: [...asigSel].map(id => D.asig(id).nombre), profe: profe && profe.real ? profe.id : null, origen: o.origen || pagina });
+          curso: f.curso ? f.curso.value : null, asignaturas: [...asigSel].map(id => D.asig(id).nombre), profe: profe && profe.real ? profe.id : null, origen: o.origen || pagina });
       } catch (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = 'Apuntarme'; return; }
-      poner('clasuno-apuntado', email);
       const zonaTxt = f.zona.value && f.zona.value !== 'online' ? D.zona(f.zona.value).nombre : '';
+      if (esProfe) {
+        dlg.querySelector('.dlg-cuerpo').outerHTML = `<div class="dlg-cuerpo lanza-hecho"><div class="sello-ok">✓</div><h2>¡Hecho!</h2>
+          <p style="margin-top:10px">Te escribimos a <b>${esc(email)}</b> cuando abran las altas, el ${esc(L.altas)}. Ese mismo día puedes crear tu perfil en 10 minutos.</p>
+          <p style="margin-top:20px"><button class="boton sec" type="button" data-compartir>Pasárselo a otro profe</button></p></div>`;
+        dlg.querySelector('[data-compartir]').onclick = () => compartir('profe');
+        return;
+      }
+      poner('clasuno-apuntado', email);
       dlg.querySelector('.dlg-cuerpo').outerHTML = `<div class="dlg-cuerpo lanza-hecho">
         <div class="sello-ok">✓</div>
         <h2>¡Apuntado!</h2>
@@ -134,7 +144,7 @@
       acciones = '<a class="lz-boton" href="lanzamiento.html">Qué pasa ahora →</a>';
     } else {
       const apuntado = leer('clasuno-apuntado');
-      txt = `<b>Abrimos el ${esc(L.fecha)}</b> <span class="lz-sep">·</span> <span class="lz-largo">${dias > 1 ? `Faltan ${dias} días.` : ''} Los profes ya se están dando de alta.</span>`;
+      txt = `<b>Abrimos el ${esc(L.fecha)}</b> <span class="lz-sep">·</span> <span class="lz-largo">${dias > 1 ? `Faltan ${dias} días.` : ''} ${L.altasAbiertas() ? 'Los profes ya se están dando de alta.' : `Altas de profes: ${esc(L.altasCorto)}.`}</span>`;
       acciones = `<a class="lz-boton lz-sec" href="alta-profe.html">Soy profe</a>${apuntado ? '<a class="lz-boton" href="lanzamiento.html">✓ Estás en la lista</a>' : '<button class="lz-boton" type="button" data-apuntarme>Avisadme</button>'}`;
     }
     if (!franja) {
@@ -149,7 +159,7 @@
   // ---------- Antes de abrir: «Escribir a…» y reservar llevan a la hoja ----------
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-apuntarme]');
-    if (a) { e.preventDefault(); apuntarme({ profe: a.dataset.profe, asig: a.dataset.asig || undefined, zona: a.dataset.zona || undefined, origen: a.dataset.origen }); return; }
+    if (a) { e.preventDefault(); apuntarme({ tipo: a.dataset.tipo || undefined, profe: a.dataset.profe, asig: a.dataset.asig || undefined, zona: a.dataset.zona || undefined, origen: a.dataset.origen }); return; }
     const c = e.target.closest('[data-compartir-lz]');
     if (c) { e.preventDefault(); compartir(c.dataset.compartirLz); return; }
     const chat = e.target.closest('a[href*="chat="]');

@@ -112,10 +112,11 @@
   // Fin de la ventaja de fundador: 30 de junio siguiente a la apertura
   const fin = new Date(L.APERTURA.getFullYear(), 5, 30);
   document.querySelectorAll('[data-fin-fundador]').forEach(x => x.textContent = fin.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }));
+  if (!L.altasAbiertas()) $('.lz-sub').textContent = `Clases particulares en tu barrio de Madrid, con profes comprobados en persona y la primera clase a prueba. Las altas de profes abren el ${L.altas}.`;
   $('#tituloDia').textContent = `Desde el ${L.anticipadoCorto} (con cuenta) o el ${L.fechaCorta}`;
   const hoy = Date.now(), quince = new Date(L.APERTURA - 14 * 864e5);
   const pasos = [
-    [hoy < quince ? 'Desde hoy' : 'Hecho', 'Altas de profes', 'Los profes crean su perfil y hacen la videollamada. Las familias se apuntan y crean su cuenta.', hoy < quince],
+    [hoy < L.ALTA_PROFES ? may(L.altas) : hoy < quince ? 'Desde el ' + L.altasCorto : 'Hecho', 'Altas de profes', 'Los profes crean su perfil y hacen la videollamada. Las familias se apuntan y crean su cuenta.', hoy < quince],
     ['Las dos semanas antes', 'Revisión', 'Comprobamos titulaciones y certificados y publicamos las fichas: el buscador se llena de profes de verdad.', hoy >= quince && hoy < L.ANTICIPADO],
     [may(L.anticipado), 'Acceso anticipado', 'Las familias con cuenta o apuntadas ya pueden reservar la primera clase a prueba.', hoy >= L.ANTICIPADO && hoy < L.APERTURA],
     [may(L.fecha), 'Abrimos a todos', 'Cualquiera puede buscar, escribir y reservar en toda la Comunidad de Madrid.', hoy >= L.APERTURA]
