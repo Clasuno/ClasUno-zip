@@ -161,24 +161,31 @@
     try { if (sessionStorage.getItem('franja-fuera')) return; } catch (e) {}
     const s = ses(), dias = L.dias();
     const cuando = dias <= 1 ? (dias === 1 ? 'mañana' : 'hoy') : `en ${dias} días`;
-    let txt, acciones;
+    // Altas de profes: «mañana a las 12:00» o «el 2 de diciembre a las 12:00»
+    const hoyM = new Date(); hoyM.setHours(0, 0, 0, 0);
+    const diasAltas = Math.round((new Date(L.ALTA_PROFES).setHours(0, 0, 0, 0) - hoyM) / 864e5);
+    const altasTxt = diasAltas === 0 ? `hoy a las ${L.horaAltas}` : diasAltas === 1 ? `mañana a las ${L.horaAltas}` : `el ${esc(L.altasCorto)}`;
+    const flecha = '<span aria-hidden="true">→</span>';
+    // En el móvil la fecha va corta («6 ene») para que quepa entera
+    const fechaLz = `<span class="lz-fl">el ${esc(L.fechaCorta)}</span><span class="lz-fc">el ${esc(L.APERTURA.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', ''))}</span>`;
+    let msg, acciones;
     if (s && s.rol === 'profe') {
-      txt = `<b>Abrimos ${cuando}</b> <span class="lz-sep">·</span> <span class="lz-largo">Deja tu perfil al 100 % para salir el primer día.</span>`;
-      acciones = '<a class="lz-boton" href="panel.html?rol=profe">Mi checklist →</a>';
+      msg = `<b>Abrimos ${cuando}</b><span class="lz-largo"> · deja tu perfil al 100 % para salir el primer día</span>`;
+      acciones = `<a class="lz-boton" href="panel.html?rol=profe">Mi lista ${flecha}</a>`;
     } else if (s) {
-      txt = `<b>Abrimos el ${esc(L.fechaCorta)}</b> <span class="lz-sep">·</span> <span class="lz-largo">Tu cuenta está lista: reservas antes que nadie desde el ${esc(L.anticipadoCorto)}.</span>`;
-      acciones = '<a class="lz-boton" href="lanzamiento.html">Qué pasa ahora →</a>';
+      msg = `<b>Abrimos ${fechaLz}</b><span class="lz-largo"> · tu cuenta está lista: reservas desde el ${esc(L.anticipadoCorto)}, antes que nadie</span>`;
+      acciones = `<a class="lz-boton" href="lanzamiento.html">Qué pasa ahora ${flecha}</a>`;
     } else {
       const apuntado = leer('clasuno-apuntado');
-      txt = `<b>Abrimos el ${esc(L.fecha)}</b> <span class="lz-sep">·</span> <span class="lz-largo">${dias > 1 ? `Faltan ${dias} días.` : ''} ${L.altasAbiertas() ? 'Los profes ya se están dando de alta.' : `Altas de profes: ${esc(L.altasCorto)}.`}</span>`;
-      acciones = `<a class="lz-boton" href="alta-profe.html">Soy profe<span class="lz-largo"> · date de alta</span></a>${apuntado ? '<a class="lz-boton lz-sec" href="lanzamiento.html">✓ En la lista</a>' : '<button class="lz-boton lz-sec" type="button" data-apuntarme data-elegir data-origen="franja">Avisadme</button>'}`;
+      msg = `<b>Abrimos ${fechaLz}</b><span class="lz-largo"> · ${L.altasAbiertas() ? 'los profes ya se están dando de alta' : `altas de profes ${altasTxt}`}</span>`;
+      acciones = `<a class="lz-boton" href="alta-profe.html">Soy profe ${flecha}</a>${apuntado ? '<a class="lz-boton lz-sec" href="lanzamiento.html">✓ En la lista</a>' : '<button class="lz-boton lz-sec" type="button" data-apuntarme data-elegir data-origen="franja">Avisadme</button>'}`;
     }
     if (!franja) {
       franja = document.createElement('div'); franja.className = 'franja-lz'; franja.setAttribute('role', 'region'); franja.setAttribute('aria-label', 'Lanzamiento');
       const cab = document.querySelector('.cab'); cab ? cab.before(franja) : document.body.prepend(franja);
     }
-    franja.innerHTML = `<div class="envoltura"><a class="lz-txt" href="lanzamiento.html"><i class="lz-punto" aria-hidden="true"></i>${txt}</a><span class="lz-acc">${acciones}</span>
-      <button class="lz-cerrar" type="button" aria-label="Ocultar el aviso">×</button></div>`;
+    franja.innerHTML = `<div class="envoltura"><a class="lz-txt" href="lanzamiento.html"><span class="lz-pill">Lanzamiento</span><span class="lz-msg">${msg}</span>${dias > 1 ? `<span class="lz-dias">${dias} días</span>` : ''}</a>
+      <span class="lz-acc">${acciones}</span><button class="lz-cerrar" type="button" aria-label="Ocultar el aviso">×</button></div>`;
     franja.querySelector('.lz-cerrar').onclick = () => { try { sessionStorage.setItem('franja-fuera', '1'); } catch (e) {} franja.remove(); franja = null; };
   }
 

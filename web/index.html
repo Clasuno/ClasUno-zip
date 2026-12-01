@@ -6,7 +6,7 @@
 <title>ClasUno · Clases particulares en Madrid</title>
 <meta name="description" content="Cuéntanos qué le pasa con los estudios y te proponemos profes de tu barrio, un plan hasta el examen y un resumen después de cada clase.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Geist:wght@300..800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1211" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -53,12 +53,39 @@
 @keyframes repaso{0%{top:0;opacity:0}12%,85%{opacity:1}100%{top:100%;opacity:0}}
 
 /* ---------- 1. Consola ---------- */
-.consola{position:relative;padding:88px 0 80px;isolation:isolate;overflow:hidden}
-/* Luz verde muy suave detrás del titular */
-.consola::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(60% 55% at 18% 18%,color-mix(in srgb,var(--butano) 11%,transparent),transparent 100%),radial-gradient(40% 45% at 90% 8%,color-mix(in srgb,var(--sol) 16%,transparent),transparent 100%)}
+.consola{position:relative;padding:clamp(52px,7vw,92px) 0 80px;isolation:isolate;overflow:hidden}
+/* Luz de marca arriba y una trama de puntos muy suave que se desvanece hacia abajo */
+.consola::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(900px 440px at 8% -12%,color-mix(in srgb,var(--butano) 17%,transparent),transparent 70%),radial-gradient(700px 380px at 98% -6%,color-mix(in srgb,var(--sol) 15%,transparent),transparent 70%)}
+.consola::after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background-image:radial-gradient(color-mix(in srgb,var(--tinta) 13%,transparent) 1px,transparent 1.4px);background-size:24px 24px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%);opacity:.55}
 .consola .envoltura{position:relative}
-.consola h1{max-width:980px}
-.caja-ia{position:relative;margin-top:44px;background:var(--hoja);border:1px solid var(--linea-2);border-radius:26px;box-shadow:0 1px 2px rgba(16,24,20,.04),0 30px 60px -30px rgba(16,24,20,.28);transition:border-color .2s,box-shadow .25s}
+.consola-cab{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.consola h1{font-size:clamp(44px,6.6vw,96px)}
+.consola-sub{font-size:clamp(17px,1.6vw,20px);color:var(--tinta-2);max-width:620px;margin-top:20px;line-height:1.55}
+/* Tres tarjetas que cuentan cómo funciona, flotando */
+.consola-visual{position:relative;height:310px}
+.vi-tarjeta{position:absolute;background:var(--hoja);border:1px solid var(--linea);border-radius:18px;box-shadow:var(--sombra-alta);padding:14px 16px;font-size:14px;line-height:1.35;animation:viFlota 7s ease-in-out infinite}
+.vi-tarjeta small{display:block;color:var(--tinta-2);font-size:12.5px}
+.vi-tarjeta b{font-size:15px;letter-spacing:-.01em}
+.vi-1{top:4px;left:8%;right:4%;rotate:-2.5deg}
+.vi-1 small{margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.vi-chips{display:flex;flex-wrap:wrap;gap:6px}
+.vi-chips span{background:var(--butano-claro);color:var(--butano);font-weight:650;font-size:13px;border-radius:99px;padding:4px 10px}
+.vi-2{top:112px;left:0;right:10%;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;rotate:1.5deg;animation-delay:-2.3s}
+.vi-caras{display:flex}
+.vi-caras i{width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center;border:2px solid var(--hoja);margin-left:-8px}
+.vi-caras i:first-child{margin-left:0}
+.vi-enc{font-family:var(--serif);font-weight:800;font-size:24px;letter-spacing:-.03em;color:var(--butano)}
+.vi-3{top:212px;left:18%;right:0;display:flex;gap:12px;align-items:center;rotate:-1deg;animation-delay:-4.6s}
+.vi-ok{width:34px;height:34px;border-radius:50%;background:var(--tomate);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
+@keyframes viFlota{50%{translate:0 -7px}}
+@media (prefers-reduced-motion:reduce){.vi-tarjeta{animation:none}}
+@media (max-width:960px){.consola-cab{grid-template-columns:1fr}.consola-visual{display:none}}
+.consola-sellos{list-style:none;display:flex;gap:10px 24px;flex-wrap:wrap;margin:26px 0 0;padding:0;font-size:14.5px;font-weight:650;color:var(--tinta-2)}
+.consola-sellos li{display:flex;align-items:center;gap:8px}
+.consola-sellos li::before{content:"✓";width:20px;height:20px;border-radius:50%;background:var(--butano-claro);color:var(--butano);display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
+.ejemplos-tit{font-size:13.5px;font-weight:700;color:var(--tinta-2);align-self:center;margin-right:2px}
+.voz svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.caja-ia{position:relative;margin-top:40px;background:var(--hoja);border:1px solid var(--linea-2);border-radius:26px;box-shadow:0 1px 2px rgba(16,24,20,.04),0 30px 60px -30px rgba(16,24,20,.28);transition:border-color .2s,box-shadow .25s}
 .caja-ia:focus-within{border-color:var(--butano);box-shadow:0 0 0 5px color-mix(in srgb,var(--butano) 14%,transparent),0 30px 60px -30px rgba(16,24,20,.28)}
 .caja-ia textarea{display:block;width:100%;border:0;background:transparent;resize:none;padding:26px 28px 10px;font-size:clamp(19px,2vw,23px);line-height:1.45;letter-spacing:-.01em;min-height:130px;outline:none}
 .caja-ia textarea::placeholder{color:color-mix(in srgb,var(--tinta-2) 70%,transparent)}
@@ -196,7 +223,7 @@
 .hechos .hoja{padding:26px 24px 28px;transition:transform .35s var(--sal),box-shadow .35s var(--sal),border-color .2s}
 .hechos .hoja:hover{transform:translateY(-3px);box-shadow:var(--sombra-alta);border-color:var(--linea-2)}
 
-.hechos b{display:block;font-family:var(--serif);font-weight:420;font-size:clamp(40px,4.2vw,54px);line-height:1;letter-spacing:-.035em;margin-bottom:14px;color:var(--butano)}
+.hechos b{display:block;font-family:var(--serif);font-weight:700;font-size:clamp(40px,4.2vw,54px);line-height:1;letter-spacing:-.035em;margin-bottom:14px;color:var(--butano)}
 .hechos p{color:var(--tinta-2);font-size:15px}
 @media (max-width:900px){.hechos{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.hechos{grid-template-columns:1fr}}
@@ -228,25 +255,43 @@
   <!-- 1. Consola -->
   <section class="consola">
     <div class="envoltura">
-      <p class="etq-ia"><i></i>Clases particulares en Madrid</p>
-      <h1>Cuéntanos <em class="clave">qué le pasa</em> con los estudios.</h1>
+      <div class="consola-cab">
+        <div>
+          <p class="etq-ia"><i></i>Clases particulares en Madrid</p>
+          <h1>Cuéntanos <em class="clave">qué le pasa</em> con los estudios.</h1>
+          <p class="consola-sub">Te proponemos profes de tu barrio, comprobados en persona, que encajan con su curso y vuestro horario. La primera clase es a prueba.</p>
+        </div>
+        <!-- Cómo funciona, en tres tarjetas (decorativo) -->
+        <div class="consola-visual" aria-hidden="true">
+          <div class="vi-tarjeta vi-1"><small>Lo que buscas</small><div class="vi-chips"><span>Matemáticas</span><span>3º ESO</span><span>Chamberí</span><span>Martes tarde</span></div></div>
+          <div class="vi-tarjeta vi-2"><div class="vi-caras"><i style="--c:#17694D">L</i><i style="--c:#2F5AA8">J</i><i style="--c:#D2492F">M</i></div><div><b>3 profes encajan</b><small>Cerca de casa · comprobados en persona</small></div><span class="vi-enc">97 %</span></div>
+          <div class="vi-tarjeta vi-3"><span class="vi-ok">✓</span><div><b>Primera clase a prueba</b><small>Si no encaja, no la pagas</small></div></div>
+        </div>
+      </div>
       <form class="caja-ia" id="fIA">
         <label for="texto" class="oculto">Qué necesitáis</label>
         <textarea id="texto" rows="3" placeholder=""></textarea>
         <div class="pie-ia">
           <small>Escríbelo con tus palabras: curso, qué le cuesta, barrio, días, presupuesto…</small>
           <div style="display:flex;gap:10px;align-items:center">
-            <button class="voz" type="button" id="voz" aria-label="Dictar con la voz">🎙</button>
+            <button class="voz" type="button" id="voz" aria-label="Dictar con la voz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
             <button class="boton" id="buscarIA">Buscar profe →</button>
           </div>
         </div>
       </form>
       <div class="ejemplos" id="ejemplos">
+        <span class="ejemplos-tit">Prueba con:</span>
         <button type="button">Mi hijo está en 3º de ESO y suspende mates, le cuestan las ecuaciones. Vivimos en Chamberí, martes o jueves por la tarde, hasta 20 €</button>
         <button type="button">Necesito preparar la PAU de física, online, fines de semana</button>
         <button type="button">Mi hija de 6º de primaria se distrae con los deberes, buscamos algo en grupo con sus amigas en Hortaleza</button>
         <button type="button">Inglés para el B2 en Getafe, máximo 18 euros</button>
       </div>
+      <ul class="consola-sellos">
+        <li>Profes comprobados en persona</li>
+        <li>Primera clase a prueba</li>
+        <li>Sin cuotas ni permanencia</li>
+        <li>En tu barrio u online</li>
+      </ul>
 
       <div class="resultado" id="resultado" hidden>
         <div class="as-conv" id="asConv" aria-live="polite"></div>
