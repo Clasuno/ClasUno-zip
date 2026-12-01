@@ -1,6 +1,6 @@
 # Prepara en app/assets las imágenes de origen para «npm run iconos» (@capacitor/assets):
 # icono de la tienda, icono adaptable de Android (primer plano + fondo) y pantalla de arranque.
-# El logo se dibuja con la misma geometría que marca/clasuno-icono.svg (la «C» y el punto azul).
+# El logo se dibuja con la misma geometría que marca/clasuno-icono.svg (la «C» y el punto rojo tomate).
 # Uso: powershell -ExecutionPolicy Bypass -File app/scripts/imagenes-app.ps1
 Add-Type -AssemblyName System.Drawing
 $raiz = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -16,10 +16,10 @@ function Pintar-Logo($g, [float]$cx, [float]$cy, [float]$escala) {
   $r = 30 * $escala
   $ox = $cx - 60 * $escala; $oy = $cy - 60 * $escala
   $g.DrawArc($pen, $ox + (60 * $escala) - $r, $oy + (60 * $escala) - $r, 2 * $r, 2 * $r, 55.5, 249)
-  $azul = New-Object Drawing.SolidBrush ([Drawing.ColorTranslator]::FromHtml('#5B78FF'))
+  $punto = New-Object Drawing.SolidBrush ([Drawing.ColorTranslator]::FromHtml('#D2492F'))
   $pr = 11 * $escala
-  $g.FillEllipse($azul, $ox + 88 * $escala - $pr, $oy + 60 * $escala - $pr, 2 * $pr, 2 * $pr)
-  $pen.Dispose(); $azul.Dispose()
+  $g.FillEllipse($punto, $ox + 88 * $escala - $pr, $oy + 60 * $escala - $pr, 2 * $pr, 2 * $pr)
+  $pen.Dispose(); $punto.Dispose()
 }
 function Nueva($w, $h, $color, $ruta, [float]$escala) {
   $bmp = New-Object Drawing.Bitmap $w, $h
