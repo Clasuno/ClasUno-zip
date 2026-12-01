@@ -226,7 +226,7 @@ D.listo.then(() => {
   } else if (U.param('nivel') && D.NIVELES.includes(U.param('nivel'))) { f.nivel = U.param('nivel'); $('#nivel').value = f.nivel; }
   if (U.param('q')) { $('#textoIA').value = U.param('q'); aplicarIA(U.param('q')); } else
   pintar(!!f.zona);
-});
+}).catch(e => { console.error(e); U.tostada('Algo ha fallado al cargar. Recarga la página.'); });
 </script>
 </body>
 </html>

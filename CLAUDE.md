@@ -27,6 +27,11 @@ Se activa por ordenador con un hook «Stop» en `.claude/settings.local.json` (n
 Proyecto `zlugjjcoatjdvvepilhx` (organización Clasuno). La seguridad la ponen las reglas RLS. Web publicada: `https://clasuno.com/` (`WEB_PUBLICA` en `web/assets/supa.js`, la usan la app nativa y los enlaces de los correos).
 - **Pendiente antes de abrir al público:** volver a activar «Confirm email» (Authentication → Sign In / Providers → Email) con un SMTP propio.
 
+## Lanzamiento
+- Apertura: lunes 11-ene-2027; acceso anticipado para familias con cuenta: viernes 8-ene-2027. Se cambian solo en `LANZA` (`web/assets/supa.js`). Detalle en `LEEME.md` → «Lanzamiento».
+- El equipo ve la web abierta con `?probar=1` o con una cuenta `@clasuno.com`. Página del equipo: `web/admin.html` (necesita `supabase/9-lanzamiento.sql` y `is_admin`).
+- Los datos de ejemplo solo valen en `localhost` o con `?demo=1`; en la web publicada salen marcados como ejemplo.
+
 ## Cuentas de prueba
 - Profe: «Laura Prueba Profe» (`profe.prueba@clasuno.com`), aprobada, Chamberí, Matemáticas y Física.
 - Familia: «Marta Prueba Familia» (`familia.prueba@clasuno.com`), hijo Lucas, 3º ESO, Chamberí.

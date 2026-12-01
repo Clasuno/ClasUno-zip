@@ -753,7 +753,7 @@ D.listo.then(() => {
   resp.innerHTML = `<button type="button" data-s="inicio">${GUION.inicio.yo}</button>`;
 
   observarApariciones();
-});
+}).catch(e => { console.error(e); U.tostada('Algo ha fallado al cargar. Recarga la página.'); });
 </script>
 </body>
 </html>

@@ -25,6 +25,26 @@ Lo futurista está en lo que hace, no en la decoración: nada de brillos, degrad
 6. Confianza: videollamada con cada profe + certificado negativo de delitos sexuales (obligatorio con menores). No se guarda DNI ni copias.
 7. Informe para la familia después de cada clase (bien / cuesta / siguiente).
 
+## Lanzamiento (decidido el 1-dic-2026)
+**Abrimos el lunes 11 de enero de 2027** (vuelta de Navidad, antes de los exámenes de la 2.ª evaluación). Las familias con cuenta pueden reservar desde el **viernes 8 de enero** (acceso anticipado). Las dos fechas están solo en `LANZA` al principio de `web/assets/supa.js`: si se cambian ahí, cambia toda la web.
+- **Hasta entonces (prelanzamiento):**
+  - Los profes se dan de alta, eligen hueco para la videollamada y ven en su Inicio la «Lista para el 11 de enero»: foto, «Sobre ti», 4 huecos, videollamada, certificado, ficha publicada e invitar a otro profe.
+  - Las familias crean cuenta o se apuntan a la **lista de espera** (correo, barrio, curso, asignaturas) y usan ya el corrector y el plan de estudio.
+  - Reservar, escribir a un profe y entrar o crear grupos está cerrado: en su lugar sale «Avisadme», que abre la hoja de la lista de espera.
+- **Profe fundador:** el que esté publicado el día de la apertura. Tiene comisión mínima (5 %) hasta el 30 de junio de 2027, el sello «Fundador» y sale primero en su barrio. Es la promesa de la web. **Hay que aplicarlo en los cobros cuando se monte Stripe**: fundador = `teacher_profiles.created_at` anterior a la apertura y publicado ese día.
+- **Qué lo hace:**
+  - `assets/lanzamiento.js`: franja de arriba con la fecha (en el móvil, corta), hoja «Apúntate», cuenta atrás, cifras e invitaciones con `?ref=`.
+  - `lanzamiento.html`: calendario, qué tiene que hacer cada uno, preguntas.
+  - Bloque en la portada.
+  - Avisos en el buscador, la ficha del profe, grupos y el panel.
+- **El equipo** ve la web abierta con `?probar=1` (se quita con `?probar=0`) o entrando con una cuenta `@clasuno.com`. Las cuentas «… Prueba …» solo salen en el buscador en ese modo.
+- **`admin.html`** (página del equipo, no sale en buscadores):
+  - Profes pendientes con su correo, titulación, la videollamada que eligieron y cómo traerán el certificado: «Certificado visto», «Aprobar y publicar», «Pausar» y «Rechazar».
+  - Lista de espera con filtros, «Copiar correos», CSV y «Marcar como avisados».
+  - Barrios: dónde hay familias esperando y faltan profes.
+  - Hace falta el SQL 9 y la cuenta marcada como admin.
+- **Datos de ejemplo:** solo se usan como tales en `localhost` o con `?demo=1`. En la web publicada, si todavía no hay profes de verdad, los de ejemplo salen marcados como «Perfil de ejemplo» y no se puede reservar con ellos. Sin sesión, el panel manda a «Entrar».
+
 ## Páginas (`web/`)
 | Página | Qué hace |
 |---|---|
@@ -103,5 +123,10 @@ Proyecto `zlugjjcoatjdvvepilhx` (organización Clasuno). La web usa la clave pú
 9. ✅ Hecho el 28-nov-2026. SQL Editor → pegar `supabase/6-solicitudes.sql` → Run. Cada clase guarda `modalidad` (online / en persona; la base de datos no deja pedir lo que el profe no ofrece), `perfil_alumno()` (el profe ve nombre, inicial, hijos con su curso y zona de las familias que le han pedido clase o le han escrito; nunca el correo) y `abrir_chat_familia()` (el profe empieza el chat con esas familias).
 10. ✅ Hecho el 28-nov-2026. SQL Editor → pegar `supabase/7-resenas.sql` → Run. Crea la tabla `resenas` (1 a 5 estrellas y comentario; la base de datos solo deja valorar después de una clase terminada y pone el nombre que se publica, «Marta P.») y amplía `profes_publicos()` con la nota media, el número de reseñas y las 20 últimas. Si se monta otra base de datos sin este paso, al puntuar sale «Falta ejecutar «7-resenas.sql» en Supabase».
 11. ✅ Hecho el 28-nov-2026. SQL Editor → pegar `supabase/8-clases-hechas-notas.sql` → Run. Añade a `clases` la llegada y la hora de fin (con sus reglas) y `cerrar_clases_pasadas()` con pg_cron cada hora; tablas `examenes`, `notas`, `visitas_ficha` y `avisame`; `teacher_profiles.completo`; funciones `contar_visita`, `mis_estadisticas`, `poner_completo`, `responde_minutos`, `mejora_profe`; y `profes_publicos()` con horario completo, tiempo de respuesta, mejora media y clases hechas. El cierre automático quedó programado en pg_cron (tarea `clasuno-cerrar-clases`, a los 15 minutos de cada hora). Si se monta otra base de datos sin este paso, el panel avisa «Falta ejecutar «8-clases-hechas-notas.sql» en Supabase».
+
+12. **Pendiente (lanzamiento).** SQL Editor → pegar `supabase/9-lanzamiento.sql` → Run. Crea `lista_espera`, `apuntarme_lista()`, `cifras_lanzamiento()` y las funciones del equipo (`admin_profes`, `admin_lista_espera`, `admin_certificado`, `admin_avisados`). Después, hacerse admin con la línea `update public.profiles set is_admin = true …` que viene al principio del archivo. Hasta que se ejecute, los que se apuntan a la lista de espera llegan al buzón de soporte (`support_tickets`, con «[Lista de espera]» delante), así que no se pierde nadie.
+13. **Pendiente (lanzamiento).** Authentication → URL Configuration: Site URL `https://clasuno.com` y en Redirect URLs `https://clasuno.com/**`. Lo usan los correos de alta y de «He olvidado la contraseña»; el enlace de la contraseña lleva a Ajustes para escribir la nueva.
+
+**Antes del 8 de enero (sin esto no se puede abrir):** pasarela de pago (Stripe Connect) con la comisión de fundador; datos de la empresa en `legal.html` (razón social, NIF, domicilio, correos) y revisión del texto por un gestor; «Confirm email» activado con un SMTP propio; profes de verdad aprobados en cada barrio (mirar la pestaña Barrios de `admin.html`); correo de aviso a la lista de espera el 7 de enero.
 
 **Falta:** pasarela de pago (Stripe Connect para la comisión variable) y conectar el resto del asistente a la API de Claude (hoy son reglas en el navegador). El **corrector de deberes**, el **informe por voz** y **leer la nota de una foto** ya están hechos para Claude, en la misma función: solo falta activarla en Supabase (clave en *Secrets* + desplegar `corregir-deberes`, unos 10 minutos: `supabase/functions/corregir-deberes/LEEME.md`).

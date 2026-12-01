@@ -127,7 +127,7 @@
         <div class="wa-burbuja">
           <div class="wa-tarjeta">
             <img src="assets/marca/compartir-grupos.jpg" width="1200" height="630" alt="Tarjeta de ClasUno: únete a nuestro grupo de estudio y pagamos todos menos">
-            <div class="wa-tarjeta-txt"><b>Únete a nuestro grupo de estudio y pagamos todos menos</b><span>Misma zona y mismo curso, hasta 4 alumnos. Cada alumno que entra baja el precio para todas las familias.</span><small>clasuno</small></div>
+            <div class="wa-tarjeta-txt"><b>Únete a nuestro grupo de estudio y pagamos todos menos</b><span>Misma zona y mismo curso, hasta 4 alumnos. Cada alumno que entra baja el precio para todas las familias.</span><small>clasuno.com</small></div>
           </div>
           <p class="wa-texto" id="invitaTexto"></p>
           <span class="wa-hora">ahora ✓✓</span>
@@ -450,7 +450,7 @@ D.listo.then(async () => {
 
   pintar();
   if (gInv) setTimeout(() => $('#avisoInvitado').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
-});
+}).catch(e => { console.error(e); U.tostada('Algo ha fallado al cargar. Recarga la página.'); });
 </script>
 </body>
 </html>
