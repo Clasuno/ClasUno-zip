@@ -9,6 +9,38 @@ window.urlWeb = (pagina = '') => {
   return (nativa ? WEB_PUBLICA : location.origin + location.pathname.replace(/[^/]*$/, '')) + pagina;
 };
 
+// ---------- Lanzamiento ----------
+// Antes de APERTURA la web está en «prelanzamiento»: los profes se dan de alta y pasan la videollamada, y las familias crean su cuenta,
+// se apuntan a la lista de espera y usan el corrector y el plan; reservar, escribir a profes y entrar en grupos se abre ese día.
+// Las familias con cuenta pueden reservar antes que nadie desde ANTICIPADO. Para cambiar la fecha, solo hay que tocar estas dos líneas.
+// El equipo prueba la web abierta con ?probar=1 (se quita con ?probar=0) o entrando con una cuenta @clasuno.com.
+window.LANZA = (() => {
+  const APERTURA = new Date('2027-01-11T09:00:00+01:00');
+  const ANTICIPADO = new Date('2027-01-08T09:00:00+01:00');
+  const q = new URLSearchParams(location.search);
+  try {
+    if (q.get('probar') === '1') localStorage.setItem('clasuno-probar', '1');
+    if (q.get('probar') === '0') localStorage.removeItem('clasuno-probar');
+    // Código de quien invita (?ref=…): se guarda y va con el alta
+    const r = q.get('ref'); if (r && /^[\w-]{3,40}$/.test(r)) localStorage.setItem('clasuno-ref', r);
+  } catch (e) {}
+  const ses = () => { try { return JSON.parse(localStorage.getItem('sesion') || 'null'); } catch (e) { return null; } };
+  const probando = () => { try { if (localStorage.getItem('clasuno-probar') === '1') return true; } catch (e) {} const s = ses(); return !!(s && /@clasuno\.com$/i.test(s.email || '')); };
+  const abierto = () => Date.now() >= APERTURA || probando();
+  // Reservar, escribir a un profe y entrar en grupos: abierto, o acceso anticipado con cuenta de familia
+  const puedeReservar = () => abierto() || (Date.now() >= ANTICIPADO && !!ses());
+  const dias = () => Math.max(0, Math.ceil((APERTURA - Date.now()) / 864e5));
+  const largo = d => d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
+  const corto = d => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+  const ref = () => { try { return localStorage.getItem('clasuno-ref'); } catch (e) { return null; } };
+  // La hoja «Apúntate» vive en assets/lanzamiento.js (lo carga comun.js); si aún no ha llegado, se espera
+  const ui = () => window.LANZA_UI ? Promise.resolve(window.LANZA_UI) : new Promise(ok => addEventListener('lanza-ui', () => ok(window.LANZA_UI), { once: true }));
+  const apuntarme = (o = {}) => ui().then(u => u.apuntarme(o));
+  return { APERTURA, ANTICIPADO, abierto, puedeReservar, probando, dias, ref, apuntarme,
+    fecha: largo(APERTURA), fechaCorta: corto(APERTURA), anticipado: largo(ANTICIPADO), anticipadoCorto: corto(ANTICIPADO),
+    cerrado: `Abrimos las reservas el ${largo(APERTURA)}. Apúntate y te avisamos antes que a nadie.` };
+})();
+
 window.SUPA = (() => {
   const URL_SB = 'https://zlugjjcoatjdvvepilhx.supabase.co';
   const KEY = 'sb_publishable_lOPLTjFBizSW4zwLd34L6w_B4GWWTAb';
@@ -67,7 +99,8 @@ window.SUPA = (() => {
     try {
       const { data, error } = await conTiempo(sb.rpc('profes_publicos'), 5000);
       if (error) throw error;
-      const reales = (data || []).map(aProfe).filter(p => p.asig.length);
+      // Las cuentas de prueba del equipo («… Prueba …») solo las ve el equipo (?probar=1 o cuenta @clasuno.com)
+      const reales = (data || []).map(aProfe).filter(p => p.asig.length && (LANZA.probando() || !/\bprueba\b/i.test(p.nombre)));
       if (reales.length) { D.PROFES.splice(0, D.PROFES.length, ...reales); D.modo = 'real'; }
       // Grupos de verdad (si la tabla existe)
       const g = await sb.rpc('grupos_abiertos');
@@ -137,7 +170,7 @@ window.SUPA = (() => {
 
   async function registrar({ email, clave, nombre, apellidos, rol, extra = {} }) {
     const { data, error } = await sb.auth.signUp({ email, password: clave, options: {
-      data: { role: rol === 'profe' ? 'teacher' : 'student', first_name: nombre, last_name: apellidos, ...extra },
+      data: { role: rol === 'profe' ? 'teacher' : 'student', first_name: nombre, last_name: apellidos, ...(LANZA.ref() ? { ref: LANZA.ref() } : {}), ...extra },
       emailRedirectTo: urlWeb(rol === 'profe' ? 'panel.html?rol=profe' : 'panel.html')
     } });
     if (error) throw new Error(errorBonito(error));
@@ -390,11 +423,40 @@ window.SUPA = (() => {
   // ---------- Soporte ----------
   async function soporte(email, message) { const { error } = await sb.from('support_tickets').insert({ email, message, user_id: usuario ? usuario.id : null }); if (error) throw new Error(errorBonito(error)); }
 
+  // ---------- Lanzamiento: lista de espera y cifras (supabase/9-lanzamiento.sql) ----------
+  async function apuntarme(o) {
+    const args = { p_email: o.email, p_nombre: o.nombre || null, p_tipo: o.tipo || 'familia', p_zona: o.zona || null, p_curso: o.curso || null,
+      p_asignaturas: o.asignaturas || [], p_profe: o.profe || null, p_origen: o.origen || null, p_ref: LANZA.ref() };
+    const { error } = await sb.rpc('apuntarme_lista', args);
+    if (!error) return true;
+    // Sin el SQL 9 todavía: que no se pierda nadie, va al buzón de soporte
+    if (/PGRST202|does not exist|function/i.test(error.message || '')) {
+      await soporte(o.email, `[Lista de espera] ${o.tipo || 'familia'} · ${o.nombre || ''} · zona: ${o.zona || '-'} · curso: ${o.curso || '-'} · ${(o.asignaturas || []).join(', ')}${o.profe ? ' · profe: ' + o.profe : ''} · desde ${o.origen || ''}${LANZA.ref() ? ' · ref: ' + LANZA.ref() : ''}`);
+      return true;
+    }
+    throw new Error(errorBonito(error));
+  }
+  async function cifras() { try { const { data, error } = await conTiempo(sb.rpc('cifras_lanzamiento'), 4000); return error ? null : data; } catch (e) { return null; } }
+  // Equipo (admin.html)
+  async function esAdmin() { await sesionLista; if (!usuario) return false; const { data } = await sb.from('profiles').select('is_admin').eq('id', usuario.id).maybeSingle(); return !!(data && data.is_admin); }
+  const rpcAdmin = async (f, a) => { const { data, error } = await sb.rpc(f, a); if (error) throw new Error(/PGRST202|does not exist/i.test(error.message) ? 'Falta ejecutar «9-lanzamiento.sql» en Supabase.' : errorBonito(error)); return data; };
+  const adminProfes = () => rpcAdmin('admin_profes');
+  const adminLista = () => rpcAdmin('admin_lista_espera');
+  const adminEstado = (teacher, nuevo) => rpcAdmin('set_teacher_status', { teacher, nuevo });
+  const adminCertificado = (teacher, visto) => rpcAdmin('admin_certificado', { teacher, visto });
+  const adminAvisados = ids => rpcAdmin('admin_avisados', { ids });
+
+  // Antes de abrir, las familias no reservan, ni escriben a profes, ni entran en grupos (ver LANZA arriba)
+  const guardia = f => async (...a) => { if (rolActual() !== 'profe' && !LANZA.puedeReservar()) throw new Error(LANZA.cerrado); return f(...a); };
+  pedirClase = guardia(pedirClase); unirseGrupo = guardia(unirseGrupo); crearGrupo = guardia(crearGrupo);
+  unirseConCodigo = guardia(unirseConCodigo); proponerGrupo = guardia(proponerGrupo); abrirConversacion = guardia(abrirConversacion);
+
   return { sb, sesionLista, usuario: () => usuario, rol: rolActual, registrar, entrar, salir, recuperar, guardarPerfilProfe, miPerfilProfe, cambiarNombre, estadoPerfilProfe, sincronizarFavs, fav,
     pedirClase, misClases, cambiarClase, misInformes, enviarInforme, unirseGrupo, salirGrupo, proponerGrupo, crearGrupo, grupoPorCodigo, unirseConCodigo,
     grupoDetalle, mensajesGrupo, enviarGrupo, escucharGrupo, ajustarGrupo, nuevoEnlaceGrupo, borrarGrupo, marcarSesion, quitarSesion,
     perfilAlumno, abrirChatFamilia, misResenas, resenar, guardarAjustes,
     cerrarClases, marcarLlegada, marcarHecha, misExamenes, guardarExamen, borrarExamen, misNotas, guardarNota, borrarNota,
     contarVisita, misEstadisticas, ponerCompleto, misAvisos, pedirAviso, quitarAviso, avisoVisto, FALTA_8, datosCuenta, correo, cambiarCorreo, cambiarClave, salirDeTodo, misDatos,
-    conversaciones, abrirConversacion, mensajes, enviar, escuchar, soporte, nombreZonaBD, errorBonito };
+    conversaciones, abrirConversacion, mensajes, enviar, escuchar, soporte, nombreZonaBD, errorBonito,
+    apuntarme, cifras, esAdmin, adminProfes, adminLista, adminEstado, adminCertificado, adminAvisados };
 })();
