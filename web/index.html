@@ -564,7 +564,7 @@ D.listo.then(() => {
     n.objetivo && { k: 'objetivo', t: n.objetivo },
     n.tema && { k: 'tema', t: 'Le cuesta: ' + n.tema },
     n.zona && { k: 'zona', t: D.zona(n.zona).nombre },
-    (n.dias.length || n.franja) && { k: 'dias', t: (n.dias.length ? n.dias.map(d => IA.DIA_TXT[d]).join(' o ') : 'Cualquier día') + (n.franja ? ' por la ' + n.franja : '') },
+    (n.dias.length || n.franja) && { k: 'dias', t: (!n.dias.length ? 'Cualquier día' : ['L', 'M', 'X', 'J', 'V'].every(d => n.dias.includes(d)) && !n.dias.includes('S') ? 'Entre semana' : n.dias.map(d => IA.DIA_TXT[d]).join(' o ')) + (n.franja ? ' por la ' + n.franja : '') },
     n.precioMax && { k: 'precio', t: `Hasta ${n.precioMax} €/h` },
     n.modo && { k: 'modo', t: n.modo === 'online' ? 'Online' : 'En persona' },
     n.grupo && { k: 'grupo', t: 'En grupo' }
