@@ -186,6 +186,16 @@
 @media (max-width:1000px){.asig-rej{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.asig-rej{grid-template-columns:1fr 1fr}}
 @media (max-width:440px){.asig-rej{grid-template-columns:1fr}}
+/* ClasUno Kids: Uno, la mascota, se asoma por detrás del icono «K» (y sube un poco más al pasar el ratón) */
+.asig-kids{isolation:isolate}
+.kids-ico{position:relative}
+.uno-asoma{position:absolute;z-index:-1;left:5px;top:-25px;width:44px;rotate:12deg;transform-origin:50% 100%;animation:unoAsoma 4.8s ease-in-out infinite}
+.uno-asoma .uno-sombra{display:none}
+.uno-asoma .uno-ojos{animation:unoParpadea 4s infinite}
+.uno-asoma .uno-borla{animation:unoBorla 2.4s ease-in-out infinite}
+.asig-kids:hover .uno-asoma,.asig-kids:focus-visible .uno-asoma{animation:none;transform:translateY(-4px)}
+@keyframes unoAsoma{0%,100%{transform:translateY(7px)}22%,70%{transform:translateY(0)}}
+@media (max-width:440px){.uno-asoma{top:-19px}}
 
 /* Bloques de función */
 .funcion{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:44px;align-items:stretch}
@@ -601,6 +611,7 @@ window.animarPortada = () => {
 <script src="assets/ejemplos/deberes-ejemplos.js"></script>
 <script src="assets/deberes.js"></script>
 <script src="assets/cuaderno.js"></script>
+<script src="assets/uno.js"></script>
 <script>
 D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s), { espera } = IA;
@@ -641,7 +652,7 @@ D.listo.then(() => {
   const sigla = n => { const w = n.split(/\s+/).filter(x => !/^(y|de|la|el)$/i.test(x)); return w.length > 1 ? (w[0][0] + w[1][0]).toUpperCase() : n.slice(0, 2); };
   $('#asigRej').innerHTML = D.ASIG.map(a => `<a class="asig-c" href="buscar.html?asig=${encodeURIComponent(a.id)}" style="--c:${U.esc(a.c || '#0B6B4C')}"><span class="asig-ico">${U.esc(sigla(a.nombre))}</span><span><b>${U.esc(a.nombre)}</b><small>Ver profes</small></span>${FLECHA}</a>`).join('')
     + `<a class="asig-c" href="buscar.html?nivel=Bachillerato" style="--c:#0B6B4C"><span class="asig-ico">PAU</span><span><b>Selectividad (PAU)</b><small>2º de Bachillerato</small></span>${FLECHA}</a>`
-    + `<a class="asig-c" href="kids.html" style="--c:#C98A00"><span class="asig-ico">K</span><span><b>ClasUno Kids</b><small>Primaria: deberes y hábitos</small></span>${FLECHA}</a>`;
+    + `<a class="asig-c asig-kids" href="kids.html" style="--c:#C98A00"><span class="asig-ico kids-ico"><span class="uno-asoma" aria-hidden="true">${window.UNO ? UNO.svg() : ""}</span>K</span><span><b>ClasUno Kids</b><small>Primaria: deberes y hábitos</small></span>${FLECHA}</a>`;
 
   /* ---------- Con tus palabras: el asistente ---------- */
   // Placeholder que se escribe solo
