@@ -452,7 +452,15 @@
     if (n.tagName === 'SELECT') combo(n); else if (n.querySelector && n.querySelector('select')) mejorar(n);
   }))).observe(document.body, { childList: true, subtree: true });
 
-  window.U = { cara, estrellas, coma, modoTxt, placa, tarjetaProfe, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
+  // Verificación de profes (mientras no haya un sistema automático): el profe manda la documentación a este correo
+  // y el equipo lo marca a mano en admin.html («Certificado visto» y «Aprobar y publicar»). El DNI no se manda: se enseña en la videollamada.
+  const CORREO_GESTION = 'gestion@clasuno.com';
+  const correoVerificacion = ({ nombre = '', email = '' } = {}) => 'mailto:' + CORREO_GESTION + '?subject=' + encodeURIComponent('Verificación de profe' + (nombre ? ' · ' + nombre : '')) + '&body=' + encodeURIComponent(
+    `Hola:\n\nSoy ${nombre || '(tu nombre)'} y me he dado de alta como profe en ClasUno${email ? ' con el correo ' + email : ''}.\n\nAdjunto para la verificación:\n` +
+    '1. El certificado negativo de delitos de naturaleza sexual (el PDF de la sede del Ministerio de Justicia, de los últimos 12 meses).\n' +
+    '2. Mi título o certificado académico (o la matrícula, si lo estoy estudiando).\n\nMi DNI o NIE lo enseño en la videollamada.\n\nGracias.');
+
+  window.U = { CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
 
   // La web como app instalable (service worker, «Instalar la app», arranque): assets/app.js
   const app = document.createElement('script'); app.src = 'assets/app.js'; document.body.append(app);

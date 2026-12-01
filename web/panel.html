@@ -1055,7 +1055,7 @@ D.listo.then(async () => {
       [(m.bio || '').length >= 120, '«Sobre ti» de al menos 120 caracteres', 'perfil'],
       [m.libre.length >= 4, `Al menos 4 huecos en tu horario${m.libre.length ? ` (tienes ${m.libre.length})` : ''}`, 'perfil'],
       [publicado || !!m.verificado, publicado ? 'Videollamada hecha' : 'Videollamada de 15 minutos: te escribimos para fijarla', null],
-      [!!m.certificado, 'Certificado negativo de delitos sexuales revisado', null],
+      [!!m.certificado, m.certificado ? 'Certificado y título revisados' : 'Certificado de delitos sexuales y título: mándalos a gestion@clasuno.com', 'correo'],
       [publicado, publicado ? 'Ficha publicada' : 'Ficha publicada (después de la videollamada)', null]
     ];
     const antes = !LANZA.abierto();
@@ -1065,7 +1065,7 @@ D.listo.then(async () => {
     return `<section class="lz-lista" aria-label="Tu lista">
       <div class="ini-tit"><h2>${antes ? `Lista para el ${U.esc(LANZA.fechaCorta)}` : 'Tu ficha al 100 %'}</h2>${antes ? '<span class="sello-fundador">★ Fundador</span>' : ''}</div>
       <div class="lz-progreso" role="progressbar" aria-valuemin="0" aria-valuemax="${items.length}" aria-valuenow="${hechos}"><i style="width:${Math.round(hechos / items.length * 100)}%"></i></div>
-      <ul>${items.map(([ok, txt, accion]) => `<li class="${ok ? 'si' : ''}"><span>${txt}${!ok && accion === 'perfil' ? ' · <button type="button" class="ag-accion" data-ir="perfil">Completar</button>' : ''}${!ok && accion === 'invitar' ? ' · <button type="button" class="ag-accion" data-compartir-lz="profe">Invitar</button>' : ''}</span></li>`).join('')}</ul>
+      <ul>${items.map(([ok, txt, accion]) => `<li class="${ok ? 'si' : ''}"><span>${txt}${!ok && accion === 'perfil' ? ' · <button type="button" class="ag-accion" data-ir="perfil">Completar</button>' : ''}${!ok && accion === 'invitar' ? ' · <button type="button" class="ag-accion" data-compartir-lz="profe">Invitar</button>' : ''}${!ok && accion === 'correo' ? `  · <a class="ag-accion" href="${U.esc(U.correoVerificacion({ nombre: [m.nombrePila, m.apellidos].filter(Boolean).join(' '), email: REAL && SUPA.correo ? SUPA.correo() : '' }))}">Enviar</a>` : ''}</span></li>`).join('')}</ul>
       ${antes ? `<p class="suave" style="font-size:13px;margin-top:12px">Si tu ficha está publicada el ${U.esc(LANZA.fecha)}, eres profe fundador: comisión mínima (5 %) los primeros meses y primero en tu barrio. <a href="lanzamiento.html#profes">Más</a></p>` : ''}
     </section>`;
   }
@@ -1804,7 +1804,7 @@ D.listo.then(async () => {
   // ---------- Mi perfil (profe): verlo como lo ven las familias y cambiarlo todo ----------
   const ESTADO_PERFIL = {
     approved: { t: 'Publicado', c: 'ok', txt: 'Sales en el buscador y en el mapa.' },
-    pending: { t: 'Pendiente de revisión', c: 'aviso', txt: 'Lo publicamos después de la videollamada de comprobación.' },
+    pending: { t: 'Pendiente de revisión', c: 'aviso', txt: 'Lo publicamos cuando hayamos revisado tu certificado y tu título (mándalos a gestion@clasuno.com) y hecho la videollamada.' },
     paused: { t: 'En pausa', c: 'gris', txt: 'No sales en el buscador hasta que vuelvas a publicarlo.' },
     rejected: { t: 'No aprobado', c: 'aviso', txt: 'Escríbenos desde Ayuda si crees que es un error.' }
   };

@@ -138,7 +138,7 @@
       <section class="hoja paso-alta" data-paso="7">
         <h2>Comprobación</h2><p class="suave">Lo último. Sin esto no publicamos ningún perfil.</p>
         <p style="font-weight:650;margin:22px 0 10px">Certificado negativo de delitos de naturaleza sexual</p>
-        <label class="opcion"><input type="radio" name="cert" value="tengo"> <span><b>Ya lo tengo</b><br><span class="suave">Nos lo enseñas en la videollamada. No guardamos el documento.</span></span></label>
+        <label class="opcion"><input type="radio" name="cert" value="tengo"> <span><b>Ya lo tengo</b><br><span class="suave">Al terminar el alta nos lo mandas a <b>gestion@clasuno.com</b>. Lo revisamos y borramos el correo.</span></span></label>
         <label class="opcion"><input type="radio" name="cert" value="pedir"> <span><b>Lo pido ahora</b><br><span class="suave">Es gratis y se pide en la sede electrónica del Ministerio de Justicia. Suele llegar al momento.</span></span></label>
         <p style="font-weight:650;margin:22px 0 4px">Videollamada de 15 minutos</p><p class="suave" style="font-size:14px;margin-bottom:10px">Elige cuándo te viene mejor. Te confirmamos la hora y el enlace por correo.</p>
         <div class="casillas" id="videollamada"></div>
@@ -190,7 +190,7 @@
           <li><b>Una foto</b> en la que se te vea bien la cara.</li>
           <li><b>Tu titulación</b> (o la carrera o el ciclo que estás estudiando) y el centro.</li>
           <li><b>Qué das y a qué cursos</b>, tu barrio, tu precio por hora y los huecos que tienes libres.</li>
-          <li><b>El certificado negativo de delitos de naturaleza sexual</b>: gratis en la <a href="https://sede.mjusticia.gob.es/" target="_blank" rel="noopener">sede electrónica del Ministerio de Justicia</a>. Nos lo enseñas en la videollamada.</li>
+          <li><b>El certificado negativo de delitos de naturaleza sexual</b>: gratis en la <a href="https://sede.mjusticia.gob.es/" target="_blank" rel="noopener">sede electrónica del Ministerio de Justicia</a>. Al terminar nos lo mandas a <b>gestion@clasuno.com</b> junto con tu título.</li>
         </ol>
         <p class="lz-acc-cam"><button class="boton" type="button" data-apuntarme data-tipo="profe" data-origen="alta-profe · antes de abrir">Avisadme cuando abran</button><a class="boton sec" href="lanzamiento.html#profes">Cómo funciona</a></p></div>
     </main>`;
@@ -353,10 +353,14 @@
     if (!LANZA.abierto()) $('#hechoTxt').insertAdjacentHTML('afterend', `<div class="lz-lista" style="text-align:left;max-width:560px;margin:24px auto 0"><h2>Eres profe fundador</h2>
       <p class="suave" style="margin-top:6px">Abrimos el ${U.esc(LANZA.fecha)}. Si tu perfil está publicado ese día, tienes la comisión mínima (5 %) los primeros meses, el sello «Fundador» y sales primero en tu barrio.</p>
       <ul style="margin-top:14px"><li class="si"><span>Perfil enviado</span></li>
-        <li><span>Ten a mano para la videollamada el <b>certificado negativo de delitos sexuales</b> (gratis, en la sede electrónica del Ministerio de Justicia).</span></li>
+        <li><span><b>Manda a gestion@clasuno.com</b> el certificado negativo de delitos sexuales (gratis, en la sede electrónica del Ministerio de Justicia) y tu título o matrícula. Tu DNI lo enseñas en la videollamada.</span></li>
         <li><span>Deja tu ficha al 100 % desde <b>Mi panel</b>: un buen «Sobre ti» y al menos 4 huecos libres.</span></li>
         <li><span>Invita a otro profe: cuantos más seamos el primer día, más familias se quedan.</span></li></ul>
-      <p class="lz-pie"><button class="boton sec peq" type="button" data-compartir-lz="profe">Invitar a un profe</button></p></div>`);
+      <p class="lz-pie"><a class="boton peq" href="${U.correoVerificacion({ nombre: [form.nombre.value.trim(), form.apellidos.value.trim()].join(' ').trim(), email: form.correo.value.trim() })}">Enviar los documentos</a><button class="boton sec peq" type="button" data-compartir-lz="profe">Invitar a un profe</button></p></div>`);
+    // Después de abrir (sin la lista de fundador), el paso de la verificación igualmente
+    else $('#hechoTxt').insertAdjacentHTML('afterend', `<div class="lz-lista" style="text-align:left;max-width:560px;margin:24px auto 0"><h2>Siguiente paso: la verificación</h2>
+      <p class="suave" style="margin-top:6px">Manda a <b>gestion@clasuno.com</b> el certificado negativo de delitos sexuales y tu título o matrícula. Tu DNI lo enseñas en la videollamada.</p>
+      <p class="lz-pie"><a class="boton peq" href="${U.correoVerificacion({ nombre: [form.nombre.value.trim(), form.apellidos.value.trim()].join(' ').trim(), email: form.correo.value.trim() })}">Enviar los documentos</a></p></div>`);
     $('#hecho').hidden = false;
     document.querySelectorAll('.parada-r').forEach(s => s.classList.add('hecha'));
   };

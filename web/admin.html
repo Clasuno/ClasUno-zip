@@ -109,7 +109,8 @@
           <p class="det">${esc((p.asignaturas || []).join(', ') || '—')} · ${esc((p.niveles || []).join(', ') || '—')}</p>
           <p class="det">${esc(p.zona || 'Online')} · ${esc(p.modalidad)} · ${p.precio ? esc(p.precio) + ' €/h' : 'sin precio'} · ${p.huecos} huecos</p>
           <p class="det">Videollamada: <b>${esc(p.videollamada || '—')}</b> · Certificado: ${p.cert_como === 'tengo' ? 'dice que lo tiene' : p.cert_como === 'pedir' ? 'lo va a pedir' : '—'}${p.ref ? ` · invitado por <b>${esc(p.ref)}</b>` : ''}</p>
-          ${p.frase ? `<p class="det">«${esc(p.frase)}»</p>` : ''}</div>
+          ${p.frase ? `<p class="det">«${esc(p.frase)}»</p>` : ''}
+          ${p.certificado ? '' : `<p class="det">Documentos: busca en <b>gestion@clasuno.com</b> el correo «Verificación de profe · ${esc(p.nombre)} ${esc(p.apellidos)}» (certificado de delitos sexuales y título). Cuando estén bien, marca «Certificado visto» y borra el correo.</p>`}</div>
         <div class="acc">
           <label><input type="checkbox" data-cert ${p.certificado ? 'checked' : ''}> Certificado visto</label>
           ${p.estado !== 'approved' ? '<button class="boton peq" type="button" data-estado="approved">Aprobar y publicar</button>' : '<button class="boton sec peq" type="button" data-estado="paused">Pausar</button>'}

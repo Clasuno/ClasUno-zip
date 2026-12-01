@@ -31,6 +31,7 @@ Proyecto `zlugjjcoatjdvvepilhx` (organización Clasuno). La seguridad la ponen l
 - Altas de profes: desde el 1-dic-2026 a las 17:00. Apertura al público: miércoles 6-ene-2027; acceso anticipado para familias con cuenta: domingo 3-ene-2027. Se cambian solo en `LANZA` (`web/assets/supa.js`). Detalle en `LEEME.md` → «Lanzamiento».
 - El equipo ve la web abierta con `?probar=1` o con una cuenta `@clasuno.com`. Página del equipo: `web/admin.html` (necesita `supabase/9-lanzamiento.sql` y `is_admin`).
 - Los datos de ejemplo solo valen en `localhost` o con `?demo=1`; en la web publicada salen marcados como ejemplo.
+- Verificación de profes: de momento por correo a gestion@clasuno.com y a mano en admin.html. Un sistema tipo Uber queda pendiente hasta que lo pidan.
 
 ## Cuentas de prueba
 - Profe: «Laura Prueba Profe» (`profe.prueba@clasuno.com`), aprobada, Chamberí, Matemáticas y Física.
