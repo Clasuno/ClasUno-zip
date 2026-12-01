@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi panel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
-<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#F4EEE2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15130F" media="(prefers-color-scheme: dark)">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Geist:wght@300..800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1211" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
 .panel{display:grid;grid-template-columns:250px 1fr;gap:30px;padding:30px 0 70px;align-items:start}
 .panel.sin-lateral{grid-template-columns:minmax(0,1fr)}
 .panel.sin-lateral .lateral{display:none}
-.tit-lateral{font-size:12px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta-2);padding:0 14px;margin-top:4px}
+.tit-lateral{font-size:13px;font-weight:600;color:var(--tinta-2);padding:0 14px;margin-top:4px}
 .lateral{position:sticky;top:86px}
 .lateral nav{display:grid;gap:4px;margin-top:16px}
-.lateral nav button{border:0;background:transparent;text-align:left;padding:11px 14px;border-radius:8px;font-weight:600;color:var(--tinta-2);display:flex;justify-content:space-between;align-items:center;transition:background .2s,color .2s,padding .3s var(--sal),box-shadow .2s}
-.lateral nav button:hover{background:var(--papel-2);color:var(--tinta);padding-left:18px}
-.lateral nav button[aria-current="true"]{background:var(--hoja);color:var(--tinta);padding-left:18px;box-shadow:inset 3px 0 0 var(--tomate),0 0 0 1px var(--linea)}
+.lateral nav button{border:0;background:transparent;text-align:left;padding:11px 14px;border-radius:12px;font-weight:550;color:var(--tinta-2);display:flex;justify-content:space-between;align-items:center;transition:background .2s,color .2s}
+.lateral nav button:hover{background:var(--papel-2);color:var(--tinta)}
+.lateral nav button[aria-current="true"]{background:var(--butano-claro);color:var(--butano)}
 .lateral nav .num{background:var(--tomate);color:#FFF6EC;font-weight:650;border-radius:99px;font-size:12px;padding:1px 8px;font-family:var(--mono)}
-.rol{display:flex;border:1px solid var(--linea-2);border-radius:10px;overflow:hidden;background:var(--hoja)}
+.rol{display:flex;border:1px solid var(--linea-2);border-radius:12px;overflow:hidden;background:var(--hoja)}
 .rol button{flex:1;border:0;background:transparent;padding:9px;font-weight:650;font-size:14px}
 .rol button[aria-pressed="true"]{background:var(--butano);color:var(--butano-t)}
 .vista{animation:entraV .4s cubic-bezier(.2,.8,.2,1)}
@@ -340,7 +340,7 @@ button.hoy-c.blanca:hover{background:var(--hoja);transform:translateY(-1px)}
 .pl-vacio{padding:30px;display:grid;gap:12px;justify-items:start;max-width:640px}
 .pl-resumen{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 26px;align-items:center;padding:24px 26px;margin-bottom:16px;border-left:5px solid var(--c)}
 .pl-cuenta{display:grid;justify-items:center;line-height:1;min-width:84px}
-.pl-cuenta b{font-size:58px;font-family:var(--serif);font-weight:450;letter-spacing:-.035em;color:var(--tomate)}
+.pl-cuenta b{font-size:58px;font-family:var(--serif);font-weight:450;letter-spacing:-.035em;color:var(--butano)}
 .pl-cuenta span{font-size:14px;color:var(--tinta-2);margin-top:6px}
 .pl-res-txt .kicker{margin-bottom:4px}
 .pl-res-txt h2{font-size:var(--t-seccion);letter-spacing:-.02em;margin:0}
@@ -397,7 +397,7 @@ button.hoy-c.blanca:hover{background:var(--hoja);transform:translateY(-1px)}
 /* Inicio del profe: la agenda del día, sin cajas ni adornos */
 .ini-profe{max-width:980px}
 .ini-cab{padding:6px 0 26px;border-bottom:1px solid var(--linea-2)}
-.ini-cab>p:first-child{font-size:12px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--tomate)}
+.ini-cab>p:first-child{font-size:14px;font-weight:600;color:var(--butano)}
 .ini-cab h1{margin:6px 0 0}
 .ini-frase{font-size:18px;color:var(--tinta-2);margin-top:8px;max-width:620px;line-height:1.45}
 .ini-cols{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:48px;padding-top:22px}
@@ -1183,7 +1183,7 @@ D.listo.then(async () => {
       perfil: vistaPerfilProfe,
       preparar: () => `<h1>Preparar la próxima clase</h1>
         ${REAL ? preparaReal() : `<div class="hoja" style="padding:24px;margin-bottom:18px"><p style="font-size:14px;font-weight:600;color:var(--butano)"><span class="punto-ia"></span>Lucas · 4º ESO · ${fmt((PROXIMAS[0] || { d: dia(2) }).d, { weekday: 'long', day: 'numeric' })} a las 18:00</p>
-          <p style="font-size:18px;margin-top:10px;letter-spacing:-.01em">Desde la última clase ha practicado 3 veces con el asistente (34 min). Se ha atascado 4 veces con el mismo paso: <b>cambiar el signo al pasar un término al otro lado</b>. La fórmula de segundo grado ya la domina.</p>
+          <p style="font-size:18px;margin-top:10px;letter-spacing:-.01em">Desde la última clase ha practicado 3 veces en ClasUno (34 min). Se ha atascado 4 veces con el mismo paso: <b>cambiar el signo al pasar un término al otro lado</b>. La fórmula de segundo grado ya la domina.</p>
           <h3 style="margin-top:22px;font-size:var(--t-tarjeta)">Propuesta para 60 minutos</h3>
           <div class="estructura"><div><span>10'</span>Repaso de signos con 4 ejercicios rápidos (abajo).</div><div><span>25'</span>Problemas con enunciado, lo que pusiste en el último informe.</div><div><span>15'</span>Dos problemas él solo; tú solo miras.</div><div><span>10'</span>Resumen y deberes para el jueves.</div></div></div>`}
         <div class="hoja" style="padding:24px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h3>Ejercicios de ecuaciones, para practicar</h3>
@@ -1253,7 +1253,7 @@ D.listo.then(async () => {
       : `<div class="hoy-c">${icoHoy('<path d="M3 15c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2M3 19c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2"/><circle cx="12" cy="8" r="3"/>')}<span><b>No tienes clases hoy</b></span></div>`;
     const quien = !esAlumno && s.hijos && s.hijos.length ? `los deberes de ${U.esc(hijo.nombre)}` : 'tus deberes';
     return `<h2 class="hoy-tit">Hoy</h2><div class="hoy-lista">${clases}${tarjetasPlanHoy()}${tarjetaFaltaCurso()}
-      <button type="button" class="hoy-c blanca" data-ir="corrector">${icoHoy('<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/>')}<span><b>Corrige ${quien} con el asistente</b><small>Haz una foto y te dice qué está bien y dónde falla</small></span></button>
+      <button type="button" class="hoy-c blanca" data-ir="corrector">${icoHoy('<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/>')}<span><b>Corrige ${quien}</b><small>Haz una foto y te dice qué está bien y dónde falla</small></span></button>
       ${porValorar()[0] ? tarjetaValora(porValorar()[0]) : ''}${tarjetasHueco()}</div>`;
   }
   // Cuentas creadas antes de pedir el curso: se pide una vez, y se queda en el perfil
@@ -1287,7 +1287,7 @@ D.listo.then(async () => {
       <div class="nota-rapida"><input class="entrada" type="text" inputmode="decimal" maxlength="5" placeholder="Nota" aria-label="Nota sobre 10" data-nota-de="${x.id}"><button type="button" class="boton peq" data-guardar-nota-ex="${x.id}">Guardar</button>
         <button type="button" class="boton sec peq" data-foto-nota-ex="${x.id}" title="Leer la nota de una foto del examen">📷</button><button type="button" class="enlace-sec" data-sin-nota="${x.id}">Aún no la sabemos</button></div></article>`).join('');
     const vacio = !prox.length && !sinNota.length
-      ? `<div class="hoja ex-vacio"><p>Apunta sus exámenes: te avisamos con tiempo, sus profes los ven al preparar la clase y el asistente te hace un plan de repaso.</p></div>` : '';
+      ? `<div class="hoja ex-vacio"><p>Apunta sus exámenes: te avisamos con tiempo, sus profes los ven al preparar la clase y ClasUno te prepara un plan de repaso.</p></div>` : '';
     return `<div class="cab-seccion"><h2>Exámenes</h2><span class="cab-botones"><button type="button" class="enlace-sec" data-nueva-nota>+ Nota</button><button type="button" class="enlace-sec" data-nuevo-examen>+ Examen</button></span></div>
       <div class="ex-lista">${tarjetasNota}${tarjetasEx}${vacio}</div>`;
   }
@@ -1341,7 +1341,7 @@ D.listo.then(async () => {
       : `<a class="boton peq" href="buscar.html?asig=${ex.asignatura}">Buscar profe</a>`)
     : s.tipo === 'reservada' ? `<button type="button" class="boton sec peq" data-ev-dia="${s.f}">Ver en el calendario</button>`
     : s.tipo === 'examen' ? ''
-    : checkPlan(ex, s.id, hechas) + (s.tipo === 'simulacro' || s.fase === 'practicar' ? '<button type="button" class="enlace-sec" data-ir="corrector">Corregir con el asistente</button>' : '');
+    : checkPlan(ex, s.id, hechas) + (s.tipo === 'simulacro' || s.fase === 'practicar' ? '<button type="button" class="enlace-sec" data-ir="corrector">Corregir los ejercicios</button>' : '');
   function vistaPlan() {
     const futuros = examenesFuturos(), tuSu = esAlumno ? 'tu' : 'su';
     const intro = `<h1>Plan de estudio</h1><p class="suave pl-intro">ClasUno reparte el tiempo hasta cada examen: clases con ${tuSu} profe en los huecos que tiene libres, ratos de estudio con una tarea concreta, un simulacro y el repaso de la víspera.</p>`;
@@ -1435,7 +1435,7 @@ D.listo.then(async () => {
   }
   const conEspera = async (btn, fn) => { const t = btn.textContent; btn.disabled = true; btn.textContent = 'Guardando…'; try { await fn(); return true; } catch (x) { U.tostada(x.message); return false; } finally { btn.disabled = false; btn.textContent = t; } };
   function formExamen() {
-    const d = abrirDialogo(`<h2>Apuntar un examen</h2><p class="suave">Sus profes lo verán al preparar la clase, y el asistente te puede hacer un plan de repaso hasta ese día.</p>
+    const d = abrirDialogo(`<h2>Apuntar un examen</h2><p class="suave">Sus profes lo verán al preparar la clase, y ClasUno te puede preparar un plan de repaso hasta ese día.</p>
       <form class="form-en" id="fExamen">${campoAlumno()}<label class="campo"><span>Asignatura</span><select class="entrada" name="asig">${opcionesAsig()}</select></label>
         <label class="campo"><span>Fecha</span><input class="entrada" type="date" name="fecha" min="${hoyIsoTxt()}" required></label>
         <label class="campo"><span>Tema <small class="suave">(opcional)</small></span><input class="entrada" name="tema" maxlength="120" placeholder="Por ejemplo: ecuaciones de segundo grado"></label>
@@ -1594,7 +1594,7 @@ D.listo.then(async () => {
       ? `<div class="grupos-p">${MIS_GRUPOS.slice(0, 2).map(tarjetaGrupo).join('')}</div>`
       : `<div class="hoja" style="padding:20px;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap"><p class="suave">Con 2 a 4 alumnos de tu zona y tu curso, cada familia paga hasta la mitad.</p><a class="boton sec peq" href="grupos.html">Ver grupos de estudio</a></div>`;
     return `${cabApp()}<h1>Hola, ${U.esc(s.nombre)}.</h1>${bloqueHoy()}${bloqueExamenes()}
-      <div class="hoja aviso-ia" ${REAL ? 'hidden' : ''}><div><b><span class="punto-ia"></span>${U.esc(hijo.nombre)} repite el mismo fallo en dos clases seguidas</b><p>Los signos al despejar en Matemáticas. Su profe ya lo sabe y empezará por ahí en la próxima clase. Mientras, 10 minutos de práctica con el asistente le vendrían bien.</p></div>
+      <div class="hoja aviso-ia" ${REAL ? 'hidden' : ''}><div><b><span class="punto-ia"></span>${U.esc(hijo.nombre)} repite el mismo fallo en dos clases seguidas</b><p>Los signos al despejar en Matemáticas. Su profe ya lo sabe y empezará por ahí en la próxima clase. Mientras, 10 minutos de práctica con el corrector le vendrían bien.</p></div>
         <button class="boton peq" type="button" data-pregunta="¿Qué le cuesta más a ${U.esc(hijo.nombre)}?">Ver detalles</button></div>
       <div class="inicio-f">${hero}<div class="accesos">${accesos}</div></div>
       ${cabSeccion('Los próximos 7 días', 'calendario', 'Ver calendario')}${semana}

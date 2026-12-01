@@ -6,17 +6,16 @@
 <title>ClasUno · Clases particulares en Madrid</title>
 <meta name="description" content="Cuéntanos qué le pasa con los estudios y te proponemos profes de tu barrio, un plan hasta el examen y un resumen después de cada clase.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Geist:wght@300..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#F4EEE2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15130F" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1211" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
-/* Etiqueta de cada apartado: número de sección, raya fina y nombre en versalitas */
-main{counter-reset:apartado}
-.etq-ia{display:inline-flex;align-items:center;gap:12px;font-size:12.5px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta-2);margin-bottom:22px}
-.seccion .etq-ia::before,.personas .etq-ia::before{counter-increment:apartado;content:counter(apartado,decimal-leading-zero);font-variant-numeric:tabular-nums;letter-spacing:.06em;color:var(--butano)}
-.etq-ia i{width:26px;height:1px;background:currentColor;opacity:.5;transform-origin:0 50%}
+/* Etiqueta de cada apartado: píldora con un punto verde */
+.etq-ia{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:550;color:var(--tinta-2);margin-bottom:22px;padding:5px 14px 5px 10px;border:1px solid var(--linea);border-radius:99px;background:var(--hoja)}
+
+.etq-ia i{width:7px;height:7px;border-radius:50%;background:var(--butano);box-shadow:0 0 0 3px var(--butano-claro)}
 .seccion h2{max-width:860px}
 .entradilla{font-size:19px;color:var(--tinta-2);max-width:640px;margin-top:20px;line-height:1.6}
 
@@ -27,8 +26,8 @@ main{counter-reset:apartado}
 .js-anim .rv.cortina{transform:translateY(24px)}
 .js-anim .rv.dentro{opacity:1;transform:none}
 .js-anim .rv.dentro.vacio{opacity:.35}
-/* La raya de la etiqueta se dibuja de izquierda a derecha */
-.js-anim .etq-ia.rv i{transform:scaleX(0);transition:transform .9s var(--sal) calc(var(--d,0ms) + 200ms)}
+/* El punto de la etiqueta aparece con un pequeño salto */
+.js-anim .etq-ia.rv i{transform:scale(0);transition:transform .6s var(--rebote) calc(var(--d,0ms) + 250ms)}
 .js-anim .etq-ia.rv.dentro i{transform:none}
 /* Títulos: las palabras suben suavemente, una detrás de otra */
 .js-anim .tit .pal{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .14em;margin:0 -.04em -.14em}
@@ -54,17 +53,19 @@ main{counter-reset:apartado}
 @keyframes repaso{0%{top:0;opacity:0}12%,85%{opacity:1}100%{top:100%;opacity:0}}
 
 /* ---------- 1. Consola ---------- */
-.consola{position:relative;padding:84px 0 72px;border-bottom:1px solid var(--linea)}
+.consola{position:relative;padding:88px 0 80px;isolation:isolate;overflow:hidden}
+/* Luz verde muy suave detrás del titular */
+.consola::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(60% 55% at 18% 18%,color-mix(in srgb,var(--butano) 11%,transparent),transparent 100%),radial-gradient(40% 45% at 90% 8%,color-mix(in srgb,var(--sol) 16%,transparent),transparent 100%)}
 .consola .envoltura{position:relative}
 .consola h1{max-width:980px}
-.caja-ia{position:relative;margin-top:44px;background:var(--hoja);border:1px solid var(--linea-2);border-radius:var(--r);box-shadow:var(--sombra);transition:border-color .2s,box-shadow .2s}
-.caja-ia:focus-within{border-color:var(--butano);box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 14%,transparent),var(--sombra)}
+.caja-ia{position:relative;margin-top:44px;background:var(--hoja);border:1px solid var(--linea-2);border-radius:26px;box-shadow:0 1px 2px rgba(16,24,20,.04),0 30px 60px -30px rgba(16,24,20,.28);transition:border-color .2s,box-shadow .25s}
+.caja-ia:focus-within{border-color:var(--butano);box-shadow:0 0 0 5px color-mix(in srgb,var(--butano) 14%,transparent),0 30px 60px -30px rgba(16,24,20,.28)}
 .caja-ia textarea{display:block;width:100%;border:0;background:transparent;resize:none;padding:26px 28px 10px;font-size:clamp(19px,2vw,23px);line-height:1.45;letter-spacing:-.01em;min-height:130px;outline:none}
 .caja-ia textarea::placeholder{color:color-mix(in srgb,var(--tinta-2) 70%,transparent)}
 .pie-ia{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 14px 14px 28px;flex-wrap:wrap}
 .pie-ia small{color:var(--tinta-2);font-size:14px}
 .ejemplos{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.ejemplos button{border:1px solid var(--linea-2);background:transparent;border-radius:8px;padding:8px 13px;font-size:14px;color:var(--tinta-2);text-align:left;transition:color .2s,border-color .2s,background .2s}
+.ejemplos button{border:1px solid var(--linea-2);background:transparent;border-radius:99px;padding:8px 15px;font-size:14px;color:var(--tinta-2);text-align:left;transition:color .2s,border-color .2s,background .2s}
 .ejemplos button:hover{color:var(--tinta);border-color:var(--tinta-2);background:var(--hoja)}
 .voz{width:48px;height:48px;border-radius:50%;border:1px solid var(--linea-2);background:var(--hoja);display:grid;place-items:center;transition:border-color .2s}
 .voz:hover{border-color:var(--tinta-2)}
@@ -125,8 +126,10 @@ main{counter-reset:apartado}
 /* 4. Resumen de voz */
 /* La sección de la nota de voz es una pizarra: verde, con polvo de tiza */
 .oscura{position:relative;background:var(--pizarra);color:var(--tiza);isolation:isolate}
-.oscura .suave,.oscura .entradilla,.oscura .etq-ia{color:var(--tiza-2)}
-.oscura .etq-ia::before{color:var(--sol)!important}
+.oscura .suave,.oscura .entradilla{color:var(--tiza-2)}
+.oscura .etq-ia{background:transparent;border-color:color-mix(in srgb,var(--tiza) 18%,transparent);color:var(--tiza-2)}
+.oscura .etq-ia i{background:var(--sol);box-shadow:0 0 0 3px color-mix(in srgb,var(--sol) 25%,transparent)}
+
 .oscura .numero-f{color:var(--sol)}
 .oscura .hoja{color:var(--tinta)}
 .tarjeta-osc{background:var(--pizarra-2);border:1px solid color-mix(in srgb,var(--tiza) 14%,transparent);border-radius:var(--r);padding:26px}
@@ -136,7 +139,7 @@ main{counter-reset:apartado}
 .ondas{flex:1;display:flex;align-items:center;gap:3px;height:44px}
 .ondas i{flex:1;background:color-mix(in srgb,var(--tiza) 22%,transparent);border-radius:9px;transition:background .15s}
 .ondas i.on{background:var(--sol)}
-.transcripcion{margin-top:18px;font-family:var(--serif);font-size:19px;font-style:italic;line-height:1.55;color:var(--tiza);min-height:100px}
+.transcripcion{margin-top:18px;font-size:17px;line-height:1.6;color:var(--tiza);min-height:100px}
 .idiomas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
 .idiomas button{border:1px solid var(--linea-2);background:transparent;border-radius:99px;padding:6px 12px;font-size:13px}
 .idiomas button[aria-pressed="true"]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
@@ -163,27 +166,26 @@ main{counter-reset:apartado}
 .vista-familia .fila-vf{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--linea);font-size:15px}
 
 /* Modelo */
-.hechos{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:44px;border-top:1.5px solid var(--tinta)}
-.hechos .hoja{padding:26px 24px 30px;background:transparent;border:0;border-radius:0;box-shadow:none;border-right:1px solid var(--linea-2);transition:background-color .3s}
-.hechos .hoja:last-child{border-right:0}
-.hechos b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(40px,4.4vw,58px);line-height:1;letter-spacing:-.035em;margin-bottom:14px;color:var(--tinta)}
+.hechos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}
+.hechos .hoja{padding:26px 24px 28px;transition:transform .35s var(--sal),box-shadow .35s var(--sal),border-color .2s}
+.hechos .hoja:hover{transform:translateY(-3px);box-shadow:var(--sombra-alta);border-color:var(--linea-2)}
+
+.hechos b{display:block;font-family:var(--serif);font-weight:420;font-size:clamp(40px,4.2vw,54px);line-height:1;letter-spacing:-.035em;margin-bottom:14px;color:var(--butano)}
 .hechos p{color:var(--tinta-2);font-size:15px}
-@media (max-width:900px){.hechos .hoja{border-bottom:1px solid var(--linea-2)}.hechos .hoja:nth-child(2n){border-right:0}}
-@media (max-width:520px){.hechos .hoja{border-right:0}}
 @media (max-width:900px){.hechos{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.hechos{grid-template-columns:1fr}}
 
 /* Personas */
 .personas{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
 .personas .foto{aspect-ratio:5/4}
-.personas ul{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:0;border-top:1px solid var(--linea-2)}
-.personas li{display:grid;grid-template-columns:30px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--linea-2)}
+.personas ul{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:14px}
+.personas li{display:grid;grid-template-columns:30px 1fr;gap:14px;}
 .personas li::before{content:"✓";width:24px;height:24px;border-radius:50%;background:var(--butano-claro);color:var(--butano);display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:1px}
 @media (max-width:900px){.personas{grid-template-columns:1fr}}
 
 /* Puertas */
 .puertas{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.puerta{position:relative;border-radius:var(--r);overflow:hidden;min-height:420px;display:flex;align-items:flex-end;text-decoration:none;color:#FFF8EE}
+.puerta{position:relative;border-radius:28px;overflow:hidden;min-height:420px;display:flex;align-items:flex-end;text-decoration:none;color:#FFF8EE}
 .puerta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--sal)}
 .puerta::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(24,18,8,.78))}
 
@@ -191,7 +193,7 @@ main{counter-reset:apartado}
 .puerta div{position:relative;z-index:1;padding:34px}
 .puerta h2{font-size:clamp(38px,4.4vw,60px)}
 .puerta p{margin:10px 0 20px;opacity:.9;max-width:380px}
-.puerta .boton{background:#FFF8EE;color:#1D1B16}
+.puerta .boton{background:#fff;color:#111412}
 @media (max-width:800px){.puertas{grid-template-columns:1fr}.puerta{min-height:320px}}
 </style>
 </head>
