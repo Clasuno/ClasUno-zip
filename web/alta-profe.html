@@ -55,6 +55,8 @@
 .aviso-kids .etiqueta{flex:none;margin-top:1px}
 .op-kids{background:color-mix(in srgb,var(--sol) 10%,var(--hoja))}
 .op-kids input{margin-top:4px}
+.op-kids{align-items:center}
+.mini-uno{flex:none;width:56px}
 .vista-previa{position:sticky;top:86px}
 .vista-previa .tarjeta-profe{pointer-events:none}
 .hecho{text-align:center;padding:60px 30px}
@@ -106,7 +108,7 @@
 
       <section class="hoja paso-alta" data-paso="4">
         <h2>Qué enseñas</h2><p class="suave">Elige las asignaturas y los cursos que dominas de verdad.</p>
-        <label class="opcion op-kids" style="margin-top:20px"><input type="checkbox" id="kids"> <span><b>Quiero dar clases ClasUno Kids</b> <span class="etiqueta kids">Kids</span><br><span class="suave">Niños de 1º a 6º de Primaria: deberes, lectura, mates e inglés. Basta con Bachillerato o Grado Medio. Al marcarlo, se marca «Primaria» en los cursos.</span></span></label>
+        <label class="opcion op-kids" style="margin-top:20px"><input type="checkbox" id="kids"><span class="mini-uno" id="miniUno"></span><span><b>Quiero dar clases ClasUno Kids</b> <span class="etiqueta kids">Kids</span><br><span class="suave">Niños de 1º a 6º de Primaria: deberes, lectura, mates e inglés. Basta con Bachillerato o Grado Medio. Al marcarlo, se marca «Primaria» en los cursos.</span></span></label>
         <p style="font-weight:650;margin:22px 0 10px">Asignaturas</p>
         <div class="placas" id="asigs"></div>
         <p style="font-weight:650;margin:22px 0 10px">Cursos</p>
@@ -169,11 +171,13 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
+<script src="assets/uno.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="assets/mapa.js"></script>
 <script>
 (() => {
   const D = window.D, $ = s => document.querySelector(s), form = $('#form');
+  UNO.vivo($('#miniUno'));
   const TOTAL = 7; let paso = 1;
   const est = { asig: [], niveles: [], modo: 'ambas', zona: null, libre: [], foto: null, video: null };
 

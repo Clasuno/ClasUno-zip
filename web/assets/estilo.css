@@ -613,3 +613,32 @@ button.pl-dia:hover{border-color:var(--linea-2);box-shadow:var(--sombra);transfo
 .ico-ios svg{width:19px;height:19px}
 .guia-ios .boton.ancho{width:100%;justify-content:center}
 @media (prefers-reduced-motion:reduce){.arranque-app img,.arranque-app span{animation:none;opacity:1}.tarjeta-instalar{transition:none}}
+
+/* ---------- ClasUno Kids: colores propios y Uno, la mascota (assets/uno.js) ---------- */
+:root{--k-sol:#FFC83D;--k-coral:#FF6B57;--k-cielo:#2F9BEA;--k-menta:#1FBF95;--k-lila:#8B6CF0;--k-tinta:#1F2A44}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--k-sol:#FFD166;--k-coral:#FF8A78;--k-cielo:#5DB4F2;--k-menta:#45D6AE;--k-lila:#A890FF}}
+:root[data-theme="dark"]{--k-sol:#FFD166;--k-coral:#FF8A78;--k-cielo:#5DB4F2;--k-menta:#45D6AE;--k-lila:#A890FF}
+.uno-svg{display:block;width:100%;height:auto;overflow:visible}
+.uno-sombra{fill:rgba(16,24,20,.13)}
+.uno-ala-i,.uno-ala-d path{fill:#1E7FCC}
+.uno-cuerpo,.uno-ala-d,.uno-ojos,.uno-borla,.uno-pupilas,.uno-sombra{transform-box:view-box}
+.uno-cuerpo{transform-origin:110px 230px}
+.uno-ala-d{transform-origin:174px 124px}
+.uno-ojos{transform-origin:110px 110px}
+.uno-borla{transform-origin:148px 56px}
+.uno-sombra{transform-origin:110px 230px}
+.uno-pupilas{transition:transform .25s ease-out}
+.uno-vivo .uno-cuerpo{animation:unoFlota 3.6s ease-in-out infinite}
+.uno-vivo .uno-sombra{animation:unoSombra 3.6s ease-in-out infinite}
+.uno-vivo .uno-ojos{animation:unoParpadea 5s infinite}
+.uno-vivo .uno-ala-d{animation:unoSaluda 3.2s ease-in-out infinite}
+.uno-vivo .uno-borla{animation:unoBorla 2.4s ease-in-out infinite}
+.uno-salta .uno-cuerpo{animation:unoSalta .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes unoFlota{50%{transform:translateY(-8px)}}
+@keyframes unoSombra{50%{transform:scaleX(.86);opacity:.7}}
+@keyframes unoParpadea{0%,91%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+@keyframes unoSaluda{0%,55%,100%{transform:rotate(0)}62%,76%{transform:rotate(-38deg)}69%,83%{transform:rotate(-14deg)}}
+@keyframes unoBorla{50%{transform:rotate(9deg)}}
+@keyframes unoSalta{0%{transform:none}35%{transform:translateY(-26px) scale(1.04,.96)}70%{transform:translateY(0) scale(1.05,.95)}100%{transform:none}}
+button.uno{border:0;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.uno:focus-visible{outline:3px solid var(--k-cielo);outline-offset:6px;border-radius:24px}

@@ -26,7 +26,9 @@
 /* ClasUno Kids: ocupa toda la fila, con el amarillo de Kids */
 .quien .quien-kids{grid-column:1/-1;background:color-mix(in srgb,var(--sol) 14%,var(--hoja));border-color:color-mix(in srgb,var(--sol) 50%,var(--linea-2))}
 .quien-kids b i{font-style:normal;background:var(--sol);color:#2A2200;border-radius:99px;padding:1px 8px;font-size:13px;margin-left:2px}
-.quien .quien-kids:has(input:checked){background:var(--tinta);color:var(--papel)}
+.quien .quien-kids:has(input:checked){background:color-mix(in srgb,var(--k-cielo) 16%,var(--hoja));color:var(--tinta);border-color:var(--k-cielo);box-shadow:0 0 0 2px var(--k-cielo)}
+.quien-kids{display:flex;gap:12px;align-items:center}
+.mini-uno{flex:none;width:52px;margin:-4px 0}
 .hijo{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;animation:entraH .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes entraH{from{opacity:0;transform:translateY(-8px)}}
 .quitar{border:1px solid var(--linea-2);background:var(--hoja);border-radius:10px;width:44px;height:46px;font-size:18px}
@@ -66,7 +68,7 @@
       <div class="quien">
         <label><input type="radio" name="tipo" value="familia" checked><b>Soy madre, padre o tutor</b><span style="font-size:13px;opacity:.8">Busco profe para mis hijos</span></label>
         <label><input type="radio" name="tipo" value="alumno"><b>Soy alumno adulto</b><span style="font-size:13px;opacity:.8">Tengo 18 años o más</span></label>
-        <label class="quien-kids"><input type="radio" name="tipo" value="kids"><b>ClasUno <i>Kids</i></b><span style="font-size:13px;opacity:.8">Para niños de Primaria (1º a 6º), con profes jóvenes del barrio</span></label>
+        <label class="quien-kids"><input type="radio" name="tipo" value="kids"><span class="mini-uno" id="miniUno"></span><span><b>ClasUno <i>Kids</i></b><span style="font-size:13px;opacity:.8">Para niños de Primaria (1º a 6º), con profes jóvenes del barrio</span></span></label>
       </div>
       <div class="campos">
         <div class="dos">
@@ -99,10 +101,12 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
+<script src="assets/uno.js"></script>
 <script>
 (() => {
   const D = window.D, $ = s => document.querySelector(s);
   const fE = $('#fEntrar'), fA = $('#fAlta');
+  UNO.vivo($('#miniUno'));
   $('#zona').innerHTML = '<option value="">Elige…</option>' + [...D.ZONAS].sort((a, b) => a.nombre.localeCompare(b.nombre)).map(z => `<option value="${z.id}">${z.nombre}</option>`).join('');
   const pestana = t => {
     document.querySelectorAll('.pestanas button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
