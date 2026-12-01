@@ -52,10 +52,12 @@
       <button type="button" data-p="profes" aria-pressed="true">Profes <span class="n" id="nP"></span></button>
       <button type="button" data-p="lista" aria-pressed="false">Lista de espera <span class="n" id="nL"></span></button>
       <button type="button" data-p="barrios" aria-pressed="false">Barrios</button>
+      <button type="button" data-p="correos" aria-pressed="false">Correos</button>
     </div>
     <section id="vProfes"></section>
     <section id="vLista" hidden></section>
     <section id="vBarrios" hidden></section>
+    <section id="vCorreos" hidden></section>
   </div>
 </main>
 <script src="assets/datos.js"></script>
@@ -181,10 +183,55 @@
       </tbody></table></div>`;
   }
 
+  // ---------- Correos (función «correos» + Brevo; guía en supabase/correos/LEEME.md) ----------
+  const NOMBRES_CORREO = { solicitud: 'Solicitud de clase (profe)', aceptada: 'Clase aceptada (familia)', rechazada: 'Clase rechazada (familia)', informe: 'Informe de la clase (familia)',
+    mensaje: 'Mensaje nuevo', publicada: 'Ficha publicada (profe)', lista: 'Estás en la lista', recordatorio: 'Recordatorio del día antes', resumen: 'Resumen semanal (profe)',
+    grupo: 'Grupo nuevo en tu zona', bienvenida_profe: 'Bienvenida de profe', bienvenida_familia: 'Bienvenida de familia' };
+  let correosPintado = false;
+  async function pintarCorreos() {
+    if (correosPintado) return; correosPintado = true;
+    const v = $('#vCorreos');
+    v.innerHTML = `<div class="hoja" style="padding:20px;margin-bottom:14px"><h3>Estado</h3><p class="det" id="cEstado">Comprobando…</p></div>
+      <div class="hoja" style="padding:20px;margin-bottom:14px"><h3>Probar los correos</h3>
+        <p class="det">Te llegan a tu correo de admin con datos de ejemplo. Míralos en el móvil y en el ordenador, y en Gmail y Outlook si puedes.</p>
+        <div class="adm-filtros" style="margin-top:12px"><select class="entrada" id="cUno" data-nativo><option value="">Todos (${Object.keys(NOMBRES_CORREO).length})</option>${Object.entries(NOMBRES_CORREO).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select>
+          <button class="boton peq" type="button" id="cProbar">Mandarme la prueba</button></div><p class="det" id="cProbarRes"></p></div>
+      <div class="hoja" style="padding:20px;margin-bottom:14px"><h3>Lista de espera en Brevo</h3>
+        <p class="det">Cada persona que se apunta entra sola en la lista de Brevo. Si ya había gente apuntada antes de activar los correos, pásala con este botón (no duplica a nadie).</p>
+        <p style="margin-top:10px"><button class="boton sec peq" type="button" id="cSync">Pasar la lista de espera a Brevo</button></p><p class="det" id="cSyncRes"></p></div>
+      <div class="hoja" style="padding:20px;margin-bottom:14px"><h3>Publicidad y campañas</h3>
+        <p class="det">Las campañas (la apertura, novedades, ofertas) se hacen en Brevo, con su editor: <b>Campañas → Crear campaña</b>, elegir la lista («Lista de espera» o «Novedades») y la plantilla de ClasUno. Brevo pone solo el enlace de baja y quita a quien se da de baja.</p>
+        <p class="det">Solo se manda publicidad a la lista «Novedades» (gente que lo ha marcado en Ajustes) o a la lista de espera para avisar de la apertura. Nunca a todas las cuentas.</p>
+        <p style="margin-top:10px"><a class="boton sec peq" href="https://app.brevo.com/marketing-campaign/list" target="_blank" rel="noopener">Abrir campañas en Brevo</a></p></div>
+      <div class="hoja" style="padding:20px"><h3>Últimos avisos enviados</h3><div id="cRegistro" class="det">Cargando…</div></div>`;
+    $('#cProbar').onclick = async () => {
+      const b = $('#cProbar'); b.disabled = true; $('#cProbarRes').textContent = 'Mandando…';
+      try { const r = await SUPA.correosPrueba($('#cUno').value); $('#cProbarRes').innerHTML = `Mandados ${r.enviados.length} a <b>${esc(r.a)}</b>.${r.fallos.length ? `<br><span class="hueco-rojo">Fallos: ${esc(r.fallos.join(' · '))}</span>` : ' Mira tu bandeja (y la de spam la primera vez).'}`; }
+      catch (x) { $('#cProbarRes').innerHTML = `<span class="hueco-rojo">${esc(x.message)}</span>`; }
+      b.disabled = false;
+    };
+    $('#cSync').onclick = async () => {
+      const b = $('#cSync'); b.disabled = true; $('#cSyncRes').textContent = 'Pasando…';
+      try { const r = await SUPA.sincronizarListaBrevo(); $('#cSyncRes').textContent = `Hecho: ${r.contactos} de ${r.total} contactos en Brevo.`; }
+      catch (x) { $('#cSyncRes').innerHTML = `<span class="hueco-rojo">${esc(x.message)}</span>`; }
+      b.disabled = false;
+    };
+    try {
+      const e = await SUPA.correosEstado();
+      $('#cEstado').innerHTML = [[e.brevo, 'Clave de Brevo puesta'], [e.clave, 'Clave compartida con la base de datos (CORREOS_CLAVE)'], [e.listas.espera, `Lista de espera en Brevo${e.listas.espera ? ' (nº ' + e.listas.espera + ')' : ''}`], [e.listas.novedades, `Lista de novedades en Brevo${e.listas.novedades ? ' (nº ' + e.listas.novedades + ')' : ''}`]]
+        .map(([ok, t]) => `${ok ? '✓' : '<span class="hueco-rojo">✗</span>'} ${t}`).join('<br>') + `<br>Remitente: <b>${esc(e.remitente)}</b>`;
+    } catch (x) { $('#cEstado').innerHTML = `<span class="hueco-rojo">La función «correos» no responde: ${esc(x.message)}</span><br>Mira los pasos en supabase/correos/LEEME.md.`; }
+    try {
+      const { data, error } = await SUPA.sb.from('correos_enviados').select('correo, clave, creado').order('creado', { ascending: false }).limit(25);
+      if (error) throw error;
+      $('#cRegistro').innerHTML = data.length ? `<div class="tabla-caja"><table class="tabla"><thead><tr><th>Cuándo</th><th>Correo</th><th>Detalle</th></tr></thead><tbody>${data.map(x => `<tr><td>${fecha(x.creado)}</td><td>${esc(NOMBRES_CORREO[x.correo] || x.correo)}</td><td>${esc(x.clave.split(':')[0])}</td></tr>`).join('')}</tbody></table></div>` : 'Todavía no se ha mandado ninguno.';
+    } catch (x) { $('#cRegistro').innerHTML = /correos_enviados|does not exist|42P01/i.test(x.message || '') ? 'Falta ejecutar «11-correos.sql» en Supabase.' : esc(x.message); }
+  }
+
   $('#pest').onclick = e => {
     const b = e.target.closest('[data-p]'); if (!b) return;
     $('#pest').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    $('#vProfes').hidden = b.dataset.p !== 'profes'; $('#vLista').hidden = b.dataset.p !== 'lista'; $('#vBarrios').hidden = b.dataset.p !== 'barrios';
+    $('#vProfes').hidden = b.dataset.p !== 'profes'; $('#vLista').hidden = b.dataset.p !== 'lista'; $('#vBarrios').hidden = b.dataset.p !== 'barrios'; $('#vCorreos').hidden = b.dataset.p !== 'correos'; if (b.dataset.p === 'correos') pintarCorreos();
   };
   cargar();
 })();

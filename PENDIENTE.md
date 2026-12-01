@@ -32,7 +32,12 @@ Supabase: los SQL del 1 al 10 están ejecutados (el 9 y el 10, el 1 de diciembre
   - revisar en gestion@clasuno.com su certificado y su título;
   - marcar «Certificado visto» y pulsar «Aprobar y publicar»;
   - **borrar el correo con los documentos** (lo promete la política de privacidad).
-- [ ] **Supabase → Authentication → Sign In / Providers → Email:** volver a activar **«Confirm email»** con un SMTP propio, para no depender del correo gratuito de Supabase, que manda muy pocos al día.
+- [ ] **Correos con Brevo (todo explicado paso a paso en `supabase/correos/LEEME.md`, ~1 hora la primera vez):**
+  - Cuenta de Brevo y dominio clasuno.com autenticado (registros DNS), para que los correos no vayan a spam.
+  - SMTP de Brevo en Supabase y límite de envío en **100 por hora**: así llegan todos los correos de verificación (el de serie manda unos 2 por hora).
+  - Pegar las 6 plantillas de correo de cuenta (`supabase/correos/*.html`) y activar **«Confirm email»**.
+  - SQL **`supabase/11-correos.sql`** (avisos automáticos y recordatorios). Al final enseña la clave CORREOS_CLAVE.
+  - Desplegar la función **`correos`** con sus secretos y probarlo todo desde admin.html → Correos.
 
 ### 3. Antes del 3 de enero (sin esto no se puede abrir)
 - [ ] **Pagos con Stripe Connect.** Ahora no se cobra nada. Hay que montarlo con la comisión que baja (15 → 10 → 5 %) y la **comisión de fundador: 5 % hasta el 30 de junio de 2027** para los profes publicados el 6 de enero.

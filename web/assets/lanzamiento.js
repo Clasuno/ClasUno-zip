@@ -154,7 +154,7 @@
   }
 
   // ---------- Franja de arriba ----------
-  const SIN_FRANJA = ['lanzamiento.html', 'admin.html', 'panel.html', 'alta-profe.html', 'sin-conexion.html', 'vista-app.html'];
+  const SIN_FRANJA = ['lanzamiento.html', 'admin.html', 'panel.html', 'alta-profe.html', 'sin-conexion.html', 'vista-app.html', 'confirmar.html'];
   let franja;
   function pintarFranja() {
     if (L.abierto() || SIN_FRANJA.includes(pagina)) { if (franja) franja.remove(); return; }

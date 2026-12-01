@@ -1929,8 +1929,8 @@ D.listo.then(async () => {
   // ---------- Ajustes (familia y profe) ----------
   const CURSOS = U.CURSOS;
   const AVISOS = {
-    familia: [['informe', 'Informe después de cada clase'], ['recordatorio', 'Recordatorio el día antes de cada clase'], ['mensajes', 'Mensajes nuevos de profes'], ['grupos', 'Grupos de estudio nuevos en mi zona']],
-    profe: [['solicitudes', 'Solicitudes de clase nuevas'], ['mensajes', 'Mensajes nuevos de familias'], ['recordatorio', 'Recordatorio el día antes de cada clase'], ['resumen', 'Resumen semanal de clases e ingresos']]
+    familia: [['informe', 'Informe después de cada clase'], ['recordatorio', 'Recordatorio el día antes de cada clase'], ['mensajes', 'Mensajes nuevos de profes'], ['grupos', 'Grupos de estudio nuevos en mi zona'], ['novedades', 'Novedades y ofertas de ClasUno (como mucho una vez al mes)']],
+    profe: [['solicitudes', 'Solicitudes de clase nuevas'], ['mensajes', 'Mensajes nuevos de familias'], ['recordatorio', 'Recordatorio el día antes de cada clase'], ['resumen', 'Resumen semanal de clases e ingresos (los lunes)'], ['novedades', 'Novedades y ofertas de ClasUno (como mucho una vez al mes)']]
   };
   // Datos de la cuenta: en Supabase (con cuenta) o en este navegador (maqueta)
   const cuenta = () => REAL ? SUPA.datosCuenta()
@@ -1950,7 +1950,7 @@ D.listo.then(async () => {
   function vistaAjustes() {
     const c = cuenta(), esProfe = rol === 'profe', tipo = c.tipo === 'alumno' ? 'alumno' : 'familia';
     const hijos = c.hijos && c.hijos.length ? c.hijos : [{ nombre: '', curso: '3º ESO' }];
-    const av = Object.assign({}, ...AVISOS[rol].map(([k]) => ({ [k]: k !== 'resumen' })), c.avisos || {});
+    const av = Object.assign({}, ...AVISOS[rol].map(([k]) => ({ [k]: !['resumen', 'novedades'].includes(k) })), c.avisos || {});
     let tema = 'auto'; try { tema = localStorage.getItem('tema') || 'auto'; } catch (x) {}
     const v = x => U.esc(x == null ? '' : x);
     const zonas = [...D.ZONAS].sort((a, b) => a.nombre.localeCompare(b.nombre)).map(z => `<option value="${z.id}" ${c.zona === z.id ? 'selected' : ''}>${z.nombre}</option>`).join('');
@@ -1986,7 +1986,7 @@ D.listo.then(async () => {
         : '<p class="suave">En la maqueta no hay cuenta de verdad. Con tu cuenta, aquí cambias el correo y la contraseña.</p>')}
 
       ${sec('avisos', 'Avisos', `<div class="avisos-aj">${AVISOS[rol].map(([k, t]) => `<label class="interruptor-aj"><input type="checkbox" data-aviso="${k}" ${av[k] ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`,
-        'Se guardan solos. Los avisos por correo empezarán a llegar cuando activemos el envío de correos; mientras, lo verás todo en tu panel.')}
+        'Se guardan solos y te llegan al correo de tu cuenta. Los correos de tus clases (confirmada, cancelada) y de tu cuenta llegan siempre. Las novedades y ofertas solo si las marcas, y te puedes dar de baja en cada correo.')}
 
       ${sec('aspecto', 'Apariencia', `<div class="seg-tema" role="radiogroup" aria-label="Tema">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Oscuro']].map(([k, t]) => `<button type="button" data-tema="${k}" aria-pressed="${tema === k}">${t}</button>`).join('')}</div>`,
         'Automático sigue el modo claro u oscuro de tu móvil u ordenador.')}
@@ -2465,7 +2465,10 @@ D.listo.then(async () => {
         clearTimeout(tAvisos);
         tAvisos = setTimeout(async () => {
           const avisos = Object.fromEntries([...document.querySelectorAll('[data-aviso]')].map(i => [i.dataset.aviso, i.checked]));
-          try { await guardarCuenta({ avisos }); U.tostada('Avisos guardados'); } catch (x) { U.tostada(x.message); }
+          const antes = !!(cuenta().avisos || {}).novedades;
+          try { await guardarCuenta({ avisos }); U.tostada('Avisos guardados'); } catch (x) { return U.tostada(x.message); }
+          // Novedades (publicidad): alta o baja en la lista de Brevo, solo si ha cambiado
+          if (REAL && antes !== !!avisos.novedades) SUPA.preferenciaNovedades(!!avisos.novedades);
         }, 400);
       };
       document.querySelector('.seg-tema').onclick = e => {

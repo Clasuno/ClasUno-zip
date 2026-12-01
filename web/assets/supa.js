@@ -172,7 +172,9 @@ window.SUPA = (() => {
     const m = (e && (e.message || e.error_description)) || String(e);
     if (/already registered|already exists/i.test(m)) return 'Ya existe una cuenta con ese correo. Prueba a entrar.';
     if (/invalid login|invalid credentials/i.test(m)) return 'Correo o contraseña incorrectos.';
-    if (/not confirmed/i.test(m)) return 'Confirma tu correo antes de entrar: revisa tu bandeja de entrada.';
+    if (/not confirmed/i.test(m)) return 'Confirma tu correo antes de entrar: revisa tu bandeja de entrada (y la carpeta de spam).';
+    if (/expired|otp_expired|invalid.*(token|otp|code)|token.*(invalid|not found)/i.test(m)) return 'El enlace o el código ha caducado o ya se ha usado. Pide uno nuevo.';
+    if (/over_email_send_rate_limit|email rate limit|security purposes.*after/i.test(m)) return 'Acabamos de mandarte un correo: espera un minuto antes de pedir otro.';
     if (/rate limit|too many/i.test(m)) return 'Demasiados intentos. Espera unos minutos.';
     if (/different from the old/i.test(m)) return 'La contraseña nueva tiene que ser distinta de la que tienes.';
     if (/reauthenticat/i.test(m)) return 'Por seguridad, sal y vuelve a entrar en tu cuenta antes de cambiar la contraseña.';
@@ -440,6 +442,20 @@ window.SUPA = (() => {
   // ---------- Soporte ----------
   async function soporte(email, message) { const { error } = await sb.from('support_tickets').insert({ email, message, user_id: usuario ? usuario.id : null }); if (error) throw new Error(errorBonito(error)); }
 
+  // ---------- Enlaces y códigos de los correos de cuenta (confirmar.html) ----------
+  async function confirmarEnlace(token_hash, type) { const { data, error } = await sb.auth.verifyOtp({ token_hash, type }); if (error) throw new Error(errorBonito(error)); return data; }
+  async function confirmarCodigo(email, token, type = 'signup') { const { data, error } = await sb.auth.verifyOtp({ email, token, type }); if (error) throw new Error(errorBonito(error)); return data; }
+  async function reenviarConfirmacion(email) {
+    const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: urlWeb('panel.html') } });
+    if (error) throw new Error(errorBonito(error));
+  }
+  // ---------- Correos (función «correos»: supabase/functions/correos) ----------
+  const correos = async body => { const { data, error } = await sb.functions.invoke('correos', { body }); if (error) { let m = error.message; try { const j = await error.context.json(); if (j && j.error) m = j.error; } catch (e) {} throw new Error(m); } return data; };
+  const preferenciaNovedades = alta => correos({ tipo: 'novedades', alta }).catch(e => console.warn('novedades', e.message));
+  const correosPrueba = correo => correos({ tipo: 'prueba', ...(correo ? { correo } : {}) });
+  const correosEstado = () => correos({ tipo: 'estado' });
+  const sincronizarListaBrevo = () => correos({ tipo: 'sincronizar_lista' });
+
   // ---------- Lanzamiento: lista de espera y cifras (supabase/9-lanzamiento.sql) ----------
   async function apuntarme(o) {
     const args = { p_email: o.email, p_nombre: o.nombre || null, p_tipo: o.tipo || 'familia', p_zona: o.zona || null, p_curso: o.curso || null,
@@ -475,5 +491,6 @@ window.SUPA = (() => {
     cerrarClases, marcarLlegada, marcarHecha, misExamenes, guardarExamen, borrarExamen, misNotas, guardarNota, borrarNota,
     contarVisita, misEstadisticas, ponerCompleto, misAvisos, pedirAviso, quitarAviso, avisoVisto, FALTA_8, datosCuenta, correo, cambiarCorreo, cambiarClave, salirDeTodo, misDatos,
     conversaciones, abrirConversacion, mensajes, enviar, escuchar, soporte, nombreZonaBD, errorBonito,
+    confirmarEnlace, confirmarCodigo, reenviarConfirmacion, preferenciaNovedades, correosPrueba, correosEstado, sincronizarListaBrevo,
     apuntarme, cifras, esAdmin, adminProfes, adminLista, adminEstado, adminCertificado, adminAvisados };
 })();

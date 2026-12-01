@@ -33,6 +33,10 @@ Proyecto `zlugjjcoatjdvvepilhx` (organización Clasuno). La seguridad la ponen l
 - Los datos de ejemplo solo valen en `localhost` o con `?demo=1`; en la web publicada salen marcados como ejemplo.
 - Verificación de profes: de momento por correo a gestion@clasuno.com y a mano en admin.html. Un sistema tipo Uber queda pendiente hasta que lo pidan.
 
+## Correos
+- Todo sale por Brevo: los correos de cuenta (SMTP de Brevo en Supabase, plantillas en `supabase/correos/`, enlaces a `web/confirmar.html`), los avisos (`supabase/11-correos.sql` → función `supabase/functions/correos`) y la publicidad (campañas en Brevo, solo a la lista «Novedades»). Guía: `supabase/correos/LEEME.md`.
+- Plantillas con letras del sistema (nada de fuentes web) y botones en tabla, para que se vean bien en Gmail, Outlook y el iPhone. Las claves (Brevo, SMTP, CORREOS_CLAVE) solo en Brevo y en los Secrets de Supabase.
+
 ## Cuentas de prueba
 - Profe: «Laura Prueba Profe» (`profe.prueba@clasuno.com`), aprobada, Chamberí, Matemáticas y Física.
 - Familia: «Marta Prueba Familia» (`familia.prueba@clasuno.com`), hijo Lucas, 3º ESO, Chamberí.

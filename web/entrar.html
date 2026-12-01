@@ -183,7 +183,8 @@
       // Si venía de pedir clase, de un grupo o de «Avísame», vuelve allí; si no, a su panel
       const volver = U.param('volver');
       if (r.session) { location.href = volver && /^[a-z-]+\.html/.test(volver) ? volver : 'panel.html?nuevo=1'; return; }
-      fA.innerHTML = `<h1 style="font-size:var(--t-app)">Mira tu correo.</h1><p class="suave" style="margin-top:12px;font-size:18px">Te hemos mandado un enlace a <b>${U.esc(v('correo'))}</b>. Púlsalo para confirmar la cuenta y entrarás directamente en tu panel.</p>`;
+      fA.innerHTML = `<h1 style="font-size:var(--t-app)">Mira tu correo.</h1><p class="suave" style="margin-top:12px;font-size:18px">Te hemos mandado un enlace a <b>${U.esc(v('correo'))}</b>. Púlsalo para confirmar la cuenta y entrarás directamente en tu panel.</p>
+        <p class="suave" style="margin-top:14px;font-size:15px">¿No lo ves? Mira en spam o en promociones. <a href="confirmar.html?codigo=1&email=${encodeURIComponent(v('correo'))}">Escribir el código del correo</a> · <a href="confirmar.html?email=${encodeURIComponent(v('correo'))}">Mandarme otro</a></p>`;
     } catch (x) { err(fA, x.message); ocupado(fA, false, 'Crear cuenta'); }
   };
 })();
