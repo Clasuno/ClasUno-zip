@@ -36,3 +36,6 @@ app/android/.idea/
 *.jks
 *.p12
 *.mobileprovision
+
+# Zips para subir a mano (no van al repositorio)
+*.zip
