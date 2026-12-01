@@ -347,11 +347,17 @@ button.hoy-c.blanca:hover{background:var(--hoja);transform:translateY(-1px)}
 .pl-res-txt p.suave{margin-top:4px}
 .pl-cifras{display:flex;gap:22px}
 .pl-cifras>div{display:grid;gap:2px;min-width:70px}
-.pl-cifras b{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.pl-cifras b{font-size:22px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+.pl-cifras b .pl-svg{font-size:18px;color:var(--c)}
 .pl-cifras span{font-size:13px;color:var(--tinta-2);line-height:1.3;max-width:120px}
 .pl-progreso{grid-column:1/-1;display:grid;gap:6px;margin-top:6px}
 .pl-barra-p{height:8px;border-radius:99px;background:var(--papel-2);overflow:hidden}
-.pl-barra-p i{display:block;height:100%;border-radius:99px;background:var(--pl-estudio);transition:width .4s}
+&
+/* Progreso: un trocito por cada rato de estudio, en verde los hechos */
+.pl-segs{display:flex;gap:4px;height:10px}
+.pl-segs i{flex:1;border-radius:99px;background:var(--papel-2);box-shadow:inset 0 0 0 1px var(--linea);transition:background .3s}
+.pl-segs i.si{background:var(--ok);box-shadow:none}
+.pl-progreso small b{color:var(--tinta);font-weight:650}
 .pl-progreso small{color:var(--tinta-2);font-size:13.5px}
 .pl-botones{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
 .pl-ajustes{padding:0;margin-bottom:16px}
@@ -1335,7 +1341,7 @@ D.listo.then(async () => {
     return Plan.crear({ asig: ex.asignatura, asigNombre: asigNom(ex.asignatura), examen: ex.fecha, tema: ex.tema, temas: a.temas && a.temas.length ? a.temas : temasPlan(ex), cuesta: cuestaPlan(ex),
       dias: a.dias, horas: a.horas, clasesSemana: a.clases, profe: profePlan(ex.asignatura), reservadas: reservadasPlan(ex), hoy: new Date() });
   }
-  const checkPlan = (ex, sId, hechas) => `<button type="button" class="pl-check" data-pl-hecha="${sId}" data-pl-exid="${ex.id}" aria-pressed="${!!hechas[sId]}">${hechas[sId] ? '✓ Hecho' : 'Marcar como hecho'}</button>`;
+  const checkPlan = (ex, sId, hechas) => Plan.check(sId, hechas[sId], `data-pl-exid="${ex.id}"`);
   const accionPlan = (ex, hechas) => s => s.tipo === 'clase'
     ? (s.profe ? `<a class="boton peq" href="profe.html?id=${s.profe}">Pedir clase</a><button type="button" class="enlace-sec" data-chat="${s.profe}">Escribir</button>`
       : `<a class="boton peq" href="buscar.html?asig=${ex.asignatura}">Buscar profe</a>`)
@@ -1354,7 +1360,7 @@ D.listo.then(async () => {
     const simuDia = pl.dias.find(x => x.ses.some(y => y.tipo === 'simulacro'));
     const proxClase = pl.dias.flatMap(x => x.ses).find(y => y.tipo === 'clase');
     const chips = futuros.length > 1 ? `<div class="pl-exs">${futuros.map(x => `<button type="button" class="placa-calle" style="--c:${(D.asig(x.asignatura) || {}).c || 'var(--butano)'}" aria-pressed="${x === ex}" data-pl-ex="${x.id}">${U.esc(asigNom(x.asignatura))}${quienEx(x)} · ${fmt(deIso(x.fecha), { day: 'numeric', month: 'short' }).replace('.', '')}</button>`).join('')}</div>` : '';
-    const cifra = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
+    const cifra = (v, t, tipo) => `<div class="pl-cifra ${tipo}"><b>${Plan.ico(tipo)}${v}</b><span>${t}</span></div>`;
     const temasAhora = a.temas && a.temas.length ? a.temas : temasPlan(ex);
     const diasTxt = a.dias.length === 7 ? 'todos los días' : a.dias.length === 5 && !a.dias.includes('S') && !a.dias.includes('D') ? 'de lunes a viernes' : a.dias.map(l => ({ L: 'lun', M: 'mar', X: 'mié', J: 'jue', V: 'vie', S: 'sáb', D: 'dom' })[l]).join(', ');
     return `${intro}${chips}
@@ -1362,8 +1368,8 @@ D.listo.then(async () => {
         <div class="pl-cuenta"><b>${n === 0 ? 'Hoy' : n}</b><span>${n === 0 ? 'es el examen' : n === 1 ? 'día' : 'días'}</span></div>
         <div class="pl-res-txt"><p class="kicker">Examen de ${U.esc(asigNom(ex.asignatura))}${quienEx(ex)}</p><h2>${may(fmt(deIso(ex.fecha), { weekday: 'long', day: 'numeric', month: 'long' }))}</h2>
           ${ex.tema ? `<p class="suave">${U.esc(ex.tema)}</p>` : ''}</div>
-        <div class="pl-cifras">${cifra(r.clases, r.clases === 1 ? 'clase' : 'clases')}${cifra(Plan.durTxt(r.estudioMin), `de estudio en ${r.sesiones} ${r.sesiones === 1 ? 'rato' : 'ratos'}`)}${cifra(simuDia ? fmt(simuDia.d, { weekday: 'short', day: 'numeric' }).replace('.', '') : '—', 'simulacro')}</div>
-        ${r.sesiones ? `<div class="pl-progreso"><div class="pl-barra-p" role="progressbar" aria-valuemin="0" aria-valuemax="${r.sesiones}" aria-valuenow="${hechasN}" aria-label="Ratos de estudio hechos"><i style="width:${pct}%"></i></div><small>${hechasN} de ${r.sesiones} ratos de estudio hechos</small></div>` : ''}
+        <div class="pl-cifras">${cifra(r.clases, r.clases === 1 ? 'clase' : 'clases', 'clase')}${cifra(Plan.durTxt(r.estudioMin), `de estudio en ${r.sesiones} ${r.sesiones === 1 ? 'rato' : 'ratos'}`, 'estudio')}${cifra(simuDia ? fmt(simuDia.d, { weekday: 'short', day: 'numeric' }).replace('.', '') : '—', 'simulacro', 'simulacro')}</div>
+        ${r.sesiones ? `<div class="pl-progreso"><div class="pl-segs" role="progressbar" aria-valuemin="0" aria-valuemax="${r.sesiones}" aria-valuenow="${hechasN}" aria-label="Ratos de estudio hechos">${r.ids.map(id => `<i${hechas[id] ? ' class="si"' : ''}></i>`).join('')}</div><small>${hechasN === r.sesiones ? '¡Todo hecho! Ya solo queda el examen.' : `<b>${hechasN} de ${r.sesiones}</b> ratos de estudio hechos · ${pct} %`}</small></div>` : ''}
         <div class="pl-botones"><button class="boton peq" type="button" data-pl-ics>Añadir a mi calendario</button>${proxClase ? (p ? `<a class="boton sec peq" href="profe.html?id=${p.id}">Pedir clase a ${nomP}</a>` : `<a class="boton sec peq" href="buscar.html?asig=${ex.asignatura}">Buscar profe de ${U.esc(asigNom(ex.asignatura).toLowerCase())}</a>`) : ''}</div>
       </section>
       <details class="hoja pl-ajustes" id="plAjustes" ${planAjAbierto ? 'open' : ''}>
@@ -1394,7 +1400,7 @@ D.listo.then(async () => {
     const hechas = Object.assign({}, ajPlan(ex).hechas); if (hechas[sId]) delete hechas[sId]; else hechas[sId] = true;
     ponerAjPlan(ex, { hechas });
     if (actual === 'plan') return repintarPlan(`[data-pl-hecha="${sId}"]`);
-    if (btn) { btn.setAttribute('aria-pressed', !!hechas[sId]); btn.textContent = hechas[sId] ? '✓ Hecho' : 'Marcar como hecho'; btn.closest('.pl-hoy')?.classList.toggle('hecha', !!hechas[sId]); }
+    if (btn) { btn.setAttribute('aria-pressed', !!hechas[sId]); btn.innerHTML = Plan.checkTxt(hechas[sId]); btn.closest('.pl-hoy')?.classList.toggle('hecha', !!hechas[sId]); }
     if (hechas[sId]) U.tostada('¡Bien! Un rato menos para el examen');
   }
   // Inicio → «Hoy»: lo que toca hoy según el plan del examen más cercano
@@ -2479,7 +2485,7 @@ D.listo.then(async () => {
     const pa = e.target.closest('[data-abrir-plan]');
     if (pa) { planEx = pa.dataset.abrirPlan || null; planDia = pa.dataset.plF || null; return ir('plan'); }
     const px = e.target.closest('[data-pl-ex]'); if (px) { planEx = px.dataset.plEx; planDia = null; return repintarPlan(); }
-    const pd = e.target.closest('[data-pl-dia]'); if (pd) { planDia = pd.dataset.plDia; repintarPlan(`[data-pl-dia="${planDia}"]`);
+    const pd = e.target.closest('[data-pl-dia]'); if (pd) { planDia = pd.dataset.plDia; repintarPlan(pd.classList.contains('pl-flecha') ? `.pl-flecha[aria-label="${pd.getAttribute('aria-label')}"]` : `[data-pl-dia="${planDia}"]`);
       const det = document.getElementById('plDetalle'), cal = document.querySelector('.pl-cal');
       if (det && cal && det.offsetTop > cal.offsetTop + 20) det.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
     const ph = e.target.closest('[data-pl-hecha]'); if (ph) return marcarPlan(ph.dataset.plExid || planEx, ph.dataset.plHecha, ph);

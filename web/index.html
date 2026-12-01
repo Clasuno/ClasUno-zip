@@ -654,7 +654,8 @@ D.listo.then(() => {
     $('#pResumen').textContent = `${r.dias} días · ${r.clases} ${r.clases === 1 ? 'clase' : 'clases'} con el profe · ${Plan.durTxt(r.estudioMin)} de estudio en ${r.sesiones} ratos${r.simulacro ? ' · 1 simulacro' : ''}`;
   };
   $('#pCal').onclick = e => { const b = e.target.closest('[data-pl-dia]'); if (!b) return; plDia = b.dataset.plDia; pintarPlan(); };
-  $('#pDia').onclick = e => { const b = e.target.closest('[data-pl-hecha]'); if (!b) return; const id = b.dataset.plHecha; if (plHechas[id]) delete plHechas[id]; else plHechas[id] = true; pintarPlan(); };
+  $('#pDia').onclick = e => { const dd = e.target.closest('[data-pl-dia]'); if (dd) { plDia = dd.dataset.plDia; const lab = dd.getAttribute('aria-label'); pintarPlan(); return $('#pDia').querySelector(`.pl-flecha[aria-label="${lab}"]`)?.focus({ preventScroll: true }); }
+    const b = e.target.closest('[data-pl-hecha]'); if (!b) return; const id = b.dataset.plHecha; if (plHechas[id]) delete plHechas[id]; else plHechas[id] = true; pintarPlan(); };
   $('#pIcs').onclick = () => { if (plDemo) { Plan.descargarIcs(plDemo); U.tostada('Abre el archivo descargado para pasarlo a tu calendario'); } };
   $('#pAsig').onchange = () => { pintarTemas(); pintarPlan(); };
   $('#pFecha').onchange = pintarPlan; $('#pHoras').oninput = pintarPlan; $('#pClases').onchange = pintarPlan;

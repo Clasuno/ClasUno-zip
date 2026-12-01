@@ -56,7 +56,7 @@ window.Plan = (() => {
     // Simulacro: el último día libre antes de la víspera (si quedan 4 días o más)
     const simu = n >= 4 ? (libres.filter(x => x !== vispera && !x.ses.length).pop() || libres.filter(x => x !== vispera).pop()) : null;
     if (simu) ponId(simu, { tipo: 'simulacro', titulo: 'Simulacro de examen', min: horas >= 6 ? 90 : 60,
-      detalle: `Un examen de práctica de ${asigNombre} con el reloj delante, como el día de verdad. Después, corrígelo con el asistente y apunta los fallos: son lo que toca repasar.` });
+      detalle: `Un examen de práctica de ${asigNombre} con el reloj delante, como el día de verdad. Después, corrígelo con el corrector y apunta los fallos: son lo que toca repasar.` });
 
     // Clases con el profe: las que se pidan por semana, separadas entre sí y en días en que el profe tiene hueco
     const huecoDe = x => {
@@ -80,7 +80,7 @@ window.Plan = (() => {
         const cerca = entre(x.d, fin) <= 4, tema = lista[nClase % lista.length], c = cuesta[nClase % Math.max(1, cuesta.length)]; nClase++;
         ponId(x, { tipo: 'clase', recomendada: true, titulo: profe ? `Clase con ${nomProfe}` : `Clase con un profe de ${asigNombre}`, hora: huecoDe(x).hora, min: 60, tema: cerca ? '' : tema, profe: profe && profe.id,
           detalle: cerca ? 'Clase de dudas antes del examen: lleva los ejercicios que no te salgan y haced un par tipo examen juntos.'
-            : `${tema}.${c ? ` Que insista en lo que más cuesta: ${c}.` : ''} Lleva apuntadas las dudas de tus ratos de estudio.` });
+            : `${c ? `Que insista en lo que más cuesta: ${c}. ` : ''}Lleva apuntadas las dudas de tus ratos de estudio.` });
       });
     });
 
@@ -94,7 +94,7 @@ window.Plan = (() => {
       const fase = r < .4 ? 'entender' : r < .8 ? 'practicar' : 'repasar';
       const tema = lista[i % lista.length], antes1 = i > 0 ? lista[(i - 1) % lista.length] : null;
       const tarea = { entender: `Lee el resumen o los apuntes de ${tema} y haz 4 o 5 ejercicios fáciles. Apunta las dudas para la clase.`,
-        practicar: `Ejercicios tipo examen de ${tema}, sin mirar la solución hasta acabar. Corrígelos con el asistente.`,
+        practicar: `Ejercicios tipo examen de ${tema}, sin mirar la solución hasta acabar. Corrígelos con el corrector.`,
         repasar: `Vuelve a hacer los ejercicios que fallaste de ${tema}. Explícalo en voz alta, como si se lo contaras a alguien.` }[fase];
       ponId(x, { tipo: 'estudio', titulo: { entender: 'Estudio: entender', practicar: 'Estudio: practicar', repasar: 'Estudio: repasar fallos' }[fase], min: porSesion, tema, fase,
         detalle: tarea + (fase !== 'entender' && cuesta.length ? ` Ojo con lo que más cuesta: ${cuesta[i % cuesta.length]}.` : '')
@@ -110,8 +110,33 @@ window.Plan = (() => {
 
   /* ---------- Pintar ---------- */
   const corto = s => s.tipo === 'examen' ? 'Examen' : s.tipo === 'clase' || s.tipo === 'reservada' ? `Clase${s.hora ? ' ' + s.hora : ''}` : `${{ estudio: 'Estudio', simulacro: 'Simulacro', repaso: 'Repaso' }[s.tipo]} ${durTxt(s.min)}`;
+  const nombre = s => s.tipo === 'examen' ? 'Examen' : s.tipo === 'clase' || s.tipo === 'reservada' ? 'Clase' : { estudio: 'Estudio', simulacro: 'Simulacro', repaso: 'Repaso' }[s.tipo];
   const ORDEN = { examen: 0, reservada: 1, clase: 2, simulacro: 3, estudio: 4, repaso: 5 };
   const ordenar = ses => ses.slice().sort((a, b) => ORDEN[a.tipo] - ORDEN[b.tipo]);
+  const MARCABLE = ['estudio', 'simulacro', 'repaso'];
+
+  // Un icono por tipo, para reconocer cada cosa de un vistazo (también en el móvil, donde no cabe el texto)
+  const ICO = {
+    clase: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5"/>',
+    estudio: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
+    simulacro: '<circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.5 1.5M10 3h4"/>',
+    repaso: '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>',
+    examen: '<path d="M5 21V4M5 4h12l-2.5 4 2.5 4H5"/>',
+    hecha: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    descanso: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    reloj: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/>',
+    tema: '<path d="M4 6h16M4 12h10M4 18h13"/>'
+  };
+  ICO.reservada = ICO.clase;
+  const ico = (t, cl = '') => `<svg class="pl-svg${cl ? ' ' + cl : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICO[t] || ''}</svg>`;
+  // Botón «Marcar como hecho» (casilla redonda). Lo usan también el panel y la portada.
+  const checkTxt = h => `<span class="pl-caja">${ico('hecha')}</span>${h ? 'Hecho' : 'Marcar como hecho'}`;
+  const check = (id, h, extra = '') => `<button type="button" class="pl-check" data-pl-hecha="${id}"${extra ? ' ' + extra : ''} aria-pressed="${!!h}">${checkTxt(h)}</button>`;
+  // La tarea, en pasos cortos (una frase por paso)
+  const pasos = t => {
+    const p = String(t || '').split(/(?<=[.?!])\s+(?=[¿¡A-ZÁÉÍÓÚÑ])/).filter(Boolean);
+    return p.length > 1 ? `<ul class="pl-pasos">${p.map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : p.length ? `<p>${esc(p[0])}</p>` : '';
+  };
 
   // Calendario por semanas (lunes a domingo), desde hoy hasta el examen
   function rejilla(plan, { sel, hechas = {} } = {}) {
@@ -122,30 +147,40 @@ window.Plan = (() => {
       if (d > finD && d.getDay() === 1) break;
       const f = iso(d), x = porF[f], mesTxt = d.getDate() === 1 || f === plan.dias[0].f ? `<small>${fmt(d, { month: 'short' }).replace('.', '')}</small>` : '';
       if (!x) { celdas += `<span class="pl-dia fuera" aria-hidden="true"><b>${d.getDate()}${mesTxt}</b></span>`; continue; }
-      const ses = ordenar(x.ses);
-      const pills = ses.map(s => `<span class="pl-p ${s.tipo}${hechas[s.id] ? ' hecha' : ''}"><i></i><em>${esc(corto(s))}</em></span>`).join('');
-      const etiqueta = `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}: ${ses.length ? ses.map(corto).join(', ') : 'descanso'}`;
-      celdas += `<button type="button" class="pl-dia${f === plan.hoyF ? ' hoy' : ''}${f === sel ? ' sel' : ''}${f === plan.examen ? ' ex' : ''}${!ses.length ? ' libre' : ''}" data-pl-dia="${f}" aria-pressed="${f === sel}" aria-label="${esc(etiqueta)}">
-        <b>${d.getDate()}${mesTxt}</b>${pills || '<span class="pl-desc">Descanso</span>'}</button>`;
+      const ses = ordenar(x.ses), marc = ses.filter(s => MARCABLE.includes(s.tipo));
+      const completo = marc.length > 0 && marc.every(s => hechas[s.id]);
+      const pills = ses.map(s => {
+        const h = hechas[s.id], extra = s.hora || (s.min ? durTxt(s.min) : '');
+        return `<span class="pl-p ${s.tipo}${h ? ' hecha' : ''}">${ico(h ? 'hecha' : s.tipo)}<em>${nombre(s)}</em>${extra ? `<small>${esc(extra)}</small>` : ''}</span>`;
+      }).join('');
+      const etiqueta = `${f === plan.hoyF ? 'Hoy, ' : ''}${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}: ${ses.length ? ses.map(corto).join(', ') : 'descanso'}${completo ? ' (hecho)' : ''}`;
+      celdas += `<button type="button" class="pl-dia${f === plan.hoyF ? ' hoy' : ''}${f === sel ? ' sel' : ''}${f === plan.examen ? ' ex' : ''}${!ses.length ? ' libre' : ''}${completo ? ' completo' : ''}" data-pl-dia="${f}" aria-pressed="${f === sel}" aria-label="${esc(etiqueta)}">
+        <b>${d.getDate()}${mesTxt}${f === plan.hoyF ? '<span class="pl-hoy-et">Hoy</span>' : ''}${completo ? ico('hecha', 'pl-ok') : ''}</b>${pills || `<span class="pl-desc">${ico('descanso')}Descanso</span>`}</button>`;
     }
     return `<div class="pl-rej" role="group" aria-label="Calendario del plan">${SEMANA.map(l => `<span class="pl-cab">${{ L: 'lun', M: 'mar', X: 'mié', J: 'jue', V: 'vie', S: 'sáb', D: 'dom' }[l]}</span>`).join('')}${celdas}</div>`;
   }
 
   const leyenda = () => `<div class="pl-leyenda">${[['clase', 'Clase con el profe'], ['estudio', 'Estudio'], ['simulacro', 'Simulacro'], ['repaso', 'Repaso final'], ['examen', 'Examen']]
-    .map(([t, n]) => `<span><i class="pl-p ${t}"><i></i></i>${n}</span>`).join('')}</div>`;
+    .map(([t, n]) => `<span class="pl-ley ${t}">${ico(t)}${n}</span>`).join('')}</div>`;
 
-  // Lo que toca un día, con la tarea explicada. accion(s) devuelve los botones de cada sesión (cambian entre panel y portada).
+  // Lo que toca un día, con la tarea en pasos. accion(s) devuelve los botones de cada sesión (cambian entre panel y portada).
+  // Las flechas pasan al día anterior o al siguiente sin volver al calendario.
   function detalle(plan, f, { hechas = {}, accion } = {}) {
     const x = plan.dias.find(y => y.f === f) || plan.dias[0];
+    const i = plan.dias.indexOf(x), ant = plan.dias[i - 1], sig = plan.dias[i + 1];
     const faltan = entre(x.d, deIso(plan.examen));
-    const accionDef = s => ['estudio', 'simulacro', 'repaso'].includes(s.tipo)
-      ? `<button type="button" class="pl-check" data-pl-hecha="${s.id}" aria-pressed="${!!hechas[s.id]}">${hechas[s.id] ? '✓ Hecho' : 'Marcar como hecho'}</button>` : '';
+    const accionDef = s => MARCABLE.includes(s.tipo) ? check(s.id, hechas[s.id]) : '';
+    const meta = s => [s.hora ? ['reloj', 'a las ' + s.hora] : null, s.min ? ['reloj', durTxt(s.min)] : null, s.tema ? ['tema', s.tema] : null]
+      .filter(Boolean).map(([t, v]) => `<span>${ico(t)}${esc(v)}</span>`).join('');
     const items = ordenar(x.ses).map(s => `<div class="pl-item ${s.tipo}${hechas[s.id] ? ' hecha' : ''}">
-        <span class="pl-barra"></span>
-        <div class="pl-item-txt"><b>${esc(s.titulo)}</b><small>${[s.hora ? 'a las ' + s.hora : '', s.min ? durTxt(s.min) : '', s.tema].filter(Boolean).map(esc).join(' · ')}</small><p>${esc(s.detalle)}</p></div>
+        <span class="pl-ico">${ico(hechas[s.id] ? 'hecha' : s.tipo)}</span>
+        <div class="pl-item-txt"><b>${esc(s.titulo)}</b>${meta(s) ? `<div class="pl-meta">${meta(s)}</div>` : ''}${pasos(s.detalle)}</div>
         <div class="pl-acc">${(accion && accion(s, x)) || accionDef(s)}</div></div>`).join('');
-    return `<h3 class="pl-dtit">${may(fmt(x.d, { weekday: 'long', day: 'numeric', month: 'long' }))}<small>${faltan === 0 ? 'Día del examen' : faltan === 1 ? 'Falta 1 día para el examen' : `Faltan ${faltan} días para el examen`}</small></h3>
-      ${items || `<div class="pl-item libre"><span class="pl-barra"></span><div class="pl-item-txt"><b>Descanso</b><p>Descansar también cuenta: mientras tanto, la cabeza asienta lo que has estudiado.</p></div></div>`}`;
+    const flecha = (y, txt, sim) => `<button type="button" class="pl-flecha"${y ? ` data-pl-dia="${y.f}"` : ' disabled'} aria-label="${txt}">${sim}</button>`;
+    const titulo = x.f === plan.hoyF ? `Hoy, ${fmt(x.d, { weekday: 'long', day: 'numeric' })}` : may(fmt(x.d, { weekday: 'long', day: 'numeric', month: 'long' }));
+    return `<div class="pl-dcab"><h3 class="pl-dtit">${titulo}<small>${faltan === 0 ? 'Día del examen' : faltan === 1 ? 'Falta 1 día para el examen' : `Faltan ${faltan} días para el examen`}</small></h3>
+      <div class="pl-nav">${flecha(ant, 'Día anterior', '‹')}${flecha(sig, 'Día siguiente', '›')}</div></div>
+      ${items || `<div class="pl-item libre"><span class="pl-ico">${ico('descanso')}</span><div class="pl-item-txt"><b>Descanso</b><p>Descansar también cuenta: mientras tanto, la cabeza asienta lo que has estudiado.</p></div></div>`}`;
   }
 
   // Archivo .ics para pasar el plan a Google Calendar, Apple o Outlook
@@ -168,5 +203,5 @@ window.Plan = (() => {
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
-  return { crear, rejilla, detalle, leyenda, ics, descargarIcs, durTxt, SEMANA, iso, deIso };
+  return { crear, rejilla, detalle, leyenda, ics, descargarIcs, durTxt, SEMANA, iso, deIso, ico, check, checkTxt };
 })();
