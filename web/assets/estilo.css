@@ -800,7 +800,7 @@ button.uno:focus-visible{outline:3px solid var(--k-cielo);outline-offset:6px;bor
 .lz-boton{border:0;border-radius:99px;padding:6px 14px;font:inherit;font-weight:650;font-size:13.5px;background:#fff;color:#111412;text-decoration:none;white-space:nowrap;cursor:pointer}
 .lz-boton.lz-sec{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
 .lz-cerrar{flex:none;border:0;background:transparent;color:var(--tiza-2);font-size:20px;line-height:1;padding:4px 2px;cursor:pointer}
-@media (max-width:760px){.franja-lz .lz-largo,.franja-lz .lz-sep,.franja-lz .lz-sec{display:none}.franja-lz{font-size:13px}}
+@media (max-width:760px){.franja-lz .lz-largo,.franja-lz .lz-sep{display:none}.franja-lz{font-size:13px}.franja-lz .envoltura{gap:8px}.lz-boton{padding:6px 11px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){.lz-punto{animation:none}}
 
 .dlg-lanza{max-width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
@@ -890,3 +890,53 @@ button.uno:focus-visible{outline:3px solid var(--k-cielo);outline-offset:6px;bor
 .lz-portada-dos h3{font-size:20px;margin-bottom:6px}
 .lz-portada-dos .lz-acc-cam{margin-top:14px}
 @media (max-width:760px){.lz-portada-dos{grid-template-columns:1fr}}
+
+/* Hoja «Apúntate» (v2): dos caminos, profe primero; formulario corto con los campos de la web */
+.dlg-lanza{max-width:min(500px,calc(100vw - 24px))}
+.dlg-lanza .dlg-cuerpo{padding:30px 28px 26px}
+.dlg-lanza h2{font-family:var(--serif);font-weight:450;font-size:clamp(26px,4vw,32px);letter-spacing:-.02em;line-height:1.1;padding-right:34px}
+.dlg-lanza .kicker{margin-bottom:12px}
+.lz-sub-dlg{color:var(--tinta-2);font-size:15px;margin-top:8px;line-height:1.5}
+.lz-elegir h2{margin-bottom:18px}
+.lz-op{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;width:100%;text-align:left;padding:16px 16px 16px 14px;margin-top:10px;border:1px solid var(--linea-2);border-radius:18px;background:var(--hoja);color:var(--tinta);text-decoration:none;font:inherit;cursor:pointer;transition:border-color .2s,transform .2s var(--sal),box-shadow .2s}
+.lz-op:hover{border-color:var(--tinta-2);transform:translateY(-1px);box-shadow:var(--sombra)}
+.lz-op.profe{border-color:color-mix(in srgb,var(--butano) 55%,var(--linea));background:color-mix(in srgb,var(--butano-claro) 70%,var(--hoja))}
+.lz-op b{display:block;font-size:17px;letter-spacing:-.01em}
+.lz-op small{display:block;color:var(--tinta-2);font-size:13.5px;line-height:1.45;margin-top:2px}
+.lz-op small b{display:inline;font-size:inherit;color:var(--tinta)}
+.lz-op-ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--papel-2);color:var(--tinta)}
+.lz-op.profe .lz-op-ico{background:var(--butano);color:var(--butano-t)}
+.lz-op-ico svg,.lz-tira-profe svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.lz-op-flecha{width:20px;height:20px;fill:none;stroke:var(--tinta-2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lz-tira-profe{display:flex;align-items:center;gap:10px;margin:-4px 26px 18px 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--butano-claro) 70%,var(--hoja));border:1px solid color-mix(in srgb,var(--butano) 40%,var(--linea));color:var(--tinta);text-decoration:none;font-size:14px;line-height:1.35}
+.lz-tira-profe>svg:first-child{color:var(--butano);flex:none}
+.lz-tira-profe span{flex:1}
+.lz-tira-profe .lz-op-flecha{width:18px;height:18px}
+.lz-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin-top:18px;border-radius:14px;background:var(--papel-2)}
+.lz-seg input{position:absolute;opacity:0;pointer-events:none}
+.lz-seg span{display:block;text-align:center;padding:8px 6px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--tinta-2);cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+.lz-seg input:checked+span{background:var(--hoja);color:var(--tinta);box-shadow:0 1px 2px rgba(0,0,0,.08),0 2px 8px -4px rgba(0,0,0,.2)}
+.lz-seg input:focus-visible+span{outline:2px solid var(--butano);outline-offset:1px}
+.lanza-form label.campo{margin-top:14px}
+.lanza-form label.campo>span{font-size:13.5px}
+.lz-mas{margin-top:14px}
+.lz-mas summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--butano);list-style:none;display:inline-flex;gap:6px;align-items:center}
+.lz-mas summary::before{content:"+";font-size:17px;line-height:1}
+.lz-mas[open] summary::before{content:"−"}
+.lz-mas summary small{color:var(--tinta-2);font-weight:400}
+.lz-mas .lanza-asig{margin-top:10px}
+.lz-acepto{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;margin:18px 0 4px;font-size:13.5px;color:var(--tinta-2);line-height:1.45;cursor:pointer}
+.lz-acepto input{position:absolute;opacity:0;pointer-events:none}
+.lz-check{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--linea-2);background:var(--hoja);display:grid;place-items:center;margin-top:1px;transition:background .2s,border-color .2s}
+.lz-acepto input:checked+.lz-check{background:var(--butano);border-color:var(--butano)}
+.lz-acepto input:checked+.lz-check::after{content:"";width:10px;height:6px;border:2px solid var(--butano-t);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.lz-acepto input:focus-visible+.lz-check{outline:2px solid var(--butano);outline-offset:2px}
+.lz-acepto a{color:inherit}
+.lz-enviar{width:100%;margin-top:12px;padding:15px;font-size:16.5px}
+@media (max-width:520px){.dlg-lanza .dlg-cuerpo{padding:24px 18px 20px}.lz-seg span{font-size:12.5px;padding:8px 4px}.lz-op{padding:14px 12px}.lz-op-ico{width:40px;height:40px}}
+@media (max-width:760px){.franja-lz .lz-txt b{overflow:hidden;text-overflow:ellipsis}}
+/* Alta de profe: qué es opcional (se completa luego desde el panel) */
+.opcional{display:inline-block;font-family:var(--f);font-size:12px;font-weight:600;letter-spacing:0;color:var(--butano);background:var(--butano-claro);border-radius:99px;padding:2px 9px;vertical-align:middle;margin-left:4px}
+.alta-intro{font-size:15px;color:var(--tinta-2);margin:-4px 0 16px;line-height:1.5;max-width:640px}
+.alta-intro b{color:var(--tinta)}
+.alta-intro .sello-fundador{margin-left:4px;vertical-align:1px}

@@ -11,40 +11,66 @@
   const ses = () => U.sesion();
   const n = (x, uno, varios) => `${x} ${x === 1 ? uno : varios}`;
 
-  // ---------- Hoja «Apúntate» (familias y alumnos) ----------
+  // ---------- Hoja «Apúntate» ----------
+  // Primero dos caminos: «Quiero dar clases» (va directo a crear el perfil) y «Busco profe» (un formulario corto).
+  // Si se abre desde un sitio que ya dice quién eres (la ficha de un profe, «Soy familia», un grupo…), va directo al formulario.
   let dlg;
+  const ICO_PROFE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 11.5V16c1.4 1.3 3.1 2 5 2s3.6-.7 5-2v-4.5M21 9.5V15"/></svg>';
+  const ICO_FAMILIA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="7.5" r="2.8"/><circle cx="16.5" cy="9" r="2.2"/><path d="M3.5 19c.4-3 2.4-5 5-5s4.6 2 5 5M13.5 19c.3-2.3 1.5-3.8 3-3.8s2.7 1.5 3 3.8"/></svg>';
+  const FLECHA = '<svg class="lz-op-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  function abrirDlg() {
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'dlg-lanza'; document.body.append(dlg); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); }
+    return dlg;
+  }
   function apuntarme(o = {}) {
+    abrirDlg();
+    if (o.elegir && !o.tipo && !o.profe) return elegir(o);
+    return formulario(o);
+  }
+  function elegir(o) {
+    const altas = L.altasAbiertas();
+    dlg.innerHTML = `<button class="dlg-cerrar" type="button" aria-label="Cerrar">×</button>
+      <div class="dlg-cuerpo lz-elegir">
+        <p class="kicker">Abrimos el ${esc(L.fecha)}</p>
+        <h2>¿Qué buscas en ClasUno?</h2>
+        <a class="lz-op profe" href="alta-profe.html"><span class="lz-op-ico">${ICO_PROFE}</span>
+          <span><b>Quiero dar clases</b><small>${altas ? 'Crea tu perfil en 5 minutos. Si entras antes de abrir, eres <b>profe fundador</b>: 5 % de comisión hasta el 30 de junio.' : `Las altas abren el ${esc(L.altas)}. Si entras antes de abrir, eres <b>profe fundador</b>.`}</small></span>${FLECHA}</a>
+        <button class="lz-op familia" type="button" data-familia><span class="lz-op-ico">${ICO_FAMILIA}</span>
+          <span><b>Busco profe</b><small>Para mi hijo o para mí. Te avisamos y reservas antes que nadie, desde el ${esc(L.anticipadoCorto)}.</small></span>${FLECHA}</button>
+      </div>`;
+    dlg.querySelector('.dlg-cerrar').onclick = () => dlg.close();
+    dlg.querySelector('[data-familia]').onclick = () => formulario(o);
+    if (!dlg.open) dlg.showModal();
+  }
+  function formulario(o = {}) {
     const s = ses() || {};
     const yaEmail = leer('clasuno-apuntado');
     const hijo = (s.hijos || []).find(h => h && h.curso) || {};
     const profe = o.profe && D.profe(o.profe);
-    if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'dlg-lanza'; document.body.append(dlg); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); }
-    const zonas = D.ZONAS.filter(z => z.id !== 'online');
+    const zonas = D.ZONAS.filter(z => z.id !== 'online').sort((a, b) => a.nombre.localeCompare(b.nombre));
     const asigSel = new Set(o.asig ? [o.asig] : profe ? profe.asig.slice(0, 1) : []);
     // Profes que llegan antes de que abran las altas: solo correo, barrio y lo que dan
     const esProfe = o.tipo === 'profe';
+    const zonaIni = o.zona || s.zona || (profe && profe.zona) || '';
     dlg.innerHTML = `<button class="dlg-cerrar" type="button" aria-label="Cerrar">×</button>
       <form class="dlg-cuerpo lanza-form" novalidate>
+        ${esProfe || ses() ? '' : `<a class="lz-tira-profe" href="alta-profe.html">${ICO_PROFE}<span>¿Das clases? <b>Crea tu perfil de profe fundador</b></span>${FLECHA}</a>`}
         <p class="kicker">${esProfe ? `Altas de profes: ${esc(L.altasCorto)}` : `Abrimos el ${esc(L.fecha)}`}</p>
         <h2>${esProfe ? 'Te avisamos en cuanto abran las altas.' : profe ? `Te avisamos para reservar con ${esc(profe.nombre.split(' ')[0])}.` : 'Te avisamos antes que a nadie.'}</h2>
-        <p class="suave" style="margin-top:8px">${esProfe ? `Las altas de profes abren el <b>${esc(L.altas)}</b>. Los que estén publicados el ${esc(L.fecha)} serán profes fundadores.`
-          : L.abierto() ? 'Déjanos tu correo y te contamos cuando haya profes de lo que buscas en tu barrio.'
-          : `Las familias apuntadas pueden reservar desde el <b>${esc(L.anticipado)}</b>, tres días antes de abrir a todo el mundo. La primera clase es a prueba: si no encaja, no la pagas.`}</p>
-        ${esProfe ? '<input type="hidden" name="tipo" value="profe">' : `<div class="segmentado-lz" role="radiogroup" aria-label="¿Quién eres?">
-          ${[['familia', 'Madre, padre o tutor'], ['alumno', 'Alumno adulto'], ['kids', 'Kids (Primaria)']].map(([v, t], i) => `<label><input type="radio" name="tipo" value="${v}" ${(s.rol === 'alumno' ? v === 'alumno' : (o.tipo || 'familia') === v) ? 'checked' : ''}><span>${t}</span></label>`).join('')}
+        <p class="lz-sub-dlg">${esProfe ? `Abren el <b>${esc(L.altas)}</b>.` : L.abierto() ? 'Te escribimos cuando haya un profe así en tu barrio.' : `Reservas desde el <b>${esc(L.anticipadoCorto)}</b>, tres días antes que el resto. La primera clase es a prueba.`}</p>
+        ${esProfe ? '<input type="hidden" name="tipo" value="profe">' : `<div class="lz-seg" role="radiogroup" aria-label="Para quién es">
+          ${[['familia', 'Para mi hijo o hija'], ['alumno', 'Para mí'], ['kids', 'Primaria (Kids)']].map(([v, t]) => `<label><input type="radio" name="tipo" value="${v}" ${(s.rol === 'alumno' ? v === 'alumno' : (o.tipo || 'familia') === v) ? 'checked' : ''}><span>${t}</span></label>`).join('')}
         </div>`}
-        <label class="campo"><span>Correo</span><input type="email" name="email" autocomplete="email" required value="${esc(s.email || yaEmail || '')}" placeholder="tucorreo@ejemplo.com"></label>
-        <label class="campo"><span>Nombre <small class="suave">(opcional)</small></span><input name="nombre" autocomplete="given-name" maxlength="80" value="${esc(s.nombre || '')}"></label>
+        <label class="campo"><span>Tu correo</span><input class="entrada" type="email" name="email" autocomplete="email" inputmode="email" required value="${esc(s.email || yaEmail || '')}" placeholder="nombre@correo.com"></label>
         <div class="lanza-2">
-          <label class="campo"><span>Barrio</span><select name="zona" data-nativo><option value="">Elige…</option>${zonas.map(z => `<option value="${z.id}" ${(o.zona || s.zona || (profe && profe.zona)) === z.id ? 'selected' : ''}>${esc(z.nombre)}</option>`).join('')}<option value="online">Me vale online</option></select></label>
-          ${esProfe ? '' : `<label class="campo"><span>Curso</span><select name="curso" data-nativo><option value="">Elige…</option>${U.CURSOS.map(c => `<option ${hijo.curso === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>`}
+          <label class="campo"><span>Barrio</span><select class="entrada" name="zona" data-nativo><option value="">Elige tu zona</option>${zonas.map(z => `<option value="${z.id}" ${zonaIni === z.id ? 'selected' : ''}>${esc(z.nombre)}</option>`).join('')}<option value="online">Me vale online</option></select></label>
+          ${esProfe ? '' : `<label class="campo"><span>Curso</span><select class="entrada" name="curso" data-nativo><option value="">Elige el curso</option>${U.CURSOS.map(c => `<option ${hijo.curso === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>`}
         </div>
-        <p class="lanza-et">${esProfe ? '¿Qué das?' : '¿Qué asignaturas?'} <small class="suave">(las que quieras)</small></p>
-        <div class="lanza-asig">${D.ASIG.map(a => `<button type="button" class="placa-calle" style="--c:${a.c}" data-a="${a.id}" aria-pressed="${asigSel.has(a.id)}">${esc(a.nombre)}</button>`).join('')}</div>
-        <label class="lanza-ok"><input type="checkbox" name="acepto" required> <span>Quiero que ClasUno me escriba para avisarme de la apertura. He leído la <a href="legal.html#privacidad" target="_blank">política de privacidad</a>. Me puedo borrar cuando quiera.</span></label>
+        <details class="lz-mas" ${asigSel.size ? 'open' : ''}><summary>${esProfe ? 'Qué das' : 'Asignaturas'} <small>(opcional)</small></summary>
+          <div class="lanza-asig">${D.ASIG.map(a => `<button type="button" class="placa-calle" style="--c:${a.c}" data-a="${a.id}" aria-pressed="${asigSel.has(a.id)}">${esc(a.nombre)}</button>`).join('')}</div></details>
+        <label class="lz-acepto"><input type="checkbox" name="acepto" required><span class="lz-check" aria-hidden="true"></span><span>Acepto que ClasUno me escriba para avisarme. <a href="legal.html#privacidad" target="_blank">Privacidad</a> · me puedo borrar cuando quiera.</span></label>
         <p class="error" role="alert"></p>
-        <button class="boton" type="submit" style="width:100%">Apuntarme</button>
-        ${esProfe ? '' : '<p class="suave" style="font-size:13px;margin-top:12px;text-align:center">¿Eres profe? <a href="alta-profe.html">Crea tu perfil de profe fundador</a>.</p>'}
+        <button class="boton lz-enviar" type="submit">${esProfe ? 'Avisadme' : 'Apuntarme'}</button>
       </form>`;
     const f = dlg.querySelector('form'), err = f.querySelector('.error');
     dlg.querySelector('.dlg-cerrar').onclick = () => dlg.close();
@@ -55,15 +81,15 @@
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = 'Escribe un correo válido.'; f.email.focus(); return; }
       if (!f.acepto.checked) { err.textContent = 'Marca la casilla para que podamos escribirte.'; return; }
       if (!window.SUPA) { err.textContent = 'No hay conexión con el servidor. Inténtalo en un rato.'; return; }
-      const btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Apuntando…';
+      const btn = f.querySelector('[type=submit]'), txt = btn.textContent; btn.disabled = true; btn.textContent = 'Un momento…';
       try {
-        await SUPA.apuntarme({ email, nombre: f.nombre.value.trim(), tipo: f.tipo.value, zona: f.zona.value === 'online' ? 'Online' : f.zona.value ? SUPA.nombreZonaBD(f.zona.value) : null,
+        await SUPA.apuntarme({ email, nombre: s.nombre || '', tipo: f.tipo.value, zona: f.zona.value === 'online' ? 'Online' : f.zona.value ? SUPA.nombreZonaBD(f.zona.value) : null,
           curso: f.curso ? f.curso.value : null, asignaturas: [...asigSel].map(id => D.asig(id).nombre), profe: profe && profe.real ? profe.id : null, origen: o.origen || pagina });
-      } catch (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = 'Apuntarme'; return; }
+      } catch (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = txt; return; }
       const zonaTxt = f.zona.value && f.zona.value !== 'online' ? D.zona(f.zona.value).nombre : '';
       if (esProfe) {
         dlg.querySelector('.dlg-cuerpo').outerHTML = `<div class="dlg-cuerpo lanza-hecho"><div class="sello-ok">✓</div><h2>¡Hecho!</h2>
-          <p style="margin-top:10px">Te escribimos a <b>${esc(email)}</b> cuando abran las altas, el ${esc(L.altas)}. Ese mismo día puedes crear tu perfil en 10 minutos.</p>
+          <p style="margin-top:10px">Te escribimos a <b>${esc(email)}</b> cuando abran las altas, el ${esc(L.altas)}. Crear el perfil te llevará 5 minutos.</p>
           <p style="margin-top:20px"><button class="boton sec" type="button" data-compartir>Pasárselo a otro profe</button></p></div>`;
         dlg.querySelector('[data-compartir]').onclick = () => compartir('profe');
         return;
@@ -76,7 +102,7 @@
         <ol class="lanza-pasos">
           ${ses() ? '' : '<li><b>Crea tu cuenta ya</b> (un minuto): el día que abramos solo tendrás que elegir hueco.</li>'}
           <li><b>Mientras tanto, gratis:</b> el <a href="deberes.html">corrector de deberes</a> y el plan de estudio para los exámenes.</li>
-          <li><b>Pásaselo a otra familia</b> del cole: si os juntáis 2–4 del mismo curso, el grupo de estudio sale hasta un 50 % más barato.</li>
+          <li><b>Pásaselo a otra familia</b> del cole: en grupo de estudio (2–4 del mismo curso) sale hasta un 50 % más barato.</li>
         </ol>
         <p style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap">${ses() ? '' : '<a class="boton" href="entrar.html?alta=familia">Crear mi cuenta</a>'}
           <button class="boton sec" type="button" data-compartir>Pasárselo a otra familia</button></p>
@@ -84,8 +110,8 @@
       dlg.querySelector('[data-compartir]').onclick = () => compartir('familia');
       pintarFranja();
     };
-    dlg.showModal();
-    if (!f.email.value) f.email.focus();
+    if (!dlg.open) dlg.showModal();
+    if (!f.email.value) setTimeout(() => f.email.focus(), 30);
   }
 
   // Compartir: invitar a otra familia o a otro profe (con el código de quien invita)
@@ -145,7 +171,7 @@
     } else {
       const apuntado = leer('clasuno-apuntado');
       txt = `<b>Abrimos el ${esc(L.fecha)}</b> <span class="lz-sep">·</span> <span class="lz-largo">${dias > 1 ? `Faltan ${dias} días.` : ''} ${L.altasAbiertas() ? 'Los profes ya se están dando de alta.' : `Altas de profes: ${esc(L.altasCorto)}.`}</span>`;
-      acciones = `<a class="lz-boton lz-sec" href="alta-profe.html">Soy profe</a>${apuntado ? '<a class="lz-boton" href="lanzamiento.html">✓ Estás en la lista</a>' : '<button class="lz-boton" type="button" data-apuntarme>Avisadme</button>'}`;
+      acciones = `<a class="lz-boton" href="alta-profe.html">Soy profe<span class="lz-largo"> · date de alta</span></a>${apuntado ? '<a class="lz-boton lz-sec" href="lanzamiento.html">✓ En la lista</a>' : '<button class="lz-boton lz-sec" type="button" data-apuntarme data-elegir data-origen="franja">Avisadme</button>'}`;
     }
     if (!franja) {
       franja = document.createElement('div'); franja.className = 'franja-lz'; franja.setAttribute('role', 'region'); franja.setAttribute('aria-label', 'Lanzamiento');
@@ -159,7 +185,7 @@
   // ---------- Antes de abrir: «Escribir a…» y reservar llevan a la hoja ----------
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-apuntarme]');
-    if (a) { e.preventDefault(); apuntarme({ tipo: a.dataset.tipo || undefined, profe: a.dataset.profe, asig: a.dataset.asig || undefined, zona: a.dataset.zona || undefined, origen: a.dataset.origen }); return; }
+    if (a) { e.preventDefault(); apuntarme({ elegir: 'elegir' in a.dataset, tipo: a.dataset.tipo || undefined, profe: a.dataset.profe, asig: a.dataset.asig || undefined, zona: a.dataset.zona || undefined, origen: a.dataset.origen }); return; }
     const c = e.target.closest('[data-compartir-lz]');
     if (c) { e.preventDefault(); compartir(c.dataset.compartirLz); return; }
     const chat = e.target.closest('a[href*="chat="]');
