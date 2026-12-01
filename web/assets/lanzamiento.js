@@ -68,7 +68,7 @@
         </div>
         <details class="lz-mas" ${asigSel.size ? 'open' : ''}><summary>${esProfe ? 'Qué das' : 'Asignaturas'} <small>(opcional)</small></summary>
           <div class="lanza-asig">${D.ASIG.map(a => `<button type="button" class="placa-calle" style="--c:${a.c}" data-a="${a.id}" aria-pressed="${asigSel.has(a.id)}">${esc(a.nombre)}</button>`).join('')}</div></details>
-        <label class="lz-acepto"><input type="checkbox" name="acepto" required><span class="lz-check" aria-hidden="true"></span><span>Acepto que ClasUno me escriba para avisarme. <a href="legal.html#privacidad" target="_blank">Privacidad</a> · me puedo borrar cuando quiera.</span></label>
+        <label class="lz-acepto"><input type="checkbox" name="acepto" required><span class="lz-casilla" aria-hidden="true"></span><span>Acepto que ClasUno me escriba para avisarme. <a href="legal.html#privacidad" target="_blank">Privacidad</a> · me puedo borrar cuando quiera.</span></label>
         <p class="error" role="alert"></p>
         <button class="boton lz-enviar" type="submit">${esProfe ? 'Avisadme' : 'Apuntarme'}</button>
       </form>`;
