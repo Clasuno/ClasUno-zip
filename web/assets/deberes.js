@@ -92,11 +92,10 @@ window.Deberes = (() => {
 
   async function corregir({ imagenes = [], texto = '', curso = '', asignatura = '', enfoque = 'corregir' }) {
     const r = await llamar({ modo: 'corregir', imagenes: imagenes.map(i => ({ tipo: i.tipo, datos: i.datos })), texto, curso, asignatura, enfoque });
-    if (r.sinIA) return { ok: true, resultado: EJEMPLO, ia: false, imagenesEjemplo: [IMG_EJEMPLO], aviso: 'La corrección automática todavía no está activada en esta versión de la web. Mientras tanto, así es como corrige una hoja de ejemplo.' };
+    if (r.sinIA) return { ...ejemplo(null, asignatura), aviso: 'La corrección automática todavía no está activada en esta versión de la web. Mientras tanto, así es como corrige una hoja de ejemplo.' };
     if (r.ok && r.resultado) return { ok: true, resultado: normalizar(r.resultado), ia: true };
     return { ok: false, error: r.error || 'No se ha podido corregir. Vuelve a intentarlo.' };
   }
-  const ejemplo = () => ({ ok: true, resultado: EJEMPLO, ia: false, imagenesEjemplo: [IMG_EJEMPLO] });
 
   // Por si la IA devuelve algo incompleto: que la web nunca se rompa
   function normalizar(r) {
@@ -116,11 +115,17 @@ window.Deberes = (() => {
       if (!r.sinIA) return { ok: false, error: r.error };
     }
     await espera(700);
-    return { ok: true, respuesta: respuestaEjemplo(ejercicio, pregunta), ia: false };
+    return { ok: true, respuesta: respuestaEjemplo(ejercicio, pregunta, resultado, historial), ia: false };
   }
   // Sin IA: respuestas sacadas de la propia corrección, según lo que pregunte
-  function respuestaEjemplo(e, p) {
+  function respuestaEjemplo(e, p, r = {}, h = []) {
     const t = (p || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const yaDicho = x => h.some(m => m.rol === 'tutor' && m.texto.includes(x));
+    // «Otra pista»: si la pista ya salió, el primer paso (sin llegar a la solución)
+    if (/otra pista|mas pistas?|sigo sin/.test(t) && e.pasos.length) return yaDicho(e.pasos[0]) && e.pasos[1] ? `Vamos un paso más: ${e.pasos[1]}` : `Otra pista: empieza así. ${e.pasos[0]}`;
+    if (/otra forma|otra manera|de otro modo|mas facil|no lo pillo/.test(t) && e.pasos.length) return `Piénsalo así, paso a paso:\n${e.pasos.slice(0, Math.min(3, e.pasos.length)).map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\n¿Te atreves con el resto?`;
+    if (/parecid|ponme uno|otro igual|otro ejercicio|practicar/.test(t) && r.practica && r.practica.length) { const x = r.practica[h.length / 2 % r.practica.length | 0]; return `Prueba este: ${x.enunciado}\n\nCuando lo tengas, compáralo con la solución: ${x.solucion}`; }
+    if (/comprueb|compruebo|verific/.test(t)) { const c = e.pasos.find(s => /comprobaci/i.test(s)); return c || 'Sustituye tu resultado en el enunciado: si los dos lados dan lo mismo, está bien.'; }
     if (/pista|ayuda|empez|no se como/.test(t) && e.pista) return e.pista;
     if (/solucion|resultado|cuanto (da|sale)|respuesta/.test(t)) return `Sale ${e.solucion}. Así:\n${e.pasos.map((s, i) => `${i + 1}. ${s}`).join('\n')}`;
     if (/paso\s*(\d)/.test(t)) { const n = +t.match(/paso\s*(\d)/)[1]; const s = e.pasos[n - 1]; if (s) return `Paso ${n}: ${s}\n\n${e.pasos[n] ? 'Después: ' + e.pasos[n] : 'Y con eso ya está.'}`; }
@@ -129,12 +134,57 @@ window.Deberes = (() => {
     return `${e.por_que || 'Este ejercicio está bien.'}${e.pista ? '\n\nPista: ' + e.pista : ''}\n\n(En el ejemplo respondo con lo que ya está en la corrección. Con el corrector activado, aquí te contesta a cualquier duda.)`;
   }
 
+  /* ---------- Hojas de ejemplo (assets/ejemplos/deberes-ejemplos.js; si no está, la de ecuaciones) ---------- */
+  function ejemplos() {
+    const lista = (Array.isArray(window.DEBERES_EJEMPLOS) ? window.DEBERES_EJEMPLOS : []).filter(x => x && x.resultado && Array.isArray(x.resultado.ejercicios) && Array.isArray(x.lineas));
+    if (lista.length) return lista.map(x => ({ ...x, resultado: normalizar(JSON.parse(JSON.stringify(x.resultado))) }));
+    const r = normalizar(JSON.parse(JSON.stringify(EJEMPLO)));
+    return [{ id: 'mates-3eso', etiqueta: 'Mates · 3º ESO', asignatura: r.asignatura, curso: r.curso, titulo: 'Ecuaciones — ejercicios para el jueves',
+      lineas: r.ejercicios.map(e => ({ numero: e.numero, texto: `${e.enunciado} → ${e.respuesta_alumno}` })), resultado: r }];
+  }
+  // Una hoja de ejemplo ya corregida (por id; si no, la primera, o la de la asignatura pedida)
+  function ejemplo(id, asignatura) {
+    const l = ejemplos(), h = l.find(x => x.id === id) || (asignatura && l.find(x => x.asignatura === asignatura)) || l[0];
+    return { ok: true, resultado: h.resultado, ia: false, hoja: h, imagenesEjemplo: h.id === 'mates-3eso' ? [IMG_EJEMPLO] : [] };
+  }
+
+  /* ---------- ¿Ahora está bien? Compara una respuesta con la solución ---------- */
+  const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[−–—]/g, '-').replace(/[·×]/g, '*').replace(/\s+/g, ' ').trim();
+  // De «3x = 20 − 5 = 15 → x = 5» se queda con lo último: «x = 5»
+  const finalDe = s => { const p = String(s ?? '').split(/→|=>/); return p[p.length - 1].trim(); };
+  const numeros = s => (norm(s).replace(/(\d),(\d)/g, '$1.$2').match(/-?\d+(?:\.\d+)?(?:\s*\/\s*-?\d+(?:\.\d+)?)?/g) || [])
+    .map(x => x.includes('/') ? (+x.split('/')[0]) / (+x.split('/')[1]) : +x).filter(isFinite);
+  // En las respuestas de texto las tildes cuentan («exámen» no es «examen»): aquí no se quitan
+  const palabras = s => String(s ?? '').normalize('NFC').toLowerCase().replace(/[−–—]/g, '-').replace(/[^\p{L}\p{N}' ]/gu, ' ').replace(/\s+/g, ' ').trim();
+  function comprobar(resp, sol) {
+    if (!String(resp || '').trim() || !sol) return null;
+    const fin = finalDe(sol), nS = numeros(fin), nR = numeros(resp);
+    if (nS.length) {
+      const a = [...nS].sort((x, y) => x - y), b = [...nR].sort((x, y) => x - y);
+      const ok = a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 1e-6 * Math.max(1, Math.abs(v)));
+      // Unidades: si la solución las lleva y la respuesta no, se avisa
+      const unidad = (norm(fin).match(/\d\s*([a-z][a-z/²³·*^0-9]*)\s*$/) || [])[1];
+      return { ok, aviso: ok && unidad && !norm(resp).includes(unidad) ? `Está bien, pero pon también las unidades (${unidad}).` : '' };
+    }
+    const a = palabras(fin), b = palabras(resp);
+    return { ok: !!a && (a === b || a.replace(/^(el|la|los|las) /, '') === b.replace(/^(el|la|los|las) /, '')), aviso: '' };
+  }
+  // Solo se ofrece «Inténtalo otra vez» cuando la solución es corta y comparable
+  const reintentable = e => !!e.solucion && finalDe(e.solucion).length <= 60;
+
   /* ---------- Pintar ---------- */
   const ESTADO = {
-    bien: { txt: 'Bien', icono: '✓', cls: 'bien' }, mal: { txt: 'Revisar', icono: '✗', cls: 'mal' }, incompleto: { txt: 'A medias', icono: '…', cls: 'medio' },
+    bien: { txt: 'Bien', icono: '✓', cls: 'bien' }, mal: { txt: 'Revisar', icono: '✗', cls: 'mal' }, incompleto: { txt: 'A medias', icono: '½', cls: 'medio' },
     sin_hacer: { txt: 'Sin hacer', icono: '○', cls: 'medio' }, ilegible: { txt: 'No se lee', icono: '?', cls: 'medio' }
   };
   const cuenta = r => { const n = r.ejercicios.length, b = r.ejercicios.filter(e => e.estado === 'bien').length; return { n, b, mal: r.ejercicios.filter(e => e.estado === 'mal' || e.estado === 'incompleto').length }; };
+  const ICO = {
+    pista: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z"/></svg>',
+    lapiz: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg>',
+    pasos: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/></svg>',
+    flecha: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
+  };
 
   // Recuadros sobre la foto (rojo = revisar, verde = bien). Devuelve los elementos por número de ejercicio.
   async function pintarMarcas(contenedor, r, imagen = 0, { animar = true, alPulsar } = {}) {
@@ -153,39 +203,6 @@ window.Deberes = (() => {
     return marcas;
   }
 
-  // Resumen corto (portada)
-  function htmlResumen(r, { enlace } = {}) {
-    const { n, b } = cuenta(r), max = Math.max(1, ...r.tipos_error.map(t => t.ejercicios.length));
-    return `<p class="corr-meta">${esc(r.asignatura)} · ${esc(r.curso)} · ${esc(r.tema)}</p>
-      <div class="corr-nota"><b>${b}<small>/${n}</small></b><span>bien a la primera</span></div>
-      ${r.tipos_error.map(t => `<div class="corr-tipo"><b>${esc(t.tipo)}</b><span>${t.ejercicios.length} ${t.ejercicios.length === 1 ? 'fallo' : 'fallos'} · ej. ${t.ejercicios.map(esc).join(', ')}</span><i><span data-w="${t.ejercicios.length / max * 100}"></span></i></div>`).join('')}
-      <div class="corr-empezar"><b>Por dónde empezar:</b> ${esc(r.por_donde_empezar)}</div>
-      <p class="corr-acciones">${enlace ? `<a class="boton peq" href="${enlace}">Ver la explicación de cada ejercicio</a>` : ''}<a class="boton sec peq" href="buscar.html?asig=${esc(r.asig_id && r.asig_id !== 'otra' ? r.asig_id : '')}">Profes que lo trabajan</a></p>`;
-  }
-
-  // Tarjeta de un ejercicio (página completa)
-  function htmlEjercicio(e, enfoque) {
-    const est = ESTADO[e.estado] || ESTADO.ilegible, revisar = est.cls !== 'bien';
-    return `<article class="hoja corr-ej ${est.cls}" id="ej-${esc(e.numero)}" data-ej="${esc(e.numero)}">
-      <header><span class="corr-num">${esc(e.numero)}</span><span class="corr-estado ${est.cls}">${est.icono} ${est.txt}</span>${e.tipo_error ? `<span class="corr-etq">${esc(e.tipo_error)}</span>` : ''}</header>
-      <p class="corr-enun">${esc(e.enunciado)}</p>
-      ${e.respuesta_alumno ? `<p class="corr-lin"><small>Tu respuesta</small>${marcarFallo(e.respuesta_alumno, e.donde_falla)}</p>` : ''}
-      ${revisar && e.por_que ? `<p class="corr-porque">${esc(e.por_que)}</p>` : ''}
-      ${!revisar && e.por_que ? `<p class="corr-ok">${esc(e.por_que)}</p>` : ''}
-      ${e.duda ? `<p class="corr-duda">⚠️ ${esc(e.duda)}</p>` : ''}
-      <div class="corr-botones">
-        ${e.pista ? `<button type="button" class="boton sec peq" data-accion="pista">💡 Pista</button>` : ''}
-        ${e.pasos.length ? `<button type="button" class="boton ${revisar ? '' : 'sec'} peq" data-accion="pasos">${revisar ? 'Ver la explicación paso a paso' : 'Ver cómo se hace'}</button>` : ''}
-        <button type="button" class="boton sec peq" data-accion="duda">Preguntar una duda</button>
-      </div>
-      ${e.pista ? `<div class="corr-pista" hidden>💡 ${esc(e.pista)}</div>` : ''}
-      ${e.pasos.length ? `<ol class="corr-pasos" hidden>${e.pasos.map(p => `<li>${esc(p)}</li>`).join('')}</ol>${e.solucion ? `<p class="corr-sol" hidden>Solución: <b>${esc(e.solucion)}</b></p>` : ''}` : ''}
-      <div class="corr-chat" hidden><div class="corr-mensajes"></div>
-        <form class="corr-pregunta"><input class="entrada" placeholder="${revisar ? 'Ej.: ¿por qué cambia el signo?' : 'Pregunta lo que quieras de este ejercicio'}" aria-label="Tu pregunta sobre el ejercicio ${esc(e.numero)}" maxlength="500"><button class="boton peq">Preguntar</button></form>
-        <div class="corr-sugerencias">${(revisar ? ['No entiendo por qué está mal', 'Dame otra pista', '¿Cuál es la solución?'] : ['¿Hay otra forma de hacerlo?', '¿Cómo lo compruebo?']).map(s => `<button type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-      </div>
-    </article>`;
-  }
   // Subraya en la respuesta del alumno el trozo donde falla
   function marcarFallo(resp, fallo) {
     const r = esc(resp); if (!fallo) return r;
@@ -193,76 +210,168 @@ window.Deberes = (() => {
     return i < 0 ? r : r.slice(0, i) + `<mark>${f}</mark>` + r.slice(i + f.length);
   }
 
-  // Corrección completa: resumen + ejercicios + práctica (deberes.html)
-  function pintarCorreccion(cont, res, { enfoque = 'corregir', alElegir } = {}) {
-    const r = res.resultado;
-    if (!r.es_tarea) { cont.innerHTML = `<div class="hoja corr-vacio"><h3>Eso no parecen deberes</h3><p class="suave">${esc(r.mensaje || 'Haz una foto a la hoja de ejercicios, con buena luz y de frente.')}</p></div>`; return; }
-    const { n, b, mal } = cuenta(r), max = Math.max(1, ...r.tipos_error.map(t => t.ejercicios.length));
-    cont.innerHTML = `
-      ${res.aviso ? `<div class="corr-aviso">${esc(res.aviso)}</div>` : ''}
-      <section class="hoja corr-resumen">
-        <p class="corr-meta">${res.ia ? '<span class="corr-ia">Corregido</span>' : '<span class="corr-ia ej">Ejemplo</span>'} ${esc(r.asignatura)} · ${esc(r.curso)} · ${esc(r.tema)}</p>
-        <div class="corr-cabeza">
-          <div class="corr-nota"><b>${b}<small>/${n}</small></b><span>bien a la primera</span></div>
-          <p class="corr-res">${esc(r.resumen)}</p>
-        </div>
-        ${r.tipos_error.length ? `<h4>Qué falla</h4>${r.tipos_error.map(t => `<div class="corr-tipo"><b>${esc(t.tipo)}</b><span>${t.ejercicios.length} ${t.ejercicios.length === 1 ? 'fallo' : 'fallos'} · ej. ${t.ejercicios.map(x => `<a href="#ej-${esc(x)}">${esc(x)}</a>`).join(', ')}</span><i><span data-w="${t.ejercicios.length / max * 100}"></span></i><p>${esc(t.explicacion)}</p></div>`).join('')}` : ''}
-        <div class="corr-empezar"><b>Por dónde empezar:</b> ${esc(r.por_donde_empezar)}</div>
-        ${r.lo_que_hace_bien ? `<p class="corr-bien"><b>Lo que haces bien:</b> ${esc(r.lo_que_hace_bien)}</p>` : ''}
-        ${r.para_la_familia ? `<details class="corr-familia"><summary>Resumen para la familia</summary><p>${esc(r.para_la_familia)}</p></details>` : ''}
-      </section>
-      <div class="corr-filtro" role="tablist">
-        <button type="button" data-f="todos" aria-pressed="true">Todos (${n})</button>
-        <button type="button" data-f="revisar" aria-pressed="false">Para revisar (${n - b})</button>
-        <button type="button" data-f="bien" aria-pressed="false">Bien (${b})</button>
-      </div>
-      <div class="corr-lista">${r.ejercicios.map(e => htmlEjercicio(e, enfoque)).join('')}</div>
-      ${r.practica.length ? `<section class="corr-practica"><h3>Practica ${mal ? 'lo que ha fallado' : 'un poco más'}</h3><p class="suave">Ejercicios parecidos para afianzarlo. Hazlos en un papel y luego comprueba.</p>
-        <div class="corr-prac">${r.practica.map((p, i) => `<div class="hoja"><small>Ejercicio ${i + 1}</small><p class="corr-enun">${esc(p.enunciado)}</p><button type="button" class="enlace-btn" data-sol>Ver solución</button><p class="corr-sol" hidden>${esc(p.solucion)}</p></div>`).join('')}</div></section>` : ''}
-      <section class="hoja corr-cta"><div><h3>¿Le cuesta ${esc((r.tipos_error[0] && r.tipos_error[0].tipo || r.tema || 'esto').toLowerCase())}?</h3><p class="suave">Un profe de tu barrio lo trabaja con él en un par de clases, y la primera es a prueba.</p></div><a class="boton" href="buscar.html${r.asig_id && r.asig_id !== 'otra' ? '?asig=' + esc(r.asig_id) : ''}">Ver profes</a></section>`;
+  // Marcador redondo: cuántos bien de cuántos
+  const anillo = (b, n) => `<div class="cx-anillo" style="--p:${n ? b / n : 0}" role="img" aria-label="${b} de ${n} bien a la primera"><div class="cx-anillo-c"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="cx-anillo-v" cx="60" cy="60" r="52" pathLength="1"/></svg><b>${b}<small>/${n}</small></b></div><span>bien a la primera</span></div>`;
 
-    requestAnimationFrame(() => cont.querySelectorAll('[data-w]').forEach(s => s.style.width = s.dataset.w + '%'));
+  // Resumen corto (portada)
+  function htmlResumen(r) {
+    const { n, b } = cuenta(r);
+    return `<div class="cx-res-cab">${anillo(b, n)}<div><p class="cx-meta">${esc(r.asignatura)} · ${esc(r.curso)}${r.tema ? ' · ' + esc(r.tema) : ''}</p><p class="cx-res-txt">${esc(r.resumen)}</p></div></div>`;
+  }
+
+  // Tarjeta de un ejercicio
+  function htmlEjercicio(e, abierto) {
+    const est = ESTADO[e.estado] || ESTADO.ilegible, revisar = est.cls !== 'bien', n = esc(e.numero);
+    return `<article class="cx-ej ${est.cls}${abierto ? ' abierto' : ''}" id="ej-${n}" data-ej="${n}">
+      <button type="button" class="cx-ej-cab" aria-expanded="${!!abierto}" aria-controls="ejc-${n}">
+        <span class="cx-ej-num">${n}</span>
+        <span class="cx-ej-enun">${esc(e.enunciado || 'Ejercicio ' + e.numero)}</span>
+        <span class="cx-estado ${est.cls}"><i aria-hidden="true">${est.icono}</i> ${est.txt}</span>
+        <span class="cx-flecha">${ICO.flecha}</span>
+      </button>
+      <div class="cx-ej-cuerpo" id="ejc-${n}"><div class="cx-ej-dentro">
+        ${e.respuesta_alumno ? `<div class="cx-resp"><small>Lo que has puesto</small><p>${marcarFallo(e.respuesta_alumno, e.donde_falla)}</p></div>` : ''}
+        ${revisar && e.por_que ? `<div class="cx-porque"><small>${esc(e.tipo_error || 'Dónde está el fallo')}</small><p>${esc(e.por_que)}</p></div>` : ''}
+        ${!revisar && e.por_que ? `<p class="cx-ok">${esc(e.por_que)}</p>` : ''}
+        ${e.duda ? `<p class="cx-duda">${esc(e.duda)}</p>` : ''}
+        <div class="cx-acciones">
+          ${e.pista ? `<button type="button" class="cx-btn" data-accion="pista" aria-expanded="false">${ICO.pista}Pista</button>` : ''}
+          ${revisar && reintentable(e) ? `<button type="button" class="cx-btn" data-accion="reintentar" aria-expanded="false">${ICO.lapiz}Inténtalo otra vez</button>` : ''}
+          ${e.pasos.length ? `<button type="button" class="cx-btn" data-accion="pasos" aria-expanded="false">${ICO.pasos}${revisar ? 'Paso a paso' : 'Cómo se hace'}</button>` : ''}
+          <button type="button" class="cx-btn" data-accion="duda">${ICO.chat}Pregúntale</button>
+        </div>
+        ${e.pista ? `<div class="cx-pista" hidden><b>Pista</b><p>${esc(e.pista)}</p></div>` : ''}
+        ${revisar && reintentable(e) ? `<form class="cx-reintento" hidden><label for="re-${n}">Tu nueva respuesta</label><div class="cx-fila-resp"><input class="entrada" id="re-${n}" autocomplete="off" placeholder="Escríbela aquí" maxlength="200"><button class="boton peq">Comprobar</button></div><p class="cx-feedback" role="status"></p></form>` : ''}
+        ${e.pasos.length ? `<div class="cx-pasos" hidden><ol>${e.pasos.map((p, i) => `<li${i ? ' hidden' : ''}>${esc(p)}</li>`).join('')}</ol>
+          <div class="cx-pasos-pie">${e.pasos.length > 1 ? `<button type="button" class="boton sec peq" data-accion="siguiente">Siguiente paso</button><button type="button" class="enlace-btn" data-accion="todos">Verlos todos</button><span class="cx-cuantos">1 de ${e.pasos.length}</span>` : ''}</div>
+          ${e.solucion ? `<p class="cx-sol"${e.pasos.length > 1 ? ' hidden' : ''}>Solución: <b>${esc(e.solucion)}</b></p>` : ''}</div>` : ''}
+      </div></div>
+    </article>`;
+  }
+
+  /* ---------- Pregúntale: el chat de dudas de cada ejercicio, en un panel lateral ---------- */
+  let chat = null;
+  function abrirChat({ resultado, ejercicio, ia, historiales }) {
+    if (!chat) {
+      chat = document.createElement('dialog'); chat.className = 'cx-chat'; chat.setAttribute('aria-label', 'Preguntas sobre el ejercicio');
+      document.body.append(chat);
+      chat.addEventListener('click', ev => { if (ev.target === chat) chat.close(); });
+    }
+    const e = ejercicio, revisar = e.estado !== 'bien', h = historiales[e.numero] = historiales[e.numero] || [];
+    const sugerencias = revisar ? ['No entiendo por qué está mal', 'Dame otra pista', 'Explícamelo de otra forma', '¿Cuál es la solución?'] : ['¿Hay otra forma de hacerlo?', '¿Cómo lo compruebo?', 'Ponme uno parecido'];
+    const burbuja = (rol, t) => `<div class="cx-msj ${rol}">${esc(t).replace(/\n/g, '<br>')}</div>`;
+    chat.innerHTML = `<div class="cx-chat-caja">
+      <header class="cx-chat-cab"><div><small>Pregúntale · ejercicio ${esc(e.numero)}</small><b>${esc(e.enunciado || '')}</b></div><button type="button" class="cx-chat-x" aria-label="Cerrar">×</button></header>
+      <div class="cx-chat-msjs" aria-live="polite">${burbuja('tutor', revisar ? `¿Qué no te cuadra del ejercicio ${e.numero}? Pregúntame lo que quieras: por qué está mal, otra pista o que te lo explique de otra forma. No te doy la solución a la primera: primero lo pensamos juntos.` : `Este lo tienes bien. Si quieres, te enseño otra forma de hacerlo o cómo comprobarlo.`)}${h.map(m => burbuja(m.rol === 'alumno' ? 'yo' : 'tutor', m.texto)).join('')}</div>
+      <div class="cx-chat-sug">${sugerencias.map(s => `<button type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+      <form class="cx-chat-form"><input class="entrada" placeholder="Escribe tu duda…" aria-label="Tu duda" maxlength="500" autocomplete="off"><button class="boton">Enviar</button></form>
+    </div>`;
+    const msjs = chat.querySelector('.cx-chat-msjs'), inp = chat.querySelector('input'), btn = chat.querySelector('.cx-chat-form .boton');
+    chat.querySelector('.cx-chat-x').onclick = () => chat.close();
+    let ocupado = false;
+    async function enviar(texto) {
+      if (ocupado || !texto) return; ocupado = true; btn.disabled = true;
+      msjs.insertAdjacentHTML('beforeend', burbuja('yo', texto) + '<div class="cx-msj tutor escribiendo"><i></i><i></i><i></i></div>');
+      msjs.scrollTop = msjs.scrollHeight;
+      const out = await preguntar({ resultado, ejercicio: e, historial: h, pregunta: texto, ia });
+      msjs.querySelector('.escribiendo').remove();
+      const resp = out.ok ? out.respuesta : (out.error || 'No he podido responder. Prueba otra vez.');
+      msjs.insertAdjacentHTML('beforeend', out.ok ? burbuja('tutor', resp) : `<div class="cx-msj tutor error">${esc(resp)}</div>`);
+      if (out.ok) h.push({ rol: 'alumno', texto }, { rol: 'tutor', texto: resp });
+      msjs.scrollTop = msjs.scrollHeight; ocupado = false; btn.disabled = false; inp.focus();
+    }
+    chat.querySelector('.cx-chat-sug').onclick = ev => { const b = ev.target.closest('[data-sug]'); if (b) enviar(b.dataset.sug); };
+    chat.querySelector('.cx-chat-form').onsubmit = ev => { ev.preventDefault(); const t = inp.value.trim(); inp.value = ''; enviar(t); };
+    chat.showModal(); msjs.scrollTop = msjs.scrollHeight;
+    setTimeout(() => inp.focus({ preventScroll: true }), 60);
+  }
+
+  // Corrección completa: resumen + ejercicios + práctica. Devuelve { abrir(n) } para ir a un ejercicio desde la hoja.
+  function pintarCorreccion(cont, res, { alElegir } = {}) {
+    const r = res.resultado;
+    if (!r.es_tarea) { cont.innerHTML = `<div class="hoja cx-vacio"><h3>Eso no parecen deberes</h3><p class="suave">${esc(r.mensaje || 'Haz una foto a la hoja de ejercicios, con buena luz y de frente.')}</p></div>`; return { abrir() {} }; }
+    const { n, b, mal } = cuenta(r);
+    const primeroMal = (r.ejercicios.find(e => e.estado !== 'bien') || {}).numero;
+    const familia = r.para_la_familia || '';
+    cont.innerHTML = `
+      ${res.aviso ? `<div class="cx-aviso">${esc(res.aviso)}</div>` : ''}
+      <section class="cx-resumen">
+        <div class="cx-res-cab">${anillo(b, n)}
+          <div><p class="cx-meta">${res.ia ? '<span class="cx-chip">Corregido</span>' : '<span class="cx-chip ej">Ejemplo</span>'} ${esc(r.asignatura)} · ${esc(r.curso)}${r.tema ? ' · ' + esc(r.tema) : ''}</p>
+            <p class="cx-res-txt">${esc(r.resumen)}</p></div></div>
+        ${r.tipos_error.length ? `<div class="cx-fallos"><h4>Lo que más se repite</h4>${r.tipos_error.map(t => `<div class="cx-fallo"><div><b>${esc(t.tipo)}</b><span>${(t.ejercicios || []).map(x => `<button type="button" class="cx-ir" data-ir="${esc(x)}" aria-label="Ir al ejercicio ${esc(x)}">${esc(x)}</button>`).join('')}</span></div>${t.explicacion ? `<p>${esc(t.explicacion)}</p>` : ''}</div>`).join('')}</div>` : ''}
+        ${r.por_donde_empezar ? `<div class="cx-empezar"><b>Por dónde empezar</b><p>${esc(r.por_donde_empezar)}</p></div>` : ''}
+        ${r.lo_que_hace_bien ? `<div class="cx-bien"><b>Lo que haces bien</b><p>${esc(r.lo_que_hace_bien)}</p></div>` : ''}
+      </section>
+      <div class="cx-filtro" role="group" aria-label="Qué ejercicios ver">
+        <button type="button" data-f="todos" aria-pressed="true">Todos <span>${n}</span></button>
+        <button type="button" data-f="revisar" aria-pressed="false">Para revisar <span>${n - b}</span></button>
+        <button type="button" data-f="bien" aria-pressed="false">Bien <span>${b}</span></button>
+      </div>
+      <div class="cx-lista">${r.ejercicios.map(e => htmlEjercicio(e, e.numero === primeroMal)).join('')}</div>
+      ${r.practica.length ? `<section class="cx-practica"><h3>Practica ${mal ? 'lo que ha fallado' : 'un poco más'}</h3><p class="suave">Ejercicios parecidos. Hazlos en un papel, escribe el resultado y compruébalo.</p>
+        <div class="cx-prac">${r.practica.map((p, i) => `<form class="cx-prac-item" data-p="${i}"><small>Ejercicio ${i + 1}</small><p class="cx-prac-enun">${esc(p.enunciado)}</p>
+          <div class="cx-fila-resp"><input class="entrada" placeholder="Tu resultado" aria-label="Tu resultado del ejercicio ${i + 1}" autocomplete="off" maxlength="200"><button class="boton sec peq">Comprobar</button></div>
+          <p class="cx-feedback" role="status"></p><button type="button" class="enlace-btn" data-sol>Ver solución</button><p class="cx-sol" hidden>${esc(p.solucion)}</p></form>`).join('')}</div></section>` : ''}
+      ${familia ? `<section class="cx-familia"><div><b>Para la familia</b><p>${esc(familia)}</p></div><button type="button" class="boton sec peq" data-copiar-familia>Copiar para mandarlo</button></section>` : ''}
+      <section class="cx-cta"><div><h3>¿Le cuesta ${esc((r.tipos_error[0] && r.tipos_error[0].tipo || r.tema || 'esto').toLowerCase())}?</h3><p class="suave">Un profe de tu barrio lo trabaja contigo en un par de clases. La primera es a prueba.</p></div><a class="boton" href="buscar.html${r.asig_id && r.asig_id !== 'otra' ? '?asig=' + esc(r.asig_id) : ''}">Ver profes</a></section>`;
+
     const historiales = {};
-    // Filtros
-    cont.querySelector('.corr-filtro').onclick = ev => {
+    const art = num => cont.querySelector(`.cx-ej[data-ej="${CSS.escape(String(num))}"]`);
+    function abrir(num, { desplazar = true } = {}) {
+      const a = art(num); if (!a) return;
+      if (a.hidden) { cont.querySelector('.cx-filtro [data-f="todos"]').click(); }
+      a.classList.add('abierto'); a.querySelector('.cx-ej-cab').setAttribute('aria-expanded', 'true');
+      cont.querySelectorAll('.cx-ej.foco').forEach(x => x.classList.remove('foco')); a.classList.add('foco');
+      if (desplazar) a.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    cont.querySelector('.cx-filtro').onclick = ev => {
       const bt = ev.target.closest('[data-f]'); if (!bt) return;
-      cont.querySelectorAll('.corr-filtro button').forEach(x => x.setAttribute('aria-pressed', x === bt));
-      cont.querySelectorAll('.corr-ej').forEach(a => a.hidden = bt.dataset.f === 'revisar' ? a.classList.contains('bien') : bt.dataset.f === 'bien' ? !a.classList.contains('bien') : false);
+      cont.querySelectorAll('.cx-filtro button').forEach(x => x.setAttribute('aria-pressed', x === bt));
+      cont.querySelectorAll('.cx-ej').forEach(a => a.hidden = bt.dataset.f === 'revisar' ? a.classList.contains('bien') : bt.dataset.f === 'bien' ? !a.classList.contains('bien') : false);
     };
-    // Botones de cada ejercicio
-    cont.onclick = async ev => {
+    const comprobarEn = (form, sol, okTxt) => {
+      const inp = form.querySelector('input'), fb = form.querySelector('.cx-feedback'), c = comprobar(inp.value, sol);
+      if (!c) { fb.className = 'cx-feedback'; fb.textContent = 'Escribe tu respuesta.'; inp.focus(); return null; }
+      fb.className = 'cx-feedback ' + (c.ok ? 'si' : 'no');
+      fb.textContent = c.ok ? (c.aviso || okTxt) : 'Todavía no. Mira la pista o el paso a paso y vuelve a probar.';
+      if (c.ok) { form.classList.add('resuelto'); inp.blur(); }
+      return c.ok;
+    };
+    cont.addEventListener('click', ev => {
+      const ir = ev.target.closest('[data-ir]'); if (ir) { abrir(ir.dataset.ir); if (alElegir) alElegir(ir.dataset.ir); return; }
       const sol = ev.target.closest('[data-sol]');
       if (sol) { const p = sol.nextElementSibling; p.hidden = !p.hidden; sol.textContent = p.hidden ? 'Ver solución' : 'Ocultar solución'; return; }
-      const art = ev.target.closest('.corr-ej'); if (!art) return;
-      const e = r.ejercicios.find(x => x.numero === art.dataset.ej);
-      if (alElegir && !ev.target.closest('button, input, a, form')) alElegir(e.numero);
-      const acc = ev.target.closest('[data-accion]');
-      if (acc) {
-        const a = acc.dataset.accion;
-        if (a === 'pista') { const p = art.querySelector('.corr-pista'); p.hidden = !p.hidden; }
-        if (a === 'pasos') { const ol = art.querySelector('.corr-pasos'), s = art.querySelector('.corr-sol'); const ver = ol.hidden; ol.hidden = !ver; if (s) s.hidden = !ver; acc.textContent = ver ? 'Ocultar la explicación' : (art.classList.contains('bien') ? 'Ver cómo se hace' : 'Ver la explicación paso a paso'); if (ver) ol.querySelectorAll('li').forEach((li, i) => li.style.animationDelay = i * 90 + 'ms'); }
-        if (a === 'duda') { const ch = art.querySelector('.corr-chat'); ch.hidden = !ch.hidden; if (!ch.hidden) ch.querySelector('input').focus(); }
-        if (alElegir) alElegir(e.numero);
-        return;
+      const cf = ev.target.closest('[data-copiar-familia]');
+      if (cf) { navigator.clipboard && navigator.clipboard.writeText(`${r.asignatura} · ${r.tema || ''}\n${familia}`).then(() => window.U && U.tostada('Copiado: pégalo donde quieras'), () => {}); return; }
+      const a = ev.target.closest('.cx-ej'); if (!a) return;
+      const e = r.ejercicios.find(x => x.numero === a.dataset.ej);
+      const cab = ev.target.closest('.cx-ej-cab');
+      if (cab) { const ab = !a.classList.contains('abierto'); a.classList.toggle('abierto', ab); cab.setAttribute('aria-expanded', ab); if (ab && alElegir) alElegir(e.numero); return; }
+      const acc = ev.target.closest('[data-accion]'); if (!acc) return;
+      const que = acc.dataset.accion;
+      const alternar = (sel, boton) => { const x = a.querySelector(sel); x.hidden = !x.hidden; if (boton) boton.setAttribute('aria-expanded', !x.hidden); return !x.hidden; };
+      if (que === 'pista') alternar('.cx-pista', acc);
+      if (que === 'reintentar') { if (alternar('.cx-reintento', acc)) a.querySelector('.cx-reintento input').focus(); }
+      if (que === 'pasos') alternar('.cx-pasos', acc);
+      if (que === 'siguiente' || que === 'todos') {
+        const ocultos = [...a.querySelectorAll('.cx-pasos li[hidden]')];
+        (que === 'todos' ? ocultos : ocultos.slice(0, 1)).forEach(li => { li.hidden = false; li.classList.add('nuevo'); });
+        const quedan = a.querySelectorAll('.cx-pasos li[hidden]').length, total = a.querySelectorAll('.cx-pasos li').length;
+        const cu = a.querySelector('.cx-cuantos'); if (cu) cu.textContent = `${total - quedan} de ${total}`;
+        if (!quedan) { a.querySelector('.cx-pasos-pie').hidden = true; const s = a.querySelector('.cx-sol'); if (s) s.hidden = false; }
       }
-      const sug = ev.target.closest('[data-sug]'); if (sug) enviar(art, e, sug.dataset.sug);
-    };
-    cont.addEventListener('submit', ev => {
-      const f = ev.target.closest('.corr-pregunta'); if (!f) return; ev.preventDefault();
-      const art = f.closest('.corr-ej'), e = r.ejercicios.find(x => x.numero === art.dataset.ej), inp = f.querySelector('input');
-      const t = inp.value.trim(); if (!t) return; inp.value = ''; enviar(art, e, t);
+      if (que === 'duda') abrirChat({ resultado: r, ejercicio: e, ia: res.ia, historiales });
+      if (alElegir) alElegir(e.numero);
     });
-    async function enviar(art, e, texto) {
-      const caja = art.querySelector('.corr-mensajes'), h = historiales[e.numero] = historiales[e.numero] || [];
-      caja.insertAdjacentHTML('beforeend', `<div class="corr-msj yo">${esc(texto)}</div><div class="corr-msj tutor escribiendo"><i></i><i></i><i></i></div>`);
-      caja.scrollTop = caja.scrollHeight;
-      const out = await preguntar({ resultado: r, ejercicio: e, historial: h, pregunta: texto, ia: res.ia });
-      caja.querySelector('.escribiendo').remove();
-      const resp = out.ok ? out.respuesta : (out.error || 'No he podido responder. Prueba otra vez.');
-      caja.insertAdjacentHTML('beforeend', `<div class="corr-msj tutor${out.ok ? '' : ' error'}">${esc(resp).replace(/\n/g, '<br>')}</div>`);
-      if (out.ok) h.push({ rol: 'alumno', texto }, { rol: 'tutor', texto: resp });
-      caja.scrollTop = caja.scrollHeight;
-    }
+    cont.addEventListener('submit', ev => {
+      ev.preventDefault();
+      const re = ev.target.closest('.cx-reintento');
+      if (re) { const a = re.closest('.cx-ej'), e = r.ejercicios.find(x => x.numero === a.dataset.ej); if (comprobarEn(re, e.solucion, '¡Ahora sí! Está bien.')) a.classList.add('arreglado'); return; }
+      const pr = ev.target.closest('.cx-prac-item');
+      if (pr) comprobarEn(pr, r.practica[+pr.dataset.p].solucion, '¡Bien! Es correcto.');
+    });
+    return { abrir };
   }
 
   // Mensajes mientras corrige (la IA tarda 20–60 s en una hoja)
@@ -274,5 +383,6 @@ window.Deberes = (() => {
     return () => { clearInterval(a); clearInterval(b); };
   }
 
-  return { EJEMPLO, IMG_EJEMPLO, prepararFoto, corregir, ejemplo, preguntar, pintarMarcas, htmlResumen, pintarCorreccion, progreso, ESTADO, cuenta, esc, llamarIA: llamar };
+
+  return { EJEMPLO, IMG_EJEMPLO, ejemplos, ejemplo, prepararFoto, corregir, preguntar, comprobar, pintarMarcas, htmlResumen, pintarCorreccion, abrirChat, progreso, ESTADO, cuenta, esc, llamarIA: llamar };
 })();

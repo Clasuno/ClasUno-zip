@@ -4,14 +4,14 @@
    - Letra, librerías de fuera y fotos: la copia guardada al instante y se actualiza por detrás.
    - Supabase (datos, cuentas, chat) y cualquier envío (POST…) no se tocan nunca: siempre van a la red.
    Al cambiar algo importante de este archivo, sube VERSION para que los móviles tiren la caché vieja. */
-const VERSION = 'clasuno-app-6';
+const VERSION = 'clasuno-app-7';
 const BASE = VERSION + '-base', PAGINAS = VERSION + '-paginas', RECURSOS = VERSION + '-recursos', FOTOS = VERSION + '-fotos';
 
 const PRECARGA = [
   './', 'index.html', 'buscar.html', 'panel.html', 'deberes.html', 'grupos.html', 'entrar.html', 'profe.html', 'grupo.html',
   'ayuda.html', 'como-se-paga.html', 'dar-clases.html', 'kids.html', 'lanzamiento.html', 'legal.html', 'alta-profe.html', 'sin-conexion.html',
   'assets/estilo.css', 'assets/comun.js', 'assets/datos.js', 'assets/supa.js', 'assets/mapa.js', 'assets/ia.js', 'assets/plan.js',
-  'assets/deberes.js', 'assets/corrector.js', 'assets/app.js', 'assets/uno.js', 'assets/lanzamiento.js',
+  'assets/deberes.js', 'assets/corrector.js', 'assets/app.js', 'assets/uno.js', 'assets/lanzamiento.js', 'assets/cuaderno.js', 'assets/ejemplos/deberes-ejemplos.js',
   'assets/marca/icono.svg', 'assets/marca/icono-32.png', 'assets/marca/icono-192.png', 'assets/marca/icono-512.png', 'assets/marca/icono-apple.png',
   'manifest.webmanifest'
 ];

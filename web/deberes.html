@@ -3,45 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Corregir deberes</title>
-<meta name="description" content="Haz una foto a los deberes o al examen: te dice qué está bien, en qué paso falla cada ejercicio y te lo explica paso a paso, con ejercicios para practicar.">
+<title>Corregir deberes · ClasUno</title>
+<meta name="description" content="Haz una foto a los deberes: te dice qué está bien, en qué paso falla cada ejercicio, te da una pista para que lo vuelvas a intentar y te lo explica paso a paso. Gratis.">
 <meta property="og:title" content="Corrige los deberes con una foto · ClasUno">
-<meta property="og:description" content="Qué está bien, en qué paso falla y la explicación paso a paso. Gratis.">
+<meta property="og:description" content="Qué está bien, en qué paso falla, una pista para volver a intentarlo y la explicación paso a paso. Gratis.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Geist:wght@300..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Geist:wght@300..800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1211" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
-.cab-deb{padding:52px 0 30px;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:end}
-.cab-deb h1{font-size:var(--t-pagina)}
-@media (max-width:980px){.cab-deb{grid-template-columns:1fr}}
+.deb-cab{padding:clamp(34px,6vw,64px) 0 clamp(22px,3vw,34px)}
+.deb-cab h1{font-family:var(--serif);font-weight:450;font-size:clamp(38px,5.4vw,68px);letter-spacing:-.035em;line-height:1.02;max-width:900px}
+.deb-cab h1 em{font-style:italic;color:var(--tomate)}
+.deb-cab p{font-size:clamp(16px,1.6vw,19px);color:var(--tinta-2);max-width:640px;margin-top:16px}
+.deb-sellos{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.deb-sellos span{font-size:13.5px;font-weight:550;color:var(--tinta-2);border:1px solid var(--linea);border-radius:99px;padding:5px 12px;background:var(--hoja)}
 </style>
 </head>
 <body>
 <main>
-  <section class="envoltura cab-deb">
-    <div>
-      <p class="kicker">Corrector de deberes</p>
-      <h1>Haz una foto a los deberes. Te dice qué está bien, dónde falla y te lo explica.</h1>
-    </div>
-    <p class="suave" style="font-size:18px">Resuelve cada ejercicio desde cero, encuentra el paso exacto donde está el fallo y te lo explica con palabras sencillas. Primero una pista; si hace falta, la explicación entera. Y si te queda una duda, pregúntale.</p>
+  <section class="envoltura deb-cab">
+    <p class="kicker">Corrector de deberes · gratis</p>
+    <h1>Te lo corrige como un buen profe: <em>dónde falla, por qué</em> y cómo se hace.</h1>
+    <p>Haz una foto a la hoja. Marca cada ejercicio, subraya el paso exacto del fallo y te da una pista para que lo vuelvas a intentar tú antes de ver la solución.</p>
+    <div class="deb-sellos"><span>Primaria, ESO y Bachillerato</span><span>Mates, Física, Inglés, Lengua y más</span><span>Las fotos no se guardan</span></div>
   </section>
 
-  <section class="envoltura" id="corrector" aria-label="Corrector de deberes"></section>
+  <section class="envoltura" id="corrector" aria-label="Corrector de deberes" style="padding-bottom:80px"></section>
 </main>
 
 <script src="assets/datos.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
+<script src="assets/ejemplos/deberes-ejemplos.js"></script>
 <script src="assets/deberes.js"></script>
+<script src="assets/cuaderno.js"></script>
 <script src="assets/corrector.js"></script>
 <script>
-  // Si se llega desde la portada con una corrección ya hecha, se enseña; con ?ejemplo=1, la hoja de ejemplo
+  // Si se llega desde la portada con una corrección ya hecha, se enseña; con ?ejemplo=1 (o ?ejemplo=<id>), una hoja de ejemplo
   (() => {
     let curso = null; try { const s = U.sesion(); const h = s && s.hijos && s.hijos[0]; if (h && Corrector.CURSOS.includes(h.curso)) curso = h.curso; } catch (e) {}
-    Corrector.montar(document.getElementById("corrector"), { curso, desdePortada: true, ejemplo: U.param("ejemplo") === "1" });
+    const ej = U.param('ejemplo');
+    Corrector.montar(document.getElementById('corrector'), { curso, desdePortada: true, ejemplo: ej ? (ej === '1' ? true : ej) : false });
   })();
 </script>
 </body>

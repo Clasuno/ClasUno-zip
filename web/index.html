@@ -6,7 +6,7 @@
 <title>ClasUno · Clases particulares en Madrid</title>
 <meta name="description" content="Cuéntanos qué le pasa con los estudios y te proponemos profes de tu barrio, un plan hasta el examen y un resumen después de cada clase.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Geist:wght@300..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Geist:wght@300..800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1211" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -73,24 +73,30 @@
 @keyframes late{50%{transform:scale(1.08)}}
 
 /* Resultado */
-.resultado{display:grid;grid-template-columns:340px 1fr;gap:20px;margin-top:22px}
+.resultado{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;margin-top:26px;align-items:start}
 .resultado[hidden]{display:none}
-.pasos-ia{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px}
-.pasos-ia li{display:flex;gap:10px;align-items:center;color:var(--tinta-2);opacity:.35;transition:opacity .3s}
-.pasos-ia li.on{opacity:1}
-.pasos-ia em{font-style:normal}
-.pasos-ia li.ok{color:var(--tinta);opacity:1}
-.pasos-ia li span{width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:11px;flex:none}
-.pasos-ia li.on:not(.ok) span{border-color:var(--butano);border-top-color:transparent;animation:gira .7s linear infinite}
-.pasos-ia li.ok span{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
-@keyframes gira{to{transform:rotate(360deg)}}
-.entendido{padding:22px}
-.entendido h3{font-size:16px;margin-bottom:14px}
-.dato-ia{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--linea);font-size:15px;opacity:0;transform:translateX(-8px);transition:all .35s}
-.dato-ia.ver{opacity:1;transform:none}
-.dato-ia span{color:var(--tinta-2)}
-.dato-ia b{font-weight:550}
-.dato-ia b.vacio{color:#B4B7BD;font-weight:400}
+/* El asistente responde como en una conversación: lo que ha entendido en etiquetas y, si falta algo, te lo pregunta */
+.as-conv{display:grid;gap:12px;align-content:start;position:sticky;top:90px}
+.as-msj{border-radius:22px;padding:14px 18px;font-size:16px;line-height:1.5;animation:sube .35s both}
+.as-msj.yo{justify-self:end;max-width:92%;background:var(--tinta);color:var(--papel);border-bottom-right-radius:6px}
+.as-msj.bot{background:var(--hoja);border:1px solid var(--linea);box-shadow:var(--sombra);border-bottom-left-radius:6px}
+.as-quien{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--tinta-2);margin-bottom:6px}
+.as-quien i{width:8px;height:8px;border-radius:50%;background:var(--tomate)}
+.as-escribe{display:inline-flex;gap:5px;padding:6px 0}
+.as-escribe i{width:7px;height:7px;border-radius:50%;background:var(--tinta-2);animation:corrPunto 1s infinite}
+.as-escribe i:nth-child(2){animation-delay:.15s}.as-escribe i:nth-child(3){animation-delay:.3s}
+.as-etq{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.as-etq button{display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--butano) 35%,var(--linea));background:var(--butano-claro);color:var(--tinta);border-radius:99px;padding:6px 8px 6px 13px;font:inherit;font-size:14px;font-weight:550;cursor:pointer;transition:background .2s,border-color .2s}
+.as-etq button span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:15px;line-height:1;color:var(--tinta-2);background:color-mix(in srgb,var(--hoja) 70%,transparent)}
+.as-etq button:hover{border-color:#E5484D;background:color-mix(in srgb,#E5484D 10%,var(--hoja))}
+.as-etq button:hover span{background:#E5484D;color:#fff}
+.as-preg{margin-top:14px;padding-top:12px;border-top:1px solid var(--linea)}
+.as-preg p{font-weight:600}
+.as-op{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.as-op button{border:1px solid var(--tinta);background:var(--hoja);color:var(--tinta);border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
+.as-op button:hover{background:var(--tinta);color:var(--papel)}
+.as-cambiar{margin-top:12px;font-size:14px}
+@keyframes corrPunto{50%{opacity:.2}}
 .coincidencias{display:grid;gap:14px}
 .mapa-res .mapa-caja{aspect-ratio:auto;height:240px}
 .match{padding:20px;display:grid;grid-template-columns:56px 1fr auto;gap:16px;align-items:start;opacity:0;transform:translateY(14px);transition:all .5s cubic-bezier(.2,.8,.2,1)}
@@ -103,7 +109,7 @@
 .barra-enc{height:6px;border-radius:9px;background:var(--papel-2);margin-top:8px;overflow:hidden}
 .barra-enc i{display:block;height:100%;width:0;background:var(--butano);transition:width 1s cubic-bezier(.2,.8,.2,1)}
 .acciones-match{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-@media (max-width:960px){.resultado{grid-template-columns:1fr}.match{grid-template-columns:48px 1fr}.encaje{grid-column:1/-1;text-align:left;display:flex;gap:12px;align-items:baseline}.encaje .barra-enc{flex:1}}
+@media (max-width:960px){.resultado{grid-template-columns:1fr}.as-conv{position:static}.match{grid-template-columns:48px 1fr}.encaje{grid-column:1/-1;text-align:left;display:flex;gap:12px;align-items:baseline}.encaje .barra-enc{flex:1}}
 
 /* ---------- Bloques de función ---------- */
 .funcion{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:44px;align-items:stretch}
@@ -111,8 +117,28 @@
 .numero-f{font-size:14px;font-weight:600;color:var(--butano);margin-bottom:8px}
 @media (max-width:960px){.funcion{grid-template-columns:1fr}}
 
-/* 2. Corrector de deberes (estilos comunes en estilo.css, «corr-») */
-.subir{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+/* 2. Corrector de deberes: libreta + panel (estilos de la libreta y de las tarjetas en estilo.css, «cx-» y «cu-») */
+.ch-asig{display:flex;gap:8px;flex-wrap:wrap;margin-top:34px}
+.ch-asig button{border:1px solid var(--linea-2);background:var(--hoja);color:var(--tinta);border-radius:99px;padding:8px 16px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s}
+.ch-asig button:hover{border-color:var(--tinta-2)}
+.ch-asig button[aria-pressed="true"]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.ch-mesa{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:26px;margin-top:18px;align-items:start}
+.ch-hoja{transform:rotate(-.6deg);transition:transform .5s var(--sal)}
+.ch-hoja:hover{transform:none}
+.ch-ayuda{font-size:13px;color:var(--tinta-2);text-align:center;margin-top:12px;transform:rotate(.6deg)}
+.ch-panel{background:var(--hoja);border:1px solid var(--linea);border-radius:var(--r);box-shadow:var(--sombra);padding:clamp(18px,2.4vw,26px);min-height:300px;container-type:inline-size}
+.ch-espera{display:flex;align-items:center;gap:8px;color:var(--tinta-2);padding:20px 0}
+.ch-ej{margin-top:18px;border-top:1px solid var(--linea);padding-top:16px;animation:sube .35s both}
+.ch-ej header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:12px}
+.ch-ej header b{font-size:17px;letter-spacing:-.01em}
+.ch-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;font-size:13.5px;color:var(--tinta-2)}
+.ch-nav button{width:36px;height:36px;border-radius:50%;border:1px solid var(--linea-2);background:var(--hoja);color:var(--tinta);font-size:20px;line-height:1;cursor:pointer}
+.ch-nav button:disabled{opacity:.35;cursor:default}
+.ch-cta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:26px}
+.ch-cta .suave{font-size:13.5px}
+.ch-foto{cursor:pointer;padding:15px 22px;font-size:16.5px}
+.ch-foto svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+@media (max-width:900px){.ch-mesa{grid-template-columns:1fr}.ch-hoja,.ch-ayuda{transform:none}}
 
 /* 3. Plan */
 .controles-plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -223,20 +249,7 @@
       </div>
 
       <div class="resultado" id="resultado" hidden>
-        <div style="display:grid;gap:14px;align-content:start">
-          <div class="hoja entendido">
-            <ol class="pasos-ia" id="pasosIA">
-              <li><span></span><em>Leyendo lo que has escrito</em></li>
-              <li><span></span><em>Buscando entre <b id="nProfes">23</b> profes revisados</em></li>
-              <li><span></span><em>Comprobando horarios y distancia</em></li>
-            </ol>
-          </div>
-          <div class="hoja entendido">
-            <h3>Lo que buscas</h3>
-            <div id="entendido"></div>
-            <button class="enlace-btn" type="button" id="corregir" style="margin-top:12px;font-size:14px">Corregir algo</button>
-          </div>
-        </div>
+        <div class="as-conv" id="asConv" aria-live="polite"></div>
         <div class="coincidencias">
           <div class="mapa-res" id="mapaResCaja" hidden><div id="mapaRes"></div></div>
           <div id="matches" style="display:grid;gap:14px"></div>
@@ -259,29 +272,21 @@
     </div>
   </section>
 
-  <!-- 2. Foto del examen -->
-  <section class="seccion">
+  <!-- 2. Corrector de deberes: una hoja de cuaderno que se corrige sola, con boli (assets/cuaderno.js + deberes.js) -->
+  <section class="seccion ch">
     <div class="envoltura">
-      <p class="etq-ia"><i></i>Corrector de deberes</p>
-      <h2>Haz una foto a los deberes y te dice qué está bien, <em class="clave">dónde falla y por qué</em>.</h2>
-      <p class="entradilla">Resuelve cada ejercicio desde cero, marca el paso exacto del fallo y lo explica paso a paso. Primero una pista, luego la solución, y puedes preguntarle tus dudas.</p>
-      <div class="funcion">
-        <div class="hoja panel-f">
-          <div class="corr-foto" id="fotoExamen">
-            <img id="imgExamen" src="assets/ejemplos/deberes-ejemplo.jpg" alt="Hoja de deberes de ecuaciones de 3º de ESO, escrita a mano">
-            <div class="corr-barrido" id="barrido"></div>
-          </div>
-          <div class="subir">
-            <button class="boton" type="button" id="analizar">Corregir este ejemplo</button>
-            <label class="boton sec" style="cursor:pointer">Subir mi foto<input type="file" accept="image/*" id="subirExamen" class="oculto"></label>
-          </div>
-          <p class="suave" style="font-size:13px;margin-top:10px">La foto no se guarda: se corrige y se borra. <a href="deberes.html">Más opciones: varias fotos, solo pistas, escribirlo a mano</a></p>
-        </div>
-        <div class="hoja panel-f" id="diag">
-          <p class="numero-f">Corrección</p>
-          <h3 id="diagTitulo" style="font-size:var(--t-tarjeta)">Pulsa «Corregir este ejemplo»</h3>
-          <div id="diagCuerpo" class="suave" style="margin-top:10px">7 ejercicios de ecuaciones de 3º de ESO. O sube una foto de tus deberes.</div>
-        </div>
+      <p class="etq-ia"><i></i>Corrector de deberes · gratis</p>
+      <h2>Haz una foto a los deberes. Te los corrige <em class="clave">como un buen profe</em>.</h2>
+      <p class="entradilla">Marca cada ejercicio, subraya el paso exacto donde está el fallo y te da una pista para que lo vuelvas a intentar tú. Si aun así no sale, te lo explica paso a paso.</p>
+      <div class="ch-asig" id="chAsig" role="group" aria-label="Elige una hoja de ejemplo"></div>
+      <div class="ch-mesa">
+        <div class="ch-hoja"><div class="cx-libreta" id="chLibreta"></div><p class="ch-ayuda" id="chAyuda">Toca un ejercicio de la hoja para ver qué le dice.</p></div>
+        <div class="ch-panel" id="chPanel" aria-live="polite"><p class="suave">Corrigiendo la hoja…</p></div>
+      </div>
+      <div class="ch-cta">
+        <label class="boton ch-foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg>Corregir mis deberes<input type="file" accept="image/*" capture="environment" id="chSubir" class="oculto"></label>
+        <a class="boton sec" href="deberes.html">Más opciones: varias fotos, escribirlo, solo pistas</a>
+        <span class="suave">Las fotos no se guardan: se corrigen y se borran.</span>
       </div>
     </div>
   </section>
@@ -491,9 +496,6 @@
 
   // Las demos se ponen en marcha cuando se ven bien (una sola vez)
   const DEMOS = [
-    // Corrector: un barrido de prueba sobre la hoja y luego el botón llama
-    ['#fotoExamen', () => { const b = document.getElementById('barrido'); llamar(b, 'repaso', 500);
-      const a = document.getElementById('analizar'); llamar(a, 'brilla', 2100); setTimeout(() => llamar(a, 'llama', 0), 2300); }],
     // Plan: los días del calendario aparecen uno tras otro (solo la primera vez)
     ['#pCal', el => { el.querySelectorAll('.pl-dia').forEach((d, i) => d.style.setProperty('--n', i)); el.classList.add('vista'); setTimeout(() => { el.classList.remove('vista'); el.classList.add('visto'); }, 1600); }],
     // Nota de voz: las ondas se dibujan y el ▶ invita a pulsarlo
@@ -517,7 +519,9 @@
 <script src="assets/mapa.js"></script>
 <script src="assets/ia.js"></script>
 <script src="assets/plan.js"></script>
+<script src="assets/ejemplos/deberes-ejemplos.js"></script>
 <script src="assets/deberes.js"></script>
+<script src="assets/cuaderno.js"></script>
 <script>
 D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s), { espera } = IA;
@@ -552,41 +556,83 @@ D.listo.then(() => {
     r.start();
   };
 
-  let mapaRes = null, ocupado = false;
-  const CAMPOS = [['Asignatura', n => n.asig.map(a => D.asig(a).nombre).join(', ')], ['Curso', n => n.curso || n.nivel], ['Objetivo', n => n.objetivo], ['Le cuesta', n => n.tema],
-    ['Barrio', n => n.zona && D.zona(n.zona).nombre], ['Días', n => n.dias.length ? n.dias.map(d => IA.DIA_TXT[d]).join(', ') + (n.franja ? ' por la ' + n.franja : '') : n.franja], ['Presupuesto', n => n.precioMax && `Hasta ${n.precioMax} €/h`],
-    ['Clase', n => n.modo === 'online' ? 'Online' : n.modo === 'presencial' ? 'En persona' : n.grupo ? 'En grupo' : '']];
+  let mapaRes = null, ocupado = false, N = null, TXT = '';
+  // Lo que ha entendido, en etiquetas que se quitan con un toque
+  const etiquetas = n => [
+    ...n.asig.map(a => ({ k: 'asig:' + a, t: D.asig(a).nombre })),
+    (n.curso || n.nivel) && { k: 'nivel', t: n.curso || n.nivel },
+    n.objetivo && { k: 'objetivo', t: n.objetivo },
+    n.tema && { k: 'tema', t: 'Le cuesta: ' + n.tema },
+    n.zona && { k: 'zona', t: D.zona(n.zona).nombre },
+    (n.dias.length || n.franja) && { k: 'dias', t: (n.dias.length ? n.dias.map(d => IA.DIA_TXT[d]).join(' o ') : 'Cualquier día') + (n.franja ? ' por la ' + n.franja : '') },
+    n.precioMax && { k: 'precio', t: `Hasta ${n.precioMax} €/h` },
+    n.modo && { k: 'modo', t: n.modo === 'online' ? 'Online' : 'En persona' },
+    n.grupo && { k: 'grupo', t: 'En grupo' }
+  ].filter(Boolean);
+  function quitar(n, k) {
+    if (k.startsWith('asig:')) n.asig = n.asig.filter(a => a !== k.slice(5));
+    else if (k === 'nivel') { n.nivel = ''; n.curso = ''; }
+    else if (k === 'dias') { n.dias = []; n.franja = ''; }
+    else if (k === 'precio') n.precioMax = null;
+    else if (k === 'grupo') n.grupo = false;
+    else n[k] = k === 'zona' || k === 'modo' ? null : '';
+  }
+  // Lo que más importa y no ha dicho: se pregunta de una en una, con respuestas de un toque
+  function pregunta(n) {
+    if (!n.asig.length) return { t: '¿De qué asignatura?', op: ['mat', 'ing', 'fyq', 'len', 'bio', 'his'].filter(id => D.asig(id)).map(id => ({ t: D.asig(id).nombre, f: x => { x.asig = [id]; } })) };
+    if (!n.nivel) return { t: '¿En qué curso está?', op: ['Primaria', 'ESO', 'Bachillerato', 'FP', 'Universidad', 'Adultos'].map(v => ({ t: v, f: x => { x.nivel = v; x.curso = ''; } })) };
+    if (!n.zona && n.modo !== 'online') {
+      const s = U.sesion(), cerca = ['chamberi', 'salamanca', 'retiro', 'chamartin', 'moncloa'].filter(id => D.zona(id));
+      const z = s && s.zona && D.zona(s.zona) ? [s.zona, ...cerca.filter(x => x !== s.zona)].slice(0, 4) : cerca.slice(0, 4);
+      return { t: '¿Por qué zona? Así te enseño a los que tienes cerca.', op: [...z.map(id => ({ t: D.zona(id).nombre, f: x => { x.zona = id; } })), { t: 'Online me vale', f: x => { x.modo = 'online'; } }] };
+    }
+    return null;
+  }
+  function pintarConv(escribiendo) {
+    const et = N ? etiquetas(N) : [], p = N && pregunta(N);
+    $('#asConv').innerHTML = `<div class="as-msj yo">${U.esc(TXT)}</div>
+      <div class="as-msj bot"><p class="as-quien"><i aria-hidden="true"></i>ClasUno</p>
+        ${escribiendo ? '<p class="as-escribe"><i></i><i></i><i></i></p>' : `
+        <p>${et.length ? 'Esto es lo que he entendido. Si algo no es así, quítalo:' : 'No he pillado los detalles. Cuéntame la asignatura, el curso y el barrio, o elígelos aquí:'}</p>
+        ${et.length ? `<div class="as-etq">${et.map(x => `<button type="button" data-quitar="${U.esc(x.k)}" aria-label="Quitar ${U.esc(x.t)}">${U.esc(x.t)}<span aria-hidden="true">×</span></button>`).join('')}</div>` : ''}
+        ${p ? `<div class="as-preg"><p>${p.t}</p><div class="as-op">${p.op.map((o, i) => `<button type="button" data-op="${i}">${U.esc(o.t)}</button>`).join('')}</div></div>` : ''}
+        <button class="enlace-btn as-cambiar" type="button" id="corregir">Cambiar lo que he escrito</button>`}
+      </div>`;
+    $('#asConv').querySelectorAll('[data-op]').forEach(b => b.onclick = () => { p.op[+b.dataset.op].f(N); recomendar(false); });
+    $('#asConv').querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => { quitar(N, b.dataset.quitar); recomendar(false); });
+    const c = $('#corregir'); if (c) c.onclick = () => { ta.focus(); ta.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  }
 
   $('#fIA').onsubmit = async e => {
     e.preventDefault(); if (ocupado) return;
     const txt = ta.value.trim(); if (!txt) { ta.focus(); return; }
-    ocupado = true; parado = true;
+    ocupado = true; parado = true; TXT = txt;
     const res = $('#resultado'); res.hidden = false;
     res.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    const pasos = [...document.querySelectorAll('#pasosIA li')];
-    pasos.forEach(p => p.className = '');
-    $('#entendido').innerHTML = ''; $('#matches').innerHTML = ''; $('#mapaResCaja').hidden = true;
-    const n = IA.interpretar(txt);
+    $('#matches').innerHTML = ''; $('#mapaResCaja').hidden = true;
+    N = IA.interpretar(txt);
     // Si no dice el curso, se usa el del perfil
     const perfil = U.cursoPerfil();
-    if (!n.nivel && perfil && perfil.nivel) { n.nivel = perfil.nivel; n.curso = perfil.curso; }
-    // Paso 1
-    pasos[0].classList.add('on'); await espera(650); pasos[0].classList.add('ok'); pasos[0].querySelector('span').textContent = '✓';
-    $('#entendido').innerHTML = CAMPOS.map(([k, f]) => { const v = f(n); return `<div class="dato-ia"><span>${k}</span><b class="${v ? '' : 'vacio'}">${v ? U.esc(v) : 'Sin indicar'}</b></div>`; }).join('');
-    for (const d of document.querySelectorAll('.dato-ia')) { d.classList.add('ver'); await espera(90); }
-    // Paso 2
-    pasos[1].classList.add('on'); await espera(700); pasos[1].classList.add('ok'); pasos[1].querySelector('span').textContent = '✓';
+    if (!N.nivel && perfil && perfil.nivel) { N.nivel = perfil.nivel; N.curso = perfil.curso; }
+    pintarConv(true); await espera(900);
+    await recomendar(true);
+    ocupado = false;
+  };
+  async function recomendar(animar) {
+    const n = N;
+    pintarConv(false);
     const recs = IA.recomendar(n, 3);
-    // Paso 3
-    pasos[2].classList.add('on'); await espera(600); pasos[2].classList.add('ok'); pasos[2].querySelector('span').textContent = '✓';
     if (!recs.length) {
-      $('#matches').innerHTML = `<div class="hoja" style="padding:26px"><h3>Ahora mismo no hay nadie que encaje del todo</h3><p class="suave" style="margin-top:8px">Te avisamos en cuanto entre un profe así. Mientras, puedes <a href="buscar.html">mirar todos en el mapa</a>.</p></div>`;
-      ocupado = false; return;
+      $('#mapaResCaja').hidden = true;
+      $('#matches').innerHTML = `<div class="hoja" style="padding:26px"><h3>Ahora mismo no hay nadie que encaje del todo</h3><p class="suave" style="margin-top:8px">Prueba a quitar alguna etiqueta, o <a href="buscar.html">mira todos en el mapa</a>.${!LANZA.abierto() ? ' Cada día se dan de alta profes nuevos: <button type="button" class="enlace-lz" data-apuntarme data-origen="portada · asistente">avísame cuando haya uno así</button>.' : ''}</p></div>`;
+      return;
     }
     // Mapa con los elegidos
     const conZona = recs.filter(r => r.p.zona);
+    $('#mapaResCaja').hidden = !conZona.length;
     if (conZona.length) {
-      $('#mapaResCaja').hidden = false;
+      // Cada búsqueda pinta un plano nuevo (Leaflet no deja reutilizar el mismo contenedor)
+      $('#mapaResCaja').innerHTML = '<div id="mapaRes"></div>';
       mapaRes = crearMapa($('#mapaRes'), { profes: conZona.map(r => r.p), sinOnline: true });
       if (n.zona) { mapaRes.zona(n.zona, true); mapaRes.zoom(n.zona); }
     }
@@ -600,48 +646,69 @@ D.listo.then(() => {
           <div class="acciones-match"><a class="boton peq" href="profe.html?id=${r.p.id}">Ver perfil</a><a class="boton sec peq" href="panel.html?chat=${r.p.id}">Escribirle</a><button class="boton sec peq" type="button" data-fav="${r.p.id}" data-fav-txt aria-pressed="${U.favs().includes(r.p.id)}">${U.favs().includes(r.p.id) ? '♥ Guardado' : '♡ Guardar'}</button></div>
         </div>
         <div class="encaje"><b data-enc="${r.encaje}">0 %</b><small>de encaje</small><div class="barra-enc"><i data-w="${r.encaje}"></i></div></div>
-      </article>`).join('') + `<p class="suave" style="font-size:14px">¿Quieres ver más? <a href="buscar.html?q=${encodeURIComponent(txt)}">Ver todos los que encajan en el mapa</a></p>`;
-    await espera(50);
-    document.querySelectorAll('.match').forEach(m => m.classList.add('ver'));
-    document.querySelectorAll('[data-enc]').forEach(b => U.contar(b, +b.dataset.enc, 1000, ' %'));
-    document.querySelectorAll('[data-w]').forEach(i => i.style.width = i.dataset.w + '%');
-    ocupado = false;
-  };
-  $('#corregir').onclick = () => { ta.focus(); ta.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
-
-  /* ---------- 2. Corrector de deberes (assets/deberes.js) ---------- */
-  let analizando = false;
-  async function analizar(archivo) {
-    if (analizando) return; analizando = true;
-    const caja = $('#fotoExamen'), b = $('#barrido');
-    caja.querySelectorAll('.corr-marca').forEach(m => m.remove());
-    $('#diagTitulo').textContent = 'Corrigiendo…'; $('#diagCuerpo').innerHTML = '<p id="progresoDeb"></p>';
-    const parar = Deberes.progreso($('#progresoDeb'));
-    b.classList.add('on');
-    let res, urls;
-    try {
-      if (archivo) {
-        const foto = await Deberes.prepararFoto(archivo);
-        $('#imgExamen').src = foto.url;
-        res = await Deberes.corregir({ imagenes: [foto] });
-        urls = res.ia ? [foto.url] : res.imagenesEjemplo;
-      } else { await espera(1800); res = Deberes.ejemplo(); urls = [Deberes.IMG_EJEMPLO]; }
-    } catch (e) { res = { ok: false, error: e.message }; }
-    parar(); b.classList.remove('on');
-    if (!res.ok) { $('#diagTitulo').textContent = 'No se ha podido corregir'; $('#diagCuerpo').innerHTML = `<p>${Deberes.esc(res.error)}</p>`; analizando = false; return; }
-    if (urls[0] && $('#imgExamen').getAttribute('src') !== urls[0]) { $('#imgExamen').src = urls[0]; await new Promise(r => $('#imgExamen').onload = r); }
-    const r = res.resultado, { n, b: bien } = Deberes.cuenta(r);
-    // La corrección completa se abre en deberes.html con lo mismo (sin volver a gastar IA)
-    try { sessionStorage.setItem('correccion', JSON.stringify({ res, urls })); } catch (e) {}
-    $('#diagTitulo').textContent = r.es_tarea ? (bien === n ? '¡Todo bien!' : `${n - bien} ejercicio${n - bien > 1 ? 's' : ''} para revisar`) : 'Eso no parecen deberes';
-    $('#diagCuerpo').innerHTML = (res.aviso ? `<p class="corr-aviso" style="margin-top:4px">${Deberes.esc(res.aviso)}</p>` : '') +
-      (r.es_tarea ? Deberes.htmlResumen(r, { enlace: 'deberes.html' }) : `<p>${Deberes.esc(r.mensaje)}</p>`);
-    await Deberes.pintarMarcas(caja, r, 0, { alPulsar: () => location.href = 'deberes.html' });
-    requestAnimationFrame(() => document.querySelectorAll('#diag [data-w]').forEach(s => s.style.width = s.dataset.w + '%'));
-    analizando = false;
+      </article>`).join('') + `<p class="suave" style="font-size:14px">¿Quieres ver más? <a href="buscar.html${n.asig[0] || n.zona ? '?' + new URLSearchParams(Object.assign({}, n.asig[0] ? { asig: n.asig[0] } : {}, n.zona ? { zona: n.zona } : {})) : ''}">Ver todos los que encajan en el mapa</a></p>`;
+    await espera(animar ? 50 : 10);
+    document.querySelectorAll('#matches .match').forEach(m => m.classList.add('ver'));
+    document.querySelectorAll('#matches [data-enc]').forEach(b => U.contar(b, +b.dataset.enc, animar ? 1000 : 400, ' %'));
+    document.querySelectorAll('#matches [data-w]').forEach(i => i.style.width = i.dataset.w + '%');
   }
-  $('#analizar').onclick = () => analizar(null);
-  $('#subirExamen').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) analizar(f); };
+
+  /* ---------- 2. Corrector de deberes: la libreta se corrige sola al llegar (assets/cuaderno.js + deberes.js) ---------- */
+  {
+    const esc = Deberes.esc, HOJAS = Deberes.ejemplos();
+    let hoja = HOJAS[0], libreta = null, elegido = null, corrigiendo = false;
+    $('#chAsig').innerHTML = HOJAS.map((h, i) => `<button type="button" data-h="${esc(h.id)}" aria-pressed="${i === 0}">${esc(h.etiqueta || h.asignatura)}</button>`).join('');
+    // El panel de la derecha: el resumen y el ejercicio que se ha tocado en la hoja
+    function pintarPanel() {
+      const r = hoja.resultado, e = r.ejercicios.find(x => x.numero === elegido) || r.ejercicios[0];
+      const i = r.ejercicios.indexOf(e), est = Deberes.ESTADO[e.estado] || Deberes.ESTADO.ilegible, revisar = est.cls !== 'bien';
+      const f = e.donde_falla && e.respuesta_alumno.includes(e.donde_falla) ? esc(e.respuesta_alumno).replace(esc(e.donde_falla), `<mark>${esc(e.donde_falla)}</mark>`) : esc(e.respuesta_alumno);
+      $('#chPanel').innerHTML = `${Deberes.htmlResumen(r)}
+        <article class="ch-ej ${est.cls}">
+          <header><span class="cx-ej-num">${esc(e.numero)}</span><b>${esc(e.enunciado)}</b><span class="cx-estado ${est.cls}">${est.icono} ${est.txt}</span></header>
+          ${e.respuesta_alumno ? `<div class="cx-resp"><small>Lo que ha puesto</small><p>${f}</p></div>` : ''}
+          ${e.por_que ? (revisar ? `<div class="cx-porque"><small>${esc(e.tipo_error || 'Dónde está el fallo')}</small><p>${esc(e.por_que)}</p></div>` : `<p class="cx-ok">${esc(e.por_que)}</p>`) : ''}
+          <div class="cx-acciones">${e.pista ? '<button type="button" class="cx-btn" data-ch="pista" aria-expanded="false">Pista</button>' : ''}<a class="cx-btn" href="deberes.html?ejemplo=${encodeURIComponent(hoja.id)}">Paso a paso, inténtalo otra vez y dudas →</a></div>
+          ${e.pista ? `<div class="cx-pista" hidden><b>Pista</b><p>${esc(e.pista)}</p></div>` : ''}
+        </article>
+        <div class="ch-nav"><button type="button" data-ch="ant" aria-label="Ejercicio anterior" ${i ? '' : 'disabled'}>‹</button><span>Ejercicio ${i + 1} de ${r.ejercicios.length}</span><button type="button" data-ch="sig" aria-label="Ejercicio siguiente" ${i < r.ejercicios.length - 1 ? '' : 'disabled'}>›</button></div>`;
+    }
+    function elegir(n) { elegido = n; if (libreta) libreta.foco(n); pintarPanel(); }
+    async function corregirHoja(h) {
+      if (corrigiendo) return; corrigiendo = true; hoja = h;
+      $('#chAsig').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === h.id));
+      libreta = Cuaderno.pintar($('#chLibreta'), h);
+      $('#chPanel').innerHTML = `<div class="ch-espera"><span class="corr-cargando"></span> Corrigiendo la hoja de ${esc(h.etiqueta || h.asignatura)}…</div>`;
+      await libreta.corregir(h.resultado, { animar: true, alPulsar: elegir });
+      elegir((h.resultado.ejercicios.find(x => x.estado !== 'bien') || h.resultado.ejercicios[0]).numero);
+      corrigiendo = false;
+    }
+    $('#chAsig').onclick = e => { const b = e.target.closest('[data-h]'); if (b) corregirHoja(HOJAS.find(h => h.id === b.dataset.h)); };
+    $('#chPanel').onclick = e => {
+      const b = e.target.closest('[data-ch]'); if (!b) return;
+      const ej = hoja.resultado.ejercicios, i = ej.findIndex(x => x.numero === elegido);
+      if (b.dataset.ch === 'pista') { const p = $('#chPanel .cx-pista'); p.hidden = !p.hidden; b.setAttribute('aria-expanded', !p.hidden); }
+      if (b.dataset.ch === 'ant' && i > 0) elegir(ej[i - 1].numero);
+      if (b.dataset.ch === 'sig' && i < ej.length - 1) elegir(ej[i + 1].numero);
+    };
+    // Se corrige sola cuando se ve la hoja (una vez)
+    const ver = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { ver.disconnect(); corregirHoja(hoja); } }, { threshold: .35 });
+    ver.observe($('#chLibreta'));
+    // Su foto: se corrige y se abre la corrección completa en deberes.html (sin volver a gastar)
+    $('#chSubir').onchange = async e => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      $('#chPanel').innerHTML = '<div class="ch-espera"><span class="corr-cargando"></span> <span id="chProg">Leyendo tu foto…</span></div>';
+      const parar = Deberes.progreso($('#chProg'));
+      try {
+        const foto = await Deberes.prepararFoto(f);
+        const res = await Deberes.corregir({ imagenes: [foto] });
+        parar();
+        if (!res.ok) { $('#chPanel').innerHTML = `<p class="cx-error">${esc(res.error)}</p>`; return; }
+        try { sessionStorage.setItem('correccion', JSON.stringify({ res, urls: res.ia ? [foto.url] : [] })); } catch (x) {}
+        location.href = 'deberes.html';
+      } catch (x) { parar(); $('#chPanel').innerHTML = `<p class="cx-error">${esc(x.message)}</p>`; }
+    };
+  }
 
   /* ---------- 3. Plan ---------- */
   const TEMAS = { mat: ['Ecuaciones', 'Funciones', 'Geometría', 'Probabilidad'], ing: ['Gramática', 'Listening', 'Writing', 'Speaking'], fyq: ['Formulación', 'Estequiometría', 'Cinemática', 'Energía'],
