@@ -81,6 +81,7 @@
   // Compartir: invitar a otra familia o a otro profe (con el código de quien invita)
   async function compartir(para) {
     const s = ses();
+    if (para === 'profe') poner('clasuno-invito-profe', '1');
     const ref = s && s.id ? '?ref=' + String(s.id).slice(0, 8) : '';
     const url = urlWeb((para === 'profe' ? 'dar-clases.html' : 'lanzamiento.html') + ref);
     const texto = para === 'profe'
@@ -148,7 +149,7 @@
   // ---------- Antes de abrir: «Escribir a…» y reservar llevan a la hoja ----------
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-apuntarme]');
-    if (a) { e.preventDefault(); apuntarme({ profe: a.dataset.profe, asig: a.dataset.asig, origen: a.dataset.origen }); return; }
+    if (a) { e.preventDefault(); apuntarme({ profe: a.dataset.profe, asig: a.dataset.asig || undefined, zona: a.dataset.zona || undefined, origen: a.dataset.origen }); return; }
     const c = e.target.closest('[data-compartir-lz]');
     if (c) { e.preventDefault(); compartir(c.dataset.compartirLz); return; }
     const chat = e.target.closest('a[href*="chat="]');
@@ -163,6 +164,9 @@
   window.LANZA_UI = { apuntarme, compartir, cuentaAtras, cifras, pintarFranja };
   dispatchEvent(new Event('lanza-ui'));
   pintarFranja();
+  // Bloque de la portada: solo antes de abrir
+  const portada = document.getElementById('lzPortada');
+  if (portada && Date.now() < L.APERTURA) { portada.hidden = false; const t = document.getElementById('lzPortadaTit'); if (t) t.textContent = `Abrimos el ${L.fecha}.`; }
   cifras();
   document.querySelectorAll('[data-cuenta-atras]').forEach(cuentaAtras);
 })();

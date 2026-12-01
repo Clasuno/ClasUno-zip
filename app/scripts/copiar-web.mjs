@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const aqui = dirname(fileURLToPath(import.meta.url));
 const origen = join(aqui, '..', '..', 'web');
 const destino = join(aqui, '..', 'www');
-const FUERA = new Set(['sw.js', 'sin-conexion.html', 'vista-app.html', '_headers', '_redirects']);
+const FUERA = new Set(['sw.js', 'sin-conexion.html', 'vista-app.html', 'admin.html', '_headers', '_redirects']);
 
 if (!existsSync(origen)) { console.error('No encuentro la web en', origen); process.exit(1); }
 rmSync(destino, { recursive: true, force: true });

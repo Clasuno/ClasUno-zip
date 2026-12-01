@@ -69,7 +69,7 @@
         <label class="campo"><span>Cerca de</span><select class="entrada" id="zona"><option value="">Toda la ciudad</option></select></label>
       </div>
       <div class="panel-mas" id="panelMas">
-        <label class="campo"><span>Hasta <b id="precioTxt">30 €</b> la hora</span><input type="range" id="precio" min="10" max="30" value="30"></label>
+        <label class="campo"><span>Hasta <b id="precioTxt">cualquier precio</b> la hora</span><input type="range" id="precio" min="10" max="30" value="30"></label>
         <div class="campo"><span style="display:block;margin-bottom:6px;font-weight:650;font-size:14px">Clase</span>
           <div class="segmentado" id="modo"><button type="button" aria-pressed="true" data-m="">Todas</button><button type="button" aria-pressed="false" data-m="presencial">En persona</button><button type="button" aria-pressed="false" data-m="online">Online</button></div>
         </div>
@@ -109,13 +109,15 @@
 <script>
 D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s);
-  const f = { texto: '', nivel: '', zona: U.param('zona') || '', precio: 30, modo: '', asig: U.param('asig') || '', grupos: false, favs: U.param('favs') === '1', orden: 'cerca' };
+  const f = { texto: '', nivel: '', zona: D.zona(U.param('zona')) ? U.param('zona') : '', precio: 30, modo: '', asig: U.param('asig') || '', grupos: false, favs: U.param('favs') === '1', orden: 'cerca' };
 
   D.ASIG.forEach(a => $('#asig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`));
   D.NIVELES.forEach(n => $('#nivel').insertAdjacentHTML('beforeend', `<option>${n}</option>`));
   [...D.ZONAS].sort((a, b) => a.nombre.localeCompare(b.nombre)).forEach(z => $('#zona').insertAdjacentHTML('beforeend', `<option value="${z.id}">${z.nombre}</option>`));
   $('#asig').value = f.asig; $('#zona').value = f.zona; $('#soloFavs').checked = f.favs;
 
+  // El precio de arriba del todo (30) quiere decir «cualquier precio»
+  const precioTxt = () => { $('#precioTxt').textContent = f.precio >= 30 ? 'cualquier precio' : f.precio + ' €'; };
   // «Quitar filtros» solo se ve si hay alguno puesto
   function resumenFiltros() {
     $('#limpiar').hidden = !(f.precio < 30 || f.modo || f.grupos || f.favs || f.asig || f.nivel || f.zona || f.texto);
@@ -136,7 +138,7 @@ D.listo.then(() => {
   const cumple = p => {
     if (f.asig && !p.asig.includes(f.asig)) return false;
     if (f.nivel && !p.niveles.includes(f.nivel)) return false;
-    if (p.precio > f.precio) return false;
+    if (f.precio < 30 && p.precio > f.precio) return false; // arriba del todo = sin límite
     if (f.modo === 'presencial' && p.modo === 'online') return false;
     if (f.modo === 'online' && p.modo === 'presencial') return false;
     if (f.grupos && !p.grupos) return false;
@@ -162,9 +164,12 @@ D.listo.then(() => {
     mapa.zona(f.zona || null);
     if (moverMapa) mapa.zoom(f.zona || null, 1.7);
     $('#titulo').textContent = `${res.length} profe${res.length === 1 ? '' : 's'}${f.zona ? ' cerca de ' + D.zona(f.zona).nombre : ''}`;
-    $('#lista').innerHTML = res.length
+    // Antes de abrir o sin profes de verdad: que quede claro qué se está viendo
+    const aviso = D.ejemplo ? `<div class="hoja aviso-lz"><b>Vista previa con profes de ejemplo.</b> Los profes de verdad se publican antes del ${U.esc(LANZA.fechaCorta)}, después de la videollamada. <button class="enlace-lz" type="button" data-apuntarme data-origen="buscar · ejemplo">Avisadme cuando abráis</button></div>`
+      : !LANZA.abierto() ? `<div class="hoja aviso-lz"><b>Abrimos el ${U.esc(LANZA.fecha)}.</b> Ya puedes ver los profes y guardarlos con ♡; las familias con cuenta reservan desde el ${U.esc(LANZA.anticipadoCorto)}. <button class="enlace-lz" type="button" data-apuntarme data-origen="buscar · prelanzamiento">Avisadme</button></div>` : '';
+    $('#lista').innerHTML = aviso + (res.length
       ? res.map((p, i) => U.tarjetaProfe(p, f.zona).replace('class="hoja tarjeta-profe"', `class="hoja tarjeta-profe" style="animation-delay:${Math.min(i, 10) * 40}ms"`)).join('')
-      : `<div class="hoja vacio"><h3>Nadie con esos filtros… todavía</h3><p class="suave" style="margin:10px 0 18px">Prueba a subir el precio o quitar algún filtro. Si quieres, te avisamos cuando llegue un profe así a tu barrio.</p><button class="boton" type="button" onclick="U.tostada('Te avisaremos por correo')">Avisarme</button></div>`;
+      : `<div class="hoja vacio"><h3>Nadie con esos filtros… todavía</h3><p class="suave" style="margin:10px 0 18px">Prueba a quitar algún filtro. Si quieres, te avisamos cuando llegue un profe así a tu barrio.</p><button class="boton" type="button" data-apuntarme data-asig="${f.asig}" data-zona="${f.zona}" data-origen="buscar · sin resultados">Avisarme</button></div>`);
     document.querySelectorAll('.tarjeta-profe').forEach(t => {
       t.addEventListener('mouseenter', () => mapa.foco(t.dataset.id));
       t.addEventListener('mouseleave', () => mapa.foco(null));
@@ -179,7 +184,7 @@ D.listo.then(() => {
   $('#textoIA').oninput = e => { if (!e.target.value.trim() && (f.texto || !$('#entendidoIA').hidden)) { f.texto = ''; $('#entendidoIA').hidden = true; pintar(); } };
   $('#nivel').onchange = e => { f.nivel = e.target.value; if (/cámbialo en «Curso»/.test($('#entendidoIA').textContent)) $('#entendidoIA').hidden = true; pintar(); };
   $('#zona').onchange = e => { f.zona = e.target.value; pintar(true); };
-  $('#precio').oninput = e => { f.precio = +e.target.value; $('#precioTxt').textContent = f.precio + ' €'; pintar(); };
+  $('#precio').oninput = e => { f.precio = +e.target.value; precioTxt(); pintar(); };
   $('#orden').onchange = e => { f.orden = e.target.value; pintar(); };
   $('#soloGrupos').onchange = e => { f.grupos = e.target.checked; pintar(); };
   $('#soloFavs').onchange = e => { f.favs = e.target.checked; pintar(); };
@@ -187,7 +192,7 @@ D.listo.then(() => {
   $('#limpiar').onclick = () => {
     Object.assign(f, { texto: '', nivel: '', zona: '', precio: 30, modo: '', asig: '', grupos: false, favs: false });
     $('#textoIA').value = ''; $('#entendidoIA').hidden = true;
-    $('#asig').value = ''; $('#nivel').value = ''; $('#zona').value = ''; $('#precio').value = 30; $('#precioTxt').textContent = '30 €';
+    $('#asig').value = ''; $('#nivel').value = ''; $('#zona').value = ''; $('#precio').value = 30; precioTxt();
     $('#soloGrupos').checked = false; $('#soloFavs').checked = false;
     $('#modo').querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', i === 0));
     pintar(true);
@@ -201,7 +206,7 @@ D.listo.then(() => {
     if (n.asig.length) { f.asig = n.asig[0]; $('#asig').value = f.asig; puesto.push(D.asig(f.asig).nombre); }
     if (n.nivel) { f.nivel = n.nivel; $('#nivel').value = n.nivel; puesto.push(n.curso || n.nivel); }
     if (n.zona) { f.zona = n.zona; $('#zona').value = n.zona; puesto.push('cerca de ' + D.zona(n.zona).nombre); }
-    if (n.precioMax) { f.precio = Math.min(30, n.precioMax); $('#precio').value = f.precio; $('#precioTxt').textContent = f.precio + ' €'; puesto.push('hasta ' + n.precioMax + ' €'); }
+    if (n.precioMax) { f.precio = Math.min(30, n.precioMax); $('#precio').value = f.precio; precioTxt(); puesto.push('hasta ' + n.precioMax + ' €'); }
     if (n.modo) { f.modo = n.modo; $('#modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === n.modo)); puesto.push(n.modo === 'online' ? 'online' : 'en persona'); }
     if (n.grupo) { f.grupos = true; $('#soloGrupos').checked = true; puesto.push('en grupo'); }
     const e = $('#entendidoIA'); e.hidden = false;

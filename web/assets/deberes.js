@@ -85,8 +85,9 @@ window.Deberes = (() => {
         try { const j = await r.json(); if (j && j.error) return { ok: false, error: j.error }; } catch (e) {}
         return { ok: false, error: 'El corrector ha fallado (' + r.status + '). Vuelve a intentarlo.' };
       }
-      return { sinIA: true };
-    } catch (e) { return { sinIA: true }; }
+      // Sin conexión no se enseña la hoja de ejemplo como si fuera la suya
+      return navigator.onLine === false ? { ok: false, error: 'No hay conexión a internet. Vuelve a intentarlo cuando tengas.' } : { sinIA: true };
+    } catch (e) { return navigator.onLine === false ? { ok: false, error: 'No hay conexión a internet. Vuelve a intentarlo cuando tengas.' } : { sinIA: true }; }
   }
 
   async function corregir({ imagenes = [], texto = '', curso = '', asignatura = '', enfoque = 'corregir' }) {
@@ -125,7 +126,7 @@ window.Deberes = (() => {
     if (/paso\s*(\d)/.test(t)) { const n = +t.match(/paso\s*(\d)/)[1]; const s = e.pasos[n - 1]; if (s) return `Paso ${n}: ${s}\n\n${e.pasos[n] ? 'Después: ' + e.pasos[n] : 'Y con eso ya está.'}`; }
     if (/por ?que|no entiendo|explica/.test(t)) return e.por_que + (e.pista ? `\n\nPrueba esto: ${e.pista}` : '');
     if (/otro|parecid|practic/.test(t)) return 'Prueba con los ejercicios de práctica que hay al final de la corrección: son del mismo tipo y llevan la solución para comprobarlo.';
-    return `${e.por_que || 'Este ejercicio está bien.'}${e.pista ? '\n\nPista: ' + e.pista : ''}\n\n(En el ejemplo respondo con lo que ya está en la corrección. Con la IA activada, aquí te contesta a cualquier duda.)`;
+    return `${e.por_que || 'Este ejercicio está bien.'}${e.pista ? '\n\nPista: ' + e.pista : ''}\n\n(En el ejemplo respondo con lo que ya está en la corrección. Con el corrector activado, aquí te contesta a cualquier duda.)`;
   }
 
   /* ---------- Pintar ---------- */

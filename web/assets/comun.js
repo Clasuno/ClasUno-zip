@@ -19,7 +19,7 @@
   const ICONO_CAL = '<svg class="icono-nav" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
   const ICONO_PANEL = '<svg class="icono-nav" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>';
   // «Mi panel» agrupa el resto de secciones del profe (las del menú lateral)
-  const SECCIONES_PANEL_PROFE = ['solicitudes', 'preparar', 'informe', 'alumnos', 'ingresos', 'ajustes'];
+  const SECCIONES_PANEL_PROFE = ['solicitudes', 'preparar', 'informe', 'estadisticas', 'alumnos', 'ingresos', 'ajustes'];
   const NAV_PROFE = [
     ['panel.html#inicio', 'Inicio', ICONO_INICIO], ['panel.html#calendario', 'Calendario', ICONO_CAL], ['panel.html#mensajes', 'Mensajes', ICONO_MSJ],
     ['panel.html#solicitudes', 'Mi panel', ICONO_PANEL, SECCIONES_PANEL_PROFE]
@@ -42,7 +42,7 @@
   const cab = document.createElement('header');
   cab.className = 'cab';
   cab.innerHTML = `<div class="envoltura">
-    <a class="logo" href="index.html" aria-label="Clasuno, inicio">${LOGO}</a>
+    <a class="logo" href="index.html" aria-label="ClasUno, inicio">${LOGO}</a>
     <a class="boton peq atajo-panel" href="panel.html" hidden></a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menú</button>
     <nav class="nav" id="nav">
@@ -65,7 +65,7 @@
   pie.className = 'pie';
   pie.innerHTML = `<div class="envoltura">
     <div class="cols">
-      <div class="pila"><a class="logo" href="index.html" aria-label="Clasuno, inicio">${LOGO}</a>
+      <div class="pila"><a class="logo" href="index.html" aria-label="ClasUno, inicio">${LOGO}</a>
         <p class="suave">Clases particulares en tu barrio. Profes comprobados en persona, sin cuotas y con la primera clase a prueba.</p></div>
       <div><h4>Familias</h4><ul><li><a href="buscar.html">Buscar profe</a></li><li><a href="deberes.html">Corregir deberes</a></li><li><a href="panel.html#profes">Mi panel</a></li><li><a href="grupos.html">Grupos de estudio</a></li><li><a href="kids.html">ClasUno Kids (Primaria)</a></li><li><a href="como-se-paga.html">Cómo se paga</a></li><li><a href="entrar.html?alta=familia">Crear cuenta</a></li></ul></div>
       <div><h4>Profes</h4><ul><li><a href="dar-clases.html">Dar clases</a></li><li><a href="kids.html#jovenes">Dar clases Kids</a></li><li><a href="alta-profe.html">Crear perfil</a></li><li><a href="panel.html?rol=profe">Panel de profe</a></li></ul></div>
@@ -237,7 +237,7 @@
   };
   const MAS = {
     visita: [['entrar.html', 'Entrar', 'entrar'], ['entrar.html?alta=familia', 'Crear cuenta de familia', 'persona'], ['dar-clases.html', 'Quiero dar clases', 'clases'], ['kids.html', 'ClasUno Kids', 'persona'], ['como-se-paga.html', 'Cómo se paga', 'pagos'], ['ayuda.html', 'Ayuda', 'ayuda']],
-    familia: [['panel.html#corrector', 'Deberes', 'ia'], ['panel.html#profes', 'Mis profes', 'persona'], ['panel.html#grupos', 'Mis grupos', 'grupos'], ['grupos.html', 'Buscar grupos de estudio', 'buscar'], ['panel.html#informes', 'Informes de clase', 'informes'],
+    familia: [['panel.html#corrector', 'Deberes', 'ia'], ['panel.html#plan', 'Plan de estudio', 'calendario'], ['panel.html#profes', 'Mis profes', 'persona'], ['panel.html#grupos', 'Mis grupos', 'grupos'], ['grupos.html', 'Buscar grupos de estudio', 'buscar'], ['panel.html#informes', 'Informes de clase', 'informes'],
       ['panel.html#asistente', 'Seguimiento', 'seguimiento'], ['panel.html#pagos', 'Pagos y bonos', 'pagos'], ['panel.html#ajustes', 'Ajustes', 'ajustes'], ['ayuda.html', 'Ayuda', 'ayuda']],
     profe: [['panel.html#perfil', 'Mi perfil', 'persona'], ['panel.html#preparar', 'Preparar clase', 'preparar'], ['panel.html#informe', 'Escribir informe', 'escribir'], ['panel.html#estadisticas', 'Estadísticas', 'informes'], ['panel.html#alumnos', 'Mis alumnos', 'grupos'],
       ['panel.html#ingresos', 'Ingresos', 'ingresos'], ['panel.html#ajustes', 'Ajustes', 'ajustes'], ['ayuda.html', 'Ayuda', 'ayuda']]

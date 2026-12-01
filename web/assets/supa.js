@@ -4,6 +4,9 @@
 // Dirección pública de la web para los enlaces que salen fuera (correos, invitaciones a grupos).
 // En el navegador es la de la propia página; dentro de la app nativa (capacitor://localhost, https://localhost) es la web publicada.
 window.WEB_PUBLICA = 'https://clasuno.com/';
+// Maqueta: los datos de ejemplo (profes, panel de Marta y Laura…) solo se usan como tales en local o con ?demo=1.
+// En la web publicada, si no hay profes de verdad, los de ejemplo se marcan como «ejemplo» y no se puede reservar con ellos.
+window.MAQUETA = (() => { try { const q = new URLSearchParams(location.search).get('demo'); if (q === '1') sessionStorage.setItem('demo', '1'); if (q === '0') sessionStorage.removeItem('demo'); return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || sessionStorage.getItem('demo') === '1'; } catch (e) { return false; } })();
 window.urlWeb = (pagina = '') => {
   const nativa = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
   return (nativa ? WEB_PUBLICA : location.origin + location.pathname.replace(/[^/]*$/, '')) + pagina;
@@ -46,7 +49,7 @@ window.SUPA = (() => {
   const KEY = 'sb_publishable_lOPLTjFBizSW4zwLd34L6w_B4GWWTAb';
   const D = window.D;
   D.modo = 'ejemplo';
-  if (!window.supabase || !window.supabase.createClient) { D.listo = Promise.resolve(); return null; }
+  if (!window.supabase || !window.supabase.createClient) { D.ejemplo = !window.MAQUETA; D.listo = Promise.resolve(); return null; }
   const sb = window.supabase.createClient(URL_SB, KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
   const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -61,13 +64,18 @@ window.SUPA = (() => {
 
   const textoResponde = m => m == null ? null : m < 60 ? 'menos de una hora' : m < 150 ? 'una o dos horas' : m < 720 ? `unas ${Math.round(m / 60)} horas`
     : m < 1440 ? 'el mismo día' : m < 2880 ? 'un día' : `${Math.round(m / 1440)} días`;
+  // Lo que escribe cada profe (nombre, frase, «Sobre ti»…) se pinta en muchas páginas dentro de HTML: se quitan < > " para que nadie pueda
+  // colar código, cambiándolos por sus parecidos tipográficos (así no hace falta escapar en cada sitio ni sale «&amp;» por duplicado).
+  const limpio = s => String(s == null ? '' : s).replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”').replace(/`/g, '´');
+  // La foto solo puede venir de nuestro almacén de Supabase
+  const fotoSegura = u => typeof u === 'string' && u.startsWith(URL_SB + '/storage/') && !/["'()\\\s]/.test(u) ? u : null;
   function aProfe(t) {
     const asig = lista(t.subjects).map(asigDeNombre).filter(Boolean);
     const precio = Number(t.price) || 0;
     return {
-      id: t.id, real: true, nombre: t.nombre || 'Profe', avatar: t.avatar || null,
-      estudios: [t.degree, t.center].filter(Boolean).join(' · ') || 'Estudios comprobados',
-      asig, niveles: lista(t.levels), modo: MODO[norm(t.modality)] || 'ambas', zona: t.zone ? zonaDeNombre(t.zone) : null,
+      id: t.id, real: true, nombre: limpio(t.nombre || 'Profe'), avatar: fotoSegura(t.avatar),
+      estudios: limpio([t.degree, t.center].filter(Boolean).join(' · ') || 'Estudios comprobados'),
+      asig, niveles: lista(t.levels).map(limpio), modo: MODO[norm(t.modality)] || 'ambas', zona: t.zone ? zonaDeNombre(t.zone) : null,
       precio, precioGrupo: Math.round(precio * 0.6), nota: Number(t.nota) || 0, nResenas: Number(t.n_resenas) || 0,
       reparto: Array.isArray(t.reparto) ? t.reparto.map(Number) : null, clases: Number(t.classes) || 0,
       verificado: !!t.verified, certificado: !!t.certificado, grupos: !!t.grupos, completo: !!t.completo,
@@ -75,9 +83,9 @@ window.SUPA = (() => {
       respondeMin: t.responde_min == null ? null : Number(t.responde_min), responde: textoResponde(t.responde_min),
       // Mejora media de sus alumnos en los exámenes (notas que apuntan las familias)
       mejora: t.mejora && t.mejora.alumnos ? { media: Number(t.mejora.media), alumnos: Number(t.mejora.alumnos) } : null,
-      idiomas: lista(t.languages).length ? lista(t.languages) : ['Español'],
-      corta: t.headline || '', bio: t.description || '',
-      resenas: (Array.isArray(t.resenas) ? t.resenas : []).map(r => ({ autor: r.autor || 'Familia', estrellas: Number(r.estrellas) || 0, texto: r.texto || '', creada: r.creada })),
+      idiomas: lista(t.languages).length ? lista(t.languages).map(limpio) : ['Español'],
+      corta: limpio(t.headline), bio: limpio(t.description),
+      resenas: (Array.isArray(t.resenas) ? t.resenas : []).map(r => ({ autor: limpio(r.autor || 'Familia'), estrellas: Number(r.estrellas) || 0, texto: limpio(r.texto), creada: r.creada })),
       libre: lista(t.availability).filter(x => /^[LMXJVS]\d{2}$/.test(x))
     };
   }
@@ -109,8 +117,8 @@ window.SUPA = (() => {
       }
     } catch (e) { D.supaError = e.message || String(e); console.info('Supabase: se usan datos de ejemplo —', D.supaError); }
     document.documentElement.dataset.datos = D.modo;
-    const base = document.querySelector('.pie .base .mono');
-    if (base) base.textContent = D.modo === 'real' ? 'Datos en directo' : 'Datos de ejemplo';
+    // En la web publicada sin profes de verdad (antes de abrir o si Supabase no responde), los de ejemplo se avisan como tales
+    D.ejemplo = D.modo === 'ejemplo' && !window.MAQUETA;
   })();
 
   // ---------- Sesión ----------
@@ -152,6 +160,8 @@ window.SUPA = (() => {
   sb.auth.onAuthStateChange((ev, session) => {
     sincronizar(session);
     if (ev === 'SIGNED_IN') terminarBorradorProfe();
+    // Enlace de «He olvidado la contraseña»: se entra con sesión y se pide la nueva en Ajustes
+    if (ev === 'PASSWORD_RECOVERY') { try { sessionStorage.setItem('cambiarClave', '1'); } catch (e) {} if (!/panel\.html/.test(location.pathname)) location.href = 'panel.html#ajustes'; }
   });
 
   const errorBonito = e => {
@@ -368,7 +378,10 @@ window.SUPA = (() => {
 
   // ---------- El profe y sus familias ----------
   // Perfil de una familia que le ha pedido clase (null si no tiene relación con ella)
-  async function perfilAlumno(fam) { const { data, error } = await sb.rpc('perfil_alumno', { fam }); if (error) throw new Error(errorBonito(error)); return data; }
+  async function perfilAlumno(fam) { const { data, error } = await sb.rpc('perfil_alumno', { fam }); if (error) throw new Error(errorBonito(error));
+    // Lo que escribe la familia también se limpia antes de pintarlo
+    if (data) { if (data.nombre) data.nombre = limpio(data.nombre); if (data.inicial) data.inicial = limpio(data.inicial); if (data.zona) data.zona = limpio(data.zona); data.avatar = fotoSegura(data.avatar); if (Array.isArray(data.hijos)) data.hijos = data.hijos.map(h => h && { ...h, nombre: limpio(h.nombre), curso: limpio(h.curso) }); }
+    return data; }
   async function abrirChatFamilia(fam) { const { data, error } = await sb.rpc('abrir_chat_familia', { fam }); if (error) throw new Error(errorBonito(error)); return data; }
 
   // ---------- Chat ----------

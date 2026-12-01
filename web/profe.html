@@ -68,7 +68,18 @@
 <script>
 D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s);
-  const p = D.profe(U.param('id')) || D.PROFES[0];
+  const p = D.profe(U.param('id')) || (!U.param('id') && window.MAQUETA ? D.PROFES[0] : null);
+  // Enlace viejo, perfil en pausa o que ya no está publicado: no se enseña a otro profe en su lugar
+  if (!p) {
+    document.title = 'Perfil no disponible · ClasUno';
+    $('#ficha').innerHTML = `<section class="envoltura" style="padding:90px 20px;text-align:center"><h1 style="font-family:var(--serif);font-weight:450;font-size:var(--t-seccion)">Este perfil no está publicado.</h1>
+      <p class="suave" style="margin:14px auto 26px;max-width:520px">Puede que el profe lo haya pausado o que el enlace sea antiguo. Hay más profes de tu barrio en el buscador.</p>
+      <p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="boton" href="buscar.html">Buscar profe</a>${LANZA.abierto() ? '' : '<button class="boton sec" type="button" data-apuntarme data-origen="profe · no publicado">Avisadme cuando abráis</button>'}</p></section>`;
+    return;
+  }
+  // Antes de abrir (o con los profes de ejemplo en la web publicada) no se reserva: se apunta a la lista
+  const ejemplo = !p.real && D.ejemplo;
+  const cerrado = ejemplo || (!LANZA.puedeReservar() && !(U.sesion() && U.sesion().rol === 'profe'));
   document.title = p.nombre + ' · clases de ' + p.asig.map(a => D.asig(a).nombre).join(' y ');
   const z = p.zona && D.zona(p.zona);
   const fav = U.favs().includes(p.id);
@@ -88,7 +99,7 @@ D.listo.then(() => {
       <div class="fila">
         ${U.cara(p, 'g')}
         <div>
-          <p class="kicker" style="margin-bottom:10px">${p.asig.map(a => D.asig(a).nombre).join(' · ')}</p>
+          <p class="kicker" style="margin-bottom:10px">${p.asig.map(a => D.asig(a).nombre).join(' · ')}</p>${ejemplo ? '<p style="margin-bottom:10px"><span class="etiqueta naranja">Perfil de ejemplo</span></p>' : ''}
           <h1>${p.nombre}</h1>
           <p class="suave" style="font-size:18px;margin-top:8px">${p.estudios}</p>
           <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
@@ -176,6 +187,24 @@ D.listo.then(() => {
 
   // Visitas a la ficha (para las estadísticas del profe; una por sesión)
   if (p.real && window.SUPA) SUPA.sesionLista.then(() => SUPA.contarVisita(p.id));
+
+  if (cerrado) {
+    const nom = U.esc(p.nombre.split(' ')[0]);
+    const dias = { L: 'lunes', M: 'martes', X: 'miércoles', J: 'jueves', V: 'viernes', S: 'sábado' };
+    const huecos = p.libre.slice(0, 8).map(h => `<span class="etiqueta">${dias[h[0]]} ${h.slice(1)}:00</span>`).join(' ');
+    $('.reserva').innerHTML = ejemplo
+      ? `<h2 style="font-size:var(--t-seccion)">Perfil de ejemplo</h2>
+        <p style="margin-top:10px">Así se verá la ficha de cada profe: sus estudios, su barrio, sus reseñas y sus huecos para pedir clase.</p>
+        <p class="suave" style="margin-top:10px">Los profes de verdad se publican antes del ${U.esc(LANZA.fechaCorta)}, después de la videollamada y de revisar su certificado.</p>
+        <p style="margin-top:18px;display:grid;gap:10px">${LANZA.abierto() ? '<a class="boton" href="buscar.html">Ver profes de verdad</a>' : '<button class="boton" type="button" data-apuntarme data-origen="profe · ejemplo">Avisadme cuando abráis</button>'}<a class="boton sec" href="alta-profe.html">¿Eres profe? Crea tu perfil</a></p>`
+      : `<h2 style="font-size:var(--t-seccion)">Reservas desde el ${U.esc(LANZA.anticipadoCorto)}</h2>
+        <p style="margin-top:10px">Abrimos el <b>${U.esc(LANZA.fecha)}</b>. Las familias con cuenta pueden pedir clase a ${nom} desde el <b>${U.esc(LANZA.anticipado)}</b>, antes que nadie.</p>
+        ${huecos ? `<p style="margin-top:16px;font-weight:650;font-size:14px">Sus huecos libres</p><p style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${huecos}</p>` : ''}
+        <p style="margin-top:18px;display:grid;gap:10px"><button class="boton" type="button" data-apuntarme data-profe="${U.esc(p.id)}" data-origen="profe · reservar">Avisadme para reservar con ${nom}</button>
+        ${U.sesion() ? '' : '<a class="boton sec" href="entrar.html?alta=familia">Crear mi cuenta (1 minuto)</a>'}</p>
+        <p class="suave" style="font-size:12.5px;margin-top:12px">La primera clase es a prueba: si no encaja y avisas en 24 horas, no la pagas.</p>`;
+    return;
+  }
 
   // «Avísame cuando tenga hueco»
   if (p.completo) {
@@ -266,7 +295,10 @@ D.listo.then(() => {
       if (!u) { location.href = 'entrar.html?alta=familia&volver=' + encodeURIComponent(location.pathname.split('/').pop() + location.search); return; }
       if (SUPA.rol() === 'profe') return U.tostada('Las clases las piden las familias desde su cuenta');
       const btn = $('#pedir'); btn.disabled = true; btn.textContent = 'Enviando…';
-      try { const ses = U.sesion() || {}; await SUPA.pedirClase({ teacherId: p.id, tipo, empieza: fechaHueco(hueco).toISOString(), minutos: tipo === 'prueba' ? 60 : dur, alumno: (ses.hijos && ses.hijos[0] && ses.hijos[0].nombre) || null, modalidad }); }
+      // Con varios hijos, el primero cuyo curso da este profe
+      const ses = U.sesion() || {}, hijos = (ses.hijos || []).filter(h => h && h.nombre);
+      const alumno = ((hijos.find(h => p.niveles.includes(U.nivelDeCurso(h.curso))) || hijos[0]) || {}).nombre || null;
+      try { await SUPA.pedirClase({ teacherId: p.id, tipo, empieza: fechaHueco(hueco).toISOString(), minutos: tipo === 'prueba' ? 60 : dur, alumno, modalidad }); }
       catch (x) { U.tostada(x.message); btn.disabled = false; calc(); return; }
       calc();
     }

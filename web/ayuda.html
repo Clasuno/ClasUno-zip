@@ -63,6 +63,7 @@
         <label class="campo" style="margin-top:14px"><span>Tema</span><select class="entrada" name="tema"><option>Una clase</option><option>Pagos</option><option>Mi perfil de profe</option><option>Seguridad</option><option>Otra cosa</option></select></label>
         <label class="campo" style="margin-top:14px"><span>Mensaje</span><textarea class="entrada" name="msj" required></textarea></label>
         <label style="display:flex;gap:10px;margin-top:14px"><input type="checkbox" name="urgente"> Es urgente</label>
+        <label class="campo" style="margin-top:12px" id="campoTel" hidden><span>Teléfono para llamarte</span><input class="entrada" type="tel" name="tel" autocomplete="tel" inputmode="tel"></label>
         <p class="error" role="alert"></p>
         <button class="boton" style="margin-top:14px;width:100%">Enviar</button>
       </form>
@@ -85,11 +86,17 @@
     $('#nada').hidden = res.length > 0;
   };
   $('#q').oninput = pintar; pintar();
+  $('#fContacto').urgente.onchange = e => { $('#campoTel').hidden = !e.target.checked; };
   $('#fContacto').onsubmit = async e => {
     e.preventDefault(); const f = e.target;
     if (!/^\S+@\S+\.\S+$/.test(f.correo.value.trim()) || !f.msj.value.trim()) { f.querySelector('.error').textContent = 'Escribe tu correo y el mensaje.'; return; }
-    if (window.SUPA) { try { await SUPA.soporte(f.correo.value.trim(), `[${f.tema.value}${f.urgente.checked ? ' · URGENTE' : ''}] ${f.msj.value.trim()}`); } catch (x) { f.querySelector('.error').textContent = 'No se ha podido enviar: ' + x.message; return; } }
-    f.innerHTML = `<h3>¡Recibido!</h3><p class="suave" style="margin-top:8px">${f.urgente.checked ? 'Lo hemos marcado como urgente. Te llamamos en menos de una hora.' : 'Te respondemos hoy mismo por correo.'}</p>`;
+    const urg = f.urgente.checked, tel = f.tel.value.trim();
+    if (urg && !/^[+\d][\d\s.-]{7,}$/.test(tel)) { f.querySelector('.error').textContent = 'Si es urgente, déjanos un teléfono para llamarte.'; f.tel.focus(); return; }
+    if (!window.SUPA) { f.querySelector('.error').textContent = 'No hay conexión con el servidor. Escríbenos en un rato.'; return; }
+    const btn = f.querySelector('button.boton'); if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Enviando…';
+    try { await SUPA.soporte(f.correo.value.trim(), `[${f.tema.value}${urg ? ' · URGENTE · tel. ' + tel : ''}] ${f.msj.value.trim()}`); }
+    catch (x) { f.querySelector('.error').textContent = 'No se ha podido enviar: ' + x.message; btn.disabled = false; btn.textContent = 'Enviar'; return; }
+    f.innerHTML = `<h3>¡Recibido!</h3><p class="suave" style="margin-top:8px">${urg ? 'Lo hemos marcado como urgente: te llamamos lo antes posible.' : 'Te respondemos por correo en el mismo día (de lunes a sábado).'}</p>`;
   };
 })();
 </script>

@@ -151,7 +151,9 @@
   };
   $('#olvido').onclick = async () => {
     const c = fE.correo.value.trim(); if (!/^\S+@\S+\.\S+$/.test(c)) return err(fE, 'Escribe tu correo arriba y vuelve a pulsar.');
-    try { await SUPA.recuperar(c); U.tostada('Te hemos enviado un enlace para cambiar la contraseña'); } catch (x) { err(fE, x.message); }
+    if (!window.SUPA) return err(fE, 'No hay conexión con el servidor. Inténtalo en un rato.');
+    const b = $('#olvido'); if (b.disabled) return; b.disabled = true;
+    try { await SUPA.recuperar(c); U.tostada('Te hemos enviado un enlace para cambiar la contraseña'); } catch (x) { err(fE, x.message); } finally { b.disabled = false; }
   };
   fA.onsubmit = async e => {
     e.preventDefault(); err(fA, '');
@@ -178,7 +180,9 @@
       // Kids es una cuenta de familia con hijos de Primaria (se guarda como familia y se marca «kids»)
       const extra = tipo === 'kids' ? { tipo: 'familia', kids: true, zona: v('zona'), hijos } : { tipo, zona: v('zona'), hijos };
       const r = await SUPA.registrar({ email: v('correo').toLowerCase(), clave: fA.clave.value, nombre: v('nombre'), apellidos: v('apellidos'), rol: 'familia', extra });
-      if (r.session) { location.href = 'panel.html?nuevo=1'; return; }
+      // Si venía de pedir clase, de un grupo o de «Avísame», vuelve allí; si no, a su panel
+      const volver = U.param('volver');
+      if (r.session) { location.href = volver && /^[a-z-]+\.html/.test(volver) ? volver : 'panel.html?nuevo=1'; return; }
       fA.innerHTML = `<h1 style="font-size:var(--t-app)">Mira tu correo.</h1><p class="suave" style="margin-top:12px;font-size:18px">Te hemos mandado un enlace a <b>${U.esc(v('correo'))}</b>. Púlsalo para confirmar la cuenta y entrarás directamente en tu panel.</p>`;
     } catch (x) { err(fA, x.message); ocupado(fA, false, 'Crear cuenta'); }
   };

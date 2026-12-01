@@ -737,3 +737,12 @@ button.uno:focus-visible{outline:3px solid var(--k-cielo);outline-offset:6px;bor
 .lz-lista li button,.lz-lista li a{font-weight:650}
 .lz-lista .lz-pie{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
 .sello-fundador{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;border-radius:99px;padding:3px 10px;background:var(--tomate-claro);color:var(--tomate)}
+.aviso-lz{padding:14px 18px;margin-bottom:14px;font-size:14.5px;line-height:1.5;border-color:color-mix(in srgb,var(--butano) 35%,var(--linea));background:color-mix(in srgb,var(--butano-claro) 50%,var(--hoja))}
+.lz-portada{margin-top:10px;margin-bottom:10px}
+.lz-portada-caja{padding:clamp(22px,4vw,40px);display:grid;gap:26px;background:radial-gradient(80% 90% at 100% 0%,var(--butano-claro),transparent 60%),var(--hoja)}
+.lz-portada-cab h2{font-family:var(--serif);font-weight:450;font-size:clamp(32px,4.4vw,54px);letter-spacing:-.03em;line-height:1.05}
+.lz-portada-cab .lz-cuenta{margin-top:18px}
+.lz-portada-dos{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.lz-portada-dos h3{font-size:20px;margin-bottom:6px}
+.lz-portada-dos .lz-acc-cam{margin-top:14px}
+@media (max-width:760px){.lz-portada-dos{grid-template-columns:1fr}}

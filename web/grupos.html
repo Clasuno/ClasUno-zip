@@ -338,15 +338,19 @@ D.listo.then(async () => {
       : `<span style="font-size:22px">👋</span><span>Te han invitado al grupo${gInv.privado ? ' privado' : ''} de <b>${D.asig(gInv.asig).nombre} de ${esc(gInv.curso)}</b> en ${D.zona(gInv.zona).nombre}. Si te unes, ${profeDe(gInv) ? '' : 'unos '}${eur(precio(base(gInv), Math.min(gInv.plazas, gInv.ocupadas + 1)))} la hora y el precio baja también para ellos.</span>`;
   }
   $('#fZona').onchange = pintar; $('#fAsig').onchange = pintar;
+  const cerradoGrupos = () => D.ejemplo || (!LANZA.puedeReservar() && !(U.sesion() && U.sesion().rol === 'profe'));
   $('#tablon').onclick = async e => {
     const wa = e.target.closest('[data-wa]'); if (wa) return abrirWhatsApp(D.GRUPOS.find(x => x.id === wa.dataset.wa));
     const cp = e.target.closest('[data-copiar]'); if (cp) return copiarEnlace(D.GRUPOS.find(x => x.id === cp.dataset.copiar));
     const btn = e.target.closest('[data-g]'); if (!btn) return;
     const g = D.GRUPOS.find(x => x.id === btn.dataset.g); if (!g) return;
     const salir = estoy(g);
+    // Antes de abrir (o con grupos de ejemplo en la web publicada) no se entra en grupos: se apunta a la lista
+    if (!salir && cerradoGrupos()) { U.tostada(D.ejemplo ? 'Es un grupo de ejemplo' : `Los grupos se abren el ${LANZA.fechaCorta}`); return LANZA.apuntarme({ asig: g.asig, zona: g.zona, origen: 'grupos · unirme' }); }
     if (g.real && window.SUPA) {
       if (!SUPA.usuario()) { location.href = 'entrar.html?volver=' + encodeURIComponent('grupos.html' + (g.privado && g.codigo ? '?invitacion=' + g.codigo : '?grupo=' + g.id)); return; }
-      const ses = U.sesion() || {}, alumno = (ses.hijos && ses.hijos[0] && ses.hijos[0].nombre) || null;
+      // El hijo que va a ese curso (si hay varios)
+      const ses = U.sesion() || {}, hijos = (ses.hijos || []).filter(h => h && h.nombre), alumno = ((hijos.find(h => h.curso === g.curso) || hijos[0]) || {}).nombre || null;
       btn.disabled = true;
       try {
         if (salir) await SUPA.salirGrupo(g.id);
@@ -412,6 +416,7 @@ D.listo.then(async () => {
     const fd = new FormData(fG), z = D.zona(fd.get('zona')), a = D.asig(fd.get('asig'));
     const datos = { asig: a.id, curso: String(fd.get('curso') || '').trim(), zona: z.id, dia: fd.get('dia'), hora: fd.get('hora'), plazas: Number(fd.get('plazas')), privado: fd.get('privado') === '1' };
     if (!datos.curso) return U.tostada('Escribe el curso');
+    if (cerradoGrupos()) { U.tostada(`Podrás crear grupos desde el ${LANZA.fechaCorta}`); return LANZA.apuntarme({ asig: datos.asig, zona: datos.zona, origen: 'grupos · crear' }); }
     const btn = $('#btnCrear');
     let g;
     if (esReal()) {
@@ -423,8 +428,9 @@ D.listo.then(async () => {
       const ses = U.sesion() || {};
       btn.disabled = true;
       try {
+        const hijos = (ses.hijos || []).filter(h => h && h.nombre);
         g = await SUPA.crearGrupo({ asignatura: a.nombre, curso: datos.curso, zona: SUPA.nombreZonaBD(z.id), dia: datos.dia, hora: datos.hora,
-          plazas: datos.plazas, privado: datos.privado, alumno: (ses.hijos && ses.hijos[0] && ses.hijos[0].nombre) || null });
+          plazas: datos.plazas, privado: datos.privado, alumno: ((hijos.find(h => h.curso === datos.curso) || hijos[0]) || {}).nombre || null });
         if (!g) throw new Error('No se ha podido crear el grupo. Vuelve a intentarlo.');
       } catch (x) { btn.disabled = false; return U.tostada(x.message); }
       btn.disabled = false;

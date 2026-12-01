@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Equipo · ClasUno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Geist:wght@300..800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32">
+<link rel="stylesheet" href="assets/estilo.css">
+<style>
+.adm{padding:34px 0 90px}
+.adm h1{font-family:var(--serif);font-weight:450;font-size:clamp(34px,4vw,48px);letter-spacing:-.02em}
+.adm-pest{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 18px}
+.adm-pest button{border:1px solid var(--linea-2);background:var(--hoja);border-radius:99px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
+.adm-pest button[aria-pressed="true"]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.adm-pest .n{font-size:12px;opacity:.7;margin-left:4px}
+.adm-cifras{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.adm-cifras div{background:var(--hoja);border:1px solid var(--linea);border-radius:14px;padding:12px 16px;min-width:130px}
+.adm-cifras b{display:block;font-family:var(--serif);font-size:32px;font-weight:450;line-height:1}
+.adm-cifras span{font-size:13px;color:var(--tinta-2)}
+.adm-filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.adm-filtros select,.adm-filtros input{width:auto}
+.profe-adm{display:grid;grid-template-columns:64px 1fr auto;gap:16px;padding:18px;align-items:start;margin-bottom:12px}
+.profe-adm .foto{width:64px;height:64px;border-radius:50%;background:var(--papel-2) center/cover;display:grid;place-items:center;font-weight:700}
+.profe-adm h3{font-size:18px}
+.profe-adm .det{font-size:14px;color:var(--tinta-2);margin-top:4px;line-height:1.5}
+.profe-adm .det b{color:var(--tinta);font-weight:600}
+.profe-adm .acc{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:190px}
+.profe-adm .acc label{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600}
+.est{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:650;margin-left:6px;vertical-align:2px}
+.est.pending{background:color-mix(in srgb,var(--aviso) 18%,transparent);color:var(--aviso)}
+.est.approved{background:var(--butano-claro);color:var(--butano)}
+.est.rejected,.est.paused{background:var(--papel-2);color:var(--tinta-2)}
+.tabla{width:100%;border-collapse:collapse;font-size:14px;background:var(--hoja);border-radius:14px;overflow:hidden}
+.tabla th,.tabla td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--linea);vertical-align:top}
+.tabla th{font-size:12.5px;color:var(--tinta-2);font-weight:600;background:var(--papel-2)}
+.tabla-caja{overflow-x:auto;border:1px solid var(--linea);border-radius:14px}
+.hueco-rojo{color:var(--tomate);font-weight:700}
+.adm-vacio{padding:40px;text-align:center}
+@media (max-width:760px){.profe-adm{grid-template-columns:48px 1fr}.profe-adm .foto{width:48px;height:48px}.profe-adm .acc{grid-column:1/-1;min-width:0}}
+</style>
+</head>
+<body>
+<main class="envoltura adm">
+  <h1>Equipo</h1>
+  <p class="suave" id="estado">Comprobando tu cuenta…</p>
+  <div id="app" hidden>
+    <div class="adm-cifras" id="cifras"></div>
+    <div class="adm-pest" id="pest" role="tablist">
+      <button type="button" data-p="profes" aria-pressed="true">Profes <span class="n" id="nP"></span></button>
+      <button type="button" data-p="lista" aria-pressed="false">Lista de espera <span class="n" id="nL"></span></button>
+      <button type="button" data-p="barrios" aria-pressed="false">Barrios</button>
+    </div>
+    <section id="vProfes"></section>
+    <section id="vLista" hidden></section>
+    <section id="vBarrios" hidden></section>
+  </div>
+</main>
+<script src="assets/datos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="assets/supa.js"></script>
+<script src="assets/comun.js"></script>
+<script>
+(async () => {
+  const $ = s => document.querySelector(s), esc = U.esc;
+  const estado = t => { $('#estado').innerHTML = t; };
+  if (!window.SUPA) return estado('No hay conexión con Supabase.');
+  await SUPA.sesionLista;
+  if (!SUPA.usuario()) return estado('Entra con tu cuenta de equipo: <a href="entrar.html?volver=admin.html">Entrar</a>.');
+  if (!(await SUPA.esAdmin())) return estado('Esta cuenta no es del equipo. (Para darle acceso: en Supabase, <code>profiles.is_admin = true</code>; ver <code>supabase/9-lanzamiento.sql</code>.)');
+
+  let PROFES = [], LISTA = [], filtro = { estado: 'pending', q: '' }, filtroL = { tipo: '', zona: '', q: '' };
+  const fecha = d => d ? new Date(d).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+  const ESTADOS = { pending: 'Pendiente', approved: 'Publicado', paused: 'En pausa', rejected: 'Rechazado' };
+
+  async function cargar() {
+    try { [PROFES, LISTA] = await Promise.all([SUPA.adminProfes(), SUPA.adminLista()]); }
+    catch (x) { return estado(esc(x.message)); }
+    PROFES = PROFES || []; LISTA = LISTA || [];
+    estado(`Abrimos el ${esc(LANZA.fecha)} · faltan ${LANZA.dias()} días.`);
+    $('#app').hidden = false;
+    pintar();
+  }
+  function pintar() {
+    const n = e => PROFES.filter(p => p.estado === e).length;
+    const fam = LISTA.filter(l => l.tipo !== 'profe');
+    $('#cifras').innerHTML = [[PROFES.length, 'profes dados de alta'], [n('pending'), 'pendientes de videollamada'], [n('approved'), 'publicados'],
+      [PROFES.filter(p => p.certificado).length, 'con certificado visto'], [fam.length, 'familias en la lista'], [LISTA.filter(l => l.avisado).length, 'ya avisadas']]
+      .map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('');
+    $('#nP').textContent = PROFES.length; $('#nL').textContent = LISTA.length;
+    pintarProfes(); pintarLista(); pintarBarrios();
+  }
+
+  // ---------- Profes ----------
+  function pintarProfes() {
+    const q = filtro.q.toLowerCase();
+    const lista = PROFES.filter(p => (!filtro.estado || p.estado === filtro.estado) && (!q || [p.nombre, p.apellidos, p.email, p.zona, ...(p.asignaturas || [])].join(' ').toLowerCase().includes(q)));
+    $('#vProfes').innerHTML = `<div class="adm-filtros">
+        <select id="fEst" data-nativo>${[['', 'Todos'], ...Object.entries(ESTADOS)].map(([v, t]) => `<option value="${v}" ${filtro.estado === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+        <input class="entrada" id="fQ" placeholder="Buscar nombre, correo, barrio…" value="${esc(filtro.q)}">
+        <span class="suave">${lista.length} profes</span></div>
+      ${lista.length ? lista.map(p => `<article class="hoja profe-adm" data-id="${esc(p.id)}">
+        <div class="foto" style="${p.avatar && /^https:\/\//.test(p.avatar) ? `background-image:url('${encodeURI(p.avatar)}')` : ''}">${p.avatar ? '' : esc((p.nombre || '?')[0])}</div>
+        <div><h3>${esc(p.nombre)} ${esc(p.apellidos)} <span class="est ${esc(p.estado)}">${ESTADOS[p.estado] || esc(p.estado)}</span></h3>
+          <p class="det"><a href="mailto:${esc(p.email)}">${esc(p.email)}</a>${p.confirmado ? '' : ' · <span class="hueco-rojo">correo sin confirmar</span>'} · alta ${fecha(p.creado)}${p.nacimiento ? ` · nacido ${esc(p.nacimiento)}` : ''}</p>
+          <p class="det"><b>${esc(p.titulacion || 'Sin titulación')}</b>${p.centro ? ' · ' + esc(p.centro) : ''}</p>
+          <p class="det">${esc((p.asignaturas || []).join(', ') || '—')} · ${esc((p.niveles || []).join(', ') || '—')}</p>
+          <p class="det">${esc(p.zona || 'Online')} · ${esc(p.modalidad)} · ${p.precio ? esc(p.precio) + ' €/h' : 'sin precio'} · ${p.huecos} huecos</p>
+          <p class="det">Videollamada: <b>${esc(p.videollamada || '—')}</b> · Certificado: ${p.cert_como === 'tengo' ? 'dice que lo tiene' : p.cert_como === 'pedir' ? 'lo va a pedir' : '—'}${p.ref ? ` · invitado por <b>${esc(p.ref)}</b>` : ''}</p>
+          ${p.frase ? `<p class="det">«${esc(p.frase)}»</p>` : ''}</div>
+        <div class="acc">
+          <label><input type="checkbox" data-cert ${p.certificado ? 'checked' : ''}> Certificado visto</label>
+          ${p.estado !== 'approved' ? '<button class="boton peq" type="button" data-estado="approved">Aprobar y publicar</button>' : '<button class="boton sec peq" type="button" data-estado="paused">Pausar</button>'}
+          ${p.estado === 'pending' ? '<button class="boton sec peq" type="button" data-estado="rejected">Rechazar</button>' : ''}
+          ${p.estado === 'approved' ? `<a class="boton sec peq" href="profe.html?id=${encodeURIComponent(p.id)}" target="_blank">Ver ficha</a>` : ''}
+        </div></article>`).join('') : '<div class="hoja adm-vacio"><p class="suave">No hay profes con ese filtro.</p></div>'}`;
+    $('#fEst').onchange = e => { filtro.estado = e.target.value; pintarProfes(); };
+    $('#fQ').oninput = e => { filtro.q = e.target.value; clearTimeout(pintarProfes.t); pintarProfes.t = setTimeout(() => { pintarProfes(); const i = $('#fQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
+  }
+  $('#vProfes').addEventListener('click', async e => {
+    const b = e.target.closest('[data-estado]'); if (!b) return;
+    const art = b.closest('[data-id]'), p = PROFES.find(x => x.id === art.dataset.id);
+    if (b.dataset.estado === 'approved' && !p.certificado && !confirm('No está marcado «Certificado visto». ¿Publicar igualmente? Sin certificado no puede dar clase a menores.')) return;
+    if (b.dataset.estado === 'rejected' && !confirm(`¿Rechazar a ${p.nombre}? No saldrá en la web.`)) return;
+    b.disabled = true;
+    try { await SUPA.adminEstado(p.id, b.dataset.estado); p.estado = b.dataset.estado; if (p.estado === 'approved') p.verificado = true; U.tostada(`${p.nombre}: ${ESTADOS[p.estado].toLowerCase()}`); pintar(); }
+    catch (x) { b.disabled = false; U.tostada(x.message); }
+  });
+  $('#vProfes').addEventListener('change', async e => {
+    const c = e.target.closest('[data-cert]'); if (!c) return;
+    const p = PROFES.find(x => x.id === c.closest('[data-id]').dataset.id);
+    try { await SUPA.adminCertificado(p.id, c.checked); p.certificado = c.checked; U.tostada(c.checked ? 'Certificado marcado como visto' : 'Certificado quitado'); pintar(); }
+    catch (x) { c.checked = !c.checked; U.tostada(x.message); }
+  });
+
+  // ---------- Lista de espera ----------
+  const filtradaL = () => { const q = filtroL.q.toLowerCase(); return LISTA.filter(l => (!filtroL.tipo || l.tipo === filtroL.tipo) && (!filtroL.zona || l.zona === filtroL.zona) && (!q || [l.email, l.nombre, l.curso, ...(l.asignaturas || [])].join(' ').toLowerCase().includes(q))); };
+  function pintarLista() {
+    const zonas = [...new Set(LISTA.map(l => l.zona).filter(Boolean))].sort();
+    const l = filtradaL();
+    $('#vLista').innerHTML = `<div class="adm-filtros">
+        <select id="lTipo" data-nativo>${[['', 'Todos'], ['familia', 'Familias'], ['alumno', 'Alumnos adultos'], ['kids', 'Kids'], ['profe', 'Profes']].map(([v, t]) => `<option value="${v}" ${filtroL.tipo === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+        <select id="lZona" data-nativo><option value="">Todos los barrios</option>${zonas.map(z => `<option ${filtroL.zona === z ? 'selected' : ''}>${esc(z)}</option>`).join('')}</select>
+        <input class="entrada" id="lQ" placeholder="Buscar…" value="${esc(filtroL.q)}">
+        <button class="boton sec peq" type="button" id="lCopiar">Copiar correos (${l.length})</button>
+        <button class="boton sec peq" type="button" id="lCsv">Descargar CSV</button>
+        <button class="boton sec peq" type="button" id="lAvisados">Marcar como avisados</button></div>
+      ${l.length ? `<div class="tabla-caja"><table class="tabla"><thead><tr><th>Correo</th><th>Nombre</th><th>Tipo</th><th>Barrio</th><th>Curso</th><th>Asignaturas</th><th>Desde</th><th>Apuntado</th><th>Avisado</th></tr></thead><tbody>
+        ${l.map(x => `<tr><td><a href="mailto:${esc(x.email)}">${esc(x.email)}</a></td><td>${esc(x.nombre || '')}</td><td>${esc(x.tipo)}</td><td>${esc(x.zona || '')}</td><td>${esc(x.curso || '')}</td><td>${esc((x.asignaturas || []).join(', '))}</td><td>${esc(x.origen || '')}${x.ref ? ' · ref ' + esc(x.ref) : ''}</td><td>${fecha(x.creado)}</td><td>${x.avisado ? fecha(x.avisado) : '—'}</td></tr>`).join('')}
+        </tbody></table></div>` : '<div class="hoja adm-vacio"><p class="suave">Nadie en la lista con ese filtro.</p></div>'}`;
+    $('#lTipo').onchange = e => { filtroL.tipo = e.target.value; pintarLista(); };
+    $('#lZona').onchange = e => { filtroL.zona = e.target.value; pintarLista(); };
+    $('#lQ').onchange = e => { filtroL.q = e.target.value; pintarLista(); };
+    $('#lCopiar').onclick = async () => { try { await navigator.clipboard.writeText(filtradaL().map(x => x.email).join(', ')); U.tostada('Correos copiados (pégalos en CCO)'); } catch (x) { U.tostada('No se han podido copiar'); } };
+    $('#lCsv').onclick = () => {
+      const c = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+      const filas = [['correo', 'nombre', 'tipo', 'barrio', 'curso', 'asignaturas', 'origen', 'ref', 'apuntado', 'avisado'], ...filtradaL().map(x => [x.email, x.nombre, x.tipo, x.zona, x.curso, (x.asignaturas || []).join(' / '), x.origen, x.ref, x.creado, x.avisado])];
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + filas.map(f => f.map(c).join(';')).join('\n')], { type: 'text/csv' }));
+      a.download = 'lista-espera-clasuno.csv'; a.click();
+    };
+    $('#lAvisados').onclick = async () => {
+      const ids = filtradaL().filter(x => !x.avisado).map(x => x.id); if (!ids.length) return U.tostada('Todos los de este filtro ya están avisados');
+      if (!confirm(`¿Marcar ${ids.length} como avisados? Hazlo después de mandarles el correo.`)) return;
+      try { await SUPA.adminAvisados(ids); const ahora = new Date().toISOString(); LISTA.forEach(x => { if (ids.includes(x.id)) x.avisado = ahora; }); pintar(); U.tostada('Hecho'); } catch (x) { U.tostada(x.message); }
+    };
+  }
+
+  // ---------- Barrios: dónde hay familias esperando y no hay profes ----------
+  function pintarBarrios() {
+    const nom = z => String(z || 'Sin barrio');
+    const filas = {};
+    LISTA.filter(l => l.tipo !== 'profe').forEach(l => { const k = nom(l.zona); (filas[k] = filas[k] || { fam: 0, prof: 0, pub: 0, asig: {} }).fam++; (l.asignaturas || []).forEach(a => filas[k].asig[a] = (filas[k].asig[a] || 0) + 1); });
+    PROFES.filter(p => p.estado !== 'rejected').forEach(p => { const k = nom(p.zona || 'Online'); (filas[k] = filas[k] || { fam: 0, prof: 0, pub: 0, asig: {} }).prof++; if (p.estado === 'approved') filas[k].pub++; });
+    const orden = Object.entries(filas).sort((a, b) => (b[1].fam - b[1].pub * 3) - (a[1].fam - a[1].pub * 3));
+    $('#vBarrios').innerHTML = `<p class="suave" style="margin-bottom:12px">Ordenado por dónde más faltan profes: muchas familias esperando y pocos profes publicados. Úsalo para saber dónde buscar profes antes de abrir.</p>
+      <div class="tabla-caja"><table class="tabla"><thead><tr><th>Barrio</th><th>Familias esperando</th><th>Profes (publicados)</th><th>Lo que más piden</th></tr></thead><tbody>
+      ${orden.map(([z, f]) => `<tr><td><b>${esc(z)}</b></td><td>${f.fam}</td><td class="${f.fam > 0 && f.pub === 0 ? 'hueco-rojo' : ''}">${f.prof} (${f.pub})</td><td>${esc(Object.entries(f.asig).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([a, n]) => `${a} (${n})`).join(', ') || '—')}</td></tr>`).join('') || '<tr><td colspan="4" class="suave">Todavía no hay datos.</td></tr>'}
+      </tbody></table></div>`;
+  }
+
+  $('#pest').onclick = e => {
+    const b = e.target.closest('[data-p]'); if (!b) return;
+    $('#pest').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('#vProfes').hidden = b.dataset.p !== 'profes'; $('#vLista').hidden = b.dataset.p !== 'lista'; $('#vBarrios').hidden = b.dataset.p !== 'barrios';
+  };
+  cargar();
+})();
+</script>
+</body>
+</html>

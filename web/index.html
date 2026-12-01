@@ -245,6 +245,19 @@
     </div>
   </section>
 
+  <!-- Lanzamiento: qué hace cada uno hasta que abrimos (lo rellena assets/lanzamiento.js; desaparece al abrir) -->
+  <section class="envoltura lz-portada" id="lzPortada" hidden>
+    <div class="hoja lz-portada-caja">
+      <div class="lz-portada-cab"><p class="kicker">Lanzamiento</p><h2 id="lzPortadaTit">Abrimos pronto.</h2>
+        <div class="lz-cuenta" data-cuenta-atras aria-label="Tiempo que falta para abrir"></div></div>
+      <div class="lz-portada-dos">
+        <div><h3>¿Das clases?</h3><p class="suave">Date de alta ahora y sé <b>profe fundador</b>: comisión mínima del 5 % los primeros meses, sello en tu ficha y primero en tu barrio el día de la apertura.</p>
+          <p class="lz-acc-cam"><a class="boton" href="alta-profe.html">Crear mi perfil (10 min)</a><a class="boton sec" href="lanzamiento.html#profes">Qué tengo que hacer</a></p></div>
+        <div><h3>¿Buscas profe?</h3><p class="suave">Apúntate y reserva <b>antes que nadie</b>. Mientras tanto, el corrector de deberes y el plan de estudio ya son gratis.</p>
+          <p class="lz-acc-cam"><button class="boton" type="button" data-apuntarme data-origen="portada">Avisadme</button><a class="boton sec" href="lanzamiento.html#familias">Cómo funciona</a></p></div>
+      </div>
+    </div>
+  </section>
 
   <!-- 2. Foto del examen -->
   <section class="seccion">
@@ -303,7 +316,7 @@
   <section class="seccion oscura">
     <div class="envoltura">
       <p class="etq-ia" style="color:#9BA0A9"><i></i>Resumen de cada clase</p>
-      <h2>El profe habla <em class="clave">30 segundos</em>. La familia recibe el resumen, <em class="clave">en su idioma</em>.</h2>
+      <h2>El profe habla <em class="clave">30 segundos</em>. La familia recibe el resumen <em class="clave">al momento</em>.</h2>
       <p class="entradilla">Al acabar, el profe graba una nota de voz. ClasUno la convierte en un resumen claro: qué ha ido bien, qué cuesta y qué toca después.</p>
       <div class="funcion">
         <div class="tarjeta-osc">
@@ -312,7 +325,7 @@
           <p class="transcripcion" id="transcripcion">Pulsa ▶ para escucharla.</p>
         </div>
         <div class="hoja panel-f informe-ia vacio" id="informeIA">
-          <div class="idiomas" id="idiomas"></div>
+          <div class="idiomas" id="idiomas" hidden></div>
           <p class="numero-f" id="infCab">Resumen para la familia</p>
           <h3 id="infTema" style="font-size:var(--t-tarjeta)">Ecuaciones de segundo grado</h3>
           <div class="tres-i" id="infTres"></div>
@@ -324,7 +337,7 @@
   <!-- 5. Tutor entre clases -->
   <section class="seccion">
     <div class="envoltura">
-      <p class="etq-ia"><i></i>Ayuda entre clases</p>
+      <p class="etq-ia"><i></i>Ayuda entre clases <span class="etiqueta" style="margin-left:6px">Próximamente</span></p>
       <h2>Le ayuda con los deberes <em class="clave">sin hacérselos</em>.</h2>
       <p class="entradilla">Pregunta, da pistas y espera a que el alumno piense. Usa los apuntes de su profe, y el profe ve en qué se ha atascado antes de la siguiente clase.</p>
       <div class="funcion">
@@ -508,6 +521,8 @@
 <script>
 D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s), { espera } = IA;
+  // Número de profes que hay en la web (no uno fijo)
+  if ($('#nProfes')) $('#nProfes').textContent = D.PROFES.length;
 
   /* ---------- 1. Consola ---------- */
   const ta = $('#texto');
