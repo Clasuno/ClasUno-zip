@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Clase online · ClasUno</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="La sala de clase online de ClasUno: vídeo, pizarra compartida, chat y más, sin instalar nada.">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/estilo.css">
+<link rel="stylesheet" href="assets/clase.css">
+</head>
+<body class="clase">
+
+<!-- Mientras se comprueba la clase -->
+<section class="cl-pantalla" id="cargando"><p class="cl-cargando"><span class="cl-giro" aria-hidden="true"></span>Preparando la sala…</p></section>
+
+<!-- Avisos: sin sesión, clase que no existe, clase en persona… -->
+<section class="cl-pantalla" id="aviso" hidden>
+  <div class="cl-caja">
+    <a class="cl-logo" href="index.html" aria-label="ClasUno, inicio"><img src="assets/marca/icono.svg" alt=""><span>clasuno<i>.</i></span></a>
+    <h1 id="avisoTit">No se puede entrar</h1>
+    <p class="cl-suave" id="avisoTxt"></p>
+    <p class="cl-botones" id="avisoBotones"></p>
+  </div>
+</section>
+
+<!-- Antes de entrar: probar cámara y micro -->
+<section class="cl-pantalla" id="espera" hidden>
+  <div class="cl-espera">
+    <div class="cl-previa">
+      <div class="tile grande" id="tilePrevia">
+        <video id="vPrevia" autoplay playsinline muted></video>
+        <div class="avatar" id="avPrevia" aria-hidden="true"></div>
+        <div class="nivel" id="nivelPrevia" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="cl-previa-bot">
+        <button type="button" class="redondo" id="preMic" aria-pressed="true"></button>
+        <button type="button" class="redondo" id="preCam" aria-pressed="true"></button>
+      </div>
+      <p class="cl-suave cl-medios-aviso" id="mediosAviso" hidden></p>
+    </div>
+    <div class="cl-entrar">
+      <p class="cl-kicker"><span class="vivo" aria-hidden="true"></span><span id="esperaKicker">Clase online</span></p>
+      <h1 id="esperaTit">Tu clase</h1>
+      <p class="cl-suave" id="esperaSub"></p>
+      <label class="cl-campo" id="campoNombre" hidden><span>Tu nombre</span><input class="entrada" id="nombre" maxlength="40" autocomplete="given-name"></label>
+      <div class="cl-dispositivos">
+        <label class="cl-campo"><span>Cámara</span><select class="entrada" id="selCam"></select></label>
+        <label class="cl-campo"><span>Micrófono</span><select class="entrada" id="selMic"></select></label>
+      </div>
+      <button type="button" class="boton cl-boton-entrar" id="btnEntrar">Entrar a la clase</button>
+      <ul class="cl-notas">
+        <li>Sin instalar nada: funciona en el navegador del ordenador, la tablet o el móvil.</li>
+        <li>La clase no se graba. El vídeo y el sonido van directos de un dispositivo al otro.</li>
+        <li>Dentro tienes pizarra compartida, chat, levantar la mano y compartir pantalla.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- La sala -->
+<section class="sala" id="sala" hidden>
+  <header class="sl-cab">
+    <a class="cl-logo peq" href="index.html" aria-label="ClasUno, inicio" target="_blank" rel="noopener"><img src="assets/marca/icono.svg" alt=""></a>
+    <div class="sl-titulo"><b id="salaTit">Clase online</b><span id="salaSub"></span></div>
+    <span class="sl-estado" id="estado" data-e="esperando"><i aria-hidden="true"></i><span>Conectando…</span></span>
+    <span class="sl-reloj" id="reloj" title="Tiempo de clase"></span>
+    <button type="button" class="sl-cab-btn" id="btnInvitar" hidden></button>
+  </header>
+
+  <div class="sl-cuerpo">
+    <main class="sl-escena modo-pizarra" id="escena">
+      <div class="crono" id="crono" hidden><span aria-hidden="true">⏱</span><b id="cronoTxt">5:00</b><button type="button" id="cronoParar" aria-label="Parar la cuenta atrás">×</button></div>
+
+      <!-- Pizarra -->
+      <section class="pz" id="pizarra" aria-label="Pizarra compartida">
+        <div class="pz-herr" id="pzHerr" role="toolbar" aria-label="Herramientas de la pizarra">
+          <div class="pz-grupo" id="pzHerramientas"></div>
+          <div class="pz-grupo pz-colores" id="pzColores" role="radiogroup" aria-label="Color"></div>
+          <div class="pz-grupo" id="pzGrosores" role="radiogroup" aria-label="Grosor"></div>
+          <div class="pz-grupo" id="pzAcciones"></div>
+          <div class="pz-grupo pz-paginas"><button type="button" class="pz-b" id="pzAnt" aria-label="Página anterior"></button><span id="pzPagTxt">1 / 1</span><button type="button" class="pz-b" id="pzSig" aria-label="Página siguiente"></button><button type="button" class="pz-b" id="pzNueva" aria-label="Página nueva"></button></div>
+        </div>
+        <div class="pz-simbolos" id="pzSimbolos" hidden></div>
+        <div class="pz-marco" id="pzMarco">
+          <div class="pz-hoja" id="pzHoja">
+            <canvas id="pzLienzo"></canvas>
+            <canvas id="pzCapa" aria-hidden="true"></canvas>
+          </div>
+          <p class="pz-bloqueo" id="pzBloqueo" hidden>El profe ha bloqueado la pizarra. Puedes usar el puntero láser.</p>
+        </div>
+        <input type="file" id="pzFoto" accept="image/*" hidden>
+      </section>
+
+      <!-- Vídeos -->
+      <div class="videos" id="videos">
+        <div class="tile remoto sin-video" id="tileRemoto">
+          <video id="vRemoto" autoplay playsinline></video>
+          <div class="avatar" id="avRemoto" aria-hidden="true"></div>
+          <span class="mano" aria-hidden="true">✋</span>
+          <span class="nombre"><i class="mic-off" aria-hidden="true"></i><span id="nomRemoto">Esperando…</span></span>
+          <p class="tile-espera" id="tileEspera">Esperando a que entre la otra persona…</p>
+        </div>
+        <div class="tile yo espejo" id="tileYo">
+          <video id="vYo" autoplay playsinline muted></video>
+          <div class="avatar" id="avYo" aria-hidden="true"></div>
+          <span class="mano" aria-hidden="true">✋</span>
+          <span class="nombre"><i class="mic-off" aria-hidden="true"></i><span>Tú</span></span>
+        </div>
+      </div>
+      <div class="reacciones" id="reaccionesVuelo" aria-hidden="true"></div>
+    </main>
+
+    <aside class="sl-lado" id="lado" hidden aria-label="Chat de la clase">
+      <div class="lado-cab"><b>Chat</b><button type="button" class="pz-b" id="cerrarChat" aria-label="Cerrar el chat"></button></div>
+      <div class="chat-lista" id="chatLista" aria-live="polite"><p class="chat-sis">Los mensajes solo los veis vosotros dos y no se guardan.</p></div>
+      <form class="chat-form" id="chatForm"><input class="entrada" id="chatTxt" placeholder="Escribe un mensaje…" autocomplete="off" maxlength="1000"><button type="submit" class="boton peq">Enviar</button></form>
+    </aside>
+  </div>
+
+  <nav class="sl-barra" id="barra" aria-label="Controles de la clase">
+    <button type="button" class="ctl" id="cMic" aria-pressed="true"></button>
+    <button type="button" class="ctl" id="cCam" aria-pressed="true"></button>
+    <button type="button" class="ctl" id="cPantalla" aria-pressed="false"></button>
+    <button type="button" class="ctl" id="cPizarra" aria-pressed="true"></button>
+    <button type="button" class="ctl" id="cMano" aria-pressed="false"></button>
+    <div class="ctl-pop">
+      <button type="button" class="ctl" id="cReac" aria-expanded="false"></button>
+      <div class="pop" id="popReac" hidden></div>
+    </div>
+    <button type="button" class="ctl" id="cChat" aria-pressed="false"></button>
+    <div class="ctl-pop">
+      <button type="button" class="ctl" id="cMas" aria-expanded="false"></button>
+      <div class="pop pop-mas" id="popMas" hidden>
+        <p class="pop-tit">Cuenta atrás para un ejercicio</p>
+        <div class="pop-fila" id="cronoOps"></div>
+        <button type="button" class="pop-item" id="mPantallaCompleta"></button>
+        <button type="button" class="pop-item" id="mInvitar" hidden></button>
+      </div>
+    </div>
+    <button type="button" class="ctl salir" id="cSalir"></button>
+  </nav>
+  <div class="sl-avisos" id="avisos" aria-live="polite"></div>
+</section>
+
+<!-- Al salir -->
+<section class="cl-pantalla" id="fin" hidden>
+  <div class="cl-caja">
+    <a class="cl-logo" href="index.html" aria-label="ClasUno, inicio"><img src="assets/marca/icono.svg" alt=""><span>clasuno<i>.</i></span></a>
+    <h1>Has salido de la clase</h1>
+    <p class="cl-suave" id="finTxt">Si ha sido sin querer, vuelve a entrar: la pizarra sigue como la dejaste mientras la otra persona siga dentro.</p>
+    <p class="cl-botones"><button type="button" class="boton" id="btnVolver">Volver a entrar</button><a class="boton sec" id="finPanel" href="panel.html">Ir a mi panel</a></p>
+  </div>
+</section>
+
+<script src="assets/datos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="assets/supa.js"></script>
+<script src="assets/clase.js"></script>
+</body>
+</html>

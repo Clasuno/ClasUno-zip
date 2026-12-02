@@ -219,7 +219,7 @@ main{overflow-x:clip}
 <script>
 D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s);
-  const f = { texto: '', nivel: '', zona: D.zona(U.param('zona')) ? U.param('zona') : '', precio: 30, modo: '', asig: U.param('asig') || '', grupos: false, favs: U.param('favs') === '1', orden: 'cerca' };
+  const f = { texto: '', nivel: '', zona: D.zona(U.param('zona')) ? U.param('zona') : '', precio: 30, modo: ['online', 'presencial'].includes(U.param('modo')) ? U.param('modo') : '', asig: U.param('asig') || '', grupos: false, favs: U.param('favs') === '1', orden: 'cerca' };
   const quieto = !!(window.MOV && MOV.quieto) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   D.ASIG.forEach(a => $('#asig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`));
@@ -358,7 +358,7 @@ D.listo.then(() => {
         if (Math.abs(dy) > 2 && Math.abs(dy) < innerHeight * 1.5) t.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.16,1,.3,1)' });
       }
     });
-    const qs = new URLSearchParams(); if (f.asig) qs.set('asig', f.asig); if (f.zona) qs.set('zona', f.zona);
+    const qs = new URLSearchParams(); if (f.asig) qs.set('asig', f.asig); if (f.zona) qs.set('zona', f.zona); if (f.modo) qs.set('modo', f.modo);
     history.replaceState(null, '', 'buscar.html' + (qs.toString() ? '?' + qs : ''));
     resumenFiltros();
   }
@@ -373,6 +373,7 @@ D.listo.then(() => {
   $('#orden').onchange = e => { f.orden = e.target.value; pintar(); };
   $('#soloGrupos').onchange = e => { f.grupos = e.target.checked; pintar(); };
   $('#soloFavs').onchange = e => { f.favs = e.target.checked; pintar(); };
+  if (f.modo) $('#modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === f.modo));
   $('#modo').onclick = e => { const b = e.target.closest('button'); if (!b) return; f.modo = b.dataset.m; $('#modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); pintar(); };
   $('#limpiar').onclick = () => {
     Object.assign(f, { texto: '', nivel: '', zona: '', precio: 30, modo: '', asig: '', grupos: false, favs: false });

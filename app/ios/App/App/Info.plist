@@ -11,13 +11,13 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>Para hacer una foto de los deberes o del examen y corregirlos.</string>
+	<string>Para hacer una foto de los deberes o del examen y corregirlos, y para verte en las clases online por videollamada.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Para elegir una foto de los deberes, del examen o tu foto de perfil.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Para guardar la imagen de invitación a un grupo de estudio.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Para dictar lo que buscas y para contar la clase por voz en el informe.</string>
+	<string>Para hablar en las clases online por videollamada, dictar lo que buscas y contar la clase por voz en el informe.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Para pasar a texto lo que dictas.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

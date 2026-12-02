@@ -320,6 +320,91 @@ main{overflow-x:clip}
 .numero-f{position:relative;font-size:13.5px;font-weight:600;color:var(--butano);margin-bottom:8px;display:flex;align-items:center;gap:8px}
 @media (max-width:960px){.funcion{grid-template-columns:1fr}}
 
+/* Clases online: maqueta de la sala (siempre oscura, como la sala de verdad) */
+.co-sala{margin-top:48px;border-radius:22px;background:#0B0E0D;border:1px solid rgba(241,243,242,.12);color:#F1F3F2;overflow:hidden;box-shadow:0 40px 90px -40px rgba(0,0,0,.7),0 0 0 1px rgba(61,213,152,.06),inset 0 1px 0 rgba(255,255,255,.06)}
+.co-sala svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.co-cab{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid rgba(241,243,242,.08);font-size:13.5px;white-space:nowrap}
+.co-cab b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.co-luces{display:flex;gap:6px}.co-luces i{width:10px;height:10px;border-radius:50%;background:rgba(241,243,242,.16)}
+.co-vivo{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;background:rgba(61,213,152,.12);color:#3DD598;font-weight:600;font-size:12.5px}
+.co-vivo i{width:7px;height:7px;border-radius:50%;background:#3DD598;box-shadow:0 0 0 0 rgba(61,213,152,.6);animation:coLatido 1.8s infinite}
+.co-reloj{margin-left:auto;font-family:var(--mono);color:#9CA6A1;font-size:12.5px}
+@keyframes coLatido{70%{box-shadow:0 0 0 8px rgba(61,213,152,0)}100%{box-shadow:0 0 0 0 rgba(61,213,152,0)}}
+.co-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;padding:14px}
+.co-pizarra{background:#151917;border:1px solid rgba(241,243,242,.08);border-radius:14px;padding:8px;display:grid;gap:8px;min-width:0}
+.co-herr{display:flex;align-items:center;gap:4px;overflow:hidden;padding:2px}
+.co-herr span{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:9px;color:#C9D1CD}
+.co-herr span svg{width:18px;height:18px}
+.co-herr span.on{background:rgba(61,213,152,.16);color:#3DD598}
+.co-herr .sep{width:1px;height:20px;background:rgba(241,243,242,.12);margin:0 6px}
+.co-herr i{width:18px;height:18px;flex:none;border-radius:50%;background:var(--c);margin:0 3px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.co-herr i.on{box-shadow:0 0 0 2px #151917,0 0 0 4px #3DD598}
+.co-pag{margin-left:auto;font-family:var(--mono);font-size:12px;color:#9CA6A1;width:auto!important;padding:0 8px}
+.co-hoja{position:relative;aspect-ratio:800/470;border-radius:10px;overflow:hidden;background-color:#fff;background-image:linear-gradient(#E9EDF3 1px,transparent 1px),linear-gradient(90deg,#E9EDF3 1px,transparent 1px);background-size:4% 6.8%;background-position:-1px -1px}
+.co-tinta{position:absolute;inset:0;width:100%;height:100%}
+.co-sala .co-tinta text{stroke:none;fill:#1F2A44;font-family:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive;font-size:42px}
+.co-sala .co-tinta .roja{fill:#E5402D}.co-sala .co-tinta .azul{fill:#1F6FEB;font-size:27px}
+.co-foto rect{fill:#FFF8E6;stroke:#E8DDC0;stroke-width:1.5;filter:drop-shadow(0 6px 10px rgba(15,23,42,.15))}
+.co-sala .co-foto text{font-family:Georgia,"Times New Roman",serif;font-size:17px;fill:#5B5140}
+.co-sala .co-foto text.f{font-size:21px;fill:#2B2618}.co-sala .co-foto text.g{font-size:13px;fill:#9C8F73;font-style:italic}
+.co-trazo{stroke-width:4;stroke:#E5402D}
+.co-flecha{stroke:#1F6FEB;stroke-width:3.5}
+.co-ejes path{stroke:#475569;stroke-width:2.5}.co-ejes .co-par{stroke:#1A9E5C;stroke-width:4}.co-ejes circle{fill:#E5402D;stroke:none}
+.co-sala .co-ejes text{font-family:var(--f);font-size:18px;font-weight:600;fill:#475569}
+.co-laser{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#FF3B30;box-shadow:0 0 0 6px rgba(255,59,48,.22),0 0 22px 6px rgba(255,59,48,.55);left:70.7%;top:87.2%;opacity:0}
+.co-cursor{position:absolute;left:6%;top:16%;display:flex;align-items:flex-end;gap:4px;transform:translate(-3px,-100%);color:#1F2A44;opacity:0;pointer-events:none}
+.co-cursor svg{width:26px;height:26px;fill:#FFD166;stroke:#1F2A44;stroke-width:1.5;transform:scaleX(-1)}
+.co-cursor b{font-size:11px;font-weight:600;color:#fff;background:#1F2A44;padding:2px 7px;border-radius:6px 6px 6px 0;margin-bottom:22px}
+.co-videos{display:grid;gap:10px;align-content:start;min-width:0}
+.co-tile{position:relative;margin:0;aspect-ratio:13/9;border-radius:12px;overflow:hidden;background:#1B201E;border:2px solid transparent}
+.co-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.co-tile.habla{border-color:#3DD598;box-shadow:0 0 0 4px rgba(61,213,152,.18)}
+.co-tile figcaption{position:absolute;left:8px;bottom:8px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px)}
+.co-mano{position:absolute;top:8px;right:8px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#FFD166;font-size:16px;animation:coMano 2.4s ease-in-out infinite}
+@keyframes coMano{0%,100%{transform:rotate(0)}10%{transform:rotate(-14deg)}20%{transform:rotate(10deg)}30%{transform:rotate(0)}}
+.co-chat{display:grid;gap:6px;padding:10px;border-radius:12px;background:#151917;border:1px solid rgba(241,243,242,.08);font-size:13px}
+.co-chat p{padding:7px 10px;border-radius:10px 10px 10px 3px;background:rgba(241,243,242,.07);justify-self:start;max-width:92%}
+.co-chat p.mio{justify-self:end;border-radius:10px 10px 3px 10px;background:rgba(61,213,152,.16)}
+.co-chat small{display:block;font-size:11px;color:#9CA6A1;font-weight:600}
+.co-barra{display:flex;justify-content:center;gap:10px;padding:4px 14px 16px}
+.co-barra span{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:rgba(241,243,242,.07);color:#E4E8E6}
+.co-barra span svg{width:20px;height:20px}
+.co-barra span.on{background:#3DD598;color:#06110C}
+.co-barra span.salir{background:#E5402D;color:#fff;width:58px}
+/* Se escribe sola, en bucle (14 s) */
+.co-l,.co-trazo,.co-ejes,.co-cursor,.co-laser{animation:14s linear infinite both}
+.co-trazo,.co-ejes .co-par{stroke-dasharray:1000;stroke-dashoffset:1000}
+.co-l1{animation-name:coL1}.co-l2{animation-name:coL2}.co-l4{animation-name:coL4}.co-l3{animation-name:coL3}
+.co-flecha{animation-name:coFlecha}.co-circulo{animation-name:coCirculo}.co-ejes{animation-name:coEjes}.co-ejes .co-par{animation:coParabola 14s linear infinite both}
+.co-cursor{animation-name:coCursor}.co-laser{animation-name:coLaser}
+@keyframes coL1{0%,3%{clip-path:inset(0 100% 0 0);opacity:1}11%,90%{clip-path:inset(0 0 0 0);opacity:1}96%,100%{clip-path:inset(0 0 0 0);opacity:0}}
+@keyframes coL2{0%,15%{clip-path:inset(0 100% 0 0);opacity:1}24%,90%{clip-path:inset(0 0 0 0);opacity:1}96%,100%{clip-path:inset(0 0 0 0);opacity:0}}
+@keyframes coL4{0%,31%{clip-path:inset(0 100% 0 0);opacity:1}41%,90%{clip-path:inset(0 0 0 0);opacity:1}96%,100%{clip-path:inset(0 0 0 0);opacity:0}}
+@keyframes coL3{0%,45%{clip-path:inset(0 100% 0 0);opacity:1}54%,90%{clip-path:inset(0 0 0 0);opacity:1}96%,100%{clip-path:inset(0 0 0 0);opacity:0}}
+@keyframes coFlecha{0%,25%{stroke-dashoffset:1000;opacity:1}29%,90%{stroke-dashoffset:820;opacity:1}96%,100%{stroke-dashoffset:820;opacity:0}}
+@keyframes coCirculo{0%,56%{stroke-dashoffset:1000;opacity:1}63%,90%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes coEjes{0%,65%{opacity:0}70%,90%{opacity:1}96%,100%{opacity:0}}
+@keyframes coParabola{0%,68%{stroke-dashoffset:1000}77%,100%{stroke-dashoffset:600}}
+@keyframes coCursor{0%,2%{opacity:0;left:6%;top:16%}3%{opacity:1;left:6%;top:16%}11%{left:44%;top:16%}15%{left:6%;top:33%}24%{left:50%;top:33%}26%{left:37%;top:21%}29%{left:41%;top:29%}31%{left:51%;top:36%}41%{left:91%;top:43%}45%{left:6%;top:52%}54%{left:46%;top:52%}56%{left:5%;top:48%}63%{left:6%;top:47%}66%{left:58%;top:94%;opacity:1}72%{left:60%;top:94%;opacity:0}100%{opacity:0}}
+@keyframes coLaser{0%,76%{opacity:0;left:70.7%;top:87.2%}78%{opacity:1;left:70.7%;top:87.2%}83%{left:70.7%;top:87.2%}86%{left:79.2%;top:87.2%}89%{opacity:1;left:79.2%;top:87.2%}91%,100%{opacity:0;left:79.2%;top:87.2%}}
+@media (prefers-reduced-motion:reduce){.co-l,.co-trazo,.co-ejes,.co-ejes .co-par,.co-cursor,.co-laser,.co-vivo i,.co-mano{animation:none!important}.co-trazo,.co-ejes .co-par{stroke-dashoffset:0}.co-flecha{stroke-dashoffset:820}.co-ejes .co-par{stroke-dashoffset:600}}
+/* Funciones con ejemplo */
+.co-funciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.co-funciones article{background:var(--hoja);border:1px solid var(--linea);border-radius:var(--r);padding:22px;display:grid;gap:8px;align-content:start}
+.co-ico{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--butano) 14%,transparent);color:var(--butano);margin-bottom:4px}
+.co-ico svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.co-funciones p{font-size:15px;color:var(--tinta-2);line-height:1.55}
+.co-funciones .co-ej{font-size:14px;border-left:2px solid var(--butano);padding-left:11px;margin-top:4px}
+.co-funciones .co-ej b{color:var(--tinta);font-weight:600}
+.co-notas{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-wrap:wrap;gap:10px}
+.co-notas li{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--linea-2);border-radius:999px;font-size:14px;font-weight:500}
+.co-notas svg{width:16px;height:16px;fill:none;stroke:var(--butano);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.co-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:24px}
+.co-cta .suave{font-size:14px}
+@media (max-width:1000px){.co-cuerpo{grid-template-columns:minmax(0,1fr) 220px}.co-funciones{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.co-cuerpo{grid-template-columns:1fr}.co-videos{grid-template-columns:1fr 1fr}.co-chat{display:none}.co-reloj{display:none}.co-herr span:nth-child(n+6):not(.co-pag),.co-herr .sep{display:none}.co-barra{gap:6px}.co-barra span{width:38px;height:38px;border-radius:12px}.co-barra span.salir{width:48px}}
+@media (max-width:560px){.co-funciones{grid-template-columns:1fr}.co-cab{gap:10px;padding:10px 12px}.co-luces{display:none}.co-cuerpo{padding:10px;gap:10px}}
+
 /* ---------- 5. Corrector de deberes: la hoja se escanea y se corrige sola («cx-» y «cu-» en estilo.css) ---------- */
 .sec-corrector{background:radial-gradient(70% 50% at 15% 0%,color-mix(in srgb,var(--butano) 8%,transparent),transparent 70%),var(--papel-2);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
 .ch-asig{display:inline-flex;gap:4px;flex-wrap:wrap;margin-top:40px;padding:4px;border-radius:16px;border:1px solid var(--linea);background:color-mix(in srgb,var(--papel) 50%,transparent)}
@@ -679,11 +764,128 @@ main{overflow-x:clip}
     </div>
   </section>
 
+  <!-- 7b. Clases online: la sala con vídeo y pizarra (clase.html) -->
+  <section class="seccion sec-online" id="clases-online">
+    <div class="envoltura">
+      <div class="sec-cab dos">
+        <div><p class="kicker aparece"><span class="k-num" aria-hidden="true">06</span>Clases online · sin instalar nada</p><h2 data-palabras>Clases online con vídeo <em class="clave">y pizarra</em>, como en clase.</h2></div>
+        <div><p class="entradilla aparece" style="--retraso:.2s">Si la clase es online, el profe y el alumno se ven y se oyen desde ClasUno, sin Zoom ni nada que instalar. Y lo mejor: una pizarra compartida en la que los dos escriben a la vez, como si estuvieran en la misma mesa.</p></div>
+      </div>
+
+      <!-- Maqueta de la sala -->
+      <div class="co-sala aparece" style="--retraso:.1s" role="img" aria-label="Así es la sala de clase online: a la izquierda la pizarra con una ecuación resuelta paso a paso, a la derecha el vídeo de la profesora y de la alumna, y abajo los botones de micro, cámara, pizarra, mano y chat.">
+        <div class="co-cab" aria-hidden="true">
+          <span class="co-luces"><i></i><i></i><i></i></span>
+          <b>Matemáticas con Laura · 3º ESO</b>
+          <span class="co-vivo"><i></i>En directo</span>
+          <span class="co-reloj">Quedan 42 min</span>
+        </div>
+        <div class="co-cuerpo" aria-hidden="true">
+          <div class="co-pizarra">
+            <div class="co-herr">
+              <span class="on"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/></svg></span>
+              <span><svg viewBox="0 0 24 24"><path d="M9 15l-4 4h5l1.5-1.5M9 15l7.5-9.5a2 2 0 0 1 3 2.6L12 16.5z"/></svg></span>
+              <span><svg viewBox="0 0 24 24"><path d="M8.5 20h11M4.6 14.6l9.2-9.2a2 2 0 0 1 2.8 0l3 3a2 2 0 0 1 0 2.8L12 18.8H8.8z"/></svg></span>
+              <span><svg viewBox="0 0 24 24"><path d="M5 6.5V5h14v1.5M12 5v14M9 19h6"/></svg></span>
+              <span><svg viewBox="0 0 24 24"><path d="M5 19L19 5M10 5h9v9"/></svg></span>
+              <span><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></svg></span>
+              <span><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="M20.5 15.5l-5-5L6 19"/></svg></span>
+              <span class="sep"></span>
+              <i style="--c:#1F2A44" class="on"></i><i style="--c:#E5402D"></i><i style="--c:#1F6FEB"></i><i style="--c:#1A9E5C"></i>
+              <span class="co-pag">1 / 2</span>
+            </div>
+            <div class="co-hoja">
+              <svg class="co-tinta" viewBox="0 0 800 470">
+                <g class="co-foto"><rect x="540" y="24" width="230" height="132" rx="6"/><text x="556" y="52">Ejercicio 4 · pág. 87</text><text x="556" y="80" class="f">Resuelve:</text><text x="556" y="108" class="f">x² − 5x + 6 = 0</text><text x="556" y="136" class="g">(foto del libro)</text></g>
+                <text class="co-l co-l1" x="40" y="80">x² − 5x + 6 = 0</text>
+                <text class="co-l co-l2" x="40" y="160">(x − 2)(x − 3) = 0</text>
+                <text class="co-l co-l3 roja" x="40" y="250">x = 2   ó   x = 3</text>
+                <path class="co-trazo co-circulo" d="M28 222 C 60 196, 330 194, 372 224 C 396 246, 360 276, 230 280 C 110 284, 22 272, 26 244 C 27 236, 32 228, 40 222"/>
+                <path class="co-trazo co-flecha" d="M300 98 C 330 108, 336 124, 322 140 M316 128 l6 12 l12 -6"/>
+                <text class="co-l co-l4 azul" x="400" y="172">¿Qué dos números suman 5</text>
+                <text class="co-l co-l4 azul" x="400" y="206">y multiplican 6?</text>
+                <g class="co-ejes"><path d="M498 440 V 296 M440 410 H 760"/><path class="co-par" d="M520 342 Q 600 508 680 342"/><circle cx="566" cy="410" r="5"/><circle cx="634" cy="410" r="5"/><text x="556" y="436">2</text><text x="626" y="436">3</text></g>
+              </svg>
+              <span class="co-laser"></span>
+              <span class="co-cursor"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/></svg><b>Laura</b></span>
+            </div>
+          </div>
+          <div class="co-videos">
+            <figure class="co-tile habla"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=520&h=360&q=70" alt="" loading="lazy"><figcaption>Laura · profe</figcaption></figure>
+            <figure class="co-tile"><img src="https://images.unsplash.com/photo-1596495578065-6e0763fa1178?auto=format&fit=crop&w=520&h=360&q=70" alt="" loading="lazy"><span class="co-mano">✋</span><figcaption>Lucía</figcaption></figure>
+            <div class="co-chat"><p><small>Lucía</small>¿Y si da negativo?</p><p class="mio"><small>Laura</small>¡Buena pregunta! Lo vemos ahora 👇</p></div>
+          </div>
+        </div>
+        <div class="co-barra" aria-hidden="true">
+          <span><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span>
+          <span><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3z"/></svg></span>
+          <span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg></span>
+          <span class="on"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 13l3-3.5 2.5 2.5L17 8"/></svg></span>
+          <span><svg viewBox="0 0 24 24"><path d="M8 12.5V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V5.5a1.5 1.5 0 0 1 3 0V13c0 4.4-2.6 8-6.5 8-2.6 0-4.1-1.3-5.4-3.5L3.4 14.6a1.5 1.5 0 0 1 2.4-1.8L8 15"/></svg></span>
+          <span><svg viewBox="0 0 24 24"><path d="M4 6a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 6v8a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4A1 1 0 0 1 4 15.5z"/></svg></span>
+          <span class="salir"><svg viewBox="0 0 24 24"><path d="M3.5 13.5c4.7-4.7 12.3-4.7 17 0l-2 2.5-3.5-1.5v-2.6a11 11 0 0 0-6 0v2.6L5.5 16z"/></svg></span>
+        </div>
+      </div>
+
+      <!-- Qué se puede hacer, con ejemplos -->
+      <div class="co-funciones" data-escalonado="90">
+        <article>
+          <span class="co-ico"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></svg></span>
+          <h3>Pizarra compartida</h3>
+          <p>Lápiz, subrayador, goma, texto, flechas, círculos y varias páginas. Lo que escribe uno lo ve el otro al momento.</p>
+          <p class="co-ej"><b>Ejemplo:</b> Laura resuelve la ecuación paso a paso y Lucía rodea en rojo dónde se ha perdido.</p>
+        </article>
+        <article>
+          <span class="co-ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="M20.5 15.5l-5-5L6 19"/></svg></span>
+          <h3>La foto del ejercicio, en la pizarra</h3>
+          <p>Se sube una foto del libro o de la hoja (o se pega con Ctrl+V) y los dos escriben encima.</p>
+          <p class="co-ej"><b>Ejemplo:</b> el alumno hace una foto al problema 4 de la página 87 y lo corrigen juntos sobre la imagen.</p>
+        </article>
+        <article>
+          <span class="co-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4M9 10.5l3-3 3 3M12 7.5v6"/></svg></span>
+          <h3>Compartir pantalla</h3>
+          <p>Desde el ordenador, el profe o el alumno enseñan lo que tienen abierto: un PDF, un vídeo o una web.</p>
+          <p class="co-ej"><b>Ejemplo:</b> el profe abre el examen del año pasado y lo van leyendo pregunta a pregunta.</p>
+        </article>
+        <article>
+          <span class="co-ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-2 2.5M12 3l2 2.5M21 12l-2.5-2M21 12l-2.5 2"/></svg></span>
+          <h3>Ejes, recta numérica y símbolos</h3>
+          <p>Con un toque aparecen unos ejes de coordenadas o una recta numérica, y hay teclas para √, π, ², ≤, ∫, α…</p>
+          <p class="co-ej"><b>Ejemplo:</b> dibujar la parábola de y = x² − 5x + 6 y ver dónde corta al eje x.</p>
+        </article>
+        <article>
+          <span class="co-ico"><svg viewBox="0 0 24 24"><path d="M8 12.5V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V5.5a1.5 1.5 0 0 1 3 0V13c0 4.4-2.6 8-6.5 8-2.6 0-4.1-1.3-5.4-3.5L3.4 14.6a1.5 1.5 0 0 1 2.4-1.8L8 15"/></svg></span>
+          <h3>Levantar la mano, chat y reacciones</h3>
+          <p>Para preguntar sin cortar la explicación, pasar un enlace o mandar un 👍. Y el puntero láser para señalar.</p>
+          <p class="co-ej"><b>Ejemplo:</b> Lucía levanta la mano ✋ y Laura le da paso cuando termina el ejercicio.</p>
+        </article>
+        <article>
+          <span class="co-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg></span>
+          <h3>Cuenta atrás y apuntes</h3>
+          <p>El profe pone 5 minutos para un ejercicio y suena al acabar. Al final, la pizarra se descarga como imagen para repasar.</p>
+          <p class="co-ej"><b>Ejemplo:</b> «Tienes 5 minutos para el ejercicio 6» y luego lo corrigen en la pizarra.</p>
+        </article>
+      </div>
+
+      <ul class="co-notas aparece">
+        <li><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg>Sin instalar nada</li>
+        <li><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg>Ordenador, tablet o móvil</li>
+        <li><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>No se graba: solo profe y alumno</li>
+        <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Se entra desde el panel, con un botón</li>
+      </ul>
+      <div class="co-cta aparece">
+        <a class="boton iman" href="clase.html?demo=1">Probar la sala ahora</a>
+        <a class="boton sec" href="buscar.html?modo=online">Buscar profe online</a>
+        <span class="suave">La prueba es gratis y sin cuenta: te da un enlace para invitar a alguien.</span>
+      </div>
+    </div>
+  </section>
+
   <!-- 8. Tutor entre clases -->
   <section class="seccion">
     <div class="envoltura">
       <div class="sec-cab dos">
-        <div><p class="kicker aparece"><span class="k-num" aria-hidden="true">06</span>Ayuda entre clases <span class="etiqueta" style="margin-left:4px">Próximamente</span></p><h2 data-palabras>Le ayuda con los deberes sin hacérselos.</h2></div>
+        <div><p class="kicker aparece"><span class="k-num" aria-hidden="true">07</span>Ayuda entre clases <span class="etiqueta" style="margin-left:4px">Próximamente</span></p><h2 data-palabras>Le ayuda con los deberes sin hacérselos.</h2></div>
         <div><p class="entradilla aparece" style="--retraso:.2s">Pregunta, da pistas y espera a que el alumno piense. Usa los apuntes de su profe, y el profe ve en qué se ha atascado antes de la siguiente clase.</p></div>
       </div>
       <div class="funcion" data-escalonado="160">
@@ -712,7 +914,7 @@ main{overflow-x:clip}
   <section class="seccion" style="padding-top:0">
     <div class="envoltura">
       <div class="sec-cab dos">
-        <div><p class="kicker aparece"><span class="k-num" aria-hidden="true">07</span>Precios</p><h2 data-palabras>Sin cuotas. Solo pagas las clases.</h2></div>
+        <div><p class="kicker aparece"><span class="k-num" aria-hidden="true">08</span>Precios</p><h2 data-palabras>Sin cuotas. Solo pagas las clases.</h2></div>
         <div><p class="entradilla aparece" style="--retraso:.2s">Cada profe pone su precio por hora. Nosotros cobramos una comisión pequeña, que baja cuanto más tiempo seguís juntos.</p><p class="sec-acc aparece" style="--retraso:.3s"><a class="boton sec" href="como-se-paga.html">Ver cómo se paga</a></p></div>
       </div>
       <div class="hechos" data-escalonado="110">
@@ -731,7 +933,7 @@ main{overflow-x:clip}
         <div class="foto aparece" data-anim="izq"><img src="https://images.unsplash.com/photo-1758687126493-c31e40d92dbd?auto=format&fit=crop&w=1200&q=70" alt="Un profesor ayuda a un niño con los deberes" loading="lazy" data-paralaje=".06">
           <span class="foto-sello" aria-hidden="true"><span class="pf-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span>Profe comprobado</span></div>
         <div>
-          <p class="kicker aparece"><span class="k-num" aria-hidden="true">08</span>Seguridad</p>
+          <p class="kicker aparece"><span class="k-num" aria-hidden="true">09</span>Seguridad</p>
           <h2 data-palabras>A cada profe lo conocemos en persona antes de publicarlo.</h2>
           <ul data-escalonado="140">
             <li>Videollamada con cada profe y títulos comprobados antes de publicar su perfil.</li>

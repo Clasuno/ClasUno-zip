@@ -1,6 +1,6 @@
 # ClasUno · Qué está hecho y qué falta
 
-Actualizado el 1-dic-2026. Fechas clave: **altas de profes el miércoles 2 de diciembre a las 12:00** · **familias con cuenta reservan desde el domingo 3 de enero** · **abrimos a todos el miércoles 6 de enero de 2027**.
+Actualizado el 2-dic-2026. Fechas clave: **altas de profes el miércoles 2 de diciembre a las 12:00** · **familias con cuenta reservan desde el domingo 3 de enero** · **abrimos a todos el miércoles 6 de enero de 2027**.
 
 Supabase: los SQL del 1 al 10 están ejecutados (el 9 y el 10, el 1 de diciembre). Comprobado: la lista de espera y las cifras funcionan, y las funciones del equipo solo las puede usar un admin. La función `corregir-deberes` está desplegada, pero sin clave de Claude.
 
@@ -55,6 +55,8 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] **El 2 de enero**, escribir a la lista de espera: en `admin.html` → *Lista de espera* → «Copiar correos», mandarlo en CCO y luego «Marcar como avisados».
 
 ### 4. Cuando queráis
+- [ ] **Clases online: servidor TURN.** La sala (`web/clase.html`) conecta el vídeo directo entre los dos con servidores STUN gratuitos. En algunas redes muy cerradas (colegios, empresas) eso no basta y el vídeo no conecta (la pizarra y el chat sí). Se arregla con un servidor TURN (por ejemplo Cloudflare Calls o Twilio, unos céntimos por hora de vídeo) y añadiéndolo en `ICE`, al principio de `web/assets/clase.js`. Para Bruno cuando haya clases online de verdad.
+- [ ] **Clases online: canal privado.** El canal de Supabase de la sala lleva el identificador de la clase, imposible de adivinar. Para cerrarlo del todo, usar los canales privados de Realtime con reglas en `realtime.messages` (Bruno, con un SQL nuevo en `supabase/`).
 - [ ] **App en App Store y Google Play:** cuentas de Apple Developer (99 $/año) y Google Play (25 $), y conectar Codemagic. Pasos en `app/LEEME.md`.
 - [ ] **Verificación de profes más profesional**, tipo Uber, con un proveedor de identidad. Aparcada a propósito: de momento va por correo.
 - [ ] **Si cambiáis la fecha de apertura:** cambiarla en `LANZA` (`web/assets/supa.js`) y en `supabase/10-reservas-tras-apertura.sql`, y volver a ejecutar ese SQL.
@@ -62,6 +64,10 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 ---
 
 ## Lo que está hecho (todo en `main`)
+
+**Clases online (2-dic-2026)**
+- Sala de videollamada con pizarra compartida en `web/clase.html` (detalle en `LEEME.md`). Botón «Entrar a la clase» en el panel de profe y de familia para las clases online. Apartado «06 Clases online» en la portada con la maqueta de la sala y ejemplos. Sala de prueba sin cuenta: `clase.html?demo=1`.
+- No hace falta nada en Supabase: usa Realtime, que ya está activo.
 
 **Lanzamiento**
 - Fechas en un solo sitio (`LANZA`, en `web/assets/supa.js`).

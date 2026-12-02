@@ -876,8 +876,8 @@ D.listo.then(async () => {
   // ---------- Datos simulados ----------
   // Las clases de los grupos de estudio no van aquí: salen del calendario de cada grupo (MIS_GRUPOS)
   let PROXIMAS = [
-    { profe: 'daniel', quien: hijo.nombre, d: dia(3), hora: '17:00', tipo: 'Clase suelta · 60 min', lugar: 'Online' },
-    { profe: 'daniel', quien: hijo.nombre, d: dia(10), hora: '17:00', tipo: 'Bono de 10 · 60 min', lugar: 'Online' }
+    { id: 'demo-f0', profe: 'daniel', quien: hijo.nombre, d: dia(3), hora: '17:00', tipo: 'Clase suelta · 60 min', lugar: 'Online' },
+    { id: 'demo-f1', profe: 'daniel', quien: hijo.nombre, d: dia(10), hora: '17:00', tipo: 'Bono de 10 · 60 min', lugar: 'Online' }
   ];
   let INFORMES = [
     { profe: 'laura', d: dia(-5), tema: 'Ecuaciones de segundo grado', bien: 'Ya aplica la fórmula sin mirar los apuntes.', cuesta: 'Se lía con los signos al despejar.', luego: 'Problemas con enunciado y repaso de signos.', nivel: [2, 2, 3, 3, 4] },
@@ -1076,8 +1076,8 @@ D.listo.then(async () => {
   }
   // Clases sueltas, a prueba y de bono
   const SUELTAS = (REAL
-    ? CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado)).map(c => { const d = new Date(c.empieza); return { d, hora: hora(d), profe: c.teacher_id, tipoTxt: `${TIPO_TXT[c.tipo]} · ${c.minutos} min`, estado: c.estado === 'pedida' ? 'pedida' : 'clase', llegada: c.llegada, hecha: c.estado === 'hecha' }; })
-    : PROXIMAS.map(c => ({ d: conHora(c.d, c.hora), hora: c.hora, profe: c.profe, tipoTxt: c.tipo, estado: 'clase', lugar: c.lugar })))
+    ? CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado)).map(c => { const d = new Date(c.empieza); return { id: c.id, d, hora: hora(d), profe: c.teacher_id, tipoTxt: `${TIPO_TXT[c.tipo]} · ${c.minutos} min`, minutos: c.minutos, estado: c.estado === 'pedida' ? 'pedida' : 'clase', lugar: c.modalidad === 'online' ? 'Online' : undefined, llegada: c.llegada, hecha: c.estado === 'hecha' }; })
+    : PROXIMAS.map(c => ({ id: c.id, d: conHora(c.d, c.hora), hora: c.hora, profe: c.profe, tipoTxt: c.tipo, estado: 'clase', lugar: c.lugar })))
     .filter(c => D.profe(c.profe))
     .map(c => { const p = D.profe(c.profe); return { ...c, tipo: 'clase', f: isoD(c.d), titulo: `${D.asig(p.asig[0]).nombre} con ${p.nombre}`, lugar: c.lugar || (p.zona ? D.zona(p.zona).nombre : 'Online') }; });
   // Maqueta: lo que el profe marca en sus clases de ejemplo (llegada, hecha, cancelada) y los informes que ya ha escrito
@@ -1173,6 +1173,15 @@ D.listo.then(async () => {
   }
 
   // Lo que se ve al desplegar una clase
+  // Sala de clase online (clase.html): se abre 15 min antes y hasta una hora después de acabar. En la maqueta lleva a la sala de prueba.
+  function salaAbierta(e) {
+    if (e.lugar !== 'Online' || e.estado !== 'clase' || e.hecha || !e.id || e.tipo === 'grupo') return false;
+    if (!REAL) return true;
+    const t = e.d.getTime(), ahora = Date.now();
+    return ahora >= t - 15 * 60e3 && ahora <= t + ((e.minutos || 60) + 60) * 60e3;
+  }
+  const botonSala = (e, sec) => salaAbierta(e) ? `<a class="boton ${sec ? 'sec' : ''} peq" href="${REAL ? 'clase.html?id=' + encodeURIComponent(e.id) : 'clase.html?demo=1'}">🎥 Entrar a la clase</a>` : '';
+
   function detalleClase(e, pasada) {
     const fam = e.fam && FAMILIAS[e.fam];
     const hijo = fam && (fam.hijos || []).find(h => h && h.nombre === e.alumno);
@@ -1203,6 +1212,7 @@ D.listo.then(async () => {
     } else if (pronto && enPersona && !e.llegada) {
       acciones = b('He llegado', `data-clase-llegue="${e.id}"`, true) + b('Preparar la clase', `data-ini-preparar="${e.id}"`) + escribir;
     } else acciones = b('Preparar la clase', `data-ini-preparar="${e.id}"`, true) + (e.fam ? escribir : b('Escribir', 'data-ir="mensajes"'));
+    if (!pasada) acciones = botonSala(e) + acciones;
     return `<dl class="ag-datos">${datos.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>${aviso}
       <p class="ag-botones">${acciones}${e.fam ? `<button type="button" class="ag-accion" data-perfil-fam="${e.fam}">Ver perfil del alumno</button>` : ''}</p>`;
   }
@@ -1335,7 +1345,8 @@ D.listo.then(async () => {
   }
   const ESTADO_EV = { clase: '', prevista: 'pendiente de profe', extra: 'clase extra', cancelada: 'cancelada', pedida: 'esperando respuesta del profe', sinAceptar: 'sin aceptar', hecha: 'hecha' };
   const cuandoEv = e => (e.hora && e.hora !== 'Por decidir' ? e.hora : 'hora por decidir');
-  const accionEv = (e, sec = true) => e.vistaProfe
+  const accionEv = (e, sec = true) => botonSala(e, false) + accionEvBase(e, sec);
+  const accionEvBase = (e, sec) => e.vistaProfe
     ? (e.estado === 'sinAceptar' ? `<button class="boton ${sec ? 'sec' : ''} peq" type="button" data-ir="solicitudes">Ver solicitud</button>` : e.fam ? `<button class="boton ${sec ? 'sec' : ''} peq" type="button" data-escribir-fam="${e.fam}">Escribir</button>` : `<button class="boton ${sec ? 'sec' : ''} peq" type="button" data-ir="mensajes">Escribir</button>`)
     : e.tipo === 'grupo'
     ? `<a class="boton ${sec ? 'sec' : ''} peq" href="grupo.html?id=${encodeURIComponent(e.grupo.id)}">Abrir el grupo</a>`
