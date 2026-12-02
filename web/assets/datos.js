@@ -198,7 +198,8 @@ window.D = (() => {
     ['¿Y si hay que cancelar?', 'Gratis hasta 24 horas antes. Con menos tiempo se paga la mitad, que va al profe. Si cancela el profe, te devolvemos todo y te proponemos otra hora.'],
     ['¿Qué es el informe después de cada clase?', 'Dos minutos que el profe rellena al terminar: qué se ha trabajado, qué cuesta y qué toca después. Lo recibe la familia en su panel, con la evolución de cada asignatura.'],
     ['¿Cuándo abrís?', 'Los profes ya se están dando de alta. Las reservas se abren el día del lanzamiento (la fecha está arriba, en la franja, y en la página «Lanzamiento»); las familias con cuenta pueden reservar tres días antes. Mientras tanto, el corrector de deberes y el plan de estudio ya funcionan.'],
-    ['¿Cuándo cobra el profe?', 'A las 48 horas de cada clase, en su cuenta bancaria. Los bonos de varias clases se le pagan clase a clase.']
+    ['¿Cuándo cobra el profe?', 'A las 48 horas de cada clase, en su cuenta bancaria. Los bonos de varias clases se le pagan clase a clase.'],
+    ['¿Cuánto es exactamente la comisión?', '15 % en las 5 primeras clases con el mismo profe, 10 % de la 6.ª a la 20.ª y 5 % a partir de la 21.ª. Sale del precio que pone el profe: la familia no paga nada de más. Los profes fundadores tienen el 5 % desde la primera clase hasta el 30 de junio de 2027.']
   ];
 
   return { listo: Promise.resolve(), ASIG, NIVELES, ZONAS, zona, distancia, km, PROFES, profe, GRUPOS, TRAMOS, comision, precioGrupo, TITULACIONES, FAQ, DIAS, HORAS,
