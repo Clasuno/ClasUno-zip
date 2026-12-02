@@ -189,7 +189,7 @@ window.D = (() => {
   ];
 
   const FAQ = [
-    ['¿Cuánto cuesta usar la web?', 'Buscar, escribir a profes y tener perfil es gratis. No hay cuotas. Solo se paga la clase, y de ese pago nos quedamos una comisión que baja cuanto más tiempo seguís juntos: 15 % las 5 primeras clases, 10 % de la 6 a la 20 y 5 % a partir de la 21.'],
+    ['¿Cuánto cuesta usar la web?', 'Buscar, escribir a profes y tener perfil es gratis. No hay cuotas. Solo se paga la clase, al precio que pone el profe. Nuestra comisión sale de ese precio (no se suma) y baja cuanto más tiempo seguís juntos, así que a tu profe le llega cada vez más.'],
     ['¿Qué es la primera clase a prueba?', 'La primera clase con un profe nuevo es de 60 minutos. No se cobra nada hasta que el profe acepta, y si en las 24 horas siguientes a la clase nos dices que no encaja, te devolvemos el dinero entero. El profe cobra igualmente la mitad: la ponemos nosotros.'],
     ['¿Cómo funcionan los grupos de estudio?', 'Entre 2 y 4 alumnos de la misma zona (el mismo barrio o barrios de al lado) y del mismo curso comparten profe. Cada familia paga bastante menos que en una clase individual y el profe gana más por hora. Puedes unirte a un grupo abierto o crear el tuyo: público, para que se una cualquier familia de la zona, o privado, solo para quien invites con tu enlace. En cuanto seáis dos os proponemos profe y hora.'],
     ['¿Cómo sé que el profe es de fiar?', 'Antes de publicar un perfil hacemos una videollamada con el profe, comprobamos su titulación y le pedimos el certificado negativo del Registro Central de Delitos Sexuales, obligatorio para trabajar con menores. Solo guardamos que está comprobado, nunca el documento ni el DNI.'],

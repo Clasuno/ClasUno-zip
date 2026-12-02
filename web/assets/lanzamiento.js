@@ -106,7 +106,7 @@
         <p class="kicker">Abrimos el ${esc(L.fecha)}</p>
         <h2>¿Qué buscas en ClasUno?</h2>
         <a class="lz-op profe borde-vivo" href="alta-profe.html"><span class="lz-op-ico">${ICO_PROFE}</span>
-          <span><b>Quiero dar clases</b><small>${altas ? 'Crea tu perfil en 5 minutos. Si entras antes de abrir, eres <b>profe fundador</b>: 5 % de comisión hasta el 30 de junio.' : `Las altas abren el ${esc(L.altas)}. Si entras antes de abrir, eres <b>profe fundador</b>.`}</small></span>${FLECHA}</a>
+          <span><b>Quiero dar clases</b><small>${altas ? 'Crea tu perfil en 5 minutos. Si entras antes de abrir, eres <b>profe fundador</b>: la comisión más baja hasta el 30 de junio.' : `Las altas abren el ${esc(L.altas)}. Si entras antes de abrir, eres <b>profe fundador</b>.`}</small></span>${FLECHA}</a>
         <button class="lz-op familia" type="button" data-familia><span class="lz-op-ico">${ICO_FAMILIA}</span>
           <span><b>Busco profe</b><small>Para mi hijo o para mí. Te avisamos y reservas antes que nadie, desde el ${esc(L.anticipadoCorto)}.</small></span>${FLECHA}</button>
       </div>`;

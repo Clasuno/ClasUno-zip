@@ -179,7 +179,7 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
           <div class="ganancia-fila"><div class="ganancia" id="ganancia">0 €</div><span class="delta" id="delta" hidden></span></div>
           <p class="suave" id="explica" aria-live="polite"></p>
           <div class="meses aparece" id="meses" aria-hidden="true"></div>
-          <p class="suave nota-calc">Cálculo orientativo con una clase por semana y alumno, 4,3 semanas por mes. La comisión baja sola: 15 % las 5 primeras clases con cada familia, 10 % hasta la 20 y 5 % después.</p>
+          <p class="suave nota-calc">Cálculo orientativo con una clase por semana y alumno, 4,3 semanas por mes. La comisión baja sola cuanto más tiempo sigues con cada familia (el detalle, en las <a href="legal.html">condiciones</a>).</p>
         </div>
       </div>
     </div>
@@ -225,8 +225,8 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
   const comMes = m => { let s = 0; for (let c = 1; c <= 4; c++) s += D.comision((m - 1) * 4 + c); return s / 4 / 100; };
   // La barra deslizante se rellena en verde hasta el valor elegido
   const relleno = r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100).toFixed(1) + '%');
-  // Las 6 barras se crean una vez y luego solo cambian de altura (así crecen con muelle); debajo, la comisión media de ese mes
-  $('#meses').innerHTML = [1, 2, 3, 4, 5, 6].map(m => `<div class="mes" style="--n:${m - 1}"><b>0</b><i style="height:4%"></i><span>mes ${m}</span><em>${(Math.round(comMes(m) * 1000) / 10).toLocaleString('es-ES')} %</em></div>`).join('');
+  // Las 6 barras se crean una vez y luego solo cambian de altura (así crecen con muelle)
+  $('#meses').innerHTML = [1, 2, 3, 4, 5, 6].map(m => `<div class="mes" style="--n:${m - 1}"><b>0</b><i style="height:4%"></i><span>mes ${m}</span></div>`).join('');
   const res = $('.resultado'), delta = $('#delta');
   let antes = null, tSube;
   const pintar = () => {

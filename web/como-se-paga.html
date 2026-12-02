@@ -36,7 +36,7 @@ input[type=range].rango:hover::-webkit-slider-thumb{transform:scale(1.1)}
 input[type=range].rango:active::-webkit-slider-thumb{transform:scale(1.22);box-shadow:0 0 0 8px color-mix(in srgb,var(--butano) 25%,transparent),0 4px 12px rgba(0,0,0,.35)}
 input[type=range].rango:focus-visible{outline:none}
 input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--butano),0 4px 12px rgba(0,0,0,.35)}
-/* Escalera de la comisión: 15 → 10 → 5 %, con una marca en la clase elegida */
+/* Escalera de la comisión (baja con las clases), con una marca en la clase elegida */
 .escalera-tit{display:flex;justify-content:space-between;gap:10px;margin-top:22px;font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--tinta-2)}
 .escalera{position:relative;display:grid;grid-template-columns:5fr 15fr 10fr;align-items:end;gap:4px;height:96px;margin-top:10px;padding-bottom:22px}
 .peldano{position:relative;display:flex;flex-direction:column;justify-content:flex-start;padding:8px 8px 0;border-radius:10px 10px 4px 4px;border:1px solid var(--linea-2);background:var(--hoja-2);color:var(--tinta-2);
@@ -57,7 +57,7 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
 .recibo .tot{font-size:18px;font-weight:600;border:0;padding-top:14px;color:var(--tinta)}
 .recibo .reparto{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:16px 0 8px;gap:3px}
 .recibo .reparto i{display:block;border-radius:99px;transition:width .7s var(--rebote)}
-.leyenda{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.rec-nota{margin-top:16px;font-family:var(--f);font-size:13.5px;line-height:1.5;color:var(--tinta-2);text-align:center}
 .recibo-caja{position:relative}
 .sello-rec{position:absolute;right:-10px;top:-16px;z-index:2;padding:6px 12px;border:2px solid var(--butano);border-radius:8px;color:var(--butano);font-family:var(--mono);font-weight:600;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;transform:rotate(-9deg);opacity:0;pointer-events:none;background:color-mix(in srgb,var(--hoja) 70%,transparent)}
 .sello-rec.ver{opacity:.95}
@@ -127,15 +127,15 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
       <div>
         <p class="pildora"><span class="punto-vivo" aria-hidden="true"></span><span data-descifra>Cómo se paga</span></p>
         <h1 data-palabras>Sin cuotas. Pagas la clase y ya<i class="punto-h1" aria-hidden="true"></i></h1>
-        <p class="suave entra aparece" style="--retraso:.3s">Buscar, escribir y tener perfil es gratis para todos. Ganamos una parte de cada clase pagada en la web, y esa parte baja cuanto más tiempo seguís juntos.</p>
+        <p class="suave entra aparece" style="--retraso:.3s">Buscar, escribir y tener perfil es gratis para todos. Solo se paga la clase, al precio que pone el profe y sin recargos. Y cuanto más tiempo seguís juntos, menos comisión nos llevamos: a tu profe le llega más por la misma clase.</p>
         <div class="hoja mandos aparece" style="--retraso:.45s">
           <label class="campo"><span>Clases con el mismo profe <b id="nTxt">1ª clase</b></span><input class="rango" type="range" id="n" min="1" max="30" value="1"></label>
           <label class="campo"><span>Precio de la clase <b id="pTxt">20 €</b></span><input class="rango" type="range" id="p" min="10" max="35" value="20"></label>
           <p class="escalera-tit" aria-hidden="true"><span>Nuestra comisión</span><span>baja sola</span></p>
           <div class="escalera" id="escalera" aria-hidden="true">
-            <div class="peldano"><b>15 %</b><span>1–5</span></div>
-            <div class="peldano"><b>10 %</b><span>6–20</span></div>
-            <div class="peldano"><b>5 %</b><span>21 y más</span></div>
+            <div class="peldano"><b>Al inicio</b><span>1–5</span></div>
+            <div class="peldano"><b>Baja</b><span>6–20</span></div>
+            <div class="peldano"><b>Mínima</b><span>21 y más</span></div>
             <i class="marca" id="marca"></i>
           </div>
         </div>
@@ -148,9 +148,7 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
           <div class="l"><span>Gastos de gestión</span><span>0,00 €</span></div>
           <div class="l"><span>Cuota mensual</span><span>no hay</span></div>
           <div class="l tot"><span>Paga la familia</span><span id="rTotal">20,00 €</span></div>
-          <div class="reparto"><i id="bProfe" style="background:var(--butano)"></i><i id="bNos" style="background:var(--tinta-2)"></i></div>
-          <div class="l"><span><i class="leyenda" style="background:var(--butano)"></i>Para el profe</span><span id="rProfe">17,00 €</span></div>
-          <div class="l" style="border:0"><span><i class="leyenda" style="background:var(--tinta-2)"></i>Para nosotros (<span id="rPct">15</span> %)</span><span id="rNos">3,00 €</span></div>
+          <p class="rec-nota" id="recNota">Cuanto más tiempo sigáis juntos, más le llega a tu profe de esta misma clase.</p>
         </div>
         <div class="sello-rec" id="sello" aria-hidden="true"></div>
       </div>
@@ -160,7 +158,7 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
   <section class="envoltura" style="padding:clamp(56px,7vw,96px) 24px 80px">
     <div class="principios" data-escalonado="90">
       <div class="hoja principio"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></span><h3>Sin cuotas</h3><p class="suave" style="margin-top:8px">Ni para escribir a profes ni para tener perfil. Nadie paga por mirar.</p></div>
-      <div class="hoja principio"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h5v4h5v4h6"/><path d="M17 11l3 3-3 3"/></svg></span><h3>Comisión que baja</h3><p class="suave" style="margin-top:8px">15 % las 5 primeras, 10 % hasta la 20 y 5 % después. Quedarse sale más barato que irse por fuera.</p></div>
+      <div class="hoja principio"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h5v4h5v4h6"/><path d="M17 11l3 3-3 3"/></svg></span><h3>Comisión que baja</h3><p class="suave" style="margin-top:8px">Cuanto más tiempo seguís con el mismo profe, menos nos llevamos y más le llega a él. Quedarse sale mejor que irse por fuera.</p></div>
       <div class="hoja principio"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="2.8"/><circle cx="16" cy="9" r="2.2"/><path d="M3.5 19c.4-3 2.4-5 5-5s4.6 2 5 5M13.5 19c.3-2.3 1.5-3.8 3-3.8s2.7 1.5 3 3.8"/></svg></span><h3>Grupos de estudio</h3><p class="suave" style="margin-top:8px">Hasta 4 alumnos de la misma zona y curso: cada familia paga hasta la mitad y el profe gana más.</p></div>
       <div class="hoja principio"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></span><h3>Primera a prueba</h3><p class="suave" style="margin-top:8px">Si no encaja, devolvemos el dinero a la familia y al profe le pagamos la mitad nosotros.</p></div>
     </div>
@@ -177,7 +175,7 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
           <thead><tr><th>Tema</th><th>Lo habitual en otras webs</th><th>Aquí</th></tr></thead>
           <tbody data-escalonado="80">
             <tr><td>Escribir a un profe</td><td>Cuota mensual para poder contactar</td><td>Gratis, siempre</td></tr>
-            <tr><td>Lo que gana el profe</td><td>Pago por salir destacado o comisión fija para siempre</td><td>Comisión que baja hasta el 5 %</td></tr>
+            <tr><td>Lo que gana el profe</td><td>Pago por salir destacado o comisión fija para siempre</td><td>Comisión que baja cuanto más tiempo seguís juntos</td></tr>
             <tr><td>Si la primera clase no va bien</td><td>Pagada y perdida</td><td>Te devolvemos el dinero</td></tr>
             <tr><td>Clases en grupo</td><td>Cada uno busca por su cuenta</td><td>Grupos de estudio de tu zona ya formados</td></tr>
             <tr><td>Seguimiento</td><td>Preguntar al alumno qué tal</td><td>Informe después de cada clase</td></tr>
@@ -240,15 +238,14 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
     $('#nTxt').textContent = n + 'ª clase'; $('#pTxt').textContent = p + ' €';
     relleno($('#n')); relleno($('#p'));
     rodar($('#rPrecio'), p, eur); rodar($('#rTotal'), p, eur);
-    rodar($('#rProfe'), p * (1 - pct / 100), eur); rodar($('#rNos'), p * pct / 100, eur); $('#rPct').textContent = pct;
-    $('#bProfe').style.width = (100 - pct) + '%'; $('#bNos').style.width = pct + '%';
+    $('#recNota').textContent = pct === 15 ? 'Cuanto más tiempo sigáis juntos, más le llega a tu profe de esta misma clase.' : pct === 10 ? 'Nuestra comisión ya ha bajado: a tu profe le llega más de esta misma clase.' : 'Comisión mínima: a tu profe le llega casi toda la clase.';
     // Escalera: se enciende el tramo de la clase elegida y la marca se mueve a su sitio
     const tramo = D.TRAMOS.findIndex(t => n <= t.hasta);
     peldanos.forEach((x, i) => x.classList.toggle('activo', i === tramo));
     $('#marca').style.setProperty('--x', ((n - .5) / 30).toFixed(4));
     // Sello en el recibo cuando la comisión ya ha bajado
     if (pct !== pctAntes) {
-      sello.textContent = `Comisión ${pct} %`;
+      sello.textContent = pct === 5 ? 'Comisión mínima' : 'Comisión rebajada';
       sello.classList.toggle('ver', pct < 15);
       if (pctAntes !== null && pct < 15) { sello.classList.remove('golpe'); void sello.offsetWidth; sello.classList.add('golpe'); }
       pctAntes = pct;
