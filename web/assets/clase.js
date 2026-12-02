@@ -125,7 +125,7 @@
     const d = new Date(c.empieza);
     CLASE = { titulo: YO.rol === 'profe' ? `Clase con ${alumno}` : `${asig ? asig + ' con ' : 'Clase con '}${nomProfe}`,
       sub: `${d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })} · ${d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} · ${c.minutos} min`,
-      otro: YO.rol === 'profe' ? alumno : nomProfe, empieza: d, minutos: c.minutos };
+      otro: YO.rol === 'profe' ? alumno : nomProfe, empieza: d, minutos: c.minutos, fila: c };
     SALA = 'clase-' + c.id;
     $('#finPanel').href = YO.rol === 'profe' ? 'panel.html?rol=profe#inicio' : 'panel.html';
     return true;
@@ -488,9 +488,11 @@
     if (!navigator.mediaDevices.getDisplayMedia || /Android|iPhone|iPad/i.test(navigator.userAgent)) $('#cPantalla').hidden = true;
     pintarMedios(); pintarOtro(); pintarChatBtn(); ponerModo('pizarra'); estado('esperando');
     PZ.iniciar();
+    if (CLASE.fila) { cargarGuardada(); setInterval(() => guardarPizarra(false), 15000); }
     conectarCanal();
   }
   function salir(mostrar = true) {
+    guardarPizarra(true);
     senal({ t: 'adios' });
     cerrarPc(); otro = null;
     if (canal) { try { SUPA.sb.removeChannel(canal); } catch (e) {} canal = null; }
@@ -504,7 +506,8 @@
     try { if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) await navigator.share({ title: 'Clase de prueba en ClasUno', url }); else { await navigator.clipboard.writeText(url); avisito('Enlace copiado. Envíaselo a quien quieras invitar.'); } }
     catch (e) { prompt('Copia este enlace para invitar:', url); }
   }
-  addEventListener('pagehide', () => { if (canal) senal({ t: 'adios' }); });
+  addEventListener('pagehide', () => { guardarPizarra(true); if (canal) senal({ t: 'adios' }); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guardarPizarra(true); });
 
   // ---------- Controles ----------
   function montarControles() {
@@ -888,10 +891,76 @@
       if (m.op !== 'pz-fin') tocar();
       pintar();
     }
-    return { iniciar, ajustar, recibir, cuantos, cambio: () => cambio, libre: () => st.libre, depurar: () => ({ pag: st.pag, paginas: st.paginas.map(p => p.map(i => i.k + ":" + i.id)), mios, rehacer: rehacer.length }) };
+    // ---------- Guardar y retomar (clases de verdad) ----------
+    const exportar = () => ({ fondo: st.fondo, paginas: st.paginas });
+    // Pone una pizarra guardada (t = cuándo se cambió por última vez) y, si se pide, se la pasa a la otra persona
+    function cargar(pz, t, avisarOtro) {
+      if (!pz || !Array.isArray(pz.paginas)) return;
+      cerrarTexto(false);
+      recibir({ op: 'pz-estado', pz: { fondo: pz.fondo || 'cuadricula', pag: 0, paginas: pz.paginas }, t });
+      mios = []; rehacer = []; cambio = t || Date.now();
+      if (avisarOtro) enviar({ op: 'pz-estado', pz: { fondo: st.fondo, pag: st.pag, paginas: st.paginas }, t: cambio });
+    }
+    // Una imagen JPEG de cada página con algo (para verla en el panel). max: cuántas páginas como mucho.
+    async function fotos(ancho = 1200, max = 40, calidad = .74) {
+      await Promise.all(st.paginas.flat().filter(it => it.k === 'img').map(it => new Promise(ok => {
+        let im = imgs.get(it.id); if (!im) { im = new Image(); im.src = it.src; imgs.set(it.id, im); }
+        if (im.complete && im.naturalWidth) return ok();
+        im.addEventListener('load', ok, { once: true }); im.addEventListener('error', ok, { once: true }); setTimeout(ok, 3000);
+      })));
+      const k = ancho / W, c = document.createElement('canvas'), t = document.createElement('canvas');
+      c.width = t.width = ancho; c.height = t.height = Math.round(H * k);
+      const res = [];
+      st.paginas.forEach((p, n) => { if (!p.length || res.length >= max) return; pintarYa(c.getContext('2d'), t.getContext('2d'), c.width, c.height, k, n); res.push(c.toDataURL('image/jpeg', calidad)); });
+      return res;
+    }
+
+    return { iniciar, ajustar, recibir, cuantos, exportar, cargar, fotos, cambio: () => cambio, libre: () => st.libre, depurar: () => ({ pag: st.pag, paginas: st.paginas.map(p => p.map(i => i.k + ":" + i.id)), mios, rehacer: rehacer.length }) };
   })();
 
-  if (LOCAL) window.__clase = { PZ, enviar, estado: () => ({ otro, dc: dc && dc.readyState, pc: pc && pc.connectionState, videoFallo }) }; // solo para probar en local
+  /* ---------- Pizarra guardada (solo en clases de verdad, no en la sala de prueba) ----------
+     Se guarda sola cada 15 segundos si ha cambiado, y al salir (supabase/13-ranking-pizarras.sql). Con el profe en la sala,
+     guarda el profe. Al volver a entrar a la misma clase se recupera; en una clase nueva, el profe puede retomar
+     la pizarra de la clase anterior con ese alumno. La familia la ve después en su panel (Informes). */
+  let guardadoT = 0, guardando = false, avisoGuardado = false;
+  async function guardarPizarra(forzar) {
+    if (DEMO || !CLASE.fila || guardando || !PZ.cuantos() || PZ.cambio() <= guardadoT) return;
+    if (!forzar && YO.rol !== 'profe' && otro) return;
+    guardando = true; const t = PZ.cambio();
+    try {
+      const imagenes = await PZ.fotos(1200), [mini] = await PZ.fotos(360, 1, .7);
+      await SUPA.guardarPizarra(CLASE.fila.id, PZ.exportar(), imagenes, mini || null);
+      guardadoT = t;
+      if (!avisoGuardado) { avisoGuardado = true; avisito(YO.rol === 'profe' ? 'La pizarra se guarda sola: en la próxima clase con este alumno podrás retomarla.' : 'La pizarra se guarda sola: después la tenéis en vuestro panel.'); }
+    } catch (e) { console.warn('No se ha podido guardar la pizarra:', e.message || e); if (e.code === 'PGRST202' || e.code === '42P01') CLASE.fila = null; // aún no está el SQL 13
+    }
+    finally { guardando = false; }
+  }
+  async function cargarGuardada(c = CLASE.fila) {
+    try {
+      const propia = await SUPA.pizarraDe(c.id);
+      if (propia && propia.contenido) {
+        // Si la otra persona ya nos ha pasado la pizarra en directo, esa manda
+        if (!PZ.cuantos()) { PZ.cargar(propia.contenido, Date.parse(propia.actualizada), !!otro); guardadoT = PZ.cambio(); }
+        return;
+      }
+      if (YO.rol !== 'profe') return;
+      const ant = await SUPA.ultimaPizarra(c);
+      if (!ant || !ant.contenido || !(ant.contenido.paginas || []).some(p => p && p.length)) return;
+      const b = $('#pzRetomar'), f = new Date(ant.actualizada).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', ''), n = ant.n_paginas || 1;
+      b.innerHTML = `<span>En la clase del ${esc(f)} con ${esc(c.alumno || 'este alumno')} dejasteis ${n} ${n === 1 ? 'página' : 'páginas'} en la pizarra.</span>
+        <button type="button" class="pz-retomar-si" data-retomar>Retomar donde lo dejamos</button><button type="button" class="pz-b" data-cerrar title="Empezar en blanco" aria-label="Empezar en blanco">${ico('cerrar')}</button>`;
+      b.hidden = false;
+      b.onclick = e => {
+        if (e.target.closest('[data-retomar]')) {
+          if (PZ.cuantos() && !confirm('Lo que hay ahora en la pizarra se cambiará por la de la clase anterior. ¿Seguir?')) return;
+          PZ.cargar(ant.contenido, Date.now(), true); b.hidden = true; avisito('Pizarra de la clase anterior recuperada');
+        } else if (e.target.closest('[data-cerrar]')) b.hidden = true;
+      };
+    } catch (e) { console.warn('No se ha podido cargar la pizarra guardada:', e.message || e); }
+  }
+
+  if (LOCAL) window.__clase = { PZ, enviar, guardarPizarra, cargarGuardada, estado: () => ({ otro, dc: dc && dc.readyState, pc: pc && pc.connectionState, videoFallo }) }; // solo para probar en local
 
   // ---------- Arranque ----------
   (async () => {

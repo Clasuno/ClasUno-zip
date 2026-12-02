@@ -119,6 +119,11 @@ window.SUPA = (() => {
       if (!g.error && D.modo === 'real') {
         D.GRUPOS.splice(0, D.GRUPOS.length, ...(g.data || []).map(aGrupo).filter(Boolean));
       }
+      // Ranking del barrio (si ya está supabase/13-ranking-pizarras.sql)
+      if (D.modo === 'real') {
+        const rk = await sb.rpc('ranking_barrios');
+        if (!rk.error) (rk.data || []).forEach(x => { const p = D.profe(x.id); if (p && p.zona) p.ranking = { puesto: x.puesto, nota: Number(x.nota), n: x.n }; });
+      }
     } catch (e) { D.supaError = e.message || String(e); console.info('Supabase: se usan datos de ejemplo —', D.supaError); }
     document.documentElement.dataset.datos = D.modo;
     // En la web publicada sin profes de verdad (antes de abrir o si Supabase no responde), los de ejemplo se avisan como tales
@@ -278,6 +283,21 @@ window.SUPA = (() => {
   const enlaceInvitar = () => WEB_PUBLICA + '?ref=' + codigoInvitar();
   async function misCupones() { try { const { data, error } = await sb.from('cupones').select('*').order('creado', { ascending: false }); return error ? [] : data || []; } catch (e) { return []; } }
   async function misInvitaciones() { try { const { data, error } = await sb.rpc('mis_invitaciones'); return error ? [] : data || []; } catch (e) { return []; } }
+
+  // ---------- Pizarras guardadas de las clases online (supabase/13-ranking-pizarras.sql) ----------
+  async function guardarPizarra(claseId, contenido, imagenes, miniatura) {
+    const { data, error } = await sb.rpc('guardar_pizarra', { p_clase: claseId, p_contenido: contenido, p_imagenes: imagenes, p_miniatura: miniatura });
+    if (error) throw error; return data;
+  }
+  async function pizarraDe(claseId) { const { data, error } = await sb.from('pizarras').select('contenido, actualizada').eq('clase_id', claseId).maybeSingle(); return error ? null : data; }
+  // La última pizarra de otra clase del mismo profe con la misma familia y el mismo alumno, para retomarla
+  async function ultimaPizarra(c) {
+    const { data, error } = await sb.from('pizarras').select('clase_id, alumno, contenido, n_paginas, actualizada').eq('teacher_id', c.teacher_id).eq('familia_id', c.familia_id).neq('clase_id', c.id).order('actualizada', { ascending: false }).limit(6);
+    if (error) return null;
+    return (data || []).find(p => (p.alumno || '') === (c.alumno || '')) || null;
+  }
+  async function misPizarras() { try { const { data, error } = await sb.from('pizarras').select('clase_id, teacher_id, familia_id, alumno, miniatura, n_paginas, actualizada').order('actualizada', { ascending: false }).limit(60); return error ? [] : data || []; } catch (e) { return []; } }
+  async function imagenesPizarra(claseId) { const { data, error } = await sb.from('pizarras').select('imagenes').eq('clase_id', claseId).maybeSingle(); if (error) throw error; return (data && data.imagenes) || []; }
   const cambiarClase = async (id, estado) => { const { error } = await sb.from('clases').update({ estado }).eq('id', id); if (error) throw new Error(errorBonito(error)); };
   const misInformes = async () => (await sb.from('informes').select('*').order('creado', { ascending: false })).data || [];
   async function enviarInforme(inf) { const { error } = await sb.from('informes').insert({ ...inf, teacher_id: usuario.id }); if (error) throw new Error(errorBonito(error)); }
@@ -491,7 +511,7 @@ window.SUPA = (() => {
   unirseConCodigo = guardia(unirseConCodigo); proponerGrupo = guardia(proponerGrupo); abrirConversacion = guardia(abrirConversacion);
 
   return { sb, sesionLista, usuario: () => usuario, rol: rolActual, registrar, entrar, salir, recuperar, guardarPerfilProfe, miPerfilProfe, cambiarNombre, estadoPerfilProfe, sincronizarFavs, fav,
-    pedirClase, misClases, codigoInvitar, enlaceInvitar, misCupones, misInvitaciones, cambiarClase, misInformes, enviarInforme, unirseGrupo, salirGrupo, proponerGrupo, crearGrupo, grupoPorCodigo, unirseConCodigo,
+    pedirClase, misClases, codigoInvitar, enlaceInvitar, misCupones, misInvitaciones, guardarPizarra, pizarraDe, ultimaPizarra, misPizarras, imagenesPizarra, cambiarClase, misInformes, enviarInforme, unirseGrupo, salirGrupo, proponerGrupo, crearGrupo, grupoPorCodigo, unirseConCodigo,
     grupoDetalle, mensajesGrupo, enviarGrupo, escucharGrupo, ajustarGrupo, nuevoEnlaceGrupo, borrarGrupo, marcarSesion, quitarSesion,
     perfilAlumno, abrirChatFamilia, misResenas, resenar, guardarAjustes,
     cerrarClases, marcarLlegada, marcarHecha, misExamenes, guardarExamen, borrarExamen, misNotas, guardarNota, borrarNota,

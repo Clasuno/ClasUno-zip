@@ -107,6 +107,21 @@ main{overflow-x:clip}
 .nota-mapa{font-size:13px;margin-top:10px;display:flex;gap:8px;align-items:center}
 .nota-mapa::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--butano);flex:none}
 
+/* ---------- Ranking del barrio ---------- */
+.ranking-barrio{padding:20px 22px;margin-bottom:16px;border:1px solid color-mix(in srgb,var(--sol) 55%,var(--linea));background:linear-gradient(160deg,color-mix(in srgb,var(--sol) 16%,var(--hoja)),var(--hoja) 60%)}
+.ranking-barrio .kicker{margin-bottom:6px;color:var(--tinta-2)}
+.ranking-barrio h3{font-size:var(--t-tarjeta);letter-spacing:-.015em}
+.ranking-barrio ol{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.ranking-barrio li a{display:grid;grid-template-columns:30px auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-radius:14px;text-decoration:none;color:inherit;transition:background .2s}
+.ranking-barrio li a:hover{background:var(--papel-2)}
+.ranking-barrio .rk-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:750;font-size:14px;background:var(--papel-2);color:var(--tinta)}
+.ranking-barrio li:first-child .rk-n{background:var(--sol);color:#1b1b12}
+.ranking-barrio .cara{width:40px;height:40px;font-size:14px}
+.ranking-barrio b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ranking-barrio small{color:var(--tinta-2);font-size:13px}
+.ranking-barrio .rk-nota{font-weight:700;white-space:nowrap}
+.ranking-barrio .rk-nota span{color:var(--sol)}
+
 /* ---------- Sin resultados ---------- */
 .vacio{padding:42px 28px;text-align:center;overflow:hidden}
 .radar{position:relative;width:132px;height:132px;margin:0 auto 22px;display:grid;place-items:center}
@@ -340,7 +355,14 @@ D.listo.then(() => {
     const aviso = D.ejemplo ? `<div class="hoja aviso-lz"><b>Vista previa con profes de ejemplo.</b> Los profes de verdad se publican antes del ${U.esc(LANZA.fechaCorta)}, después de la videollamada. <button class="enlace-lz" type="button" data-apuntarme data-origen="buscar · ejemplo">Avisadme cuando abráis</button></div>`
       : !LANZA.abierto() ? `<div class="hoja aviso-lz"><b>Abrimos el ${U.esc(LANZA.fecha)}.</b> Ya puedes ver los profes y guardarlos con ♡; las familias con cuenta reservan desde el ${U.esc(LANZA.anticipadoCorto)}. <button class="enlace-lz" type="button" data-apuntarme data-origen="buscar · prelanzamiento">Avisadme</button></div>` : '';
     const chips = puestos();
-    $('#lista').innerHTML = aviso + (res.length
+    // Ranking del barrio: los 3 mejor valorados de la zona elegida en los últimos 30 días
+    const top = f.zona ? D.ranking(f.zona) : [];
+    const ranking = top.length ? `<section class="hoja ranking-barrio" aria-label="Ranking del barrio">
+      <p class="kicker">Ranking del barrio · ${U.esc(D.mesRanking())}</p>
+      <h3>Los mejor valorados de ${U.esc(D.zona(f.zona).nombre)} este mes</h3>
+      <ol>${top.map(p => `<li><a href="profe.html?id=${p.id}"><span class="rk-n">${p.ranking.puesto}</span>${U.cara(p)}<span style="min-width:0"><b>${U.esc(p.nombre)}</b><small>${p.asig.map(a => D.asig(a).nombre).slice(0, 2).join(' · ')} · ${p.ranking.n} reseñas este mes</small></span><span class="rk-nota"><span>★</span> ${U.coma(p.ranking.nota)}</span></a></li>`).join('')}</ol>
+      <p class="suave" style="font-size:12.5px;margin-top:10px">Según las reseñas de las familias de los últimos 30 días. Hace falta un mínimo de 3 reseñas.</p></section>` : '';
+    $('#lista').innerHTML = aviso + ranking + (res.length
       ? res.map(p => U.tarjetaProfe(p, f.zona)).join('')
       : `<div class="hoja vacio"><div class="radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div><h3>Nadie con esos filtros… todavía</h3><p class="suave" style="margin:10px auto 18px;max-width:440px">Prueba a quitar algún filtro. Si quieres, te avisamos cuando llegue un profe así a tu barrio.</p>
         ${chips.length ? `<div class="quitar-uno">${chips.map(([k, t]) => `<button type="button" data-quitar="${k}" aria-label="Quitar el filtro ${U.esc(t)}">${U.esc(t)} <span aria-hidden="true">×</span></button>`).join('')}</div>` : ''}

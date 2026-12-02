@@ -489,6 +489,14 @@ button.hoy-c:active{transform:scale(.985)}
 .estado-ev.pedida,.estado-ev.prevista,.estado-ev.sinAceptar{color:var(--butano)}
 .cupon-imp{font-size:22px;font-weight:700;letter-spacing:-.02em;min-width:64px;text-align:center;padding:8px 10px;border:1.5px dashed var(--butano);border-radius:12px;color:var(--butano)}
 .cupon.tachada .cupon-imp{border-color:var(--linea);color:var(--tinta-3,var(--tinta-2))}
+.pz-galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:28px}
+.pz-tarjeta{display:flex;flex-direction:column;gap:3px;text-align:left;padding:8px 8px 10px;border-radius:16px;border:1px solid var(--linea);background:var(--hoja);color:var(--tinta);cursor:pointer;font:inherit;transition:transform .25s var(--sal),border-color .2s}
+.pz-tarjeta:hover{transform:translateY(-2px);border-color:var(--linea-2)}
+.pz-tarjeta img,.pz-tarjeta .pz-sin{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:#fff;margin-bottom:6px;display:block}
+.pz-tarjeta b{font-size:14.5px}.pz-tarjeta small{font-size:12.5px;color:var(--tinta-2)}
+dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
+.pz-grande{display:block;width:100%;aspect-ratio:16/10;object-fit:contain;border-radius:12px;background:#fff;margin-top:14px;border:1px solid var(--linea)}
+.pz-pie{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}.pz-pie .suave{flex:1;text-align:center;font-size:14px}
 .cupon-invitar{border:1.5px solid color-mix(in srgb,var(--butano) 45%,var(--linea))}
 .fila-clase.tachada b{text-decoration:line-through;opacity:.6}
 
@@ -905,6 +913,9 @@ D.listo.then(async () => {
   const anyo = new Date(hoy); anyo.setFullYear(hoy.getFullYear() + 1);
   let CUPONES = [{ id: 'demo-c1', importe: 5, detalle: 'Por invitar a Ana', creado: dia(-3), caduca: anyo, usado: null },
     { id: 'demo-c2', importe: 5, detalle: 'Por invitar a Javier', creado: dia(-40), caduca: anyo, usado: dia(-21) }];
+  // Pizarras guardadas de las clases online (maqueta; con cuenta, de supabase/13-ranking-pizarras.sql)
+  let PIZARRAS = [{ clase_id: 'demo-p1', teacher_id: 'laura', familia_id: 'demo', alumno: 'Lucas', n_paginas: 2, actualizada: dia(-3), demo: true },
+    { clase_id: 'demo-p2', teacher_id: 'laura', familia_id: 'demo', alumno: 'Lucas', n_paginas: 1, actualizada: dia(-10), demo: true }];
   let INVITADOS = [{ nombre: 'Ana', creada: dia(-12), primera_clase: dia(-3) }, { nombre: 'Javier', creada: dia(-50), primera_clase: dia(-40) }, { nombre: 'Lucía', creada: dia(-2), primera_clase: null }];
   const STATS = { mes: '1.184 €', semana: 9, nota: '★ 4,9', ingresos: [612, 780, 905, 1010, 1102, 1184], proximoPago: '184,30 € a tu cuenta ···· 0817' };
 
@@ -949,6 +960,7 @@ D.listo.then(async () => {
       STATS.proximoPago = 'cuando esté activada la pasarela de pago';
       [EXAMENES, NOTAS, HUECOS] = await Promise.all([SUPA.misExamenes(), SUPA.misNotas(), rol === 'familia' ? SUPA.misAvisos() : []]);
       [CUPONES, INVITADOS] = rol === 'familia' ? await Promise.all([SUPA.misCupones(), SUPA.misInvitaciones()]) : [[], []];
+      PIZARRAS = await SUPA.misPizarras();
       CHATS = {};
       for (const c of await SUPA.conversaciones()) {
         const otro = c.student_id === yo ? c.teacher_id : c.student_id;
@@ -1396,6 +1408,56 @@ D.listo.then(async () => {
       <h3 style="margin:26px 0 10px">Familias que has invitado${INVITADOS.length ? ` · ${hechas} de ${INVITADOS.length} ya han empezado` : ''}</h3>
       <div class="hoja">${INVITADOS.length ? INVITADOS.map(i => `<div class="fila-clase" style="grid-template-columns:1fr auto"><div><b>${U.esc(i.nombre)}</b><p class="suave" style="font-size:14px">Se apuntó el ${fmt(new Date(i.creada), { day: 'numeric', month: 'long' })}${i.primera_clase ? ` · primera clase el ${fmt(new Date(i.primera_clase), { day: 'numeric', month: 'long' })}` : ''}</p></div>${i.primera_clase ? `<span class="estado-ev extra">Cupón de ${euros(D.CUPON_INVITAR)}</span>` : '<span class="estado-ev sinAceptar">Falta su primera clase</span>'}</div>`).join('') : '<p class="suave" style="padding:22px">Aún no se ha apuntado nadie con tu enlace.</p>'}</div>`; };
 
+  // ---------- Pizarras guardadas de las clases online ----------
+  // La sala (clase.js) guarda cada pizarra con una imagen por página; aquí se ven en pequeño y se abren en grande.
+  // Maqueta: dibujo de ejemplo (ecuación de 2.º grado) para enseñar cómo se ve.
+  const demoPz = {};
+  function dibujoDemo(n, ancho) {
+    const k = `${n}-${ancho}`; if (demoPz[k]) return demoPz[k];
+    const c = document.createElement('canvas'); c.width = ancho; c.height = Math.round(ancho * 10 / 16); const x = c.getContext('2d'), e = ancho / 1600;
+    x.scale(e, e); x.fillStyle = '#fff'; x.fillRect(0, 0, 1600, 1000); x.strokeStyle = '#E3E8EF'; x.lineWidth = 1;
+    for (let i = 40; i < 1600; i += 40) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 1000); x.stroke(); } for (let i = 40; i < 1000; i += 40) { x.beginPath(); x.moveTo(0, i); x.lineTo(1600, i); x.stroke(); }
+    x.lineCap = 'round'; x.lineJoin = 'round'; x.textBaseline = 'top'; x.font = '500 52px Geist, system-ui, sans-serif';
+    if (n === 0) {
+      x.fillStyle = '#1F2A44'; x.fillText('x² − 5x + 6 = 0', 110, 90); x.fillStyle = '#1F6FEB'; x.fillText('x = (5 ± √1) / 2', 110, 190); x.fillStyle = '#E5402D'; x.fillText('x₁ = 3    x₂ = 2', 110, 290);
+      const ox = 1080, oy = 640, u = 70; x.strokeStyle = '#475569'; x.lineWidth = 3; x.beginPath(); x.moveTo(760, oy); x.lineTo(1500, oy); x.moveTo(ox, 960); x.lineTo(ox, 140); x.stroke();
+      x.strokeStyle = '#1A9E5C'; x.lineWidth = 6; x.beginPath(); for (let t = -0.6; t <= 5.6; t += .05) { const px = ox + t * u, py = oy - (t * t - 5 * t + 6) * u * .55; t <= -0.55 ? x.moveTo(px, py) : x.lineTo(px, py); } x.stroke();
+      x.fillStyle = '#E5402D'; [2, 3].forEach(r => { x.beginPath(); x.arc(ox + r * u, oy, 11, 0, 7); x.fill(); });
+      x.globalAlpha = .3; x.strokeStyle = '#F59E0B'; x.lineWidth = 38; x.beginPath(); x.moveTo(110, 318); x.lineTo(520, 318); x.stroke(); x.globalAlpha = 1;
+    } else {
+      x.fillStyle = '#1F2A44'; ['Δ = b² − 4ac', 'Δ > 0 → dos soluciones', 'Δ = 0 → una solución', 'Δ < 0 → ninguna'].forEach((t, i) => x.fillText(t, 130, 110 + i * 110));
+      x.strokeStyle = '#E5402D'; x.lineWidth = 5; x.strokeRect(110, 95, 420, 80);
+      x.fillStyle = '#8B5CF6'; x.fillText('¡Ojo con el signo de b!', 820, 760); x.strokeStyle = '#8B5CF6'; x.beginPath(); x.moveTo(800, 740); x.lineTo(560, 160); x.stroke();
+    }
+    return (demoPz[k] = c.toDataURL('image/jpeg', .8));
+  }
+  const miniPizarra = p => p.demo ? dibujoDemo(p.clase_id === 'demo-p1' ? 0 : 1, 360) : p.miniatura;
+  const bloquePizarras = (lista, profe) => `<div class="pz-galeria">${lista.slice(0, 12).map(p => { const pr = D.profe(p.teacher_id), mini = miniPizarra(p);
+    return `<button type="button" class="pz-tarjeta" data-ver-pizarra="${U.esc(p.clase_id)}">${mini ? `<img src="${mini}" alt="" loading="lazy">` : '<span class="pz-sin"></span>'}
+      <b>${may(fmt(new Date(p.actualizada), { weekday: 'long', day: 'numeric', month: 'long' }))}</b>
+      <small>${profe || rol === 'profe' ? U.esc(p.alumno || 'Clase') : 'Con ' + U.esc(pr ? pr.nombre.split(' ')[0] : 'tu profe')}${p.alumno && rol !== 'profe' && variosHijos() ? ' · ' + U.esc(p.alumno) : ''} · ${p.n_paginas} ${p.n_paginas === 1 ? 'página' : 'páginas'}</small></button>`; }).join('')}</div>`;
+  let dlgPz = null;
+  async function verPizarra(id) {
+    const p = PIZARRAS.find(x => x.clase_id === id); if (!p) return;
+    let imgs;
+    if (p.demo) imgs = p.clase_id === 'demo-p1' ? [dibujoDemo(0, 1200), dibujoDemo(1, 1200)] : [dibujoDemo(1, 1200)];
+    else { try { imgs = await SUPA.imagenesPizarra(id); } catch (x) { return U.tostada(x.message); } }
+    if (!imgs.length) return U.tostada('Esta pizarra está vacía');
+    if (!dlgPz) { dlgPz = document.createElement('dialog'); dlgPz.className = 'dlg-pz'; document.body.appendChild(dlgPz);
+      dlgPz.addEventListener('click', e => { if (e.target === dlgPz || e.target.closest('[data-cerrar-dlg]')) dlgPz.close(); }); }
+    let n = 0; const pr = D.profe(p.teacher_id), fecha = new Date(p.actualizada);
+    const pintarPz = () => {
+      dlgPz.innerHTML = `<button class="dlg-cerrar" type="button" aria-label="Cerrar" data-cerrar-dlg>×</button>
+        <p class="kicker" style="margin-bottom:4px">Pizarra de la clase</p><h2 style="font-size:var(--t-tarjeta)">${may(fmt(fecha, { weekday: 'long', day: 'numeric', month: 'long' }))}${pr && rol !== 'profe' ? ' · con ' + U.esc(pr.nombre.split(' ')[0]) : p.alumno ? ' · ' + U.esc(p.alumno) : ''}</h2>
+        <img class="pz-grande" src="${imgs[n]}" alt="Página ${n + 1} de la pizarra">
+        <div class="pz-pie"><button class="boton sec peq" type="button" data-pz-ir="-1" ${n ? '' : 'disabled'}>‹ Anterior</button><span class="suave">Página ${n + 1} de ${imgs.length}</span><button class="boton sec peq" type="button" data-pz-ir="1" ${n < imgs.length - 1 ? '' : 'disabled'}>Siguiente ›</button>
+          <a class="boton peq" href="${imgs[n]}" download="pizarra-clasuno-${fecha.toISOString().slice(0, 10)}-pagina-${n + 1}.jpg">Descargar</a></div>`;
+      dlgPz.querySelectorAll('[data-pz-ir]').forEach(b => b.onclick = () => { n += +b.dataset.pzIr; pintarPz(); });
+    };
+    pintarPz(); if (!dlgPz.open) dlgPz.showModal();
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-ver-pizarra]'); if (b) verPizarra(b.dataset.verPizarra); });
+
   // ---------- Menús ----------
   const MENUS = {
     familia: [['inicio', 'Inicio'], ['corrector', 'Corregir deberes'], ['calendario', 'Calendario'], ['plan', 'Plan de estudio'], ['profes', 'Mis profes', MIS_PROFES.length], ['grupos', 'Mis grupos', MIS_GRUPOS.length], ['mensajes', 'Mensajes', REAL ? 0 : 1], ['informes', 'Informes', INFORMES.length], ['asistente', 'Seguimiento'], ['pagos', 'Pagos y bonos'], ['cupones', 'Cupones', cuponesLibres().length], ['ajustes', 'Ajustes']],
@@ -1484,6 +1546,7 @@ D.listo.then(async () => {
           <span><b>${U.esc(asigNom(n.asignatura))}${quienEx(n)}</b><small>${fmt(deIso(n.fecha), { day: 'numeric', month: 'long', year: 'numeric' })}${n.antes ? ' · antes de empezar las clases' : ''}${n.teacher_id && D.profe(n.teacher_id) ? ' · con ' + U.esc(D.profe(n.teacher_id).nombre.split(' ')[0]) : ''}</small></span>
           <button type="button" class="ex-borrar" data-borrar-nota="${n.id}" aria-label="Borrar esta nota">✕</button></div>`).join('')}</div>`
           : '<p class="suave" style="margin-bottom:28px">Apunta las notas de sus exámenes (también la de antes de empezar) y verás en la gráfica cómo suben.</p>'}
+        ${PIZARRAS.length ? `<div class="cab-seccion"><h2>Lo trabajado en la pizarra</h2></div><p class="suave" style="margin:-6px 0 14px">Las pizarras de las clases online se guardan solas. Pulsa una para verla en grande o descargarla.</p>${bloquePizarras(PIZARRAS)}` : ''}
         ${INFORMES.length ? '<h2 class="prog-h2">Todos los informes</h2>' : ''}
         ${INFORMES.length ? INFORMES.map(tarjetaInforme).join('') : '<p class="suave">Todavía no hay informes. El profe lo escribe al acabar cada clase. Con ellos verás aquí cómo avanza en cada asignatura.</p>'}`,
       // Asistente IA: el corrector de deberes (assets/corrector.js), con el curso del hijo ya elegido
@@ -2042,7 +2105,12 @@ D.listo.then(async () => {
   const DEMO_EST = { visitas_30: 214, visitas_semanas: [31, 38, 29, 44, 52, 47, 58, 61], escriben_30: 17, solicitudes_30: 9, aceptadas_30: 7, hechas: 64, responde_min: 95, mejora: { media: 1.6, alumnos: 9 }, completo: false, esperando: 0 };
   const tardaTxt = m => m == null ? '—' : m < 60 ? `${Math.max(1, m)} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} ${Math.round(m / 1440) === 1 ? 'día' : 'días'}`;
   function vistaEstadisticas() {
-    return `<h1>Estadísticas</h1><p class="suave" style="margin:-10px 0 22px">Cómo te encuentran las familias (últimos 30 días) y qué puedes mejorar en tu ficha.</p>
+    // Ranking del barrio: si está entre los 3 mejor valorados de su zona este mes, se lo decimos (y si no, cómo entrar)
+    const mio = D.profe(REAL ? yo : 'laura'), rk = mio && mio.ranking, zn = mio && mio.zona && D.zona(mio.zona);
+    const cajaRanking = zn ? `<div class="hoja" style="padding:18px 22px;margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      ${rk ? `<span class="etiqueta top" style="font-size:14px">Nº ${rk.puesto} de ${U.esc(zn.nombre)} · ${D.mesRanking()}</span><p style="flex:1;min-width:220px">Estás entre los profes mejor valorados de ${U.esc(zn.nombre)} este mes (${U.coma(rk.nota)} ★ en ${rk.n} reseñas). Las familias lo ven en tu ficha y en el buscador.</p>`
+        : `<p style="flex:1;min-width:220px"><b>Ranking de ${U.esc(zn.nombre)}.</b> <span class="suave">Cada mes, los 3 profes mejor valorados del barrio llevan un sello en su ficha y salen arriba en el buscador. Cuenta con las reseñas de los últimos 30 días (al menos 3). Pide a tus familias que te valoren después de clase.</span></p>`}</div>` : '';
+    return `<h1>Estadísticas</h1><p class="suave" style="margin:-10px 0 22px">Cómo te encuentran las familias (últimos 30 días) y qué puedes mejorar en tu ficha.</p>${cajaRanking}
       <div id="estCaja">${EST || !REAL ? htmlEstadisticas(EST || DEMO_EST) : '<div class="hoja" style="padding:24px" aria-busy="true"><p class="oculto">Cargando tus datos…</p><div class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div></div><div class="esqueleto esqueleto-tiles" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'}</div>`;
   }
   function graficaVisitas(sem) {
@@ -2328,6 +2396,7 @@ D.listo.then(async () => {
       <p class="suave" style="font-size:14px">${n('hecha')} ${n('hecha') === 1 ? 'clase hecha' : 'clases hechas'} · ${n('pedida')} ${n('pedida') === 1 ? 'solicitud pendiente' : 'solicitudes pendientes'} · ${f.informes || 0} ${f.informes === 1 ? 'informe' : 'informes'}</p>
       ${clases.length ? `<ul class="lista-fam">${clases.slice(0, 6).map(c => { const d = new Date(c.empieza);
         return `<li>${fmt(d, { weekday: 'short', day: 'numeric', month: 'short' })} · ${hora(d)} · ${TIPO_TXT[c.tipo]} · ${c.minutos} min${c.modalidad ? ' · ' + (c.modalidad === 'online' ? 'online' : 'en persona') : ''}${c.alumno ? ' · ' + U.esc(c.alumno) : ''} <span class="estado-ev ${c.estado === 'pedida' ? 'pedida' : ''}">${ESTADO_CLASE[c.estado] || c.estado}</span></li>`; }).join('')}</ul>` : ''}
+      ${(() => { const pz = PIZARRAS.filter(p => REAL ? p.familia_id === f.id : (f.hijos || []).some(h => h.nombre === p.alumno)); return pz.length ? `<h3 style="font-size:var(--t-tarjeta);margin-top:20px">Pizarras de vuestras clases</h3><p class="suave" style="font-size:13.5px;margin:4px 0 10px">En la próxima clase online podrás retomar la última desde la sala.</p>${bloquePizarras(pz, true)}` : ''; })()}
       <p class="suave" style="font-size:13px;margin-top:16px">🔒 Por privacidad no enseñamos su correo ni su teléfono. Hablad por el chat; la dirección se acuerda cuando la clase está aceptada.</p>
       <p style="margin-top:16px"><button class="boton" type="button" data-escribir-fam="${f.id}">Escribir a ${U.esc(nom.split(' ')[0])}</button></p>`;
     dlgFam.showModal();

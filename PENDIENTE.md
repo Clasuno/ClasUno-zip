@@ -13,6 +13,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] Corrector de deberes: `ANTHROPIC_API_KEY` en *Secrets* y volver a desplegar `corregir-deberes` (apartado 2).
 - [ ] Correos con Brevo: SMTP en Supabase, plantillas, `supabase/11-correos.sql` y función `correos` (apartado 2).
 - [ ] Invitar familias y cupones: SQL Editor → pegar `supabase/12-invitaciones-cupones.sql` → Run (apartado 2).
+- [ ] Ranking del barrio y pizarras guardadas: SQL Editor → pegar `supabase/13-ranking-pizarras.sql` → Run (apartado 2).
 
 ---
 
@@ -50,6 +51,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
   - Desplegar la función **`correos`** con sus secretos y probarlo todo desde admin.html → Correos.
 
 - [ ] **Invitar familias y cupones:** Supabase → SQL Editor → pegar **`supabase/12-invitaciones-cupones.sql`** → Run (Bruno). Hasta entonces el apartado «Cupones» del panel sale vacío y la reserva no ofrece cupón. Se puede volver a ejecutar sin romper nada.
+- [ ] **Ranking del barrio y pizarras guardadas:** Supabase → SQL Editor → pegar **`supabase/13-ranking-pizarras.sql`** → Run (Bruno). Hasta entonces el buscador no enseña ranking con los profes de verdad y las pizarras de las clases online no se guardan (la sala funciona igual). Se puede volver a ejecutar sin romper nada.
 
 ### 3. Antes del 3 de enero (sin esto no se puede abrir)
 - [ ] **Pagos con Stripe Connect.** Ahora no se cobra nada. Hay que montarlo con la comisión que baja (15 → 10 → 5 %) y la **comisión de fundador: 5 % hasta el 30 de junio de 2027** para los profes publicados el 6 de enero. Al cobrar, restar a la familia el cupón de cada clase (columna `descuento` de `clases`): ese descuento lo pone ClasUno, al profe le llega lo mismo.
@@ -67,6 +69,11 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 ---
 
 ## Lo que está hecho (todo en `main`)
+
+**Ranking del barrio y pizarras guardadas (2-dic-2026)**
+- **Ranking del barrio:** los 3 profes mejor valorados de cada barrio en los últimos 30 días (mínimo 3 reseñas y nota de 4 o más). Sale arriba en el buscador al elegir barrio, como sello «Nº 1 de Chamberí · diciembre» en la ficha y en la tarjeta, y en Estadísticas del profe (si no está, le explica cómo entrar).
+- **Pizarras guardadas:** la pizarra de cada clase online se guarda sola cada 15 segundos y al salir. Si se vuelve a entrar a la misma clase, sigue igual. En la clase siguiente con el mismo alumno, al profe le sale «Retomar donde lo dejamos». La familia las ve en Informes → «Lo trabajado en la pizarra» (en grande y para descargar); el profe, en el perfil del alumno.
+- Todo con `supabase/13-ranking-pizarras.sql` (pendiente de Bruno).
 
 **Invita a otra familia: cupones (2-dic-2026)**
 - Cada familia tiene su enlace (`clasuno.com/?ref=…`) en el panel → **Cupones**, con botones de copiar, WhatsApp y compartir. Quien entra por el enlace ve un aviso de bienvenida.

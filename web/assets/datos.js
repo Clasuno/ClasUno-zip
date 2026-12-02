@@ -153,6 +153,15 @@ window.D = (() => {
   Object.assign(PROFES.find(p => p.id === 'marcos') || {}, { completo: true });
   const profe = id => PROFES.find(p => p.id === id);
 
+  // Ranking del barrio: los 3 profes mejor valorados de cada barrio en los últimos 30 días (p.ranking = { puesto, nota, n }).
+  // Con datos de verdad lo pone supa.js desde ranking_barrios() (supabase/13-ranking-pizarras.sql); aquí, el de ejemplo.
+  const porZona = {};
+  PROFES.filter(p => p.zona && p.nota >= 4.5).forEach(p => (porZona[p.zona] = porZona[p.zona] || []).push(p));
+  Object.values(porZona).forEach(l => l.sort((a, b) => b.nota - a.nota || b.clases - a.clases).slice(0, 3)
+    .forEach((p, i) => { p.ranking = { puesto: i + 1, nota: p.nota, n: Math.max(3, Math.round(p.clases / 25)) }; }));
+  const ranking = zonaId => PROFES.filter(p => p.ranking && p.zona === zonaId).sort((a, b) => a.ranking.puesto - b.ranking.puesto);
+  const mesRanking = () => new Date().toLocaleDateString('es-ES', { month: 'long' });
+
   const GRUPOS = [
     { id: 'g1', profe: 'laura', asig: 'mat', curso: '4º ESO', zona: 'chamberi', dia: 'Martes', hora: '18:00', plazas: 3, ocupadas: 2 },
     { id: 'g2', profe: 'marcos', asig: 'bio', curso: '2º Bachillerato', zona: 'carabanchel', dia: 'Jueves', hora: '17:00', plazas: 3, ocupadas: 1 },
@@ -204,6 +213,6 @@ window.D = (() => {
     ['¿Cuánto es exactamente la comisión?', '15 % en las 5 primeras clases con el mismo profe, 10 % de la 6.ª a la 20.ª y 5 % a partir de la 21.ª. Sale del precio que pone el profe: la familia no paga nada de más. Los profes fundadores tienen el 5 % desde la primera clase hasta el 30 de junio de 2027.']
   ];
 
-  return { listo: Promise.resolve(), ASIG, NIVELES, ZONAS, zona, distancia, km, PROFES, profe, GRUPOS, TRAMOS, comision, CUPON_INVITAR, precioGrupo, TITULACIONES, FAQ, DIAS, HORAS,
+  return { listo: Promise.resolve(), ASIG, NIVELES, ZONAS, zona, distancia, km, PROFES, profe, ranking, mesRanking, GRUPOS, TRAMOS, comision, CUPON_INVITAR, precioGrupo, TITULACIONES, FAQ, DIAS, HORAS,
     asig: id => ASIG.find(a => a.id === id) };
 })();

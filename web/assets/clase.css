@@ -177,6 +177,12 @@ body.clase .entrada:focus{outline:2px solid var(--butano);outline-offset:1px}
 .pz-texto{position:absolute;z-index:5;min-width:120px;border:1.5px dashed #64748B;background:rgba(255,255,255,.85);outline:none;resize:none;padding:2px 4px;margin:0;
   font-family:var(--f);line-height:1.25;overflow:hidden;white-space:pre;border-radius:4px}
 .pz-bloqueo{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(15,18,17,.92);border:1px solid var(--borde);border-radius:99px;padding:7px 14px;font-size:13px;white-space:nowrap}
+.pz-retomar{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);background:rgba(15,18,17,.94);border:1px solid var(--borde);border-radius:16px;padding:8px 8px 8px 14px;font-size:13.5px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);animation:pzRetomar .35s ease-out}
+.pz-retomar span{min-width:0}
+.pz-retomar-si{flex:none;border:0;border-radius:99px;padding:8px 14px;font:inherit;font-weight:650;cursor:pointer;background:var(--verde,#3DD598);color:#06120c}
+.pz-retomar .pz-b{flex:none}
+@keyframes pzRetomar{from{opacity:0;transform:translate(-50%,-8px)}}
+@media (max-width:640px){.pz-retomar{flex-wrap:wrap;top:8px}}
 
 /* ---------- Móvil y tableta pequeña ---------- */
 @media (max-width:820px){

@@ -530,6 +530,9 @@ input[type=range]{width:100%;accent-color:var(--butano)}
 .etiqueta.naranja{background:var(--tomate-claro);color:var(--tomate)}
 /* ClasUno Kids (profes de Primaria): el amarillo de la marca Kids */
 .etiqueta.kids{background:color-mix(in srgb,var(--sol) 38%,var(--hoja));color:var(--tinta);font-weight:650}
+.etiqueta.top{background:linear-gradient(135deg,color-mix(in srgb,var(--sol) 70%,var(--hoja)),color-mix(in srgb,var(--sol) 35%,var(--hoja)));color:var(--tinta);font-weight:700;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sol) 80%,transparent)}
+.etiqueta.top{--trofeo:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 3h12v5a6 6 0 0 1-12 0zM7.5 21h9l-1.2-3.5H8.7z'/><path d='M6 5H3v1.5A3.5 3.5 0 0 0 6.5 10M18 5h3v1.5A3.5 3.5 0 0 1 17.5 10M12 14v4' fill='none' stroke='black' stroke-width='2'/></svg>")}
+.etiqueta.top::before{content:"";width:14px;height:14px;flex:none;background:currentColor;-webkit-mask:var(--trofeo) center/contain no-repeat;mask:var(--trofeo) center/contain no-repeat}
 .kicker{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;letter-spacing:-.005em;color:var(--butano);margin-bottom:14px}
 
 /* ---------- Tarjetas ---------- */

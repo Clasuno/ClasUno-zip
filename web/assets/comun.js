@@ -150,6 +150,7 @@
         <p class="suave" style="font-size:14px">${p.estudios}</p>
         <p style="font-size:15px;margin-top:6px">${p.corta}</p>
         <p style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+          ${p.ranking && z && zonaRef === p.zona ? `<span class="etiqueta top" title="Entre los 3 mejor valorados de ${z.nombre} en las reseñas de los últimos 30 días">Nº ${p.ranking.puesto} en ${z.nombre} este mes</span>` : ''}
           <span class="etiqueta">📍 ${lugar}</span>
           <span class="etiqueta">${modoTxt(p.modo)}</span>
           ${(p.niveles || []).includes('Primaria') ? '<span class="etiqueta kids">Kids · Primaria</span>' : ''}

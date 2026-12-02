@@ -214,6 +214,7 @@ D.listo.then(() => {
           <p class="suave aparece" style="font-size:18px;margin-top:10px;--retraso:.25s">${p.estudios}</p>
           <p class="sellos" data-escalonado="70">
             ${/* Solo lo que de verdad está comprobado (en los datos de ejemplo se da por hecho) */ ''}
+            ${p.ranking && z ? `<a class="etiqueta top" href="buscar.html?zona=${p.zona}" title="Según las reseñas de los últimos 30 días: ${U.coma(p.ranking.nota)} ★ con ${p.ranking.n} reseñas. Ver el ranking de ${U.esc(z.nombre)}">Nº ${p.ranking.puesto} de ${U.esc(z.nombre)} · ${D.mesRanking()}</a>` : ''}
             ${!p.real || p.verificado ? '<span class="etiqueta ok">✓ Comprobado en persona</span>' : ''}
             ${!p.real || p.certificado ? '<span class="etiqueta ok">✓ Certificado para menores</span>' : '<span class="etiqueta">Certificado para menores: pendiente de revisar</span>'}
             ${p.responde ? `<span class="etiqueta" title="${p.real ? 'Lo que suele tardar en contestar, medido en sus mensajes de los últimos 90 días' : ''}">Responde en ${p.responde}</span>` : ''}
