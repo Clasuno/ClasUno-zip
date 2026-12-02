@@ -70,6 +70,12 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ## Lo que está hecho (todo en `main`)
 
+**Juegos de Uno para ClasUno Kids (2-dic-2026)**
+- `juegos.html`: el niño elige curso (1º a 6º de Primaria) y asignatura (Mates, Lengua, Inglés, Ciencias). Cada asignatura tiene un camino de 5 juegos que se van abriendo: preguntas, burbujas, ordenar, parejas y cestas. Uno explica cada juego, lo lee en voz alta (en inglés, con acento inglés), anima y, si se falla, explica la respuesta. Cada juego da de 1 a 3 estrellas.
+- El contenido va por curso (Mates se genera según el curso; Lengua, Inglés y Ciencias por tramos 1º-2º, 3º-4º y 5º-6º) y cambia cada vez que se juega. Está en `assets/juegos-datos.js`.
+- Gratis y sin cuenta: el progreso se guarda solo en el dispositivo. No hace falta nada en Supabase.
+- Enlaces: sección «Los juegos de Uno» en `kids.html`, pie de todas las páginas y una tarjeta en «Hoy» del panel de familia si hay un hijo en Primaria (abre ya con su curso).
+
 **Ranking del barrio y pizarras guardadas (2-dic-2026)**
 - **Ranking del barrio:** los 3 profes mejor valorados de cada barrio en los últimos 30 días (mínimo 3 reseñas y nota de 4 o más). Sale arriba en el buscador al elegir barrio, como sello «Nº 1 de Chamberí · diciembre» en la ficha y en la tarjeta, y en Estadísticas del profe (si no está, le explica cómo entrar).
 - **Pizarras guardadas:** la pizarra de cada clase online se guarda sola cada 15 segundos y al salir. Si se vuelve a entrar a la misma clase, sigue igual. En la clase siguiente con el mismo alumno, al profe le sale «Retomar donde lo dejamos». La familia las ve en Informes → «Lo trabajado en la pizarra» (en grande y para descargar); el profe, en el perfil del alumno.

@@ -1645,7 +1645,14 @@ D.listo.then(async () => {
     const quien = !esAlumno && s.hijos && s.hijos.length ? `los deberes de ${U.esc(hijo.nombre)}` : 'tus deberes';
     return `<h2 class="hoy-tit">Hoy</h2><div class="hoy-lista">${clases}${tarjetasPlanHoy()}${tarjetaFaltaCurso()}
       <button type="button" class="hoy-c blanca" data-ir="corrector">${icoHoy('<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/>')}<span><b>Corrige ${quien}</b><small>Haz una foto y te dice qué está bien y dónde falla</small></span></button>
-      ${porValorar()[0] ? tarjetaValora(porValorar()[0]) : ''}${tarjetasHueco()}</div>`;
+      ${tarjetaJuegos()}${porValorar()[0] ? tarjetaValora(porValorar()[0]) : ''}${tarjetasHueco()}</div>`;
+  }
+  // Juegos de Uno (juegos.html): solo si hay un hijo en Primaria; abre ya con su curso
+  function tarjetaJuegos() {
+    if (esAlumno) return '';
+    const h = hijosLista().find(x => /Primaria/.test(x.curso || '')); if (!h) return '';
+    const c = parseInt(h.curso, 10);
+    return `<a class="hoy-c blanca" href="juegos.html${c >= 1 && c <= 6 ? '?curso=' + c : ''}">${icoHoy('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="17.5" cy="13.5" r="1" fill="currentColor"/>')}<span><b>Juegos de Uno para ${U.esc(h.nombre)}</b><small>Repasar Mates, Lengua, Inglés y Ciencias de ${U.esc(h.curso)} jugando</small></span></a>`;
   }
   // Cuentas creadas antes de pedir el curso: se pide una vez, y se queda en el perfil
   function tarjetaFaltaCurso() {

@@ -37,7 +37,7 @@
     if (grupo) return pagina === p && grupo.includes(location.hash.slice(1));
     if (h === 'panel.html#corrector' && pagina === 'deberes.html') return true;
     if (hash) return pagina === p && location.hash.slice(1) === hash;
-    return h === pagina || (h === 'grupos.html' && pagina === 'grupo.html');
+    return h === pagina || (h === 'grupos.html' && pagina === 'grupo.html') || (h === 'kids.html' && pagina === 'juegos.html');
   };
   // «ClasUno Kids» lleva a Uno, la mascota, asomándose por encima de la palabra (se dibuja con assets/uno.js en ponerUnoNav)
   const enlacesNav = () => (esProfe() ? NAV_PROFE : sesion() ? NAV_FAMILIA : NAV).map(([h, t, ic, grupo]) => {
@@ -80,7 +80,7 @@
     <div class="cols">
       <div class="pila"><a class="logo" href="index.html" aria-label="ClasUno, inicio">${ICONO_MARCA}${LOGO}</a>
         <p class="suave">Clases particulares en tu barrio. Profes comprobados en persona, sin cuotas y con la primera clase a prueba.</p></div>
-      <div><h4>Familias</h4><ul><li><a href="buscar.html">Buscar profe</a></li><li><a href="deberes.html">Corregir deberes</a></li><li><a href="panel.html#profes">Mi panel</a></li><li><a href="grupos.html">Grupos de estudio</a></li><li><a href="kids.html">ClasUno Kids (Primaria)</a></li><li><a href="como-se-paga.html">Cómo se paga</a></li><li><a href="entrar.html?alta=familia">Crear cuenta</a></li></ul></div>
+      <div><h4>Familias</h4><ul><li><a href="buscar.html">Buscar profe</a></li><li><a href="deberes.html">Corregir deberes</a></li><li><a href="panel.html#profes">Mi panel</a></li><li><a href="grupos.html">Grupos de estudio</a></li><li><a href="kids.html">ClasUno Kids (Primaria)</a></li><li><a href="juegos.html">Juegos de Uno</a></li><li><a href="como-se-paga.html">Cómo se paga</a></li><li><a href="entrar.html?alta=familia">Crear cuenta</a></li></ul></div>
       <div><h4>Profes</h4><ul><li><a href="dar-clases.html">Dar clases</a></li><li><a href="kids.html#jovenes">Dar clases Kids</a></li><li><a href="alta-profe.html">Crear perfil</a></li><li><a href="panel.html?rol=profe">Panel de profe</a></li></ul></div>
       <div><h4>Ayuda</h4><ul><li><a href="lanzamiento.html">Lanzamiento</a></li><li><a href="ayuda.html">Preguntas frecuentes</a></li><li><a href="ayuda.html#seguridad">Seguridad</a></li><li><a href="legal.html">Aviso legal y privacidad</a></li><li><a href="legal.html#cookies">Cookies</a></li></ul></div>
     </div>

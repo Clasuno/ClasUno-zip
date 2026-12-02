@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Juegos de Uno · ClasUno Kids</title>
+<meta name="description" content="Juegos para repasar Mates, Lengua, Inglés y Ciencias de 1º a 6º de Primaria, con Uno, la mascota de ClasUno Kids. Gratis y sin cuenta.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="assets/estilo.css">
+<link rel="stylesheet" href="assets/juegos.css">
+</head>
+<body class="jg-body">
+<main class="jg" id="jg">
+  <div class="jg-luces" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="envoltura jg-marco">
+    <!-- Uno, el guía: explica cada juego, anima y corrige -->
+    <aside class="jg-guia" aria-label="Uno, tu guía">
+      <p class="jg-bocadillo" id="bocadillo" aria-live="polite">¡Hola! Soy Uno.</p>
+      <button type="button" class="uno jg-uno" id="uno" aria-label="Uno, la mascota. Púlsalo y te repite lo último que ha dicho"></button>
+    </aside>
+    <section class="jg-escenario" id="escenario" aria-live="polite">
+      <div class="jg-barra" id="barra"></div>
+      <div class="jg-pantalla" id="pantalla"><p class="suave" style="padding:40px 0">Cargando los juegos…</p></div>
+    </section>
+  </div>
+</main>
+<div class="jg-confeti" id="confeti" aria-hidden="true"></div>
+
+<script src="assets/datos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="assets/supa.js"></script>
+<script src="assets/comun.js"></script>
+<script src="assets/uno.js"></script>
+<script src="assets/juegos-datos.js"></script>
+<script src="assets/juegos.js"></script>
+</body>
+</html>
