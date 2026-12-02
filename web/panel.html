@@ -2079,6 +2079,9 @@ D.listo.then(async () => {
     if (!PF.titulacion.trim()) return 'Indica tu titulación.';
     if (!PF.asig.length) return 'Elige al menos una asignatura.';
     if (!PF.niveles.length) return 'Elige al menos un curso.';
+    // Con Bachillerato o Grado Medio (terminado o cursándolo) solo se dan clases Kids (Primaria), igual que en el alta
+    const tituloBasico = /^\s*(bachillerato|(ciclo de )?grado medio|t[eé]cnico en )/i.test(PF.titulacion) && !/universitari|superior|grado en/i.test(PF.titulacion);
+    if (tituloBasico && PF.niveles.some(x => x !== 'Primaria')) return 'Estudiando o con Bachillerato o Grado Medio puedes dar clases Kids (Primaria). Para ESO o más hace falta un Grado Superior, una carrera o estar estudiándola.';
     if (!PF.corta.trim()) return 'Escribe tu frase de presentación.';
     if (PF.bio.trim().length < 120) return 'Cuéntales algo más sobre ti (mínimo 120 caracteres).';
     if (PF.modo !== 'online' && !PF.zona) return 'Elige tu barrio, o marca solo «Online».';
@@ -2113,7 +2116,8 @@ D.listo.then(async () => {
 
         <section class="hoja sec-pf"><h3>Qué enseñas</h3>
           <p class="etq-pf">Asignaturas</p><div class="chips-ed">${D.ASIG.map(a => `<button type="button" class="chip-ed" data-pf-asig="${a.id}" aria-pressed="${PF.asig.includes(a.id)}" style="--c:${a.c}">${a.nombre}</button>`).join('')}</div>
-          <p class="etq-pf">Cursos</p><div class="casillas-ed">${casillas(D.NIVELES, PF.niveles, 'data-pf-nivel')}</div></section>
+          <p class="etq-pf">Cursos</p><div class="casillas-ed">${casillas(D.NIVELES, PF.niveles, 'data-pf-nivel')}</div>
+          <label class="casilla-ed" style="margin-top:14px;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--sol) 40%,var(--linea));background:color-mix(in srgb,var(--sol) 8%,var(--hoja))"><input type="checkbox" data-pf-kids ${marca(PF.niveles.includes('Primaria'))} style="margin-top:4px"><span><b>Dar también clases ClasUno Kids</b> <span class="etiqueta kids">Kids</span><br><span class="suave" style="font-size:13.5px">Niños de 1º a 6º de Primaria. Puedes darlas además de tus cursos de siempre. Al marcarlo se marca «Primaria».</span></span></label></section>
 
         <section class="hoja sec-pf"><h3>Cómo te presentas</h3>
           <label class="campo"><span>Frase de presentación <span class="suave" id="pfCorta">${PF.corta.length}/120</span></span><input class="entrada" name="corta" value="${v(PF.corta)}" maxlength="120"></label>
@@ -2604,7 +2608,12 @@ D.listo.then(async () => {
         const t = e.target;
         if (t.name && ['nombrePila', 'apellidos', 'titulacion', 'centro', 'experiencia', 'corta', 'bio', 'precio', 'zona'].includes(t.name)) PF[t.name] = t.name === 'precio' ? +t.value : t.value;
         if (t.name === 'grupos') PF.grupos = t.checked;
-        if (t.hasAttribute('data-pf-nivel')) PF.niveles = [...f.querySelectorAll('[data-pf-nivel]:checked')].map(x => x.value);
+        // ClasUno Kids = dar clases de Primaria: la casilla Kids y el curso «Primaria» van siempre juntos
+        if (t.hasAttribute('data-pf-kids')) { const p = f.querySelector('[data-pf-nivel][value="Primaria"]'); if (p) p.checked = t.checked; }
+        if (t.hasAttribute('data-pf-nivel') || t.hasAttribute('data-pf-kids')) {
+          PF.niveles = [...f.querySelectorAll('[data-pf-nivel]:checked')].map(x => x.value);
+          const k = f.querySelector('[data-pf-kids]'); if (k) k.checked = PF.niveles.includes('Primaria');
+        }
         if (t.hasAttribute('data-pf-idioma')) PF.idiomas = [...f.querySelectorAll('[data-pf-idioma]:checked')].map(x => x.value);
         textosPF(); pintarPrevia();
       };
