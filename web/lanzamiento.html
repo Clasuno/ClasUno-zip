@@ -6,80 +6,172 @@
 <title>Abrimos pronto · ClasUno</title>
 <meta name="description" content="ClasUno abre en Madrid: clases particulares en tu barrio con profes comprobados en persona. Profes: date de alta como fundador. Familias: apúntate y reserva antes que nadie.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
-<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1211" media="(prefers-color-scheme: dark)">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
+<style>
+/* ---------- Cabecera negra: halo que respira, rejilla que se apaga, titular enorme y el punto de color ---------- */
+.lz-hero{position:relative;overflow:hidden;isolation:isolate;text-align:center;padding:clamp(72px,11vw,148px) 0 clamp(64px,8vw,112px);border-bottom:1px solid var(--linea)}
+.halo-caja{position:absolute;left:50%;top:-12%;width:min(1200px,170vw);height:85%;transform:translateX(-50%);z-index:-1;pointer-events:none}
+.rejilla{position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:.6;
+  background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);background-size:56px 56px;background-position:center -1px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 62% at 50% 0%,#000 15%,transparent 78%);mask-image:radial-gradient(ellipse 70% 62% at 50% 0%,#000 15%,transparent 78%)}
+.lz-hero h1{font-size:clamp(46px,8.4vw,128px);letter-spacing:-.066em;line-height:.93;max-width:12.5ch;margin:24px auto 0}
+.punto-h1{display:inline-block;width:.15em;height:.15em;border-radius:50%;background:var(--tomate);margin-left:.05em;vertical-align:baseline;box-shadow:0 0 30px color-mix(in srgb,var(--tomate) 60%,transparent)}
+.partido .punto-h1{transform:scale(0);transition:transform .8s var(--rebote) .9s}
+.partido.palabras-ver .punto-h1{transform:scale(1)}
+.lz-hero .lz-sub{margin:26px auto 0;max-width:620px;font-size:clamp(17px,1.9vw,20px)}
+.lz-hero .lz-cuenta{justify-content:center;margin-top:46px}
+.lz-hero .lz-ctas{justify-content:center;margin-top:38px}
+.lz-hero .lz-cifras{justify-content:center;gap:clamp(24px,5vw,56px);margin-top:44px}
+.lz-hero .cifra-lz b{font-size:clamp(34px,4vw,48px);letter-spacing:-.045em}
+.lz-hero .cifra-lz span{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.bajar{display:inline-grid;place-items:center;margin-top:52px;width:34px;height:52px;border-radius:99px;border:1px solid var(--linea-2);color:var(--tinta-2);text-decoration:none}
+.bajar i{width:4px;height:9px;border-radius:9px;background:currentColor;animation:bajar 1.8s var(--suave) infinite}
+@keyframes bajar{0%{transform:translateY(-8px);opacity:0}40%{opacity:1}100%{transform:translateY(10px);opacity:0}}
+
+/* ---------- Secciones ---------- */
+.lz-seccion{padding-top:clamp(72px,10vw,136px)!important}
+.cab-sec{max-width:760px;margin-bottom:clamp(32px,4vw,52px)}
+.cab-sec h2{margin-top:18px}
+.cab-sec p.suave{margin-top:14px;font-size:18px}
+
+/* ---------- Calendario: la línea se dibuja hasta donde estamos ---------- */
+.lz-linea{position:relative;padding-top:38px!important}
+.lz-linea.aparece{opacity:1;transform:none;filter:none}
+.lz-linea::before,.lz-linea::after{content:"";position:absolute;top:9px;left:10px;right:10px;height:2px;border-radius:2px;pointer-events:none}
+.lz-linea::before{background:var(--linea-2)}
+.lz-linea::after{background:linear-gradient(90deg,var(--butano-2),var(--butano));box-shadow:0 0 14px var(--brillo);transform-origin:0 50%;transform:scaleX(0);transition:transform 1.8s var(--sal) .25s}
+.lz-linea.visto::after{transform:scaleX(var(--hecho,0))}
+.lz-linea li{background:linear-gradient(180deg,var(--hoja-2),var(--hoja))!important;box-shadow:var(--filo)}
+.lz-nodo{position:absolute;top:-38px;left:20px;width:20px;height:20px;border-radius:50%;background:var(--papel);border:2px solid var(--linea-2);display:grid;place-items:center;z-index:1}
+.lz-linea li.pasado .lz-nodo{background:var(--butano);border-color:var(--butano)}
+.lz-linea li.ahora .lz-nodo{border-color:var(--butano);animation:late-punto 2s ease-out infinite}
+.lz-linea li.ahora .lz-nodo::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--butano)}
+.lz-linea li.ahora{box-shadow:var(--filo),0 0 0 1px color-mix(in srgb,var(--butano) 40%,transparent),0 20px 50px -24px var(--brillo)!important}
+.lz-cuando{font-family:var(--mono);font-size:12px!important;letter-spacing:.02em}
+.lz-linea b{display:block;font-size:20px!important;letter-spacing:-.025em}
+@media (max-width:980px){
+  .lz-linea{grid-template-columns:1fr!important;padding-top:0!important;padding-left:40px!important}
+  .lz-linea::before,.lz-linea::after{top:12px;bottom:12px;left:9px;right:auto;width:2px;height:auto}
+  .lz-linea::after{transform-origin:50% 0;transform:scaleY(0);background:linear-gradient(180deg,var(--butano-2),var(--butano))}
+  .lz-linea.visto::after{transform:scaleY(var(--hecho,0))}
+  .lz-nodo{top:22px;left:-40px}
+}
+
+/* ---------- Dos caminos ---------- */
+.lz-dos{gap:18px!important}
+.lz-camino{overflow:hidden}
+.lz-camino h2{font-size:clamp(30px,3.4vw,44px)!important;letter-spacing:-.045em!important;margin:16px 0 12px!important}
+.lz-camino#profes::after{content:"";position:absolute;right:-30%;top:-40%;width:80%;height:70%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--butano) 16%,transparent),transparent);filter:blur(10px)}
+.lz-camino>*{position:relative;z-index:1}
+.lz-camino h3{font-family:var(--mono);font-size:12px!important;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-2);margin:30px 0 14px!important}
+.lz-ventajas li{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--butano) 8%,transparent)!important;border:1px solid color-mix(in srgb,var(--butano) 22%,transparent);line-height:1.5}
+.lz-ventajas li::before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;background:var(--butano) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat}
+:root[data-theme="light"] .lz-ventajas li::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E")}
+.lz-check{gap:16px!important}
+.lz-check li{padding-left:44px!important}
+.lz-check li::before{font-family:var(--mono);font-weight:500!important;font-size:13px!important;border:1px solid var(--linea-2);background:var(--hoja-2)!important;color:var(--tinta);border-radius:50%!important;width:30px!important;height:30px!important;transition:background .3s,color .3s,border-color .3s}
+.lz-check li:not(:last-child)::after{content:"";position:absolute;left:14.5px;top:34px;bottom:-14px;width:1px;background:linear-gradient(var(--linea-2),transparent)}
+.lz-check li:hover::before{background:var(--butano)!important;border-color:var(--butano);color:var(--butano-t)}
+.lz-check a,.enlace-lz{color:var(--butano);font-weight:600;text-underline-offset:3px}
+
+/* ---------- Preguntas: se abren con suavidad ---------- */
+.lz-faq details{interpolate-size:allow-keywords;transition:border-color .3s,background .3s}
+.lz-faq details:hover{border-color:var(--linea-2)}
+.lz-faq details[open]{border-color:color-mix(in srgb,var(--butano) 35%,var(--linea-2));background:linear-gradient(180deg,var(--hoja-2),var(--hoja))}
+.lz-faq details::details-content{height:0;overflow:clip;transition:height .45s var(--sal),content-visibility .45s allow-discrete}
+.lz-faq details[open]::details-content{height:auto}
+.lz-faq summary{align-items:center}
+.lz-faq summary::-webkit-details-marker{display:none}
+.lz-faq summary::after{content:"+"!important;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--linea-2);font-size:18px!important;transition:transform .4s var(--rebote),background .3s,color .3s}
+.lz-faq details[open] summary::after{transform:rotate(45deg);background:var(--butano);color:var(--butano-t);border-color:var(--butano)}
+.lz-faq a{color:var(--butano)}
+
+/* ---------- Invitar ---------- */
+.lz-invita{position:relative;overflow:hidden;isolation:isolate;padding:clamp(32px,5vw,64px)!important}
+.lz-invita::before{content:"";position:absolute;inset:auto -10% -80% 30%;height:160%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--butano) 18%,transparent),transparent);animation:respiraHalo 8s ease-in-out infinite alternate}
+.lz-invita h2{font-size:clamp(30px,4vw,52px)!important;letter-spacing:-.05em!important;max-width:16ch}
+@media (max-width:560px){.lz-hero .lz-ctas .boton{width:100%}.lz-acc-cam .boton{flex:1 1 auto}}
+</style>
 </head>
 <body>
 <main class="lz-pagina">
   <section class="lz-hero">
+    <div class="rejilla" aria-hidden="true"></div>
+    <div class="halo-caja halo" aria-hidden="true"></div>
     <div class="envoltura">
-      <p class="kicker" id="kicker">Lanzamiento</p>
-      <h1 id="titular">Abrimos pronto.</h1>
-      <p class="lz-sub">Clases particulares en tu barrio de Madrid, con profes comprobados en persona y la primera clase a prueba. Ahora mismo se están dando de alta los primeros profes.</p>
+      <p class="pildora"><span class="punto-vivo" aria-hidden="true"></span><span id="kicker" data-descifra>Lanzamiento</span></p>
+      <h1 id="titular" data-palabras>Abrimos pronto<i class="punto-h1" aria-hidden="true"></i></h1>
+      <p class="lz-sub aparece" style="--retraso:.35s">Clases particulares en tu barrio de Madrid, con profes comprobados en persona y la primera clase a prueba. Ahora mismo se están dando de alta los primeros profes.</p>
       <div class="lz-cuenta" data-cuenta-atras aria-label="Tiempo que falta para abrir"></div>
-      <p class="lz-ctas"><a class="boton" href="alta-profe.html">Soy profe: crear mi perfil</a><button class="boton sec" type="button" data-apuntarme data-origen="lanzamiento · arriba">Soy familia: avisadme</button></p>
+      <p class="lz-ctas aparece" style="--retraso:.55s"><a class="boton iman" href="alta-profe.html">Soy profe: crear mi perfil</a><button class="boton sec iman" type="button" data-apuntarme data-origen="lanzamiento · arriba">Soy familia: avisadme</button></p>
       <div class="lz-cifras" data-cifras hidden>
         <div class="cifra-lz"><b data-cifra="profes" data-minimo="10">0</b><span>profes dados de alta</span></div>
         <div class="cifra-lz"><b data-cifra="barrios" data-minimo="5">0</b><span>barrios con profe</span></div>
         <div class="cifra-lz"><b data-cifra="familias" data-minimo="20">0</b><span>familias esperando</span></div>
       </div>
+      <a class="bajar" href="#calendario" aria-label="Ver el calendario"><i></i></a>
     </div>
   </section>
 
-  <section class="envoltura lz-seccion">
-    <p class="kicker">Calendario</p>
-    <h2>Así lo vamos a hacer.</h2>
-    <ol class="lz-linea" id="linea"></ol>
+  <section class="envoltura lz-seccion" id="calendario">
+    <div class="cab-sec">
+      <p class="pildora"><span data-descifra>Calendario</span></p>
+      <h2 data-palabras>Así lo vamos a hacer.</h2>
+    </div>
+    <ol class="lz-linea aparece" id="linea" data-escalonado="120"></ol>
   </section>
 
-  <section class="envoltura lz-seccion lz-dos">
+  <section class="envoltura lz-seccion lz-dos" data-escalonado="140">
     <article class="hoja lz-camino" id="profes">
-      <p class="kicker">Para profes</p>
+      <p class="pildora"><span class="punto-vivo" aria-hidden="true"></span>Para profes</p>
       <h2>Entra antes y sé profe fundador.</h2>
       <p class="suave">Los profes que estén publicados el día que abramos tienen, para siempre o durante los primeros meses:</p>
-      <ul class="lz-ventajas">
-        <li><b>Comisión mínima (5 %)</b> en todas tus clases hasta el <span data-fin-fundador>30 de junio</span>, en vez de empezar en el 15 %.</li>
-        <li><b>Sello «Fundador»</b> en tu ficha.</li>
-        <li><b>Sales primero</b> en el buscador de tu barrio el día de la apertura.</li>
+      <ul class="lz-ventajas" data-escalonado="80">
+        <li><span><b>Comisión mínima (5 %)</b> en todas tus clases hasta el <span data-fin-fundador>30 de junio</span>, en vez de empezar en el 15 %.</span></li>
+        <li><span><b>Sello «Fundador»</b> en tu ficha.</span></li>
+        <li><span><b>Sales primero</b> en el buscador de tu barrio el día de la apertura.</span></li>
       </ul>
       <h3>Lo que tienes que hacer</h3>
-      <ol class="lz-check">
+      <ol class="lz-check" data-escalonado="70">
         <li><b>Crea tu perfil</b> (10 minutos): foto con la cara, estudios, qué y a qué cursos das clase, barrio, precio y horario. <a href="alta-profe.html">Crear perfil</a></li>
         <li><b>Videollamada de 15 minutos</b>: la eliges al final del alta. Nos conocemos y comprobamos tu titulación.</li>
         <li><b>Certificado negativo de delitos de naturaleza sexual</b>: es obligatorio para trabajar con menores. Es gratis y se pide en la <a href="https://sede.mjusticia.gob.es/" target="_blank" rel="noopener">sede electrónica del Ministerio de Justicia</a> (con Cl@ve o certificado digital, suele llegar al momento). Mándanoslo a <a href="mailto:gestion@clasuno.com">gestion@clasuno.com</a> junto con tu título (o tu matrícula). Lo revisamos, lo marcamos como comprobado y borramos el correo.</li>
         <li><b>Deja tu ficha al 100 %</b> desde <a href="panel.html?rol=profe">Mi panel</a>: un «Sobre ti» que se lea bien y al menos 4 huecos en el horario. Allí tienes una lista con lo que te falta.</li>
         <li><b>Invita a otro profe</b> de tu barrio o de tu facultad: cuantos más seamos el primer día, más familias se quedan.</li>
       </ol>
-      <p class="lz-acc-cam"><a class="boton" href="alta-profe.html">Crear mi perfil de profe</a><a class="boton sec" href="kids.html#jovenes">Con Bachillerato o Grado Medio: Kids</a></p>
+      <p class="lz-acc-cam"><a class="boton iman" href="alta-profe.html">Crear mi perfil de profe</a><a class="boton sec" href="kids.html#jovenes">Con Bachillerato o Grado Medio: Kids</a></p>
     </article>
 
     <article class="hoja lz-camino" id="familias">
-      <p class="kicker">Para familias y alumnos</p>
+      <p class="pildora">Para familias y alumnos</p>
       <h2>Apúntate y reserva antes que nadie.</h2>
       <p class="suave">Buscar, escribir y tener cuenta es gratis. Solo se paga la clase, al precio que pone cada profe.</p>
       <h3>Ahora</h3>
-      <ol class="lz-check">
+      <ol class="lz-check" data-escalonado="70">
         <li><b>Apúntate a la lista</b> con tu barrio, el curso y las asignaturas: así sabemos qué profes buscar. <button type="button" class="enlace-lz" data-apuntarme data-origen="lanzamiento · familias">Apuntarme</button></li>
         <li><b>Crea tu cuenta</b> (un minuto) con el curso de tus hijos. <a href="entrar.html?alta=familia">Crear cuenta</a></li>
         <li><b>Usa ya, gratis,</b> el <a href="deberes.html">corrector de deberes</a> (foto del ejercicio y te dice dónde está el fallo) y el plan de estudio para los exámenes.</li>
         <li><b>Mira el buscador</b> y guarda con ♡ los profes que te gusten: <a href="buscar.html">Buscar profe</a>.</li>
       </ol>
       <h3 id="tituloDia">El día que abramos</h3>
-      <ol class="lz-check">
+      <ol class="lz-check" data-escalonado="70">
         <li><b>Eliges hueco y pides la primera clase a prueba</b> (60 minutos). Si no encaja y avisas en 24 horas, no la pagas.</li>
         <li><b>El profe acepta</b> y pagas entonces. El dinero se queda guardado hasta después de la clase.</li>
         <li><b>Después de cada clase</b> te llega un informe: qué ha ido bien, qué cuesta y qué toca.</li>
       </ol>
-      <p class="lz-acc-cam"><button class="boton" type="button" data-apuntarme data-origen="lanzamiento · familias abajo">Avisadme</button><a class="boton sec" href="entrar.html?alta=familia">Crear mi cuenta</a></p>
+      <p class="lz-acc-cam"><button class="boton iman" type="button" data-apuntarme data-origen="lanzamiento · familias abajo">Avisadme</button><a class="boton sec" href="entrar.html?alta=familia">Crear mi cuenta</a></p>
     </article>
   </section>
 
   <section class="envoltura lz-seccion">
-    <p class="kicker">Preguntas</p>
-    <h2>Lo que nos preguntáis.</h2>
-    <div class="lz-faq">
+    <div class="cab-sec">
+      <p class="pildora"><span data-descifra>Preguntas</span></p>
+      <h2 data-palabras>Lo que nos preguntáis.</h2>
+    </div>
+    <div class="lz-faq" data-escalonado="60">
       <details><summary>¿Por qué no se puede reservar ya?</summary><p>Porque queremos abrir con profes comprobados en todos los barrios a la vez, y no con cuatro. Hasta el día de la apertura hacemos las videollamadas y revisamos los certificados. Las familias con cuenta o apuntadas reservan tres días antes que el resto.</p></details>
       <details><summary>¿Cuánto cuesta para las familias?</summary><p>Nada por apuntarse, tener cuenta, buscar o escribir. Solo se paga cada clase, al precio por hora que pone el profe (sin gastos de gestión). La primera es a prueba y hay bonos de 10 clases con un 5 % menos. <a href="como-se-paga.html">Cómo se paga</a>.</p></details>
       <details><summary>¿Qué es un profe fundador?</summary><p>Un profe que está publicado el día que abrimos. Tiene la comisión más baja (5 %) desde la primera clase durante los primeros meses, un sello en su ficha y sale primero en su barrio el primer día. Normalmente la comisión empieza en el 15 % y baja al 10 % y al 5 % con cada familia.</p></details>
@@ -91,10 +183,10 @@
     </div>
   </section>
 
-  <section class="envoltura lz-seccion" style="padding-bottom:80px">
-    <div class="hoja lz-invita">
-      <div><h2>Cuantos más seamos el primer día, mejor.</h2><p class="suave" style="margin-top:8px">Pásaselo a otra familia del cole o a un profe que conozcas.</p></div>
-      <p class="lz-acc-cam"><button class="boton" type="button" data-compartir-lz="familia">Invitar a una familia</button><button class="boton sec" type="button" data-compartir-lz="profe">Invitar a un profe</button></p>
+  <section class="envoltura lz-seccion" style="padding-bottom:90px">
+    <div class="hoja lz-invita aparece" data-anim="escala">
+      <div><h2>Cuantos más seamos el primer día, mejor.</h2><p class="suave" style="margin-top:12px;font-size:17px">Pásaselo a otra familia del cole o a un profe que conozcas.</p></div>
+      <p class="lz-acc-cam"><button class="boton iman" type="button" data-compartir-lz="familia">Invitar a una familia</button><button class="boton sec" type="button" data-compartir-lz="profe">Invitar a un profe</button></p>
     </div>
   </section>
 </main>
@@ -106,9 +198,10 @@
 (() => {
   const L = window.LANZA, $ = s => document.querySelector(s), may = s => s.charAt(0).toUpperCase() + s.slice(1);
   const abierto = Date.now() >= L.APERTURA;
-  $('#titular').textContent = abierto ? 'Ya estamos abiertos.' : `Abrimos el ${L.fecha}.`;
+  // El titular acaba en el punto de color (como el logo), no en un punto escrito
+  $('#titular').innerHTML = (abierto ? 'Ya estamos abiertos' : `Abrimos el ${L.fecha}`).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]) + '<i class="punto-h1" aria-hidden="true"></i>';
   document.title = abierto ? 'ClasUno · ya estamos abiertos' : `Abrimos el ${L.fechaCorta} · ClasUno`;
-  if (abierto) { $('[data-cuenta-atras]').remove(); $('#kicker').textContent = 'Ya puedes reservar'; $('.lz-ctas').innerHTML = '<a class="boton" href="buscar.html">Buscar profe</a><a class="boton sec" href="alta-profe.html">Soy profe</a>'; }
+  if (abierto) { $('[data-cuenta-atras]').remove(); $('#kicker').textContent = 'Ya puedes reservar'; $('.lz-ctas').innerHTML = '<a class="boton iman" href="buscar.html">Buscar profe</a><a class="boton sec" href="alta-profe.html">Soy profe</a>'; }
   // Fin de la ventaja de fundador: 30 de junio siguiente a la apertura
   const fin = new Date(L.APERTURA.getFullYear(), 5, 30);
   document.querySelectorAll('[data-fin-fundador]').forEach(x => x.textContent = fin.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }));
@@ -121,7 +214,10 @@
     [may(L.anticipado), 'Acceso anticipado', 'Las familias con cuenta o apuntadas ya pueden reservar la primera clase a prueba.', hoy >= L.ANTICIPADO && hoy < L.APERTURA],
     [may(L.fecha), 'Abrimos a todos', 'Cualquiera puede buscar, escribir y reservar en toda la Comunidad de Madrid.', hoy >= L.APERTURA]
   ];
-  $('#linea').innerHTML = pasos.map(([cuando, t, txt, ahora]) => `<li class="${ahora ? 'ahora' : ''}"><span class="lz-cuando">${cuando}${ahora ? ' <i>ahora</i>' : ''}</span><b>${t}</b><p class="suave">${txt}</p></li>`).join('');
+  // La línea verde se dibuja hasta el paso en el que estamos (los anteriores quedan rellenos)
+  const k = pasos.findIndex(p => p[3]), hasta = k < 0 ? pasos.length : k;
+  $('#linea').style.setProperty('--hecho', k < 0 ? 1 : Math.min(1, (k + .12) / pasos.length).toFixed(3));
+  $('#linea').innerHTML = pasos.map(([cuando, t, txt, ahora], i) => `<li class="${ahora ? 'ahora' : i < hasta ? 'pasado' : ''}"><span class="lz-nodo" aria-hidden="true"></span><span class="lz-cuando">${cuando}${ahora ? ' <i>ahora</i>' : ''}</span><b>${t}</b><p class="suave">${txt}</p></li>`).join('');
 })();
 </script>
 </body>

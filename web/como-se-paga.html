@@ -5,94 +5,196 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cómo se paga</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
-<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1211" media="(prefers-color-scheme: dark)">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
-.cab-pago{display:grid;grid-template-columns:1fr 420px;gap:50px;align-items:center;padding:56px 0 70px}
-.recibo{background:var(--hoja);border:1px solid var(--linea);padding:28px 26px 34px;font-family:var(--mono);font-size:14px;position:relative;box-shadow:var(--sombra);border-radius:var(--r)}
-.recibo h3{text-align:center;font-size:20px}
-.recibo .l{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--linea)}
-.recibo .tot{font-size:18px;font-weight:600;border:0;padding-top:14px}
-.recibo .reparto{display:flex;height:26px;border-radius:99px;overflow:hidden;margin:16px 0 6px;height:12px}
-.recibo .reparto i{display:block;transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.principios{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.principio{padding:24px}
-.principio .ic{font-size:30px;margin-bottom:12px}
-.tabla{width:100%;border-collapse:collapse;background:var(--hoja);border:1px solid var(--linea);border-radius:14px;overflow:hidden}
-.tabla th,.tabla td{padding:16px 18px;text-align:left;border-bottom:1px dashed var(--linea);vertical-align:top}
-.tabla th{font-family:var(--mono);font-size:12px;background:var(--papel-2)}
-.tabla td:last-child{font-weight:650}
-.tabla td:last-child::before{content:"✓ ";color:var(--ok)}
-.linea-tiempo{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin-top:40px}
-.linea-tiempo::before{content:"";position:absolute;top:22px;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--ok) 0 33%,var(--aviso) 33% 66%,#C0392B 66%);border-radius:4px}
-.hito{padding-top:50px;position:relative;padding-right:20px}
-.hito::before{content:"";position:absolute;top:12px;left:0;width:20px;height:20px;border-radius:50%;background:var(--hoja);border:3px solid var(--tinta)}
-.acordeon details{border-top:1px solid var(--linea);padding:18px 0}
-.acordeon summary{font-weight:650;font-size:var(--t-tarjeta);letter-spacing:-.015em;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px}
-.acordeon summary::after{content:"+";font-size:26px;line-height:1;transition:transform .3s}
-.acordeon details[open] summary::after{transform:rotate(45deg)}
-.acordeon details p{margin-top:10px;max-width:760px}
-@media (max-width:1000px){.principios{grid-template-columns:1fr 1fr}.cab-pago{grid-template-columns:1fr}}
-@media (max-width:640px){.principios{grid-template-columns:1fr}.linea-tiempo{grid-template-columns:1fr;gap:10px}.linea-tiempo::before{display:none}.tabla th:nth-child(2),.tabla td:nth-child(2){display:none}}
+/* ---------- Cabecera negra con el recibo que se mueve ---------- */
+.cab-wrap{position:relative;overflow:hidden;isolation:isolate;border-bottom:1px solid var(--linea)}
+.halo-caja{position:absolute;left:-15%;top:-25%;width:min(1100px,150vw);height:110%;z-index:-1;pointer-events:none}
+.rejilla{position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse 60% 70% at 20% 0%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse 60% 70% at 20% 0%,#000 10%,transparent 75%)}
+.cab-pago{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:clamp(32px,5vw,72px);align-items:center;padding:clamp(56px,8vw,112px) 0 clamp(56px,8vw,104px)}
+.cab-pago h1{font-size:clamp(44px,7vw,104px);letter-spacing:-.064em;line-height:.93;margin-top:22px;max-width:11ch}
+.punto-h1{display:inline-block;width:.15em;height:.15em;border-radius:50%;background:var(--tomate);margin-left:.05em;box-shadow:0 0 30px color-mix(in srgb,var(--tomate) 60%,transparent)}
+.partido .punto-h1{transform:scale(0);transition:transform .8s var(--rebote) .8s}
+.partido.palabras-ver .punto-h1{transform:scale(1)}
+.cab-pago .entra{font-size:clamp(17px,1.8vw,19px);margin-top:22px;max-width:560px}
+/* Mandos */
+.mandos{margin-top:32px;max-width:520px;padding:22px 22px 20px}
+.mandos label.campo>span{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14.5px;color:var(--tinta-2);font-weight:500}
+.mandos label.campo>span b{font-family:var(--mono);font-size:16px;color:var(--tinta);font-weight:600}
+.mandos label.campo+label.campo{margin-top:16px}
+input[type=range].rango{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:6px 0 0;cursor:pointer}
+input[type=range].rango::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--butano) var(--p,50%),var(--linea-2) var(--p,50%))}
+input[type=range].rango::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--butano) var(--p,50%),var(--linea-2) var(--p,50%))}
+input[type=range].rango::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--placa);border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 35%,transparent),0 4px 12px rgba(0,0,0,.35);transition:transform .25s var(--rebote),box-shadow .25s}
+input[type=range].rango::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--placa);border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 35%,transparent),0 4px 12px rgba(0,0,0,.35)}
+input[type=range].rango:hover::-webkit-slider-thumb{transform:scale(1.1)}
+input[type=range].rango:active::-webkit-slider-thumb{transform:scale(1.22);box-shadow:0 0 0 8px color-mix(in srgb,var(--butano) 25%,transparent),0 4px 12px rgba(0,0,0,.35)}
+input[type=range].rango:focus-visible{outline:none}
+input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--butano),0 4px 12px rgba(0,0,0,.35)}
+/* Escalera de la comisión: 15 → 10 → 5 %, con una marca en la clase elegida */
+.escalera-tit{display:flex;justify-content:space-between;gap:10px;margin-top:22px;font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--tinta-2)}
+.escalera{position:relative;display:grid;grid-template-columns:5fr 15fr 10fr;align-items:end;gap:4px;height:96px;margin-top:10px;padding-bottom:22px}
+.peldano{position:relative;display:flex;flex-direction:column;justify-content:flex-start;padding:8px 8px 0;border-radius:10px 10px 4px 4px;border:1px solid var(--linea-2);background:var(--hoja-2);color:var(--tinta-2);
+  transition:background .4s var(--sal),color .3s,border-color .3s,box-shadow .4s,transform .5s var(--rebote)}
+.peldano:nth-child(1){height:100%}.peldano:nth-child(2){height:68%}.peldano:nth-child(3){height:38%}
+.peldano b{font-size:15px;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.peldano span{position:absolute;left:0;right:0;bottom:-21px;font-family:var(--mono);font-size:11px;text-align:center;color:var(--tinta-2);white-space:nowrap}
+.peldano.activo{background:var(--butano);border-color:var(--butano);color:var(--butano-t);box-shadow:0 10px 30px -10px var(--brillo);transform:translateY(-3px)}
+.marca{position:absolute;top:-4px;bottom:22px;left:calc(var(--x,0) * 100%);width:2px;margin-left:-1px;background:var(--tinta);border-radius:2px;transition:left .45s var(--sal);pointer-events:none;z-index:1}
+.marca::before{content:"";position:absolute;left:50%;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--tinta);transform:translateX(-50%);box-shadow:0 0 0 4px color-mix(in srgb,var(--tinta) 18%,transparent)}
+/* El recibo: se imprime línea a línea, los números ruedan y lo que cambia se ilumina */
+.recibo{position:relative;background:linear-gradient(180deg,var(--hoja-2),var(--hoja));border:1px solid var(--linea-2);border-bottom:0;padding:28px 26px 40px;font-family:var(--mono);font-size:14px;box-shadow:var(--sombra-alta);border-radius:var(--r) var(--r) 0 0}
+.recibo::after{content:"";position:absolute;left:-1px;right:-1px;bottom:-1px;height:12px;background:radial-gradient(circle at 8px 12px,var(--papel) 6px,transparent 6.5px) 0 0/16px 12px repeat-x}
+.recibo h3{text-align:center;font-family:var(--f);font-size:20px;letter-spacing:-.02em}
+.recibo .l{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--linea-2)}
+.recibo .l>span:last-child{font-variant-numeric:tabular-nums;border-radius:6px;padding:0 4px;margin:0 -4px;transition:background .6s,color .6s}
+.recibo .l>span.brilla{background:color-mix(in srgb,var(--butano) 22%,transparent);color:var(--tinta);transition:none}
+.recibo .tot{font-size:18px;font-weight:600;border:0;padding-top:14px;color:var(--tinta)}
+.recibo .reparto{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:16px 0 8px;gap:3px}
+.recibo .reparto i{display:block;border-radius:99px;transition:width .7s var(--rebote)}
+.leyenda{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.recibo-caja{position:relative}
+.sello-rec{position:absolute;right:-10px;top:-16px;z-index:2;padding:6px 12px;border:2px solid var(--butano);border-radius:8px;color:var(--butano);font-family:var(--mono);font-weight:600;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;transform:rotate(-9deg);opacity:0;pointer-events:none;background:color-mix(in srgb,var(--hoja) 70%,transparent)}
+.sello-rec.ver{opacity:.95}
+.sello-rec.golpe{animation:golpe .55s var(--rebote)}
+@keyframes golpe{0%{transform:rotate(-9deg) scale(2.2);opacity:0}60%{transform:rotate(-9deg) scale(.92);opacity:1}100%{transform:rotate(-9deg) scale(1)}}
+
+/* ---------- Principios ---------- */
+.principios{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.principio{padding:26px}
+.principio .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;margin-bottom:18px;background:var(--butano-claro);color:var(--butano);border:1px solid color-mix(in srgb,var(--butano) 30%,transparent);transition:transform .5s var(--rebote)}
+.principio:hover .ic{transform:rotate(-8deg) scale(1.08)}
+.principio .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.principio h3{font-size:19px}
+/* ---------- Comparación ---------- */
+.cab-sec{max-width:820px;margin-bottom:clamp(32px,4vw,48px)}
+.cab-sec h2{margin-top:18px}
+.tabla-caja{border:1px solid var(--linea);border-radius:var(--r);overflow:hidden;background:var(--hoja);box-shadow:var(--sombra)}
+.tabla{width:100%;border-collapse:collapse}
+.tabla th,.tabla td{padding:18px 20px;text-align:left;border-bottom:1px solid var(--linea);vertical-align:top}
+.tabla tbody tr:last-child td{border-bottom:0}
+.tabla th{font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-2);background:var(--papel-2)}
+.tabla th:last-child{color:var(--butano)}
+.tabla td:first-child{font-weight:600}
+.tabla td:nth-child(2){color:var(--tinta-2)}
+.tabla td:last-child,.tabla th:last-child{background:color-mix(in srgb,var(--butano) 7%,transparent)}
+.tabla td:last-child{font-weight:600}
+.tabla td:last-child::before{content:"";display:inline-block;width:18px;height:18px;margin-right:10px;vertical-align:-3px;border-radius:50%;
+  background:var(--butano) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat;transform:scale(0);transition:transform .5s var(--rebote) calc(var(--retraso,0s) + .35s)}
+:root[data-theme="light"] .tabla td:last-child::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E")}
+.tabla tr.visto td:last-child::before,.tabla tr:not(.aparece) td:last-child::before{transform:none}
+.tabla tbody tr{transition:opacity .9s var(--sal),transform 1s var(--sal),filter .9s var(--sal),background .2s;transition-delay:var(--retraso,0s),var(--retraso,0s),var(--retraso,0s),0s}
+.tabla tbody tr:hover{background:color-mix(in srgb,var(--tinta) 3%,transparent)}
+/* ---------- Cancelaciones: la línea se dibuja de verde a rojo ---------- */
+.linea-tiempo{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin-top:44px}
+.linea-tiempo.aparece{opacity:1;transform:none;filter:none}
+.linea-tiempo::before{content:"";position:absolute;top:21px;left:0;right:0;height:3px;border-radius:4px;background:linear-gradient(90deg,var(--ok) 0 30%,var(--aviso) 36% 63%,var(--tomate) 70%);transform-origin:0 50%;transform:scaleX(0);transition:transform 1.8s var(--sal) .2s}
+.linea-tiempo.visto::before{transform:none}
+.hito{padding-top:54px;position:relative;padding-right:24px}
+.hito::before{content:"";position:absolute;top:10px;left:0;width:24px;height:24px;border-radius:50%;background:var(--papel);border:3px solid var(--c);box-shadow:0 0 0 6px var(--papel),0 0 20px -2px var(--c)}
+.hito:nth-child(1){--c:var(--ok)}.hito:nth-child(2){--c:var(--aviso)}.hito:nth-child(3){--c:var(--tomate)}
+.hito h3{font-size:20px;letter-spacing:-.025em}
+/* ---------- Preguntas ---------- */
+.acordeon details{border-top:1px solid var(--linea);interpolate-size:allow-keywords}
+.acordeon details:last-child{border-bottom:1px solid var(--linea)}
+.acordeon summary{font-weight:600;font-size:clamp(17px,1.8vw,20px);letter-spacing:-.02em;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;transition:color .2s}
+.acordeon summary:hover{color:var(--butano)}
+.acordeon summary::-webkit-details-marker{display:none}
+.acordeon summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--linea-2);font-size:20px;font-weight:400;line-height:1;color:var(--tinta);transition:transform .45s var(--rebote),background .3s,color .3s,border-color .3s}
+.acordeon details[open] summary::after{transform:rotate(45deg);background:var(--butano);color:var(--butano-t);border-color:var(--butano)}
+.acordeon details::details-content{height:0;overflow:clip;transition:height .45s var(--sal),content-visibility .45s allow-discrete}
+.acordeon details[open]::details-content{height:auto}
+.acordeon details p{padding:0 0 24px;max-width:760px}
+@media (max-width:1000px){.principios{grid-template-columns:1fr 1fr}.cab-pago{grid-template-columns:minmax(0,1fr)}.recibo-caja{max-width:460px;width:100%}}
+@media (max-width:640px){.principios{grid-template-columns:1fr}.linea-tiempo{grid-template-columns:1fr;gap:22px;padding-left:40px}.hito{padding-top:0}.hito::before{left:-40px;top:2px}
+  .linea-tiempo::before{top:12px;bottom:12px;left:10px;right:auto;width:3px;height:auto;transform-origin:50% 0;transform:scaleY(0);background:linear-gradient(180deg,var(--ok) 0 30%,var(--aviso) 38% 62%,var(--tomate) 70%)}
+  .linea-tiempo.visto::before{transform:none}
+  .tabla th:nth-child(2),.tabla td:nth-child(2){display:none}.tabla th,.tabla td{padding:14px}.mandos{padding:18px}}
+@media (prefers-reduced-motion:reduce){.tabla td:last-child::before{transform:none}.linea-tiempo::before{transform:none!important}}
 </style>
 </head>
 <body>
 <main>
-  <section class="envoltura cab-pago">
-    <div>
-      <p class="kicker">Cómo se paga</p>
-      <h1 style="font-size:var(--t-pagina)">Sin cuotas. Pagas la clase y ya.</h1>
-      <p class="suave" style="font-size:19px;margin-top:20px;max-width:560px">Buscar, escribir y tener perfil es gratis para todos. Ganamos una parte de cada clase pagada en la web, y esa parte baja cuanto más tiempo seguís juntos.</p>
-      <label class="campo" style="margin-top:30px;max-width:480px"><span>Mueve el número de clases con el mismo profe: <b id="nTxt">1ª clase</b></span><input type="range" id="n" min="1" max="30" value="1"></label>
-      <label class="campo" style="margin-top:18px;max-width:480px"><span>Precio de la clase: <b id="pTxt">20 €</b></span><input type="range" id="p" min="10" max="35" value="20"></label>
-    </div>
-    <div class="recibo" aria-live="polite">
-      <h3>Ejemplo de una clase</h3>
-      <p style="text-align:center;color:var(--tinta-2);margin:4px 0 18px" id="fechaRec"></p>
-      <div class="l"><span>Clase de 60 min</span><span id="rPrecio">20,00 €</span></div>
-      <div class="l"><span>Gastos de gestión</span><span>0,00 €</span></div>
-      <div class="l"><span>Cuota mensual</span><span>no hay</span></div>
-      <div class="l tot"><span>Paga la familia</span><span id="rTotal">20,00 €</span></div>
-      <div class="reparto"><i id="bProfe" style="background:var(--ok)"></i><i id="bNos" style="background:var(--butano)"></i></div>
-      <div class="l"><span>Para el profe</span><span id="rProfe">17,00 €</span></div>
-      <div class="l" style="border:0"><span>Para nosotros (<span id="rPct">15</span> %)</span><span id="rNos">3,00 €</span></div>
+  <div class="cab-wrap">
+    <div class="rejilla" aria-hidden="true"></div>
+    <div class="halo-caja halo" aria-hidden="true"></div>
+    <section class="envoltura cab-pago">
+      <div>
+        <p class="pildora"><span class="punto-vivo" aria-hidden="true"></span><span data-descifra>Cómo se paga</span></p>
+        <h1 data-palabras>Sin cuotas. Pagas la clase y ya<i class="punto-h1" aria-hidden="true"></i></h1>
+        <p class="suave entra aparece" style="--retraso:.3s">Buscar, escribir y tener perfil es gratis para todos. Ganamos una parte de cada clase pagada en la web, y esa parte baja cuanto más tiempo seguís juntos.</p>
+        <div class="hoja mandos aparece" style="--retraso:.45s">
+          <label class="campo"><span>Clases con el mismo profe <b id="nTxt">1ª clase</b></span><input class="rango" type="range" id="n" min="1" max="30" value="1"></label>
+          <label class="campo"><span>Precio de la clase <b id="pTxt">20 €</b></span><input class="rango" type="range" id="p" min="10" max="35" value="20"></label>
+          <p class="escalera-tit" aria-hidden="true"><span>Nuestra comisión</span><span>baja sola</span></p>
+          <div class="escalera" id="escalera" aria-hidden="true">
+            <div class="peldano"><b>15 %</b><span>1–5</span></div>
+            <div class="peldano"><b>10 %</b><span>6–20</span></div>
+            <div class="peldano"><b>5 %</b><span>21 y más</span></div>
+            <i class="marca" id="marca"></i>
+          </div>
+        </div>
+      </div>
+      <div class="recibo-caja aparece" data-anim="der" style="--retraso:.2s">
+        <div class="recibo" aria-live="polite" data-escalonado="55">
+          <h3>Ejemplo de una clase</h3>
+          <p style="text-align:center;color:var(--tinta-2);margin:4px 0 18px" id="fechaRec"></p>
+          <div class="l"><span>Clase de 60 min</span><span id="rPrecio">20,00 €</span></div>
+          <div class="l"><span>Gastos de gestión</span><span>0,00 €</span></div>
+          <div class="l"><span>Cuota mensual</span><span>no hay</span></div>
+          <div class="l tot"><span>Paga la familia</span><span id="rTotal">20,00 €</span></div>
+          <div class="reparto"><i id="bProfe" style="background:var(--butano)"></i><i id="bNos" style="background:var(--tinta-2)"></i></div>
+          <div class="l"><span><i class="leyenda" style="background:var(--butano)"></i>Para el profe</span><span id="rProfe">17,00 €</span></div>
+          <div class="l" style="border:0"><span><i class="leyenda" style="background:var(--tinta-2)"></i>Para nosotros (<span id="rPct">15</span> %)</span><span id="rNos">3,00 €</span></div>
+        </div>
+        <div class="sello-rec" id="sello" aria-hidden="true"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="envoltura" style="padding:clamp(56px,7vw,96px) 24px 80px">
+    <div class="principios" data-escalonado="90">
+      <div class="hoja principio"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></span><h3>Sin cuotas</h3><p class="suave" style="margin-top:8px">Ni para escribir a profes ni para tener perfil. Nadie paga por mirar.</p></div>
+      <div class="hoja principio"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h5v4h5v4h6"/><path d="M17 11l3 3-3 3"/></svg></span><h3>Comisión que baja</h3><p class="suave" style="margin-top:8px">15 % las 5 primeras, 10 % hasta la 20 y 5 % después. Quedarse sale más barato que irse por fuera.</p></div>
+      <div class="hoja principio"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="2.8"/><circle cx="16" cy="9" r="2.2"/><path d="M3.5 19c.4-3 2.4-5 5-5s4.6 2 5 5M13.5 19c.3-2.3 1.5-3.8 3-3.8s2.7 1.5 3 3.8"/></svg></span><h3>Grupos de estudio</h3><p class="suave" style="margin-top:8px">Hasta 4 alumnos de la misma zona y curso: cada familia paga hasta la mitad y el profe gana más.</p></div>
+      <div class="hoja principio"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></span><h3>Primera a prueba</h3><p class="suave" style="margin-top:8px">Si no encaja, devolvemos el dinero a la familia y al profe le pagamos la mitad nosotros.</p></div>
     </div>
   </section>
 
-  <section class="envoltura" style="padding-bottom:80px">
-    <div class="principios">
-      <div class="hoja principio aparece"><h3>Sin cuotas</h3><p class="suave" style="margin-top:8px">Ni para escribir a profes ni para tener perfil. Nadie paga por mirar.</p></div>
-      <div class="hoja principio aparece"><h3>Comisión que baja</h3><p class="suave" style="margin-top:8px">15 % las 5 primeras, 10 % hasta la 20 y 5 % después. Quedarse sale más barato que irse por fuera.</p></div>
-      <div class="hoja principio aparece"><h3>Grupos de estudio</h3><p class="suave" style="margin-top:8px">Hasta 4 alumnos de la misma zona y curso: cada familia paga hasta la mitad y el profe gana más.</p></div>
-      <div class="hoja principio aparece"><h3>Primera a prueba</h3><p class="suave" style="margin-top:8px">Si no encaja, devolvemos el dinero a la familia y al profe le pagamos la mitad nosotros.</p></div>
-    </div>
-  </section>
-
-  <section class="seccion" style="background:var(--papel-2);border-block:1px solid var(--linea-2)">
+  <section class="seccion" style="background:var(--papel-2);border-block:1px solid var(--linea)">
     <div class="envoltura">
-      <p class="kicker">Comparado con lo habitual</p>
-      <h2 style="margin-bottom:30px">Por qué este modelo es mejor para las dos partes.</h2>
-      <table class="tabla">
-        <thead><tr><th>Tema</th><th>Lo habitual en otras webs</th><th>Aquí</th></tr></thead>
-        <tbody>
-          <tr><td>Escribir a un profe</td><td>Cuota mensual para poder contactar</td><td>Gratis, siempre</td></tr>
-          <tr><td>Lo que gana el profe</td><td>Pago por salir destacado o comisión fija para siempre</td><td>Comisión que baja hasta el 5 %</td></tr>
-          <tr><td>Si la primera clase no va bien</td><td>Pagada y perdida</td><td>Te devolvemos el dinero</td></tr>
-          <tr><td>Clases en grupo</td><td>Cada uno busca por su cuenta</td><td>Grupos de estudio de tu zona ya formados</td></tr>
-          <tr><td>Seguimiento</td><td>Preguntar al alumno qué tal</td><td>Informe después de cada clase</td></tr>
-          <tr><td>Seguridad con menores</td><td>Perfiles sin revisar</td><td>Videollamada y certificado de delitos sexuales comprobado</td></tr>
-        </tbody>
-      </table>
+      <div class="cab-sec">
+        <p class="pildora"><span data-descifra>Comparado con lo habitual</span></p>
+        <h2 data-palabras>Por qué este modelo es mejor para las dos partes.</h2>
+      </div>
+      <div class="tabla-caja aparece">
+        <table class="tabla">
+          <thead><tr><th>Tema</th><th>Lo habitual en otras webs</th><th>Aquí</th></tr></thead>
+          <tbody data-escalonado="80">
+            <tr><td>Escribir a un profe</td><td>Cuota mensual para poder contactar</td><td>Gratis, siempre</td></tr>
+            <tr><td>Lo que gana el profe</td><td>Pago por salir destacado o comisión fija para siempre</td><td>Comisión que baja hasta el 5 %</td></tr>
+            <tr><td>Si la primera clase no va bien</td><td>Pagada y perdida</td><td>Te devolvemos el dinero</td></tr>
+            <tr><td>Clases en grupo</td><td>Cada uno busca por su cuenta</td><td>Grupos de estudio de tu zona ya formados</td></tr>
+            <tr><td>Seguimiento</td><td>Preguntar al alumno qué tal</td><td>Informe después de cada clase</td></tr>
+            <tr><td>Seguridad con menores</td><td>Perfiles sin revisar</td><td>Videollamada y certificado de delitos sexuales comprobado</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
   <section class="seccion">
     <div class="envoltura">
-      <p class="kicker">Cancelaciones</p>
-      <h2>Claras desde el principio.</h2>
-      <div class="linea-tiempo">
+      <div class="cab-sec">
+        <p class="pildora"><span data-descifra>Cancelaciones</span></p>
+        <h2 data-palabras>Claras desde el principio.</h2>
+      </div>
+      <div class="linea-tiempo aparece" data-escalonado="160">
         <div class="hito"><h3>Más de 24 h antes</h3><p class="suave" style="margin-top:6px">Cancelas gratis. Te devolvemos todo.</p></div>
         <div class="hito"><h3>Menos de 24 h</h3><p class="suave" style="margin-top:6px">Se paga la mitad, que va entera al profe por la hora reservada.</p></div>
         <div class="hito"><h3>No te presentas</h3><p class="suave" style="margin-top:6px">Se paga la clase. Si el que falta es el profe, te devolvemos todo y le penalizamos.</p></div>
@@ -102,7 +204,10 @@
 
   <section class="seccion" style="padding-top:0">
     <div class="envoltura">
-      <h2 style="margin-bottom:20px">Preguntas sobre el dinero</h2>
+      <div class="cab-sec">
+        <p class="pildora"><span data-descifra>Preguntas</span></p>
+        <h2 data-palabras>Preguntas sobre el dinero</h2>
+      </div>
       <div class="acordeon" id="faq"></div>
     </div>
   </section>
@@ -114,14 +219,40 @@
 <script>
 (() => {
   const D = window.D, $ = s => document.querySelector(s);
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const eur = n => n.toFixed(2).replace('.', ',') + ' €';
+  // Los importes del recibo ruedan hasta el valor nuevo y se iluminan un momento
+  const rodar = (el, fin, fmt) => {
+    const ini = el.dataset.v === undefined ? fin : +el.dataset.v; el.dataset.v = fin;
+    if (ini === fin) { el.textContent = fmt(fin); return; }
+    el.classList.add('brilla'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('brilla')));
+    if (quieto) { el.textContent = fmt(fin); return; }
+    cancelAnimationFrame(el._raf); const t0 = performance.now();
+    const paso = t => { const k = Math.min(1, (t - t0) / 450), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(ini + (fin - ini) * e); if (k < 1) el._raf = requestAnimationFrame(paso); };
+    el._raf = requestAnimationFrame(paso);
+  };
+  const relleno = r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100).toFixed(1) + '%');
   $('#fechaRec').textContent = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+  const peldanos = [...document.querySelectorAll('.peldano')], sello = $('#sello');
+  let pctAntes = null;
   const pintar = () => {
     const n = +$('#n').value, p = +$('#p').value, pct = D.comision(n);
     $('#nTxt').textContent = n + 'ª clase'; $('#pTxt').textContent = p + ' €';
-    $('#rPrecio').textContent = eur(p); $('#rTotal').textContent = eur(p);
-    $('#rProfe').textContent = eur(p * (1 - pct / 100)); $('#rNos').textContent = eur(p * pct / 100); $('#rPct').textContent = pct;
+    relleno($('#n')); relleno($('#p'));
+    rodar($('#rPrecio'), p, eur); rodar($('#rTotal'), p, eur);
+    rodar($('#rProfe'), p * (1 - pct / 100), eur); rodar($('#rNos'), p * pct / 100, eur); $('#rPct').textContent = pct;
     $('#bProfe').style.width = (100 - pct) + '%'; $('#bNos').style.width = pct + '%';
+    // Escalera: se enciende el tramo de la clase elegida y la marca se mueve a su sitio
+    const tramo = D.TRAMOS.findIndex(t => n <= t.hasta);
+    peldanos.forEach((x, i) => x.classList.toggle('activo', i === tramo));
+    $('#marca').style.setProperty('--x', ((n - .5) / 30).toFixed(4));
+    // Sello en el recibo cuando la comisión ya ha bajado
+    if (pct !== pctAntes) {
+      sello.textContent = `Comisión ${pct} %`;
+      sello.classList.toggle('ver', pct < 15);
+      if (pctAntes !== null && pct < 15) { sello.classList.remove('golpe'); void sello.offsetWidth; sello.classList.add('golpe'); }
+      pctAntes = pct;
+    }
   };
   $('#n').oninput = pintar; $('#p').oninput = pintar; pintar();
   $('#faq').innerHTML = D.FAQ.slice(0, 3).concat(D.FAQ.slice(6)).map(([q, a]) => `<details><summary>${q}</summary><p class="suave">${a}</p></details>`).join('');

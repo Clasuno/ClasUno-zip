@@ -5,95 +5,205 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Buscar profe</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1211" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
-.filtros{border-bottom:1px solid var(--linea-2);background:var(--papel);padding:18px 0}
-/* Buscador sencillo: una barra, tres desplegables y debajo el resto de filtros, siempre a la vista */
-.fila-filtros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
-.panel-mas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:18px 24px;align-items:end;margin-top:14px;padding:16px 18px;border:1px solid var(--linea);border-radius:16px;background:var(--hoja)}
-.panel-mas .interruptores{display:flex;flex-direction:column;gap:10px}
-.pie-filtros{display:flex;justify-content:flex-end;margin-top:10px}
-.pie-filtros:has(#limpiar[hidden]){display:none}
-.segmentado{display:flex;border:1px solid var(--linea-2);border-radius:10px;overflow:hidden;background:var(--hoja)}
-.segmentado button{flex:1;border:0;background:transparent;padding:11px 6px;font-weight:650;font-size:14px}
-.segmentado button[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
-.barra-ia{display:flex;align-items:center;gap:10px;background:var(--hoja);border:1px solid var(--linea);border-radius:16px;padding:8px 8px 8px 16px;margin-bottom:16px;box-shadow:var(--sombra);transition:border-color .2s,box-shadow .2s}
-.barra-ia:focus-within{border-color:var(--butano);box-shadow:0 0 0 4px var(--butano-claro)}
+main{overflow-x:clip}
+/* ---------- Cabecera de la página ---------- */
+.cab-buscar{padding-top:clamp(28px,4.5vw,56px)!important;padding-bottom:clamp(18px,2.4vw,28px)!important;position:relative}
+.cab-buscar h1{font-size:clamp(36px,5vw,68px);max-width:15ch;margin-top:16px}
+.cab-buscar .pildora b{color:var(--tinta);font-weight:650;font-variant-numeric:tabular-nums}
+.cab-buscar .halo-b{position:absolute;right:4%;top:-40px;width:min(520px,60vw);height:280px;pointer-events:none;z-index:-1}
+
+/* ---------- Barra de filtros fija (cristal) ---------- */
+.barra-filtros{position:relative;z-index:40;padding:10px 0;transition:background .3s,border-color .3s,box-shadow .3s}
+.fila-busca{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,2fr);gap:10px;align-items:stretch}
+.barra-ia{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--hoja) 88%,transparent);border:1px solid var(--linea-2);border-radius:16px;padding:6px 6px 6px 16px;box-shadow:var(--filo);transition:border-color .25s,box-shadow .35s var(--sal);min-height:56px}
+.barra-ia:focus-within{border-color:var(--butano);box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 18%,transparent),0 14px 40px -18px var(--brillo)}
 .barra-ia input{flex:1;border:0;background:transparent;font-size:16px;outline:none;min-width:0;padding:8px 0}
-.punto-ia{width:8px;height:8px;border-radius:50%;background:var(--butano);box-shadow:0 0 0 4px var(--butano-claro);flex:none}
-.entendido-ia{font-size:14px;color:var(--tinta-2);margin:-6px 0 16px;animation:sube .4s both}
-.entendido-ia b{color:var(--tinta);font-weight:550}
-.mas-filtros{display:flex;gap:18px;align-items:center;margin-top:14px;flex-wrap:wrap}
-.interruptor{display:inline-flex;gap:10px;align-items:center;font-weight:650;font-size:14px;cursor:pointer}
-.interruptor input{appearance:none;width:42px;height:24px;border-radius:99px;background:var(--linea);position:relative;cursor:pointer;transition:background .2s;margin:0;border:1px solid var(--linea-2)}
-.interruptor input::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:var(--hoja);border:1px solid var(--linea-2);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
-.interruptor input:checked{background:var(--butano)}
-.interruptor input:checked::after{transform:translateX(18px)}
-.zona-busqueda{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:26px;padding:26px 0 60px}
+.barra-ia input::placeholder{color:var(--tinta-2)}
+.punto-ia{width:8px;height:8px;border-radius:50%;background:var(--butano);flex:none;box-shadow:0 0 0 0 var(--brillo);animation:late-punto 2.4s ease-out infinite}
+.fila-filtros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+/* Desplegables con la etiqueta pequeña dentro (como un buscador de viajes) */
+.campo-flot{position:relative;display:block;font-weight:600;font-size:14px}
+.campo-flot>span{position:absolute;left:16px;top:8px;z-index:2;font-size:11.5px;font-weight:600;letter-spacing:.01em;color:var(--tinta-2);pointer-events:none;margin:0!important}
+.campo-flot .entrada{padding:25px 38px 8px 15px;min-height:56px;font-weight:600;font-size:15px;border-radius:16px;background:color-mix(in srgb,var(--hoja) 88%,transparent)}
+.campo-flot:focus-within>span{color:var(--butano)}
+/* Pegada arriba al bajar: cristal oscuro y un filo */
+@media (min-width:861px){
+  .barra-filtros{position:sticky;top:64px}
+  .barra-filtros.pegada{background:color-mix(in srgb,var(--papel) 74%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+    border-bottom:1px solid var(--linea);box-shadow:0 18px 40px -28px rgba(0,0,0,.8)}
+  :root[data-theme="light"] .barra-filtros.pegada{box-shadow:0 18px 40px -28px rgba(13,18,16,.25)}
+}
+@media (min-width:861px) and (max-width:1080px){.barra-filtros{top:60px}}
+.centinela{height:1px;margin-bottom:-1px}
+
+/* ---------- Más filtros ---------- */
+.mas-opciones{padding-top:8px!important}
+.entendido-ia{font-size:14.5px;color:var(--tinta-2);margin:6px 0 4px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;animation:entendido .6s var(--sal) both}
+.entendido-ia::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--butano);flex:none;transform:translateY(-2px)}
+.entendido-ia b{color:var(--tinta);font-weight:600;background:var(--butano-claro);padding:1px 8px;border-radius:99px;display:inline-block}
+@keyframes entendido{from{opacity:0;transform:translateY(-6px);filter:blur(4px)}}
+.panel-mas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto auto;gap:16px 26px;align-items:center;margin-top:10px;padding:14px 18px;border:1px solid var(--linea);border-radius:18px;background:linear-gradient(180deg,var(--hoja-2),var(--hoja));box-shadow:var(--filo)}
+.panel-mas .interruptores{display:flex;flex-direction:column;gap:9px}
+.panel-mas .campo>span{margin-bottom:8px}
+.precio-campo b{color:var(--butano);font-variant-numeric:tabular-nums}
+/* Barra del precio: la parte elegida se pinta en verde */
+#precio{--p:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;margin:8px 0 4px;cursor:pointer;
+  background:linear-gradient(90deg,var(--butano) 0 var(--p),var(--linea-2) var(--p) 100%)}
+#precio::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--tinta);border:4px solid var(--butano);box-shadow:0 0 0 6px color-mix(in srgb,var(--butano) 16%,transparent),0 4px 12px rgba(0,0,0,.4);transition:transform .25s var(--rebote),box-shadow .25s}
+#precio::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--tinta);border:4px solid var(--butano)}
+#precio:active::-webkit-slider-thumb{transform:scale(1.18);box-shadow:0 0 0 10px color-mix(in srgb,var(--butano) 20%,transparent)}
+/* Selector de tres con una píldora que se desliza */
+.segmentado{position:relative;display:flex;border:1px solid var(--linea-2);border-radius:99px;padding:3px;background:var(--papel-2);isolation:isolate}
+.segmentado button{position:relative;z-index:1;flex:1;border:0;background:transparent;padding:9px 6px;font-weight:600;font-size:14px;color:var(--tinta-2);border-radius:99px;transition:color .25s}
+.segmentado button:hover{color:var(--tinta)}
+.segmentado button[aria-pressed="true"]{color:var(--placa-t)}
+.seg-pildora{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / 3);border-radius:99px;background:var(--placa);box-shadow:0 4px 14px -4px rgba(0,0,0,.5);transition:transform .45s var(--sal)}
+.segmentado:has(button:nth-child(2)[aria-pressed="true"]) .seg-pildora{transform:translateX(100%)}
+.segmentado:has(button:nth-child(3)[aria-pressed="true"]) .seg-pildora{transform:translateX(200%)}
+.interruptor{display:inline-flex;gap:10px;align-items:center;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.interruptor input{appearance:none;width:42px;height:24px;border-radius:99px;background:var(--papel-2);position:relative;cursor:pointer;transition:background .25s,border-color .25s;margin:0;border:1px solid var(--linea-2);flex:none}
+.interruptor input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--tinta-2);transition:transform .4s var(--rebote),background .25s}
+.interruptor input:checked{background:var(--butano);border-color:var(--butano)}
+.interruptor input:checked::after{transform:translateX(18px);background:var(--butano-t)}
+.limpiar-caja{display:flex;align-items:center}
+/* En el móvil, precio, modalidad e interruptores van plegados detrás de «Más filtros» */
+.mas-filtros-btn{display:none;margin-top:4px;gap:8px}
+.mas-filtros-btn .flecha{display:inline-block;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .35s var(--sal)}
+.mas-filtros-btn[aria-expanded="true"] .flecha{transform:translateY(2px) rotate(225deg)}
+.mas-filtros-btn .n{min-width:20px;height:20px;border-radius:99px;background:var(--butano);color:var(--butano-t);font-size:12px;display:inline-grid;place-items:center;padding:0 6px}
+#limpiar{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;border:1px solid var(--linea-2);background:transparent;color:var(--tinta);font-weight:600;font-size:14px;text-decoration:none;animation:entendido .4s var(--sal)}
+#limpiar:hover{border-color:var(--tomate);color:var(--tomate)}
+
+/* ---------- Lista + plano ---------- */
+.zona-busqueda{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:26px;padding-top:22px!important;padding-bottom:60px!important}
 .lista{display:grid;gap:14px;align-content:start}
-.lista .tarjeta-profe{animation:sube .5s both cubic-bezier(.2,.8,.2,1)}
-@keyframes sube{from{opacity:0;transform:translateY(18px)}}
-.pegado{position:sticky;top:84px;align-self:start}
-.cabeza-lista{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.vacio{padding:40px;text-align:center}
-.cambiar-vista{display:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30}
+.cabeza-lista{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+#titulo{font-size:clamp(24px,2.4vw,32px);letter-spacing:-.035em;line-height:1.1}
+#titulo .num-res{display:inline-block;font-variant-numeric:tabular-nums;color:var(--butano);-webkit-text-fill-color:var(--butano)}
+#titulo.cambia{animation:tituloCambia .5s var(--sal)}
+@keyframes tituloCambia{from{opacity:.2;transform:translateY(6px);filter:blur(4px)}}
+.orden-campo{display:flex!important;gap:8px;align-items:center}
+.orden-campo .entrada{width:auto;padding:8px 36px 8px 14px;border-radius:99px;font-size:14.5px}
+/* Tarjetas: entran escalonadas; las que ya estaban se deslizan a su sitio nuevo */
+.lista .tarjeta-profe{border-radius:20px}
+.lista .tarjeta-profe.entra{animation:tarjetaEntra .7s var(--sal) both;animation-delay:var(--d,0ms)}
+@keyframes tarjetaEntra{from{opacity:0;transform:translateY(22px) scale(.98);filter:blur(6px)}}
+.lista .tarjeta-profe .cara{transition:transform .4s var(--rebote),box-shadow .3s}
+.lista .tarjeta-profe:hover .cara,.lista .tarjeta-profe.foco .cara{transform:scale(1.06);box-shadow:0 0 0 3px var(--papel),0 0 0 5px color-mix(in srgb,var(--butano) 70%,transparent)}
+/* Filo verde a la izquierda cuando la tarjeta está resaltada (también al pasar por su chincheta) */
+.lista .tarjeta-profe::after{content:"";position:absolute;left:-1px;top:20px;bottom:20px;width:3px;border-radius:0 3px 3px 0;background:var(--butano);box-shadow:0 0 14px var(--brillo);transform:scaleY(0);transition:transform .45s var(--sal);pointer-events:none;z-index:2}
+.lista .tarjeta-profe:hover::after,.lista .tarjeta-profe.foco::after{transform:scaleY(1)}
+.lista .tarjeta-profe .precio{font-variant-numeric:tabular-nums}
+.lista .tarjeta-profe.destello{animation:destello 1.3s var(--sal)}
+@keyframes destello{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--butano) 70%,transparent),var(--sombra-alta)}100%{box-shadow:0 0 0 14px transparent,var(--sombra)}}
+.pegado{position:sticky;top:calc(64px + var(--alto-barra,76px) + 16px);align-self:start}
+#mapa.mapa-caja{aspect-ratio:auto;height:clamp(420px,calc(100vh - 64px - var(--alto-barra,76px) - 84px),860px);border-radius:22px}
+.nota-mapa{font-size:13px;margin-top:10px;display:flex;gap:8px;align-items:center}
+.nota-mapa::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--butano);flex:none}
+
+/* ---------- Sin resultados ---------- */
+.vacio{padding:42px 28px;text-align:center;overflow:hidden}
+.radar{position:relative;width:132px;height:132px;margin:0 auto 22px;display:grid;place-items:center}
+.radar i{position:absolute;inset:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--butano) 45%,transparent);animation:radar 3s var(--sal) infinite;opacity:0}
+.radar i:nth-child(2){animation-delay:1s}.radar i:nth-child(3){animation-delay:2s}
+.radar::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 75%,color-mix(in srgb,var(--butano) 30%,transparent) 100%);animation:barre 3s linear infinite;-webkit-mask:radial-gradient(circle,#000 69%,transparent 70%);mask:radial-gradient(circle,#000 69%,transparent 70%)}
+.radar b{position:relative;width:14px;height:14px;border-radius:50%;background:var(--butano);box-shadow:0 0 0 6px color-mix(in srgb,var(--butano) 20%,transparent),0 0 30px var(--brillo)}
+@keyframes radar{0%{transform:scale(.3);opacity:0}30%{opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes barre{to{transform:rotate(360deg)}}
+.vacio h3{font-size:clamp(22px,2.4vw,28px);letter-spacing:-.03em}
+.quitar-uno{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 20px}
+.quitar-uno button{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--linea-2);background:var(--papel-2);color:var(--tinta);border-radius:99px;padding:7px 12px 7px 14px;font-size:14px;font-weight:600;transition:border-color .2s,background .2s,transform .3s var(--sal)}
+.quitar-uno button:hover{border-color:var(--tomate);transform:translateY(-1px)}
+.quitar-uno button span{color:var(--tinta-2);font-size:16px;line-height:1}
+.quitar-uno button:hover span{color:var(--tomate)}
+
+.cambiar-vista{display:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;box-shadow:0 14px 40px -10px rgba(0,0,0,.7)}
+.cambiar-vista:hover{transform:translateX(-50%) translateY(-1px)!important}
 @media (max-width:1080px){.cambiar-vista{bottom:calc(100px + env(safe-area-inset-bottom))}}
-@media (max-width:1000px){.panel-mas{grid-template-columns:1fr 1fr}.panel-mas .interruptores{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;gap:18px}}
-@media (max-width:600px){.fila-filtros{grid-template-columns:1fr 1fr}.fila-filtros>label:nth-child(3){grid-column:1/-1}.panel-mas{grid-template-columns:1fr}}
+@media (max-width:1100px){.panel-mas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panel-mas .interruptores{flex-direction:row;flex-wrap:wrap;gap:12px 22px}}
+@media (max-width:1000px){.fila-busca{grid-template-columns:1fr}}
+@media (max-width:600px){
+  .fila-filtros{grid-template-columns:1fr 1fr}.fila-filtros>label:nth-child(3){grid-column:1/-1}
+  .panel-mas{grid-template-columns:1fr;padding:14px;display:none}
+  .panel-mas.abierto{display:grid;animation:entendido .45s var(--sal)}
+  .panel-mas .interruptores{flex-direction:column}
+  .barra-ia .boton{padding:10px 14px}
+  .barra-ia input{font-size:15.5px}
+  .mas-filtros-btn{display:inline-flex}
+  .cab-buscar h1{font-size:40px}
+  .cab-buscar .pildora{font-size:12.5px}
+}
 @media (max-width:860px){
   .zona-busqueda{grid-template-columns:1fr}
   .pegado{position:static;display:none}
-  body.ver-mapa .pegado{display:block}
+  body.ver-mapa .pegado{display:block;animation:entendido .5s var(--sal)}
   body.ver-mapa .lista{display:none}
+  #mapa.mapa-caja{height:max(380px,calc(100svh - 300px))}
   .cambiar-vista{display:inline-flex}
 }
+@media (prefers-reduced-motion:reduce){.radar i{opacity:.5;transform:scale(.7)}.radar i:nth-child(2){transform:scale(.9)}}
 </style>
 </head>
 <body>
 <main>
-  <section class="filtros">
+  <section class="envoltura cab-buscar">
+    <div class="halo halo-b" aria-hidden="true"></div>
+    <p class="pildora aparece"><span class="punto-vivo"></span><span><b id="cuentaTotal">—</b> profes en Madrid y online · comprobados en persona</span></p>
+    <h1 data-palabras>Tu profe, <span class="clave">cerca de casa.</span></h1>
+  </section>
+
+  <div class="centinela" id="centinela" aria-hidden="true"></div>
+  <section class="barra-filtros" id="barraFiltros" aria-label="Filtros de búsqueda">
     <div class="envoltura">
-      <form class="barra-ia" id="fIA">
-        <span class="punto-ia" aria-hidden="true"></span>
-        <input id="textoIA" type="search" autocomplete="off" placeholder="¿Qué buscas? Por ejemplo: «mates, 3º ESO, Chamberí»" aria-label="Escribe qué buscas con tus palabras">
-        <button class="boton peq">Buscar</button>
-      </form>
-      <p class="entendido-ia" id="entendidoIA" hidden></p>
-      <div class="fila-filtros">
-        <label class="campo"><span>Asignatura</span><select class="entrada" id="asig"><option value="">Todas</option></select></label>
-        <label class="campo"><span>Curso</span><select class="entrada" id="nivel"><option value="">Todos</option></select></label>
-        <label class="campo"><span>Cerca de</span><select class="entrada" id="zona"><option value="">Toda la ciudad</option></select></label>
-      </div>
-      <div class="panel-mas" id="panelMas">
-        <label class="campo"><span>Hasta <b id="precioTxt">cualquier precio</b> la hora</span><input type="range" id="precio" min="10" max="30" value="30"></label>
-        <div class="campo"><span style="display:block;margin-bottom:6px;font-weight:650;font-size:14px">Clase</span>
-          <div class="segmentado" id="modo"><button type="button" aria-pressed="true" data-m="">Todas</button><button type="button" aria-pressed="false" data-m="presencial">En persona</button><button type="button" aria-pressed="false" data-m="online">Online</button></div>
-        </div>
-        <div class="interruptores">
-          <label class="interruptor"><input type="checkbox" id="soloGrupos"> Hace grupos de estudio</label>
-          <label class="interruptor"><input type="checkbox" id="soloFavs"> Solo mis guardados</label>
+      <div class="fila-busca">
+        <form class="barra-ia" id="fIA">
+          <span class="punto-ia" aria-hidden="true"></span>
+          <input id="textoIA" type="search" autocomplete="off" placeholder="¿Qué buscas? Por ejemplo: «mates, 3º ESO, Chamberí»" aria-label="Escribe qué buscas con tus palabras">
+          <button class="boton peq">Buscar</button>
+        </form>
+        <div class="fila-filtros">
+          <label class="campo campo-flot"><span>Asignatura</span><select class="entrada" id="asig"><option value="">Todas</option></select></label>
+          <label class="campo campo-flot"><span>Curso</span><select class="entrada" id="nivel"><option value="">Todos</option></select></label>
+          <label class="campo campo-flot"><span>Cerca de</span><select class="entrada" id="zona"><option value="">Toda la ciudad</option></select></label>
         </div>
       </div>
-      <div class="pie-filtros"><button class="enlace-btn" type="button" id="limpiar" hidden>Quitar filtros</button></div>
+    </div>
+  </section>
+
+  <section class="envoltura mas-opciones">
+    <p class="entendido-ia" id="entendidoIA" hidden></p>
+    <button class="boton sec peq mas-filtros-btn" type="button" id="verMas" aria-expanded="false" aria-controls="panelMas">Más filtros <span class="n" id="nMas" hidden></span><i class="flecha" aria-hidden="true"></i></button>
+    <div class="panel-mas" id="panelMas">
+      <label class="campo precio-campo"><span>Hasta <b id="precioTxt">cualquier precio</b> la hora</span><input type="range" id="precio" min="10" max="30" value="30"></label>
+      <div class="campo"><span style="display:block;margin-bottom:8px;font-weight:600;font-size:14px">Clase</span>
+        <div class="segmentado" id="modo"><button type="button" aria-pressed="true" data-m="">Todas</button><button type="button" aria-pressed="false" data-m="presencial">En persona</button><button type="button" aria-pressed="false" data-m="online">Online</button><span class="seg-pildora" aria-hidden="true"></span></div>
+      </div>
+      <div class="interruptores">
+        <label class="interruptor"><input type="checkbox" id="soloGrupos"> Hace grupos de estudio</label>
+        <label class="interruptor"><input type="checkbox" id="soloFavs"> Solo mis guardados</label>
+      </div>
+      <div class="limpiar-caja pie-filtros"><button class="enlace-btn" type="button" id="limpiar" hidden>✕ Quitar filtros</button></div>
     </div>
   </section>
 
   <section class="envoltura zona-busqueda">
     <div>
-      <div class="cabeza-lista" style="margin-bottom:14px">
-        <h1 style="font-size:var(--t-seccion)" id="titulo">Buscando profes…</h1>
-        <label class="campo" style="display:flex;gap:8px;align-items:center"><span style="margin:0">Ordenar</span>
-          <select class="entrada" id="orden" style="width:auto;padding:8px 10px"><option value="cerca">Más cerca</option><option value="nota">Mejor nota</option><option value="precio">Más barato</option><option value="clases">Más clases dadas</option></select></label>
+      <div class="cabeza-lista">
+        <h2 class="sin-degradado" id="titulo" aria-live="polite">Buscando profes…</h2>
+        <label class="campo orden-campo"><span style="margin:0" class="suave">Ordenar</span>
+          <select class="entrada" id="orden" style="width:auto"><option value="cerca">Más cerca</option><option value="nota">Mejor nota</option><option value="precio">Más barato</option><option value="clases">Más clases dadas</option></select></label>
       </div>
       <div class="lista" id="lista"></div>
     </div>
     <div class="pegado">
       <div id="mapa"></div>
-      <p class="suave" style="font-size:13px;margin-top:10px">Cada profe sale en su barrio aproximado, nunca en su dirección. Pulsa un barrio para buscar cerca.</p>
+      <p class="suave nota-mapa">Cada profe sale en su barrio aproximado, nunca en su dirección. Pulsa un barrio para buscar cerca.</p>
     </div>
   </section>
   <button class="boton placa cambiar-vista" type="button" id="cambiarVista">Ver plano</button>
@@ -110,18 +220,35 @@
 D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s);
   const f = { texto: '', nivel: '', zona: D.zona(U.param('zona')) ? U.param('zona') : '', precio: 30, modo: '', asig: U.param('asig') || '', grupos: false, favs: U.param('favs') === '1', orden: 'cerca' };
+  const quieto = !!(window.MOV && MOV.quieto) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   D.ASIG.forEach(a => $('#asig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`));
   D.NIVELES.forEach(n => $('#nivel').insertAdjacentHTML('beforeend', `<option>${n}</option>`));
   [...D.ZONAS].sort((a, b) => a.nombre.localeCompare(b.nombre)).forEach(z => $('#zona').insertAdjacentHTML('beforeend', `<option value="${z.id}">${z.nombre}</option>`));
   $('#asig').value = f.asig; $('#zona').value = f.zona; $('#soloFavs').checked = f.favs;
 
+  // Cifra de arriba: cuenta hasta el número de profes
+  const ct = $('#cuentaTotal'); ct.dataset.contar = D.PROFES.length; ct.textContent = '0';
+  if (window.MOV) MOV.refrescar(); else ct.textContent = D.PROFES.length;
+
+  // La barra de filtros se queda arriba al bajar (en pantallas grandes): el plano se coloca justo debajo
+  const barra = $('#barraFiltros');
+  new ResizeObserver(() => document.documentElement.style.setProperty('--alto-barra', barra.offsetHeight + 'px')).observe(barra);
+  new IntersectionObserver(([e]) => barra.classList.toggle('pegada', !e.isIntersecting), { rootMargin: '-65px 0px 0px 0px' }).observe($('#centinela'));
+
   // El precio de arriba del todo (30) quiere decir «cualquier precio»
-  const precioTxt = () => { $('#precioTxt').textContent = f.precio >= 30 ? 'cualquier precio' : f.precio + ' €'; };
+  const precioTxt = () => {
+    $('#precioTxt').textContent = f.precio >= 30 ? 'cualquier precio' : f.precio + ' €';
+    $('#precio').style.setProperty('--p', ((f.precio - 10) / 20 * 100) + '%');
+  };
   // «Quitar filtros» solo se ve si hay alguno puesto
   function resumenFiltros() {
     $('#limpiar').hidden = !(f.precio < 30 || f.modo || f.grupos || f.favs || f.asig || f.nivel || f.zona || f.texto);
+    // Cuántos de los filtros plegados (en el móvil) están puestos
+    const n = (f.precio < 30) + !!f.modo + f.grupos + f.favs;
+    $('#nMas').hidden = !n; $('#nMas').textContent = n;
   }
+  $('#verMas').onclick = () => { const a = $('#panelMas').classList.toggle('abierto'); $('#verMas').setAttribute('aria-expanded', a); };
 
   const mapa = crearMapa($('#mapa'), {
     id: 'b', elegirZona: true, botonesZoom: true,
@@ -129,7 +256,7 @@ D.listo.then(() => {
     onHover: id => document.querySelectorAll('.tarjeta-profe').forEach(t => t.classList.toggle('foco', t.dataset.id === id)),
     onPin: id => {
       const t = document.querySelector(`.tarjeta-profe[data-id="${id}"]`);
-      if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.animate([{ boxShadow: '0 0 0 6px var(--butano)' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 1200 }); }
+      if (t) { t.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'center' }); t.classList.remove('destello'); void t.offsetWidth; t.classList.add('destello'); setTimeout(() => t.classList.remove('destello'), 1400); }
       else location.href = 'profe.html?id=' + id;
     }
   });
@@ -152,6 +279,48 @@ D.listo.then(() => {
     return true;
   };
 
+  // Título con el número de profes: el número corre del anterior al nuevo
+  let nAntes = null, tNum = 0, tFin = 0;
+  function ponerTitulo(n) {
+    const resto = ` profe${n === 1 ? '' : 's'}${f.zona ? ' cerca de ' + D.zona(f.zona).nombre : ''}`;
+    const t = $('#titulo'), desde = nAntes;
+    const escribir = v => { t.innerHTML = `<span class="num-res">${v}</span>${U.esc(resto)}`; };
+    nAntes = n; cancelAnimationFrame(tNum); clearTimeout(tFin);
+    // Por si el navegador no pinta (pestaña en segundo plano): el número final siempre queda puesto
+    tFin = setTimeout(() => { cancelAnimationFrame(tNum); escribir(n); }, 520);
+    if (quieto || desde == null || desde === n) { escribir(n); return; }
+    t.classList.remove('cambia'); void t.offsetWidth; t.classList.add('cambia');
+    const t0 = performance.now(), dur = 450;
+    const paso = ahora => { const p = Math.min(1, (ahora - t0) / dur), e = 1 - Math.pow(1 - p, 3); escribir(Math.round(desde + (n - desde) * e)); if (p < 1) tNum = requestAnimationFrame(paso); };
+    tNum = requestAnimationFrame(paso);
+  }
+
+  // Filtros puestos, para quitarlos de uno en uno cuando no sale nadie
+  const MODO_TXT = { presencial: 'En persona', online: 'Online' };
+  function puestos() {
+    const l = [];
+    if (f.texto) l.push(['texto', '«' + f.texto + '»']);
+    if (f.asig) l.push(['asig', D.asig(f.asig).nombre]);
+    if (f.nivel) l.push(['nivel', f.nivel]);
+    if (f.zona) l.push(['zona', 'Cerca de ' + D.zona(f.zona).nombre]);
+    if (f.precio < 30) l.push(['precio', 'Hasta ' + f.precio + ' €']);
+    if (f.modo) l.push(['modo', MODO_TXT[f.modo]]);
+    if (f.grupos) l.push(['grupos', 'Hace grupos']);
+    if (f.favs) l.push(['favs', 'Solo guardados']);
+    return l;
+  }
+  function quitarUno(k) {
+    if (k === 'texto') { f.texto = ''; $('#textoIA').value = ''; $('#entendidoIA').hidden = true; }
+    if (k === 'asig') { f.asig = ''; $('#asig').value = ''; }
+    if (k === 'nivel') { f.nivel = ''; $('#nivel').value = ''; }
+    if (k === 'zona') { f.zona = ''; $('#zona').value = ''; }
+    if (k === 'precio') { f.precio = 30; $('#precio').value = 30; precioTxt(); }
+    if (k === 'modo') { f.modo = ''; $('#modo').querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', i === 0)); }
+    if (k === 'grupos') { f.grupos = false; $('#soloGrupos').checked = false; }
+    if (k === 'favs') { f.favs = false; $('#soloFavs').checked = false; }
+    pintar(k === 'zona');
+  }
+
   function pintar(moverMapa) {
     const res = D.PROFES.filter(cumple);
     res.sort({
@@ -163,21 +332,37 @@ D.listo.then(() => {
     mapa.filtrar(cumple);
     mapa.zona(f.zona || null);
     if (moverMapa) mapa.zoom(f.zona || null, 1.7);
-    $('#titulo').textContent = `${res.length} profe${res.length === 1 ? '' : 's'}${f.zona ? ' cerca de ' + D.zona(f.zona).nombre : ''}`;
+    ponerTitulo(res.length);
+    // Dónde estaba cada tarjeta antes de volver a pintar (para deslizarla a su sitio nuevo)
+    const antes = {};
+    document.querySelectorAll('#lista .tarjeta-profe').forEach(t => { antes[t.dataset.id] = t.getBoundingClientRect().top; });
     // Antes de abrir o sin profes de verdad: que quede claro qué se está viendo
     const aviso = D.ejemplo ? `<div class="hoja aviso-lz"><b>Vista previa con profes de ejemplo.</b> Los profes de verdad se publican antes del ${U.esc(LANZA.fechaCorta)}, después de la videollamada. <button class="enlace-lz" type="button" data-apuntarme data-origen="buscar · ejemplo">Avisadme cuando abráis</button></div>`
       : !LANZA.abierto() ? `<div class="hoja aviso-lz"><b>Abrimos el ${U.esc(LANZA.fecha)}.</b> Ya puedes ver los profes y guardarlos con ♡; las familias con cuenta reservan desde el ${U.esc(LANZA.anticipadoCorto)}. <button class="enlace-lz" type="button" data-apuntarme data-origen="buscar · prelanzamiento">Avisadme</button></div>` : '';
+    const chips = puestos();
     $('#lista').innerHTML = aviso + (res.length
-      ? res.map((p, i) => U.tarjetaProfe(p, f.zona).replace('class="hoja tarjeta-profe"', `class="hoja tarjeta-profe" style="animation-delay:${Math.min(i, 10) * 40}ms"`)).join('')
-      : `<div class="hoja vacio"><h3>Nadie con esos filtros… todavía</h3><p class="suave" style="margin:10px 0 18px">Prueba a quitar algún filtro. Si quieres, te avisamos cuando llegue un profe así a tu barrio.</p><button class="boton" type="button" data-apuntarme data-asig="${f.asig}" data-zona="${f.zona}" data-origen="buscar · sin resultados">Avisarme</button></div>`);
-    document.querySelectorAll('.tarjeta-profe').forEach(t => {
+      ? res.map(p => U.tarjetaProfe(p, f.zona)).join('')
+      : `<div class="hoja vacio"><div class="radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div><h3>Nadie con esos filtros… todavía</h3><p class="suave" style="margin:10px auto 18px;max-width:440px">Prueba a quitar algún filtro. Si quieres, te avisamos cuando llegue un profe así a tu barrio.</p>
+        ${chips.length ? `<div class="quitar-uno">${chips.map(([k, t]) => `<button type="button" data-quitar="${k}" aria-label="Quitar el filtro ${U.esc(t)}">${U.esc(t)} <span aria-hidden="true">×</span></button>`).join('')}</div>` : ''}
+        <button class="boton" type="button" data-apuntarme data-asig="${f.asig}" data-zona="${f.zona}" data-origen="buscar · sin resultados">Avisarme</button></div>`);
+    let nuevas = 0;
+    document.querySelectorAll('#lista .tarjeta-profe').forEach(t => {
       t.addEventListener('mouseenter', () => mapa.foco(t.dataset.id));
       t.addEventListener('mouseleave', () => mapa.foco(null));
+      if (quieto) return;
+      const y0 = antes[t.dataset.id];
+      // Nuevas: entran una detrás de otra. Las que ya estaban: se deslizan desde donde estaban.
+      if (y0 == null) { t.classList.add('entra'); t.style.setProperty('--d', Math.min(nuevas++, 10) * 45 + 'ms'); }
+      else {
+        const dy = y0 - t.getBoundingClientRect().top;
+        if (Math.abs(dy) > 2 && Math.abs(dy) < innerHeight * 1.5) t.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.16,1,.3,1)' });
+      }
     });
     const qs = new URLSearchParams(); if (f.asig) qs.set('asig', f.asig); if (f.zona) qs.set('zona', f.zona);
     history.replaceState(null, '', 'buscar.html' + (qs.toString() ? '?' + qs : ''));
     resumenFiltros();
   }
+  $('#lista').addEventListener('click', e => { const b = e.target.closest('[data-quitar]'); if (b) quitarUno(b.dataset.quitar); });
 
   $('#asig').onchange = e => { f.asig = e.target.value; pintar(); };
   // Si se borra la barra de búsqueda, se quita también lo que buscaba por nombre o tema
@@ -198,7 +383,8 @@ D.listo.then(() => {
     pintar(true);
   };
   document.addEventListener('click', e => { if (e.target.closest('[data-fav]') && f.favs) setTimeout(pintar, 50); });
-  $('#cambiarVista').onclick = () => { const m = document.body.classList.toggle('ver-mapa'); $('#cambiarVista').textContent = m ? 'Ver lista' : 'Ver plano'; scrollTo({ top: 0 }); };
+  $('#cambiarVista').onclick = () => { const m = document.body.classList.toggle('ver-mapa'); $('#cambiarVista').textContent = m ? 'Ver lista' : 'Ver plano'; // Se sube hasta el principio de los resultados (el plano o la lista), no hasta arriba del todo
+    scrollTo({ top: Math.max(0, $('.zona-busqueda').getBoundingClientRect().top + scrollY - 76) }); };
   // Búsqueda escrita con tus palabras → filtros
   function aplicarIA(txt) {
     const n = IA.interpretar(txt), puesto = [];
@@ -210,9 +396,11 @@ D.listo.then(() => {
     if (n.modo) { f.modo = n.modo; $('#modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === n.modo)); puesto.push(n.modo === 'online' ? 'online' : 'en persona'); }
     if (n.grupo) { f.grupos = true; $('#soloGrupos').checked = true; puesto.push('en grupo'); }
     const e = $('#entendidoIA'); e.hidden = false;
-    if (puesto.length) e.innerHTML = 'He puesto: ' + puesto.map(x => `<b>${U.esc(x)}</b>`).join(' · ') + (n.dias.length ? ` · ordenado por quien está libre el ${n.dias.map(d => IA.DIA_TXT[d]).join(' o ')}` : '');
+    // Se vuelve a lanzar la animación de entrada cada vez que cambia lo entendido
+    e.style.animation = 'none'; void e.offsetWidth; e.style.animation = '';
+    if (puesto.length) e.innerHTML = '<span>He puesto:</span> ' + puesto.map(x => `<b>${U.esc(x)}</b>`).join(' ') + (n.dias.length ? ` <span>· ordenado por quien está libre el ${n.dias.map(d => IA.DIA_TXT[d]).join(' o ')}</span>` : '');
     // Si no son filtros (un nombre, un tema, «PAU»…), se busca ese texto en los perfiles
-    else { f.texto = txt; e.innerHTML = `Buscando «<b>${U.esc(txt)}</b>» en nombres, temas y presentaciones.`; }
+    else { f.texto = txt; e.innerHTML = `<span>Buscando «<b>${U.esc(txt)}</b>» en nombres, temas y presentaciones.</span>`; }
     if (n.dias.length) { const libres = p => p.libre.filter(h => n.dias.includes(h[0])).length; D.PROFES.sort((a, b) => libres(b) - libres(a)); }
     pintar(true);
   }
@@ -222,8 +410,9 @@ D.listo.then(() => {
   if (perfil && perfil.nivel && !U.param('nivel')) {
     f.nivel = perfil.nivel; $('#nivel').value = perfil.nivel;
     const e = $('#entendidoIA'); e.hidden = false;
-    e.innerHTML = `Profes de <b>${U.esc(perfil.curso || perfil.nivel)}</b>, ${perfil.alumno ? 'tu curso' : perfil.quien ? 'el curso de ' + U.esc(perfil.quien) : 'el curso de tus hijos'}. Si buscas para otro curso, cámbialo en «Curso».`;
+    e.innerHTML = `<span>Profes de <b>${U.esc(perfil.curso || perfil.nivel)}</b>, ${perfil.alumno ? 'tu curso' : perfil.quien ? 'el curso de ' + U.esc(perfil.quien) : 'el curso de tus hijos'}. Si buscas para otro curso, cámbialo en «Curso».</span>`;
   } else if (U.param('nivel') && D.NIVELES.includes(U.param('nivel'))) { f.nivel = U.param('nivel'); $('#nivel').value = f.nivel; }
+  precioTxt();
   if (U.param('q')) { $('#textoIA').value = U.param('q'); aplicarIA(U.param('q')); } else
   pintar(!!f.zona);
 }).catch(e => { console.error(e); U.tostada('Algo ha fallado al cargar. Recarga la página.'); });

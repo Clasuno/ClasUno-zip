@@ -37,6 +37,8 @@
     sessionStorage.setItem('arrancada', '1');
     const a = document.createElement('div');
     a.className = 'arranque-app'; a.setAttribute('aria-hidden', 'true');
+    // Mismo fondo que la web (negro por defecto, blanco con el tema claro): sin salto de color al quitarla
+    a.style.background = 'var(--papel)'; a.style.color = 'var(--tinta)';
     a.innerHTML = `<img src="assets/marca/icono-512.png" alt="" width="96" height="96"><span>ClasUno</span>`;
     document.body.append(a);
     const quitar = () => { a.classList.add('fuera'); setTimeout(() => a.remove(), 700); };

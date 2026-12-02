@@ -87,10 +87,17 @@
     <div class="base"><span>© 2026 · Madrid</span><span class="mono"></span></div></div>`;
   document.body.append(pie);
 
-  // Aparición al hacer scroll
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } }), { threshold: .12 });
-  window.observarApariciones = () => document.querySelectorAll('.aparece:not(.visto)').forEach(n => io.observe(n));
-  observarApariciones();
+  // El nombre enorme y apagado al fondo del pie (estilo.css → .pie-gigante)
+  pie.querySelector('.envoltura').insertAdjacentHTML('beforeend', '<span class="pie-gigante" aria-hidden="true">clasuno<i>.</i></span>');
+
+  // Animaciones comunes (apariciones, palabras, cifras, foco de luz…): assets/movimiento.js.
+  // Mientras carga, observarApariciones() deja ver lo que haya con .aparece para que nada se quede oculto.
+  window.observarApariciones = window.observarApariciones || (() => {});
+  if (!window.MOV && !document.querySelector('script[data-movimiento]')) {
+    const s = document.createElement('script'); s.src = 'assets/movimiento.js'; s.dataset.movimiento = '1';
+    s.onerror = () => document.querySelectorAll('.aparece').forEach(n => n.classList.add('visto'));
+    document.head.appendChild(s);
+  }
 
   // Sesión simulada (en la versión real: Supabase Auth)
   function sesion() { try { return JSON.parse(localStorage.getItem('sesion') || 'null'); } catch (e) { return null; } }

@@ -6,46 +6,88 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Equipo · ClasUno</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
-<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
-.adm{padding:34px 0 90px}
-.adm h1{font-family:var(--serif);font-weight:700;font-size:clamp(34px,4vw,48px);letter-spacing:-.02em}
-.adm-pest{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 18px}
-.adm-pest button{border:1px solid var(--linea-2);background:var(--hoja);border-radius:99px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
-.adm-pest button[aria-pressed="true"]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
-.adm-pest .n{font-size:12px;opacity:.7;margin-left:4px}
-.adm-cifras{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
-.adm-cifras div{background:var(--hoja);border:1px solid var(--linea);border-radius:14px;padding:12px 16px;min-width:130px}
-.adm-cifras b{display:block;font-family:var(--serif);font-size:32px;font-weight:450;line-height:1}
-.adm-cifras span{font-size:13px;color:var(--tinta-2)}
-.adm-filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+/* ---------- Página del equipo: datos limpios sobre negro ---------- */
+.adm{padding:clamp(28px,5vw,52px) 0 100px}
+.adm-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.adm-cab .pildora{margin-bottom:14px}
+.adm-cab .punto-vivo{width:7px;height:7px}
+.adm h1{font-size:var(--t-app);letter-spacing:-.055em;line-height:1}
+#estado{margin-top:10px;font-family:var(--mono);font-size:13.5px}
+#app:not([hidden]){animation:entraAdm .6s var(--sal) both}
+@keyframes entraAdm{from{opacity:0;transform:translateY(12px)}}
+/* Cifras */
+.adm-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:26px}
+.adm-cifras div{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--hoja-2),var(--hoja));border:1px solid var(--linea);border-radius:16px;padding:16px 16px 14px;box-shadow:var(--filo);transition:border-color .25s,transform .3s var(--sal)}
+.adm-cifras div:hover{border-color:var(--linea-2);transform:translateY(-2px)}
+.adm-cifras div::after{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--butano) 60%,transparent),transparent);opacity:.6}
+.adm-cifras b{display:block;font-family:var(--mono);font-size:clamp(28px,3vw,36px);font-weight:500;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.adm-cifras span{display:block;margin-top:8px;font-size:13px;color:var(--tinta-2);line-height:1.3}
+.adm-cifras>div:nth-child(2) b{color:var(--aviso)}
+.adm-cifras>div:nth-child(3) b{color:var(--butano)}
+/* Pestañas */
+.adm-pest{display:inline-flex;gap:2px;flex-wrap:wrap;margin:26px 0 18px;padding:4px;border-radius:999px;border:1px solid var(--linea-2);background:color-mix(in srgb,var(--papel-2) 80%,transparent);box-shadow:var(--filo)}
+.adm-pest button{border:0;background:transparent;border-radius:99px;padding:8px 16px;font:inherit;font-size:14.5px;font-weight:600;color:var(--tinta-2);cursor:pointer;transition:background .3s var(--sal),color .2s}
+.adm-pest button:hover{color:var(--tinta)}
+.adm-pest button[aria-pressed="true"]{background:var(--placa);color:var(--placa-t)}
+.adm-pest .n{font-family:var(--mono);font-size:12px;opacity:.65;margin-left:4px}
+#vProfes:not([hidden]),#vLista:not([hidden]),#vBarrios:not([hidden]),#vCorreos:not([hidden]){animation:entraAdm .45s var(--sal) both}
+/* Filtros */
+.adm-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .adm-filtros select,.adm-filtros input{width:auto}
-.profe-adm{display:grid;grid-template-columns:64px 1fr auto;gap:16px;padding:18px;align-items:start;margin-bottom:12px}
-.profe-adm .foto{width:64px;height:64px;border-radius:50%;background:var(--papel-2) center/cover;display:grid;place-items:center;font-weight:700}
-.profe-adm h3{font-size:18px}
-.profe-adm .det{font-size:14px;color:var(--tinta-2);margin-top:4px;line-height:1.5}
+.adm-filtros select{border:1px solid var(--linea-2);background:var(--hoja);color:var(--tinta);border-radius:999px;padding:9px 14px;font-weight:550}
+.adm-filtros .entrada{border-radius:999px;padding:9px 16px;font-size:15px;min-width:min(280px,100%)}
+.adm-filtros>.suave{font-family:var(--mono);font-size:13px}
+/* Fichas de profes: una barra de color con su estado */
+.profe-adm{display:grid;grid-template-columns:64px 1fr auto;gap:18px;padding:20px 20px 20px 24px;align-items:start;margin-bottom:10px;overflow:hidden;transition:border-color .25s}
+.profe-adm:hover{border-color:var(--linea-2)}
+.profe-adm::after{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--linea-2)}
+.profe-adm:has(.est.pending)::after{background:var(--aviso)}
+.profe-adm:has(.est.approved)::after{background:var(--butano);box-shadow:0 0 12px var(--brillo)}
+.profe-adm .foto{width:64px;height:64px;border-radius:50%;background:var(--papel-2) center/cover;display:grid;place-items:center;font-weight:600;font-size:22px;box-shadow:0 0 0 1px var(--linea-2)}
+.profe-adm h3{font-size:18px;letter-spacing:-.02em}
+.profe-adm .det{font-size:14px;color:var(--tinta-2);margin-top:5px;line-height:1.5}
 .profe-adm .det b{color:var(--tinta);font-weight:600}
+.profe-adm .det a{color:var(--tinta);text-decoration-color:var(--linea-2);text-underline-offset:3px}
 .profe-adm .acc{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:190px}
-.profe-adm .acc label{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600}
-.est{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:650;margin-left:6px;vertical-align:2px}
-.est.pending{background:color-mix(in srgb,var(--aviso) 18%,transparent);color:var(--aviso)}
+.profe-adm .acc label{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;padding:6px 2px}
+.profe-adm .acc input{width:18px;height:18px;accent-color:var(--butano)}
+.est{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:600;margin-left:6px;vertical-align:2px}
+.est::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.est.pending{background:color-mix(in srgb,var(--aviso) 15%,transparent);color:var(--aviso)}
+.est.pending::before{animation:late-punto 2s ease-out infinite;box-shadow:0 0 0 0 color-mix(in srgb,var(--aviso) 50%,transparent)}
 .est.approved{background:var(--butano-claro);color:var(--butano)}
 .est.rejected,.est.paused{background:var(--papel-2);color:var(--tinta-2)}
-.tabla{width:100%;border-collapse:collapse;font-size:14px;background:var(--hoja);border-radius:14px;overflow:hidden}
-.tabla th,.tabla td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--linea);vertical-align:top}
-.tabla th{font-size:12.5px;color:var(--tinta-2);font-weight:600;background:var(--papel-2)}
-.tabla-caja{overflow-x:auto;border:1px solid var(--linea);border-radius:14px}
-.hueco-rojo{color:var(--tomate);font-weight:700}
-.adm-vacio{padding:40px;text-align:center}
-@media (max-width:760px){.profe-adm{grid-template-columns:48px 1fr}.profe-adm .foto{width:48px;height:48px}.profe-adm .acc{grid-column:1/-1;min-width:0}}
+/* Tablas: cabecera fija, filas que se iluminan, números alineados */
+.tabla-caja{overflow:auto;max-height:70vh;border:1px solid var(--linea);border-radius:16px;background:var(--hoja);box-shadow:var(--filo)}
+.tabla{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;font-variant-numeric:tabular-nums}
+.tabla th,.tabla td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--linea);vertical-align:top}
+.tabla th{position:sticky;top:0;z-index:1;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--tinta-2);white-space:nowrap;
+  background:color-mix(in srgb,var(--papel-2) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.tabla tbody tr{transition:background .15s}
+.tabla tbody tr:hover{background:color-mix(in srgb,var(--butano) 6%,transparent)}
+.tabla tbody tr:last-child td{border-bottom:0}
+.tabla td a{color:var(--tinta);text-decoration-color:var(--linea-2);text-underline-offset:3px}
+.tabla td a:hover{color:var(--butano)}
+.hueco-rojo{color:var(--tomate);font-weight:650}
+.adm-vacio{padding:44px;text-align:center}
+#vCorreos .hoja{transition:border-color .25s}
+#vCorreos .hoja:hover{border-color:var(--linea-2)}
+#vCorreos h3{letter-spacing:-.02em}
+#vCorreos .det{font-size:14.5px;color:var(--tinta-2);margin-top:6px;line-height:1.55}
+#vCorreos .det b{color:var(--tinta)}
+#vCorreos .adm-filtros select.entrada{border-radius:999px}
+@media (max-width:760px){.profe-adm{grid-template-columns:48px 1fr;padding:16px 16px 16px 20px}.profe-adm .foto{width:48px;height:48px;font-size:18px}.profe-adm .acc{grid-column:1/-1;min-width:0}.adm-pest{display:flex;border-radius:18px}.adm-pest button{flex:1 1 auto}.adm-filtros .entrada{flex:1}}
 </style>
 </head>
 <body>
 <main class="envoltura adm">
-  <h1>Equipo</h1>
-  <p class="suave" id="estado">Comprobando tu cuenta…</p>
+  <header class="adm-cab"><div><span class="pildora"><span class="punto-vivo" aria-hidden="true"></span>Solo para el equipo</span>
+    <h1 data-palabras>Equipo</h1>
+    <p class="suave" id="estado">Comprobando tu cuenta…</p></div></header>
   <div id="app" hidden>
     <div class="adm-cifras" id="cifras"></div>
     <div class="adm-pest" id="pest" role="tablist">
@@ -73,6 +115,7 @@
   if (!SUPA.usuario()) return estado('Entra con tu cuenta de equipo: <a href="entrar.html?volver=admin.html">Entrar</a>.');
   if (!(await SUPA.esAdmin())) return estado('Esta cuenta no es del equipo. (Para darle acceso: en Supabase, <code>profiles.is_admin = true</code>; ver <code>supabase/9-lanzamiento.sql</code>.)');
 
+  let cifrasVistas = false;
   let PROFES = [], LISTA = [], filtro = { estado: 'pending', q: '' }, filtroL = { tipo: '', zona: '', q: '' };
   const fecha = d => d ? new Date(d).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
   const ESTADOS = { pending: 'Pendiente', approved: 'Publicado', paused: 'En pausa', rejected: 'Rechazado' };
@@ -90,7 +133,8 @@
     const fam = LISTA.filter(l => l.tipo !== 'profe');
     $('#cifras').innerHTML = [[PROFES.length, 'profes dados de alta'], [n('pending'), 'pendientes de videollamada'], [n('approved'), 'publicados'],
       [PROFES.filter(p => p.certificado).length, 'con certificado visto'], [fam.length, 'familias en la lista'], [LISTA.filter(l => l.avisado).length, 'ya avisadas']]
-      .map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('');
+      .map(([v, t]) => `<div><b${cifrasVistas ? '' : ` data-contar="${+v || 0}" data-duracion="1200"`}>${v}</b><span>${t}</span></div>`).join('');
+    cifrasVistas = true; // los números cuentan desde 0 solo la primera vez
     $('#nP').textContent = PROFES.length; $('#nL').textContent = LISTA.length;
     pintarProfes(); pintarLista(); pintarBarrios();
   }

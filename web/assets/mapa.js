@@ -1,5 +1,74 @@
-/* Mapa real de Madrid (Leaflet + teselas de CARTO/OpenStreetMap).
-   crearMapa(caja, opciones) → api { filtrar, foco, zona, zoom, contar } */
+/* Mapa real de Madrid (Leaflet + teselas de Esri).
+   crearMapa(caja, opciones) → api { filtrar, foco, zona, zoom, contar, mapa, abrir, cerrar }
+   v4 (2-dic-2026, «negro»): plano casi negro con el tema oscuro y claro con el claro (cambia solo al cambiar el tema, sin parpadeo),
+   chinchetas de cristal que caen una detrás de otra, la del profe resaltado late, y fichas emergentes oscuras.
+   Los estilos del plano van aquí dentro (se ponen una vez por página) para que se vea igual en la portada, el buscador y la ficha. */
+(() => {
+  if (document.getElementById('estilo-mapa')) return;
+  const css = `
+.mapa-caja{box-shadow:var(--filo)}
+.mapa-caja .leaflet-container{background:var(--papel-2);font-family:var(--f)}
+.mapa-caja .leaflet-tile{transition:opacity .5s ease!important}
+/* En negro: el gris oscuro de Esri se apaga hasta casi negro y se le da un punto verde, como la web */
+:root:not([data-theme="light"]) .mapa-caja .leaflet-tile-pane{filter:brightness(.62) contrast(1.18) saturate(.6)}
+:root:not([data-theme="light"]) .mapa-caja .leaflet-container{background:#050706}
+/* Un velo muy suave en los bordes: el plano se funde con la tarjeta */
+.mapa-caja::after{content:"";position:absolute;inset:0;z-index:450;pointer-events:none;border-radius:inherit;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tinta) 6%,transparent),inset 0 0 60px -10px color-mix(in srgb,var(--papel) 70%,transparent)}
+.mapa-caja.grande::after{display:none}
+/* Chinchetas: cristal oscuro con el color de la asignatura */
+.mapa-caja .pin{background:none;border:0;transition:opacity .35s var(--sal)}
+.mapa-caja .pin-cuerpo{position:relative;display:inline-flex;align-items:center;gap:6px;transform:translate(-50%,-50%);
+  background:color-mix(in srgb,var(--hoja) 82%,transparent);color:var(--tinta);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border:1px solid color-mix(in srgb,var(--tinta) 14%,transparent);border-radius:99px;padding:3px 10px 3px 3px;font-weight:650;font-size:13px;letter-spacing:-.01em;white-space:nowrap;
+  box-shadow:var(--filo),0 6px 18px -6px rgba(0,0,0,.55);transition:transform .35s var(--rebote),background .2s,color .2s,border-color .2s,box-shadow .3s;
+  animation:pinCae .7s var(--sal) both;animation-delay:calc(var(--i,0) * 35ms)}
+:root[data-theme="light"] .mapa-caja .pin-cuerpo{background:color-mix(in srgb,#fff 92%,transparent);box-shadow:0 1px 2px rgba(13,18,16,.1),0 6px 16px -6px rgba(13,18,16,.3)}
+.mapa-caja .pin-cuerpo i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:10px;font-weight:700;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.mapa-caja .pin:hover .pin-cuerpo,.mapa-caja .pin.foco .pin-cuerpo{background:var(--butano);color:var(--butano-t);border-color:var(--butano);transform:translate(-50%,-50%) scale(1.14);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 22%,transparent),0 10px 28px -6px var(--brillo)}
+/* El resaltado (al pasar por la tarjeta de la lista) lanza una onda */
+.mapa-caja .pin.foco .pin-cuerpo::after{content:"";position:absolute;inset:-2px;border-radius:inherit;border:2px solid var(--butano);pointer-events:none;animation:pinOnda 1.4s var(--sal) infinite}
+.mapa-caja .pin.apagado{opacity:0;pointer-events:none}
+.mapa-caja .pin.apagado .pin-cuerpo{transform:translate(-50%,-50%) scale(.5)}
+@keyframes pinCae{from{opacity:0;translate:0 -16px;scale:.6}60%{opacity:1}}
+@keyframes pinOnda{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.5,1.9)}}
+/* Barrios */
+.mapa-caja .zona-area{fill:transparent;stroke:transparent;cursor:pointer;transition:fill .25s,stroke .25s,fill-opacity .25s}
+.mapa-caja .zona-area:hover,.mapa-caja .zona-area.activa{fill:var(--butano);fill-opacity:.13;stroke:var(--butano);stroke-opacity:.75}
+.mapa-caja .zona-radio{fill:var(--butano);fill-opacity:.12;stroke:var(--butano);stroke-dasharray:6 5;animation:zonaGira 18s linear infinite}
+@keyframes zonaGira{to{stroke-dashoffset:-220}}
+/* Ficha emergente y etiquetas: cristal oscuro */
+.mapa-caja .leaflet-popup-content-wrapper{background:color-mix(in srgb,var(--hoja) 92%,transparent);color:var(--tinta);border:1px solid var(--linea-2);border-radius:16px;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--sombra-alta)}
+.mapa-caja .leaflet-popup-tip{background:var(--hoja);border:1px solid var(--linea-2);box-shadow:none}
+.mapa-caja .leaflet-popup-content{margin:14px 16px}
+.mapa-caja .mapa-pop{display:grid;gap:3px;font-family:var(--f);font-size:13px;min-width:190px;animation:popAbre .35s var(--sal)}
+@keyframes popAbre{from{opacity:0;transform:translateY(6px)}}
+.mapa-caja .mapa-pop b{font-size:15.5px;letter-spacing:-.015em;color:var(--tinta)}
+.mapa-caja .mapa-pop span{color:var(--tinta-2)}
+.mapa-caja .mapa-pop a{margin-top:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border-radius:99px;background:var(--butano);color:var(--butano-t);font-weight:650;text-decoration:none;transition:background .2s}
+.mapa-caja .mapa-pop a:hover{background:var(--butano-2)}
+.mapa-caja .leaflet-tooltip{background:color-mix(in srgb,var(--hoja) 92%,transparent);color:var(--tinta);border:1px solid var(--linea-2);border-radius:9px;box-shadow:var(--sombra);font-weight:600;padding:4px 10px}
+.mapa-caja .leaflet-tooltip-top::before{border-top-color:var(--linea-2)}
+/* Controles */
+.mapa-caja .leaflet-bar{border:1px solid var(--linea-2);border-radius:12px;overflow:hidden;box-shadow:var(--sombra)}
+.mapa-caja .leaflet-bar a{background:color-mix(in srgb,var(--hoja) 88%,transparent);color:var(--tinta);border-bottom-color:var(--linea-2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .15s,color .15s}
+.mapa-caja .leaflet-bar a:hover{background:var(--hoja-2);color:var(--butano)}
+.mapa-caja .leaflet-control-attribution{background:color-mix(in srgb,var(--papel) 65%,transparent);color:var(--tinta-2);font-size:10px;border-top-left-radius:8px}
+.mapa-caja .leaflet-control-attribution a{color:var(--tinta-2)}
+.mapa-caja .mapa-ampliar{background:color-mix(in srgb,var(--hoja) 78%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-color:var(--linea-2);color:var(--tinta);border-radius:99px;padding:7px 14px;box-shadow:var(--filo),var(--sombra);transition:background .2s,transform .3s var(--sal)}
+.mapa-caja .mapa-ampliar:hover{background:var(--hoja-2);transform:translateY(-1px)}
+.mapa-caja .online-nube{background:color-mix(in srgb,var(--hoja) 80%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--linea-2);border-radius:99px;padding:7px 14px;box-shadow:var(--filo),var(--sombra)}
+.mapa-caja.grande{animation:mapaGrande .45s var(--sal)}
+@keyframes mapaGrande{from{opacity:0;transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){.mapa-caja .pin-cuerpo,.mapa-caja .pin.foco .pin-cuerpo::after,.mapa-caja .zona-radio,.mapa-caja .mapa-pop,.mapa-caja.grande{animation:none}}
+`;
+  const s = document.createElement('style'); s.id = 'estilo-mapa'; s.textContent = css;
+  // Al principio del <head>: las páginas pueden cambiar cualquier cosa con su propio <style>
+  document.head.prepend(s);
+})();
+
 window.crearMapa = function (caja, op = {}) {
   const D = window.D;
   caja.classList.add('mapa-caja');
@@ -8,7 +77,8 @@ window.crearMapa = function (caja, op = {}) {
   const oscuro = () => getComputedStyle(document.documentElement).colorScheme === 'dark';
 
   const mapa = L.map(lienzo, { zoomControl: !!op.botonesZoom, scrollWheelZoom: false, attributionControl: true, zoomSnap: 1 });
-  // Teselas de Esri (gris claro / gris oscuro) con sus nombres de calles y barrios encima
+  // Teselas de Esri (gris claro / gris oscuro) con sus nombres de calles y barrios encima.
+  // Con el tema oscuro, el estilo de arriba las oscurece un poco más para que el plano sea casi negro, como la web.
   const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
   const capa = () => {
     const t = oscuro() ? 'World_Dark_Gray' : 'World_Light_Gray';
@@ -17,8 +87,15 @@ window.crearMapa = function (caja, op = {}) {
       L.tileLayer(`${ESRI}${t}_Reference/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16 })
     ]);
   };
-  let teselas = capa().addTo(mapa);
-  new MutationObserver(() => { mapa.removeLayer(teselas); teselas = capa().addTo(mapa); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  let teselas = capa().addTo(mapa), oscuroAhora = oscuro();
+  // Al cambiar el tema, el plano nuevo se pone encima y el viejo se quita cuando el nuevo ya ha cargado (sin parpadeo)
+  new MutationObserver(() => {
+    if (oscuro() === oscuroAhora) return; oscuroAhora = oscuro();
+    const vieja = teselas; teselas = capa();
+    let quitada = false; const quitar = () => { if (!quitada) { quitada = true; mapa.removeLayer(vieja); } };
+    teselas.getLayers()[0].once('load', quitar); setTimeout(quitar, 2500);
+    teselas.addTo(mapa);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   if (op.botonesZoom) mapa.zoomControl.setPosition('topright');
   // La rueda solo hace zoom después de pulsar el mapa (para no atrapar el scroll de la página)
   mapa.on('click', () => mapa.scrollWheelZoom.enable());
@@ -26,7 +103,12 @@ window.crearMapa = function (caja, op = {}) {
 
   const zonasCiudad = D.ZONAS.filter(z => z.id !== 'alcala');
   const limites = L.latLngBounds(zonasCiudad.map(z => [z.lat, z.lng]));
-  mapa.fitBounds(limites, { padding: [20, 20] });
+  // Un plano oculto (por ejemplo, el del buscador en el móvil hasta pulsar «Ver plano») no tiene tamaño:
+  // Leaflet no puede calcular el zoom, así que se deja pendiente para cuando se vea.
+  const oculto = () => !lienzo.offsetWidth || !lienzo.offsetHeight;
+  let pendiente = null;
+  if (oculto()) { mapa.setView(limites.getCenter(), 11); pendiente = [null, 0, true]; }
+  else mapa.fitBounds(limites, { padding: [20, 20] });
 
   // --- Barrios que se pueden pulsar ---
   const zonasEl = {};
@@ -44,6 +126,7 @@ window.crearMapa = function (caja, op = {}) {
   const profes = op.profes || D.PROFES;
   const marcas = {};
   const cuenta = {};
+  let orden = 0;
   profes.filter(p => p.zona).forEach(p => {
     const z = D.zona(p.zona);
     const i = cuenta[p.zona] = (cuenta[p.zona] || 0) + 1;
@@ -51,8 +134,9 @@ window.crearMapa = function (caja, op = {}) {
     const pos = [z.lat + Math.sin(ang) * d, z.lng + Math.cos(ang) * d * 1.3];
     const color = D.asig(p.asig[0]).c;
     const ini = p.nombre.split(' ').map(s => s[0]).join('').slice(0, 2);
+    // --i: las chinchetas caen una detrás de otra al abrir el plano
     const icono = L.divIcon({ className: 'pin', iconSize: null,
-      html: `<span class="pin-cuerpo"><i style="background:${color}">${ini}</i>${p.precio} €</span>` });
+      html: `<span class="pin-cuerpo" style="--i:${Math.min(orden++, 30)}"><i style="background:${color}">${ini}</i>${p.precio} €</span>` });
     const m = L.marker(pos, { icon: icono, riseOnHover: true, keyboard: true, title: `${p.nombre}, ${p.precio} € la hora` }).addTo(mapa);
     const ficha = `<div class="mapa-pop"><b>${p.nombre}</b><span>${p.asig.map(a => D.asig(a).nombre).join(' · ')}</span><span>${p.nota ? '★ ' + String(p.nota).replace('.', ',') + ' · ' : ''}${p.clases ? p.clases + ' clases · ' : 'Nuevo · '}${z.nombre}</span><a href="profe.html?id=${p.id}">Ver perfil</a></div>`;
     if (!op.onPin) m.bindPopup(ficha, { closeButton: false, offset: [0, -6] });
@@ -88,10 +172,11 @@ window.crearMapa = function (caja, op = {}) {
     if (radio) { mapa.removeLayer(radio); radio = null; }
     if (conRadio && id) { const z = D.zona(id); radio = L.circle([z.lat, z.lng], { radius: 1500, className: 'zona-radio', weight: 2 }).addTo(mapa); }
   }
-  function zoom(id, factor) {
-    if (!id) return mapa.flyToBounds(limites, { padding: [20, 20], duration: .8 });
-    const z = D.zona(id);
-    mapa.flyTo([z.lat, z.lng], factor && factor > 2.4 ? 14 : 13, { duration: .8 });
+  function zoom(id, factor, sinAnimar) {
+    if (oculto()) { pendiente = [id, factor, true]; return; }
+    if (!id) return sinAnimar ? mapa.fitBounds(limites, { padding: [20, 20] }) : mapa.flyToBounds(limites, { padding: [20, 20], duration: .8 });
+    const z = D.zona(id), nivel = factor && factor > 2.4 ? 14 : 13;
+    if (sinAnimar) mapa.setView([z.lat, z.lng], nivel); else mapa.flyTo([z.lat, z.lng], nivel, { duration: .8 });
   }
   // --- Ver en grande (pantalla completa) ---
   // Al pulsar el mapa (o el botón) se abre ocupando toda la pantalla; se cierra con ✕ o con Esc.
@@ -132,7 +217,10 @@ window.crearMapa = function (caja, op = {}) {
   pintarBoton();
 
   setTimeout(() => mapa.invalidateSize(), 50);
-  new ResizeObserver(() => mapa.invalidateSize()).observe(caja);
+  new ResizeObserver(() => {
+    mapa.invalidateSize();
+    if (pendiente && !oculto()) { const p = pendiente; pendiente = null; zoom(...p); }
+  }).observe(caja);
   filtrar(() => true);
   return { filtrar, foco, zona, zoom, contar: () => visibles.size, mapa, abrir, cerrar };
 };

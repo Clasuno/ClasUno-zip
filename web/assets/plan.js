@@ -3,6 +3,24 @@
    concreta, un simulacro, el repaso de la víspera y días de descanso. Se usa en el panel de la familia y en la portada.
    Todo se calcula en el navegador con reglas; no hace falta la IA. */
 window.Plan = (() => {
+  // Solo el movimiento que añade este archivo (el estilo del plan está en estilo.css → .pl-*):
+  // el día elegido «salta», lo que toca ese día entra en cascada y «Hecho» se marca con un pequeño rebote
+  if (!document.getElementById('pl-mov')) document.head.insertAdjacentHTML('beforeend', `<style id="pl-mov">
+    .pl-dia{transition:border-color .2s,box-shadow .25s,transform .3s cubic-bezier(.16,1,.3,1),background .2s}
+    @media (hover:hover){.pl-dia:not(.fuera):hover{transform:translateY(-2px);border-color:var(--linea-2)}}
+    .pl-dia.sel{animation:plSel .45s cubic-bezier(.34,1.56,.64,1)}
+    @keyframes plSel{40%{transform:scale(1.04)}}
+    .pl-dia.hoy .pl-hoy-et{box-shadow:0 0 0 0 var(--brillo);animation:plHoy 2.2s ease-out infinite}
+    @keyframes plHoy{70%,100%{box-shadow:0 0 0 7px transparent}}
+    .pl-item{animation:plEntra .5s cubic-bezier(.16,1,.3,1) both}
+    .pl-item:nth-of-type(2){animation-delay:.06s}.pl-item:nth-of-type(3){animation-delay:.12s}.pl-item:nth-of-type(n+4){animation-delay:.18s}
+    @keyframes plEntra{from{opacity:0;transform:translateY(10px)}}
+    .pl-check[aria-pressed="true"] .pl-caja{animation:plOk .45s cubic-bezier(.34,1.56,.64,1)}
+    @keyframes plOk{0%{transform:scale(.5)}60%{transform:scale(1.2)}}
+    .pl-check{transition:background .2s,border-color .2s,transform .2s}
+    .pl-check:active{transform:scale(.96)}
+    @media (prefers-reduced-motion:reduce){.pl-dia.sel,.pl-dia.hoy .pl-hoy-et,.pl-item,.pl-check[aria-pressed="true"] .pl-caja{animation:none}}
+  </style>`);
   const LETRA = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];          // getDay() → letra (la que usan los horarios de los profes)
   const SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

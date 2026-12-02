@@ -14,6 +14,20 @@ window.Corrector = (() => {
   const CURSOS = ['1º Primaria', '2º Primaria', '3º Primaria', '4º Primaria', '5º Primaria', '6º Primaria', '1º ESO', '2º ESO', '3º ESO', '4º ESO', '1º Bachillerato', '2º Bachillerato', 'FP', 'Universidad'];
   const ICO_CAMARA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg>';
   const ICO_FOTOS = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="m4 16 4.5-4.5 4 4 2.5-2.5 5 5"/><circle cx="15.5" cy="9" r="1.6"/></svg>';
+  // Solo el movimiento que añade este archivo: la barra de las fases y la entrada en cascada de la corrección
+  // (el resto del estilo del corrector está en estilo.css → .cx-*)
+  if (!document.getElementById('cx-mov')) document.head.insertAdjacentHTML('beforeend', `<style id="cx-mov">
+    .cx-fases-barra{height:3px;border-radius:3px;background:var(--linea-2);margin-top:14px;overflow:hidden}
+    .cx-fases-barra i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--butano),var(--butano-2));box-shadow:0 0 12px var(--brillo);
+      transform-origin:0 50%;transform:scaleX(var(--p,.05));transition:transform 4s cubic-bezier(.16,1,.3,1)}
+    .cx-fases li{transition:opacity .3s,transform .4s cubic-bezier(.16,1,.3,1)}
+    .cx-fases li.on{transform:translateX(4px)}
+    .cx-entra>*,.cx-entra .cx-lista>.cx-ej{animation:cxEntra .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0) * 70ms)}
+    @keyframes cxEntra{from{opacity:0;transform:translateY(16px);filter:blur(4px)}}
+    .cx-subir,.cx-lado>*{animation:cxEntra .7s cubic-bezier(.16,1,.3,1) both}
+    .cx-lado>:nth-child(2){animation-delay:.1s}
+    @media (prefers-reduced-motion:reduce){.cx-fases-barra i{transition:none}.cx-entra>*,.cx-entra .cx-lista>.cx-ej,.cx-subir,.cx-lado>*{animation:none}}
+  </style>`);
 
   function montar(raiz, op = {}) {
     const D = window.D, esc = Deberes.esc;
@@ -113,10 +127,12 @@ window.Corrector = (() => {
     const FASES = ['Leyendo la hoja', 'Separando los ejercicios', 'Resolviendo cada uno desde cero', 'Comparando con tus respuestas', 'Buscando el paso de cada fallo', 'Preparando las explicaciones'];
     function fases() {
       const f = $('fases'); f.hidden = false;
-      f.innerHTML = `<ol>${FASES.map(t => `<li>${t}</li>`).join('')}</ol><p class="cx-fases-t"><span class="corr-cargando"></span><span data-t>0 s</span></p>`;
-      const li = [...f.querySelectorAll('li')], t0 = Date.now();
-      let i = 0; li[0].classList.add('on');
-      const a = setInterval(() => { if (i < li.length - 1) { li[i].classList.replace('on', 'ok'); li[++i].classList.add('on'); } }, 4200);
+      f.innerHTML = `<ol>${FASES.map(t => `<li>${t}</li>`).join('')}</ol><div class="cx-fases-barra" aria-hidden="true"><i></i></div><p class="cx-fases-t"><span class="corr-cargando"></span><span data-t>0 s</span></p>`;
+      const li = [...f.querySelectorAll('li')], t0 = Date.now(), barra = f.querySelector('.cx-fases-barra i');
+      // La barra avanza con cada fase (sin llegar al final hasta que termina de verdad)
+      const avanza = () => barra.style.setProperty('--p', Math.min(.92, (i + 1) / (li.length + .5)).toFixed(3));
+      let i = 0; li[0].classList.add('on'); requestAnimationFrame(avanza);
+      const a = setInterval(() => { if (i < li.length - 1) { li[i].classList.replace('on', 'ok'); li[++i].classList.add('on'); avanza(); } }, 4200);
       const b = setInterval(() => { f.querySelector('[data-t]').textContent = Math.round((Date.now() - t0) / 1000) + ' s'; }, 1000);
       return () => { clearInterval(a); clearInterval(b); f.hidden = true; };
     }
@@ -192,6 +208,11 @@ window.Corrector = (() => {
       else hojaActual = res.hoja;
       libreta = Cuaderno.pintar($('libreta'), hojaActual);
       panel = Deberes.pintarCorreccion($('correccion'), res, { alElegir: n => foco(n) });
+      // La explicación entra en cascada: resumen, filtro y luego cada ejercicio
+      const cor = $('correccion'); cor.classList.remove('cx-entra');
+      [...cor.children].forEach((x, k) => x.style.setProperty('--i', k));
+      cor.querySelectorAll('.cx-lista>.cx-ej').forEach((x, k) => x.style.setProperty('--i', k + 2));
+      void cor.offsetWidth; cor.classList.add('cx-entra');
       $('ayuda').hidden = !r.es_tarea;
       if (innerWidth < 900) $('hoja').scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (imagenes.length && r.ejercicios.some(e => e.caja)) await verFoto(0, true);

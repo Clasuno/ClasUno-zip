@@ -5,53 +5,156 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Perfil del profe</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1211" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
-.ficha-cab{padding:34px 0 30px;border-bottom:1px solid var(--linea-2)}
-.ficha-cab .fila{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center}
+main{overflow-x:clip}
+/* ---------- Cabecera de la ficha ---------- */
+.ficha-cab{position:relative;padding:28px 0 0}
+.volver-plano{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:550;color:var(--tinta-2);text-decoration:none;padding:6px 12px 6px 8px;border-radius:99px;border:1px solid transparent;transition:color .2s,border-color .2s,background .2s}
+.volver-plano span{transition:transform .35s var(--sal)}
+.volver-plano:hover{color:var(--tinta);border-color:var(--linea-2);background:var(--papel-2)}
+.volver-plano:hover span{transform:translateX(-3px)}
+.ficha-cab .fila{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(22px,3vw,40px);align-items:center;margin-top:22px}
 .ficha-cab h1{font-size:var(--t-pagina)}
-.datos-rapidos{display:flex;gap:30px;flex-wrap:wrap;margin-top:18px}
-.datos-rapidos b{display:block;font-size:28px;font-weight:700;line-height:1}
-.datos-rapidos span{font-size:13px;color:var(--tinta-2)}
-.cuerpo-ficha{display:grid;grid-template-columns:1fr 410px;gap:40px;padding:40px 0 70px;align-items:start}
-.bloque{padding:28px}
-.bloque+.bloque{margin-top:20px}
-.bloque h2{font-size:var(--t-seccion);margin-bottom:14px}
-.reserva{position:sticky;top:86px;padding:24px}
-.tipos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
-.tipo{border:1px solid var(--linea-2);border-radius:12px;padding:10px 12px;text-align:left;background:var(--hoja);transition:all .2s}
-.tipo b{display:block;font-size:15px}
-.tipo small{color:var(--tinta-2);font-size:12px}
-.tipo[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
-.tipo[aria-pressed="true"] small{color:color-mix(in srgb,var(--papel) 75%,transparent)}
-.semana{display:grid;grid-template-columns:34px repeat(6,1fr);gap:4px;font-size:12px;margin-top:10px}
+/* Retrato con un aro de luz que gira despacio */
+.retrato{position:relative;width:148px;height:148px;display:grid;place-items:center;flex:none}
+.retrato::before{content:"";position:absolute;inset:0;border-radius:50%;padding:2px;background:conic-gradient(from var(--ang),transparent 0 55%,var(--butano) 78%,var(--butano-2) 85%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:gira-borde 6s linear infinite}
+.retrato::after{content:"";position:absolute;inset:-30px;border-radius:50%;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--butano) 22%,transparent),transparent);filter:blur(10px);animation:respiraHalo 6s ease-in-out infinite alternate}
+.retrato .cara.g{width:128px;height:128px;font-size:42px;box-shadow:0 0 0 4px var(--papel),0 20px 50px -20px rgba(0,0,0,.9);animation:retratoEntra .9s var(--sal) both}
+.retrato .cara .v{animation:sello .7s .6s var(--rebote) both}
+.retrato .cara.g .v{width:34px;height:34px;border-width:3px;box-shadow:0 0 0 0 var(--brillo);animation:sello .7s .6s var(--rebote) both,late-punto 2.6s 1.4s ease-out infinite}
+@keyframes retratoEntra{from{opacity:0;transform:scale(.85);filter:blur(8px)}}
+@keyframes sello{from{transform:scale(0) rotate(-40deg)}}
+.sellos{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.sellos .etiqueta{padding:5px 11px;font-size:13px;border:1px solid var(--linea);background:color-mix(in srgb,var(--hoja) 80%,transparent)}
+.sellos .etiqueta.ok{border-color:color-mix(in srgb,var(--ok) 30%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.sellos .etiqueta.naranja{border-color:color-mix(in srgb,var(--tomate) 30%,transparent)}
+/* Caja del precio a la derecha */
+.caja-precio{min-width:250px;padding:20px;border-radius:22px;display:grid;gap:12px}
+.caja-precio .cifra-precio{display:flex;align-items:baseline;gap:8px}
+.caja-precio .cifra-precio b{font-size:46px;font-weight:650;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.caja-precio .cifra-precio span{color:var(--tinta-2);font-size:14px}
+.caja-precio .acciones{display:flex;gap:8px}
+.caja-precio .acciones .boton{flex:1}
+.caja-precio .fav-g{flex:none!important;width:46px;padding:0;font-size:20px}
+.caja-precio .fav-g[aria-pressed="true"]{color:#E0465B;animation:latido .45s var(--rebote)}
+@keyframes latido{50%{transform:scale(1.25)}}
+.caja-precio small{color:var(--tinta-2);font-size:12.5px;line-height:1.4}
+/* Cifras rápidas */
+.datos-rapidos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:clamp(26px,3vw,40px);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+.datos-rapidos>div{padding:20px 18px 18px 0;position:relative}
+.datos-rapidos>div+div{padding-left:20px;border-left:1px solid var(--linea)}
+.datos-rapidos b{display:block;font-size:clamp(26px,2.6vw,34px);font-weight:650;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.datos-rapidos span{display:block;font-size:13px;color:var(--tinta-2);margin-top:8px;line-height:1.35}
+.datos-rapidos .estrella{color:var(--sol)}
+.mejora-ficha b{color:var(--ok)}
+
+/* ---------- Cuerpo ---------- */
+.cuerpo-ficha{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:clamp(24px,3vw,40px);padding:clamp(28px,3.5vw,44px) 0 70px;align-items:start}
+.bloque{padding:clamp(22px,2.6vw,30px)}
+.bloque+.bloque{margin-top:18px}
+.bloque h2{font-size:var(--t-seccion);margin-bottom:14px;letter-spacing:-.035em}
+.bloque .bio{font-size:clamp(17px,1.5vw,19px);line-height:1.6;color:color-mix(in srgb,var(--tinta) 88%,var(--tinta-2))}
+.mini-mapa{width:100%;aspect-ratio:16/8!important;border-radius:16px!important}
+/* Reseñas */
+.resumen-notas{display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,3vw,36px);align-items:center;margin-bottom:22px;padding-bottom:22px;border-bottom:1px solid var(--linea)}
+.nota-grande{font-size:clamp(64px,7vw,88px);font-weight:650;line-height:.9;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.resumen-notas .estrellas{font-size:18px;margin-top:8px;color:var(--sol)}
+.barra-nota{display:grid;grid-template-columns:22px 1fr 28px;gap:10px;align-items:center;font-size:13px;color:var(--tinta-2);padding:3px 0}
+.barra-nota i{height:7px;border-radius:9px;background:var(--papel-2);overflow:hidden;display:block;box-shadow:inset 0 0 0 1px var(--linea)}
+.barra-nota i span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--butano),var(--butano-2));width:0;transition:width 1.2s var(--sal)}
+.barra-nota:nth-child(2) i span{transition-delay:.08s}.barra-nota:nth-child(3) i span{transition-delay:.16s}.barra-nota:nth-child(4) i span{transition-delay:.24s}.barra-nota:nth-child(5) i span{transition-delay:.32s}
+.resena{display:grid;grid-template-columns:38px 1fr;gap:12px;padding:16px 0;border-top:1px solid var(--linea)}
+.resena:first-of-type{border-top:0}
+.resena .ini{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:650;font-size:15px;background:var(--papel-2);border:1px solid var(--linea-2);color:var(--tinta)}
+.resena .estrellas{color:var(--sol);font-size:13px;margin-left:6px}
+.resena p.texto{margin-top:6px;color:color-mix(in srgb,var(--tinta) 88%,var(--tinta-2))}
+
+/* ---------- Reserva ---------- */
+.reserva{position:sticky;top:86px;padding:24px;border-radius:24px}
+.reserva>h2{font-size:var(--t-seccion);letter-spacing:-.035em}
+/* Pasos de la reserva: se van encendiendo al completarlos */
+.pasos-res{list-style:none;margin:14px 0 18px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;counter-reset:pr}
+.pasos-res li{counter-increment:pr;font-size:12.5px;font-weight:600;color:var(--tinta-2);display:grid;gap:7px}
+.pasos-res li::before{content:"";height:4px;border-radius:99px;background:var(--linea-2);transition:background .5s var(--sal),box-shadow .5s}
+.pasos-res li.hecho{color:var(--tinta)}
+.pasos-res li.hecho::before{background:var(--butano);box-shadow:0 0 12px var(--brillo)}
+.pasos-res li.ahora::before{background:linear-gradient(90deg,var(--butano) 0 30%,var(--linea-2) 30%);background-size:200% 100%;animation:cargaPaso 1.6s var(--suave) infinite alternate}
+@keyframes cargaPaso{from{background-position:100% 0}to{background-position:0 0}}
+.paso-t{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-weight:650;font-size:14px}
+.paso-t i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;background:var(--papel-2);border:1px solid var(--linea-2);color:var(--tinta-2);transition:background .3s,color .3s,border-color .3s}
+.paso-t.hecho i{background:var(--butano);border-color:var(--butano);color:var(--butano-t)}
+.paso-t .suave{font-weight:400}
+.tipos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tipo{position:relative;border:1px solid var(--linea-2);border-radius:14px;padding:11px 12px 11px 34px;text-align:left;background:var(--papel-2);transition:border-color .25s,background .25s,transform .3s var(--sal),box-shadow .3s}
+.tipo::before{content:"";position:absolute;left:12px;top:14px;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--linea-2);transition:border-color .2s,box-shadow .3s var(--rebote),background .2s}
+.tipo:hover:not([disabled]){border-color:color-mix(in srgb,var(--tinta) 30%,var(--linea-2));transform:translateY(-1px)}
+.tipo b{display:block;font-size:14.5px;letter-spacing:-.01em}
+.tipo small{color:var(--tinta-2);font-size:12px;line-height:1.3;display:block;margin-top:2px}
+.tipo[aria-pressed="true"]{border-color:var(--butano);background:color-mix(in srgb,var(--butano) 10%,var(--hoja));box-shadow:0 0 0 3px color-mix(in srgb,var(--butano) 14%,transparent)}
+.tipo[aria-pressed="true"]::before{border-color:var(--butano);background:var(--butano);box-shadow:inset 0 0 0 2.5px var(--hoja)}
+/* Selectores de duración y modalidad: la elegida va en una píldora que se desliza */
+.seg{position:relative;display:flex;border:1px solid var(--linea-2);border-radius:99px;padding:3px;background:var(--papel-2);isolation:isolate}
+.seg button{position:relative;z-index:1;flex:1;border:0;padding:8px 6px!important;font-weight:600;font-size:14px;border-radius:99px;background:transparent!important;color:var(--tinta-2)!important;transition:color .25s}
+.seg button[aria-pressed="true"]{color:var(--placa-t)!important}
+.seg .seg-pildora{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;border-radius:99px;background:var(--placa);box-shadow:0 4px 14px -4px rgba(0,0,0,.5);transition:transform .45s var(--sal)}
+#durSel .seg-pildora{width:calc((100% - 6px) / 3)}
+#durSel:has(button:nth-child(2)[aria-pressed="true"]) .seg-pildora{transform:translateX(100%)}
+#durSel:has(button:nth-child(3)[aria-pressed="true"]) .seg-pildora{transform:translateX(200%)}
+#modoSel .seg-pildora{width:calc((100% - 6px) / 2)}
+#modoSel:has(button:nth-child(2)[aria-pressed="true"]) .seg-pildora{transform:translateX(100%)}
+/* Huecos de la semana */
+.semana{display:grid;grid-template-columns:34px repeat(6,1fr);gap:4px;font-size:12px;margin-top:6px;padding:8px;border-radius:14px;transition:box-shadow .4s}
+.semana.espera{box-shadow:0 0 0 1px color-mix(in srgb,var(--butano) 35%,transparent);animation:espera 2.4s ease-in-out infinite}
+@keyframes espera{50%{box-shadow:0 0 0 1px color-mix(in srgb,var(--butano) 70%,transparent),0 0 24px -6px var(--brillo)}}
 .semana .d{text-align:center;font-family:var(--mono);color:var(--tinta-2)}
 .semana .h{font-family:var(--mono);color:var(--tinta-2);display:flex;align-items:center}
-.hueco{height:30px;border-radius:6px;border:1px solid var(--linea);background:transparent}
-.hueco.libre{border:1.5px solid var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);cursor:pointer}
-.hueco.libre:hover{background:color-mix(in srgb,var(--ok) 30%,transparent)}
-.hueco.elegido{background:var(--butano);border-color:var(--tinta);animation:latido .4s}
-@keyframes latido{50%{transform:scale(1.2)}}
-.desglose{margin:16px 0;font-size:15px}
-.desglose div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--linea)}
-.desglose .total{font-weight:700;font-size:20px;border:0;}
-.resumen-notas{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;margin-bottom:22px}
-.nota-grande{font-size:76px;font-family:var(--serif);font-weight:700;line-height:.9;letter-spacing:-.03em}
-.barra-nota{display:grid;grid-template-columns:20px 1fr 26px;gap:8px;align-items:center;font-size:13px}
-.barra-nota i{height:8px;border-radius:9px;background:var(--linea);overflow:hidden;display:block}
-.barra-nota i span{display:block;height:100%;background:var(--butano);width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
-.resena{padding:16px 0;border-top:1px dashed var(--linea)}
-.mini-mapa{max-width:520px}
-.mejora-ficha b{color:var(--ok)}
-.completo-caja{padding:18px;border-radius:16px;background:var(--papel-2);margin:6px 0 4px}
-.avisame-ok{font-weight:600;color:var(--ok)}
+.hueco{height:30px;border-radius:8px;border:1px solid var(--linea);background:transparent;position:relative;transition:transform .25s var(--rebote),background .2s,border-color .2s,box-shadow .25s}
+.hueco.libre{border:1px solid color-mix(in srgb,var(--ok) 55%,transparent);background:color-mix(in srgb,var(--ok) 13%,transparent);cursor:pointer}
+.hueco.libre:hover{background:color-mix(in srgb,var(--ok) 28%,transparent);transform:scale(1.08)}
+.hueco.elegido{background:var(--butano)!important;border-color:var(--butano)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--butano) 25%,transparent),0 6px 16px -4px var(--brillo);animation:hueco .5s var(--rebote)}
+.hueco.elegido::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:9px;border:solid var(--butano-t);border-width:0 2px 2px 0;transform:translate(-50%,-60%) rotate(45deg)}
+@keyframes hueco{0%{transform:scale(.7)}60%{transform:scale(1.18)}}
+.desglose{margin:16px 0;font-size:14.5px;padding:14px 16px;border-radius:16px;background:var(--papel-2);border:1px solid var(--linea)}
+.desglose div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;color:var(--tinta-2)}
+.desglose div span:last-child{color:var(--tinta);font-variant-numeric:tabular-nums}
+.desglose .total{font-weight:650;font-size:19px;border-top:1px solid var(--linea);margin-top:6px;padding-top:10px;color:var(--tinta)}
+.desglose .total.salta span:last-child{animation:salta .5s var(--rebote)}
+@keyframes salta{40%{transform:scale(1.12);color:var(--butano)}}
+.desglose .total span:last-child{display:inline-block}
+#pedir{transition:box-shadow .4s var(--sal),background .2s,transform .25s var(--sal)}
+.reserva.lista #pedir{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 4px color-mix(in srgb,var(--butano) 20%,transparent),0 14px 40px -10px var(--brillo)}
+.completo-caja{padding:18px;border-radius:16px;background:var(--papel-2);border:1px solid var(--linea);margin:14px 0 4px}
+.avisame-ok{font-weight:600;color:var(--ok);animation:entraTxt .5s var(--sal)}
+@keyframes entraTxt{from{opacity:0;transform:translateY(6px)}}
 .enlace-quitar{border:0;background:none;padding:6px 0 0;color:var(--tinta-2);font-size:14px;text-decoration:underline;cursor:pointer}
-@media (max-width:980px){.cuerpo-ficha{grid-template-columns:1fr}.reserva{position:static}.ficha-cab .fila{grid-template-columns:auto 1fr}.ficha-cab .fila>:last-child{grid-column:1/-1}}
-@media (max-width:560px){.ficha-cab .fila{grid-template-columns:1fr}.cara.g{width:90px;height:90px;font-size:32px}}
+/* Diálogo de solicitud enviada: el visto se dibuja y los pasos entran uno a uno */
+.ok-dibujo{width:64px;height:64px;margin-bottom:16px}
+.ok-dibujo circle{fill:color-mix(in srgb,var(--butano) 14%,transparent);stroke:var(--butano);stroke-width:2;stroke-dasharray:190;stroke-dashoffset:190;animation:traza .8s var(--sal) forwards}
+.ok-dibujo path{fill:none;stroke:var(--butano);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:traza .5s .55s var(--sal) forwards}
+@keyframes traza{to{stroke-dashoffset:0}}
+.pasos-ok{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px;counter-reset:po}
+.pasos-ok li{counter-increment:po;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;line-height:1.45;animation:entraTxt .5s var(--sal) both}
+.pasos-ok li::before{content:counter(po);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:650;font-size:13px;background:var(--papel-2);border:1px solid var(--linea-2)}
+.pasos-ok li:nth-child(1){animation-delay:.7s}.pasos-ok li:nth-child(2){animation-delay:.82s}.pasos-ok li:nth-child(3){animation-delay:.94s}
+.no-publicado{padding:90px 20px;text-align:center;position:relative}
+@media (max-width:980px){.cuerpo-ficha{grid-template-columns:1fr}.reserva{position:static}.ficha-cab .fila{grid-template-columns:auto minmax(0,1fr)}.ficha-cab .fila>.caja-precio{grid-column:1/-1}}
+@media (max-width:560px){
+  .ficha-cab .fila{grid-template-columns:1fr;gap:18px}
+  .retrato{width:116px;height:116px}.retrato .cara.g{width:100px;height:100px;font-size:34px}
+  .caja-precio{min-width:0}
+  .datos-rapidos{grid-template-columns:1fr 1fr}
+  .datos-rapidos>div{padding:16px 10px 14px 0!important;border-left:0!important}
+  .datos-rapidos>div:nth-child(even){padding-left:14px!important;border-left:1px solid var(--linea)!important}
+  .datos-rapidos>div:nth-child(n+3){border-top:1px solid var(--linea)}
+  .reserva{padding:18px}
+}
+@media (prefers-reduced-motion:reduce){.retrato::before,.retrato::after,.semana.espera,.pasos-res li.ahora::before{animation:none}.ok-dibujo circle,.ok-dibujo path{stroke-dashoffset:0}.pasos-ok li{animation:none}}
 </style>
 </head>
 <body>
@@ -68,13 +171,14 @@
 <script>
 D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s);
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const p = D.profe(U.param('id')) || (!U.param('id') && window.MAQUETA ? D.PROFES[0] : null);
   // Enlace viejo, perfil en pausa o que ya no está publicado: no se enseña a otro profe en su lugar
   if (!p) {
     document.title = 'Perfil no disponible · ClasUno';
-    $('#ficha').innerHTML = `<section class="envoltura" style="padding:90px 20px;text-align:center"><h1 style="font-family:var(--serif);font-weight:700;font-size:var(--t-seccion)">Este perfil no está publicado.</h1>
-      <p class="suave" style="margin:14px auto 26px;max-width:520px">Puede que el profe lo haya pausado o que el enlace sea antiguo. Hay más profes de tu barrio en el buscador.</p>
-      <p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="boton" href="buscar.html">Buscar profe</a>${LANZA.abierto() ? '' : '<button class="boton sec" type="button" data-apuntarme data-origen="profe · no publicado">Avisadme cuando abráis</button>'}</p></section>`;
+    $('#ficha').innerHTML = `<section class="envoltura no-publicado"><p class="pildora aparece" style="margin-bottom:18px"><span class="punto-vivo" style="background:var(--tomate)"></span>Perfil no disponible</p><h1 class="aparece" style="font-size:var(--t-app)">Este perfil no está publicado.</h1>
+      <p class="suave aparece" style="margin:14px auto 26px;max-width:520px">Puede que el profe lo haya pausado o que el enlace sea antiguo. Hay más profes de tu barrio en el buscador.</p>
+      <p class="aparece" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="boton" href="buscar.html">Buscar profe</a>${LANZA.abierto() ? '' : '<button class="boton sec" type="button" data-apuntarme data-origen="profe · no publicado">Avisadme cuando abráis</button>'}</p></section>`;
     return;
   }
   // Antes de abrir (o con los profes de ejemplo en la web publicada) no se reserva: se apunta a la lista
@@ -83,6 +187,7 @@ D.listo.then(() => {
   document.title = p.nombre + ' · clases de ' + p.asig.map(a => D.asig(a).nombre).join(' y ');
   const z = p.zona && D.zona(p.zona);
   const fav = U.favs().includes(p.id);
+  const nom = p.nombre.split(' ')[0];
   const dist = [5, 4, 3, 2, 1].map(n => p.resenas.filter(r => r.estrellas === n).length);
   const totalRes = Math.max(1, p.nResenas || 0);
   let reparto;
@@ -91,18 +196,19 @@ D.listo.then(() => {
     reparto = [Math.round(totalRes * (p.nota - 4)), 0, 0, 0, 0];
     reparto[2] = p.nota >= 5 ? 0 : Math.round(totalRes * .04); reparto[1] = Math.max(0, totalRes - reparto[0] - reparto[2]);
   }
+  const ini = t => U.esc(String(t || '?').trim().charAt(0).toUpperCase() || '?');
 
   $('#ficha').innerHTML = `
   <section class="ficha-cab">
     <div class="envoltura">
-      <p style="margin-bottom:22px"><a href="buscar.html" class="mono" style="text-decoration:none">← Volver al plano</a></p>
+      <a href="buscar.html" class="volver-plano"><span aria-hidden="true">←</span> Volver al plano</a>
       <div class="fila">
-        ${U.cara(p, 'g')}
+        <div class="retrato">${U.cara(p, 'g')}</div>
         <div>
-          <p class="kicker" style="margin-bottom:10px">${p.asig.map(a => D.asig(a).nombre).join(' · ')}</p>${ejemplo ? '<p style="margin-bottom:10px"><span class="etiqueta naranja">Perfil de ejemplo</span></p>' : ''}
-          <h1>${p.nombre}</h1>
-          <p class="suave" style="font-size:18px;margin-top:8px">${p.estudios}</p>
-          <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+          <p class="kicker" style="margin-bottom:10px"><span class="punto-vivo"></span>${p.asig.map(a => D.asig(a).nombre).join(' · ')}</p>${ejemplo ? '<p style="margin-bottom:10px"><span class="etiqueta naranja">Perfil de ejemplo</span></p>' : ''}
+          <h1 data-palabras>${p.nombre}</h1>
+          <p class="suave aparece" style="font-size:18px;margin-top:10px;--retraso:.25s">${p.estudios}</p>
+          <p class="sellos" data-escalonado="70">
             ${/* Solo lo que de verdad está comprobado (en los datos de ejemplo se da por hecho) */ ''}
             ${!p.real || p.verificado ? '<span class="etiqueta ok">✓ Comprobado en persona</span>' : ''}
             ${!p.real || p.certificado ? '<span class="etiqueta ok">✓ Certificado para menores</span>' : '<span class="etiqueta">Certificado para menores: pendiente de revisar</span>'}
@@ -111,16 +217,20 @@ D.listo.then(() => {
             ${p.grupos ? '<span class="etiqueta naranja">Grupos de estudio</span>' : ''}
           </p>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="boton sec" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="Guardar en favoritos" style="font-size:20px;padding:10px 16px">${fav ? '♥' : '♡'}</button>
-          <a class="boton sec" href="panel.html?chat=${p.id}">Escribir a ${p.nombre.split(' ')[0]}</a>
+        <div class="hoja caja-precio aparece" data-anim="der">
+          <div class="cifra-precio"><b data-contar="${p.precio}" data-sufijo=" €" data-duracion="1100">${p.precio} €</b><span>la hora</span></div>
+          <a class="boton iman" href="#pedir-clase">${cerrado ? 'Ver cuándo reservar' : p.completo ? 'Ver disponibilidad' : 'Pedir clase'}</a>
+          <div class="acciones">
+            <button class="boton sec fav-g" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="Guardar en favoritos">${fav ? '♥' : '♡'}</button>
+            <a class="boton sec" href="panel.html?chat=${p.id}">Escribir a ${nom}</a>
+          </div>
+          <small>No se cobra nada hasta que ${nom} acepta.</small>
         </div>
       </div>
-      <div class="datos-rapidos">
-        <div><b>${p.nota ? '★ ' + U.coma(p.nota) : 'Nuevo'}</b><span>${p.nota ? totalRes + (totalRes === 1 ? ' reseña' : ' reseñas') : 'sin reseñas aún'}</span></div>
-        <div><b>${p.clases}</b><span>clases en la web</span></div>
-        ${p.mejora && p.mejora.alumnos >= 3 ? `<div class="mejora-ficha" title="Media de lo que han cambiado las notas de examen de sus alumnos desde que empezaron con ${U.esc(p.nombre.split(' ')[0])}, según las notas que apuntan las familias"><b>${p.mejora.media > 0 ? '+' : p.mejora.media < 0 ? '−' : ''}${U.coma(Math.abs(p.mejora.media))}</b><span>puntos de media en los exámenes de sus alumnos (${p.mejora.alumnos})</span></div>` : ''}
-        <div><b>${p.precio} €</b><span>la hora</span></div>
+      <div class="datos-rapidos" data-escalonado="80">
+        <div><b>${p.nota ? `<span class="estrella">★</span> <span data-contar="${p.nota}" data-decimales="1">${U.coma(p.nota)}</span>` : 'Nuevo'}</b><span>${p.nota ? totalRes + (totalRes === 1 ? ' reseña' : ' reseñas') : 'sin reseñas aún'}</span></div>
+        <div><b data-contar="${p.clases}">${p.clases}</b><span>clases en la web</span></div>
+        ${p.mejora && p.mejora.alumnos >= 3 ? `<div class="mejora-ficha" title="Media de lo que han cambiado las notas de examen de sus alumnos desde que empezaron con ${U.esc(nom)}, según las notas que apuntan las familias"><b>${p.mejora.media > 0 ? '+' : p.mejora.media < 0 ? '−' : ''}<span data-contar="${Math.abs(p.mejora.media)}" data-decimales="1">${U.coma(Math.abs(p.mejora.media))}</span></b><span>puntos de media en los exámenes de sus alumnos (${p.mejora.alumnos})</span></div>` : ''}
         <div><b>${z ? z.nombre : 'Online'}</b><span>${U.modoTxt(p.modo)}</span></div>
       </div>
     </div>
@@ -128,79 +238,86 @@ D.listo.then(() => {
 
   <section class="envoltura cuerpo-ficha">
     <div>
-      <div class="hoja bloque aparece"><h2>Sobre ${p.nombre.split(' ')[0]}</h2><p style="font-size:18px">${p.bio}</p>
+      <div class="hoja bloque aparece"><h2>Sobre ${nom}</h2><p class="bio">${p.bio}</p>
         <p class="suave" style="margin-top:14px">Idiomas: ${p.idiomas.join(', ')}</p></div>
       <div class="hoja bloque aparece"><h2>Qué enseña</h2>
         <div class="placas">${p.asig.map(a => U.placa(D.asig(a), true, 'tabindex="-1"')).join('')}</div>
         <p style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">${p.niveles.map(n => `<span class="etiqueta">${n}</span>`).join('')}</p>
       </div>
       <div class="hoja bloque aparece"><h2>Dónde da clase</h2>
-        ${z ? `<p class="suave" style="margin-bottom:14px">Por la zona de <b>${z.nombre}</b>. La dirección exacta no se publica: el sitio se acuerda por mensaje cuando hay una reserva.${p.modo === 'ambas' ? ' También da clases online.' : ''}</p><div class="mini-mapa" id="miniMapa"></div>`
+        ${z ? `<p class="suave" style="margin-bottom:14px">Por la zona de <b style="color:var(--tinta)">${z.nombre}</b>. La dirección exacta no se publica: el sitio se acuerda por mensaje cuando hay una reserva.${p.modo === 'ambas' ? ' También da clases online.' : ''}</p><div class="mini-mapa" id="miniMapa"></div>`
              : `<p>Solo da clases <b>online</b>, por videollamada, a cualquier barrio. El enlace llega con la reserva.</p>`}
       </div>
       ${!p.nota ? `<div class="hoja bloque aparece"><h2>Reseñas</h2><p class="suave">Todavía no tiene reseñas. Las escriben solo familias que han tenido una clase pagada en la web.</p></div>` : ''}<div class="hoja bloque aparece" ${p.nota ? '' : 'hidden'}><h2>Reseñas</h2>
         <div class="resumen-notas">
-          <div><div class="nota-grande">${U.coma(p.nota)}</div><div class="estrellas">${U.estrellas(p.nota)}</div></div>
+          <div><div class="nota-grande" ${p.nota ? `data-contar="${p.nota}" data-decimales="1"` : ''}>${U.coma(p.nota)}</div><div class="estrellas">${U.estrellas(p.nota)}</div></div>
           <div id="barrasNota">${[5, 4, 3, 2, 1].map((n, i) => `<div class="barra-nota"><span>${n}★</span><i><span data-w="${Math.round(Math.max(0, reparto[i]) / totalRes * 100)}"></span></i><span class="mono">${Math.max(0, reparto[i])}</span></div>`).join('')}</div>
         </div>
         <p class="suave" style="font-size:13px;margin-bottom:6px">Solo pueden opinar familias que han tenido clase pagada en la web.</p>
-        ${p.resenas.map(r => `<div class="resena"><p><b>${U.esc(r.autor)}</b> <span class="estrellas" aria-label="${r.estrellas} de 5 estrellas">${U.estrellas(r.estrellas)}</span>${r.creada ? ` <span class="suave" style="font-size:13px">· ${new Date(r.creada).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</span>` : ''}</p>${r.texto ? `<p style="margin-top:4px">${U.esc(r.texto)}</p>` : ''}</div>`).join('')}
+        <div data-escalonado="90">${p.resenas.map(r => `<div class="resena"><span class="ini" aria-hidden="true">${ini(r.autor)}</span><div><p><b>${U.esc(r.autor)}</b> <span class="estrellas" aria-label="${r.estrellas} de 5 estrellas">${U.estrellas(r.estrellas)}</span>${r.creada ? ` <span class="suave" style="font-size:13px">· ${new Date(r.creada).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</span>` : ''}</p>${r.texto ? `<p class="texto">${U.esc(r.texto)}</p>` : ''}</div></div>`).join('')}</div>
       </div>
     </div>
 
-    <aside class="hoja reserva" aria-label="Reservar">
-      <h2 style="font-size:var(--t-seccion)">Pedir clase</h2>
+    <aside class="hoja reserva aparece" id="pedir-clase" aria-label="Reservar" data-anim="escala">
+      <h2 class="sin-degradado">Pedir clase</h2>
       ${p.completo ? `<div class="completo-caja" id="completoCaja">
-        <p><b>Ahora mismo ${U.esc(p.nombre.split(' ')[0])} tiene el horario completo.</b></p>
+        <p><b>Ahora mismo ${U.esc(nom)} tiene el horario completo.</b></p>
         <p class="suave" style="margin-top:6px">Te avisamos en tu panel en cuanto vuelva a tener hueco, y así no tienes que estar mirando.</p>
         <div id="avisameZona" style="margin-top:14px"><button class="boton" type="button" id="avisame" style="width:100%">Avísame cuando tenga hueco</button></div>
         <p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><a class="boton sec peq" href="panel.html?chat=${p.id}">Escribirle igualmente</a><a class="boton sec peq" href="buscar.html?asig=${p.asig[0]}${p.zona ? '&zona=' + p.zona : ''}">Ver profes parecidos</a></p></div>` : ''}
       <div id="formReserva" ${p.completo ? 'hidden' : ''}>
+      <ol class="pasos-res" id="pasosRes" aria-hidden="true"><li data-paso="1" class="hecho">Tipo de clase</li><li data-paso="2" class="hecho">Cómo y cuánto</li><li data-paso="3" class="ahora">Hueco</li></ol>
+      <p class="paso-t hecho"><i>1</i>Tipo de clase</p>
       <div class="tipos" id="tipos">
         <button class="tipo" type="button" aria-pressed="true" data-t="prueba"><b>Primera a prueba</b><small>60 min · si no encaja, no pagas</small></button>
         <button class="tipo" type="button" aria-pressed="false" data-t="suelta"><b>Clase suelta</b><small>${p.precio} € la hora</small></button>
         <button class="tipo" type="button" aria-pressed="false" data-t="bono"><b>Bono de 10</b><small>5 % menos</small></button>
         ${p.grupos ? `<button class="tipo" type="button" aria-pressed="false" data-t="grupo"><b>Grupo de estudio</b><small>${D.precioGrupo(p.precio, 3)} € por alumno</small></button>` : `<button class="tipo" type="button" disabled style="opacity:.4"><b>Grupo de estudio</b><small>No hace grupos</small></button>`}
       </div>
-      <label class="campo"><span>Duración</span>
-        <div class="segmentado" id="durSel" style="display:flex;border:1px solid var(--linea-2);border-radius:10px;overflow:hidden">
-          ${[60, 90, 120].map((d, i) => `<button type="button" data-d="${d}" aria-pressed="${i === 0}" style="flex:1;border:0;padding:9px;font-weight:650;background:${i === 0 ? 'var(--tinta)' : 'transparent'};color:${i === 0 ? 'var(--papel)' : 'inherit'}">${d} min</button>`).join('')}
+      <p class="paso-t hecho"><i>2</i>Cómo y cuánto</p>
+      <label class="campo"><span class="oculto">Duración</span>
+        <div class="seg" id="durSel">
+          ${[60, 90, 120].map((d, i) => `<button type="button" data-d="${d}" aria-pressed="${i === 0}">${d} min</button>`).join('')}<span class="seg-pildora" aria-hidden="true"></span>
         </div></label>
       <p class="suave" id="notaPrueba" style="font-size:13px;margin-top:6px">La clase de prueba es siempre de 60 minutos.</p>
-      <div class="campo" style="margin-top:14px"><span style="display:block;margin-bottom:6px;font-weight:600;font-size:14px">¿Cómo quieres la clase?</span>
+      <div class="campo" style="margin-top:12px">
         ${p.modo === 'ambas'
-          ? `<div class="segmentado" id="modoSel" style="display:flex;border:1px solid var(--linea-2);border-radius:10px;overflow:hidden">${[['presencial', 'En persona'], ['online', 'Online']].map(([k, t], i) => `<button type="button" data-m="${k}" aria-pressed="${i === 0}" style="flex:1;border:0;padding:9px;font-weight:650;background:${i === 0 ? 'var(--tinta)' : 'transparent'};color:${i === 0 ? 'var(--papel)' : 'inherit'}">${t}</button>`).join('')}</div>
+          ? `<div class="seg" id="modoSel">${[['presencial', 'En persona'], ['online', 'Online']].map(([k, t], i) => `<button type="button" data-m="${k}" aria-pressed="${i === 0}">${t}</button>`).join('')}<span class="seg-pildora" aria-hidden="true"></span></div>
              <p class="suave" style="font-size:13px;margin-top:6px" id="notaModo">${z ? `En persona por la zona de ${z.nombre}: el sitio lo acordáis por mensaje.` : ''}</p>`
-          : `<p style="font-size:15px">${p.modo === 'online' ? '💻 <b>Online</b>, por videollamada: este profe solo da clases online.' : `📍 <b>En persona</b>${z ? ` por la zona de ${z.nombre}` : ''}: este profe no da clases online.`}</p>`}</div>
-      <p style="margin-top:16px;font-weight:650;font-size:14px">Elige hueco <span class="suave" style="font-weight:400">(esta semana)</span></p>
-      <div class="semana" id="semana"></div>
+          : `<p style="font-size:14.5px">${p.modo === 'online' ? '💻 <b>Online</b>, por videollamada: este profe solo da clases online.' : `📍 <b>En persona</b>${z ? ` por la zona de ${z.nombre}` : ''}: este profe no da clases online.`}</p>`}</div>
+      <p class="paso-t" id="pasoHueco"><i>3</i>Elige hueco <span class="suave">(esta semana)</span></p>
+      <div class="semana espera" id="semana"></div>
       <div class="desglose" id="desglose"></div>
       <button class="boton" type="button" id="pedir" style="width:100%" disabled>Elige un hueco</button>
-      <p class="suave" style="font-size:12.5px;margin-top:12px">No se cobra nada hasta que ${p.nombre.split(' ')[0]} acepta. Cancelación gratis hasta 24 h antes.</p>
+      <p class="suave" style="font-size:12.5px;margin-top:12px">No se cobra nada hasta que ${nom} acepta. Cancelación gratis hasta 24 h antes.</p>
       </div>
     </aside>
   </section>`;
   observarApariciones();
 
   if (z) { const m = crearMapa($('#miniMapa'), { id: 'm', profes: [], sinOnline: true, sinTip: true }); m.zona(p.zona, true); setTimeout(() => m.zoom(p.zona, 2.6), 400); }
-  setTimeout(() => document.querySelectorAll('[data-w]').forEach(s => s.style.width = s.dataset.w + '%'), 300);
+  // Las barras de las reseñas se llenan cuando se ven
+  const barras = $('#barrasNota');
+  const llenar = () => document.querySelectorAll('[data-w]').forEach(s => s.style.width = s.dataset.w + '%');
+  if (barras && 'IntersectionObserver' in window && !quieto) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { llenar(); o.disconnect(); } }, { threshold: .4 }).observe(barras);
+  else setTimeout(llenar, 300);
 
   // Visitas a la ficha (para las estadísticas del profe; una por sesión)
   if (p.real && window.SUPA) SUPA.sesionLista.then(() => SUPA.contarVisita(p.id));
 
   if (cerrado) {
-    const nom = U.esc(p.nombre.split(' ')[0]);
+    const nomE = U.esc(nom);
     const dias = { L: 'lunes', M: 'martes', X: 'miércoles', J: 'jueves', V: 'viernes', S: 'sábado' };
     const huecos = p.libre.slice(0, 8).map(h => `<span class="etiqueta">${dias[h[0]]} ${h.slice(1)}:00</span>`).join(' ');
     $('.reserva').innerHTML = ejemplo
-      ? `<h2 style="font-size:var(--t-seccion)">Perfil de ejemplo</h2>
+      ? `<h2 class="sin-degradado">Perfil de ejemplo</h2>
         <p style="margin-top:10px">Así se verá la ficha de cada profe: sus estudios, su barrio, sus reseñas y sus huecos para pedir clase.</p>
         <p class="suave" style="margin-top:10px">Los profes de verdad se publican antes del ${U.esc(LANZA.fechaCorta)}, después de la videollamada y de revisar su certificado.</p>
         <p style="margin-top:18px;display:grid;gap:10px">${LANZA.abierto() ? '<a class="boton" href="buscar.html">Ver profes de verdad</a>' : '<button class="boton" type="button" data-apuntarme data-origen="profe · ejemplo">Avisadme cuando abráis</button>'}<a class="boton sec" href="alta-profe.html">¿Eres profe? Crea tu perfil</a></p>`
-      : `<h2 style="font-size:var(--t-seccion)">Reservas desde el ${U.esc(LANZA.anticipadoCorto)}</h2>
-        <p style="margin-top:10px">Abrimos el <b>${U.esc(LANZA.fecha)}</b>. Las familias con cuenta pueden pedir clase a ${nom} desde el <b>${U.esc(LANZA.anticipado)}</b>, antes que nadie.</p>
-        ${huecos ? `<p style="margin-top:16px;font-weight:650;font-size:14px">Sus huecos libres</p><p style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${huecos}</p>` : ''}
-        <p style="margin-top:18px;display:grid;gap:10px"><button class="boton" type="button" data-apuntarme data-profe="${U.esc(p.id)}" data-origen="profe · reservar">Avisadme para reservar con ${nom}</button>
+      : `<p class="pildora" style="margin-bottom:14px"><span class="punto-vivo"></span>Acceso anticipado</p><h2 class="sin-degradado">Reservas desde el ${U.esc(LANZA.anticipadoCorto)}</h2>
+        <p style="margin-top:10px">Abrimos el <b>${U.esc(LANZA.fecha)}</b>. Las familias con cuenta pueden pedir clase a ${nomE} desde el <b>${U.esc(LANZA.anticipado)}</b>, antes que nadie.</p>
+        ${huecos ? `<p style="margin-top:16px;font-weight:650;font-size:14px">Sus huecos libres</p><p style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap" data-escalonado="50">${huecos}</p>` : ''}
+        <p style="margin-top:18px;display:grid;gap:10px"><button class="boton" type="button" data-apuntarme data-profe="${U.esc(p.id)}" data-origen="profe · reservar">Avisadme para reservar con ${nomE}</button>
         ${U.sesion() ? '' : '<a class="boton sec" href="entrar.html?alta=familia">Crear mi cuenta (1 minuto)</a>'}</p>
         <p class="suave" style="font-size:12.5px;margin-top:12px">La primera clase es a prueba: si no encaja y avisas en 24 horas, no la pagas.</p>`;
     return;
@@ -211,7 +328,7 @@ D.listo.then(() => {
     const zona = $('#avisameZona');
     const pintar = apuntado => {
       zona.innerHTML = apuntado
-        ? `<p class="avisame-ok">✓ Te avisaremos en tu panel cuando ${U.esc(p.nombre.split(' ')[0])} tenga hueco.</p><button class="enlace-quitar" type="button" id="quitarAviso">Ya no quiero el aviso</button>`
+        ? `<p class="avisame-ok">✓ Te avisaremos en tu panel cuando ${U.esc(nom)} tenga hueco.</p><button class="enlace-quitar" type="button" id="quitarAviso">Ya no quiero el aviso</button>`
         : `<button class="boton" type="button" id="avisame" style="width:100%">Avísame cuando tenga hueco</button>`;
     };
     const local = () => { try { return JSON.parse(localStorage.getItem('avisame') || '[]'); } catch (e) { return []; } };
@@ -243,7 +360,7 @@ D.listo.then(() => {
   const MODO_TXT = { presencial: 'en persona', online: 'online' };
   if ($('#modoSel')) $('#modoSel').onclick = e => {
     const b = e.target.closest('[data-m]'); if (!b) return; modalidad = b.dataset.m;
-    $('#modoSel').querySelectorAll('button').forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); x.style.background = on ? 'var(--tinta)' : 'transparent'; x.style.color = on ? 'var(--papel)' : 'inherit'; });
+    $('#modoSel').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     $('#notaModo').textContent = modalidad === 'online' ? 'Por videollamada: el enlace te llega con la reserva.' : (z ? `En persona por la zona de ${z.nombre}: el sitio lo acordáis por mensaje.` : '');
     calc();
   };
@@ -257,7 +374,7 @@ D.listo.then(() => {
   };
   const marcarDur = d => {
     dur = d;
-    $('#durSel').querySelectorAll('button').forEach(x => { const on = +x.dataset.d === d; x.setAttribute('aria-pressed', on); x.style.background = on ? 'var(--tinta)' : 'transparent'; x.style.color = on ? 'var(--papel)' : 'inherit'; });
+    $('#durSel').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.d === d));
   };
   // La clase de prueba solo puede ser de 60 minutos: 90 y 120 quedan bloqueados
   const ajustarDur = () => {
@@ -274,6 +391,7 @@ D.listo.then(() => {
   ajustarDur();
   const eur = n => n.toFixed(2).replace('.', ',') + ' €';
   const DIAS_L = { L: 'lunes', M: 'martes', X: 'miércoles', J: 'jueves', V: 'viernes', S: 'sábado' };
+  let totalAntes = null;
   function calc() {
     const h = dur / 60;
     let filas = [], total;
@@ -281,10 +399,16 @@ D.listo.then(() => {
     else if (tipo === 'grupo') { total = D.precioGrupo(p.precio, 3) * h; filas = [[`Tu parte · grupo de 3 · ${dur} min`, eur(total)], ['Clase individual equivalente', `<s>${eur(p.precio * h)}</s>`]]; }
     else { total = p.precio * h; filas = [[`Clase de ${dur} min`, eur(total)]]; if (tipo === 'prueba') filas.push(['Si no encaja (avisa en 24 h)', 'te lo devolvemos']); }
     filas.push(['Gastos de gestión', '0,00 €']);
-    $('#desglose').innerHTML = filas.map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join('') + `<div class="total"><span>Total</span><span>${eur(total)}</span></div>`;
+    $('#desglose').innerHTML = filas.map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join('') + `<div class="total ${totalAntes != null && totalAntes !== total && !quieto ? 'salta' : ''}"><span>Total</span><span>${eur(total)}</span></div>`;
+    totalAntes = total;
     const btn = $('#pedir');
     btn.disabled = !hueco;
     btn.textContent = hueco ? `Pedir para el ${DIAS_L[hueco[0]]} a las ${hueco.slice(1)}:00 · ${MODO_TXT[modalidad]}` : 'Elige un hueco';
+    // Pasos: el del hueco se enciende cuando se elige uno, y el botón se ilumina
+    const ph = $('#pasosRes [data-paso="3"]'); ph.classList.toggle('hecho', !!hueco); ph.classList.toggle('ahora', !hueco);
+    $('#pasoHueco').classList.toggle('hecho', !!hueco);
+    sem.classList.toggle('espera', !hueco);
+    $('.reserva').classList.toggle('lista', !!hueco);
   }
   calc();
   // Próxima fecha real para un hueco «L16», «X18»…
@@ -303,13 +427,14 @@ D.listo.then(() => {
       calc();
     }
     $('#dlgCuerpo').innerHTML = `
+      <svg class="ok-dibujo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M20 33l8 8 16-17"/></svg>
       <p class="kicker">Solicitud enviada</p>
-      <h2 style="font-size:var(--t-seccion)">Se lo hemos dicho a ${p.nombre.split(' ')[0]}.</h2>
+      <h2 style="font-size:var(--t-seccion)">Se lo hemos dicho a ${nom}.</h2>
       <p style="margin-top:14px">${{ prueba: 'Primera clase a prueba', suelta: 'Clase suelta', bono: 'Bono de 10 clases', grupo: 'Plaza en grupo de estudio' }[tipo]} · ${DIAS_L[hueco[0]]} a las ${hueco.slice(1)}:00 · ${dur} min · ${MODO_TXT[modalidad]}.</p>
-      <ol style="margin:18px 0 0;padding-left:20px;line-height:1.8">
-        <li>${p.nombre.split(' ')[0]} acepta o te propone otra hora${p.responde ? ` (suele tardar ${p.responde})` : ''}.</li>
-        <li>Pagas entonces; el dinero queda guardado hasta después de la clase.</li>
-        <li>Al terminar recibes el informe de la clase en tu panel.</li>
+      <ol class="pasos-ok">
+        <li><span>${nom} acepta o te propone otra hora${p.responde ? ` (suele tardar ${p.responde})` : ''}.</span></li>
+        <li><span>Pagas entonces; el dinero queda guardado hasta después de la clase.</span></li>
+        <li><span>Al terminar recibes el informe de la clase en tu panel.</span></li>
       </ol>
       <p style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap"><a class="boton" href="panel.html">Ir a mi panel</a><button class="boton sec" type="button" onclick="this.closest('dialog').close()">Seguir mirando</button></p>`;
     $('#dlg').showModal();

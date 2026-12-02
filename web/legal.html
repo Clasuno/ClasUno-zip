@@ -5,51 +5,101 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aviso legal y privacidad</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
-<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1211" media="(prefers-color-scheme: dark)">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
-.legal{display:grid;grid-template-columns:220px 1fr;gap:40px;padding:50px 0 70px;align-items:start}
-.indice{position:sticky;top:90px;display:grid;gap:6px}
-.indice a{text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:600}
-.indice a:hover{background:var(--papel-2)}
-.texto section{padding:28px;margin-bottom:18px;scroll-margin-top:90px}
-.texto h2{font-size:var(--t-seccion);margin-bottom:12px}
-.texto p+p{margin-top:10px}
-.pendiente{background:color-mix(in srgb,var(--aviso) 18%,transparent);border:1.5px dashed var(--aviso);border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:24px}
-.hueco-dato{font-family:var(--mono);background:var(--papel-2);border-radius:4px;padding:1px 6px;font-size:14px}
-@media (max-width:800px){.legal{grid-template-columns:1fr}.indice{position:static;grid-auto-flow:column;overflow-x:auto}}
+/* ---------- Cabecera negra ---------- */
+.cab-legal{position:relative;overflow:hidden;isolation:isolate;padding:clamp(64px,9vw,128px) 0 clamp(40px,5vw,64px);border-bottom:1px solid var(--linea)}
+.halo-caja{position:absolute;left:-10%;top:-30%;width:min(1000px,150vw);height:120%;z-index:-1;pointer-events:none}
+.rejilla{position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse 60% 80% at 15% 0%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse 60% 80% at 15% 0%,#000 10%,transparent 75%)}
+.cab-legal h1{font-size:clamp(46px,8vw,120px);letter-spacing:-.066em;line-height:.93;margin-top:22px}
+.punto-h1{display:inline-block;width:.15em;height:.15em;border-radius:50%;background:var(--tomate);margin-left:.05em;box-shadow:0 0 30px color-mix(in srgb,var(--tomate) 60%,transparent)}
+.partido .punto-h1{transform:scale(0);transition:transform .8s var(--rebote) .6s}
+.partido.palabras-ver .punto-h1{transform:scale(1)}
+.cab-legal .entra{margin-top:20px;font-size:clamp(17px,1.8vw,19px);max-width:620px}
+/* ---------- Texto largo, fácil de leer ---------- */
+.legal{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(32px,5vw,72px);padding:clamp(40px,6vw,72px) 0 90px;align-items:start}
+.indice{position:sticky;top:92px;display:grid;gap:2px;border-left:1px solid var(--linea)}
+.indice a{position:relative;text-decoration:none;padding:9px 14px;font-weight:550;font-size:15px;color:var(--tinta-2);transition:color .2s}
+.indice a::before{content:"";position:absolute;left:-1px;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--butano);transform:scaleY(0);transition:transform .35s var(--sal)}
+.indice a:hover{color:var(--tinta)}
+.indice a[aria-current="true"]{color:var(--tinta)}
+.indice a[aria-current="true"]::before{transform:none}
+.indice a span{font-family:var(--mono);font-size:11.5px;margin-right:10px;color:var(--tinta-2)}
+.texto{max-width:72ch}
+.texto section{padding:clamp(28px,4vw,44px) 0;border-top:1px solid var(--linea);scroll-margin-top:96px}
+.texto section:first-of-type{border-top:0;padding-top:0}
+.texto .num{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--butano);display:block;margin-bottom:10px}
+.texto h2{font-size:clamp(28px,3.2vw,40px);letter-spacing:-.045em;margin-bottom:18px}
+.texto p{font-size:17px;line-height:1.72;color:color-mix(in srgb,var(--tinta) 82%,var(--tinta-2))}
+.texto p b{color:var(--tinta)}
+.texto p+p{margin-top:14px}
+.pendiente{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--aviso) 12%,transparent);border:1px dashed color-mix(in srgb,var(--aviso) 70%,transparent);border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.5;margin-bottom:clamp(32px,4vw,48px)}
+.pendiente::before{content:"!";flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--aviso);color:var(--papel);font-weight:800;font-size:13px;margin-top:1px}
+.hueco-dato{font-family:var(--mono);background:var(--papel-2);border:1px solid var(--linea-2);border-radius:6px;padding:1px 7px;font-size:14px;white-space:nowrap}
+@media (max-width:800px){
+  .legal{grid-template-columns:minmax(0,1fr)}
+  .indice{position:sticky;top:60px;z-index:5;grid-auto-flow:column;justify-content:start;overflow-x:auto;border-left:0;border-bottom:1px solid var(--linea);margin:0 -18px;padding:0 18px;
+    background:color-mix(in srgb,var(--papel) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);scrollbar-width:none}
+  .indice a{white-space:nowrap;padding:12px 12px}
+  .indice a::before{left:12px;right:12px;top:auto;bottom:-1px;width:auto;height:2px;transform:scaleX(0)}
+  .indice a[aria-current="true"]::before{transform:none}
+  .texto p{font-size:16.5px}
+}
 </style>
 </head>
 <body>
-<main class="envoltura legal">
-  <nav class="indice" aria-label="Apartados"><a href="#aviso">Aviso legal</a><a href="#privacidad">Privacidad</a><a href="#cookies">Cookies</a><a href="#terminos">Términos</a></nav>
-  <div class="texto">
-    <h1 style="font-size:var(--t-pagina);margin-bottom:20px">Lo legal, claro.</h1>
-    <p class="pendiente"><b>Borrador pendiente de revisión</b> por un gestor o abogado antes de publicar. Los huecos grises se rellenan cuando la empresa tenga nombre y datos registrales.</p>
-    <section class="hoja" id="aviso"><h2>Aviso legal</h2>
-      <p>Titular: <span class="hueco-dato">razón social</span> · NIF <span class="hueco-dato">B-00000000</span> · domicilio <span class="hueco-dato">dirección, Madrid</span> · correo <span class="hueco-dato">hola@dominio.es</span>.</p>
-      <p>La web pone en contacto a familias y alumnos con profes particulares y gestiona el pago de las clases. Los profes trabajan por su cuenta: no son empleados de la plataforma.</p></section>
-    <section class="hoja" id="privacidad"><h2>Privacidad</h2>
-      <p>Tratamos solo los datos necesarios para que funcione el servicio: nombre, correo, barrio aproximado, cursos de los hijos, mensajes y pagos. El DNI solo lo vemos en la videollamada y no lo guardamos. El certificado de delitos sexuales y el título nos los mandas a gestion@clasuno.com: los revisamos, anotamos que están comprobados y borramos el correo.</p>
-      <p>Los datos de menores los facilita su madre, padre o tutor, que es quien abre la cuenta. Puedes acceder, corregir o borrar tus datos escribiendo a <span class="hueco-dato">privacidad@dominio.es</span>. Los datos se guardan en servidores de la Unión Europea (Fráncfort).</p>
-      <p><b>Lista de espera.</b> Si te apuntas antes de la apertura, usamos tu correo, tu barrio, el curso y las asignaturas solo para avisarte de la apertura y saber dónde hacen falta profes. Te puedes borrar cuando quieras escribiéndonos.</p>
-      <p><b>Correos.</b> Te escribimos para lo que hace falta en tu cuenta y en tus clases (confirmar el correo, solicitudes, clases aceptadas, mensajes, informes, recordatorios). Los que no son imprescindibles los eliges en Panel → Ajustes → Avisos. La publicidad (novedades y ofertas) solo te llega si la marcas tú, como mucho una vez al mes, y cada correo lleva un enlace para darte de baja.</p>
-      <p><b>Quién nos ayuda (encargados del tratamiento).</b> Supabase (base de datos, cuentas y archivos; servidores en la UE). Brevo (Sendinblue SAS, Francia; servidores en la UE), para mandar los correos. Anthropic, para el corrector de deberes, el informe por voz y leer la nota de una foto: recibe la foto o el texto que envías en ese momento para devolver la corrección y no lo usa para entrenar sus modelos; puede implicar una transferencia internacional con las garantías del RGPD (cláusulas contractuales tipo). Las fotos de los deberes no se guardan en ClasUno. Para que la web cargue, tu navegador pide letras a Google Fonts, librerías a jsDelivr y cdnjs, fotos a Unsplash y el plano a Esri (ArcGIS): esos servicios ven tu dirección IP.</p>
-      <p><b>Cuánto tiempo.</b> Mientras tengas la cuenta. Si la borras, eliminamos tus datos en un plazo de 30 días, salvo lo que la ley obliga a guardar (por ejemplo, facturas, 6 años). Los datos de la lista de espera se borran a los 12 meses si no creas cuenta.</p></section>
-    <section class="hoja" id="cookies"><h2>Cookies</h2>
-      <p>Usamos solo lo necesario para mantener tu sesión iniciada y recordar tus preferencias (tema claro u oscuro, profes guardados), guardado en tu propio navegador. No usamos cookies de publicidad ni de analítica. Si en el futuro añadimos analítica, te pediremos permiso antes.</p></section>
-    <section class="hoja" id="terminos"><h2>Términos de uso</h2>
-      <p><b>Sin cuotas.</b> Registrarse, buscar y escribir es gratis. La plataforma cobra una comisión sobre cada clase pagada en la web: 15 % en las 5 primeras clases entre el mismo profe y la misma familia, 10 % de la 6 a la 20 y 5 % desde la 21.</p>
-      <p><b>Primera clase a prueba.</b> Si la familia avisa en las 24 horas siguientes de que no encaja, se le devuelve el importe y la plataforma paga al profe el 50 %. Una vez por profe y familia.</p>
-      <p><b>Cancelaciones.</b> Gratis hasta 24 horas antes; después se paga el 50 %. Si cancela el profe, se devuelve todo.</p>
-      <p><b>Profes.</b> Deben ser mayores de edad, tener foto real, superar la videollamada y presentar el certificado negativo de delitos de naturaleza sexual. Se paga a las 48 horas de cada clase.</p></section>
+<main>
+  <section class="cab-legal">
+    <div class="rejilla" aria-hidden="true"></div>
+    <div class="halo-caja halo" aria-hidden="true"></div>
+    <div class="envoltura">
+      <p class="pildora"><span data-descifra>Legal</span></p>
+      <h1 data-palabras>Lo legal, claro<i class="punto-h1" aria-hidden="true"></i></h1>
+      <p class="suave entra aparece" style="--retraso:.3s">Quién somos, qué datos usamos y para qué, y las reglas del servicio. Sin letra pequeña.</p>
+    </div>
+  </section>
+  <div class="envoltura legal">
+    <nav class="indice" aria-label="Apartados"><a href="#aviso"><span>01</span>Aviso legal</a><a href="#privacidad"><span>02</span>Privacidad</a><a href="#cookies"><span>03</span>Cookies</a><a href="#terminos"><span>04</span>Términos</a></nav>
+    <div class="texto">
+      <p class="pendiente aparece"><span><b>Borrador pendiente de revisión</b> por un gestor o abogado antes de publicar. Los huecos grises se rellenan cuando la empresa tenga nombre y datos registrales.</span></p>
+      <section id="aviso"><span class="num">01</span><h2>Aviso legal</h2>
+        <p>Titular: <span class="hueco-dato">razón social</span> · NIF <span class="hueco-dato">B-00000000</span> · domicilio <span class="hueco-dato">dirección, Madrid</span> · correo <span class="hueco-dato">hola@dominio.es</span>.</p>
+        <p>La web pone en contacto a familias y alumnos con profes particulares y gestiona el pago de las clases. Los profes trabajan por su cuenta: no son empleados de la plataforma.</p></section>
+      <section id="privacidad"><span class="num">02</span><h2>Privacidad</h2>
+        <p>Tratamos solo los datos necesarios para que funcione el servicio: nombre, correo, barrio aproximado, cursos de los hijos, mensajes y pagos. El DNI solo lo vemos en la videollamada y no lo guardamos. El certificado de delitos sexuales y el título nos los mandas a gestion@clasuno.com: los revisamos, anotamos que están comprobados y borramos el correo.</p>
+        <p>Los datos de menores los facilita su madre, padre o tutor, que es quien abre la cuenta. Puedes acceder, corregir o borrar tus datos escribiendo a <span class="hueco-dato">privacidad@dominio.es</span>. Los datos se guardan en servidores de la Unión Europea (Fráncfort).</p>
+        <p><b>Lista de espera.</b> Si te apuntas antes de la apertura, usamos tu correo, tu barrio, el curso y las asignaturas solo para avisarte de la apertura y saber dónde hacen falta profes. Te puedes borrar cuando quieras escribiéndonos.</p>
+        <p><b>Correos.</b> Te escribimos para lo que hace falta en tu cuenta y en tus clases (confirmar el correo, solicitudes, clases aceptadas, mensajes, informes, recordatorios). Los que no son imprescindibles los eliges en Panel → Ajustes → Avisos. La publicidad (novedades y ofertas) solo te llega si la marcas tú, como mucho una vez al mes, y cada correo lleva un enlace para darte de baja.</p>
+        <p><b>Quién nos ayuda (encargados del tratamiento).</b> Supabase (base de datos, cuentas y archivos; servidores en la UE). Brevo (Sendinblue SAS, Francia; servidores en la UE), para mandar los correos. Anthropic, para el corrector de deberes, el informe por voz y leer la nota de una foto: recibe la foto o el texto que envías en ese momento para devolver la corrección y no lo usa para entrenar sus modelos; puede implicar una transferencia internacional con las garantías del RGPD (cláusulas contractuales tipo). Las fotos de los deberes no se guardan en ClasUno. Para que la web cargue, tu navegador pide letras a Google Fonts, librerías a jsDelivr y cdnjs, fotos a Unsplash y el plano a Esri (ArcGIS): esos servicios ven tu dirección IP.</p>
+        <p><b>Cuánto tiempo.</b> Mientras tengas la cuenta. Si la borras, eliminamos tus datos en un plazo de 30 días, salvo lo que la ley obliga a guardar (por ejemplo, facturas, 6 años). Los datos de la lista de espera se borran a los 12 meses si no creas cuenta.</p></section>
+      <section id="cookies"><span class="num">03</span><h2>Cookies</h2>
+        <p>Usamos solo lo necesario para mantener tu sesión iniciada y recordar tus preferencias (tema claro u oscuro, profes guardados), guardado en tu propio navegador. No usamos cookies de publicidad ni de analítica. Si en el futuro añadimos analítica, te pediremos permiso antes.</p></section>
+      <section id="terminos"><span class="num">04</span><h2>Términos de uso</h2>
+        <p><b>Sin cuotas.</b> Registrarse, buscar y escribir es gratis. La plataforma cobra una comisión sobre cada clase pagada en la web: 15 % en las 5 primeras clases entre el mismo profe y la misma familia, 10 % de la 6 a la 20 y 5 % desde la 21.</p>
+        <p><b>Primera clase a prueba.</b> Si la familia avisa en las 24 horas siguientes de que no encaja, se le devuelve el importe y la plataforma paga al profe el 50 %. Una vez por profe y familia.</p>
+        <p><b>Cancelaciones.</b> Gratis hasta 24 horas antes; después se paga el 50 %. Si cancela el profe, se devuelve todo.</p>
+        <p><b>Profes.</b> Deben ser mayores de edad, tener foto real, superar la videollamada y presentar el certificado negativo de delitos de naturaleza sexual. Se paga a las 48 horas de cada clase.</p></section>
+    </div>
   </div>
 </main>
 <script src="assets/datos.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
+<script>
+// Índice: marca el apartado que se está leyendo
+(() => {
+  const enlaces = [...document.querySelectorAll('.indice a')];
+  const marcar = id => enlaces.forEach(a => a.setAttribute('aria-current', a.hash === '#' + id ? 'true' : 'false'));
+  const io = new IntersectionObserver(es => { es.filter(e => e.isIntersecting).forEach(e => marcar(e.target.id)); }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('.texto section[id]').forEach(s => io.observe(s));
+  marcar((location.hash || '#aviso').slice(1));
+})();
+</script>
 </body>
 </html>

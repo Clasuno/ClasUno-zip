@@ -5,71 +5,197 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Crear perfil de profe</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1211" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
-.alta{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px;padding:36px 0 80px;align-items:start}
-.alta>div{overflow-x:clip}
-.recorrido{display:flex;align-items:center;margin:6px 0 30px;position:relative}
-.recorrido::before{content:"";position:absolute;left:14px;right:14px;top:50%;height:3px;background:repeating-linear-gradient(90deg,var(--linea) 0 8px,transparent 8px 14px)}
-.recorrido .avance{position:absolute;left:14px;top:50%;height:3px;background:var(--butano);transition:width .5s cubic-bezier(.2,.8,.2,1);transform:translateY(-0px)}
-.parada-r{position:relative;z-index:1;flex:1;display:flex;justify-content:center}
-.parada-r:first-of-type{justify-content:flex-start}.parada-r:last-of-type{justify-content:flex-end}
-.parada-r span{width:30px;height:30px;border-radius:50%;background:var(--papel);border:2px solid var(--linea);display:grid;place-items:center;font-family:var(--mono);font-size:12px;transition:all .3s}
-.parada-r.hecha span{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
-.parada-r.actual span{background:var(--butano);border-color:var(--tinta);color:#fff;transform:scale(1.25)}
-.paso-alta{display:none;padding:30px}
-.paso-alta.ver{display:block;animation:entraPaso .45s cubic-bezier(.2,.8,.2,1)}
-@keyframes entraPaso{from{opacity:0;transform:translateX(30px)}}
-.paso-alta h2{font-size:var(--t-seccion);margin-bottom:6px}
+/* ---------- Alta de profe: 7 pasos con la ficha en vivo al lado ---------- */
+.alta{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:clamp(28px,4vw,56px);padding:clamp(28px,5vw,56px) 0 90px;align-items:start}
+.alta>div{overflow-x:clip;min-width:0}
+.alta-tit{font-size:var(--t-app);letter-spacing:-.055em;line-height:1;margin:2px 0 14px}
+/* Recorrido: una línea que se va llenando de luz y una parada por paso */
+.recorrido{--fin:30px;position:relative;display:flex;align-items:flex-start;margin:22px 0 30px;padding-bottom:22px}
+.recorrido::before{content:"";position:absolute;left:15px;right:15px;top:14px;height:2px;border-radius:2px;background:var(--linea-2)}
+.recorrido .avance{position:absolute;left:15px;top:14px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--butano-2),var(--butano));box-shadow:0 0 14px var(--brillo);transition:width .8s var(--sal)}
+.recorrido .avance::after{content:"";position:absolute;right:-3px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--butano-2);box-shadow:0 0 12px 3px var(--brillo)}
+.parada-r{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;gap:8px}
+.parada-r:first-of-type{align-items:flex-start}.parada-r:last-of-type{align-items:flex-end}
+.parada-r span{position:relative;width:30px;height:30px;border-radius:50%;background:var(--papel);border:1.5px solid var(--linea-2);display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:var(--tinta-2);
+  transition:background .4s var(--sal),border-color .4s,color .3s,transform .5s var(--rebote),box-shadow .4s}
+.parada-r small{position:absolute;top:38px;font-size:12px;font-weight:550;color:var(--tinta-2);white-space:nowrap;transition:color .3s,opacity .3s}
+.parada-r:first-of-type small{left:0}.parada-r:last-of-type small{right:0}
+.parada-r.hecha span{background:var(--butano-claro);border-color:color-mix(in srgb,var(--butano) 60%,transparent);color:transparent}
+.parada-r.hecha span::after{content:"";position:absolute;width:10px;height:5px;border:solid var(--butano);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg);animation:marcaOk .45s var(--rebote) both}
+@keyframes marcaOk{from{transform:translateY(-1px) rotate(-45deg) scale(0)}}
+.parada-r.actual span{background:var(--butano);border-color:var(--butano);color:var(--butano-t);font-weight:600;transform:scale(1.18);box-shadow:0 0 0 5px color-mix(in srgb,var(--butano) 18%,transparent),0 0 24px var(--brillo)}
+.parada-r.actual span::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--butano);animation:latePaso 2s var(--sal) infinite}
+@keyframes latePaso{0%{opacity:.7;transform:scale(.9)}100%{opacity:0;transform:scale(1.6)}}
+.parada-r.actual small{color:var(--tinta)}
+.parada-r.hecha small{color:var(--tinta-2)}
+.parada-r[role="button"]{cursor:pointer}
+/* Cada paso: tarjeta que entra deslizándose (hacia la izquierda al avanzar, hacia la derecha al volver) */
+.paso-alta{display:none;position:relative;padding:clamp(22px,3.4vw,36px);overflow:clip}
+.paso-alta.ver{display:block;animation:entraPaso .6s var(--sal) both}
+#form[data-dir="atras"] .paso-alta.ver{animation-name:entraPasoAtras}
+@keyframes entraPaso{from{opacity:0;transform:translateX(48px);filter:blur(6px)}}
+@keyframes entraPasoAtras{from{opacity:0;transform:translateX(-48px);filter:blur(6px)}}
+/* Número grande del paso, de fondo */
+.paso-alta::after{content:"0" attr(data-paso);position:absolute;right:clamp(16px,3vw,30px);top:clamp(10px,2vw,18px);font-family:var(--mono);font-size:clamp(44px,6vw,64px);font-weight:500;letter-spacing:-.06em;line-height:1;color:color-mix(in srgb,var(--tinta) 7%,transparent);pointer-events:none}
+.paso-alta h2{font-size:var(--t-seccion);margin-bottom:6px;padding-right:70px}
+.paso-alta>p.suave{max-width:560px}
+/* Lo de dentro sube en cascada */
+.paso-alta.ver>*,.paso-alta.ver .campos>*{animation:subePaso .6s var(--sal) both}
+.paso-alta.ver>:nth-child(2){animation-delay:.05s}.paso-alta.ver>:nth-child(3){animation-delay:.1s}.paso-alta.ver>:nth-child(4){animation-delay:.15s}.paso-alta.ver>:nth-child(n+5){animation-delay:.2s}
+.paso-alta.ver .campos>:nth-child(1){animation-delay:.12s}.paso-alta.ver .campos>:nth-child(2){animation-delay:.17s}.paso-alta.ver .campos>:nth-child(3){animation-delay:.22s}.paso-alta.ver .campos>:nth-child(4){animation-delay:.27s}.paso-alta.ver .campos>:nth-child(n+5){animation-delay:.32s}
+@keyframes subePaso{from{opacity:0;transform:translateY(12px)}}
 .campos{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
 .campos .ancho{grid-column:1/-1}
-.navegacion{display:flex;justify-content:space-between;gap:12px;margin-top:28px;align-items:center}
-.subir-foto{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:center;margin-top:24px}
-.foto-circulo{width:150px;height:150px;border-radius:50%;border:2.5px dashed var(--tinta);display:grid;place-items:center;background:var(--papel-2) center/cover no-repeat;cursor:pointer;text-align:center;font-size:13px;color:var(--tinta-2);padding:10px}
-.foto-circulo.con{border-style:solid;color:transparent}
-.lista-tit{max-height:210px;overflow:auto;border:1px solid var(--linea-2);border-top:0;border-radius:0 0 10px 10px;background:var(--hoja);display:none}
-.lista-tit.ver{display:block}
-.lista-tit button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-bottom:1px dashed var(--linea)}
-.lista-tit button:hover,.lista-tit button:focus{background:var(--papel-2)}
+.paso-alta .campo>span,.paso-alta .campo>label{transition:color .25s}
+.paso-alta .campo:focus-within>span,.paso-alta .campo:focus-within>label{color:var(--butano)}
+.paso-alta .entrada{border-radius:14px}
+.etq-sec{font-weight:600;margin:24px 0 10px;letter-spacing:-.01em}
+/* Navegación: abajo, fija en el móvil para no tener que buscarla */
+.navegacion{display:flex;justify-content:space-between;gap:12px;margin-top:24px;align-items:center}
+.navegacion .mono{font-family:var(--mono);font-size:13px;color:var(--tinta-2)}
+#sigue{min-width:150px}
+#sigue .fl{display:inline-block;transition:transform .35s var(--sal)}
+#sigue:hover .fl{transform:translateX(4px)}
+#sigue:disabled::before{content:"";width:15px;height:15px;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor;animation:corrGira .7s linear infinite}
+#form .error:not(:empty){padding:10px 14px;border-radius:12px;color:var(--tomate);background:color-mix(in srgb,var(--tomate) 10%,transparent);border:1px solid color-mix(in srgb,var(--tomate) 28%,transparent);animation:subePaso .35s var(--sal)}
+/* Foto */
+.subir-foto{display:grid;grid-template-columns:160px 1fr;gap:26px;align-items:center;margin-top:24px}
+.foto-circulo{position:relative;width:160px;height:160px;border-radius:50%;display:grid;place-items:center;background:var(--papel-2) center/cover no-repeat;cursor:pointer;text-align:center;font-size:13px;color:var(--tinta-2);padding:14px;
+  border:1.5px dashed var(--linea-2);transition:border-color .3s,box-shadow .4s var(--sal),transform .4s var(--sal)}
+.foto-circulo::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid transparent;transition:border-color .3s,transform .5s var(--sal)}
+.foto-circulo:hover,.foto-circulo:focus-visible{border-color:var(--butano);color:var(--tinta);box-shadow:0 0 40px -10px var(--brillo);transform:scale(1.03)}
+.foto-circulo:hover::before{border-color:color-mix(in srgb,var(--butano) 35%,transparent);transform:scale(1.04)}
+.foto-circulo.con{border-style:solid;border-color:var(--butano);color:transparent;animation:fotoPuesta .6s var(--rebote)}
+@keyframes fotoPuesta{from{transform:scale(.85);opacity:.3}}
+.consejos-foto{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}
+.consejos-foto li{display:flex;gap:10px;align-items:center}
+.consejos-foto i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;flex:none;background:var(--butano-claro);color:var(--butano)}
+.consejos-foto .no i{background:var(--tomate-claro);color:var(--tomate)}
+/* Titulaciones */
+.lista-tit{max-height:220px;overflow:auto;border:1px solid var(--linea-2);border-top:0;border-radius:0 0 14px 14px;background:var(--hoja);display:none;box-shadow:var(--sombra-alta)}
+.lista-tit.ver{display:block;animation:subePaso .3s var(--sal)}
+.lista-tit button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:11px 14px;border-bottom:1px solid var(--linea);transition:background .15s,padding .2s var(--sal)}
+.lista-tit button:hover,.lista-tit button:focus{background:var(--butano-claro);padding-left:18px}
+/* Cursos y videollamada: píldoras */
 .casillas{display:flex;flex-wrap:wrap;gap:8px}
 .casilla{position:relative}
 .casilla input{position:absolute;opacity:0}
-.casilla span{display:inline-block;border:1px solid var(--linea-2);border-radius:99px;padding:7px 14px;font-weight:650;font-size:14px;cursor:pointer;transition:all .15s}
-.casilla input:checked+span{background:var(--tinta);color:var(--papel)}
-.casilla input:focus-visible+span{outline:3px solid var(--butano)}
-.segmentado{display:flex;border:1px solid var(--linea-2);border-radius:10px;overflow:hidden;background:var(--hoja)}
-.segmentado button{flex:1;border:0;background:transparent;padding:12px 6px;font-weight:650}
-.segmentado button[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
-.semana{display:grid;grid-template-columns:34px repeat(6,1fr);gap:4px;font-size:12px;margin-top:10px;max-width:460px}
-.semana .d,.semana .h{font-family:var(--mono);color:var(--tinta-2);text-align:center}
-.hueco{height:30px;border-radius:6px;border:1.5px solid var(--linea);background:var(--hoja)}
-.hueco[aria-pressed="true"]{background:var(--ok);border-color:var(--tinta)}
-.opcion{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--linea-2);border-radius:12px;padding:14px;cursor:pointer;background:var(--hoja)}
+.casilla span{display:inline-block;border:1px solid var(--linea-2);border-radius:99px;padding:8px 15px;font-weight:600;font-size:14px;cursor:pointer;background:color-mix(in srgb,var(--papel-2) 60%,transparent);transition:background .25s,border-color .25s,color .25s,transform .3s var(--rebote),box-shadow .3s}
+.casilla span:hover{border-color:color-mix(in srgb,var(--tinta) 30%,var(--linea-2))}
+.casilla input:checked+span{background:var(--butano);border-color:var(--butano);color:var(--butano-t);box-shadow:0 8px 22px -12px var(--brillo);transform:scale(1.04)}
+.casilla input:focus-visible+span{outline:2px solid var(--butano);outline-offset:2px}
+.placas .placa-calle{transition:background .25s,border-color .25s,color .25s,transform .3s var(--rebote)}
+.placas .placa-calle[aria-pressed="true"]{transform:scale(1.04)}
+/* En persona / Online / Las dos: una píldora que se desliza */
+.segmentado{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border:1px solid var(--linea-2);border-radius:999px;background:color-mix(in srgb,var(--papel-2) 80%,transparent);box-shadow:var(--filo)}
+.segmentado::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 3);border-radius:999px;background:var(--placa);transition:transform .55s var(--rebote)}
+.segmentado:has([data-m="online"][aria-pressed="true"])::before{transform:translateX(100%)}
+.segmentado:has([data-m="ambas"][aria-pressed="true"])::before{transform:translateX(200%)}
+.segmentado button{position:relative;z-index:1;border:0;background:transparent;padding:11px 6px;border-radius:999px;font-weight:600;color:var(--tinta-2);transition:color .35s}
+.segmentado button[aria-pressed="true"]{color:var(--placa-t)}
+#zonaBloque:not([hidden]){animation:subePaso .5s var(--sal)}
+#mapaAlta{border-radius:18px;overflow:hidden}
+/* Precio */
+.paso-alta .precio-cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:22px}
+.paso-alta .precio-cab span{font-weight:600}
+#tPrecio{font-family:var(--f);font-size:clamp(34px,4vw,44px);font-weight:600;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;color:var(--butano)}
+input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin-top:10px;background:transparent;cursor:pointer;--v:27%}
+#precio::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--butano) var(--v),var(--linea-2) var(--v))}
+#precio::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--butano) var(--v),var(--linea-2) var(--v))}
+#precio::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--placa);border:3px solid var(--butano);box-shadow:0 0 0 6px color-mix(in srgb,var(--butano) 18%,transparent),0 0 24px var(--brillo);transition:transform .25s var(--rebote)}
+#precio::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--placa);border:3px solid var(--butano);box-shadow:0 0 0 6px color-mix(in srgb,var(--butano) 18%,transparent)}
+#precio:active::-webkit-slider-thumb{transform:scale(1.2)}
+#precio:focus-visible{outline:none}
+#precio:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 8px color-mix(in srgb,var(--butano) 30%,transparent)}
+.marca-grupos{display:flex;gap:10px;align-items:center;margin-top:18px;font-weight:600}
+.marca-grupos input,.paso-alta input[type=checkbox]{width:18px;height:18px;accent-color:var(--butano);flex:none}
+/* Horario: huecos que se encienden con un pequeño salto */
+.semana{display:grid;grid-template-columns:38px repeat(6,1fr);gap:5px;font-size:12px;margin-top:12px;max-width:480px}
+.semana .d,.semana .h{font-family:var(--mono);color:var(--tinta-2);text-align:center;align-self:center}
+.hueco{height:32px;border-radius:9px;border:1px solid var(--linea-2);background:color-mix(in srgb,var(--papel-2) 70%,transparent);transition:background .2s,border-color .2s,transform .35s var(--rebote),box-shadow .3s}
+.hueco:hover{border-color:color-mix(in srgb,var(--butano) 50%,var(--linea-2));transform:scale(1.06)}
+.hueco[aria-pressed="true"]{background:var(--butano);border-color:var(--butano);box-shadow:0 0 16px -4px var(--brillo);animation:huecoOn .4s var(--rebote)}
+@keyframes huecoOn{40%{transform:scale(1.18)}}
+/* Opciones (certificado, Kids) */
+.opcion{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--linea-2);border-radius:16px;padding:15px 16px;cursor:pointer;background:color-mix(in srgb,var(--papel-2) 70%,var(--hoja));transition:border-color .25s,background .25s,box-shadow .35s var(--sal),transform .25s var(--sal)}
+.opcion:hover{border-color:color-mix(in srgb,var(--tinta) 28%,var(--linea-2));transform:translateY(-1px)}
 .opcion+.opcion{margin-top:10px}
-.opcion:has(input:checked){box-shadow:0 0 0 2px var(--butano);border-color:var(--butano)}
-.aviso-kids{display:flex;gap:10px;align-items:flex-start;margin-top:22px;padding:14px 16px;border-radius:14px;font-size:14.5px;line-height:1.5;background:color-mix(in srgb,var(--sol) 16%,var(--hoja));border:1px solid color-mix(in srgb,var(--sol) 45%,var(--linea))}
+.opcion input{accent-color:var(--butano);width:18px;height:18px;margin-top:3px;flex:none}
+.opcion:has(input:checked){border-color:var(--butano);background:color-mix(in srgb,var(--butano-claro) 60%,var(--hoja));box-shadow:0 0 0 1px var(--butano),0 14px 34px -18px var(--brillo)}
+.aviso-kids{display:flex;gap:10px;align-items:flex-start;margin-top:22px;padding:14px 16px;border-radius:14px;font-size:14.5px;line-height:1.5;background:color-mix(in srgb,var(--sol) 10%,var(--hoja));border:1px solid color-mix(in srgb,var(--sol) 35%,var(--linea))}
 .aviso-kids .etiqueta{flex:none;margin-top:1px}
-.op-kids{background:color-mix(in srgb,var(--sol) 10%,var(--hoja))}
+.op-kids{background:color-mix(in srgb,var(--sol) 8%,var(--hoja));align-items:center}
 .op-kids input{margin-top:4px}
-.op-kids{align-items:center}
 .mini-uno{flex:none;width:56px}
-.vista-previa{position:sticky;top:86px}
-.vista-previa .tarjeta-profe{pointer-events:none}
-.hecho{text-align:center;padding:60px 30px}
-.hecho .sello-ok{width:130px;height:130px;margin:0 auto 24px;border-radius:50%;border:3px solid var(--ok);display:grid;place-items:center;font-size:56px;color:var(--ok);animation:sellar .6s cubic-bezier(.3,1.6,.5,1)}
-@keyframes sellar{from{transform:scale(2.4) rotate(-30deg);opacity:0}}
-@media (max-width:980px){.alta{grid-template-columns:minmax(0,1fr)}.vista-previa{position:static}}
-@media (max-width:560px){.campos{grid-template-columns:1fr}.subir-foto{grid-template-columns:1fr;justify-items:center}.paso-alta{padding:22px}}
+/* La ficha en vivo: se inclina con el ratón y brilla un momento al cambiar */
+.vista-previa{position:sticky;top:92px}
+.previa-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.previa-cab .pildora{font-size:12.5px;padding:5px 12px 5px 9px}
+.previa-cab .punto-vivo{width:7px;height:7px}
+.previa-marco{position:relative;border-radius:calc(var(--r) + 6px);padding:6px;background:linear-gradient(160deg,color-mix(in srgb,var(--butano) 22%,transparent),transparent 40%,color-mix(in srgb,var(--tinta) 6%,transparent));box-shadow:0 40px 80px -40px color-mix(in srgb,var(--butano) 40%,transparent)}
+.previa-marco::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 1px var(--butano),0 0 40px -6px var(--brillo);opacity:0}
+.previa-marco.cambio::after{animation:previaBrilla .9s var(--sal)}
+@keyframes previaBrilla{20%{opacity:.8}100%{opacity:0}}
+.vista-previa .tarjeta-profe{pointer-events:none;transform:translateZ(30px)}
+.previa-nota{font-size:13px;margin-top:14px;color:var(--tinta-2)}
+/* Hecho: un sello que se dibuja, confeti y la lista de lo siguiente */
+.hecho{position:relative;text-align:center;padding:clamp(40px,7vw,70px) clamp(20px,4vw,40px);overflow:hidden;animation:entraPaso .7s var(--sal) both}
+.hecho>h2{font-size:clamp(34px,5vw,56px)}
+.sello-ok{position:relative;width:128px;height:128px;margin:0 auto 26px;border-radius:50%;display:grid;place-items:center;background:var(--butano-claro);color:var(--butano);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--butano) 40%,transparent),0 0 80px -10px var(--brillo);animation:sellar .8s var(--rebote) both}
+.sello-ok svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sello-ok svg path{stroke-dasharray:1;stroke-dashoffset:1;animation:trazoOk .6s .45s var(--sal) forwards}
+.sello-ok::before,.sello-ok::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:1px solid var(--butano);opacity:0;animation:ondaOk 2.6s .7s var(--sal) infinite}
+.sello-ok::after{animation-delay:1.5s}
+@keyframes sellar{from{transform:scale(2.2) rotate(-25deg);opacity:0}}
+@keyframes trazoOk{to{stroke-dashoffset:0}}
+@keyframes ondaOk{0%{opacity:.7;transform:scale(.85)}100%{opacity:0;transform:scale(1.5)}}
+.confeti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confeti i{position:absolute;top:-14px;left:var(--x);width:8px;height:14px;border-radius:2px;background:var(--c,var(--butano));opacity:0;animation:cae 2.6s var(--d,0s) cubic-bezier(.25,.6,.45,1) forwards}
+.confeti i:nth-child(3n){border-radius:50%;width:9px;height:9px}
+@keyframes cae{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx,20px),520px) rotate(var(--r,540deg))}}
+.hecho .lz-lista{animation:subePaso .7s .5s var(--sal) both}
+/* Antes de abrir: cuenta atrás grande */
+.lz-pagina .lz-cuenta{gap:12px;margin-top:36px}
+.lz-pagina .lz-cuenta div{position:relative;min-width:96px;padding:16px 16px 12px;border-radius:18px;background:linear-gradient(180deg,var(--hoja-2),var(--hoja));box-shadow:var(--sombra)}
+.lz-pagina .lz-cuenta b{font-family:var(--mono);font-weight:500;font-size:clamp(38px,6vw,58px);letter-spacing:-.06em}
+.lz-pagina .lz-cuenta div:last-child b{animation:tic .5s var(--sal)}
+@keyframes tic{from{opacity:.25;transform:translateY(-6px);filter:blur(2px)}}
+.lz-pagina .lz-check li{animation:subePaso .6s var(--sal) both}
+.lz-pagina .lz-check li:nth-child(2){animation-delay:.08s}.lz-pagina .lz-check li:nth-child(3){animation-delay:.16s}.lz-pagina .lz-check li:nth-child(4){animation-delay:.24s}
+@media (max-width:1080px){
+  .alta{grid-template-columns:minmax(0,1fr)}
+  .vista-previa{position:static}
+  .vista-previa .previa-nota{display:none}
+  .navegacion{position:sticky;bottom:calc(100px + env(safe-area-inset-bottom));z-index:5;padding:8px;border-radius:999px;border:1px solid var(--linea);
+    background:color-mix(in srgb,var(--hoja) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);box-shadow:var(--sombra-alta)}
+  .navegacion .boton{padding:11px 18px}
+}
+@media (max-width:640px){
+  .parada-r small{display:none}
+  .parada-r.actual small{display:block;position:absolute;left:50%;transform:translateX(-50%)}
+  .parada-r:first-of-type.actual small{left:0;transform:none}.parada-r:last-of-type.actual small{left:auto;right:0;transform:none}
+  .parada-r span{width:26px;height:26px;font-size:11px}
+  .recorrido{--fin:26px}
+  .recorrido::before,.recorrido .avance{top:12px;left:13px}
+  .recorrido::before{right:13px}
+}
+@media (max-width:560px){.campos{grid-template-columns:1fr}.subir-foto{grid-template-columns:1fr;justify-items:center}.paso-alta h2{padding-right:56px}
+  .navegacion{padding:6px;gap:8px}.navegacion #pasoTxt{display:none}.navegacion .boton{white-space:nowrap;padding:11px 16px;font-size:15px}.navegacion #sigue{min-width:0;flex:1}}
+@media (prefers-reduced-motion:reduce){.sello-ok svg path{stroke-dashoffset:0}.confeti{display:none}}
 </style>
 </head>
 <body>
 <main class="envoltura alta">
   <div>
     <p class="kicker">Crear perfil de profe</p>
+    <h1 class="alta-tit" data-palabras>Tu ficha de profe, en <span class="clave">5 minutos</span>.</h1>
     <p class="alta-intro"><b>Unos 5 minutos.</b> Ahora solo lo imprescindible: la foto, el «Sobre ti» y el horario los puedes completar después desde tu panel. <span class="sello-fundador">★ Si entras antes de abrir, eres profe fundador</span></p>
     <div class="recorrido" id="recorrido"><i class="avance" id="avance"></i></div>
     <form id="form" novalidate>
@@ -89,7 +215,7 @@
         <div class="subir-foto">
           <label class="foto-circulo" id="fotoCirculo" tabindex="0">Pulsa para subir<br>una foto tuya<input type="file" accept="image/*" id="foto" class="oculto"></label>
           <div class="pila">
-            <p>✓ De frente y con buena luz<br>✓ Solo tú, sin gafas de sol<br>✗ Sin logotipos ni dibujos</p>
+            <ul class="consejos-foto"><li><i>✓</i>De frente y con buena luz</li><li><i>✓</i>Solo tú, sin gafas de sol</li><li class="no"><i>✗</i>Sin logotipos ni dibujos</li></ul>
             <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="cara" style="margin-top:5px"> <span>Confirmo que en la foto se me ve la cara y soy yo.</span></label>
           </div>
         </div>
@@ -110,9 +236,9 @@
       <section class="hoja paso-alta" data-paso="4">
         <h2>Qué enseñas</h2><p class="suave">Elige las asignaturas y los cursos que dominas de verdad.</p>
         <label class="opcion op-kids" style="margin-top:20px"><input type="checkbox" id="kids"><span class="mini-uno" id="miniUno"></span><span><b>Quiero dar clases ClasUno Kids</b> <span class="etiqueta kids">Kids</span><br><span class="suave">Niños de 1º a 6º de Primaria: deberes, lectura, mates e inglés. Basta con Bachillerato o Grado Medio. Al marcarlo, se marca «Primaria» en los cursos.</span></span></label>
-        <p style="font-weight:650;margin:22px 0 10px">Asignaturas</p>
+        <p class="etq-sec">Asignaturas</p>
         <div class="placas" id="asigs"></div>
-        <p style="font-weight:650;margin:22px 0 10px">Cursos</p>
+        <p class="etq-sec">Cursos</p>
         <div class="casillas" id="niveles"></div>
         <div class="campos">
           <label class="campo ancho"><span>Frase de presentación <span class="opcional">opcional</span> <span class="suave" id="cCorta">0/120</span></span><input class="entrada" name="corta" maxlength="120" placeholder="p. ej. Matemáticas de ESO con ejercicios graduados y mucha paciencia."></label>
@@ -128,20 +254,20 @@
 
       <section class="hoja paso-alta" data-paso="6">
         <h2>Precio y horario</h2><p class="suave">Puedes cambiarlo cuando quieras.</p>
-        <label class="campo" style="margin-top:22px"><span>Precio por hora: <b id="tPrecio">18 €</b></span><input type="range" name="precio" id="precio" min="10" max="40" value="18"></label>
+        <label class="campo"><span class="precio-cab"><span>Precio por hora</span><b id="tPrecio">18 €</b></span><input type="range" name="precio" id="precio" min="10" max="40" value="18"></label>
         <p class="ayuda" id="precioAyuda"></p>
-        <label style="display:flex;gap:10px;align-items:center;margin-top:18px;font-weight:650"><input type="checkbox" name="grupos" id="grupos" checked> Acepto grupos de estudio (2–4 alumnos de la misma zona y curso)</label>
+        <label class="marca-grupos"><input type="checkbox" name="grupos" id="grupos" checked> Acepto grupos de estudio (2–4 alumnos de la misma zona y curso)</label>
         <p class="ayuda" id="grupoAyuda"></p>
-        <p style="font-weight:650;margin-top:22px">Cuándo sueles estar libre <span class="opcional">puedes ponerlo luego</span> <span class="suave" style="font-weight:400">(pulsa los huecos)</span></p>
+        <p class="etq-sec" style="margin-bottom:0">Cuándo sueles estar libre <span class="opcional">puedes ponerlo luego</span> <span class="suave" style="font-weight:400">(pulsa los huecos)</span></p>
         <div class="semana" id="semana"></div>
       </section>
 
       <section class="hoja paso-alta" data-paso="7">
         <h2>Lo último</h2><p class="suave">Antes de publicar tu ficha hacemos una videollamada de 15 minutos y revisamos tu certificado. Si ahora no sabes qué marcar, déjalo: te escribimos.</p>
-        <p style="font-weight:650;margin:22px 0 10px">Certificado negativo de delitos de naturaleza sexual <span class="opcional">opcional ahora</span></p>
+        <p class="etq-sec">Certificado negativo de delitos de naturaleza sexual <span class="opcional">opcional ahora</span></p>
         <label class="opcion"><input type="radio" name="cert" value="tengo"> <span><b>Ya lo tengo</b><br><span class="suave">Al terminar el alta nos lo mandas a <b>gestion@clasuno.com</b>. Lo revisamos y borramos el correo.</span></span></label>
         <label class="opcion"><input type="radio" name="cert" value="pedir"> <span><b>Lo pido ahora</b><br><span class="suave">Es gratis y se pide en la sede electrónica del Ministerio de Justicia. Suele llegar al momento.</span></span></label>
-        <p style="font-weight:650;margin:22px 0 4px">Videollamada de 15 minutos <span class="opcional">opcional ahora</span></p><p class="suave" style="font-size:14px;margin-bottom:10px">Elige cuándo te viene mejor. Te confirmamos la hora y el enlace por correo.</p>
+        <p class="etq-sec" style="margin-bottom:4px">Videollamada de 15 minutos <span class="opcional">opcional ahora</span></p><p class="suave" style="font-size:14px;margin-bottom:10px">Elige cuándo te viene mejor. Te confirmamos la hora y el enlace por correo.</p>
         <div class="casillas" id="videollamada"></div>
         <label style="display:flex;gap:10px;align-items:flex-start;margin-top:22px"><input type="checkbox" name="terminos" style="margin-top:5px"> <span>Acepto los <a href="legal.html#terminos">términos para profes</a> y la <a href="legal.html#privacidad">política de privacidad</a>.</span></label>
       </section>
@@ -150,11 +276,12 @@
       <div class="navegacion">
         <button class="boton sec" type="button" id="atras">← Atrás</button>
         <span class="mono suave" id="pasoTxt">Paso 1 de 7</span>
-        <button class="boton" type="button" id="sigue">Siguiente →</button>
+        <button class="boton iman" type="button" id="sigue">Siguiente →</button>
       </div>
     </form>
     <section class="hoja hecho" id="hecho" hidden>
-      <div class="sello-ok">✓</div>
+      <div class="confeti" aria-hidden="true"></div>
+      <div class="sello-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19.5 7" pathLength="1"/></svg></div>
       <h2>¡Perfil enviado!</h2>
       <p class="suave" style="font-size:18px;margin:14px auto 0;max-width:520px" id="hechoTxt"></p>
       <p style="margin-top:26px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="boton" href="panel.html?rol=profe">Ir a mi panel</a><a class="boton sec" href="index.html">Volver al inicio</a></p>
@@ -162,9 +289,9 @@
   </div>
 
   <aside class="vista-previa">
-    <p class="mono suave" style="margin-bottom:10px">Así te verán las familias</p>
-    <div id="previa"></div>
-    <p class="suave" style="font-size:13px;margin-top:12px">Tu perfil queda «pendiente» hasta la videollamada. Si luego cambias la titulación, vuelve a revisión.</p>
+    <div class="previa-cab"><span class="mono suave">Así te verán las familias</span><span class="pildora"><span class="punto-vivo" aria-hidden="true"></span>En directo</span></div>
+    <div class="previa-marco inclina" id="previaMarco" data-grados="9"><div id="previa"></div></div>
+    <p class="previa-nota">Tu perfil queda «pendiente» hasta la videollamada. Si luego cambias la titulación, vuelve a revisión.</p>
   </aside>
 </main>
 
@@ -182,8 +309,8 @@
   if (!LANZA.altasAbiertas()) {
     document.title = 'Altas de profes · ClasUno';
     $('main.alta').outerHTML = `<main class="envoltura lz-pagina" style="padding:clamp(48px,8vw,100px) 20px 80px">
-      <p class="kicker">Para profes</p>
-      <h1 style="font-family:var(--serif);font-weight:700;font-size:clamp(40px,6vw,76px);letter-spacing:-.03em;line-height:1.02;max-width:860px">Las altas de profes abren el ${U.esc(LANZA.altas)}.</h1>
+      <p class="pildora aparece" style="margin-bottom:20px"><span class="punto-vivo" aria-hidden="true"></span>Para profes</p>
+      <h1 class="t-pagina" data-palabras style="max-width:900px">Las altas de profes abren el ${U.esc(LANZA.altas)}.</h1>
       <p class="lz-sub">Los que entren antes de que abramos al público (el ${U.esc(LANZA.fecha)}) serán <b>profes fundadores</b>: comisión mínima del 5 % los primeros meses, sello en su ficha y primeros en su barrio.</p>
       <div class="lz-cuenta" id="cuentaAltas" aria-label="Tiempo que falta para abrir las altas"></div>
       <div class="hoja lz-camino" style="margin-top:34px;max-width:760px"><h2 style="font-size:26px">Ten esto preparado (10 minutos)</h2>
@@ -209,7 +336,8 @@
   const est = { asig: [], niveles: [], modo: 'ambas', zona: null, libre: [], foto: null, video: null };
 
   // Recorrido
-  $('#recorrido').insertAdjacentHTML('beforeend', Array.from({ length: TOTAL }, (_, i) => `<div class="parada-r"><span>${i + 1}</span></div>`).join(''));
+  const NOMBRE_PASO = ['Tú', 'Foto', 'Estudios', 'Qué enseñas', 'Dónde', 'Precio', 'Lo último'];
+  $('#recorrido').insertAdjacentHTML('beforeend', Array.from({ length: TOTAL }, (_, i) => `<div class="parada-r"><span>${i + 1}</span><small>${NOMBRE_PASO[i]}</small></div>`).join(''));
 
   // Asignaturas y niveles
   $('#asigs').innerHTML = D.ASIG.map(a => U.placa(a)).join('');
@@ -275,6 +403,7 @@
   const precioTxt = () => {
     const p = +form.precio.value;
     $('#tPrecio').textContent = p + ' €';
+    form.precio.style.setProperty('--v', ((p - form.precio.min) / (form.precio.max - form.precio.min) * 100) + '%');
     $('#precioAyuda').textContent = `Con la comisión que baja te llegan ${(p * .85).toFixed(2).replace('.', ',')} € por hora al principio y ${(p * .95).toFixed(2).replace('.', ',')} € a partir de la clase 21 con cada familia.${$('#kids').checked ? ' Para las clases Kids (Primaria) te recomendamos entre 10 y 15 € la hora.' : ''}`;
     $('#grupoAyuda').textContent = form.grupos.checked ? `En un grupo de 3, cada familia pagaría ${D.precioGrupo(p, 3)} € y tú cobrarías ${D.precioGrupo(p, 3) * 3} € por hora.` : '';
     previa();
@@ -296,6 +425,8 @@
     let html = U.tarjetaProfe(p).replace(/<button class="fav"[\s\S]*?<\/button>/, '').replace(/<p class="acciones-tarjeta">[\s\S]*?<\/p>/, '');
     if (est.foto) html = html.replace(/<span class="cara "[^>]*>[^<]*<\/span>/, `<span class="cara" style="background:url(${est.foto}) center/cover"></span>`);
     $('#previa').innerHTML = html;
+    // Un destello breve en el marco: se ve que la ficha ha cambiado
+    const mc = $('#previaMarco'); mc.classList.remove('cambio'); void mc.offsetWidth; mc.classList.add('cambio');
   }
 
   // Validación por paso
@@ -319,10 +450,10 @@
   };
 
   function ir(n) {
-    paso = n;
+    form.dataset.dir = n < paso ? 'atras' : 'adelante'; paso = n;
     document.querySelectorAll('.paso-alta').forEach(s => s.classList.toggle('ver', +s.dataset.paso === n));
     document.querySelectorAll('.parada-r').forEach((s, i) => { s.classList.toggle('hecha', i + 1 < n); s.classList.toggle('actual', i + 1 === n); });
-    $('#avance').style.width = `calc((100% - 28px) * ${(n - 1) / (TOTAL - 1)})`;
+    $('#avance').style.width = `calc((100% - var(--fin, 30px)) * ${(n - 1) / (TOTAL - 1)})`;
     $('#pasoTxt').textContent = `Paso ${n} de ${TOTAL}`;
     $('#atras').style.visibility = n === 1 ? 'hidden' : 'visible';
     $('#sigue').textContent = n === TOTAL ? 'Crear mi perfil' : n === 2 && !est.foto ? 'Seguir sin foto →' : 'Siguiente →';
@@ -361,7 +492,11 @@
     else $('#hechoTxt').insertAdjacentHTML('afterend', `<div class="lz-lista" style="text-align:left;max-width:560px;margin:24px auto 0"><h2>Siguiente paso: la verificación</h2>
       <p class="suave" style="margin-top:6px">Manda a <b>gestion@clasuno.com</b> el certificado negativo de delitos sexuales y tu título o matrícula. Tu DNI lo enseñas en la videollamada.</p>
       <p class="lz-pie"><a class="boton peq" href="${U.correoVerificacion({ nombre: [form.nombre.value.trim(), form.apellidos.value.trim()].join(' ').trim(), email: form.correo.value.trim() })}">Enviar los documentos</a></p></div>`);
+    // Confeti con los colores de la marca (se queda quieto si el sistema pide menos movimiento)
+    const COL = ['var(--butano)', 'var(--butano-2)', 'var(--sol)', 'var(--tomate)', 'var(--boli)'];
+    $('#hecho .confeti').innerHTML = Array.from({ length: 34 }, (_, i) => `<i style="--x:${(Math.random() * 100).toFixed(1)}%;--c:${COL[i % COL.length]};--d:${(Math.random() * .6).toFixed(2)}s;--dx:${Math.round(Math.random() * 160 - 80)}px;--r:${Math.round(Math.random() * 900 - 450)}deg"></i>`).join('');
     $('#hecho').hidden = false;
+    scrollTo({ top: 0, behavior: 'smooth' });
     document.querySelectorAll('.parada-r').forEach(s => s.classList.add('hecha'));
   };
   $('#atras').onclick = () => paso > 1 && ir(paso - 1);
