@@ -8,6 +8,12 @@ Plataforma de clases particulares (profes y familias, Madrid). Web estática en 
 3. **No trabajes nunca en la carpeta `iberail`** ni en ningún otro proyecto de `Aa - carpeta-agencia`. Es otro negocio. No se lee, no se copia, no se edita.
 4. **Contraseñas y claves nunca en el chat ni en GitHub**: ni la contraseña de la base de datos, ni la clave `service_role`, ni archivos `.env`. La única clave que puede ir en el código es la pública (`sb_publishable_…`) de `web/assets/supa.js`.
 5. No se pasan zips: todo va por el repositorio.
+6. **Al terminar cada sesión de trabajo**, vuelve a traer lo de GitHub. Si el compañero ha subido cambios mientras tanto, combínalos con los tuyos (sin perder nada de ninguno; si chocan en las mismas líneas, junta las dos versiones y avisa) y sube una sola versión con todo. Si no hay cambios suyos, sube igualmente la versión nueva. Así en GitHub siempre está la última versión buena.
+
+## Reparto: Bruno hace los deploys, Supabase y Netlify
+**Bruno** se encarga de todo lo que se hace fuera del código: ejecutar SQL en Supabase (SQL Editor), desplegar las funciones de Supabase y poner sus *Secrets*, la configuración de Authentication, Netlify, Brevo, Codemagic y cualquier otro deploy o panel.
+- **Si trabajas con Bruno:** las tareas de Supabase, Netlify y deploys son para él. Mira en `PENDIENTE.md` → «Para Bruno» lo que tiene pendiente y, cuando lo haga, márcalo como hecho (✅ con la fecha) en `PENDIENTE.md` y en `LEEME.md`.
+- **Si trabajas con el otro socio:** no le pidas que ejecute SQL ni que despliegue. Al terminar, dile qué archivos tiene que pasarle a Bruno (por ejemplo `supabase/12-….sql`) y qué hacer con cada uno, recuérdale que se lo mande y añádelo a «Para Bruno» en `PENDIENTE.md`.
 
 ## Estructura
 - `web/` — la web (HTML + `assets/` con CSS y JS). Es lo que se publica.

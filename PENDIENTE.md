@@ -6,10 +6,19 @@ Supabase: los SQL del 1 al 10 están ejecutados (el 9 y el 10, el 1 de diciembre
 
 ---
 
+## Para Bruno
+Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los demás deploys (ver `CLAUDE.md` → «Reparto»). Lo suyo pendiente, con el detalle más abajo:
+- [ ] Supabase → SQL Editor: daros acceso de admin (`is_admin`) a los dos (apartado 1).
+- [ ] Supabase → Authentication → URL Configuration: Site URL y Redirect URLs de clasuno.com (apartado 1).
+- [ ] Corrector de deberes: `ANTHROPIC_API_KEY` en *Secrets* y volver a desplegar `corregir-deberes` (apartado 2).
+- [ ] Correos con Brevo: SMTP en Supabase, plantillas, `supabase/11-correos.sql` y función `correos` (apartado 2).
+
+---
+
 ## Lo que falta, por orden
 
 ### 1. Antes de mañana, miércoles 2 de diciembre, a las 12:00
-- [ ] **Netlify:** clasuno.com enseña todavía la página «soon». En app.netlify.com → sitio **clasuno** → *Site configuration* → *Build & deploy* → *Build settings*, poner **Base directory** vacío y **Publish directory** `web`. Guardar y, en *Deploys*, pulsar **Trigger deploy**. Sin esto los profes no pueden darse de alta.
+- [x] **Netlify** (comprobado el 2-dic-2026: clasuno.com ya enseña la web completa, no la página «soon»). Antes: clasuno.com enseñaba todavía la página «soon». En app.netlify.com → sitio **clasuno** → *Site configuration* → *Build & deploy* → *Build settings*, poner **Base directory** vacío y **Publish directory** `web`. Guardar y, en *Deploys*, pulsar **Trigger deploy**. Sin esto los profes no pueden darse de alta.
   - Si lo subís a mano con el zip (en *Deploys*, arrastrando `clasuno-web.zip`), funciona, pero los cambios siguientes no se publican solos: habría que subir otro zip cada vez. Por eso conviene dejar puesta la carpeta `web`.
 - [x] Supabase: `supabase/9-lanzamiento.sql` (hecho el 1 de diciembre).
 - [x] Supabase: `supabase/10-reservas-tras-apertura.sql` (hecho el 1 de diciembre).
