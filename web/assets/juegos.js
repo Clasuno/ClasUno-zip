@@ -32,7 +32,11 @@
     notas.forEach(([f, d, tipo = 'sine', vol = .13]) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .05); t += d * .7; });
   }
   const SON = { bien: () => tono([[660, .14], [880, .22]]), mal: () => tono([[220, .22, 'triangle', .12]]), pop: () => tono([[900 + Math.random() * 300, .09, 'sine', .1]]), carta: () => tono([[520, .06, 'triangle', .07]]),
-    fin: () => tono([[523, .16], [659, .16], [784, .16], [1047, .4]]), clic: () => tono([[440, .05, 'triangle', .05]]) };
+    fin: () => tono([[523, .16], [659, .16], [784, .16], [1047, .4]]), clic: () => tono([[440, .05, 'triangle', .05]]),
+    // El golpe suena más agudo cuanto más largo es el combo
+    golpe: c => tono([[480 + Math.min(c, 10) * 45, .06, 'square', .05], [740 + Math.min(c, 10) * 60, .14, 'sine', .12]]),
+    ko: () => tono([[392, .1, 'square', .06], [523, .1, 'square', .06], [659, .1, 'square', .06], [784, .34, 'square', .07]]) };
+  const CB = window.JUEGOS_COMBATE;
 
   // ---------- Voz: Uno lee en voz alta (español) y dice las palabras en inglés con acento inglés ----------
   const VOZ = 'speechSynthesis' in window;
@@ -122,7 +126,7 @@
         return `<li class="${abierto ? '' : 'cerrado'} ${i === sig ? 'toca' : ''} ${e ? 'hecho' : ''}" style="--n:${i}">
           <button type="button" data-g="${i}" ${abierto ? '' : 'disabled'} aria-label="Juego ${i + 1}: ${esc(g.titulo)}${abierto ? '' : ' (todavía cerrado)'}${e ? `, ${e} estrellas` : ''}">
             <span class="jg-nodo">${abierto ? g.e : '🔒'}</span>
-            <span class="jg-nodo-txt"><b>${i + 1}. ${g.titulo}</b><small>${e ? '⭐'.repeat(e) + '<span class="apagada">' + '⭐'.repeat(3 - e) + '</span>' : abierto ? (i === sig ? '¡Te toca!' : 'Abierto') : 'Termina el anterior'}</small></span>
+            <span class="jg-nodo-txt"><b>${i + 1}. ${g.titulo}</b><small>${e ? '⭐'.repeat(e) + '<span class="apagada">' + '⭐'.repeat(3 - e) + '</span>' + (recordDe(asig, i) ? ` <span class="jg-rec-mapa">🏅 ${CB.fmt(recordDe(asig, i))}</span>` : '') : abierto ? (i === sig ? '¡Te toca!' : 'Abierto') : 'Termina el anterior'}</small></span>
           </button></li>`; }).join('')}</ol>`,
       barraCon('asignaturas', `${EST.curso}º · ${A.nombre}`));
     decir(todo ? `¡Has hecho todo el camino de ${A.nombre}${nombre()}! Puedes repetir los juegos para conseguir más estrellas.` : sig === 0 ? A.hola + ' Empieza por el primer juego.' : `¡Ahora toca el juego ${sig + 1}: ${S[sig].titulo}!`, { animo: 'salta' });
@@ -141,6 +145,7 @@
         <p class="kicker">Juego ${i + 1} de 5 · ${TIPO_TXT[g.tipo]}</p>
         <h1>${g.titulo}</h1>
         <p class="jg-intro-txt">${intro}</p>
+        <p class="jg-reto"><span aria-hidden="true">👾</span> Cada acierto le quita vida a un monstruo. <b>Cuanto más rápido y más seguidas, más daño.</b>${recordDe(asig, i) ? `<br>🏅 Tu récord: <b>${CB.fmt(recordDe(asig, i))} puntos</b>` : ''}</p>
         <button type="button" class="boton jg-vamos" id="vamos">¡A jugar!</button>
       </div>`, barraCon('mapa', `${EST.curso}º · ${A.nombre}`));
     decir(intro, { voz: cfg.voz ? `${g.intro ? g.intro + ' ' : ''}${cfg.voz}` : intro, idioma: 'es', animo: 'salta' });
@@ -148,19 +153,46 @@
     $('#vamos').focus({ preventScroll: true });
   }
 
-  // 5. El juego
+  // 5. El juego: cada juego es un combate contra los monstruos del estudio (assets/juegos-combate.js)
+  const RAPIDO = ['⚡ ¡Rapidísimo!', '⚡ ¡Como un rayo!', '⚡ ¡Qué velocidad!', '⚡ ¡Zas! ¡Rapidísimo!'];
+  const totalDe = (g, cfg) => g.tipo === 'quiz' ? cfg.preguntas.length : g.tipo === 'burbujas' ? (cfg.meta || 8) : g.tipo === 'ordenar' ? cfg.rondas.length : g.tipo === 'parejas' ? cfg.pares.length : cfg.items.length;
   function jugar(asig, i, g, cfg) {
     const A = J.ASIGNATURAS.find(x => x.id === asig);
-    cambiar(`<div class="jg-progreso" aria-hidden="true"><i id="prog"></i></div><div class="jg-juego jg-tipo-${g.tipo}" id="juego" style="--c:${A.c}"></div>`, barraCon('mapa', `${g.e} ${g.titulo}`));
+    cambiar(`<div class="jg-pelea" id="pelea"></div><div class="jg-progreso" aria-hidden="true"><i id="prog"></i></div><div class="jg-juego jg-tipo-${g.tipo}" id="juego" style="--c:${A.c}"></div>`, barraCon('mapa', `${g.e} ${g.titulo}`));
+    // Los pequeños tienen más tiempo para el bonus de rapidez
+    const ritmo = EST.curso <= 2 ? 1.5 : EST.curso <= 4 ? 1.2 : 1;
+    const habla = g.tipo === 'quiz' || g.tipo === 'ordenar';
+    let vivo = true, terminado = false;
+    const cb = CB.crear({
+      el: $('#pelea'), total: totalDe(g, cfg), quieto, sonido: () => EST.sonido,
+      alKO: m => { SON.ko(); decir(azar([`¡K.O.! Has vencido a ${m.nombre}.`, `¡Adiós, ${m.nombre}! ¡K.O.!`, `¡Toma ya! ${m.nombre} está K.O.`]), { animo: 'salta', voz: false }); },
+      alEntrar: (m, k) => {
+        if (k === 0) decir(`¡Cuidado${nombre()}! Ahí viene <b>${m.nombre}</b>. Acierta rápido y seguido para quitarle más vida.`, { voz: `¡Cuidado! Ahí viene ${m.nombre}. Acierta rápido para quitarle más vida.`, animo: 'salta' });
+        else if (k === 2) decir(`¡Llega el <b>${m.nombre}</b>! Es el más fuerte. ¡A por él!`, { voz: false, animo: 'salta' });
+        else decir(`¡Viene otro monstruo! Es <b>${m.nombre}</b>.`, { voz: false, animo: 'salta' });
+      }
+    });
+    alSalir(() => { vivo = false; cb.parar(); });
     const api = {
       idioma: cfg.idioma || g.idioma || 'es',
       progreso: (n, total) => { const p = $('#prog'); if (p) p.style.width = Math.round(n / total * 100) + '%'; },
-      bien: (t, opc = {}) => { SON.bien(); decir(t || azar(BIEN) + (Math.random() < .3 ? nombre() : ''), { animo: 'salta', ...opc }); },
-      mal: (t, opc = {}) => { SON.mal(); decir(t || azar(MAL), { animo: 'no', ...opc }); },
       decir, hablar, alSalir,
-      fin: errores => terminar(asig, i, g, cfg, errores)
+      // Empieza a contar el tiempo de una pregunta (para el bonus de rapidez)
+      marca: ms => cb.marca(ms * ritmo),
+      acierto: (el, opc = {}) => {
+        const r = cb.acierto(el); SON.golpe(r.combo);
+        const t = opc.texto || (r.sube ? `🔥 ¡Combo ${CB.multTxt(r.mult)}! ¡${r.combo} seguidas!` : r.rapido ? azar(RAPIDO) : azar(BIEN) + (Math.random() < .25 ? nombre() : ''));
+        decir(t, { animo: 'salta', voz: opc.voz !== undefined ? opc.voz : habla ? (r.sube ? `¡Combo! ${r.combo} seguidas` : undefined) : false });
+        return r;
+      },
+      fallo: (t, opc = {}) => { cb.fallo(opc); SON.mal(); decir(t || azar(MAL), { animo: 'no', ...opc }); },
+      fin: async err => {
+        if (terminado || !vivo) return; terminado = true;
+        await cb.calma(); await espera(350); if (!vivo) return;
+        terminar(asig, i, g, cfg, err, cb.parar());
+      }
     };
-    MOTORES[g.tipo]($('#juego'), cfg, api);
+    cb.empezar(tono).then(ok => { if (ok && vivo) MOTORES[g.tipo]($('#juego'), cfg, api); });
   }
 
   // 6. Estrellas y siguiente juego
@@ -169,24 +201,40 @@
     if (tipo === 'burbujas' || tipo === 'clasificar') return err <= 1 ? 3 : err <= 4 ? 2 : 1;
     return err === 0 ? 3 : err <= 2 ? 2 : 1;
   }
-  function terminar(asig, i, g, cfg, err) {
+  const recordDe = (asig, i) => ((EST.pts || {})[`${EST.curso}-${asig}`] || [])[i] || 0;
+  function terminar(asig, i, g, cfg, err, st) {
     const e = estrellas(g.tipo, err, cfg), k = `${EST.curso}-${asig}`, p = EST.prog[k] = EST.prog[k] || [];
-    const antes = p[i] || 0, mejor = e > antes; if (mejor) p[i] = e; guardar();
+    if (e > (p[i] || 0)) p[i] = e;
+    EST.pts = EST.pts || {}; const r = EST.pts[k] = EST.pts[k] || [];
+    const recAntes = r[i] || 0, record = st.puntos > recAntes; if (record) r[i] = st.puntos;
+    guardar();
     const S = J.serie(asig, EST.curso), hay = i < S.length - 1, todo = S.every((_, j) => p[j]);
-    const msg = e === 3 ? `¡Tres estrellas${nombre()}! ¡Eres un fenómeno!` : e === 2 ? `¡Muy bien${nombre()}! Dos estrellas. Si repites, seguro que sacas tres.` : `¡Lo has terminado${nombre()}! Cada vez que juegas aprendes más. ¿Lo intentamos otra vez?`;
+    const escapo = st.historia.some(h => !h.vencido);
+    const kos = st.kos === 1 ? 'un monstruo' : `${st.kos} monstruos`;
+    const msg = `${e === 3 ? '¡Tres estrellas' : e === 2 ? '¡Muy bien' : '¡Lo has terminado'}${nombre()}! Has vencido a ${kos} y has hecho ${CB.fmt(st.puntos)} puntos.${record && recAntes ? ' ¡Es tu nuevo récord!' : escapo ? ' Un monstruo se ha escapado… ¿La revancha?' : ''}`;
     cambiar(`<div class="jg-fin">
         <div class="jg-estrellas" aria-label="${e} de 3 estrellas">${[1, 2, 3].map(n => `<span class="${n <= e ? 'si' : ''}" style="--n:${n}">⭐</span>`).join('')}</div>
         <h1>${e === 3 ? '¡Perfecto!' : e === 2 ? '¡Muy bien!' : '¡Conseguido!'}</h1>
-        <p class="suave">${err === 0 ? 'Sin ningún fallo.' : err === 1 ? 'Solo un fallo.' : `${err} fallos.`}${antes && mejor ? ' ¡Nuevo récord en este juego!' : ''}</p>
+        <div class="jg-marcador">
+          <div class="jg-m-pts"><small>Puntos</small><b id="finPts">0</b>${record && recAntes ? '<em>¡Récord!</em>' : ''}</div>
+          <div><small>Tiempo</small><b>${CB.reloj(st.ms)}</b></div>
+          <div><small>Mejor racha</small><b>${st.comboMax} ${st.comboMax === 1 ? 'acierto' : 'seguidos'}</b></div>
+          <div><small>Fallos</small><b>${err}</b></div>
+        </div>
+        <div class="jg-vencidos">${st.historia.map((h, j) => `<figure class="${h.vencido ? 'si' : 'no'}" style="--n:${j}">${CB.monstruoSVG(h.m)}<figcaption><b>${esc(h.m.nombre)}</b><small>${h.vencido ? '¡K.O.!' : `Se escapó con el ${h.pct} % de vida`}</small></figcaption></figure>`).join('')}</div>
+        <p class="suave jg-rec">${record && recAntes ? `🏅 ¡Nuevo récord! Antes tenías ${CB.fmt(recAntes)} puntos.` : record ? `🏅 Tu primer récord en este juego: ${CB.fmt(st.puntos)} puntos.` : `🏅 Tu récord es ${CB.fmt(recAntes)} puntos. ¡A por él!`}</p>
         <div class="jg-fin-botones">
           ${hay ? `<button type="button" class="boton" id="fSig">Siguiente juego ›</button>` : ''}
-          <button type="button" class="boton ${hay ? 'sec' : ''}" id="fOtra">Otra vez</button>
+          <button type="button" class="boton ${hay ? 'sec' : ''}" id="fOtra">${escapo ? '¡Revancha!' : 'Otra vez'}</button>
           <button type="button" class="boton sec" id="fMapa">Ver el camino</button>
         </div>
         ${!hay && todo ? `<p class="jg-trofeo">🏆 ¡Has completado los 5 juegos de ${J.ASIGNATURAS.find(x => x.id === asig).nombre}!</p>` : ''}
       </div>`, barraCon('mapa', `${g.e} ${g.titulo}`));
-    SON.fin(); if (e >= 2) confeti();
+    SON.fin(); if (e >= 2 || record) confeti();
     decir(msg, { animo: 'salta' });
+    // Los puntos suben de cero hasta el total
+    const b = $('#finPts'), tot = st.puntos; let n = 0;
+    const t = setInterval(() => { n++; b.textContent = CB.fmt(tot * Math.min(1, n / 40)); if (n >= 40) clearInterval(t); }, 30); alSalir(() => clearInterval(t));
     if (hay) $('#fSig').onclick = () => presentar(asig, i + 1);
     $('#fOtra').onclick = () => presentar(asig, i);
     $('#fMapa').onclick = () => mapa(asig);
@@ -208,19 +256,21 @@
         api.decir(n === 0 ? '¡Primera pregunta!' : n === P.length - 1 ? '¡La última!' : azar(['¡Vamos con otra!', '¿Y esta?', '¡Siguiente!', 'Mira bien…']), { voz: false });
         const leer = p.voz || (p.grande ? `${p.q} ${p.grande}` : p.q);
         setTimeout(() => api.hablar(leer, p.idioma === 'en' ? 'en' : 'es'), 150);
+        // Tiempo para el bonus: más si la pregunta es larga de leer
+        api.marca(Math.min(18000, 6500 + 85 * (String(p.q).replace(/<[^>]+>/g, '').length + String(p.grande || '').length)));
         el.querySelectorAll('.jg-op').forEach(b => b.onclick = async () => {
           if (listo || b.disabled) return;
           if (b.dataset.o === String(p.ok)) {
-            listo = true; b.classList.add('bien'); api.bien(undefined, { voz: undefined });
+            listo = true; b.classList.add('bien'); api.acierto(b);
             if (p.despues && $('#qGrande')) { $('#qGrande').textContent = p.despues; $('#qGrande').classList.add('resuelto'); if (p.idioma === 'en') setTimeout(() => api.hablar(p.despues, 'en'), 500); }
             await espera(p.despues ? 1300 : 950); siguiente();
           } else {
             fallos++; err++; b.classList.add('mal'); b.disabled = true;
             if (fallos >= Math.min(2, p.ops.length - 1)) {
               listo = true; const buena = [...el.querySelectorAll('.jg-op')].find(x => x.dataset.o === String(p.ok)); buena.classList.add('muestra');
-              api.mal(`La respuesta era <b>${esc(p.ok)}</b>. ¡La próxima la sacas!`, { voz: `La respuesta era ${p.ok}` });
+              api.fallo(`La respuesta era <b>${esc(p.ok)}</b>. ¡La próxima la sacas!`, { voz: `La respuesta era ${p.ok}` });
               await espera(2300); siguiente();
-            } else api.mal();
+            } else api.fallo();
           }
         });
       };
@@ -247,11 +297,11 @@
           if (api.idioma === 'en') api.hablar(it.t, 'en');
           if (it.ok) {
             hechos++; $('#hechos').textContent = hechos; api.progreso(hechos, meta); SON.pop(); b.classList.add('pop');
-            if (hechos >= meta) { fin = true; api.bien('¡Todas! ¡Qué buena puntería!', { voz: '¡Todas! Qué buena puntería' }); setTimeout(() => api.fin(err), 1100); return; }
-            if (hechos % 3 === 0) api.decir(azar(BIEN), { animo: 'salta', voz: api.idioma === 'en' ? false : undefined });
+            if (hechos >= meta) { fin = true; api.acierto(b, { texto: '¡Todas! ¡Qué buena puntería!', voz: api.idioma === 'en' ? false : '¡Todas! Qué buena puntería' }); api.fin(err); return; }
+            api.acierto(b, { voz: false }); api.marca(2800);
             setTimeout(() => { if (!fin) poner(i); }, 380);
           } else {
-            err++; b.classList.add('mal'); api.mal(`¡Esa no! ${cfg.regla}.`, { voz: api.idioma === 'en' ? false : `Esa no. ${cfg.voz || cfg.regla}` });
+            err++; b.classList.add('mal'); api.fallo(`¡Esa no! ${cfg.regla}.`, { voz: api.idioma === 'en' ? false : `Esa no. ${cfg.voz || cfg.regla}` });
             setTimeout(() => { if (!fin) poner(i); }, 700);
           }
         };
@@ -260,7 +310,7 @@
       // Cada poco cambia una burbuja de las que no valen, para que no se quede quieto
       const t = setInterval(() => { if (fin) return; const js = huecos.map((x, i) => (x && !x.ok ? i : -1)).filter(i => i >= 0); if (js.length) { const i = azar(js); const b = el.querySelector(`[data-h="${i}"] .jg-bur`); if (b) { b.classList.add('sale'); setTimeout(() => { if (!fin) poner(i); }, 300); } } }, 3200);
       api.alSalir(() => clearInterval(t));
-      api.progreso(0, meta);
+      api.progreso(0, meta); api.marca(3500);
     },
 
     // ---------- Ordena ----------
@@ -276,6 +326,7 @@
           <div class="jg-fichas ${letras ? 'letras' : ''}" id="fichas">${fichas.map(f => `<button type="button" class="jg-ficha" data-f="${f.id}">${esc(f.t)}</button>`).join('')}</div>`;
         if (n === 0) api.decir(r.instr + '. Toca las fichas en orden.', { voz: r.instr });
         else api.decir(azar(['¡Otra!', '¡Vamos con la siguiente!', '¡Tú puedes!']), { voz: false });
+        api.marca(3000 + 1700 * r.items.length);
         const pintarHuecos = () => el.querySelectorAll('.jg-hueco').forEach((h, i) => { const f = sitio[i] == null ? null : r.items[sitio[i]]; h.textContent = f == null ? '' : f; h.classList.toggle('lleno', f != null); h.classList.remove('mal'); });
         const fichaBtn = id => el.querySelector(`.jg-ficha[data-f="${id}"]`);
         let comprobando = false;
@@ -295,14 +346,14 @@
           const puesto = sitio.map(id => r.items[id]);
           if (puesto.join('|') === r.items.join('|')) {
             el.querySelectorAll('.jg-hueco').forEach(h => h.classList.add('bien'));
-            api.bien(undefined, r.voz && api.idioma === 'en' ? { voz: false } : {});
+            api.acierto(el.querySelector('#huecos'), r.voz && api.idioma === 'en' ? { voz: false } : {});
             if (r.voz && api.idioma === 'en') setTimeout(() => api.hablar(r.voz, 'en'), 400);
             await espera(1400); n++; if (n < R.length) pintar(); else { api.progreso(1, 1); api.fin(err); }
           } else {
             err++;
             const malos = []; puesto.forEach((t, i) => { if (t !== r.items[i]) malos.push(i); });
             malos.forEach(i => el.querySelectorAll('.jg-hueco')[i].classList.add('mal'));
-            api.mal(malos.length === 1 ? '¡Casi! Solo hay una en mal sitio.' : '¡Uy! Las rojas no están en su sitio.');
+            api.fallo(malos.length === 1 ? '¡Casi! Solo hay una en mal sitio.' : '¡Uy! Las rojas no están en su sitio.');
             await espera(1000);
             malos.forEach(i => { fichaBtn(sitio[i]).classList.remove('usada'); sitio[i] = null; });
             pintarHuecos(); comprobando = false;
@@ -317,7 +368,7 @@
       const cartas = mezcla(cfg.pares.flatMap(([a, b], k) => [{ k, t: a, lado: 0 }, { k, t: b, lado: 1 }]));
       let abiertas = [], hechas = 0, err = 0, bloqueo = false;
       el.innerHTML = `<p class="jg-regla">Encuentra las ${cfg.pares.length} parejas</p><div class="jg-cartas" style="--n:${cartas.length}">${cartas.map((c, i) => `<button type="button" class="jg-carta" data-i="${i}" aria-label="Carta ${i + 1}, boca abajo"><span class="jg-dorso" aria-hidden="true">?</span><span class="jg-cara${/[\p{L}\d]/u.test(c.t.replace(/<[^>]+>/g, '')) ? '' : ' dibujo'}">${c.t}</span></button>`).join('')}</div>`;
-      api.progreso(0, cfg.pares.length);
+      api.progreso(0, cfg.pares.length); api.marca(7000);
       el.querySelector('.jg-cartas').onclick = async e => {
         const b = e.target.closest('.jg-carta'); if (!b || bloqueo || b.classList.contains('vuelta')) return;
         const c = cartas[+b.dataset.i]; b.classList.add('vuelta'); b.setAttribute('aria-label', 'Carta: ' + c.t.replace(/<[^>]+>/g, '')); SON.carta();
@@ -327,11 +378,12 @@
         const [x, y] = abiertas.map(z => cartas[+z.dataset.i]); const par = abiertas; abiertas = [];
         if (x.k === y.k) {
           par.forEach(z => z.classList.add('hecha')); hechas++; api.progreso(hechas, cfg.pares.length);
-          if (hechas === cfg.pares.length) { api.bien('¡Todas las parejas! ¡Qué memoria!'); await espera(1100); api.fin(err); }
-          else api.bien(undefined, { voz: api.idioma === 'en' ? false : undefined });
+          if (hechas === cfg.pares.length) { api.acierto(par[1], { texto: '¡Todas las parejas! ¡Qué memoria!', voz: api.idioma === 'en' ? false : undefined }); api.fin(err); }
+          else { api.acierto(par[1]); api.marca(7000); }
         } else {
+          // En la memoria fallar es normal: rompe el combo, pero el monstruo no ataca
           err++; bloqueo = true;
-          if (err % 3 === 1) api.decir(azar(['¡Casi! Fíjate dónde estaba cada una.', 'Esas no son pareja. ¡Recuérdalas!', 'Mmm… ¡no! Pero ya sabes dónde están.']), { voz: false });
+          api.fallo(azar(['¡Casi! Fíjate dónde estaba cada una.', 'Esas no son pareja. ¡Recuérdalas!', 'Mmm… ¡no! Pero ya sabes dónde están.']), { voz: false, suave: true });
           await espera(950); par.forEach(z => { z.classList.remove('vuelta'); z.setAttribute('aria-label', 'Carta boca abajo'); }); bloqueo = false;
         }
       };
@@ -349,13 +401,14 @@
         cosa.className = 'jg-cosa'; void cosa.offsetWidth; cosa.classList.add('nueva');
         cosa.innerHTML = `${it.e ? `<span class="e">${it.e}</span>` : ''}<b>${esc(it.t)}</b>`;
         if (api.idioma === 'en') api.hablar(it.t, 'en');
+        api.marca(4500);
       };
       cosa.onclick = () => api.hablar(I[n] && I[n].t, api.idioma === 'en' ? 'en' : 'es');
       const elegir = async k => {
         if (ocupado || n >= I.length) return; ocupado = true;
         const it = I[n], cestas = el.querySelectorAll('.jg-cesta'), destino = cestas[it.c];
-        if (k === it.c) { api.bien(undefined, { voz: api.idioma === 'en' ? false : undefined }); }
-        else { err++; cestas[k].classList.add('mal'); destino.classList.add('muestra'); api.mal(`<b>${esc(it.t)}</b> va en «${esc(C[it.c].t)}».`, { voz: api.idioma === 'en' ? false : `${it.t} va en ${C[it.c].t}` }); await espera(1500); cestas[k].classList.remove('mal'); destino.classList.remove('muestra'); }
+        if (k === it.c) { api.acierto(destino); }
+        else { err++; cestas[k].classList.add('mal'); destino.classList.add('muestra'); api.fallo(`<b>${esc(it.t)}</b> va en «${esc(C[it.c].t)}».`, { voz: api.idioma === 'en' ? false : `${it.t} va en ${C[it.c].t}` }); await espera(1500); cestas[k].classList.remove('mal'); destino.classList.remove('muestra'); }
         cosa.style.setProperty('--x', ((it.c - (C.length - 1) / 2) * 140) + 'px'); cosa.classList.add('va');
         cuenta[it.c]++; destino.querySelector('.n').textContent = cuenta[it.c]; destino.classList.remove('salta'); void destino.offsetWidth; destino.classList.add('salta');
         await espera(450); n++; ocupado = false;

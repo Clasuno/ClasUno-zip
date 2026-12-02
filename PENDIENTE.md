@@ -70,6 +70,11 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ## Lo que está hecho (todo en `main`)
 
+**Juegos de Uno: combate contra monstruos (2-dic-2026)**
+- Cada juego es una pelea contra los «monstruos del estudio» (Despiste, Pereza, Borrón…). Cada acierto lanza una estrella y le quita vida; al llegar a cero, ¡K.O.! y sale otro con más vida (el tercero es el jefe, con corona). Si se falla, el monstruo se ríe y ataca, pero nunca se pierde la partida.
+- Puntos por rapidez (barra del rayo ⚡ que se va vaciando; los pequeños tienen más tiempo) y combo por aciertos seguidos (x1,5 · x2 · x3 🔥). Cuenta atrás 3, 2, 1, ¡ya!, reloj, sonidos que suben con el combo y vibración en el móvil.
+- Al final: puntos, tiempo, mejor racha, monstruos vencidos o escapados («¡Revancha!») y récord de cada juego, que también sale en el camino. Código en `assets/juegos-combate.js`.
+
 **Juegos de Uno para ClasUno Kids (2-dic-2026)**
 - `juegos.html`: el niño elige curso (1º a 6º de Primaria) y asignatura (Mates, Lengua, Inglés, Ciencias). Cada asignatura tiene un camino de 5 juegos que se van abriendo: preguntas, burbujas, ordenar, parejas y cestas. Uno explica cada juego, lo lee en voz alta (en inglés, con acento inglés), anima y, si se falla, explica la respuesta. Cada juego da de 1 a 3 estrellas.
 - El contenido va por curso (Mates se genera según el curso; Lengua, Inglés y Ciencias por tramos 1º-2º, 3º-4º y 5º-6º) y cambia cada vez que se juega. Está en `assets/juegos-datos.js`.

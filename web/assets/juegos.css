@@ -240,3 +240,146 @@
   .jg-bur{animation:none}
   .jg-confeti{display:none}
 }
+
+/* ==========================================================
+   El combate (assets/juegos-combate.js): marcador, rayo de rapidez, monstruo, golpes, combo y K.O.
+   ========================================================== */
+.jg-arena{position:relative;margin:0 0 12px;padding:10px 12px 8px;border-radius:22px;border:1px solid var(--linea-2);
+  background:radial-gradient(120% 140% at 85% 120%,color-mix(in srgb,var(--k-lila) 22%,transparent),transparent 60%),linear-gradient(180deg,var(--papel-2),color-mix(in srgb,var(--papel-2) 60%,var(--hoja)));overflow:hidden}
+.jg-arena.tiembla,.jg-arena.herido{animation:jgTiembla .35s}
+.jg-arena.herido::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 4px var(--k-coral),inset 0 0 40px color-mix(in srgb,var(--k-coral) 55%,transparent);animation:jgDestello .6s ease-out forwards;pointer-events:none}
+@keyframes jgTiembla{20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+@keyframes jgDestello{to{opacity:0}}
+
+/* Marcador: puntos, combo y tiempo */
+.jg-hud{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.jg-hud-c{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 6px;border-radius:14px;background:color-mix(in srgb,var(--hoja) 70%,transparent);border:1px solid var(--linea)}
+.jg-hud-c small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tinta-2);line-height:1.2}
+.jg-hud-c b{font-family:var(--mono);font-size:22px;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.jg-pts b{color:var(--k-sol)}
+:root[data-theme="light"] .jg-pts b{color:#C98A00}
+.jg-pts.sube b{animation:jgPop .3s var(--rebote)}
+.jg-combo{transition:background .25s,border-color .25s,box-shadow .25s}
+.jg-combo[data-n="2"]{border-color:var(--k-cielo);background:color-mix(in srgb,var(--k-cielo) 22%,var(--hoja))}
+.jg-combo[data-n="3"]{border-color:var(--k-lila);background:color-mix(in srgb,var(--k-lila) 28%,var(--hoja));box-shadow:0 0 18px -4px var(--k-lila)}
+.jg-combo[data-n="4"]{border-color:var(--k-coral);background:linear-gradient(180deg,color-mix(in srgb,var(--k-sol) 45%,var(--hoja)),color-mix(in srgb,var(--k-coral) 45%,var(--hoja)));box-shadow:0 0 24px -2px var(--k-coral);animation:jgFuego .6s ease-in-out infinite alternate}
+.jg-combo[data-n="4"] b::after{content:" 🔥"}
+.jg-combo.sube b{animation:jgPop .4s var(--rebote)}
+@keyframes jgFuego{to{box-shadow:0 0 34px 2px var(--k-sol)}}
+
+/* La barra del rayo: se vacía con el tiempo; cuanto más llena al acertar, más daño */
+.jg-rayo{display:flex;align-items:center;gap:6px;margin:8px 2px 4px}
+.jg-rayo span{font-size:15px;line-height:1;filter:grayscale(.7);transition:filter .2s,transform .2s}
+.jg-rayo.lleno span{filter:none;transform:scale(1.2)}
+.jg-rayo div{flex:1;height:9px;border-radius:9px;background:color-mix(in srgb,var(--tinta) 10%,transparent);overflow:hidden}
+.jg-rayo i{display:block;height:100%;border-radius:9px;transform-origin:left;background:linear-gradient(90deg,var(--k-coral),var(--k-sol) 45%,#FFF3B0)}
+.jg-rayo.lleno i{box-shadow:0 0 12px var(--k-sol)}
+
+/* El ring: la vida a la izquierda y el monstruo a la derecha */
+.jg-ring{position:relative;display:flex;align-items:center;gap:12px;min-height:112px}
+.jg-mo-vida{flex:1;min-width:0}
+.jg-mo-vida p{display:flex;align-items:baseline;gap:8px;margin:0 0 5px;flex-wrap:wrap}
+.jg-mo-vida p b{font-size:18px;letter-spacing:-.02em}
+.jg-mo-vida p small{font-size:12px;font-weight:700;color:var(--tinta-2);text-transform:uppercase;letter-spacing:.05em}
+.jg-mo-vida>small{display:block;margin-top:3px;font-family:var(--mono);font-size:12px;color:var(--tinta-2)}
+.jg-barra-vida{position:relative;height:16px;border-radius:10px;background:color-mix(in srgb,var(--tinta) 12%,transparent);border:2px solid color-mix(in srgb,var(--tinta) 18%,transparent);overflow:hidden}
+.jg-barra-vida i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:8px;transition:width .35s var(--sal)}
+.jg-barra-vida i.fantasma{background:#fff;opacity:.75;transition:width .8s ease .35s}
+.jg-barra-vida i:not(.fantasma){background:linear-gradient(180deg,#7BF0B8,#2FBF84)}
+.jg-barra-vida i[data-nivel="media"]{background:linear-gradient(180deg,#FFE08A,#F2B53B)}
+.jg-barra-vida i[data-nivel="baja"]{background:linear-gradient(180deg,#FF9C8C,#E5533F);animation:jgParpadeo .5s steps(2) infinite}
+@keyframes jgParpadeo{50%{opacity:.6}}
+
+.jg-mo{position:relative;flex:none;width:112px;height:112px}
+.jg-mo.jefe{width:128px;height:128px;margin-top:-10px}
+.jg-mo .mo-svg{width:100%;height:100%;overflow:visible}
+.mo-svg .mo-sombra{fill:rgba(0,0,0,.28)}
+.mo-svg .a,.mo-svg .k{display:none}
+.jg-mo.dolor .n{display:none}.jg-mo.dolor .a{display:inline}
+.jg-mo.ko .n,.jg-mo.ko .a{display:none}.jg-mo.ko .k{display:inline}
+.jg-mo .mo-cuerpo{transform-origin:60px 110px;animation:moBota 1.4s ease-in-out infinite}
+.jg-mo .mo-brazo{transform-box:fill-box;transform-origin:50% 20%;animation:moBrazo 1.4s ease-in-out infinite}
+.jg-mo .mo-brazo.d{animation-delay:-.7s}
+.jg-mo .mo-pupila{animation:moMira 4s ease-in-out infinite}
+@keyframes moBota{0%,100%{transform:scale(1,1)}50%{transform:translateY(-6px) scale(.97,1.03)}}
+@keyframes moBrazo{50%{transform:rotate(-22deg)}}
+@keyframes moMira{0%,40%,100%{transform:none}50%,70%{transform:translateX(-2.5px)}80%,90%{transform:translateX(2px)}}
+.jg-mo.entra .mo-svg{animation:moEntra .7s var(--rebote)}
+@keyframes moEntra{from{transform:translateX(90px) scale(.3) rotate(25deg);opacity:0}}
+.jg-mo.golpe .mo-svg{animation:moGolpe .45s ease-out}
+@keyframes moGolpe{0%{filter:brightness(3) saturate(0)}25%{transform:translateX(12px) rotate(8deg) scale(.92)}55%{transform:translateX(-5px) rotate(-4deg)}100%{transform:none;filter:none}}
+.jg-mo.ataca .mo-svg{animation:moAtaca .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes moAtaca{30%{transform:translateX(-36px) scale(1.25) rotate(-8deg)}60%{transform:translateX(-24px) scale(1.15)}100%{transform:none}}
+.jg-mo.ko .mo-svg{animation:moKO 1s cubic-bezier(.5,0,.75,0) forwards}
+@keyframes moKO{0%{transform:none}25%{transform:translateY(-16px) rotate(-20deg) scale(1.1)}100%{transform:translate(120px,-60px) rotate(540deg) scale(.1);opacity:0}}
+
+/* Capa de efectos: números de daño, chispas, burlas, combo y K.O. */
+.jg-fx{position:absolute;inset:0;pointer-events:none;z-index:3}
+.jg-fx>span{position:absolute}
+.jg-dano{right:30px;top:6px;font-family:var(--mono);font-weight:800;font-size:22px;color:#fff;text-shadow:0 2px 0 #C2412F,0 0 10px rgba(0,0,0,.4);animation:jgDano 1s ease-out forwards}
+.jg-dano.fuerte{font-size:30px;color:#FFE066;text-shadow:0 2px 0 #B7591F,0 0 16px #FF8A00}
+@keyframes jgDano{0%{transform:translate(var(--x),20px) scale(.4);opacity:0}20%{transform:translate(var(--x),-6px) scale(1.25);opacity:1}100%{transform:translate(var(--x),-44px) scale(1);opacity:0}}
+.jg-chispa{right:50px;top:50px;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:jgChispa .7s ease-out forwards}
+@keyframes jgChispa{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.jg-burla{right:112px;top:4px;padding:4px 10px;border-radius:14px 14px 2px 14px;background:#fff;color:var(--k-tinta);font-weight:800;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.25);animation:jgBurla .9s var(--rebote) forwards}
+.jg-burla.ay{background:#FFE5E0}
+@keyframes jgBurla{0%{transform:scale(0)}20%{transform:scale(1.1)}30%,80%{transform:scale(1)}100%{transform:scale(.8);opacity:0}}
+.jg-banner{left:50%;top:44%;white-space:nowrap;font-weight:900;font-size:clamp(26px,5vw,40px);letter-spacing:-.03em;color:#FFE066;-webkit-text-stroke:1.5px #8A3B00;text-shadow:0 4px 0 #B7591F,0 0 24px rgba(255,170,0,.7);animation:jgBanner 1.3s var(--rebote) forwards}
+.jg-banner.roto{color:#fff;-webkit-text-stroke:1px #555;text-shadow:0 3px 0 #555;font-size:22px;animation-duration:1s}
+@keyframes jgBanner{0%{transform:translate(-50%,-50%) scale(0) rotate(-12deg)}25%{transform:translate(-50%,-50%) scale(1.15) rotate(3deg)}40%,75%{transform:translate(-50%,-50%) scale(1) rotate(0)}100%{transform:translate(-50%,-90%) scale(.9);opacity:0}}
+.jg-ko{right:6px;top:30%;font-weight:900;font-size:44px;letter-spacing:-.04em;color:#FF6B57;-webkit-text-stroke:2px #fff;text-shadow:0 5px 0 #8A1F12,0 0 30px rgba(255,80,60,.6);animation:jgKO 1.3s var(--rebote) forwards}
+@keyframes jgKO{0%{transform:scale(3) rotate(-20deg);opacity:0}20%{transform:scale(1) rotate(-8deg);opacity:1}80%{transform:scale(1.05) rotate(-8deg);opacity:1}100%{transform:scale(1.4) rotate(-8deg);opacity:0}}
+
+/* La estrella que sale de la respuesta y vuela hasta el monstruo */
+.jg-proyectil{position:fixed;left:0;top:0;z-index:70;margin:-16px 0 0 -16px;font-size:30px;line-height:1;pointer-events:none;filter:drop-shadow(0 0 8px rgba(255,210,80,.9))}
+
+/* Cuenta atrás 3, 2, 1, ¡ya! */
+.jg-juego{position:relative}
+.jg-ya{position:absolute;inset:0;min-height:220px;display:grid;place-items:center;z-index:5}
+.jg-ya b{font-size:clamp(80px,16vw,140px);font-weight:900;letter-spacing:-.05em;color:var(--k-sol);-webkit-text-stroke:3px color-mix(in srgb,var(--k-coral) 80%,#000);text-shadow:0 8px 0 color-mix(in srgb,var(--k-coral) 70%,#000);animation:jgYa .6s var(--rebote)}
+@keyframes jgYa{0%{transform:scale(2.4);opacity:0}60%{transform:scale(.9);opacity:1}100%{transform:scale(1)}}
+.jg-juego:has(.jg-ya){min-height:240px}
+
+/* Presentación del juego: el reto */
+.jg-reto{max-width:460px;margin:-8px auto 22px;padding:12px 16px;border-radius:18px;background:color-mix(in srgb,var(--k-lila) 14%,var(--hoja));border:1px dashed color-mix(in srgb,var(--k-lila) 55%,transparent);font-size:15.5px;line-height:1.45}
+.jg-rec-mapa{font-family:var(--mono);font-size:13px;color:var(--tinta-2);margin-left:4px}
+
+/* Final: marcador y monstruos vencidos */
+.jg-marcador{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:620px;margin:16px auto 18px}
+.jg-marcador>div{position:relative;display:flex;flex-direction:column;align-items:center;padding:10px 6px;border-radius:16px;background:var(--papel-2);border:1px solid var(--linea-2)}
+.jg-marcador small{font-size:12px;font-weight:700;color:var(--tinta-2);text-transform:uppercase;letter-spacing:.05em}
+.jg-marcador b{font-family:var(--mono);font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.jg-marcador .jg-m-pts{border-color:var(--k-sol);background:color-mix(in srgb,var(--k-sol) 16%,var(--hoja))}
+.jg-marcador .jg-m-pts b{font-size:28px;color:var(--k-sol)}
+:root[data-theme="light"] .jg-marcador .jg-m-pts b{color:#C98A00}
+.jg-marcador em{position:absolute;top:-10px;right:-6px;font-style:normal;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--k-coral);color:#fff;transform:rotate(8deg);animation:jgPop .6s var(--rebote) 1.2s both}
+.jg-vencidos{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:0 auto 6px}
+.jg-vencidos figure{margin:0;width:104px;display:flex;flex-direction:column;align-items:center;animation:jgSube .5s var(--rebote) both;animation-delay:calc(.4s + var(--n) * .15s)}
+.jg-vencidos .mo-svg{width:70px;height:70px}
+.jg-vencidos figure.no .n{display:inline}
+.jg-vencidos figure.si .n{display:none}.jg-vencidos figure.si .k{display:inline}
+.jg-vencidos figure.si .mo-svg{filter:grayscale(.5);opacity:.85;transform:rotate(-8deg)}
+.jg-vencidos figcaption{text-align:center;line-height:1.2}
+.jg-vencidos figcaption b{display:block;font-size:13.5px}
+.jg-vencidos figcaption small{font-size:12px;color:var(--tinta-2)}
+.jg-vencidos figure.si figcaption small{color:var(--k-menta);font-weight:800}
+.jg-rec{margin:6px 0 18px!important}
+
+@media (max-width:560px){
+  .jg-arena{padding:8px 9px 6px;border-radius:18px}
+  .jg-hud-c b{font-size:18px}
+  .jg-hud-c small{font-size:10px}
+  .jg-ring{min-height:84px}
+  .jg-mo{width:84px;height:84px}.jg-mo.jefe{width:96px;height:96px;margin-top:-6px}
+  .jg-mo-vida p b{font-size:16px}
+  .jg-burla{right:84px}
+  .jg-dano{right:18px}
+  .jg-chispa{right:38px;top:38px}
+  .jg-ko{font-size:34px}
+  .jg-marcador{grid-template-columns:repeat(2,1fr)}
+  .jg-vencidos figure{width:92px}
+}
+@media (prefers-reduced-motion:reduce){
+  .jg-mo .mo-cuerpo,.jg-mo .mo-brazo,.jg-mo .mo-pupila,.jg-combo[data-n="4"],.jg-barra-vida i[data-nivel="baja"]{animation:none!important}
+  .jg-proyectil,.jg-chispa{display:none}
+}
