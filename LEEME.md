@@ -22,6 +22,7 @@ Lo futurista está en lo que hace, no en la decoración: nada de brillos, degrad
 3. **Grupos de estudio**: 2–4 alumnos del mismo barrio y curso. Precio por alumno: 70 % (2), 58 % (3), 50 % (4) del individual → la familia paga menos y el profe gana más por hora.
 4. **Primera clase a prueba**: si no encaja (aviso en 24 h) se devuelve el dinero; el profe cobra el 50 %, que pone la plataforma.
 5. Bonos de 10 clases con un 5 % menos. Cancelación gratis hasta 24 h antes.
+5b. **Invita a otra familia**: cada familia tiene su enlace en el panel → Cupones. Cuando la invitada hace su primera clase, la que invitó recibe un cupón de 5 € para su próxima clase suelta (la invitada no). El descuento lo pone ClasUno; al profe le llega lo mismo.
 6. Confianza: videollamada con cada profe + certificado negativo de delitos sexuales (obligatorio con menores). No se guarda DNI ni copias.
 7. Informe para la familia después de cada clase (bien / cuesta / siguiente).
 
@@ -129,6 +130,7 @@ Proyecto `zlugjjcoatjdvvepilhx` (organización Clasuno). La web usa la clave pú
 13. ✅ Hecho el 1-dic-2026. SQL Editor → pegar `supabase/10-reservas-tras-apertura.sql` → Run. La base de datos no deja pedir clases, empezar chats con profes ni crear o entrar en grupos antes del 3-ene-2027 a las 9:00 (profes, admins y cuentas @clasuno.com sí). Si cambia la fecha, cambiarla aquí y en `LANZA`.
 14. **Pendiente (lanzamiento).** Authentication → URL Configuration: Site URL `https://clasuno.com` y en Redirect URLs `https://clasuno.com/**`. Lo usan los correos de alta y de «He olvidado la contraseña»; el enlace de la contraseña lleva a Ajustes para escribir la nueva.
 15. **Pendiente (correos).** Correos de cuenta, avisos y publicidad con Brevo: `supabase/11-correos.sql`, función `supabase/functions/correos` y plantillas en `supabase/correos/`. Todo explicado paso a paso en `supabase/correos/LEEME.md`. La página `web/confirmar.html` recibe los enlaces de los correos de cuenta: se pulsa un botón para confirmar (así los antivirus no gastan el enlace) o se escribe el código de 6 cifras.
+16. **Pendiente (cupones).** SQL Editor → pegar `supabase/12-invitaciones-cupones.sql` → Run. Crea `invitaciones` (quién invitó a quién, desde el `ref` del alta), `cupones`, las columnas `cupon_id` y `descuento` de `clases`, los disparadores que dan el cupón de 5 € cuando la invitada hace su primera clase y lo gastan o devuelven al reservar o cancelar, y `mis_invitaciones()` para el panel.
 
 **Antes del 3 de enero (sin esto no se puede abrir):** pasarela de pago (Stripe Connect) con la comisión de fundador; datos de la empresa en `legal.html` (razón social, NIF, domicilio, correos) y revisión del texto por un gestor; «Confirm email» activado con un SMTP propio; profes de verdad aprobados en cada barrio (mirar la pestaña Barrios de `admin.html`); correo de aviso a la lista de espera el 2 de enero.
 

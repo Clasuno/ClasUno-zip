@@ -12,6 +12,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] Supabase → Authentication → URL Configuration: Site URL y Redirect URLs de clasuno.com (apartado 1).
 - [ ] Corrector de deberes: `ANTHROPIC_API_KEY` en *Secrets* y volver a desplegar `corregir-deberes` (apartado 2).
 - [ ] Correos con Brevo: SMTP en Supabase, plantillas, `supabase/11-correos.sql` y función `correos` (apartado 2).
+- [ ] Invitar familias y cupones: SQL Editor → pegar `supabase/12-invitaciones-cupones.sql` → Run (apartado 2).
 
 ---
 
@@ -48,8 +49,10 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
   - SQL **`supabase/11-correos.sql`** (avisos automáticos y recordatorios). Al final enseña la clave CORREOS_CLAVE.
   - Desplegar la función **`correos`** con sus secretos y probarlo todo desde admin.html → Correos.
 
+- [ ] **Invitar familias y cupones:** Supabase → SQL Editor → pegar **`supabase/12-invitaciones-cupones.sql`** → Run (Bruno). Hasta entonces el apartado «Cupones» del panel sale vacío y la reserva no ofrece cupón. Se puede volver a ejecutar sin romper nada.
+
 ### 3. Antes del 3 de enero (sin esto no se puede abrir)
-- [ ] **Pagos con Stripe Connect.** Ahora no se cobra nada. Hay que montarlo con la comisión que baja (15 → 10 → 5 %) y la **comisión de fundador: 5 % hasta el 30 de junio de 2027** para los profes publicados el 6 de enero.
+- [ ] **Pagos con Stripe Connect.** Ahora no se cobra nada. Hay que montarlo con la comisión que baja (15 → 10 → 5 %) y la **comisión de fundador: 5 % hasta el 30 de junio de 2027** para los profes publicados el 6 de enero. Al cobrar, restar a la familia el cupón de cada clase (columna `descuento` de `clases`): ese descuento lo pone ClasUno, al profe le llega lo mismo.
 - [ ] **Datos de la empresa en `web/legal.html`:** razón social, NIF, domicilio y correos (están en gris), y que lo revise un gestor o abogado.
 - [ ] **Profes en todos los barrios:** mirar en `admin.html` la pestaña **Barrios**, que enseña dónde hay familias esperando y no hay profes.
 - [ ] **El 2 de enero**, escribir a la lista de espera: en `admin.html` → *Lista de espera* → «Copiar correos», mandarlo en CCO y luego «Marcar como avisados».
@@ -64,6 +67,11 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 ---
 
 ## Lo que está hecho (todo en `main`)
+
+**Invita a otra familia: cupones (2-dic-2026)**
+- Cada familia tiene su enlace (`clasuno.com/?ref=…`) en el panel → **Cupones**, con botones de copiar, WhatsApp y compartir. Quien entra por el enlace ve un aviso de bienvenida.
+- Cuando la familia invitada hace su **primera clase**, a la que invitó le llega un cupón de **5 €** para su próxima clase (la invitada no recibe nada). Se usa al reservar una clase suelta o de prueba; si esa clase se cancela, el cupón vuelve. Caduca al año.
+- Todo lo controla la base de datos (`supabase/12-invitaciones-cupones.sql`, pendiente de Bruno). El importe se cambia allí y en `CUPON_INVITAR` (`web/assets/datos.js`).
 
 **Clases online (2-dic-2026)**
 - Sala de videollamada con pizarra compartida en `web/clase.html` (detalle en `LEEME.md`). Botón «Entrar a la clase» en el panel de profe y de familia para las clases online. Apartado «06 Clases online» en la portada con la maqueta de la sala y ejemplos. Sala de prueba sin cuenta: `clase.html?demo=1`.

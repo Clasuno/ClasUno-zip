@@ -127,6 +127,10 @@ main{overflow-x:clip}
 .desglose .total.salta span:last-child{animation:salta .5s var(--rebote)}
 @keyframes salta{40%{transform:scale(1.12);color:var(--butano)}}
 .desglose .total span:last-child{display:inline-block}
+.desglose .cupon-fila{color:var(--butano)}
+.desglose .cupon-fila label{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}
+.desglose .cupon-fila input{accent-color:var(--butano);width:16px;height:16px;margin:0}
+.desglose .cupon-fila.apagado,.desglose .cupon-fila.apagado span:last-child{color:var(--tinta-2)}
 #pedir{transition:box-shadow .4s var(--sal),background .2s,transform .25s var(--sal)}
 .reserva.lista #pedir{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 4px color-mix(in srgb,var(--butano) 20%,transparent),0 14px 40px -10px var(--brillo)}
 .completo-caja{padding:18px;border-radius:16px;background:var(--papel-2);border:1px solid var(--linea);margin:14px 0 4px}
@@ -392,6 +396,16 @@ D.listo.then(() => {
   const eur = n => n.toFixed(2).replace('.', ',') + ' €';
   const DIAS_L = { L: 'lunes', M: 'martes', X: 'miércoles', J: 'jueves', V: 'viernes', S: 'sábado' };
   let totalAntes = null;
+  // Cupón por invitar a otra familia (panel → Cupones): se descuenta en clases sueltas y de prueba
+  let cupon = null, usarCupon = true;
+  const cuponVale = () => !!cupon && usarCupon && (tipo === 'suelta' || tipo === 'prueba');
+  if (p.real && window.SUPA) SUPA.sesionLista.then(async () => {
+    if (!SUPA.usuario() || SUPA.rol() === 'profe') return;
+    const libres = (await SUPA.misCupones()).filter(c => !c.usado && new Date(c.caduca) > new Date()).sort((a, b) => new Date(a.caduca) - new Date(b.caduca));
+    if (libres.length) { cupon = libres[0]; calc(); }
+  });
+  else if (!ejemplo && (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]demo=1/.test(location.search))) cupon = { id: 'demo', importe: D.CUPON_INVITAR };
+  $('#desglose').onchange = e => { if (e.target.id === 'usarCupon') { usarCupon = e.target.checked; calc(); } };
   function calc() {
     const h = dur / 60;
     let filas = [], total;
@@ -399,7 +413,13 @@ D.listo.then(() => {
     else if (tipo === 'grupo') { total = D.precioGrupo(p.precio, 3) * h; filas = [[`Tu parte · grupo de 3 · ${dur} min`, eur(total)], ['Clase individual equivalente', `<s>${eur(p.precio * h)}</s>`]]; }
     else { total = p.precio * h; filas = [[`Clase de ${dur} min`, eur(total)]]; if (tipo === 'prueba') filas.push(['Si no encaja (avisa en 24 h)', 'te lo devolvemos']); }
     filas.push(['Gastos de gestión', '0,00 €']);
-    $('#desglose').innerHTML = filas.map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join('') + `<div class="total ${totalAntes != null && totalAntes !== total && !quieto ? 'salta' : ''}"><span>Total</span><span>${eur(total)}</span></div>`;
+    let filaCupon = '';
+    if (cupon) {
+      const sirve = tipo === 'suelta' || tipo === 'prueba', menos = Math.min(Number(cupon.importe) || 0, total);
+      filaCupon = `<div class="cupon-fila ${cuponVale() ? '' : 'apagado'}"><label><input type="checkbox" id="usarCupon" ${usarCupon ? 'checked' : ''} ${sirve ? '' : 'disabled'}>Usar mi cupón de ${eur(Number(cupon.importe))}</label><span>${cuponVale() ? '−' + eur(menos) : sirve ? 'para otra clase' : 'solo clases sueltas'}</span></div>`;
+      if (cuponVale()) total -= menos;
+    }
+    $('#desglose').innerHTML = filas.map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join('') + filaCupon + `<div class="total ${totalAntes != null && totalAntes !== total && !quieto ? 'salta' : ''}"><span>Total</span><span>${eur(total)}</span></div>`;
     totalAntes = total;
     const btn = $('#pedir');
     btn.disabled = !hueco;
@@ -422,15 +442,17 @@ D.listo.then(() => {
       // Con varios hijos, el primero cuyo curso da este profe
       const ses = U.sesion() || {}, hijos = (ses.hijos || []).filter(h => h && h.nombre);
       const alumno = ((hijos.find(h => p.niveles.includes(U.nivelDeCurso(h.curso))) || hijos[0]) || {}).nombre || null;
-      try { await SUPA.pedirClase({ teacherId: p.id, tipo, empieza: fechaHueco(hueco).toISOString(), minutos: tipo === 'prueba' ? 60 : dur, alumno, modalidad }); }
-      catch (x) { U.tostada(x.message); btn.disabled = false; calc(); return; }
-      calc();
+      try { await SUPA.pedirClase({ teacherId: p.id, tipo, empieza: fechaHueco(hueco).toISOString(), minutos: tipo === 'prueba' ? 60 : dur, alumno, modalidad, cuponId: cuponVale() ? cupon.id : undefined }); }
+      catch (x) { if (/cup[oó]n/i.test(x.message)) cupon = null; U.tostada(x.message); btn.disabled = false; calc(); return; }
     }
+    const conCupon = cuponVale() ? Number(cupon.importe) : 0;
+    if (conCupon) cupon = null;
+    calc();
     $('#dlgCuerpo').innerHTML = `
       <svg class="ok-dibujo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M20 33l8 8 16-17"/></svg>
       <p class="kicker">Solicitud enviada</p>
       <h2 style="font-size:var(--t-seccion)">Se lo hemos dicho a ${nom}.</h2>
-      <p style="margin-top:14px">${{ prueba: 'Primera clase a prueba', suelta: 'Clase suelta', bono: 'Bono de 10 clases', grupo: 'Plaza en grupo de estudio' }[tipo]} · ${DIAS_L[hueco[0]]} a las ${hueco.slice(1)}:00 · ${dur} min · ${MODO_TXT[modalidad]}.</p>
+      <p style="margin-top:14px">${{ prueba: 'Primera clase a prueba', suelta: 'Clase suelta', bono: 'Bono de 10 clases', grupo: 'Plaza en grupo de estudio' }[tipo]} · ${DIAS_L[hueco[0]]} a las ${hueco.slice(1)}:00 · ${dur} min · ${MODO_TXT[modalidad]}.${conCupon ? ` Con tu cupón: ${eur(conCupon)} menos.` : ''}</p>
       <ol class="pasos-ok">
         <li><span>${nom} acepta o te propone otra hora${p.responde ? ` (suele tardar ${p.responde})` : ''}.</span></li>
         <li><span>Pagas entonces; el dinero queda guardado hasta después de la clase.</span></li>

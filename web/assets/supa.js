@@ -264,14 +264,20 @@ window.SUPA = (() => {
   }
 
   // ---------- Clases, informes y grupos ----------
-  async function pedirClase({ teacherId, tipo, empieza, minutos, alumno, modalidad }) {
+  async function pedirClase({ teacherId, tipo, empieza, minutos, alumno, modalidad, cuponId }) {
     const fila = { teacher_id: teacherId, familia_id: usuario.id, tipo, empieza, minutos, alumno };
     if (modalidad) fila.modalidad = modalidad;
+    if (cuponId) fila.cupon_id = cuponId; // la base de datos comprueba el cupón y apunta el descuento (supabase/12-invitaciones-cupones.sql)
     const { data, error } = await sb.from('clases').insert(fila).select().single();
     if (error) throw new Error(errorBonito(error));
     return data;
   }
   const misClases = async () => (await sb.from('clases').select('*').order('empieza')).data || [];
+  // Invitar a otras familias y cupones (supabase/12-invitaciones-cupones.sql). Sin ese SQL, listas vacías.
+  const codigoInvitar = () => usuario ? String(usuario.id).slice(0, 8) : '';
+  const enlaceInvitar = () => WEB_PUBLICA + '?ref=' + codigoInvitar();
+  async function misCupones() { try { const { data, error } = await sb.from('cupones').select('*').order('creado', { ascending: false }); return error ? [] : data || []; } catch (e) { return []; } }
+  async function misInvitaciones() { try { const { data, error } = await sb.rpc('mis_invitaciones'); return error ? [] : data || []; } catch (e) { return []; } }
   const cambiarClase = async (id, estado) => { const { error } = await sb.from('clases').update({ estado }).eq('id', id); if (error) throw new Error(errorBonito(error)); };
   const misInformes = async () => (await sb.from('informes').select('*').order('creado', { ascending: false })).data || [];
   async function enviarInforme(inf) { const { error } = await sb.from('informes').insert({ ...inf, teacher_id: usuario.id }); if (error) throw new Error(errorBonito(error)); }
@@ -485,7 +491,7 @@ window.SUPA = (() => {
   unirseConCodigo = guardia(unirseConCodigo); proponerGrupo = guardia(proponerGrupo); abrirConversacion = guardia(abrirConversacion);
 
   return { sb, sesionLista, usuario: () => usuario, rol: rolActual, registrar, entrar, salir, recuperar, guardarPerfilProfe, miPerfilProfe, cambiarNombre, estadoPerfilProfe, sincronizarFavs, fav,
-    pedirClase, misClases, cambiarClase, misInformes, enviarInforme, unirseGrupo, salirGrupo, proponerGrupo, crearGrupo, grupoPorCodigo, unirseConCodigo,
+    pedirClase, misClases, codigoInvitar, enlaceInvitar, misCupones, misInvitaciones, cambiarClase, misInformes, enviarInforme, unirseGrupo, salirGrupo, proponerGrupo, crearGrupo, grupoPorCodigo, unirseConCodigo,
     grupoDetalle, mensajesGrupo, enviarGrupo, escucharGrupo, ajustarGrupo, nuevoEnlaceGrupo, borrarGrupo, marcarSesion, quitarSesion,
     perfilAlumno, abrirChatFamilia, misResenas, resenar, guardarAjustes,
     cerrarClases, marcarLlegada, marcarHecha, misExamenes, guardarExamen, borrarExamen, misNotas, guardarNota, borrarNota,

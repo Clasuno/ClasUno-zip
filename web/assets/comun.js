@@ -483,6 +483,14 @@
 
   window.U = { CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
 
+  // Llega alguien con el enlace para invitar de otra familia (?ref=…, lo guarda supa.js y va con el alta): bienvenida, una vez
+  try {
+    if (/^[0-9a-f]{8}$/i.test(param('ref') || '') && !sesion() && !sessionStorage.getItem('ref-visto')) {
+      sessionStorage.setItem('ref-visto', '1');
+      setTimeout(() => tostada('Te ha invitado una familia de ClasUno. Crea tu cuenta y reserva tu primera clase.'), 1200);
+    }
+  } catch (e) {}
+
   // La web como app instalable (service worker, «Instalar la app», arranque): assets/app.js
   const app = document.createElement('script'); app.src = 'assets/app.js'; document.body.append(app);
 // Prelanzamiento (franja con la fecha, hoja «Apúntate», cuenta atrás): assets/lanzamiento.js

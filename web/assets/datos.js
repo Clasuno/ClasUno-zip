@@ -171,6 +171,8 @@ window.D = (() => {
   // Modelo de negocio: la comisión baja cuanto más tiempo siguen juntos profe y familia
   const TRAMOS = [{ hasta: 5, pct: 15 }, { hasta: 20, pct: 10 }, { hasta: Infinity, pct: 5 }];
   const comision = n => TRAMOS.find(t => n <= t.hasta).pct;
+  // Cupón para la familia que invita a otra, cuando la invitada hace su primera clase (lo da la base de datos: supabase/12-invitaciones-cupones.sql)
+  const CUPON_INVITAR = 5;
   // Precio por alumno en grupo: el profe cobra más por hora y cada familia paga menos
   const precioGrupo = (base, alumnos) => alumnos <= 1 ? base : Math.round(base * (alumnos === 2 ? 0.7 : alumnos === 3 ? 0.58 : 0.5));
 
@@ -202,6 +204,6 @@ window.D = (() => {
     ['¿Cuánto es exactamente la comisión?', '15 % en las 5 primeras clases con el mismo profe, 10 % de la 6.ª a la 20.ª y 5 % a partir de la 21.ª. Sale del precio que pone el profe: la familia no paga nada de más. Los profes fundadores tienen el 5 % desde la primera clase hasta el 30 de junio de 2027.']
   ];
 
-  return { listo: Promise.resolve(), ASIG, NIVELES, ZONAS, zona, distancia, km, PROFES, profe, GRUPOS, TRAMOS, comision, precioGrupo, TITULACIONES, FAQ, DIAS, HORAS,
+  return { listo: Promise.resolve(), ASIG, NIVELES, ZONAS, zona, distancia, km, PROFES, profe, GRUPOS, TRAMOS, comision, CUPON_INVITAR, precioGrupo, TITULACIONES, FAQ, DIAS, HORAS,
     asig: id => ASIG.find(a => a.id === id) };
 })();

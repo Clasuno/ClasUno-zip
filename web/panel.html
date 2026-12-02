@@ -487,6 +487,9 @@ button.hoy-c:active{transform:scale(.985)}
 .estado-ev.cancelada{color:var(--aviso)}
 .estado-ev.extra{color:var(--ok)}
 .estado-ev.pedida,.estado-ev.prevista,.estado-ev.sinAceptar{color:var(--butano)}
+.cupon-imp{font-size:22px;font-weight:700;letter-spacing:-.02em;min-width:64px;text-align:center;padding:8px 10px;border:1.5px dashed var(--butano);border-radius:12px;color:var(--butano)}
+.cupon.tachada .cupon-imp{border-color:var(--linea);color:var(--tinta-3,var(--tinta-2))}
+.cupon-invitar{border:1.5px solid color-mix(in srgb,var(--butano) 45%,var(--linea))}
 .fila-clase.tachada b{text-decoration:line-through;opacity:.6}
 
 /* ---------- Calendario del mes ---------- */
@@ -898,6 +901,11 @@ D.listo.then(async () => {
   let ALUMNOS = [['Familia García · Lucas', 14], ['Familia Pérez · Nora', 4], ['Familia Ruiz · Pablo', 27], ['Familia Soto · Alba', 8]];
   let PAGOS = [[-5, 'Grupo de estudio · Laura', 11.6], [-4, 'Clase suelta · Daniel', 15], [-30, 'Bono 10 clases · Laura', 171], [-34, 'Primera a prueba · Daniel', 15]];
   let GASTOS = [['Grupo de estudio · Laura', 11.6], ['Clase suelta · Daniel', 15]];
+  // Invitar a otras familias: cupones ganados y familias invitadas (maqueta; con cuenta, de supabase/12-invitaciones-cupones.sql)
+  const anyo = new Date(hoy); anyo.setFullYear(hoy.getFullYear() + 1);
+  let CUPONES = [{ id: 'demo-c1', importe: 5, detalle: 'Por invitar a Ana', creado: dia(-3), caduca: anyo, usado: null },
+    { id: 'demo-c2', importe: 5, detalle: 'Por invitar a Javier', creado: dia(-40), caduca: anyo, usado: dia(-21) }];
+  let INVITADOS = [{ nombre: 'Ana', creada: dia(-12), primera_clase: dia(-3) }, { nombre: 'Javier', creada: dia(-50), primera_clase: dia(-40) }, { nombre: 'Lucía', creada: dia(-2), primera_clase: null }];
   const STATS = { mes: '1.184 €', semana: 9, nota: '★ 4,9', ingresos: [612, 780, 905, 1010, 1102, 1184], proximoPago: '184,30 € a tu cuenta ···· 0817' };
 
   // ---------- Datos de verdad, si has entrado con una cuenta ----------
@@ -940,6 +948,7 @@ D.listo.then(async () => {
       const yoProfe = D.profe(yo); STATS.nota = yoProfe && yoProfe.nota ? '★ ' + U.coma(yoProfe.nota) : 'Nuevo';
       STATS.proximoPago = 'cuando esté activada la pasarela de pago';
       [EXAMENES, NOTAS, HUECOS] = await Promise.all([SUPA.misExamenes(), SUPA.misNotas(), rol === 'familia' ? SUPA.misAvisos() : []]);
+      [CUPONES, INVITADOS] = rol === 'familia' ? await Promise.all([SUPA.misCupones(), SUPA.misInvitaciones()]) : [[], []];
       CHATS = {};
       for (const c of await SUPA.conversaciones()) {
         const otro = c.student_id === yo ? c.teacher_id : c.student_id;
@@ -1359,9 +1368,37 @@ D.listo.then(async () => {
   // Los profes con los que tienes algo: clases, grupos, informes o conversación
   const MIS_PROFES = [...new Set([...SUELTAS.map(e => e.profe), ...MIS_GRUPOS.map(g => g.profe), ...INFORMES.map(i => i.profe), ...Object.keys(CHATS)])].filter(id => id && D.profe(id));
 
+  // ---------- Cupones e invitaciones (familias) ----------
+  // Invitas a otra familia con tu enlace; cuando hace su primera clase, a ti te llega un cupón para tu próxima clase.
+  const cuponesLibres = () => CUPONES.filter(c => !c.usado && new Date(c.caduca) > new Date());
+  const euros = n => { n = Number(n) || 0; return (n % 1 ? n.toFixed(2).replace('.', ',') : n) + ' €'; };
+  const enlaceInvitar = () => REAL ? SUPA.enlaceInvitar() : WEB_PUBLICA + '?ref=a1b2c3d4';
+  const textoInvitar = () => `Te paso ClasUno: profes particulares en Madrid, con un informe después de cada clase. Crea tu cuenta con mi enlace: ${enlaceInvitar()}`;
+  const filaCupon = c => { const libre = !c.usado && new Date(c.caduca) > new Date();
+    return `<div class="fila-clase cupon ${libre ? '' : 'tachada'}" style="grid-template-columns:auto 1fr auto">
+      <div class="cupon-imp">${euros(c.importe)}</div>
+      <div><b>${U.esc(c.detalle || 'Cupón de descuento')}</b><p class="suave" style="font-size:14px">${libre ? `Se usa al reservar tu próxima clase · vale hasta el ${fmt(new Date(c.caduca), { day: 'numeric', month: 'long', year: 'numeric' })}` : c.usado ? `Usado el ${fmt(new Date(c.usado), { day: 'numeric', month: 'long' })}` : 'Caducado'}</p></div>
+      ${libre ? '<span class="estado-ev extra">Disponible</span>' : ''}</div>`; };
+  const vistaCupones = () => { const libres = cuponesLibres(), otros = CUPONES.filter(c => !libres.includes(c)), hechas = INVITADOS.filter(i => i.primera_clase).length;
+    return `<h1>Cupones</h1>
+      <div class="hoja cupon-invitar" style="padding:24px;margin-bottom:18px">
+        <p class="kicker" style="margin-bottom:8px">Invita a otra familia</p>
+        <h2 style="font-size:var(--t-tarjeta);margin:0">Tu próxima clase, ${euros(D.CUPON_INVITAR)} más barata</h2>
+        <p class="suave" style="margin-top:8px">Pásale tu enlace a una familia que busque profe. Cuando se apunte con él y haga su primera clase, a ti te llega aquí un cupón de ${euros(D.CUPON_INVITAR)} para tu próxima clase. Sin límite: un cupón por cada familia que invites.</p>
+        <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center">
+          <input class="entrada" id="invEnlace" readonly value="${U.esc(enlaceInvitar())}" aria-label="Tu enlace para invitar" style="flex:1 1 240px;min-width:0" onclick="this.select()">
+          <button class="boton peq" type="button" data-invitar="copiar">Copiar enlace</button>
+          <a class="boton sec peq" href="https://wa.me/?text=${encodeURIComponent(textoInvitar())}" target="_blank" rel="noopener">WhatsApp</a>
+          ${navigator.share ? '<button class="boton sec peq" type="button" data-invitar="compartir">Compartir</button>' : ''}</div>
+        <p class="suave" style="font-size:13px;margin-top:12px">El cupón es para quien invita. Se descuenta solo al reservar y, si esa clase se cancela, vuelve a tu lista.</p></div>
+      <h3 style="margin:26px 0 10px">Tus cupones</h3>
+      <div class="hoja">${CUPONES.length ? [...libres, ...otros].map(filaCupon).join('') : '<p class="suave" style="padding:22px">Todavía no tienes cupones. Invita a una familia y el primero llegará cuando haga su primera clase.</p>'}</div>
+      <h3 style="margin:26px 0 10px">Familias que has invitado${INVITADOS.length ? ` · ${hechas} de ${INVITADOS.length} ya han empezado` : ''}</h3>
+      <div class="hoja">${INVITADOS.length ? INVITADOS.map(i => `<div class="fila-clase" style="grid-template-columns:1fr auto"><div><b>${U.esc(i.nombre)}</b><p class="suave" style="font-size:14px">Se apuntó el ${fmt(new Date(i.creada), { day: 'numeric', month: 'long' })}${i.primera_clase ? ` · primera clase el ${fmt(new Date(i.primera_clase), { day: 'numeric', month: 'long' })}` : ''}</p></div>${i.primera_clase ? `<span class="estado-ev extra">Cupón de ${euros(D.CUPON_INVITAR)}</span>` : '<span class="estado-ev sinAceptar">Falta su primera clase</span>'}</div>`).join('') : '<p class="suave" style="padding:22px">Aún no se ha apuntado nadie con tu enlace.</p>'}</div>`; };
+
   // ---------- Menús ----------
   const MENUS = {
-    familia: [['inicio', 'Inicio'], ['corrector', 'Corregir deberes'], ['calendario', 'Calendario'], ['plan', 'Plan de estudio'], ['profes', 'Mis profes', MIS_PROFES.length], ['grupos', 'Mis grupos', MIS_GRUPOS.length], ['mensajes', 'Mensajes', REAL ? 0 : 1], ['informes', 'Informes', INFORMES.length], ['asistente', 'Seguimiento'], ['pagos', 'Pagos y bonos'], ['ajustes', 'Ajustes']],
+    familia: [['inicio', 'Inicio'], ['corrector', 'Corregir deberes'], ['calendario', 'Calendario'], ['plan', 'Plan de estudio'], ['profes', 'Mis profes', MIS_PROFES.length], ['grupos', 'Mis grupos', MIS_GRUPOS.length], ['mensajes', 'Mensajes', REAL ? 0 : 1], ['informes', 'Informes', INFORMES.length], ['asistente', 'Seguimiento'], ['pagos', 'Pagos y bonos'], ['cupones', 'Cupones', cuponesLibres().length], ['ajustes', 'Ajustes']],
     // Con cuenta de profe, Inicio, Calendario, Mensajes y Perfil van en la cabecera y se ven solos;
     // el menú lateral («Mi panel») tiene el resto. En la maqueta se deja todo en el lateral.
     profe: REAL
@@ -1462,6 +1499,7 @@ D.listo.then(async () => {
           <div class="tramo-barra" style="height:18px"><i style="width:40%;background:var(--tinta)"></i><i style="width:60%;background:var(--ok)"></i></div>
           <p class="suave" style="font-size:13px">Llevas 14 clases con Laura: nuestra comisión ya ha bajado, así que a ella le llega más de lo que pagas. A partir de la 21, baja otra vez.</p></div>
         <div class="hoja">${PAGOS.length ? '' : '<p class="suave" style="padding:22px">Aún no hay pagos.</p>'}${PAGOS.map(([d, t, e]) => `<div class="fila-clase" style="grid-template-columns:1fr auto"><div><b>${t}</b><p class="suave" style="font-size:14px">${fmt(dia(d), { day: 'numeric', month: 'long' })} · ${REAL ? 'pendiente de pago' : 'tarjeta ···· 4242'}</p></div><b>${e.toFixed(2).replace('.', ',')} €</b></div>`).join('')}</div>`,
+      cupones: vistaCupones,
       ajustes: vistaAjustes
     },
     profe: {
@@ -2768,6 +2806,12 @@ D.listo.then(async () => {
   // Delegación general
   $('#vista').addEventListener('click', async e => {
     const c = e.target.closest('[data-chat]'); if (c) { chatPedido = c.dataset.chat; return ir('mensajes'); }
+    const inv = e.target.closest('[data-invitar]');
+    if (inv) {
+      if (inv.dataset.invitar === 'compartir') { try { await navigator.share({ title: 'ClasUno', text: textoInvitar() }); } catch (x) { /* cancelado */ } return; }
+      try { await navigator.clipboard.writeText(enlaceInvitar()); U.tostada('Enlace copiado: pégalo en un mensaje a otra familia'); } catch (x) { $('#invEnlace').select(); U.tostada('Copia el enlace del recuadro'); }
+      return;
+    }
     // Inicio del profe: semana, día, clases desplegables y solicitudes
     const idia = e.target.closest('[data-ini-dia]'); if (idia) { iniDia = idia.dataset.iniDia; iniAbierta = null; return repintarInicio(); }
     const isem = e.target.closest('[data-ini-sem]'); if (isem) { const d = deIso(iniDia || isoD(new Date())); d.setDate(d.getDate() + 7 * Number(isem.dataset.iniSem)); iniDia = isoD(d); iniAbierta = null; return repintarInicio(); }
