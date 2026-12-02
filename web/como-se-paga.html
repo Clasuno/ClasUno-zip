@@ -57,6 +57,26 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
 .recibo .tot{font-size:18px;font-weight:600;border:0;padding-top:14px;color:var(--tinta)}
 .recibo .reparto{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:16px 0 8px;gap:3px}
 .recibo .reparto i{display:block;border-radius:99px;transition:width .7s var(--rebote)}
+/* Bloque llamativo «hasta el 5 %» */
+.cinco{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;padding:clamp(28px,5vw,56px);border-radius:28px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(70% 120% at 0% 50%,color-mix(in srgb,var(--butano) 22%,transparent),transparent 70%),linear-gradient(180deg,var(--hoja-2),var(--hoja));border:1px solid color-mix(in srgb,var(--butano) 40%,var(--linea));box-shadow:0 30px 80px -40px var(--brillo)}
+.cinco-num{display:grid;justify-items:center;line-height:1}
+.cinco-num small{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-2);margin-bottom:6px}
+.cinco-num b{font-size:clamp(120px,19vw,230px);font-weight:700;letter-spacing:-.07em;color:var(--butano);text-shadow:0 0 60px var(--brillo);display:flex;align-items:flex-start}
+.cinco-num b i{font-style:normal;font-size:.42em;letter-spacing:-.02em;margin:.12em 0 0 .04em}
+.cinco.visto .cinco-num b{animation:cincoLlega 1.1s var(--rebote) .15s both}
+@keyframes cincoLlega{from{transform:scale(.6) translateY(20px);opacity:0;filter:blur(10px)}}
+.cinco-txt h2{font-size:clamp(28px,3.6vw,44px);letter-spacing:-.03em;line-height:1.08;margin:14px 0 12px}
+.cinco-txt .suave{font-size:17px;line-height:1.6;max-width:560px}
+.cinco-pasos{display:flex;align-items:flex-end;gap:6px;height:64px;margin-top:22px;max-width:260px}
+.cinco-pasos i{flex:1;border-radius:8px 8px 3px 3px;background:var(--linea-2);transform-origin:50% 100%}
+.cinco-pasos i:nth-child(1){height:100%}.cinco-pasos i:nth-child(2){height:66%}
+.cinco-pasos i:nth-child(3){height:34%;background:var(--butano);box-shadow:0 8px 24px -8px var(--brillo);position:relative}
+.cinco-pasos span{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);font-family:var(--mono);font-size:12px;font-weight:600;color:var(--butano);white-space:nowrap}
+.cinco.visto .cinco-pasos i{animation:cincoBarra .8s var(--sal) both}.cinco.visto .cinco-pasos i:nth-child(2){animation-delay:.12s}.cinco.visto .cinco-pasos i:nth-child(3){animation-delay:.24s}
+@keyframes cincoBarra{from{transform:scaleY(0)}}
+@media (max-width:760px){.cinco{grid-template-columns:1fr;text-align:left}.cinco-num{justify-items:start}}
+@media (prefers-reduced-motion:reduce){.cinco .cinco-num b,.cinco .cinco-pasos i{animation:none!important}}
 .rec-nota{margin-top:16px;font-family:var(--f);font-size:13.5px;line-height:1.5;color:var(--tinta-2);text-align:center}
 .recibo-caja{position:relative}
 .sello-rec{position:absolute;right:-10px;top:-16px;z-index:2;padding:6px 12px;border:2px solid var(--butano);border-radius:8px;color:var(--butano);font-family:var(--mono);font-weight:600;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;transform:rotate(-9deg);opacity:0;pointer-events:none;background:color-mix(in srgb,var(--hoja) 70%,transparent)}
@@ -135,7 +155,7 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
           <div class="escalera" id="escalera" aria-hidden="true">
             <div class="peldano"><b>Al inicio</b><span>1–5</span></div>
             <div class="peldano"><b>Baja</b><span>6–20</span></div>
-            <div class="peldano"><b>Mínima</b><span>21 y más</span></div>
+            <div class="peldano"><b>5 %</b><span>21 y más</span></div>
             <i class="marca" id="marca"></i>
           </div>
         </div>
@@ -154,6 +174,19 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
       </div>
     </section>
   </div>
+
+  <!-- Lo llamativo: hasta dónde baja la comisión -->
+  <section class="envoltura" style="padding:clamp(48px,6vw,80px) 24px 0">
+    <div class="cinco aparece">
+      <div class="cinco-num" aria-hidden="true"><small>hasta solo un</small><b>5<i>%</i></b></div>
+      <div class="cinco-txt">
+        <p class="pildora"><span class="punto-vivo" aria-hidden="true"></span><span>Comisión que baja sola</span></p>
+        <h2>Nuestra comisión baja <em class="clave">hasta el 5 %</em>.</h2>
+        <p class="suave">Cuanto más tiempo seguís con el mismo profe, menos nos llevamos. A partir de la clase 21 juntos, nos quedamos solo con un 5 %: a tu profe le llega casi toda la clase y tú pagas lo mismo.</p>
+        <div class="cinco-pasos" aria-hidden="true"><i></i><i></i><i><span>5 %</span></i></div>
+      </div>
+    </div>
+  </section>
 
   <section class="envoltura" style="padding:clamp(56px,7vw,96px) 24px 80px">
     <div class="principios" data-escalonado="90">
