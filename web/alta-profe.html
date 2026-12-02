@@ -230,12 +230,12 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
           <label class="campo"><span>Centro <span class="suave">(opcional)</span></span><input class="entrada" name="centro" placeholder="p. ej. UCM"></label>
           <label class="campo" style="display:flex;gap:10px;align-items:center;margin-top:28px"><input type="checkbox" name="cursando"> <span>Todavía lo estoy cursando</span></label>
         </div>
-        <p class="aviso-kids"><span class="etiqueta kids">Kids</span> <span>Para dar clases <b>ClasUno Kids</b> a niños de Primaria solo hace falta <b>tener 18 años y estar cursando Bachillerato, un Grado Medio o estudios superiores</b> (o tenerlos ya). Si estás en Bachillerato, escribe «Bachillerato» y marca «Todavía lo estoy cursando»; en el paso siguiente marca Kids. <a href="kids.html#jovenes">Más información</a></span></p>
+        <p class="aviso-kids"><span class="etiqueta kids">Kids</span> <span>Para dar clases <b>ClasUno Kids</b> a niños de Primaria solo hace falta <b>tener 18 años y el título de la ESO</b>. Si es lo que tienes, elige «Graduado en ESO» en titulación; en el paso siguiente marca Kids. <a href="kids.html#jovenes">Más información</a></span></p>
       </section>
 
       <section class="hoja paso-alta" data-paso="4">
         <h2>Qué enseñas</h2><p class="suave">Elige las asignaturas y los cursos que dominas de verdad.</p>
-        <label class="opcion op-kids" style="margin-top:20px"><input type="checkbox" id="kids"><span class="mini-uno" id="miniUno"></span><span><b>Quiero dar clases ClasUno Kids</b> <span class="etiqueta kids">Kids</span><br><span class="suave">Niños de 1º a 6º de Primaria: deberes, lectura, mates e inglés. Basta con tener 18 años y estar cursando Bachillerato, un Grado Medio o estudios superiores. Si das clases de ESO o más, también puedes marcarlo y dar Kids a la vez. Al marcarlo, se marca «Primaria» en los cursos.</span></span></label>
+        <label class="opcion op-kids" style="margin-top:20px"><input type="checkbox" id="kids"><span class="mini-uno" id="miniUno"></span><span><b>Quiero dar clases ClasUno Kids</b> <span class="etiqueta kids">Kids</span><br><span class="suave">Niños de 1º a 6º de Primaria: deberes, lectura, mates e inglés. Basta con tener 18 años y el título de la ESO. Si das clases de ESO o más, también puedes marcarlo y dar Kids a la vez. Al marcarlo, se marca «Primaria» en los cursos.</span></span></label>
         <p class="etq-sec">Asignaturas</p>
         <div class="placas" id="asigs"></div>
         <p class="etq-sec">Cursos</p>
@@ -347,8 +347,8 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
   // ClasUno Kids = dar clases de Primaria: la casilla Kids y el curso «Primaria» van siempre juntos
   const primaria = () => $('#niveles').querySelector('input[value="Primaria"]');
   $('#kids').onchange = () => { primaria().checked = $('#kids').checked; $('#niveles').onchange(); };
-  // Con solo Bachillerato o Grado Medio se dan clases Kids (Primaria); para ESO o más hace falta un estudio superior
-  const tituloBasico = t => /^\s*(bachillerato|(ciclo de )?grado medio|t[eé]cnico en )/i.test(t) && !/universitari|superior|grado en/i.test(t);
+  // Con el título de la ESO, Bachillerato o Grado Medio se dan clases Kids (Primaria); para ESO o más hace falta un estudio superior
+  const tituloBasico = t => /^\s*(graduado en (la )?e\.?s\.?o|(t[ií]tulo de (la )?)?e\.?s\.?o\b|educaci[oó]n secundaria|bachillerato|(ciclo de )?grado medio|t[eé]cnico en )/i.test(t) && !/universitari|superior|grado en/i.test(t);
 
   // Foto
   $('#foto').onchange = e => {
@@ -443,7 +443,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     if (n === 2 && est.foto && !form.cara.checked) return 'Confirma que en la foto se te ve la cara.';
     if (n === 3 && !v('titulacion')) return 'Indica tu titulación.';
     if (n === 4) { if (!est.asig.length) return 'Elige al menos una asignatura.'; if (!est.niveles.length) return 'Elige al menos un curso.';
-      if (tituloBasico(v('titulacion')) && est.niveles.some(x => x !== 'Primaria')) return 'Estudiando o con Bachillerato o Grado Medio puedes dar clases Kids (Primaria). Para ESO o más hace falta un Grado Superior, una carrera o estar estudiándola: deja marcado solo «Primaria».'; }
+      if (tituloBasico(v('titulacion')) && est.niveles.some(x => x !== 'Primaria')) return 'Con el título de la ESO, Bachillerato o Grado Medio puedes dar clases Kids (Primaria). Para ESO o más hace falta un Grado Superior, una carrera o estar estudiándola: deja marcado solo «Primaria».'; }
     if (n === 5 && est.modo !== 'online' && !est.zona) return 'Si das clases en persona, marca tu barrio en el plano.';
     if (n === 7 && !form.terminos.checked) return 'Acepta los términos para continuar.';
     return '';

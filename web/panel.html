@@ -2079,9 +2079,9 @@ D.listo.then(async () => {
     if (!PF.titulacion.trim()) return 'Indica tu titulación.';
     if (!PF.asig.length) return 'Elige al menos una asignatura.';
     if (!PF.niveles.length) return 'Elige al menos un curso.';
-    // Con Bachillerato o Grado Medio (terminado o cursándolo) solo se dan clases Kids (Primaria), igual que en el alta
-    const tituloBasico = /^\s*(bachillerato|(ciclo de )?grado medio|t[eé]cnico en )/i.test(PF.titulacion) && !/universitari|superior|grado en/i.test(PF.titulacion);
-    if (tituloBasico && PF.niveles.some(x => x !== 'Primaria')) return 'Estudiando o con Bachillerato o Grado Medio puedes dar clases Kids (Primaria). Para ESO o más hace falta un Grado Superior, una carrera o estar estudiándola.';
+    // Con el título de la ESO, Bachillerato o Grado Medio solo se dan clases Kids (Primaria), igual que en el alta
+    const tituloBasico = /^\s*(graduado en (la )?e\.?s\.?o|(t[ií]tulo de (la )?)?e\.?s\.?o\b|educaci[oó]n secundaria|bachillerato|(ciclo de )?grado medio|t[eé]cnico en )/i.test(PF.titulacion) && !/universitari|superior|grado en/i.test(PF.titulacion);
+    if (tituloBasico && PF.niveles.some(x => x !== 'Primaria')) return 'Con el título de la ESO, Bachillerato o Grado Medio puedes dar clases Kids (Primaria). Para ESO o más hace falta un Grado Superior, una carrera o estar estudiándola.';
     if (!PF.corta.trim()) return 'Escribe tu frase de presentación.';
     if (PF.bio.trim().length < 120) return 'Cuéntales algo más sobre ti (mínimo 120 caracteres).';
     if (PF.modo !== 'online' && !PF.zona) return 'Elige tu barrio, o marca solo «Online».';

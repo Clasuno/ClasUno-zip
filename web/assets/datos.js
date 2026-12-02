@@ -184,7 +184,7 @@ window.D = (() => {
     'Máster en Formación del Profesorado', 'Máster en Enseñanza del Español', 'Máster en Ciencia de Datos', 'Doctorado',
     'Técnico Superior en Administración y Finanzas', 'Técnico Superior en DAM', 'Técnico Superior en DAW', 'Técnico Superior en ASIR',
     'Técnico Superior en Educación Infantil', 'Técnico Superior en Integración Social', 'Técnico en Gestión Administrativa',
-    'Técnico en Sistemas Microinformáticos y Redes', 'Bachillerato', 'Ciclo de Grado Medio (FP)', 'Ciclo de Grado Superior (FP)', 'Bachillerato (estudiante universitario)', 'Certificado C1 de inglés', 'Certificado C2 de inglés',
+    'Técnico en Sistemas Microinformáticos y Redes', 'Graduado en ESO', 'Bachillerato', 'Ciclo de Grado Medio (FP)', 'Ciclo de Grado Superior (FP)', 'Bachillerato (estudiante universitario)', 'Certificado C1 de inglés', 'Certificado C2 de inglés',
     'DELF/DALF de francés', 'Estudiante de grado (indica cuál en «centro»)'
   ];
 
