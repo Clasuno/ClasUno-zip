@@ -383,3 +383,81 @@
   .jg-mo .mo-cuerpo,.jg-mo .mo-brazo,.jg-mo .mo-pupila,.jg-combo[data-n="4"],.jg-barra-vida i[data-nivel="baja"]{animation:none!important}
   .jg-proyectil,.jg-chispa{display:none}
 }
+
+/* ==========================================================
+   Más ideas: golpe crítico, Súper golpe, nivel, racha de días y álbum de monstruos
+   ========================================================== */
+/* El Súper golpe: se carga con los aciertos; cuando está lleno brilla y se toca */
+.jg-super{--e:0%;position:relative;display:flex;align-items:center;justify-content:center;width:100%;max-width:260px;height:30px;margin-top:7px;padding:0 10px;border-radius:999px;overflow:hidden;
+  border:2px solid color-mix(in srgb,var(--k-lila) 55%,transparent);background:color-mix(in srgb,var(--tinta) 8%,transparent);color:var(--tinta-2);font-size:13px;font-weight:800;letter-spacing:.01em;cursor:default}
+.jg-super i{position:absolute;left:0;top:0;bottom:0;width:var(--e);background:linear-gradient(90deg,var(--k-lila),var(--k-coral) 70%,var(--k-sol));transition:width .45s var(--sal);opacity:.85}
+.jg-super span{position:relative;z-index:1}
+.jg-super .ya{display:none}
+.jg-super.listo{cursor:pointer;color:#fff;border-color:var(--k-sol);text-shadow:0 1px 2px rgba(0,0,0,.45);animation:jgSuper .7s ease-in-out infinite alternate}
+.jg-super.listo i{opacity:1}
+.jg-super.listo .carga{display:none}.jg-super.listo .ya{display:inline}
+.jg-super.listo:hover{transform:scale(1.04)}
+.jg-super.listo:active{transform:scale(.96)}
+@keyframes jgSuper{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--k-sol) 60%,transparent)}to{box-shadow:0 0 18px 4px color-mix(in srgb,var(--k-sol) 70%,transparent)}}
+.jg-proyectil.grande{font-size:46px;margin:-24px 0 0 -24px;filter:drop-shadow(0 0 16px rgba(255,140,60,.95))}
+.jg-arena.destello::before{content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;background:radial-gradient(circle at 80% 50%,#fff,color-mix(in srgb,var(--k-sol) 60%,transparent) 40%,transparent 75%);animation:jgDestello .7s ease-out forwards;pointer-events:none}
+.jg-banner.critico{color:#fff;-webkit-text-stroke:1.5px #7A1FA2;text-shadow:0 4px 0 #7A1FA2,0 0 24px rgba(200,120,255,.8)}
+.jg-banner.super{color:#FFB37A;-webkit-text-stroke:1.5px #8A1F12;text-shadow:0 4px 0 #8A1F12,0 0 26px rgba(255,120,60,.8)}
+.jg-dano.critico{font-size:34px;color:#F3D2FF;text-shadow:0 2px 0 #7A1FA2,0 0 18px #C77DFF}
+.jg-dano.super{font-size:38px;color:#FFB37A;text-shadow:0 3px 0 #8A1F12,0 0 22px #FF6B3D}
+.jg-dano.cura{top:auto;bottom:4px;font-size:20px;color:#7BF0B8;text-shadow:0 2px 0 #13724B,0 0 10px rgba(0,0,0,.35)}
+
+/* Perfil: nivel, racha y álbum (pantalla de asignaturas) */
+.jg-perfil{display:grid;grid-template-columns:1fr auto auto;gap:10px;max-width:640px;margin:-6px auto 20px}
+.jg-perfil>*{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:18px;background:var(--papel-2);border:1px solid var(--linea-2);text-align:left}
+.jg-perfil p,.jg-sube p{margin:0;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.jg-perfil b{font-size:15px;letter-spacing:-.01em}
+.jg-perfil small,.jg-sube small{font-size:12px;color:var(--tinta-2);font-weight:600}
+.jg-nivel-n{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-family:var(--mono);font-weight:800;font-size:20px;color:var(--k-tinta);
+  background:radial-gradient(circle at 35% 30%,#FFF3B0,var(--k-sol) 60%,#E0A21B);box-shadow:0 3px 0 #B7791F,inset 0 -3px 0 rgba(0,0,0,.12)}
+.jg-xp{display:block;height:9px;margin:4px 0 3px;border-radius:9px;background:color-mix(in srgb,var(--tinta) 12%,transparent);overflow:hidden}
+.jg-xp i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--k-menta),var(--k-cielo));transition:width .9s var(--sal)}
+.jg-racha>span,.jg-album-b>span{font-size:26px;line-height:1}
+.jg-racha:not(.si)>span{filter:grayscale(1);opacity:.45}
+.jg-racha.si{border-color:color-mix(in srgb,var(--k-coral) 60%,transparent);background:color-mix(in srgb,var(--k-coral) 14%,var(--papel-2))}
+.jg-racha.si>span{animation:jgLlama 1.2s ease-in-out infinite alternate;display:inline-block}
+@keyframes jgLlama{to{transform:scale(1.15) rotate(-6deg)}}
+.jg-album-b{cursor:pointer;transition:transform .18s var(--rebote)}
+.jg-album-b:hover{transform:translateY(-3px)}
+
+/* Final: barra de experiencia y subida de nivel */
+.jg-sube{display:flex;align-items:center;gap:12px;max-width:520px;margin:10px auto 4px;padding:10px 14px;border-radius:18px;background:var(--papel-2);border:1px solid var(--linea-2);text-align:left}
+.jg-sube>p{flex:1}
+.jg-sube b{font-size:16px}
+.jg-sube .jg-racha{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:14px;border:1px solid}
+.jg-sube.fiesta{border-color:var(--k-sol);background:color-mix(in srgb,var(--k-sol) 20%,var(--papel-2));animation:jgPop .6s var(--rebote)}
+.jg-sube.fiesta .jg-nivel-n{animation:jgNivel .8s var(--rebote)}
+@keyframes jgNivel{0%{transform:scale(.4) rotate(-180deg)}70%{transform:scale(1.3) rotate(10deg)}100%{transform:none}}
+.jg-vencidos figure{position:relative}
+.jg-nuevo{position:absolute;top:-8px;left:0;right:0;width:max-content;margin:0 auto;z-index:1;white-space:nowrap;font-style:normal;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--k-menta);color:var(--k-tinta);transform:rotate(-4deg);animation:jgPop .6s var(--rebote) 1s both}
+
+/* Álbum de monstruos */
+.jg-titulo .suave{max-width:520px;margin:6px auto 0;font-size:15.5px}
+.jg-album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.jg-album figure{position:relative;margin:0;padding:12px 10px 14px;border-radius:20px;background:var(--papel-2);border:1px solid var(--linea-2);text-align:center;animation:jgSube .45s var(--rebote) both;animation-delay:calc(var(--n) * 40ms)}
+.jg-album .mo-svg{width:86px;height:86px}
+.jg-album .mo-svg .mo-cuerpo{animation:moBota 1.6s ease-in-out infinite}
+.jg-album figcaption{display:flex;flex-direction:column;gap:3px;line-height:1.3}
+.jg-album figcaption b{font-size:16px}
+.jg-album figcaption .veces{font-size:12px;font-weight:800;color:var(--k-menta)}
+.jg-album figcaption span{font-size:13px;color:var(--tinta-2)}
+.jg-album figure.no{opacity:.7;border-style:dashed}
+.jg-sombra-mo{display:grid;place-items:center;width:86px;height:86px;margin:0 auto;border-radius:50% 50% 44% 44%;background:color-mix(in srgb,var(--tinta) 14%,transparent);font-size:40px;font-weight:900;color:var(--tinta-2)}
+.jg-corona{position:absolute;top:8px;right:10px;font-size:22px}
+
+@media (max-width:560px){
+  .jg-super{height:26px;font-size:12px;margin-top:5px}
+  .jg-perfil{grid-template-columns:1fr 1fr;gap:8px}
+  .jg-perfil .jg-nivel{grid-column:1/-1}
+  .jg-sube{flex-wrap:wrap}
+  .jg-album{grid-template-columns:repeat(2,1fr);gap:9px}
+  .jg-album .mo-svg,.jg-sombra-mo{width:70px;height:70px}
+}
+@media (prefers-reduced-motion:reduce){
+  .jg-super.listo,.jg-racha.si>span,.jg-album .mo-svg .mo-cuerpo{animation:none!important}
+}

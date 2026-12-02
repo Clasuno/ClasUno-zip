@@ -70,6 +70,11 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ## Lo que está hecho (todo en `main`)
 
+**Juegos de Uno: críticos, Súper golpe, niveles, racha y álbum (2-dic-2026)**
+- En la pelea: golpes críticos al azar (doble daño, salen más si se acierta muy rápido), barra del Súper golpe ☄️ que se carga con los aciertos y se lanza tocándola (quita el 40 % de la vida del monstruo), y si se falla el monstruo se cura un poquito.
+- Nivel del jugador: todos los puntos suman experiencia (Aprendiz, Explorador, Aventurero… hasta Leyenda), con barra y fiesta al subir de nivel en la pantalla final.
+- Racha 🔥 de días seguidos jugando y **Álbum de monstruos** (12 monstruos; los vencidos salen con un truco de estudio para vencerlos «de verdad», y corona si se ha vencido a su jefe). Todo en la pantalla de asignaturas. Se guarda en el dispositivo, sin cuenta.
+
 **Juegos de Uno: combate contra monstruos (2-dic-2026)**
 - Cada juego es una pelea contra los «monstruos del estudio» (Despiste, Pereza, Borrón…). Cada acierto lanza una estrella y le quita vida; al llegar a cero, ¡K.O.! y sale otro con más vida (el tercero es el jefe, con corona). Si se falla, el monstruo se ríe y ataca, pero nunca se pierde la partida.
 - Puntos por rapidez (barra del rayo ⚡ que se va vaciando; los pequeños tienen más tiempo) y combo por aciertos seguidos (x1,5 · x2 · x3 🔥). Cuenta atrás 3, 2, 1, ¡ya!, reloj, sonidos que suben con el combo y vibración en el móvil.

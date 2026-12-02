@@ -15,13 +15,33 @@
 
   // ---------- Lo que se guarda en el dispositivo ----------
   const CLAVE = 'juegos-uno';
-  let EST = { curso: 0, nombre: '', sonido: true, prog: {} };
+  // xp, racha y album son de todos los cursos: { xp: 1234, racha: {dia:'2026-12-2', n:3}, album: { Despiste: {v:2, jefe:true, m:{aspecto}} } }
+  let EST = { curso: 0, nombre: '', sonido: true, prog: {}, xp: 0, racha: {}, album: {} };
   try { EST = { ...EST, ...JSON.parse(localStorage.getItem(CLAVE) || '{}') }; } catch (e) {}
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(EST)); } catch (e) {} };
   // Si la familia tiene cuenta con un hijo en Primaria, ese curso sale ya elegido
   if (!EST.curso) { try { const s = U.sesion(); const h = ((s && s.hijos) || []).find(x => /Primaria/.test(x.curso || '')); if (h) { EST.curso = parseInt(h.curso, 10) || 0; if (!EST.nombre) EST.nombre = h.nombre || ''; } } catch (e) {} }
   const progDe = asig => EST.prog[`${EST.curso}-${asig}`] || [];
   const estrellasAsig = asig => progDe(asig).reduce((s, x) => s + (x || 0), 0);
+
+  // ---------- Nivel del jugador: los puntos de todos los juegos suman experiencia ----------
+  const TITULOS = ['Aprendiz', 'Explorador', 'Aventurero', 'Valiente', 'Héroe', 'Superhéroe', 'Campeón', 'Maestro', 'Gran maestro', 'Leyenda'];
+  const xpPara = n => 500 * n * (n + 1); // puntos totales para pasar del nivel n al n+1 (1.000, 3.000, 6.000, 10.000…)
+  const nivelDe = xp => { let n = 1; while (xp >= xpPara(n)) n++; return n; };
+  const tituloDe = n => TITULOS[Math.min(n, TITULOS.length) - 1];
+  const fraccionNivel = xp => { const n = nivelDe(xp), a = xpPara(n - 1), b = xpPara(n); return (xp - a) / (b - a); };
+
+  // ---------- Racha: días seguidos jugando (se apunta al terminar un juego) ----------
+  const diaDe = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const ayer = () => { const d = new Date(); d.setDate(d.getDate() - 1); return diaDe(d); };
+  const rachaViva = () => { const r = EST.racha || {}; return r.dia === diaDe(new Date()) || r.dia === ayer() ? r.n || 0 : 0; };
+  function apuntarDia() {
+    const hoy = diaDe(new Date()), r = EST.racha || {};
+    if (r.dia === hoy) return false;
+    EST.racha = { dia: hoy, n: r.dia === ayer() ? (r.n || 0) + 1 : 1 };
+    return true;
+  }
+  const albumN = () => Object.keys(EST.album || {}).length;
 
   // ---------- Sonidos (cortos y suaves) ----------
   let actx = null;
@@ -35,7 +55,10 @@
     fin: () => tono([[523, .16], [659, .16], [784, .16], [1047, .4]]), clic: () => tono([[440, .05, 'triangle', .05]]),
     // El golpe suena más agudo cuanto más largo es el combo
     golpe: c => tono([[480 + Math.min(c, 10) * 45, .06, 'square', .05], [740 + Math.min(c, 10) * 60, .14, 'sine', .12]]),
-    ko: () => tono([[392, .1, 'square', .06], [523, .1, 'square', .06], [659, .1, 'square', .06], [784, .34, 'square', .07]]) };
+    ko: () => tono([[392, .1, 'square', .06], [523, .1, 'square', .06], [659, .1, 'square', .06], [784, .34, 'square', .07]]),
+    listo: () => tono([[988, .08, 'sine', .1], [1319, .08, 'sine', .1], [1976, .25, 'sine', .09]]),
+    super: () => tono([[180, .1, 'sawtooth', .05], [260, .1, 'sawtooth', .05], [390, .1, 'sawtooth', .06], [620, .1, 'square', .06], [1040, .4, 'square', .07]]),
+    nivel: () => tono([[523, .12], [659, .12], [784, .12], [1047, .18], [784, .1], [1047, .5]]) };
   const CB = window.JUEGOS_COMBATE;
 
   // ---------- Voz: Uno lee en voz alta (español) y dice las palabras en inglés con acento inglés ----------
@@ -108,12 +131,31 @@
   // 2. ¿Qué asignatura?
   function asignaturas() {
     if (!EST.curso) return inicio();
+    const nv = nivelDe(EST.xp || 0), racha = rachaViva();
     cambiar(`<div class="jg-titulo"><p class="kicker">${EST.curso}º de Primaria</p><h1>Elige asignatura</h1></div>
+      <div class="jg-perfil">
+        <div class="jg-nivel" title="Cada punto que ganas en los juegos suma para subir de nivel"><span class="jg-nivel-n" aria-hidden="true">${nv}</span><p><b>Nivel ${nv} · ${tituloDe(nv)}</b><span class="jg-xp"><i style="width:${Math.round(fraccionNivel(EST.xp || 0) * 100)}%"></i></span><small>${CB.fmt(EST.xp || 0)} / ${CB.fmt(xpPara(nv))} puntos</small></p></div>
+        <div class="jg-racha ${racha ? 'si' : ''}" title="Días seguidos jugando"><span aria-hidden="true">🔥</span><p><b>${racha} ${racha === 1 ? 'día' : 'días'}</b><small>${racha ? 'seguidos' : 'de racha'}</small></p></div>
+        <button type="button" class="jg-album-b" id="bAlbum"><span aria-hidden="true">📖</span><p><b>Álbum</b><small>${albumN()} de ${CB.NOMBRES.length}</small></p></button>
+      </div>
       <div class="jg-asigs">${J.ASIGNATURAS.map(a => { const n = estrellasAsig(a.id); return `<button type="button" class="jg-asig" data-a="${a.id}" style="--c:${a.c}">
         <span class="jg-asig-e" aria-hidden="true">${a.e}</span><b>${a.nombre}</b><small>${n ? `⭐ ${n} de 15` : '5 juegos'}</small>${n >= 15 ? '<span class="jg-copa" title="¡Todo con 3 estrellas!">🏆</span>' : ''}</button>`; }).join('')}</div>`,
       barraCon('inicio', `${EST.curso}º de Primaria`));
     decir(`${EST.nombre ? '¡Muy bien, ' + esc(EST.nombre) + '!' : '¡Genial!'} ¿Qué te apetece repasar hoy?`, { animo: 'salta' });
     pantalla.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { SON.clic(); mapa(b.dataset.a); });
+    $('#bAlbum').onclick = () => { SON.clic(); album(); };
+  }
+
+  // El álbum de monstruos: los que has vencido salen con su truco para vencerlos de verdad
+  function album() {
+    const A = EST.album || {}, n = albumN(), N = CB.NOMBRES.length;
+    cambiar(`<div class="jg-titulo"><p class="kicker">📖 Álbum de monstruos</p><h1>${n === N ? '¡Álbum completo!' : `${n} de ${N} monstruos`}</h1>
+        <p class="suave">Vence monstruos en los juegos para llenar el álbum. Cada uno es algo que no te deja estudiar bien… y aquí tienes el truco para vencerlo de verdad.</p></div>
+      <div class="jg-album">${CB.NOMBRES.map((nm, i) => { const f = A[nm];
+        return f ? `<figure class="si" style="--n:${i}">${f.jefe ? '<span class="jg-corona" title="Has vencido a su jefe">👑</span>' : ''}${CB.monstruoSVG(f.m)}<figcaption><b>${esc(nm)}</b><small class="veces">Vencido ${f.v} ${f.v === 1 ? 'vez' : 'veces'}</small><span>${esc(CB.FICHAS[nm] || '')}</span></figcaption></figure>`
+          : `<figure class="no" style="--n:${i}"><div class="jg-sombra-mo" aria-hidden="true">?</div><figcaption><b>???</b><span>Todavía no lo has vencido.</span></figcaption></figure>`; }).join('')}</div>`,
+      barraCon('asignaturas', 'Álbum de monstruos'));
+    decir(n === 0 ? '¡Tu álbum está vacío! Vence monstruos en los juegos y aparecerán aquí.' : n === N ? `¡Increíble${nombre()}! Has vencido a todos los monstruos.` : `¡Llevas ${n} monstruos! Te faltan ${N - n}. ¿Los encuentras?`, { animo: 'salta' });
   }
 
   // 3. El camino de la asignatura: 5 juegos que se van abriendo
@@ -145,7 +187,7 @@
         <p class="kicker">Juego ${i + 1} de 5 · ${TIPO_TXT[g.tipo]}</p>
         <h1>${g.titulo}</h1>
         <p class="jg-intro-txt">${intro}</p>
-        <p class="jg-reto"><span aria-hidden="true">👾</span> Cada acierto le quita vida a un monstruo. <b>Cuanto más rápido y más seguidas, más daño.</b>${recordDe(asig, i) ? `<br>🏅 Tu récord: <b>${CB.fmt(recordDe(asig, i))} puntos</b>` : ''}</p>
+        <p class="jg-reto"><span aria-hidden="true">👾</span> Cada acierto le quita vida a un monstruo. <b>Cuanto más rápido y más seguidas, más daño.</b><br><span aria-hidden="true">☄️</span> Cuando se llene el <b>Súper golpe</b>, ¡tócalo!${recordDe(asig, i) ? `<br>🏅 Tu récord: <b>${CB.fmt(recordDe(asig, i))} puntos</b>` : ''}</p>
         <button type="button" class="boton jg-vamos" id="vamos">¡A jugar!</button>
       </div>`, barraCon('mapa', `${EST.curso}º · ${A.nombre}`));
     decir(intro, { voz: cfg.voz ? `${g.intro ? g.intro + ' ' : ''}${cfg.voz}` : intro, idioma: 'es', animo: 'salta' });
@@ -170,7 +212,9 @@
         if (k === 0) decir(`¡Cuidado${nombre()}! Ahí viene <b>${m.nombre}</b>. Acierta rápido y seguido para quitarle más vida.`, { voz: `¡Cuidado! Ahí viene ${m.nombre}. Acierta rápido para quitarle más vida.`, animo: 'salta' });
         else if (k === 2) decir(`¡Llega el <b>${m.nombre}</b>! Es el más fuerte. ¡A por él!`, { voz: false, animo: 'salta' });
         else decir(`¡Viene otro monstruo! Es <b>${m.nombre}</b>.`, { voz: false, animo: 'salta' });
-      }
+      },
+      alSuperListo: () => { SON.listo(); decir('☄️ ¡El <b>Súper golpe</b> está listo! Tócalo cuando quieras.', { voz: false, animo: 'salta' }); },
+      alSuper: () => { SON.super(); decir(azar(['¡Toma Súper golpe!', '¡Allá va mi cometa!', '¡Zasca! ¡Súper golpe!']), { voz: false, animo: 'salta' }); }
     });
     alSalir(() => { vivo = false; cb.parar(); });
     const api = {
@@ -181,7 +225,7 @@
       marca: ms => cb.marca(ms * ritmo),
       acierto: (el, opc = {}) => {
         const r = cb.acierto(el); SON.golpe(r.combo);
-        const t = opc.texto || (r.sube ? `🔥 ¡Combo ${CB.multTxt(r.mult)}! ¡${r.combo} seguidas!` : r.rapido ? azar(RAPIDO) : azar(BIEN) + (Math.random() < .25 ? nombre() : ''));
+        const t = opc.texto || (r.sube ? `🔥 ¡Combo ${CB.multTxt(r.mult)}! ¡${r.combo} seguidas!` : r.critico ? azar(['💥 ¡Golpe crítico! ¡Doble daño!', '💥 ¡Crítico! ¡Le has dado de lleno!']) : r.rapido ? azar(RAPIDO) : azar(BIEN) + (Math.random() < .25 ? nombre() : ''));
         decir(t, { animo: 'salta', voz: opc.voz !== undefined ? opc.voz : habla ? (r.sube ? `¡Combo! ${r.combo} seguidas` : undefined) : false });
         return r;
       },
@@ -207,11 +251,27 @@
     if (e > (p[i] || 0)) p[i] = e;
     EST.pts = EST.pts || {}; const r = EST.pts[k] = EST.pts[k] || [];
     const recAntes = r[i] || 0, record = st.puntos > recAntes; if (record) r[i] = st.puntos;
+    // Experiencia y nivel
+    const xpAntes = EST.xp || 0; EST.xp = xpAntes + st.puntos;
+    const nvAntes = nivelDe(xpAntes), nv = nivelDe(EST.xp), subeNivel = nv > nvAntes;
+    // Racha de días
+    const diaNuevo = apuntarDia(), racha = EST.racha.n;
+    // Álbum: los monstruos vencidos se guardan (con su aspecto) y se marca si es nuevo
+    EST.album = EST.album || {};
+    const nuevos = new Set();
+    st.historia.filter(h => h.vencido).forEach(h => {
+      const b = h.m.base || h.m.nombre.replace(/^Jefe /, ''), f = EST.album[b];
+      if (!f) { nuevos.add(b); EST.album[b] = { v: 1, jefe: !!h.m.jefe, m: { c: h.m.c, forma: h.m.forma, ojos: h.m.ojos, cuernos: h.m.cuernos, antena: h.m.antena } }; }
+      else { f.v++; if (h.m.jefe) f.jefe = true; }
+    });
     guardar();
     const S = J.serie(asig, EST.curso), hay = i < S.length - 1, todo = S.every((_, j) => p[j]);
     const escapo = st.historia.some(h => !h.vencido);
     const kos = st.kos === 1 ? 'un monstruo' : `${st.kos} monstruos`;
-    const msg = `${e === 3 ? '¡Tres estrellas' : e === 2 ? '¡Muy bien' : '¡Lo has terminado'}${nombre()}! Has vencido a ${kos} y has hecho ${CB.fmt(st.puntos)} puntos.${record && recAntes ? ' ¡Es tu nuevo récord!' : escapo ? ' Un monstruo se ha escapado… ¿La revancha?' : ''}`;
+    const msg = `${e === 3 ? '¡Tres estrellas' : e === 2 ? '¡Muy bien' : '¡Lo has terminado'}${nombre()}! Has vencido a ${kos} y has hecho ${CB.fmt(st.puntos)} puntos.${record && recAntes ? ' ¡Es tu nuevo récord!' : escapo ? ' Un monstruo se ha escapado… ¿La revancha?' : ''}`
+      + (subeNivel ? ` ¡Y subes a nivel ${nv}: ya eres ${tituloDe(nv)}!` : '')
+      + (nuevos.size ? ` ${nuevos.size === 1 ? 'Hay un monstruo nuevo' : `Hay ${nuevos.size} monstruos nuevos`} en tu álbum.` : '')
+      + (diaNuevo && racha > 1 ? ` ¡Llevas ${racha} días seguidos jugando!` : '');
     cambiar(`<div class="jg-fin">
         <div class="jg-estrellas" aria-label="${e} de 3 estrellas">${[1, 2, 3].map(n => `<span class="${n <= e ? 'si' : ''}" style="--n:${n}">⭐</span>`).join('')}</div>
         <h1>${e === 3 ? '¡Perfecto!' : e === 2 ? '¡Muy bien!' : '¡Conseguido!'}</h1>
@@ -221,7 +281,12 @@
           <div><small>Mejor racha</small><b>${st.comboMax} ${st.comboMax === 1 ? 'acierto' : 'seguidos'}</b></div>
           <div><small>Fallos</small><b>${err}</b></div>
         </div>
-        <div class="jg-vencidos">${st.historia.map((h, j) => `<figure class="${h.vencido ? 'si' : 'no'}" style="--n:${j}">${CB.monstruoSVG(h.m)}<figcaption><b>${esc(h.m.nombre)}</b><small>${h.vencido ? '¡K.O.!' : `Se escapó con el ${h.pct} % de vida`}</small></figcaption></figure>`).join('')}</div>
+        <div class="jg-vencidos">${st.historia.map((h, j) => `<figure class="${h.vencido ? 'si' : 'no'}" style="--n:${j}">${h.vencido && nuevos.has(h.m.base) ? '<em class="jg-nuevo">¡Nuevo en tu álbum!</em>' : ''}${CB.monstruoSVG(h.m)}<figcaption><b>${esc(h.m.nombre)}</b><small>${h.vencido ? '¡K.O.!' : `Se escapó con el ${h.pct} % de vida`}</small></figcaption></figure>`).join('')}</div>
+        <div class="jg-sube ${subeNivel ? 'arriba' : ''}">
+          <span class="jg-nivel-n" id="finNv" aria-hidden="true">${nvAntes}</span>
+          <p><b id="finNvTxt">Nivel ${nvAntes} · ${tituloDe(nvAntes)}</b><span class="jg-xp"><i id="finXp" style="width:${Math.round(fraccionNivel(xpAntes) * 100)}%"></i></span><small>+${CB.fmt(st.puntos)} puntos de experiencia</small></p>
+          ${diaNuevo ? `<div class="jg-racha si"><span aria-hidden="true">🔥</span><p><b>${racha} ${racha === 1 ? 'día' : 'días'}</b><small>${racha === 1 ? '¡Vuelve mañana!' : 'seguidos'}</small></p></div>` : ''}
+        </div>
         <p class="suave jg-rec">${record && recAntes ? `🏅 ¡Nuevo récord! Antes tenías ${CB.fmt(recAntes)} puntos.` : record ? `🏅 Tu primer récord en este juego: ${CB.fmt(st.puntos)} puntos.` : `🏅 Tu récord es ${CB.fmt(recAntes)} puntos. ¡A por él!`}</p>
         <div class="jg-fin-botones">
           ${hay ? `<button type="button" class="boton" id="fSig">Siguiente juego ›</button>` : ''}
@@ -235,6 +300,20 @@
     // Los puntos suben de cero hasta el total
     const b = $('#finPts'), tot = st.puntos; let n = 0;
     const t = setInterval(() => { n++; b.textContent = CB.fmt(tot * Math.min(1, n / 40)); if (n >= 40) clearInterval(t); }, 30); alSalir(() => clearInterval(t));
+    // Después, la barra de experiencia se llena; si sube de nivel, fiesta
+    const xpBar = $('#finXp'), tiempos = [];
+    alSalir(() => tiempos.forEach(clearTimeout));
+    tiempos.push(setTimeout(() => {
+      if (!subeNivel) { xpBar.style.width = Math.round(fraccionNivel(EST.xp) * 100) + '%'; return; }
+      xpBar.style.width = '100%';
+      tiempos.push(setTimeout(() => {
+        const caja = $('.jg-sube'); caja.classList.add('fiesta');
+        $('#finNv').textContent = nv; $('#finNvTxt').textContent = `¡Nivel ${nv}! Ya eres ${tituloDe(nv)}`;
+        SON.nivel(); confeti();
+        xpBar.style.transition = 'none'; xpBar.style.width = '0%'; void xpBar.offsetWidth; xpBar.style.transition = '';
+        tiempos.push(setTimeout(() => { xpBar.style.width = Math.round(fraccionNivel(EST.xp) * 100) + '%'; }, 60));
+      }, 900));
+    }, 1500));
     if (hay) $('#fSig').onclick = () => presentar(asig, i + 1);
     $('#fOtra').onclick = () => presentar(asig, i);
     $('#fMapa').onclick = () => mapa(asig);
@@ -429,6 +508,6 @@
   if (EST.curso && pendiente) { mapa(pendiente); pendiente = null; }
   else if (EST.curso) asignaturas();
   else inicio();
-  if (LOCAL_PRUEBA()) window.__juegos = { J, EST, MOTORES, mapa, presentar };
+  if (LOCAL_PRUEBA()) window.__juegos = { J, EST, MOTORES, mapa, presentar, asignaturas, album };
   function LOCAL_PRUEBA() { return /^(localhost|127\.0\.0\.1)$/.test(location.hostname); }
 })();

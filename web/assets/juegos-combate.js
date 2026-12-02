@@ -4,7 +4,9 @@
    · Cuanto más rápido aciertas, más daño (la barra del rayo ⚡ se va vaciando).
    · Si aciertas seguidas sube el combo (x1,5 · x2 · x3) y el daño se multiplica.
    · Si el monstruo se queda sin vida: ¡K.O.! y sale otro con más vida (el tercero es el jefe, con corona).
-   · Si fallas, el monstruo se ríe y te ataca, y el combo vuelve a x1. Nunca se pierde la partida.
+   · A veces un acierto es un GOLPE CRÍTICO (doble daño); es más fácil si aciertas muy rápido.
+   · Cada acierto carga la barra del Súper golpe ☄️; cuando está llena se toca y le quita mucha vida al monstruo.
+   · Si fallas, el monstruo se ríe, te ataca y se cura un poquito, y el combo vuelve a x1. Nunca se pierde la partida.
    Lo usa assets/juegos.js: JUEGOS_COMBATE.crear({...}).
    ========================================================== */
 (() => {
@@ -56,8 +58,8 @@
   const multDe = c => (c >= 8 ? 3 : c >= 5 ? 2 : c >= 3 ? 1.5 : 1);
   const multTxt = m => 'x' + String(m).replace('.', ',');
 
-  function crear({ el, total, quieto, sonido, alKO, alEntrar }) {
-    const C = { puntos: 0, mostrados: 0, combo: 0, comboMax: 0, kos: 0, oleada: 0, t0: 0, marcaT: 0, ventana: 8000, m: null, historia: [], vivo: true, cola: Promise.resolve(), parado: false };
+  function crear({ el, total, quieto, sonido, alKO, alEntrar, alSuperListo, alSuper }) {
+    const C = { puntos: 0, mostrados: 0, combo: 0, comboMax: 0, kos: 0, oleada: 0, t0: 0, marcaT: 0, ventana: 8000, m: null, historia: [], vivo: true, cola: Promise.resolve(), parado: false, energia: 0, supers: 0, criticos: 0 };
     const n = Math.max(1, total);
     const vidaDe = k => Math.max(100, Math.round(n * 100 * [0.55, 0.8, 1.1][Math.min(k, 2)] * (k > 2 ? Math.pow(1.25, k - 2) : 1) / 10) * 10);
 
@@ -69,7 +71,8 @@
       </div>
       <div class="jg-rayo" title="Bonus de rapidez: cuanto antes aciertes, más daño"><span aria-hidden="true">⚡</span><div><i id="cbRayo"></i></div></div>
       <div class="jg-ring">
-        <div class="jg-mo-vida"><p><b id="cbNombre"></b><small id="cbOleada"></small></p><div class="jg-barra-vida"><i class="fantasma" id="cbVidaF"></i><i id="cbVida"></i></div><small id="cbVidaTxt"></small></div>
+        <div class="jg-mo-vida"><p><b id="cbNombre"></b><small id="cbOleada"></small></p><div class="jg-barra-vida"><i class="fantasma" id="cbVidaF"></i><i id="cbVida"></i></div><small id="cbVidaTxt"></small>
+          <button type="button" class="jg-super" id="cbSuper" disabled title="Cada acierto carga el Súper golpe. Cuando esté lleno, ¡tócalo!"><i aria-hidden="true"></i><span class="carga">☄️ Súper golpe</span><span class="ya">☄️ ¡Toca! Súper golpe</span></button></div>
         <div class="jg-mo" id="cbMo"></div>
         <div class="jg-fx" id="cbFx" aria-hidden="true"></div>
       </div>
@@ -80,7 +83,8 @@
     // ---------- El monstruo ----------
     function nuevoMonstruo() {
       const k = C.oleada, jefe = k >= 2;
-      const m = { nombre: (jefe ? 'Jefe ' : '') + azar(NOMBRES.filter(x => !C.historia.some(h => h.m.nombre.endsWith(x)))), c: azar(COLS), forma: rnd(0, CUERPOS.length - 1), ojos: rnd(1, 3), cuernos: jefe || Math.random() < .45, antena: Math.random() < .5, jefe };
+      const base = azar(NOMBRES.filter(x => !C.historia.some(h => h.m.base === x)));
+      const m = { base, nombre: (jefe ? 'Jefe ' : '') + base, c: azar(COLS), forma: rnd(0, CUERPOS.length - 1), ojos: rnd(1, 3), cuernos: jefe || Math.random() < .45, antena: Math.random() < .5, jefe };
       m.max = m.vida = vidaDe(k);
       C.m = m;
       mo.className = 'jg-mo entra' + (jefe ? ' jefe' : ''); mo.innerHTML = monstruoSVG(m);
@@ -133,16 +137,16 @@
       for (let i = 0; i < nn; i++) { const a = Math.PI * 2 * i / nn + Math.random() * .4, d = 40 + Math.random() * 50;
         texto('jg-chispa', '', 700, `--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px;--c:${azar(cols)}`); }
     }
-    function proyectil(desde, emoji) {
+    function proyectil(desde, emoji, grande) {
       return new Promise(res => {
         if (quieto || !desde || !desde.getBoundingClientRect || !document.body.animate) return res();
         const a = desde.getBoundingClientRect(), b = mo.getBoundingClientRect();
         if (!a.width || !b.width) return res();
         const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + b.width / 2, y1 = b.top + b.height / 2;
-        const s = document.createElement('span'); s.className = 'jg-proyectil'; s.textContent = emoji; document.body.appendChild(s);
-        const mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 70;
-        const anim = s.animate([{ transform: `translate(${x0}px,${y0}px) scale(.5) rotate(0)` }, { transform: `translate(${mx}px,${my}px) scale(1.4) rotate(200deg)`, offset: .5 }, { transform: `translate(${x1}px,${y1}px) scale(.9) rotate(400deg)` }], { duration: 420, easing: 'cubic-bezier(.4,0,.6,1)' });
-        anim.onfinish = () => { s.remove(); res(); }; setTimeout(() => { s.remove(); res(); }, 700);
+        const s = document.createElement('span'); s.className = 'jg-proyectil' + (grande ? ' grande' : ''); s.textContent = emoji; document.body.appendChild(s);
+        const mx = (x0 + x1) / 2, my = Math.min(y0, y1) - (grande ? 110 : 70), dur = grande ? 650 : 420;
+        const anim = s.animate([{ transform: `translate(${x0}px,${y0}px) scale(.5) rotate(0)` }, { transform: `translate(${mx}px,${my}px) scale(${grande ? 2 : 1.4}) rotate(200deg)`, offset: .5 }, { transform: `translate(${x1}px,${y1}px) scale(${grande ? 1.6 : .9}) rotate(400deg)` }], { duration: dur, easing: 'cubic-bezier(.4,0,.6,1)' });
+        anim.onfinish = () => { s.remove(); res(); }; setTimeout(() => { s.remove(); res(); }, dur + 300);
       });
     }
     function vibrar(p) { try { if (sonido() && navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
@@ -155,24 +159,52 @@
       const antes = multDe(C.combo);
       C.combo++; C.comboMax = Math.max(C.comboMax, C.combo);
       const mult = multDe(C.combo), sube = mult > antes;
-      const pts = Math.round((100 + 100 * frac) * mult / 10) * 10;
+      // Golpe crítico: doble daño. Sale más si aciertas muy rápido o llevas combo
+      const critico = Math.random() < .06 + .2 * frac + (mult >= 2 ? .06 : 0);
+      if (critico) C.criticos++;
+      const pts = Math.round((100 + 100 * frac) * mult / 10) * 10 * (critico ? 2 : 1);
       C.puntos += pts; congelarRayo(frac); pintarPuntos(); pintarCombo();
       const rapido = frac >= .75;
       if (sube) texto('jg-banner', `¡COMBO ${multTxt(mult)}!`, 1300);
-      const emoji = mult >= 3 ? '🔥' : mult >= 2 ? '💥' : rapido ? '⚡' : '⭐';
+      else if (critico) texto('jg-banner critico', '💥 ¡CRÍTICO!', 1200);
+      const emoji = critico ? '💫' : mult >= 3 ? '🔥' : mult >= 2 ? '💥' : rapido ? '⚡' : '⭐';
       // Las estrellas vuelan a la vez; los golpes llegan al monstruo en orden
       const vuelo = proyectil(desde, emoji);
-      C.cola = Promise.all([C.cola, vuelo]).then(() => golpe(pts, rapido, mult)).catch(() => {});
-      return { pts, frac, rapido, mult, sube, combo: C.combo };
+      C.cola = Promise.all([C.cola, vuelo]).then(() => golpe(pts, rapido, mult, critico)).catch(() => {});
+      cargar(16 + 14 * frac + (critico ? 10 : 0));
+      return { pts, frac, rapido, mult, sube, combo: C.combo, critico };
     }
-    async function golpe(pts, rapido, mult) {
+
+    // ---------- El Súper golpe: se carga con los aciertos y se lanza tocando el botón ----------
+    const bSuper = $('cbSuper');
+    function pintarEnergia() {
+      const listo = C.energia >= 100;
+      bSuper.style.setProperty('--e', C.energia + '%'); bSuper.disabled = !listo; bSuper.classList.toggle('listo', listo);
+    }
+    function cargar(n) {
+      if (C.parado) return;
+      const antes = C.energia; C.energia = Math.min(100, C.energia + n); pintarEnergia();
+      if (C.energia >= 100 && antes < 100) { texto('jg-banner super', '☄️ ¡SÚPER LISTO!', 1200); if (alSuperListo) alSuperListo(); }
+    }
+    bSuper.addEventListener('click', () => {
+      if (C.energia < 100 || C.parado || !C.m || !C.t0) return;
+      C.energia = 0; C.supers++; pintarEnergia();
+      const dmg = Math.max(200, Math.round(C.m.max * .4 / 10) * 10);
+      C.puntos += dmg; pintarPuntos();
+      texto('jg-banner super', '☄️ ¡SÚPER GOLPE!', 1300); sacudir('destello'); vibrar([30, 30, 30]);
+      if (alSuper) alSuper();
+      const vuelo = proyectil(bSuper, '☄️', true);
+      C.cola = Promise.all([C.cola, vuelo]).then(() => golpe(dmg, true, 1, false, true)).catch(() => {});
+    });
+
+    async function golpe(pts, rapido, mult, critico, superG) {
       if (C.parado || !C.m) return;
       const m = C.m; m.vida -= pts;
       mo.classList.remove('entra', 'golpe', 'ataca'); void mo.offsetWidth; mo.classList.add('golpe', 'dolor');
-      texto('jg-dano' + (rapido || mult > 1 ? ' fuerte' : ''), `−${fmt(pts)}${rapido ? ' ⚡' : ''}`, 1000, `--x:${rnd(-20, 20)}px`);
-      if (Math.random() < .45) texto('jg-burla ay', azar(['¡Ay!', '¡Uf!', '¡Auch!', '¡Ouch!', '¡Nooo!']), 800);
-      chispas(rapido || mult > 1 ? 12 : 7, ['#FFD166', '#fff', m.c]);
-      if (pts >= 300) sacudir('tiembla');
+      texto('jg-dano' + (superG ? ' super' : critico ? ' critico' : rapido || mult > 1 ? ' fuerte' : ''), `−${fmt(pts)}${superG ? ' ☄️' : critico ? '!!' : rapido ? ' ⚡' : ''}`, 1000, `--x:${rnd(-20, 20)}px`);
+      if (superG || Math.random() < .45) texto('jg-burla ay', azar(superG ? ['¡AAAAH!', '¡Socorro!', '¡Mamá!', '¡Qué daño!'] : ['¡Ay!', '¡Uf!', '¡Auch!', '¡Ouch!', '¡Nooo!']), 800);
+      chispas(superG ? 22 : critico ? 16 : rapido || mult > 1 ? 12 : 7, superG ? ['#FFD166', '#FF6B57', '#fff', '#A890FF'] : ['#FFD166', '#fff', m.c]);
+      if (pts >= 300 || critico) sacudir('tiembla');
       vibrar(pts >= 300 ? 45 : 20);
       pintarVida();
       setTimeout(() => { if (C.m === m && m.vida > 0) mo.classList.remove('dolor'); }, 450);
@@ -198,6 +230,9 @@
       if (suave) return;
       mo.classList.remove('entra', 'golpe', 'ataca', 'dolor'); void mo.offsetWidth; mo.classList.add('ataca');
       sacudir('herido'); vibrar(70);
+      // Y se cura un poquito (nunca por encima de su vida máxima)
+      const m = C.m, cura = Math.min(m.max - m.vida, Math.round(m.max * .05 / 10) * 10);
+      if (cura > 0 && m.vida > 0) { m.vida += cura; pintarVida(); texto('jg-dano cura', `+${fmt(cura)} 💚`, 1000, `--x:${rnd(-10, 10)}px`); }
     }
 
     // ---------- Cuenta atrás 3, 2, 1, ¡ya! ----------
@@ -218,16 +253,32 @@
 
     function parar() {
       if (C.parado) return resumen();
-      C.parado = true; clearInterval(tReloj); clearInterval(tPts); clearTimeout(C.tLleno);
+      C.parado = true; clearInterval(tReloj); clearInterval(tPts); clearTimeout(C.tLleno); bSuper.disabled = true;
       C.ms = C.t0 ? performance.now() - C.t0 : 0;
       // El que está en el ring se escapa (si acaba de llegar y no ha recibido ningún golpe, no cuenta)
       if (C.m && C.m.vida > 0 && C.m.vida < C.m.max) C.historia.push({ m: C.m, vencido: false, pct: Math.max(1, Math.round(C.m.vida / C.m.max * 100)) });
       return resumen();
     }
-    const resumen = () => ({ puntos: C.puntos, ms: C.ms || 0, comboMax: C.comboMax, kos: C.kos, historia: C.historia });
+    const resumen = () => ({ puntos: C.puntos, ms: C.ms || 0, comboMax: C.comboMax, kos: C.kos, historia: C.historia, supers: C.supers, criticos: C.criticos });
 
     return { marca, acierto, fallo, empezar, calma, parar, get combo() { return C.combo; } };
   }
 
-  window.JUEGOS_COMBATE = { crear, monstruoSVG, reloj, fmt, multDe, multTxt };
+  // El álbum de monstruos: qué hace cada uno y cómo se vence de verdad (un truco de estudio)
+  const FICHAS = {
+    Despiste: 'Aparece cuando estudias con la tele puesta. Se vence apagando las pantallas.',
+    Pereza: 'Siempre dice «luego, luego». Se vence empezando por lo más fácil.',
+    'Borrón': 'Ensucia los cuadernos. Se vence escribiendo despacio y con buena letra.',
+    'Tachón': 'Le encanta tachar. Se vence pensando un poco antes de escribir.',
+    'Lío': 'Mezcla todos los apuntes. Se vence con la mesa y la mochila ordenadas.',
+    Prisas: 'Te hace contestar sin leer. Se vence leyendo la pregunta dos veces.',
+    Bostezo: 'Llega cuando duermes poco. Se vence yéndote pronto a la cama.',
+    Olvido: 'Borra lo que estudiaste. Se vence repasando un poquito cada día.',
+    Garabato: 'Pinta monigotes en los deberes. Se vence haciendo primero los deberes y luego los dibujos.',
+    'Remolón': 'Nunca quiere empezar. Se vence con un reloj: ¡diez minutos y a por ello!',
+    Mancha: 'Deja migas de merienda en el libro. Se vence merendando antes de estudiar.',
+    Desorden: 'Esconde el lápiz y la goma. Se vence preparando todo antes de empezar.'
+  };
+
+  window.JUEGOS_COMBATE = { crear, monstruoSVG, reloj, fmt, multDe, multTxt, NOMBRES, FICHAS };
 })();
