@@ -70,6 +70,11 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ## Lo que está hecho (todo en `main`)
 
+**Vista previa al compartir un enlace (3-dic-2026)**
+- Las 15 páginas públicas tienen título y descripción propios, y al pegarlas en WhatsApp, Instagram o Telegram sale una tarjeta con imagen (general, Kids, juegos, profes y grupos). Imágenes en `web/assets/marca/compartir-*.jpg`, hechas con `marca/vista-previa/hacer-imagenes.ps1`.
+- La ficha de cada profe sale con su nombre, sus asignaturas y su barrio («Laura · Clases de Matemáticas en Chamberí»), su precio y su foto: función de Netlify `netlify/edge-functions/ficha-profe.js`, que se publica sola con el push (nada que hacer en paneles).
+- Comprobar en clasuno.com cuando esté publicado: pegar el enlace de una ficha en WhatsApp, o en el Sharing Debugger de Facebook (developers.facebook.com/tools/debug). WhatsApp guarda la vista previa un tiempo: si sale la vieja, probar con `&de=enlace` al final.
+
 **Juegos de Uno a pantalla completa (3-dic-2026)**
 - `juegos.html` va sin cabecera, pie, barra de abajo ni franja de lanzamiento: solo Uno y el juego. En la web, al primer toque se pone el navegador a pantalla completa (sin un toque los navegadores no lo permiten; en el iPhone, Safari no lo permite y se queda sin menús). En la app se esconde la barra de estado (`assets/nativo.js` la vuelve a enseñar en las demás páginas).
 - Botón ✕ «Salir» arriba a la derecha: sale de la pantalla completa y vuelve a la página anterior (o a ClasUno Kids). En mitad de una partida pregunta antes («¿Seguro que quieres salir?»).
