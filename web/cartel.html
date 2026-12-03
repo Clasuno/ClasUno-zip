@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi cartel · ClasUno</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml">
+<!-- El cartel con QR de cada profe (cartel.html?id=…): cartel A4 con tiras recortables o 10 tarjetas por hoja. Ver assets/difundir.js -->
+<style>
+:root{--ac:#C8432A;--tinta:#16130F;--suave:#5E5850;--linea:#E6E0D8;--fondo:#24211D;--panel:#2E2A25;--claro:#F4EFE8;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--claro);font-family:Geist,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,a{font:inherit}
+/* ---------- Barra de herramientas (no se imprime) ---------- */
+.barra{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 16px;background:rgba(36,33,29,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+.barra .volver{color:var(--claro);text-decoration:none;font-size:14px;opacity:.8;margin-right:auto}
+.barra .volver:hover{opacity:1}
+.seg{display:inline-flex;padding:3px;border-radius:99px;background:rgba(255,255,255,.07)}
+.seg button{border:0;background:none;color:var(--claro);padding:7px 14px;border-radius:99px;font-size:14px;font-weight:550;cursor:pointer;opacity:.75}
+.seg button[aria-pressed="true"]{background:var(--claro);color:var(--tinta);opacity:1}
+.colores{display:inline-flex;gap:6px}
+.colores button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;background:var(--c);cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.colores button[aria-pressed="true"]{border-color:var(--claro)}
+.bt{border:0;border-radius:99px;padding:9px 18px;font-size:14.5px;font-weight:650;cursor:pointer;background:var(--ac);color:#fff}
+.bt.sec{background:rgba(255,255,255,.1);color:var(--claro)}
+.nota{width:100%;margin:0;font-size:13px;opacity:.65}
+.aviso{max-width:520px;margin:12vh auto;padding:0 20px;text-align:center;line-height:1.5}
+.aviso h1{font-size:28px;letter-spacing:-.03em;margin:0 0 10px}
+.aviso a{color:#fff}
+/* ---------- La hoja A4 ---------- */
+.hojas{display:grid;justify-items:center;gap:24px;padding:24px 16px 60px;overflow-x:hidden}
+.a4{width:210mm;height:297mm;background:#fff;color:var(--tinta);position:relative;overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.8);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+[contenteditable]{outline:none;border-radius:2mm;transition:box-shadow .2s}
+[contenteditable]:hover,[contenteditable]:focus{box-shadow:0 0 0 .6mm color-mix(in srgb,var(--ac) 45%,transparent)}
+.marca{display:flex;align-items:center;gap:2.4mm;font-weight:800;letter-spacing:-.04em}
+.marca img{width:9mm;height:9mm}
+.marca b{font-size:8mm}.marca b i{font-style:normal;color:var(--ac)}
+/* Cartel con tiras */
+.cartel{display:flex;flex-direction:column;padding:14mm 14mm 0}
+.c-cab{display:flex;justify-content:space-between;align-items:center}
+.c-cab>span:last-child{font-size:4mm;font-weight:650;color:var(--suave);text-transform:uppercase;letter-spacing:.12em}
+.c-tit{margin:15mm 0 0;font-size:17mm;line-height:.98;letter-spacing:-.05em;font-weight:800;color:var(--tinta)}
+.c-tit em{font-style:normal;color:var(--ac)}
+.c-sub{margin:5mm 0 0;font-size:6.4mm;font-weight:550;color:var(--suave);letter-spacing:-.02em}
+.c-medio{display:grid;grid-template-columns:1fr 80mm;gap:10mm;margin-top:15mm;align-items:start}
+.c-profe{display:flex;gap:5mm;align-items:center}
+.foto{flex:none;width:30mm;height:30mm;border-radius:50%;object-fit:cover;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:12mm;font-weight:800;box-shadow:0 0 0 1.4mm #fff,0 0 0 2mm var(--ac)}
+.c-profe b{display:block;font-size:7.4mm;letter-spacing:-.03em;line-height:1.05}
+.c-profe small{display:block;margin-top:1.6mm;font-size:4.1mm;color:var(--suave);line-height:1.3}
+.c-datos{display:flex;flex-wrap:wrap;gap:2.4mm;margin:7mm 0 0;padding:0;list-style:none}
+.c-datos li{font-size:4.4mm;font-weight:650;padding:1.8mm 3.6mm;border-radius:99mm;background:color-mix(in srgb,var(--ac) 11%,#fff);color:color-mix(in srgb,var(--ac) 80%,#000)}
+.c-puntos{margin:8mm 0 0;padding:0;list-style:none;display:grid;gap:3.6mm}
+.c-puntos li{display:flex;gap:3mm;align-items:flex-start;font-size:5mm;line-height:1.3;font-weight:520}
+.c-puntos li::before{content:"✓";flex:none;display:grid;place-items:center;width:6.4mm;height:6.4mm;border-radius:50%;background:var(--ac);color:#fff;font-size:3.8mm;font-weight:800;margin-top:-.2mm}
+.c-qr{text-align:center}
+.c-qr .marco{position:relative;padding:4mm;border-radius:6mm;border:1.2mm solid var(--ac)}
+.c-qr .marco::before{content:"Escanéame";position:absolute;top:-4.4mm;left:50%;transform:translateX(-50%);padding:1mm 4mm;border-radius:99mm;background:var(--ac);color:#fff;font-size:4mm;font-weight:750;white-space:nowrap}
+.c-qr svg{display:block;width:100%;height:auto}
+.c-qr p{margin:3.6mm 0 0;font-size:4.2mm;font-weight:600;line-height:1.3}
+.c-qr p small{display:block;font-family:"Geist Mono",monospace;font-size:3.6mm;color:var(--suave);font-weight:500;margin-top:1mm}
+.c-pie{margin-top:auto;padding:5mm 0 4mm;font-size:3.6mm;color:var(--suave);display:flex;justify-content:space-between}
+.tiras{position:relative;display:grid;grid-template-columns:repeat(8,1fr);height:62mm;border-top:.5mm dashed #9A938A;margin:0 -14mm}
+.tiras::before{content:"✂";position:absolute;top:-3.6mm;left:6mm;font-size:5mm;color:#9A938A;background:#fff;padding:0 1mm}
+.tira{display:flex;flex-direction:column;align-items:center;gap:2mm;padding:3mm 1.6mm 0;border-left:.4mm dashed #C7C0B6}
+.tira:first-child{border-left:0}
+.tira svg{width:17mm;height:17mm}
+.tira p{margin:0;writing-mode:vertical-rl;transform:rotate(180deg);font-size:3.5mm;line-height:1.15;font-weight:650;text-align:left;max-height:36mm;overflow:hidden}
+.tira p small{font-family:"Geist Mono",monospace;font-weight:500;color:var(--suave);font-size:3mm}
+/* Tarjetas: 10 por hoja (85 × 55 mm, el tamaño de una tarjeta de visita) */
+.tarjetas{display:grid;grid-template-columns:repeat(2,85mm);grid-auto-rows:55mm;justify-content:center;align-content:center;gap:0;padding:11mm 0}
+.tj{position:relative;display:grid;grid-template-columns:1fr 32mm;gap:3mm;padding:5mm 5mm 5mm 7mm;outline:.3mm dashed #BDB6AC;outline-offset:-.15mm;overflow:hidden}
+.tj::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2.4mm;background:var(--ac)}
+.tj .marca img{width:4.6mm;height:4.6mm}.tj .marca b{font-size:4mm}.tj .marca{gap:1.2mm}
+.tj h3{margin:3.4mm 0 0;font-size:5.2mm;line-height:1.02;letter-spacing:-.03em}
+.tj .que{margin:1.4mm 0 0;font-size:3.3mm;font-weight:600;color:var(--ac);line-height:1.2}
+.tj .donde{margin:1.2mm 0 0;font-size:2.9mm;color:var(--suave);line-height:1.3}
+.tj .prueba{position:absolute;left:7mm;bottom:4.4mm;font-size:2.7mm;font-weight:650}
+.tj .q{align-self:center;text-align:center}
+.tj .q svg{width:30mm;height:30mm;display:block}
+.tj .q small{display:block;font-size:2.4mm;color:var(--suave);margin-top:.6mm}
+.oculto{display:none!important}
+@media (max-width:600px){.barra{gap:8px}.nota{display:none}.seg button{padding:7px 11px;font-size:13px}}
+/* ---------- Al imprimir: solo la hoja ---------- */
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  .barra{display:none}
+  .hojas{display:block;padding:0;overflow:visible}
+  .a4{box-shadow:none;zoom:1!important;page-break-after:always;break-after:page}
+  [contenteditable]{box-shadow:none!important}
+}
+</style>
+</head>
+<body>
+<div class="barra" id="barra" hidden>
+  <a class="volver" href="panel.html#perfil">‹ Volver a mi panel</a>
+  <div class="seg" role="group" aria-label="Formato"><button type="button" data-formato="cartel" aria-pressed="true">Cartel con tiras</button><button type="button" data-formato="tarjetas" aria-pressed="false">10 tarjetas</button></div>
+  <div class="colores" role="group" aria-label="Color"></div>
+  <button type="button" class="bt sec" id="bPng">Descargar QR</button>
+  <button type="button" class="bt" id="bImprimir">Imprimir</button>
+  <p class="nota">Toca los textos del cartel para cambiarlos antes de imprimir. En la ventana de imprimir, elige tamaño A4 y «sin márgenes» si te lo pregunta.</p>
+</div>
+<main class="hojas" id="hojas"></main>
+
+<script src="assets/datos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="assets/supa.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="assets/difundir.js"></script>
+<script>
+D.listo.then(() => {
+  const $ = s => document.querySelector(s), F = window.DIFUNDIR, esc = F.esc;
+  const id = new URLSearchParams(location.search).get('id') || (window.MAQUETA ? 'laura' : '');
+  const p = id && D.profe(id);
+  if (!p) {
+    $('#hojas').innerHTML = `<div class="aviso"><h1>Tu ficha tiene que estar publicada</h1><p>El cartel lleva a tu ficha de ClasUno, así que solo se puede hacer cuando ya está publicada. Si acabas de publicarla, vuelve a cargar esta página en un momento.</p><p><a href="panel.html#perfil">Volver a mi panel</a></p></div>`;
+    return;
+  }
+  $('#barra').hidden = false;
+  const x = F.datos(p), nom = x.nom;
+  document.title = `Cartel de ${nom} · ClasUno`;
+  const ini = String(p.nombre || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  const foto = p.avatar ? `<img class="foto" src="${esc(p.avatar)}" alt="">` : `<span class="foto" aria-hidden="true">${esc(ini)}</span>`;
+  const niveles = x.niveles.length ? x.niveles.join(', ') : '';
+  const enl = de => F.enlace(p.id, de);
+  const valor = [p.nResenas ? `★ ${String(p.nota).replace('.', ',')} · ${p.nResenas} ${p.nResenas === 1 ? 'opinión' : 'opiniones'}` : '', p.clases ? `${p.clases} clases en ClasUno` : ''].filter(Boolean);
+
+  // Lo que el profe cambia a mano se guarda en este dispositivo
+  const CLAVE = 'cartel-' + p.id;
+  let G = {}; try { G = JSON.parse(localStorage.getItem(CLAVE) || '{}'); } catch (e) {}
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(G)); } catch (e) {} };
+  const soloEm = h => String(h).replace(/<(?!\/?em>)[^>]*>/g, ''); // de lo que se escribe a mano solo se deja el color (<em>)
+  const ed = k => `contenteditable="true" spellcheck="false" data-k="${k}"`;
+  const txt = (k, def) => G[k] != null ? soloEm(G[k]) : def;
+
+  const titDef = x.asig.length ? `Clases de <em>${esc(x.asigTxt)}</em>` : 'Clases <em>particulares</em>';
+  const subDef = esc([niveles, x.donde === 'online' ? 'Online' : x.donde].filter(Boolean).join(' · '));
+  const puntos = [
+    'Primera clase a prueba, para ver si encajamos',
+    'Después de cada clase, un resumen para la familia',
+    p.verificado ? 'Comprobado en persona por ClasUno' : 'Reserva y paga tranquilo a través de ClasUno'
+  ];
+
+  function cartel() {
+    const tira = F.qrSVG(enl('cartel'));
+    return `<section class="a4 cartel">
+      <div class="c-cab"><span class="marca"><img src="assets/marca/icono.svg" alt=""><b>clasuno<i>.</i></b></span><span>Clases particulares</span></div>
+      <h1 class="c-tit" ${ed('tit')}>${txt('tit', titDef)}</h1>
+      <p class="c-sub" ${ed('sub')}>${txt('sub', subDef)}</p>
+      <div class="c-medio">
+        <div>
+          <div class="c-profe">${foto}<div><b>${esc(p.nombre)}</b><small>${esc(p.estudios || '')}</small></div></div>
+          <ul class="c-datos">${p.precio ? `<li>${p.precio} € la hora</li>` : ''}${valor.map(v => `<li>${esc(v)}</li>`).join('')}</ul>
+          <ul class="c-puntos">${puntos.map((t, i) => `<li><span ${ed('p' + i)}>${txt('p' + i, esc(t))}</span></li>`).join('')}</ul>
+        </div>
+        <div class="c-qr"><div class="marco">${F.qrSVG(enl('qr'))}</div><p ${ed('qrTxt')}>${txt('qrTxt', 'Mira mi ficha, mis horarios y qué dicen otras familias')}</p><p><small>clasuno.com</small></p></div>
+      </div>
+      <div class="c-pie"><span ${ed('pie')}>${txt('pie', `Escríbeme por ClasUno · ${esc(nom)}`)}</span><span>clasuno.com</span></div>
+      <div class="tiras" aria-label="Tiras para arrancar">${Array.from({ length: 8 }, () => `<div class="tira">${tira}<p><b>${esc(x.asig.slice(0, 2).join(' · ') || 'Clases')}</b><br>${esc(nom)} <small>clasuno.com</small></p></div>`).join('')}</div>
+    </section>`;
+  }
+  function tarjetas() {
+    const qr = F.qrSVG(enl('tarjeta'));
+    const una = `<div class="tj"><div><span class="marca"><img src="assets/marca/icono.svg" alt=""><b>clasuno<i>.</i></b></span>
+        <h3>${esc(p.nombre)}</h3><p class="que">${esc(x.asigTxt || 'Clases particulares')}</p><p class="donde">${esc([niveles, x.donde === 'online' ? 'Online' : x.donde].filter(Boolean).join(' · '))}${p.precio ? ` · ${p.precio} €/h` : ''}</p>
+        <span class="prueba">✓ Primera clase a prueba</span></div>
+      <div class="q">${qr}<small>Escanea y mira mi ficha</small></div></div>`;
+    return `<section class="a4 tarjetas">${Array.from({ length: 10 }, () => una).join('')}</section>`;
+  }
+
+  // Formato y color
+  const COLORES = [['#C8432A', 'Tomate'], ['#2F6FDE', 'Azul'], ['#1E9E6A', 'Verde'], ['#7B5CE6', 'Morado'], ['#16130F', 'Negro']];
+  let formato = G.formato === 'tarjetas' ? 'tarjetas' : 'cartel';
+  const color = c => { document.documentElement.style.setProperty('--ac', c); G.color = c; guardar(); document.querySelectorAll('.colores button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c)); };
+  $('.colores').innerHTML = COLORES.map(([c, n]) => `<button type="button" data-c="${c}" style="--c:${c}" title="${n}" aria-label="Color ${n}"></button>`).join('');
+  $('.colores').onclick = e => { const b = e.target.closest('[data-c]'); if (b) color(b.dataset.c); };
+  color(COLORES.some(c => c[0] === G.color) ? G.color : COLORES[0][0]);
+
+  function pintar() {
+    $('#hojas').innerHTML = formato === 'cartel' ? cartel() : tarjetas();
+    document.querySelectorAll('[data-formato]').forEach(b => b.setAttribute('aria-pressed', b.dataset.formato === formato));
+    encajar();
+  }
+  document.querySelectorAll('[data-formato]').forEach(b => b.onclick = () => { formato = b.dataset.formato; G.formato = formato; guardar(); pintar(); });
+  // Textos editables: se guardan al escribir (sin formato pegado)
+  $('#hojas').addEventListener('input', e => { const k = e.target.closest('[data-k]'); if (k) { G[k.dataset.k] = soloEm(k.innerHTML); guardar(); } });
+  $('#hojas').addEventListener('paste', e => { if (!e.target.closest('[contenteditable]')) return; e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text')); });
+  $('#hojas').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('[contenteditable]')) e.preventDefault(); });
+
+  // En pantallas pequeñas la hoja se ve entera (al imprimir vuelve a su tamaño)
+  function encajar() { const a = document.querySelector('.a4'); if (!a) return; const z = Math.min(1, ($('#hojas').clientWidth - 32) / 794); a.style.zoom = z < 1 ? z.toFixed(3) : ''; } // 794 px = 210 mm
+  addEventListener('resize', encajar);
+
+  $('#bImprimir').onclick = () => { try { localStorage.setItem('clasuno-difundio', '1'); } catch (e) {} print(); };
+  $('#bPng').onclick = () => { if (!F.descargarPNG(enl('qr'), 'qr-clasuno-' + nom)) alert('No se ha podido crear el QR. Prueba otra vez con conexión.'); };
+  if (!F.qrSVG('x')) $('#hojas').insertAdjacentHTML('beforebegin', '<p class="aviso">No se ha podido cargar el generador del QR. Comprueba la conexión y vuelve a cargar la página.</p>');
+  pintar();
+});
+</script>
+</body>
+</html>

@@ -696,6 +696,21 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
 .ag-ahora span{position:absolute;left:-58px;top:-9px;width:46px;text-align:right;font-size:12px;font-weight:650;color:var(--tomate);font-variant-numeric:tabular-nums}
 .ini-vacio{font-size:15px;color:var(--tinta-2)}
 .ini-lado{display:grid;gap:30px;align-content:start}
+/* Enlace propio y cartel con QR del profe (assets/difundir.js) */
+.df-tarjeta{padding:20px 22px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--butano) 35%,var(--linea));background:color-mix(in srgb,var(--butano-claro) 40%,var(--hoja))}
+.df-tarjeta h2{font-size:18px}
+.df-tarjeta.compacta{margin-top:18px;padding:16px 18px}
+.df-txt{font-size:14px;color:var(--tinta-2);margin:-2px 0 14px;line-height:1.45}
+.df-fila{display:flex;gap:14px;align-items:center}
+.df-qr-a{flex:none;display:block;width:96px;height:96px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--linea);transition:transform .25s var(--sal)}
+.df-qr-a:hover{transform:scale(1.04) rotate(-2deg)}
+.df-qr{display:block;width:100%;height:100%}
+.df-enlace{min-width:0;flex:1;display:grid;gap:10px}
+.df-enlace code{display:block;font-family:var(--mono);font-size:12.5px;padding:8px 10px;border-radius:10px;background:var(--papel-2);border:1px solid var(--linea);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tinta-2)}
+.df-botones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.df-botones [data-df="whatsapp"]{background:#25D366;border-color:#25D366;color:#06301A}
+.df-abajo{margin-top:14px;padding-top:14px;border-top:1px solid var(--linea)}
+@media (max-width:420px){.df-fila{flex-direction:column;align-items:stretch}.df-qr-a{width:120px;height:120px;margin:0 auto}}
 .ini-lista{list-style:none;margin:0;padding:0}
 .ini-lista li{padding:10px 0;border-bottom:1px solid var(--linea);font-size:15px;line-height:1.4}
 .ini-lista li:last-child{border-bottom:0}
@@ -872,6 +887,8 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
 <script src="assets/deberes.js"></script>
 <script src="assets/cuaderno.js"></script>
 <script src="assets/corrector.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="assets/difundir.js"></script>
 <script>
 D.listo.then(async () => {
   const D = window.D, $ = s => document.querySelector(s);
@@ -1295,6 +1312,7 @@ D.listo.then(async () => {
         </section>
         <aside class="ini-lado">
           ${checklistProfe()}
+          ${MI_PERFIL && MI_PERFIL.estado === 'approved' && window.DIFUNDIR ? DIFUNDIR.tarjeta(MI_PERFIL) : ''}
           <section><div class="ini-tit"><h2>Por responder</h2>${SOLICITUDES.length > 4 ? `<button type="button" class="ag-accion" data-ir="solicitudes">Ver todas</button>` : ''}</div>
             ${SOLICITUDES.length ? `<ul class="ini-lista sol">${pend}</ul>` : '<p class="ini-vacio">Nada pendiente. Las nuevas solicitudes te llegarán aquí.</p>'}</section>
           ${infPend.length ? `<section><div class="ini-tit"><h2>Informes por escribir</h2></div>
@@ -1322,6 +1340,9 @@ D.listo.then(async () => {
     ];
     const antes = !LANZA.abierto();
     if (antes) items.push([invito, 'Invitar a otro profe', 'invitar']);
+    // Ya publicada: que pase su enlace o cuelgue su cartel (la tarjeta va justo debajo)
+    let difundio = false; try { difundio = !!localStorage.getItem('clasuno-difundio'); } catch (x) {}
+    if (publicado) items.push([difundio, 'Pasar tu enlace por WhatsApp o colgar tu cartel con QR', null]);
     const hechos = items.filter(x => x[0]).length;
     if (!antes && hechos === items.length) return '';
     return `<section class="lz-lista" aria-label="Tu lista">
@@ -2268,6 +2289,7 @@ D.listo.then(async () => {
         <p class="suave" style="font-size:13px;margin-top:12px">${(ESTADO_PERFIL[e] || {}).txt || ''}</p>
         <p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">${e === 'approved' ? `<a class="boton sec peq" href="profe.html?id=${encodeURIComponent(MI_PERFIL.id)}">Ver mi ficha pública</a><button type="button" class="boton sec peq" data-pf-estado="paused">Pausar mi perfil</button>`
           : e === 'paused' ? '<button type="button" class="boton peq" data-pf-estado="approved">Volver a publicar</button>' : ''}</p>
+        ${e === 'approved' && window.DIFUNDIR ? DIFUNDIR.tarjeta(MI_PERFIL, { compacta: true }) : ''}
       </aside>
     </div>`;
   }
@@ -2879,6 +2901,8 @@ D.listo.then(async () => {
       if (st) st.onclick = async () => { if (!confirm('Se cerrará tu sesión en este y en todos tus dispositivos. ¿Seguir?')) return; try { await SUPA.salirDeTodo(); } catch (e) {} location.href = 'index.html'; };
     }
   };
+  // Enlace propio y cartel con QR del profe (assets/difundir.js)
+  if (window.DIFUNDIR) DIFUNDIR.enganchar($('#vista'), () => MI_PERFIL);
   // Delegación general
   $('#vista').addEventListener('click', async e => {
     const c = e.target.closest('[data-chat]'); if (c) { chatPedido = c.dataset.chat; return ir('mensajes'); }

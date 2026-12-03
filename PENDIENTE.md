@@ -70,6 +70,12 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ## Lo que está hecho (todo en `main`)
 
+**Enlace propio y cartel con QR para cada profe (3-dic-2026)**
+- En el panel del profe (Inicio y Mi perfil), con la ficha publicada: tarjeta «Consigue tus propias familias» con su QR, su enlace, botón de WhatsApp (mensaje ya escrito), copiar, compartir y descargar el QR en PNG. En su lista sale «Pasar tu enlace o colgar tu cartel».
+- `cartel.html?id=…`: cartel A4 con tiras recortables con QR, o 10 tarjetas de visita por hoja. Cinco colores, textos que se cambian tocándolos y botón de imprimir. Código en `assets/difundir.js`; el QR se hace en el navegador (librería qrcode-generator), sin mandar el enlace a ningún servicio.
+- Las familias que llegan por el enlace, el cartel o la tarjeta ven «Laura te ha pasado su ficha», y si se apuntan a la lista de espera queda anotado de dónde vienen (origen «profe · reservar · cartel»).
+- Pendiente de decidir: si las familias que trae un profe tienen alguna ventaja para él (por ejemplo, menos comisión). Para eso habría que guardar en la base de datos qué profe trajo a cada familia (SQL nuevo para Bruno).
+
 **Juegos de Uno: críticos, Súper golpe, niveles, racha y álbum (2-dic-2026)**
 - En la pelea: golpes críticos al azar (doble daño, salen más si se acierta muy rápido), barra del Súper golpe ☄️ que se carga con los aciertos y se lanza tocándola (quita el 40 % de la vida del monstruo), y si se falla el monstruo se cura un poquito.
 - Nivel del jugador: todos los puntos suman experiencia (Aprendiz, Explorador, Aventurero… hasta Leyenda), con barra y fiesta al subir de nivel en la pantalla final.
