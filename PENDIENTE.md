@@ -70,6 +70,11 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ## Lo que está hecho (todo en `main`)
 
+**Juegos de Uno a pantalla completa (3-dic-2026)**
+- `juegos.html` va sin cabecera, pie, barra de abajo ni franja de lanzamiento: solo Uno y el juego. En la web, al primer toque se pone el navegador a pantalla completa (sin un toque los navegadores no lo permiten; en el iPhone, Safari no lo permite y se queda sin menús). En la app se esconde la barra de estado (`assets/nativo.js` la vuelve a enseñar en las demás páginas).
+- Botón ✕ «Salir» arriba a la derecha: sale de la pantalla completa y vuelve a la página anterior (o a ClasUno Kids). En mitad de una partida pregunta antes («¿Seguro que quieres salir?»).
+- Para la app: hace falta `cd app && npm run sync` y una versión nueva para que lleve este cambio.
+
 **Enlace propio y cartel con QR para cada profe (3-dic-2026)**
 - En el panel del profe (Inicio y Mi perfil), con la ficha publicada: tarjeta «Consigue tus propias familias» con su QR, su enlace, botón de WhatsApp (mensaje ya escrito), copiar, compartir y descargar el QR en PNG. En su lista sale «Pasar tu enlace o colgar tu cartel».
 - `cartel.html?id=…`: cartel A4 con tiras recortables con QR, o 10 tarjetas de visita por hoja. Cinco colores, textos que se cambian tocándolos y botón de imprimir. Código en `assets/difundir.js`; el QR se hace en el navegador (librería qrcode-generator), sin mandar el enlace a ningún servicio.

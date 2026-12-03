@@ -13,6 +13,49 @@
   const azar = l => l[Math.floor(Math.random() * l.length)];
   const espera = ms => new Promise(r => setTimeout(r, ms));
 
+  // ---------- Pantalla completa ----------
+  // La página ya va sin cabecera ni menús (<html class="jg-inmersivo">, juegos.css). Además:
+  // · En la web se pide la pantalla completa del navegador al primer toque (sin un toque el navegador no deja).
+  //   Si el niño sale con Esc o el gesto de atrás, no se le vuelve a meter. En el iPhone Safari no la permite: se queda sin menús.
+  // · En la app (Capacitor) se esconde la barra de estado; nativo.js la vuelve a enseñar en las demás páginas.
+  // · El botón ✕ de arriba a la derecha sale de los juegos (en mitad de una partida pregunta antes).
+  const html = document.documentElement;
+  const NATIVA = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+  const barraNativa = ver => { try { const S = Capacitor.Plugins.StatusBar; if (S) (ver ? S.show() : S.hide()).catch(() => {}); } catch (e) {} };
+  const enPC = () => document.fullscreenElement || document.webkitFullscreenElement;
+  let pcFuera = false, saliendo = false;
+  function entrarPC() {
+    if (NATIVA) return barraNativa(false);
+    if (enPC() || pcFuera) return;
+    const f = html.requestFullscreen || html.webkitRequestFullscreen; if (!f) return;
+    try { const r = f.call(html, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+  }
+  if (NATIVA) barraNativa(false);
+  const alTocar = e => { if (!e.target.closest || !e.target.closest('.jg-salir, .jg-seguro')) entrarPC(); };
+  document.addEventListener('click', alTocar, true); document.addEventListener('keydown', alTocar, true);
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { if (!enPC() && !saliendo) pcFuera = true; }));
+  // ¿Seguro? Solo si está en mitad de una partida
+  const seguro = () => new Promise(ok => {
+    const d = document.createElement('div'); d.className = 'jg-seguro'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    d.innerHTML = `<div><div class="e" aria-hidden="true">🦉</div><p>¿Seguro que quieres salir? Se perderá esta partida.</p><div class="botones"><button type="button" class="boton" data-s="no">Seguir jugando</button><button type="button" class="boton sec" data-s="si">Salir</button></div></div>`;
+    document.body.appendChild(d); d.querySelector('[data-s="no"]').focus();
+    const fin = v => { d.remove(); document.removeEventListener('keydown', tecla, true); ok(v); };
+    const tecla = e => { if (e.key === 'Escape') { e.preventDefault(); fin(false); } };
+    document.addEventListener('keydown', tecla, true);
+    d.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) fin(b.dataset.s === 'si'); else if (e.target === d) fin(false); });
+  });
+  async function salir() {
+    if (document.body.dataset.jugando && !(await seguro())) return;
+    saliendo = true;
+    try { if (enPC()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {}
+    if (NATIVA) barraNativa(true);
+    // Vuelve a la página de la que venía (si era de ClasUno); si no, a ClasUno Kids
+    let vuelve = false; try { const u = new URL(document.referrer); vuelve = u.origin === location.origin && !/juegos\.html$/.test(u.pathname); } catch (e) {}
+    if (vuelve && history.length > 1) history.back(); else location.href = 'kids.html';
+  }
+  document.body.insertAdjacentHTML('beforeend', `<button type="button" class="jg-salir" id="jgSalir" aria-label="Salir de los juegos" title="Salir de los juegos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Salir</span></button>`);
+  document.getElementById('jgSalir').addEventListener('click', salir);
+
   // ---------- Lo que se guarda en el dispositivo ----------
   const CLAVE = 'juegos-uno';
   // xp, racha y album son de todos los cursos: { xp: 1234, racha: {dia:'2026-12-2', n:3}, album: { Despiste: {v:2, jefe:true, m:{aspecto}} } }
@@ -102,6 +145,7 @@
   const alSalir = f => limpiar.push(f);
   function cambiar(html, barraHtml = '') {
     limpiar.forEach(f => { try { f(); } catch (e) {} }); limpiar = [];
+    delete document.body.dataset.jugando; // jugar() lo vuelve a poner: el ✕ pregunta antes de salir de una partida
     if (VOZ) try { speechSynthesis.cancel(); } catch (e) {}
     pantalla.innerHTML = html; barra.innerHTML = barraHtml;
     pantalla.classList.remove('entra'); void pantalla.offsetWidth; pantalla.classList.add('entra');
@@ -201,6 +245,7 @@
   function jugar(asig, i, g, cfg) {
     const A = J.ASIGNATURAS.find(x => x.id === asig);
     cambiar(`<div class="jg-pelea" id="pelea"></div><div class="jg-progreso" aria-hidden="true"><i id="prog"></i></div><div class="jg-juego jg-tipo-${g.tipo}" id="juego" style="--c:${A.c}"></div>`, barraCon('mapa', `${g.e} ${g.titulo}`));
+    document.body.dataset.jugando = '1';
     // Los pequeños tienen más tiempo para el bonus de rapidez
     const ritmo = EST.curso <= 2 ? 1.5 : EST.curso <= 4 ? 1.2 : 1;
     const habla = g.tipo === 'quiz' || g.tipo === 'ordenar';

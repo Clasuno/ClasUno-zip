@@ -461,3 +461,31 @@
 @media (prefers-reduced-motion:reduce){
   .jg-super.listo,.jg-racha.si>span,.jg-album .mo-svg .mo-cuerpo{animation:none!important}
 }
+
+/* ==========================================================
+   Pantalla completa (juegos.html lleva <html class="jg-inmersivo">)
+   Sin cabecera, pie, barra de abajo ni franja: solo el juego. En la web, además, se pide la pantalla completa
+   del navegador al primer toque; en la app se esconde la barra de estado. El botón ✕ sale (ver juegos.js).
+   ========================================================== */
+.jg-inmersivo :is(.cab,.pie,.barra-app,.acciones-app,.franja-lz,.franja-panel,.tarjeta-instalar,.hoja-app){display:none!important}
+.jg-inmersivo body{padding-bottom:0!important}
+.jg-inmersivo .jg{min-height:100vh;min-height:100dvh;padding:max(64px,calc(env(safe-area-inset-top) + 58px)) 0 max(40px,env(safe-area-inset-bottom))}
+.jg-inmersivo .jg-guia{top:24px}
+.jg-salir{position:fixed;z-index:80;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:inline-flex;align-items:center;gap:7px;height:46px;padding:0 16px 0 12px;border-radius:999px;
+  border:1px solid var(--linea-2);background:color-mix(in srgb,var(--hoja) 85%,transparent);backdrop-filter:blur(8px);color:var(--tinta);font-weight:700;font-size:15px;cursor:pointer;box-shadow:var(--sombra);transition:transform .15s var(--rebote),background .15s}
+.jg-salir svg{width:20px;height:20px}
+.jg-salir:hover{transform:scale(1.05);background:var(--hoja-2)}
+.jg-salir:active{transform:scale(.95)}
+/* ¿Seguro que quieres salir? (solo en mitad de una partida) */
+.jg-seguro{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);animation:jgEntra .25s var(--sal)}
+.jg-seguro>div{max-width:360px;width:100%;padding:24px 22px 20px;border-radius:26px;background:var(--hoja);border:2px solid color-mix(in srgb,var(--k-sol) 70%,var(--linea-2));text-align:center;box-shadow:var(--sombra-alta)}
+.jg-seguro .e{font-size:46px;line-height:1}
+.jg-seguro p{margin:10px 0 18px;font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.35}
+.jg-seguro .botones{display:grid;gap:10px}
+.jg-seguro .boton{border-radius:999px;font-size:16px;padding:13px 20px}
+@media (max-width:860px){
+  .jg-inmersivo .jg{padding-top:0}
+  .jg-inmersivo .jg-guia{top:0;padding-right:58px;padding-top:max(8px,env(safe-area-inset-top))}
+  .jg-salir{width:46px;padding:0;justify-content:center}
+  .jg-salir span{display:none}
+}

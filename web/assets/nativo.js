@@ -19,6 +19,9 @@
   // ---------- Barra de estado ----------
   function barraEstado() {
     if (!P.StatusBar) return;
+    // Los juegos de Uno van a pantalla completa (sin barra de estado); en las demás páginas se vuelve a enseñar
+    if (html.classList.contains('jg-inmersivo')) { P.StatusBar.hide().catch(() => {}); return; }
+    P.StatusBar.show().catch(() => {});
     const oscuro = getComputedStyle(html).colorScheme === 'dark';
     P.StatusBar.setStyle({ style: oscuro ? 'DARK' : 'LIGHT' }).catch(() => {}); // DARK = letras claras sobre fondo oscuro
     // En Android la web no recibe el hueco de la barra (safe-area), así que la barra va aparte, del color del fondo
