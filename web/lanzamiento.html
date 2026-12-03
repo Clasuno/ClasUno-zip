@@ -111,7 +111,7 @@
     <div class="envoltura">
       <p class="pildora"><span class="punto-vivo" aria-hidden="true"></span><span id="kicker" data-descifra>Lanzamiento</span></p>
       <h1 id="titular" data-palabras>Abrimos pronto<i class="punto-h1" aria-hidden="true"></i></h1>
-      <p class="lz-sub aparece" style="--retraso:.35s">Clases particulares en tu barrio de Madrid, con profes comprobados en persona y la primera clase a prueba. Ahora mismo se están dando de alta los primeros profes.</p>
+      <p class="lz-sub aparece" style="--retraso:.35s">Clases particulares en tu barrio de Madrid, con profes comprobados en persona y la primera clase a prueba, gratis o con descuento (según el profe). Ahora mismo se están dando de alta los primeros profes.</p>
       <div class="lz-cuenta" data-cuenta-atras aria-label="Tiempo que falta para abrir"></div>
       <p class="lz-ctas aparece" style="--retraso:.55s"><a class="boton iman" href="alta-profe.html">Soy profe: crear mi perfil</a><button class="boton sec iman" type="button" data-apuntarme data-origen="lanzamiento · arriba">Soy familia: avisadme</button></p>
       <div class="lz-cifras" data-cifras hidden>
@@ -180,7 +180,7 @@
     </div>
     <div class="lz-faq" data-escalonado="60">
       <details><summary>¿Por qué no se puede reservar ya?</summary><p>Porque queremos abrir con profes comprobados en todos los barrios a la vez, y no con cuatro. Hasta el día de la apertura hacemos las videollamadas y revisamos los certificados. Las familias con cuenta o apuntadas reservan tres días antes que el resto.</p></details>
-      <details><summary>¿Cuánto cuesta para las familias?</summary><p>Nada por apuntarse, tener cuenta, buscar o escribir. Solo se paga cada clase, al precio por hora que pone el profe (sin gastos de gestión). La primera es a prueba y hay bonos de 10 clases con un 5 % menos. <a href="como-se-paga.html">Cómo se paga</a>.</p></details>
+      <details><summary>¿Cuánto cuesta para las familias?</summary><p>Nada por apuntarse, tener cuenta, buscar o escribir. Solo se paga cada clase, al precio por hora que pone el profe (sin gastos de gestión). La primera es a prueba, gratis o con descuento, según el profe, y hay bonos de 10 clases con un 5 % menos. <a href="como-se-paga.html">Cómo se paga</a>.</p></details>
       <details><summary>¿Qué es un profe fundador?</summary><p>Un profe que está publicado el día que abrimos. Tiene la comisión más baja desde la primera clase durante los primeros meses, un sello en su ficha y sale primero en su barrio el primer día. Normalmente la comisión empieza más alta y va bajando cuanto más tiempo sigues con cada familia.</p></details>
       <details><summary>¿Qué pasa en la videollamada?</summary><p>Son 15 minutos. Te conocemos y nos enseñas tu DNI o NIE (no lo guardamos). Antes nos habrás mandado a gestion@clasuno.com el certificado negativo de delitos sexuales y tu título o matrícula. Cuando está todo revisado, publicamos tu ficha.</p></details>
       <details><summary>¿Cómo saco el certificado de delitos sexuales?</summary><p>En la sede electrónica del Ministerio de Justicia, en el trámite «Certificado de delitos de naturaleza sexual», con Cl@ve o certificado digital. Es gratis y normalmente llega al momento en PDF. También se puede pedir en persona en las gerencias territoriales.</p></details>
@@ -212,13 +212,13 @@
   // Fin de la ventaja de fundador: 30 de junio siguiente a la apertura
   const fin = new Date(L.APERTURA.getFullYear(), 5, 30);
   document.querySelectorAll('[data-fin-fundador]').forEach(x => x.textContent = fin.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }));
-  if (!L.altasAbiertas()) $('.lz-sub').textContent = `Clases particulares en tu barrio de Madrid, con profes comprobados en persona y la primera clase a prueba. Las altas de profes abren el ${L.altas}.`;
+  if (!L.altasAbiertas()) $('.lz-sub').textContent = `Clases particulares en tu barrio de Madrid, con profes comprobados en persona y la primera clase a prueba, gratis o con descuento (según el profe). Las altas de profes abren el ${L.altas}.`;
   $('#tituloDia').textContent = `Desde el ${L.anticipadoCorto} (con cuenta) o el ${L.fechaCorta}`;
   const hoy = Date.now(), quince = new Date(L.APERTURA - 14 * 864e5);
   const pasos = [
     [hoy < L.ALTA_PROFES ? may(L.altas) : hoy < quince ? 'Desde el ' + L.altasCorto : 'Hecho', 'Altas de profes', 'Los profes crean su perfil y hacen la videollamada. Las familias se apuntan y crean su cuenta.', hoy < quince],
     ['Las dos semanas antes', 'Revisión', 'Comprobamos titulaciones y certificados y publicamos las fichas: el buscador se llena de profes de verdad.', hoy >= quince && hoy < L.ANTICIPADO],
-    [may(L.anticipado), 'Acceso anticipado', 'Las familias con cuenta o apuntadas ya pueden reservar la primera clase a prueba.', hoy >= L.ANTICIPADO && hoy < L.APERTURA],
+    [may(L.anticipado), 'Acceso anticipado', 'Las familias con cuenta o apuntadas ya pueden reservar su primera clase.', hoy >= L.ANTICIPADO && hoy < L.APERTURA],
     [may(L.fecha), 'Abrimos a todos', 'Cualquiera puede buscar, escribir y reservar en toda la Comunidad de Madrid.', hoy >= L.APERTURA]
   ];
   // La línea verde se dibuja hasta el paso en el que estamos (los anteriores quedan rellenos)

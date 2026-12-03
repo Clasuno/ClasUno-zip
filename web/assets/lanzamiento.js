@@ -129,7 +129,7 @@
         ${esProfe || ses() ? '' : `<a class="lz-tira-profe" href="alta-profe.html">${ICO_PROFE}<span>¿Das clases? <b>Crea tu perfil de profe fundador</b></span>${FLECHA}</a>`}
         <p class="kicker">${esProfe ? `Altas de profes: ${esc(L.altasCorto)}` : `Abrimos el ${esc(L.fecha)}`}</p>
         <h2>${esProfe ? 'Te avisamos en cuanto abran las altas.' : profe ? `Te avisamos para reservar con ${esc(profe.nombre.split(' ')[0])}.` : 'Te avisamos antes que a nadie.'}</h2>
-        <p class="lz-sub-dlg">${esProfe ? `Abren el <b>${esc(L.altas)}</b>.` : L.abierto() ? 'Te escribimos cuando haya un profe así en tu barrio.' : `Reservas desde el <b>${esc(L.anticipadoCorto)}</b>, tres días antes que el resto. La primera clase es a prueba.`}</p>
+        <p class="lz-sub-dlg">${esProfe ? `Abren el <b>${esc(L.altas)}</b>.` : L.abierto() ? 'Te escribimos cuando haya un profe así en tu barrio.' : `Reservas desde el <b>${esc(L.anticipadoCorto)}</b>, tres días antes que el resto. La primera clase, a prueba, gratis o con descuento según el profe.`}</p>
         ${esProfe ? '<input type="hidden" name="tipo" value="profe">' : `<div class="lz-seg" role="radiogroup" aria-label="Para quién es">
           ${[['familia', 'Para mi hijo o hija'], ['alumno', 'Para mí'], ['kids', 'Primaria (Kids)']].map(([v, t]) => `<label><input type="radio" name="tipo" value="${v}" ${(s.rol === 'alumno' ? v === 'alumno' : (o.tipo || 'familia') === v) ? 'checked' : ''}><span>${t}</span></label>`).join('')}
         </div>`}
@@ -196,7 +196,7 @@
     const url = urlWeb((para === 'profe' ? 'dar-clases.html' : 'lanzamiento.html') + ref);
     const texto = para === 'profe'
       ? `Me he apuntado como profe en ClasUno, clases particulares en tu barrio en Madrid. Abren el ${L.fechaCorta} y los que entran antes son profes fundadores (comisión mínima los primeros meses). Te dejo el enlace:`
-      : `Mira esto: ClasUno, profes comprobados en tu barrio y la primera clase a prueba. Abren el ${L.fechaCorta}; si te apuntas, te avisan antes:`;
+      : `Mira esto: ClasUno, profes comprobados en tu barrio y la primera clase a prueba o gratis (según el profe). Abren el ${L.fechaCorta}; si te apuntas, te avisan antes:`;
     try { if (navigator.share) { await navigator.share({ title: 'ClasUno', text: texto, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(texto + ' ' + url); U.tostada('Enlace copiado: pégalo en WhatsApp'); }
     catch (e) { open('https://wa.me/?text=' + encodeURIComponent(texto + ' ' + url), '_blank'); }

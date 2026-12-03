@@ -1553,7 +1553,7 @@ D.listo.then(async () => {
   // ---------- Vistas ----------
   const VISTAS = {
     familia: {
-      inicio: () => `${U.param('nuevo') ? `<div class="hoja bienvenida"><div><b style="font-size:22px">¡Cuenta creada, ${U.esc(s.nombre)}!</b><p>Ya puedes escribir a profes. Tu primera clase con cada profe es a prueba.</p></div><a class="boton sec" href="buscar.html${s.zona ? '?zona=' + s.zona : ''}">Buscar profe</a></div>` : ''}
+      inicio: () => `${U.param('nuevo') ? `<div class="hoja bienvenida"><div><b style="font-size:22px">¡Cuenta creada, ${U.esc(s.nombre)}!</b><p>Ya puedes escribir a profes. Cada uno elige cómo es su primera clase: a prueba, gratis o con descuento. Lo ves en su ficha.</p></div><a class="boton sec" href="buscar.html${s.zona ? '?zona=' + s.zona : ''}">Buscar profe</a></div>` : ''}
         ${vistaInicioFamilia()}`,
       calendario: vistaCalendario,
       plan: vistaPlan,
@@ -2017,7 +2017,7 @@ D.listo.then(async () => {
     // Antes de abrir: qué puede hacer ya y cuándo podrá reservar
     const antes = !LANZA.puedeReservar() ? `<section class="lz-lista" aria-label="Antes de abrir">
         <div class="ini-tit"><h2>Abrimos el ${U.esc(LANZA.fecha)}</h2></div>
-        <p class="suave" style="margin-top:6px">Tu cuenta ya está lista: desde el <b>${U.esc(LANZA.anticipado)}</b> podrás pedir la primera clase a prueba, antes que nadie. Te avisamos por correo.</p>
+        <p class="suave" style="margin-top:6px">Tu cuenta ya está lista: desde el <b>${U.esc(LANZA.anticipado)}</b> podrás pedir tu primera clase, antes que nadie. Te avisamos por correo.</p>
         <ul style="margin-top:12px"><li class="si"><span>Cuenta creada${hijo.curso ? ` con el curso de ${U.esc(hijo.nombre)} (${U.esc(hijo.curso)})` : ''}</span></li>
           <li><span><b>Ya puedes</b> corregir deberes con una foto · <button type="button" class="ag-accion" data-ir="corrector">Probar</button></span></li>
           <li><span><b>Apunta sus exámenes</b> y te hacemos un plan de estudio día a día · <button type="button" class="ag-accion" data-ir="plan">Plan de estudio</button></span></li>
@@ -2064,7 +2064,7 @@ D.listo.then(async () => {
         <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="boton peq" type="button" data-chat="${id}">Escribir</button><a class="boton sec peq" href="profe.html?id=${id}">Pedir clase</a>${nInf ? '<button class="boton sec peq" type="button" data-ir="informes">Informes</button>' : ''}${yaHuboClase(id) ? `<button class="boton sec peq" type="button" data-valorar="${id}">${MIS_RESENAS[id] ? 'Cambiar valoración' : '★ Valorar'}</button>` : ''}</p></article>`;
     };
     return `<h1>Mis profes</h1><p class="suave" style="margin:-10px 0 22px">Los profes con los que tienes clases, grupos o conversación.</p>
-      ${MIS_PROFES.length ? `<div class="profes-p">${MIS_PROFES.map(tarjeta).join('')}</div>` : `<div class="hoja" style="padding:32px;text-align:center"><h3>Todavía no tienes profes</h3><p class="suave" style="margin:10px 0 18px">Escribe a un profe o reserva una primera clase a prueba y saldrá aquí.</p><a class="boton" href="buscar.html">Buscar profe</a></div>`}
+      ${MIS_PROFES.length ? `<div class="profes-p">${MIS_PROFES.map(tarjeta).join('')}</div>` : `<div class="hoja" style="padding:32px;text-align:center"><h3>Todavía no tienes profes</h3><p class="suave" style="margin:10px 0 18px">Escribe a un profe o reserva una primera clase y saldrá aquí.</p><a class="boton" href="buscar.html">Buscar profe</a></div>`}
       <h2 style="font-size:var(--t-seccion);margin:34px 0 12px">♥ Guardados</h2>
       ${favs.length ? `<div style="display:grid;gap:14px">${favs.map(p => U.tarjetaProfe(p, s.zona)).join('')}</div>` : `<p class="suave">${U.favs().length ? 'Tus profes guardados ya están arriba.' : 'Pulsa «♡ Guardar» en cualquier profe para tenerlo aquí.'}</p>`}`;
   }
@@ -2531,7 +2531,7 @@ D.listo.then(async () => {
         : rol === 'profe'
         ? (ult && /problema|martes/i.test(ult[1]) ? 'Claro que sí. El martes empezamos con 10 minutos de signos y luego problemas con enunciado. Le llevo ejercicios preparados.' : '¡Gracias! Lucas va mejorando mucho. El martes seguimos con problemas con enunciado.')
         : (ult ? (/ejercicio|deberes/i.test(ult[1]) ? '¡Muchas gracias! Le recuerdo que los haga. ¿Te parece si el martes veis también problemas con enunciado?' : '¡Perfecto, gracias! Nos vemos en la próxima clase.')
-          : `Hola, ${p.nombre.split(' ')[0]}. ${esAlumno ? (hijo.curso ? `Estoy en ${hijo.curso} y me cuesta` : 'Me cuesta') : (hijo.curso ? `Mi hijo está en ${hijo.curso} y le cuesta` : 'A mi hijo le cuesta')} ${D.asig(p.asig[0]).nombre.toLowerCase()}. ¿Tendrías hueco ${d0 ? 'el ' + d0 : 'esta semana'} por la tarde para una primera clase a prueba?`);
+          : `Hola, ${p.nombre.split(' ')[0]}. ${esAlumno ? (hijo.curso ? `Estoy en ${hijo.curso} y me cuesta` : 'Me cuesta') : (hijo.curso ? `Mi hijo está en ${hijo.curso} y le cuesta` : 'A mi hijo le cuesta')} ${D.asig(p.asig[0]).nombre.toLowerCase()}. ¿Tendrías hueco ${d0 ? 'el ' + d0 : 'esta semana'} por la tarde para una primera clase?`);
       const inp = $('#fMsj input'); inp.value = ''; inp.focus();
       for (let i = 1; i <= t.length; i += 2) { inp.value = t.slice(0, i); await IA.espera(8); }
       inp.value = t;
@@ -2557,7 +2557,7 @@ D.listo.then(async () => {
       pintarHilo(id);
       setTimeout(() => { const e2 = $('#escribiendo'); if (e2) e2.textContent = `${rol === 'profe' ? 'La familia' : p.nombre.split(' ')[0]} está escribiendo…`; }, 600);
       setTimeout(() => {
-        CHATS[id].push(['ella', rol === 'profe' ? '¡Perfecto, muchas gracias!' : `¡Hola! Encantada. Si te parece, empezamos con una primera clase a prueba y vemos el nivel. Tengo hueco ${p.libre[0] ? 'el ' + ({ L: 'lunes', M: 'martes', X: 'miércoles', J: 'jueves', V: 'viernes', S: 'sábado' })[p.libre[0][0]] + ' a las ' + p.libre[0].slice(1) : 'esta semana'}.`]);
+        CHATS[id].push(['ella', rol === 'profe' ? '¡Perfecto, muchas gracias!' : `¡Hola! Encantada. Si te parece, empezamos con ${D.primera(p).tipo === 'normal' ? 'una primera clase' : 'una ' + D.primera(p).titulo.toLowerCase()} y vemos el nivel. Tengo hueco ${p.libre[0] ? 'el ' + ({ L: 'lunes', M: 'martes', X: 'miércoles', J: 'jueves', V: 'viernes', S: 'sábado' })[p.libre[0][0]] + ' a las ' + p.libre[0].slice(1) : 'esta semana'}.`]);
         guardarChats(); if (document.querySelector('.hilo')?.dataset.abierto === id) pintarHilo(id);
       }, 2000);
     };
@@ -2997,7 +2997,9 @@ D.listo.then(async () => {
       const nombre = r.alumno.split(' · ')[0], fam = r.familia.split(' ')[0], cuando = r.cuando.toLowerCase().replace(/ (\d)/, ' a las $1');
       const txt = r.tipo === 'Grupo de estudio' ? `Hola, ${fam}. ¡Bienvenidos al grupo! Nos vemos el ${cuando}. En la primera clase hago un repaso para ver el nivel de todos y a partir de ahí preparo las siguientes.`
         : r.tipo === 'Bono de 10' ? `Hola, ${fam}. Me apetece mucho dar clase a ${nombre}. El ${cuando} me va bien. En la primera vemos qué temas lleva peor y organizo el bono a partir de ahí.`
-        : `Hola, ${fam}. Me viene bien el ${cuando}. En esta primera clase a prueba veo cómo va ${nombre} y os cuento qué plan le propongo. Si no os convence, no la pagáis.`;
+        : /^Primera a prueba/.test(r.tipo) ? `Hola, ${fam}. Me viene bien el ${cuando}. En esta primera clase a prueba veo cómo va ${nombre} y os cuento qué plan le propongo. Si no os convence, no la pagáis.`
+        : /^Primera/.test(r.tipo) ? `Hola, ${fam}. Me viene bien el ${cuando}. En esta primera clase veo cómo va ${nombre} y os cuento qué plan le propongo.`
+        : `Hola, ${fam}. Me viene bien el ${cuando}. Nos vemos entonces: preparo la clase con lo que me habéis contado.`;
       fila.insertAdjacentHTML('afterend', `<div class="sugerida"><p></p><button class="boton peq" type="button" data-sug-enviar="${+sg.dataset.sug}">Enviar y aceptar</button> <button class="boton sec peq" type="button" data-escribir-fam="${U.esc(r.fam || '')}">Cambiarla en el chat</button></div>`);
       IA.escribir(fila.nextElementSibling.querySelector('p'), txt, 8);
       return;

@@ -321,7 +321,7 @@ window.Deberes = (() => {
           <div class="cx-fila-resp"><input class="entrada" placeholder="Tu resultado" aria-label="Tu resultado del ejercicio ${i + 1}" autocomplete="off" maxlength="200"><button class="boton sec peq">Comprobar</button></div>
           <p class="cx-feedback" role="status"></p><button type="button" class="enlace-btn" data-sol>Ver solución</button><p class="cx-sol" hidden>${esc(p.solucion)}</p></form>`).join('')}</div></section>` : ''}
       ${familia ? `<section class="cx-familia"><div><b>Para la familia</b><p>${esc(familia)}</p></div><button type="button" class="boton sec peq" data-copiar-familia>Copiar para mandarlo</button></section>` : ''}
-      <section class="cx-cta"><div><h3>¿Le cuesta ${esc((r.tipos_error[0] && r.tipos_error[0].tipo || r.tema || 'esto').toLowerCase())}?</h3><p class="suave">Un profe de tu barrio lo trabaja contigo en un par de clases. La primera es a prueba.</p></div><a class="boton" href="buscar.html${r.asig_id && r.asig_id !== 'otra' ? '?asig=' + esc(r.asig_id) : ''}">Ver profes</a></section>`;
+      <section class="cx-cta"><div><h3>¿Le cuesta ${esc((r.tipos_error[0] && r.tipos_error[0].tipo || r.tema || 'esto').toLowerCase())}?</h3><p class="suave">Un profe de tu barrio lo trabaja contigo en un par de clases. La primera, a prueba, gratis o con descuento según el profe.</p></div><a class="boton" href="buscar.html${r.asig_id && r.asig_id !== 'otra' ? '?asig=' + esc(r.asig_id) : ''}">Ver profes</a></section>`;
 
     const historiales = {};
     const art = num => cont.querySelector(`.cx-ej[data-ej="${CSS.escape(String(num))}"]`);
