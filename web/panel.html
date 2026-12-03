@@ -949,6 +949,8 @@ D.listo.then(async () => {
   const FAMILIAS = {};
   const nombreFam = id => FAMILIAS[id] ? `${FAMILIAS[id].nombre || 'Familia'}${FAMILIAS[id].inicial ? ' ' + FAMILIAS[id].inicial + '.' : ''}` : (REAL ? 'Familia' : 'Familia García');
   const hijosFam = id => { const h = FAMILIAS[id] && (FAMILIAS[id].hijos || []).filter(x => x && x.nombre); return h && h.length ? h.map(x => x.nombre + (x.curso ? ' · ' + x.curso : '')).join(', ') : (REAL ? 'Alumno' : 'Lucas · 4º ESO'); };
+  // La primera clase sale como la eligió el profe al reservarla (c.primera, supabase/14-primera-clase.sql)
+  const tipoClase = c => c.tipo === 'prueba' ? ({ gratis: 'Primera clase gratis', descuento: 'Primera con descuento' })[c.primera] || TIPO_TXT.prueba : TIPO_TXT[c.tipo];
   const TIPO_TXT = { prueba: 'Primera a prueba', suelta: 'Clase suelta', bono: 'Bono de 10', grupo: 'Grupo de estudio' };
   const persona = id => D.profe(id) || { id, nombre: FAMILIAS[id] ? nombreFam(id) : 'Familia', avatar: FAMILIAS[id] ? FAMILIAS[id].avatar : null, asig: ['mat'], libre: [], responde: '—', precio: 0 };
   const hora = d => d.toTimeString().slice(0, 5);
@@ -959,15 +961,15 @@ D.listo.then(async () => {
       CLASES = await SUPA.misClases();
       PROXIMAS = CLASES.filter(c => c.familia_id === yo && new Date(c.empieza) >= hoy && ['pedida', 'aceptada'].includes(c.estado)).map(c => {
         const p = persona(c.teacher_id), d = new Date(c.empieza);
-        return { profe: c.teacher_id, quien: c.alumno || hijo.nombre, d, hora: hora(d), tipo: `${TIPO_TXT[c.tipo]} · ${c.minutos} min${c.estado === 'pedida' ? ' · esperando respuesta' : ''}`, lugar: p.zona ? D.zona(p.zona).nombre : 'Online' };
+        return { profe: c.teacher_id, quien: c.alumno || hijo.nombre, d, hora: hora(d), tipo: `${tipoClase(c)} · ${c.minutos} min${c.estado === 'pedida' ? ' · esperando respuesta' : ''}`, lugar: p.zona ? D.zona(p.zona).nombre : 'Online' };
       }).filter(c => D.profe(c.profe));
       INFORMES = (await SUPA.misInformes()).map(i => ({ clase: i.clase_id, profe: i.teacher_id, familia: i.familia_id, alumno: i.alumno, d: new Date(i.creado), tema: i.tema, bien: i.bien, cuesta: i.cuesta, luego: i.luego, nivel: [i.seguridad || 3] })).filter(i => rol === 'profe' || D.profe(i.profe));
-      SOLICITUDES = CLASES.filter(c => c.teacher_id === yo && c.estado === 'pedida').map(c => { const d = new Date(c.empieza); return { id: c.id, fam: c.familia_id, familia: 'Familia', alumno: c.alumno || 'Alumno', tipo: TIPO_TXT[c.tipo], cuando: `${fmt(d, { weekday: 'long', day: 'numeric' })} ${hora(d)}`, zona: c.minutos + ' min', modalidad: c.modalidad }; });
+      SOLICITUDES = CLASES.filter(c => c.teacher_id === yo && c.estado === 'pedida').map(c => { const d = new Date(c.empieza); return { id: c.id, fam: c.familia_id, familia: 'Familia', alumno: c.alumno || 'Alumno', tipo: tipoClase(c), cuando: `${fmt(d, { weekday: 'long', day: 'numeric' })} ${hora(d)}`, zona: c.minutos + ' min', modalidad: c.modalidad }; });
       const porAlumno = {}; CLASES.filter(c => c.teacher_id === yo && c.estado === 'hecha').forEach(c => { const k = c.alumno || 'Alumno'; porAlumno[k] = (porAlumno[k] || 0) + 1; });
       ALUMNOS = Object.entries(porAlumno).map(([n, c]) => ['Familia · ' + n, c]);
       const vivas = CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado));
-      PAGOS = vivas.map(c => [Math.round((new Date(c.empieza) - hoy) / 864e5), `${TIPO_TXT[c.tipo]} · ${persona(c.teacher_id).nombre}`, +c.precio]);
-      GASTOS = vivas.filter(c => new Date(c.empieza).getMonth() === hoy.getMonth()).map(c => [`${TIPO_TXT[c.tipo]} · ${persona(c.teacher_id).nombre.split(' ')[0]}`, +c.precio]);
+      PAGOS = vivas.map(c => [Math.round((new Date(c.empieza) - hoy) / 864e5), `${tipoClase(c)} · ${persona(c.teacher_id).nombre}`, +c.precio]);
+      GASTOS = vivas.filter(c => new Date(c.empieza).getMonth() === hoy.getMonth()).map(c => [`${tipoClase(c)} · ${persona(c.teacher_id).nombre.split(' ')[0]}`, +c.precio]);
       const hechas = CLASES.filter(c => c.teacher_id === yo && c.estado === 'hecha');
       STATS.ingresos = Array.from({ length: 6 }, (_, i) => { const m = new Date(hoy); m.setMonth(hoy.getMonth() - 5 + i); return Math.round(hechas.filter(c => { const d = new Date(c.empieza); return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); }).reduce((a, c) => a + c.precio * (1 - c.comision / 100), 0)); });
       STATS.mes = STATS.ingresos[5].toLocaleString('es-ES') + ' €';
@@ -1114,7 +1116,7 @@ D.listo.then(async () => {
   }
   // Clases sueltas, a prueba y de bono
   const SUELTAS = (REAL
-    ? CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado)).map(c => { const d = new Date(c.empieza); return { id: c.id, d, hora: hora(d), profe: c.teacher_id, tipoTxt: `${TIPO_TXT[c.tipo]} · ${c.minutos} min`, minutos: c.minutos, estado: c.estado === 'pedida' ? 'pedida' : 'clase', lugar: c.modalidad === 'online' ? 'Online' : undefined, llegada: c.llegada, hecha: c.estado === 'hecha' }; })
+    ? CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado)).map(c => { const d = new Date(c.empieza); return { id: c.id, d, hora: hora(d), profe: c.teacher_id, tipoTxt: `${tipoClase(c)} · ${c.minutos} min`, minutos: c.minutos, estado: c.estado === 'pedida' ? 'pedida' : 'clase', lugar: c.modalidad === 'online' ? 'Online' : undefined, llegada: c.llegada, hecha: c.estado === 'hecha' }; })
     : PROXIMAS.map(c => ({ id: c.id, d: conHora(c.d, c.hora), hora: c.hora, profe: c.profe, tipoTxt: c.tipo, estado: 'clase', lugar: c.lugar })))
     .filter(c => D.profe(c.profe))
     .map(c => { const p = D.profe(c.profe); return { ...c, tipo: 'clase', f: isoD(c.d), titulo: `${D.asig(p.asig[0]).nombre} con ${p.nombre}`, lugar: c.lugar || (p.zona ? D.zona(p.zona).nombre : 'Online') }; });
@@ -1124,8 +1126,8 @@ D.listo.then(async () => {
   function clasesDelProfe() {
     if (REAL) return CLASES.filter(c => c.teacher_id === yo && ['pedida', 'aceptada', 'hecha'].includes(c.estado)).map(c => {
       const d = new Date(c.empieza);
-      return { id: c.id, d, f: isoD(d), hora: hora(d), tipo: 'clase', vistaProfe: true, fam: c.familia_id, titulo: `${c.alumno || 'Alumno'} · ${TIPO_TXT[c.tipo]}`, tipoTxt: `${c.minutos} min`,
-        alumno: c.alumno || 'Alumno', tipoNombre: TIPO_TXT[c.tipo], minutos: c.minutos || 60, precio: +c.precio || 0,
+      return { id: c.id, d, f: isoD(d), hora: hora(d), tipo: 'clase', vistaProfe: true, fam: c.familia_id, titulo: `${c.alumno || 'Alumno'} · ${tipoClase(c)}`, tipoTxt: `${c.minutos} min`,
+        alumno: c.alumno || 'Alumno', tipoNombre: tipoClase(c), minutos: c.minutos || 60, precio: +c.precio || 0,
         lugar: c.modalidad === 'online' ? 'Online' : c.modalidad === 'presencial' ? 'En persona' : '', estado: c.estado === 'pedida' ? 'sinAceptar' : c.estado === 'hecha' ? 'hecha' : 'clase',
         llegada: c.llegada, terminada: c.terminada, cerradaSola: c.cerrada_sola };
     });
@@ -2207,12 +2209,12 @@ D.listo.then(async () => {
     const m = MI_PERFIL;
     PF = { nombrePila: m.nombrePila || '', apellidos: m.apellidos || '', foto: null, avatar: m.avatar || null, titulacion: m.titulacion || '', centro: m.centro || '',
       experiencia: m.experiencia ?? '', asig: [...(m.asig || [])], niveles: [...(m.niveles || [])], corta: m.corta || '', bio: m.bio || '', modo: m.modo || 'ambas',
-      zona: m.zona || '', precio: m.precio || 18, grupos: !!m.grupos, libre: [...(m.libre || [])], idiomas: [...(m.idiomas && m.idiomas.length ? m.idiomas : ['Español'])] };
+      zona: m.zona || '', precio: m.precio || 18, grupos: !!m.grupos, primera: m.primera || 'prueba', primeraPct: m.primeraPct || 20, libre: [...(m.libre || [])], idiomas: [...(m.idiomas && m.idiomas.length ? m.idiomas : ['Español'])] };
     PF0 = clavePF();
   }
   const previaPF = () => ({ id: MI_PERFIL.id, nombre: `${PF.nombrePila} ${PF.apellidos}`.trim() || 'Tu nombre', avatar: PF.foto || PF.avatar,
     estudios: [PF.titulacion, PF.centro].filter(Boolean).join(' · ') || 'Tu titulación', corta: PF.corta || 'Tu frase de presentación', asig: PF.asig.length ? PF.asig : ['mat'],
-    modo: PF.modo, zona: PF.modo === 'online' ? null : PF.zona || null, precio: +PF.precio, nota: MI_PERFIL.nota, clases: MI_PERFIL.clases, grupos: PF.grupos,
+    modo: PF.modo, zona: PF.modo === 'online' ? null : PF.zona || null, precio: +PF.precio, nota: MI_PERFIL.nota, clases: MI_PERFIL.clases, grupos: PF.grupos, primera: PF.primera, primeraPct: PF.primeraPct,
     verificado: MI_PERFIL.verificado, certificado: MI_PERFIL.certificado, idiomas: PF.idiomas, niveles: PF.niveles, libre: PF.libre, real: true });
   function pintarPrevia() {
     const el = $('#previaPerfil'); if (!el) return;
@@ -2272,10 +2274,11 @@ D.listo.then(async () => {
           <div class="segmentado-pf">${[['presencial', 'En persona'], ['online', 'Online'], ['ambas', 'Las dos']].map(([k, t]) => `<button type="button" data-pf-modo="${k}" aria-pressed="${PF.modo === k}">${t}</button>`).join('')}</div>
           <label class="campo" id="pfZonaCampo" style="margin-top:14px" ${PF.modo === 'online' ? 'hidden' : ''}><span>Tu barrio <span class="suave">(las familias solo ven la zona aproximada)</span></span><select class="entrada" name="zona"><option value="">Elige tu barrio…</option>${zonas}</select></label></section>
 
-        <section class="hoja sec-pf"><h3>Precio y grupos</h3>
+        <section class="hoja sec-pf"><h3>Precio, primera clase y grupos</h3>
           <label class="campo"><span>Precio por hora: <b id="pfPrecio">${PF.precio} €</b></span><input type="range" name="precio" min="10" max="60" value="${v(PF.precio)}"></label>
           <p class="suave" style="font-size:13px;margin-top:6px" id="pfPrecioAyuda"></p>
-          <label class="casilla-ed" style="margin-top:14px"><input type="checkbox" name="grupos" ${marca(PF.grupos)}> Acepto grupos de estudio (2–4 alumnos de la misma zona y curso)</label></section>
+          <label class="casilla-ed" style="margin-top:14px"><input type="checkbox" name="grupos" ${marca(PF.grupos)}> Acepto grupos de estudio (2–4 alumnos de la misma zona y curso)</label>
+          <p class="etq-pf">Tu primera clase con cada familia nueva</p><div id="pfPrimera"></div></section>
 
         <section class="hoja sec-pf"><h3>Cuándo estás libre</h3><p class="suave" style="font-size:14px;margin-bottom:12px">Pulsa los huecos en los que sueles poder dar clase.</p>${horario}</section>
 
@@ -2307,12 +2310,12 @@ D.listo.then(async () => {
       if (REAL) {
         if (PF.nombrePila.trim() !== MI_PERFIL.nombrePila || PF.apellidos.trim() !== MI_PERFIL.apellidos) await SUPA.cambiarNombre(PF.nombrePila.trim(), PF.apellidos.trim());
         await SUPA.guardarPerfilProfe({ titulacion: PF.titulacion.trim(), centro: PF.centro.trim(), corta: PF.corta.trim(), bio: PF.bio.trim(), modo: PF.modo, zona: PF.modo === 'online' ? null : PF.zona,
-          precio: +PF.precio, grupos: PF.grupos, libre: PF.libre, asig: PF.asig, niveles: PF.niveles, foto: PF.foto, idiomas: PF.idiomas, experiencia: PF.experiencia });
+          precio: +PF.precio, grupos: PF.grupos, primera: PF.primera, primeraPct: PF.primeraPct, libre: PF.libre, asig: PF.asig, niveles: PF.niveles, foto: PF.foto, idiomas: PF.idiomas, experiencia: PF.experiencia });
         MI_PERFIL = await SUPA.miPerfilProfe();
       } else {
         Object.assign(MI_PERFIL, { nombrePila: PF.nombrePila.trim(), apellidos: PF.apellidos.trim(), nombre: `${PF.nombrePila} ${PF.apellidos}`.trim(), avatar: PF.foto || PF.avatar,
           titulacion: PF.titulacion, centro: PF.centro, experiencia: PF.experiencia, asig: PF.asig, niveles: PF.niveles, corta: PF.corta, bio: PF.bio, modo: PF.modo, zona: PF.zona,
-          precio: +PF.precio, grupos: PF.grupos, libre: PF.libre, idiomas: PF.idiomas });
+          precio: +PF.precio, grupos: PF.grupos, primera: PF.primera, primeraPct: PF.primeraPct, libre: PF.libre, idiomas: PF.idiomas });
       }
     } catch (x) { btn.disabled = false; btn.textContent = 'Guardar cambios'; return U.tostada(x.message); }
     // El nombre de la cabecera
@@ -2424,7 +2427,7 @@ D.listo.then(async () => {
       <h3 style="font-size:var(--t-tarjeta);margin-top:20px">Contigo</h3>
       <p class="suave" style="font-size:14px">${n('hecha')} ${n('hecha') === 1 ? 'clase hecha' : 'clases hechas'} · ${n('pedida')} ${n('pedida') === 1 ? 'solicitud pendiente' : 'solicitudes pendientes'} · ${f.informes || 0} ${f.informes === 1 ? 'informe' : 'informes'}</p>
       ${clases.length ? `<ul class="lista-fam">${clases.slice(0, 6).map(c => { const d = new Date(c.empieza);
-        return `<li>${fmt(d, { weekday: 'short', day: 'numeric', month: 'short' })} · ${hora(d)} · ${TIPO_TXT[c.tipo]} · ${c.minutos} min${c.modalidad ? ' · ' + (c.modalidad === 'online' ? 'online' : 'en persona') : ''}${c.alumno ? ' · ' + U.esc(c.alumno) : ''} <span class="estado-ev ${c.estado === 'pedida' ? 'pedida' : ''}">${ESTADO_CLASE[c.estado] || c.estado}</span></li>`; }).join('')}</ul>` : ''}
+        return `<li>${fmt(d, { weekday: 'short', day: 'numeric', month: 'short' })} · ${hora(d)} · ${tipoClase(c)} · ${c.minutos} min${c.modalidad ? ' · ' + (c.modalidad === 'online' ? 'online' : 'en persona') : ''}${c.alumno ? ' · ' + U.esc(c.alumno) : ''} <span class="estado-ev ${c.estado === 'pedida' ? 'pedida' : ''}">${ESTADO_CLASE[c.estado] || c.estado}</span></li>`; }).join('')}</ul>` : ''}
       ${(() => { const pz = PIZARRAS.filter(p => REAL ? p.familia_id === f.id : (f.hijos || []).some(h => h.nombre === p.alumno)); return pz.length ? `<h3 style="font-size:var(--t-tarjeta);margin-top:20px">Pizarras de vuestras clases</h3><p class="suave" style="font-size:13.5px;margin:4px 0 10px">En la próxima clase online podrás retomar la última desde la sala.</p>${bloquePizarras(pz, true)}` : ''; })()}
       <p class="suave" style="font-size:13px;margin-top:16px">🔒 Por privacidad no enseñamos su correo ni su teléfono. Hablad por el chat; la dirección se acuerda cuando la clase está aceptada.</p>
       <p style="margin-top:16px"><button class="boton" type="button" data-escribir-fam="${f.id}">Escribir a ${U.esc(nom.split(' ')[0])}</button></p>`;
@@ -2751,6 +2754,7 @@ D.listo.then(async () => {
     perfil: () => {
       const f = $('#fPerfil'); if (!f) return;
       pintarPrevia(); textosPF();
+      const pintarPrimera = U.elegirPrimera($('#pfPrimera'), PF, { precio: () => PF.precio, cambio: pintarPrevia });
       const cambio = e => {
         const t = e.target;
         if (t.name && ['nombrePila', 'apellidos', 'titulacion', 'centro', 'experiencia', 'corta', 'bio', 'precio', 'zona'].includes(t.name)) PF[t.name] = t.name === 'precio' ? +t.value : t.value;
@@ -2762,6 +2766,7 @@ D.listo.then(async () => {
           const k = f.querySelector('[data-pf-kids]'); if (k) k.checked = PF.niveles.includes('Primaria');
         }
         if (t.hasAttribute('data-pf-idioma')) PF.idiomas = [...f.querySelectorAll('[data-pf-idioma]:checked')].map(x => x.value);
+        if (t.name === 'precio') pintarPrimera();
         textosPF(); pintarPrevia();
       };
       f.addEventListener('input', cambio); f.addEventListener('change', cambio);

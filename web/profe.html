@@ -46,6 +46,8 @@ main{overflow-x:clip}
 .caja-precio .cifra-precio{display:flex;align-items:baseline;gap:8px}
 .caja-precio .cifra-precio b{font-size:46px;font-weight:650;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
 .caja-precio .cifra-precio span{color:var(--tinta-2);font-size:14px}
+.caja-precio .primera-caja{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ok) 11%,transparent);border:1px solid color-mix(in srgb,var(--ok) 28%,transparent);font-size:14px;font-weight:650;line-height:1.25}
+.caja-precio .primera-caja small{display:block;font-weight:450;color:var(--tinta-2);font-size:12.5px}
 .caja-precio .acciones{display:flex;gap:8px}
 .caja-precio .acciones .boton{flex:1}
 .caja-precio .fav-g{flex:none!important;width:46px;padding:0;font-size:20px}
@@ -199,6 +201,9 @@ D.listo.then(() => {
   const z = p.zona && D.zona(p.zona);
   const fav = U.favs().includes(p.id);
   const nom = p.nombre.split(' ')[0];
+  // Su primera clase: a prueba, con descuento, gratis o sin prueba (la elige el profe)
+  let pr = D.primera(p);
+  const precioPrimera = () => { const n = Math.round(p.precio * pr.factor * 100) / 100; return (Number.isInteger(n) ? String(n) : n.toFixed(2)).replace('.', ','); };
   // Ha llegado por el enlace, el cartel o la tarjeta del propio profe (assets/difundir.js): se le saluda y la lista de espera lo apunta
   const de = ({ enlace: 'enlace', qr: 'cartel', cartel: 'cartel', tarjeta: 'tarjeta' })[U.param('de')] || '';
   const dist = [5, 4, 3, 2, 1].map(n => p.resenas.filter(r => r.estrellas === n).length);
@@ -233,6 +238,7 @@ D.listo.then(() => {
         </div>
         <div class="hoja caja-precio aparece" data-anim="der">
           <div class="cifra-precio"><b data-contar="${p.precio}" data-sufijo=" €" data-duracion="1100">${p.precio} €</b><span>la hora</span></div>
+          ${pr.titulo ? `<p class="primera-caja"><span aria-hidden="true">${pr.tipo === 'prueba' ? '🤝' : '🎁'}</span><span>${pr.titulo}<small>${pr.tipo === 'prueba' ? 'Si no encaja y avisas en 24 h, no la pagas' : 'Con familias nuevas · 60 min'}</small></span></p>` : ''}
           <a class="boton iman" href="#pedir-clase">${cerrado ? 'Ver cuándo reservar' : p.completo ? 'Ver disponibilidad' : 'Pedir clase'}</a>
           <div class="acciones">
             <button class="boton sec fav-g" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="Guardar en favoritos">${fav ? '♥' : '♡'}</button>
@@ -283,8 +289,8 @@ D.listo.then(() => {
       <ol class="pasos-res" id="pasosRes" aria-hidden="true"><li data-paso="1" class="hecho">Tipo de clase</li><li data-paso="2" class="hecho">Cómo y cuánto</li><li data-paso="3" class="ahora">Hueco</li></ol>
       <p class="paso-t hecho"><i>1</i>Tipo de clase</p>
       <div class="tipos" id="tipos">
-        <button class="tipo" type="button" aria-pressed="true" data-t="prueba"><b>Primera a prueba</b><small>60 min · si no encaja, no pagas</small></button>
-        <button class="tipo" type="button" aria-pressed="false" data-t="suelta"><b>Clase suelta</b><small>${p.precio} € la hora</small></button>
+        ${pr.tipo === 'normal' ? '' : `<button class="tipo" type="button" aria-pressed="true" data-t="prueba"><b>${{ prueba: 'Primera a prueba', descuento: `1ª clase −${pr.pct} %`, gratis: '1ª clase gratis' }[pr.tipo]}</b><small>${{ prueba: '60 min · si no encaja, no pagas', descuento: `60 min · ${precioPrimera()} € en vez de ${p.precio} €`, gratis: '60 min · no se paga' }[pr.tipo]}</small></button>`}
+        <button class="tipo" type="button" aria-pressed="${pr.tipo === 'normal'}" data-t="suelta"><b>Clase suelta</b><small>${p.precio} € la hora</small></button>
         <button class="tipo" type="button" aria-pressed="false" data-t="bono"><b>Bono de 10</b><small>5 % menos</small></button>
         ${p.grupos ? `<button class="tipo" type="button" aria-pressed="false" data-t="grupo"><b>Grupo de estudio</b><small>${D.precioGrupo(p.precio, 3)} € por alumno</small></button>` : `<button class="tipo" type="button" disabled style="opacity:.4"><b>Grupo de estudio</b><small>No hace grupos</small></button>`}
       </div>
@@ -293,7 +299,7 @@ D.listo.then(() => {
         <div class="seg" id="durSel">
           ${[60, 90, 120].map((d, i) => `<button type="button" data-d="${d}" aria-pressed="${i === 0}">${d} min</button>`).join('')}<span class="seg-pildora" aria-hidden="true"></span>
         </div></label>
-      <p class="suave" id="notaPrueba" style="font-size:13px;margin-top:6px">La clase de prueba es siempre de 60 minutos.</p>
+      <p class="suave" id="notaPrueba" style="font-size:13px;margin-top:6px">La primera clase es siempre de 60 minutos.</p>
       <div class="campo" style="margin-top:12px">
         ${p.modo === 'ambas'
           ? `<div class="seg" id="modoSel">${[['presencial', 'En persona'], ['online', 'Online']].map(([k, t], i) => `<button type="button" data-m="${k}" aria-pressed="${i === 0}">${t}</button>`).join('')}<span class="seg-pildora" aria-hidden="true"></span></div>
@@ -333,7 +339,7 @@ D.listo.then(() => {
         ${huecos ? `<p style="margin-top:16px;font-weight:650;font-size:14px">Sus huecos libres</p><p style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap" data-escalonado="50">${huecos}</p>` : ''}
         <p style="margin-top:18px;display:grid;gap:10px"><button class="boton" type="button" data-apuntarme data-profe="${U.esc(p.id)}" data-origen="profe · reservar${de ? ' · ' + de : ''}">Avisadme para reservar con ${nomE}</button>
         ${U.sesion() ? '' : '<a class="boton sec" href="entrar.html?alta=familia">Crear mi cuenta (1 minuto)</a>'}</p>
-        <p class="suave" style="font-size:12.5px;margin-top:12px">La primera clase es a prueba: si no encaja y avisas en 24 horas, no la pagas.</p>`;
+        <p class="suave" style="font-size:12.5px;margin-top:12px">${pr.tipo === 'prueba' ? 'La primera clase es a prueba: si no encaja y avisas en 24 horas, no la pagas.' : pr.frase ? pr.frase + ' (60 minutos).' : 'No se cobra nada hasta que acepta.'}</p>`;
     return;
   }
 
@@ -370,7 +376,7 @@ D.listo.then(() => {
   }
 
   // Reserva
-  let tipo = 'prueba', dur = 60, hueco = null, modalidad = p.modo === 'online' ? 'online' : 'presencial';
+  let tipo = pr.tipo === 'normal' ? 'suelta' : 'prueba', dur = 60, hueco = null, modalidad = p.modo === 'online' ? 'online' : 'presencial';
   const MODO_TXT = { presencial: 'en persona', online: 'online' };
   if ($('#modoSel')) $('#modoSel').onclick = e => {
     const b = e.target.closest('[data-m]'); if (!b) return; modalidad = b.dataset.m;
@@ -408,9 +414,18 @@ D.listo.then(() => {
   let totalAntes = null;
   // Cupón por invitar a otra familia (panel → Cupones): se descuenta en clases sueltas y de prueba
   let cupon = null, usarCupon = true;
-  const cuponVale = () => !!cupon && usarCupon && (tipo === 'suelta' || tipo === 'prueba');
+  const cuponSirve = () => tipo === 'suelta' || (tipo === 'prueba' && pr.tipo !== 'gratis');
+  const cuponVale = () => !!cupon && usarCupon && cuponSirve();
+  // La primera clase es solo para empezar: si ya tienes clases con este profe, desaparece
+  const quitarPrimera = () => {
+    const b = $('#tipos [data-t="prueba"]'); if (!b) return;
+    b.remove(); pr = D.primera({ primera: 'normal' });
+    if (tipo === 'prueba') { tipo = 'suelta'; $('#tipos [data-t="suelta"]').setAttribute('aria-pressed', 'true'); ajustarDur(); }
+    calc();
+  };
   if (p.real && window.SUPA) SUPA.sesionLista.then(async () => {
     if (!SUPA.usuario() || SUPA.rol() === 'profe') return;
+    try { if ((await SUPA.misClases()).some(c => c.teacher_id === p.id && !['cancelada', 'rechazada'].includes(c.estado))) quitarPrimera(); } catch (e) {}
     const libres = (await SUPA.misCupones()).filter(c => !c.usado && new Date(c.caduca) > new Date()).sort((a, b) => new Date(a.caduca) - new Date(b.caduca));
     if (libres.length) { cupon = libres[0]; calc(); }
   });
@@ -421,12 +436,17 @@ D.listo.then(() => {
     let filas = [], total;
     if (tipo === 'bono') { const bruto = p.precio * h * 10; total = bruto * .95; filas = [[`10 clases de ${dur} min`, eur(bruto)], ['Descuento bono (5 %)', '−' + eur(bruto * .05)]]; }
     else if (tipo === 'grupo') { total = D.precioGrupo(p.precio, 3) * h; filas = [[`Tu parte · grupo de 3 · ${dur} min`, eur(total)], ['Clase individual equivalente', `<s>${eur(p.precio * h)}</s>`]]; }
-    else { total = p.precio * h; filas = [[`Clase de ${dur} min`, eur(total)]]; if (tipo === 'prueba') filas.push(['Si no encaja (avisa en 24 h)', 'te lo devolvemos']); }
+    else {
+      total = p.precio * h; filas = [[`Clase de ${dur} min`, eur(total)]];
+      // La primera clase, como la ha elegido el profe
+      if (tipo === 'prueba' && pr.tipo === 'prueba') filas.push(['Si no encaja (avisa en 24 h)', 'te lo devolvemos']);
+      if (tipo === 'prueba' && pr.factor < 1) { const menos = Math.round(total * (1 - pr.factor) * 100) / 100; filas.push([pr.tipo === 'gratis' ? 'Primera clase gratis' : `Primera clase (−${pr.pct} %)`, '−' + eur(menos)]); total -= menos; }
+    }
     filas.push(['Gastos de gestión', '0,00 €']);
     let filaCupon = '';
     if (cupon) {
-      const sirve = tipo === 'suelta' || tipo === 'prueba', menos = Math.min(Number(cupon.importe) || 0, total);
-      filaCupon = `<div class="cupon-fila ${cuponVale() ? '' : 'apagado'}"><label><input type="checkbox" id="usarCupon" ${usarCupon ? 'checked' : ''} ${sirve ? '' : 'disabled'}>Usar mi cupón de ${eur(Number(cupon.importe))}</label><span>${cuponVale() ? '−' + eur(menos) : sirve ? 'para otra clase' : 'solo clases sueltas'}</span></div>`;
+      const sirve = cuponSirve(), menos = Math.min(Number(cupon.importe) || 0, total);
+      filaCupon = `<div class="cupon-fila ${cuponVale() ? '' : 'apagado'}"><label><input type="checkbox" id="usarCupon" ${usarCupon ? 'checked' : ''} ${sirve ? '' : 'disabled'}>Usar mi cupón de ${eur(Number(cupon.importe))}</label><span>${cuponVale() ? '−' + eur(menos) : sirve ? 'para otra clase' : tipo === 'prueba' ? 'esta ya es gratis' : 'solo clases sueltas'}</span></div>`;
       if (cuponVale()) total -= menos;
     }
     $('#desglose').innerHTML = filas.map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join('') + filaCupon + `<div class="total ${totalAntes != null && totalAntes !== total && !quieto ? 'salta' : ''}"><span>Total</span><span>${eur(total)}</span></div>`;
@@ -462,7 +482,7 @@ D.listo.then(() => {
       <svg class="ok-dibujo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M20 33l8 8 16-17"/></svg>
       <p class="kicker">Solicitud enviada</p>
       <h2 style="font-size:var(--t-seccion)">Se lo hemos dicho a ${nom}.</h2>
-      <p style="margin-top:14px">${{ prueba: 'Primera clase a prueba', suelta: 'Clase suelta', bono: 'Bono de 10 clases', grupo: 'Plaza en grupo de estudio' }[tipo]} · ${DIAS_L[hueco[0]]} a las ${hueco.slice(1)}:00 · ${dur} min · ${MODO_TXT[modalidad]}.${conCupon ? ` Con tu cupón: ${eur(conCupon)} menos.` : ''}</p>
+      <p style="margin-top:14px">${{ prueba: pr.titulo || 'Primera clase', suelta: 'Clase suelta', bono: 'Bono de 10 clases', grupo: 'Plaza en grupo de estudio' }[tipo]} · ${DIAS_L[hueco[0]]} a las ${hueco.slice(1)}:00 · ${dur} min · ${MODO_TXT[modalidad]}.${conCupon ? ` Con tu cupón: ${eur(conCupon)} menos.` : ''}</p>
       <ol class="pasos-ok">
         <li><span>${nom} acepta o te propone otra hora${p.responde ? ` (suele tardar ${p.responde})` : ''}.</span></li>
         <li><span>Pagas entonces; el dinero queda guardado hasta después de la clase.</span></li>

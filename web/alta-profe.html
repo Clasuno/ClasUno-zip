@@ -266,6 +266,8 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
         <p class="ayuda" id="precioAyuda"></p>
         <label class="marca-grupos"><input type="checkbox" name="grupos" id="grupos" checked> Acepto grupos de estudio (2–4 alumnos de la misma zona y curso)</label>
         <p class="ayuda" id="grupoAyuda"></p>
+        <p class="etq-sec" style="margin-bottom:0">Tu primera clase con cada familia nueva <span class="opcional">puedes cambiarlo luego</span></p>
+        <div id="primeraOp"></div>
         <p class="etq-sec" style="margin-bottom:0">Cuándo sueles estar libre <span class="opcional">puedes ponerlo luego</span> <span class="suave" style="font-weight:400">(pulsa los huecos)</span></p>
         <div class="semana" id="semana"></div>
       </section>
@@ -341,7 +343,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
   }
   UNO.vivo($('#miniUno'));
   const TOTAL = 7; let paso = 1;
-  const est = { asig: [], niveles: [], modo: 'ambas', zona: null, libre: [], foto: null, video: null };
+  const est = { asig: [], niveles: [], modo: 'ambas', zona: null, libre: [], foto: null, video: null, primera: 'prueba', primeraPct: 20 };
 
   // Recorrido
   const NOMBRE_PASO = ['Tú', 'Foto', 'Estudios', 'Qué enseñas', 'Dónde', 'Precio', 'Lo último'];
@@ -416,7 +418,9 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     $('#grupoAyuda').textContent = form.grupos.checked ? `En un grupo de 3, cada familia pagaría ${D.precioGrupo(p, 3)} € y tú cobrarías ${D.precioGrupo(p, 3) * 3} € por hora.` : '';
     previa();
   };
-  form.precio.oninput = precioTxt; form.grupos.onchange = precioTxt;
+  // Su primera clase con cada familia nueva (a prueba, con descuento, gratis o precio normal)
+  const pintarPrimera = U.elegirPrimera($('#primeraOp'), est, { precio: () => +form.precio.value, cambio: () => previa() });
+  form.precio.oninput = () => { precioTxt(); pintarPrimera(); }; form.grupos.onchange = precioTxt;
   $('#semana').innerHTML = '<span></span>' + D.DIAS.map(d => `<span class="d">${d}</span>`).join('') + D.HORAS.map(h => `<span class="h">${h}h</span>` + D.DIAS.map(d => `<button type="button" class="hueco" aria-pressed="false" data-h="${d + h}" aria-label="${d} ${h}h"></button>`).join('')).join('');
   $('#semana').onclick = e => { const b = e.target.closest('.hueco'); if (!b) return; const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); est.libre = [...$('#semana').querySelectorAll('[aria-pressed="true"]')].map(x => x.dataset.h); };
 
@@ -429,7 +433,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
   function previa() {
     const nombre = [form.nombre.value.trim() || 'Tu nombre', form.apellidos.value.trim()].join(' ').trim();
     const p = { id: 'yo', nombre, estudios: tit.value.trim() || 'Tu titulación', corta: form.corta.value.trim() || 'Tu frase de presentación aparecerá aquí.',
-      asig: est.asig.length ? est.asig : ['mat'], niveles: est.niveles, modo: est.modo, zona: est.modo === 'online' ? null : est.zona, precio: +form.precio.value, nota: 5, clases: 0, grupos: form.grupos.checked, verificado: false };
+      asig: est.asig.length ? est.asig : ['mat'], niveles: est.niveles, modo: est.modo, zona: est.modo === 'online' ? null : est.zona, precio: +form.precio.value, nota: 5, clases: 0, grupos: form.grupos.checked, verificado: false, primera: est.primera, primeraPct: est.primeraPct };
     let html = U.tarjetaProfe(p).replace(/<button class="fav"[\s\S]*?<\/button>/, '').replace(/<p class="acciones-tarjeta">[\s\S]*?<\/p>/, '');
     if (est.foto) html = html.replace(/<span class="cara "[^>]*>[^<]*<\/span>/, `<span class="cara" style="background:url(${est.foto}) center/cover"></span>`);
     $('#previa').innerHTML = html;
@@ -475,7 +479,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     if (paso < TOTAL) return ir(paso + 1);
     if (!window.SUPA) { $('#error').textContent = 'No hay conexión con el servidor. Inténtalo en un rato.'; return; }
     const borrador = { titulacion: tit.value.trim(), centro: form.centro.value.trim(), corta: form.corta.value.trim(), bio: form.bio.value.trim(),
-      modo: est.modo, zona: est.zona, precio: +form.precio.value, grupos: form.grupos.checked, libre: est.libre, asig: est.asig, niveles: est.niveles, foto: est.foto,
+      modo: est.modo, zona: est.zona, precio: +form.precio.value, grupos: form.grupos.checked, primera: est.primera, primeraPct: est.primeraPct, libre: est.libre, asig: est.asig, niveles: est.niveles, foto: est.foto,
       cert: form.cert.value, video: form.video.value };
     const btn = $('#sigue'); btn.disabled = true; btn.textContent = 'Enviando…';
     let confirmar = false;

@@ -83,6 +83,8 @@ window.SUPA = (() => {
       precio, precioGrupo: Math.round(precio * 0.6), nota: Number(t.nota) || 0, nResenas: Number(t.n_resenas) || 0,
       reparto: Array.isArray(t.reparto) ? t.reparto.map(Number) : null, clases: Number(t.classes) || 0,
       verificado: !!t.verified, certificado: !!t.certificado, grupos: !!t.grupos, completo: !!t.completo,
+      // Cómo es su primera clase con una familia nueva (supabase/14-primera-clase.sql; sin él, «prueba»)
+      primera: t.primera || 'prueba', primeraPct: Number(t.primera_pct) || 0,
       // Tiempo real de respuesta (mediana de los últimos 90 días); null si aún no hay datos
       respondeMin: t.responde_min == null ? null : Number(t.responde_min), responde: textoResponde(t.responde_min),
       // Mejora media de sus alumnos en los exámenes (notas que apuntan las familias)
@@ -227,7 +229,8 @@ window.SUPA = (() => {
       degree: b.titulacion, center: b.centro || null, headline: b.corta, description: b.bio,
       modality: b.modo, zone: b.modo === 'online' ? null : nombreZonaBD(b.zona), price_per_hour: b.precio,
       availability: b.libre, languages: b.idiomas && b.idiomas.length ? b.idiomas : ['Español'], acepta_grupos: !!b.grupos,
-      experience_years: b.experiencia === '' || b.experiencia == null ? null : Math.max(0, Math.min(60, Math.round(+b.experiencia) || 0))
+      experience_years: b.experiencia === '' || b.experiencia == null ? null : Math.max(0, Math.min(60, Math.round(+b.experiencia) || 0)),
+      ...(b.primera ? { primera_clase: b.primera, primera_descuento: b.primera === 'descuento' ? +b.primeraPct || 0 : 0 } : {})
     };
     const { error } = await sb.rpc('guardar_perfil_profe', { datos, asignaturas: b.asig.map(id => D.asig(id).nombre), niveles: b.niveles });
     if (error) throw new Error(errorBonito(error));

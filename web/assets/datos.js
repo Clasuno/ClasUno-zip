@@ -45,11 +45,11 @@ window.D = (() => {
         bio: 'Graduada en Matemáticas, llevo seis años dando refuerzo de ESO y Bachillerato. Empiezo cada tema desde lo básico, resolvemos ejercicios juntos y dejo tareas cortas para el día siguiente. También preparo la PAU (antes EBAU) con exámenes de años anteriores.',
         resenas: [['Marta G.', 5, 'Mi hijo ha pasado de suspender a sacar notable en un trimestre.'], ['Javier P.', 5, 'Puntual, clara y muy paciente.'], ['Lucía R.', 4, 'Muy buena, echo en falta más horas por la tarde.']] }),
     P('daniel', 'Daniel Ortiz', 'Filología Inglesa · C2 Cambridge', ['ing', 'len'], ['Primaria', 'ESO', 'Bachillerato', 'Adultos'], 'online', null, 15, 4.8, 180,
-      { idiomas: ['Español', 'Inglés'], corta: 'Inglés con conversación desde el primer día y preparación de B1, B2 y C1.',
+      { primera: 'gratis', idiomas: ['Español', 'Inglés'], corta: 'Inglés con conversación desde el primer día y preparación de B1, B2 y C1.',
         bio: 'Graduado en Filología Inglesa con C2 de Cambridge. Mezclo gramática y conversación desde la primera clase y preparo exámenes oficiales. En lengua trabajo comentario de texto y expresión escrita.',
         resenas: [['Carmen S.', 5, 'Mi hija aprobó el B2 a la primera.'], ['Andrés M.', 5, 'Muy flexible con los horarios.']] }),
     P('sara', 'Sara Iglesias', 'Ingeniería Informática · UPM', ['pro', 'mat'], ['FP', 'Universidad'], 'online', null, 25, 4.9, 120,
-      { corta: 'Programación con proyectos reales para FP y universidad.',
+      { primera: 'descuento', primeraPct: 25, corta: 'Programación con proyectos reales para FP y universidad.',
         bio: 'Ingeniera informática y desarrolladora web. Enseño con proyectos de verdad, de las bases a una aplicación completa, y reviso tu código entre clases por mensaje.',
         resenas: [['Pablo D.', 5, 'Me ayudó a sacar Programación del ciclo.'], ['Irene L.', 5, 'Clases prácticas y con ejemplos reales.']] }),
     P('marcos', 'Marcos Vidal', 'Grado en Biología · UCM', ['bio', 'fyq'], ['ESO', 'Bachillerato', 'Universidad'], 'presencial', 'carabanchel', 20, 4.7, 95,
@@ -77,7 +77,7 @@ window.D = (() => {
         bio: 'Traductora con francés C1. Preparo DELF A2–B2 y refuerzo de francés de ESO. Las clases son en francés desde el primer día, a tu ritmo.',
         resenas: [['Lola P.', 5, 'Aprobé el DELF B1.'], ['Iker S.', 4, 'Muy dinámica.']] }),
     P('jorge', 'Jorge Martín', 'Técnico Superior en Administración y Finanzas', ['eco'], ['FP', 'Bachillerato'], 'ambas', 'getafe', 16, 4.8, 64,
-      { grupos: true, corta: 'Contabilidad, economía y módulos de FP de administración.',
+      { primera: 'normal', grupos: true, corta: 'Contabilidad, economía y módulos de FP de administración.',
         bio: 'Trabajo en una asesoría y doy clase de contabilidad, gestión financiera y economía de la empresa. Ideal para módulos de grado medio y superior de administración.',
         resenas: [['Sofía T.', 5, 'Por fin entiendo el plan contable.'], ['Rubén A.', 5, 'Muy práctico, con casos reales.']] }),
     P('carmen', 'Carmen Gil', 'Grado en Filología Hispánica · UCM', ['len', 'his'], ['ESO', 'Bachillerato'], 'presencial', 'retiro', 18, 4.9, 175,
@@ -85,7 +85,7 @@ window.D = (() => {
         bio: 'Filóloga. Comentario de texto, sintaxis y literatura para la PAU. Trabajamos con textos reales y corrijo redacciones entre clases.',
         resenas: [['Paula R.', 5, 'Mi nota de lengua subió dos puntos.'], ['Diego V.', 5, 'La sintaxis ya no es un problema.']] }),
     P('hugo', 'Hugo Navarro', 'Estudiante de 4º de Matemáticas · UC3M', ['mat', 'pro'], ['Primaria', 'ESO'], 'presencial', 'leganes', 12, 4.6, 40,
-      { grupos: true, corta: 'Refuerzo de matemáticas y primeros pasos en programación.',
+      { primera: 'descuento', primeraPct: 50, grupos: true, corta: 'Refuerzo de matemáticas y primeros pasos en programación.',
         bio: 'Estudio el último curso de Matemáticas. Doy refuerzo de primaria y ESO y talleres de programación con Scratch y Python para chavales.',
         resenas: [['Eva M.', 5, 'Mi hijo está encantado con Scratch.']] }),
     P('lucia', 'Lucía Prieto', 'Grado en Biotecnología · UAM', ['bio', 'fyq', 'mat'], ['ESO', 'Bachillerato'], 'ambas', 'alcobendas', 19, 4.8, 132,
@@ -199,9 +199,30 @@ window.D = (() => {
     'DELF/DALF de francés', 'Estudiante de grado (indica cuál en «centro»)'
   ];
 
+  // Primera clase con cada familia nueva: la elige cada profe (alta y Mi perfil → «Tu primera clase»). Por defecto, a prueba.
+  // Siempre de 60 minutos y una sola vez por profe y familia. En la base de datos: supabase/14-primera-clase.sql
+  const PCT_PRIMERA = [10, 20, 25, 30, 50];
+  const PRIMERA = {
+    prueba: { nombre: 'A prueba', ayuda: 'Precio normal. Si no encaja y la familia avisa en 24 h, no la paga y nosotros te pagamos la mitad.' },
+    descuento: { nombre: 'Con descuento', ayuda: 'La primera clase sale más barata. Se paga siempre.' },
+    gratis: { nombre: 'Gratis', ayuda: 'La primera clase no se cobra: para que te conozcan sin compromiso.' },
+    normal: { nombre: 'Precio normal', ayuda: 'Sin clase de prueba: la primera es una clase suelta a tu precio.' }
+  };
+  const primera = p => {
+    let tipo = p && PRIMERA[p.primera] ? p.primera : 'prueba';
+    const pct = PCT_PRIMERA.includes(+(p && p.primeraPct)) ? +p.primeraPct : 0;
+    if (tipo === 'descuento' && !pct) tipo = 'prueba';
+    return Object.assign({ tipo, pct }, {
+      prueba: { titulo: 'Primera clase a prueba', corto: 'Si no encaja, no la pagas', etiqueta: '', frase: 'La primera clase es a prueba', factor: 1 },
+      descuento: { titulo: `Primera clase con un ${pct} % menos`, corto: `${pct} % menos`, etiqueta: `1ª clase −${pct} %`, frase: `La primera clase tiene un ${pct} % de descuento`, factor: (100 - pct) / 100 },
+      gratis: { titulo: 'Primera clase gratis', corto: 'No se paga', etiqueta: '1ª clase gratis', frase: 'La primera clase es gratis', factor: 0 },
+      normal: { titulo: '', corto: '', etiqueta: '', frase: '', factor: 1 }
+    }[tipo]);
+  };
+
   const FAQ = [
     ['¿Cuánto cuesta usar la web?', 'Buscar, escribir a profes y tener perfil es gratis. No hay cuotas. Solo se paga la clase, al precio que pone el profe. Nuestra comisión sale de ese precio (no se suma) y baja cuanto más tiempo seguís juntos, así que a tu profe le llega cada vez más.'],
-    ['¿Qué es la primera clase a prueba?', 'La primera clase con un profe nuevo es de 60 minutos. No se cobra nada hasta que el profe acepta, y si en las 24 horas siguientes a la clase nos dices que no encaja, te devolvemos el dinero entero. El profe cobra igualmente la mitad: la ponemos nosotros.'],
+    ['¿Cómo es la primera clase con un profe?', 'Es de 60 minutos y la elige cada profe: a prueba (si en las 24 horas siguientes nos dices que no encaja, te devolvemos el dinero entero y al profe le pagamos nosotros la mitad), gratis o con un descuento. Lo ves en su ficha y al reservar. No se cobra nada hasta que el profe acepta.'],
     ['¿Cómo funcionan los grupos de estudio?', 'Entre 2 y 4 alumnos de la misma zona (el mismo barrio o barrios de al lado) y del mismo curso comparten profe. Cada familia paga bastante menos que en una clase individual y el profe gana más por hora. Puedes unirte a un grupo abierto o crear el tuyo: público, para que se una cualquier familia de la zona, o privado, solo para quien invites con tu enlace. En cuanto seáis dos os proponemos profe y hora.'],
     ['¿Cómo sé que el profe es de fiar?', 'Antes de publicar un perfil hacemos una videollamada con el profe, comprobamos su titulación y le pedimos el certificado negativo del Registro Central de Delitos Sexuales, obligatorio para trabajar con menores. Solo guardamos que está comprobado, nunca el documento ni el DNI.'],
     ['¿Se ve la dirección del profe o la mía?', 'Nunca. En el mapa solo aparece el barrio aproximado. El sitio de la clase lo acordáis por mensaje cuando ya hay una reserva.'],
@@ -213,6 +234,6 @@ window.D = (() => {
     ['¿Cuánto es exactamente la comisión?', '15 % en las 5 primeras clases con el mismo profe, 10 % de la 6.ª a la 20.ª y 5 % a partir de la 21.ª. Sale del precio que pone el profe: la familia no paga nada de más. Los profes fundadores tienen el 5 % desde la primera clase hasta el 30 de junio de 2027.']
   ];
 
-  return { listo: Promise.resolve(), ASIG, NIVELES, ZONAS, zona, distancia, km, PROFES, profe, ranking, mesRanking, GRUPOS, TRAMOS, comision, CUPON_INVITAR, precioGrupo, TITULACIONES, FAQ, DIAS, HORAS,
+  return { listo: Promise.resolve(), ASIG, NIVELES, ZONAS, zona, distancia, km, PROFES, profe, ranking, mesRanking, GRUPOS, TRAMOS, comision, CUPON_INVITAR, precioGrupo, PRIMERA, PCT_PRIMERA, primera, TITULACIONES, FAQ, DIAS, HORAS,
     asig: id => ASIG.find(a => a.id === id) };
 })();

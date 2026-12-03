@@ -139,7 +139,7 @@ D.listo.then(() => {
   const titDef = x.asig.length ? `Clases de <em>${esc(x.asigTxt)}</em>` : 'Clases <em>particulares</em>';
   const subDef = esc([niveles, x.donde === 'online' ? 'Online' : x.donde].filter(Boolean).join(' · '));
   const puntos = [
-    'Primera clase a prueba, para ver si encajamos',
+    ({ prueba: 'Primera clase a prueba, para ver si encajamos', descuento: `Primera clase con un ${D.primera(p).pct} % de descuento`, gratis: 'Primera clase gratis, para conocernos', normal: 'Un plan a la medida de cada alumno' })[D.primera(p).tipo],
     'Después de cada clase, un resumen para la familia',
     p.verificado ? 'Comprobado en persona por ClasUno' : 'Reserva y paga tranquilo a través de ClasUno'
   ];
@@ -166,7 +166,7 @@ D.listo.then(() => {
     const qr = F.qrSVG(enl('tarjeta'));
     const una = `<div class="tj"><div><span class="marca"><img src="assets/marca/icono.svg" alt=""><b>clasuno<i>.</i></b></span>
         <h3>${esc(p.nombre)}</h3><p class="que">${esc(x.asigTxt || 'Clases particulares')}</p><p class="donde">${esc([niveles, x.donde === 'online' ? 'Online' : x.donde].filter(Boolean).join(' · '))}${p.precio ? ` · ${p.precio} €/h` : ''}</p>
-        <span class="prueba">✓ Primera clase a prueba</span></div>
+        ${D.primera(p).tipo !== 'normal' ? `<span class="prueba">✓ ${D.primera(p).titulo}</span>` : ''}</div>
       <div class="q">${qr}<small>Escanea y mira mi ficha</small></div></div>`;
     return `<section class="a4 tarjetas">${Array.from({ length: 10 }, () => una).join('')}</section>`;
   }

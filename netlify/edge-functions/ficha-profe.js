@@ -33,7 +33,11 @@ export function ponerProfe(html, p, id) {
   const titulo = corta(nombre + (asig.length ? ' · Clases de ' + lista(asig) : ' · Profe particular') + zona, 110);
   const precio = Number(p.price) || 0;
   const datos = [[p.degree, p.center].filter(Boolean).join(', '), precio ? euros(precio) : ''].filter(Boolean).join(' · ');
-  const texto = corta([p.headline, datos, 'La primera clase es a prueba.'].filter(Boolean).join(' · ').replace(/\.\s·/g, ' ·'), 200);
+  // Su primera clase, como la ha elegido (supabase/14-primera-clase.sql; si no hay dato, a prueba)
+  const pct = [10, 20, 25, 30, 50].includes(Number(p.primera_pct)) ? Number(p.primera_pct) : 0;
+  const primera = { prueba: 'La primera clase es a prueba.', gratis: 'La primera clase es gratis.', normal: '',
+    descuento: pct ? `La primera clase tiene un ${pct} % de descuento.` : 'La primera clase es a prueba.' }[p.primera || 'prueba'] ?? 'La primera clase es a prueba.';
+  const texto = corta([p.headline, datos, primera].filter(Boolean).join(' · ').replace(/\.\s·/g, ' ·'), 200);
   const foto = typeof p.avatar === 'string' && p.avatar.startsWith(SB + '/storage/') && !/["'<>()\\\s]/.test(p.avatar) ? p.avatar : '';
   const url = WEB + 'profe.html?id=' + encodeURIComponent(id);
   const meta = (prop, valor) => { html = html.replace(new RegExp('(<meta (?:property|name)="' + prop + '" content=")[^"]*(">)'), (_, a, b) => a + esc(valor) + b); };

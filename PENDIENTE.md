@@ -14,6 +14,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] Correos con Brevo: SMTP en Supabase, plantillas, `supabase/11-correos.sql` y función `correos` (apartado 2).
 - [ ] Invitar familias y cupones: SQL Editor → pegar `supabase/12-invitaciones-cupones.sql` → Run (apartado 2).
 - [ ] Ranking del barrio y pizarras guardadas: SQL Editor → pegar `supabase/13-ranking-pizarras.sql` → Run (apartado 2).
+- [ ] Primera clase que elige cada profe: SQL Editor → pegar `supabase/14-primera-clase.sql` → Run (apartado 2).
 
 ---
 
@@ -52,6 +53,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 - [ ] **Invitar familias y cupones:** Supabase → SQL Editor → pegar **`supabase/12-invitaciones-cupones.sql`** → Run (Bruno). Hasta entonces el apartado «Cupones» del panel sale vacío y la reserva no ofrece cupón. Se puede volver a ejecutar sin romper nada.
 - [ ] **Ranking del barrio y pizarras guardadas:** Supabase → SQL Editor → pegar **`supabase/13-ranking-pizarras.sql`** → Run (Bruno). Hasta entonces el buscador no enseña ranking con los profes de verdad y las pizarras de las clases online no se guardan (la sala funciona igual). Se puede volver a ejecutar sin romper nada.
+- [ ] **Primera clase que elige cada profe:** Supabase → SQL Editor → pegar **`supabase/14-primera-clase.sql`** → Run (Bruno). Hasta entonces la web ya enseña la opción, pero no se guarda y todos los profes siguen «a prueba». Se puede volver a ejecutar sin romper nada.
 
 ### 3. Antes del 3 de enero (sin esto no se puede abrir)
 - [ ] **Pagos con Stripe Connect.** Ahora no se cobra nada. Hay que montarlo con la comisión que baja (15 → 10 → 5 %) y la **comisión de fundador: 5 % hasta el 30 de junio de 2027** para los profes publicados el 6 de enero. Al cobrar, restar a la familia el cupón de cada clase (columna `descuento` de `clases`): ese descuento lo pone ClasUno, al profe le llega lo mismo.
@@ -69,6 +71,12 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 ---
 
 ## Lo que está hecho (todo en `main`)
+
+**Cada profe elige su primera clase (3-dic-2026)**
+- En el alta (paso «Precio») y en Mi perfil, el profe elige cómo es su primera clase con cada familia nueva: **a prueba** (como hasta ahora, si no encaja no se paga), **con descuento** (10, 20, 25, 30 o 50 %), **gratis** o **a precio normal** (sin clase de prueba). Por defecto, a prueba.
+- Se ve en su ficha (junto al precio y al reservar, con el precio ya rebajado), en su tarjeta del buscador («1ª clase gratis», «1ª clase −25 %»), en su mensaje de WhatsApp, en su cartel y en la vista previa al compartir su enlace.
+- La primera clase es siempre de 60 minutos y solo una por profe y familia: si la familia ya tiene clases con ese profe, desaparece de la reserva. El precio lo pone la base de datos (`supabase/14-primera-clase.sql`, para Bruno).
+- Aviso legal, preguntas frecuentes, «Cómo se paga» y «Lanzamiento» ya lo explican. **Por decidir:** las frases generales de la portada y del pie («la primera clase a prueba») siguen igual; si un profe elige «precio normal», para él no es verdad.
 
 **Vista previa al compartir un enlace (3-dic-2026)**
 - Las 15 páginas públicas tienen título y descripción propios, y al pegarlas en WhatsApp, Instagram o Telegram sale una tarjeta con imagen (general, Kids, juegos, profes y grupos). Imágenes en `web/assets/marca/compartir-*.jpg`, hechas con `marca/vista-previa/hacer-imagenes.ps1`.

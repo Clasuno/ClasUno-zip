@@ -154,6 +154,7 @@
           <span class="etiqueta">📍 ${lugar}</span>
           <span class="etiqueta">${modoTxt(p.modo)}</span>
           ${(p.niveles || []).includes('Primaria') ? '<span class="etiqueta kids">Kids · Primaria</span>' : ''}
+          ${window.D && D.primera && D.primera(p).etiqueta ? `<span class="etiqueta ok">${D.primera(p).etiqueta}</span>` : ''}
           ${p.grupos ? '<span class="etiqueta naranja">Grupos de estudio</span>' : ''}
           ${p.completo ? '<span class="etiqueta">Sin huecos ahora</span>' : ''}
         </p>
@@ -165,6 +166,29 @@
       </div>
       <div class="precio">${p.precio} €<small>la hora</small><div style="font-size:14px;margin-top:10px;font-stretch:100%;font-weight:650">${p.nota && p.nResenas ? `<span class="estrellas">★</span> ${coma(p.nota)} <span class="suave mono" title="${p.nResenas} ${p.nResenas === 1 ? 'reseña' : 'reseñas'}">(${p.nResenas})</span>` : '<span class="etiqueta naranja">Nuevo</span>'}</div></div>
     </article>`;
+  };
+  // «Tu primera clase con cada familia nueva» (alta de profe y Mi perfil): a prueba, con descuento, gratis o precio normal.
+  // est = { primera, primeraPct } (se cambia ahí mismo); precio() = su precio por hora, para el ejemplo. Devuelve pintar() para repintar.
+  const elegirPrimera = (nodo, est, { precio, cambio } = {}) => {
+    if (!D.PRIMERA[est.primera]) est.primera = 'prueba';
+    const SUB = { prueba: 'Si no encaja, no la pagan', descuento: 'Más barata', gratis: 'No se cobra', normal: 'Sin prueba' };
+    const pintar = () => {
+      const pr = D.primera(est), base = precio ? +precio() || 0 : 0;
+      const ej = base && pr.tipo === 'descuento' ? ` Con tu precio, la primera clase saldría a ${(n => (Number.isInteger(n) ? String(n) : n.toFixed(2)).replace('.', ','))(Math.round(base * pr.factor * 100) / 100)} € en vez de ${base} €.` : '';
+      nodo.innerHTML = `<div class="op-primera" role="radiogroup" aria-label="Tu primera clase">${Object.entries(D.PRIMERA).map(([k, o]) =>
+          `<button type="button" role="radio" data-primera="${k}" aria-checked="${est.primera === k}"><span>${o.nombre}</span><small>${SUB[k]}</small></button>`).join('')}</div>
+        ${est.primera === 'descuento' ? `<div class="pct-primera" aria-label="Cuánto descuento">${D.PCT_PRIMERA.map(n => `<button type="button" data-pct="${n}" aria-pressed="${pr.pct === n}">−${n} %</button>`).join('')}</div>` : ''}
+        <p class="ayuda-primera">${D.PRIMERA[est.primera].ayuda}${ej} La primera clase es siempre de 60 minutos y una sola vez por familia.</p>`;
+    };
+    nodo.addEventListener('click', e => {
+      const b = e.target.closest('[data-primera]'), c = e.target.closest('[data-pct]');
+      if (b) { est.primera = b.dataset.primera; if (est.primera === 'descuento' && !D.PCT_PRIMERA.includes(+est.primeraPct)) est.primeraPct = 20; }
+      else if (c) est.primeraPct = +c.dataset.pct;
+      else return;
+      pintar(); if (cambio) cambio();
+    });
+    pintar();
+    return pintar;
   };
   // Delegación: botones de favorito en cualquier página
   document.addEventListener('click', e => {
@@ -482,7 +506,7 @@
     '1. El certificado negativo de delitos de naturaleza sexual (el PDF de la sede del Ministerio de Justicia, de los últimos 12 meses).\n' +
     '2. Mi título o certificado académico (o la matrícula, si lo estoy estudiando).\n\nMi DNI o NIE lo enseño en la videollamada.\n\nGracias.');
 
-  window.U = { CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
+  window.U = { CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
 
   // Llega alguien con el enlace para invitar de otra familia (?ref=…, lo guarda supa.js y va con el alta): bienvenida, una vez
   try {

@@ -47,7 +47,7 @@
   function textoWhatsApp(p) {
     const x = datos(p);
     return `¡Hola! Soy ${x.nom} y doy clases particulares de ${x.asigTxt || 'varias asignaturas'}${x.niveles.length ? ` (${x.niveles.join(', ')})` : ''}${x.donde === 'online' ? ' online' : ` en ${x.donde}`}. `
-      + `Aquí tienes mi ficha en ClasUno, con mis horarios, el precio y las opiniones de otras familias. La primera clase es a prueba 👇\n${enlace(p.id, 'enlace')}`;
+      + `Aquí tienes mi ficha en ClasUno, con mis horarios, el precio y las opiniones de otras familias.${D.primera(p).frase ? ' ' + D.primera(p).frase : ''} 👇\n${enlace(p.id, 'enlace')}`;
   }
 
   // ---------- La tarjeta del panel: «Consigue tus propias familias» ----------
