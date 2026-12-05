@@ -8,6 +8,7 @@ Supabase: los SQL del 1 al 10 están ejecutados (el 9 y el 10, el 1 de diciembre
 
 ## Para Bruno
 Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los demás deploys (ver `CLAUDE.md` → «Reparto»). Lo suyo pendiente, con el detalle más abajo:
+- [ ] **Lo primero: Netlify no se actualiza solo** (comprobado el 5-dic-2026). clasuno.com sigue con la web del 2-dic por la mañana (subida a mano): no tiene el diseño en negro ni nada de lo hecho desde entonces. En app.netlify.com → sitio **clasuno** → *Site configuration* → *Build & deploy* → *Link repository*: el repositorio de GitHub, rama `main`, **Publish directory** `web`, sin comando. Después, *Deploys* → **Trigger deploy**. Así cada push se publica solo (también la función `netlify/edge-functions/ficha-profe.js`).
 - [ ] Supabase → SQL Editor: daros acceso de admin (`is_admin`) a los dos (apartado 1).
 - [ ] Supabase → Authentication → URL Configuration: Site URL y Redirect URLs de clasuno.com (apartado 1).
 - [ ] Corrector de deberes: `ANTHROPIC_API_KEY` en *Secrets* y volver a desplegar `corregir-deberes` (apartado 2).
