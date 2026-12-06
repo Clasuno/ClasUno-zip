@@ -247,7 +247,22 @@ window.IA = (() => {
   /* ---------- 4. Barrio o municipio ---------- */
 
   // Barrios y municipios que no están en la lista van al más cercano de los que hay (por distancia real)
+  // Primero las zonas de Madrid que se añadieron con las ciudades (14-dic-2026): ganan a las listas de abajo si coinciden
   const ZONA_ALIAS = {
+    tetuan: ['tetuan', 'bravo murillo', 'valdeacederas', 'estrecho', 'berruguete', 'ventilla'],
+    'ciudad-lineal': ['ciudad lineal', 'pueblo nuevo', 'quintana', 'ventas', 'la elipa', 'san juan bautista'],
+    fuencarral: ['fuencarral', 'el pardo', 'barrio del pilar', 'la vaguada', 'montecarmelo', 'las tablas', 'mirasierra', 'penagrande', 'tres olivos', 'arroyo del fresno'],
+    latina: ['aluche', 'lucero', 'batan', 'las aguilas', 'campamento', 'puerta del angel', 'los carmenes', 'cuatro vientos', 'distrito latina'],
+    moratalaz: ['moratalaz', 'pavones', 'vinateros', 'marroquina', 'fontarron', 'media legua'],
+    'san-blas': ['san blas', 'canillejas', 'simancas', 'rejas', 'las rosas', 'amposta'],
+    barajas: ['barajas', 'alameda de osuna', 'timon', 'corralejos'],
+    villaverde: ['villaverde', 'san cristobal de los angeles', 'butarque', 'los rosales'],
+    vicalvaro: ['vicalvaro', 'valdebernardo', 'el canaveral'],
+    mostoles: ['mostoles'], fuenlabrada: ['fuenlabrada'], torrejon: ['torrejon', 'torrejon de ardoz'], parla: ['parla'],
+    coslada: ['coslada', 'san fernando de henares'], sanse: ['san sebastian de los reyes', 'sanse'], rivas: ['rivas', 'rivas vaciamadrid'],
+    'tres-cantos': ['tres cantos'], villalba: ['collado villalba', 'villalba', 'galapagar', 'guadarrama'], valdemoro: ['valdemoro', 'ciempozuelos'],
+    torrelodones: ['torrelodones', 'hoyo de manzanares'], arganda: ['arganda', 'arganda del rey'], pinto: ['pinto'], aranjuez: ['aranjuez'],
+    colmenar: ['colmenar viejo'], villaviciosa: ['villaviciosa de odon', 'villaviciosa'],
     centro: ['puerta del sol', 'metro sol', 'zona sol', 'lavapies', 'malasana', 'chueca', 'la latina', 'huertas', 'barrio de las letras', 'embajadores', 'tirso de molina', 'gran via', 'callao', 'conde duque', 'madrid centro', 'centro de madrid', 'zona centro', 'distrito centro', 'barrio centro'],
     chamberi: ['chamberi', 'trafalgar', 'almagro', 'rios rosas', 'gaztambide', 'arapiles', 'vallehermoso', 'cuatro caminos', 'quevedo', 'glorieta de bilbao', 'alonso martinez', 'islas filipinas', 'ponzano', 'olavide'],
     salamanca: ['salamanca', 'barrio de salamanca', 'goya', 'guindalera', 'fuente del berro', 'manuel becerra', 'diego de leon', 'principe de vergara', 'nunez de balboa', 'recoletos'],
@@ -269,21 +284,50 @@ window.IA = (() => {
     getafe: ['getafe', 'parla', 'pinto'],
     alcala: ['alcala', 'alcala de henares', 'torrejon', 'torrejon de ardoz']
   };
-  const ALIAS = Object.entries(ZONA_ALIAS).flatMap(([id, ps]) => ps.map(p => [' ' + p + ' ', id]));
+  const nz = s => normal(s).replace(/[-'’()]/g, ' ').replace(/\s+/g, ' ').trim();
+  // Zonas de las demás ciudades, por su nombre (menos Centro, Norte, Sur, Este y Oeste, que hay en todas)
+  const GENERICAS = new Set(['centro', 'centre', 'norte', 'nord', 'sur', 'este', 'oeste']);
+  // «Eixample (Ruzafa)» vale como «eixample», «ruzafa» y las dos juntas
+  const ALIAS_OTRAS = D.ZONAS.filter(z => z.ciudad !== 'madrid' && !GENERICAS.has(nz(z.nombre))).flatMap(z => {
+    const partes = [z.nombre, ...(z.nombre.match(/^(.*)\((.*)\)$/) || []).slice(1)].map(nz).filter(p => p.length > 2 && !GENERICAS.has(p));
+    return [...new Set(partes)].map(p => [' ' + p + ' ', z.id]);
+  });
+  const ALIAS = [...Object.entries(ZONA_ALIAS).flatMap(([id, ps]) => ps.map(p => [' ' + p + ' ', id])), ...ALIAS_OTRAS];
+  // Ciudades: por su nombre y algunos apodos. «Salamanca» a secas es el barrio de Madrid; «Santiago» puede ser un nombre.
+  const CIUDAD_ALIAS = Object.assign(Object.fromEntries(D.CIUDADES.filter(c => !['salamanca', 'santiago'].includes(c.id)).map(c => [c.id, [nz(c.nombre)]])), {
+    barcelona: ['barcelona', 'bcn'], valencia: ['valencia', 'vlc'], 'san-sebastian': ['san sebastian', 'donostia'], vitoria: ['vitoria', 'gasteiz', 'vitoria gasteiz'],
+    coruna: ['a coruna', 'la coruna', 'coruna'], pamplona: ['pamplona', 'iruna'], palma: ['palma de mallorca', 'palma', 'mallorca'],
+    'las-palmas': ['las palmas', 'las palmas de gran canaria', 'gran canaria'], 'santa-cruz': ['santa cruz de tenerife', 'tenerife'],
+    castellon: ['castellon', 'castello', 'castellon de la plana'], lleida: ['lleida', 'lerida'], girona: ['girona', 'gerona'], ourense: ['ourense', 'orense'],
+    jerez: ['jerez', 'jerez de la frontera'], salamanca: ['ciudad de salamanca', 'salamanca capital'], santiago: ['santiago de compostela', 'compostela'],
+    madrid: ['madrid']
+  });
+  const ALIAS_CIUDAD = Object.entries(CIUDAD_ALIAS).flatMap(([id, ps]) => ps.map(p => [' ' + p + ' ', id])).sort((a, b) => b[0].length - a[0].length);
+  // La zona del centro de una ciudad: la más cercana a su centro
+  const centroDe = cid => { const c = D.ciudad(cid); return D.zonasDe(cid).reduce((m, z) => !m || D.kmEntre(c, z) < D.kmEntre(c, m) ? z : m, null); };
+  function ciudadTxt(tz) {
+    const t = tz.replace(/ san sebastian de los reyes /g, ' sanse ');
+    for (const [p, id] of ALIAS_CIUDAD) if (t.includes(p)) return id;
+    return null;
+  }
   const PALABRAS_ZONA = new Set(ALIAS.flatMap(([p]) => p.trim().split(' ')).filter(w => w.length > 3));
 
   function zona(t) {
     // «centro comercial», «centro de estudios», «calle Alcalá»… no son barrios
     const tz = t.replace(/ (un |el |del |al )?centro (comercial|de estudios|cultural|de idiomas|educativo|escolar|deportivo|de salud|medico|de dia) | calle (de )?alcala | tablas de multiplicar /g, ' , ');
-    const hall = [];
+    const hall = [], ciu = ciudadTxt(tz);
     for (const [p, id] of ALIAS) {
+      // Si dice la ciudad, solo cuentan las zonas de esa ciudad («Delicias, Zaragoza» no es Delicias de Madrid)
+      if (ciu && D.zona(id) && D.zona(id).ciudad !== ciu) continue;
+      if (!ciu && D.zona(id) && D.zona(id).ciudad !== 'madrid' && ALIAS.some(([q, o]) => q === p && D.zona(o) && D.zona(o).ciudad === 'madrid')) continue;
       const i = tz.indexOf(p); if (i < 0) continue;
       const prev = antes(tz, i, 4).join(' ');
       hall.push({ id, i, vive: / ?(vivimos|vivo|viven|vive|somos|estamos|residimos|zona|barrio|cerca|al lado)( |$)/.test(' ' + prev) });
     }
     // «el centro» a secas, solo si no sale otro sitio (Getafe centro es Getafe)
-    if (!hall.length) { const i = tz.search(/ (el|en|por el|zona) centro /); if (i >= 0) return D.zona('centro') ? 'centro' : null; }
-    if (!hall.length) return null;
+    if (!hall.length) { const i = tz.search(/ (el|en|por el|zona) centro /); if (i >= 0) return ciu ? (centroDe(ciu) || {}).id || null : D.zona('centro') ? 'centro' : null; }
+    // Solo la ciudad («en Valencia»): su zona del centro
+    if (!hall.length) return ciu ? (centroDe(ciu) || {}).id || null : null;
     hall.sort((a, b) => (b.vive - a.vive) || a.i - b.i);
     return D.zona(hall[0].id) ? hall[0].id : null;
   }

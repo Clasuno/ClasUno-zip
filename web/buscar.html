@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Buscar profe particular en Madrid · ClasUno</title>
-<meta name="description" content="Busca profe particular en tu barrio de Madrid: profes comprobados en persona, con su precio, horarios y opiniones. Primaria, ESO, Bachillerato y universidad.">
+<title>Buscar profe particular cerca de ti · ClasUno</title>
+<meta name="description" content="Busca profe particular en tu ciudad y tu barrio, en toda España: profes comprobados en persona, con su precio, horarios y opiniones. Primaria, ESO, Bachillerato y universidad.">
 <!-- Lo que enseñan WhatsApp, Instagram, Telegram… al compartir el enlace (imágenes: marca/vista-previa) -->
 <meta property="og:type" content="website"><meta property="og:site_name" content="ClasUno"><meta property="og:locale" content="es_ES">
 <meta property="og:title" content="Busca profe particular en tu barrio · ClasUno">
 <meta property="og:description" content="Profes comprobados en persona, con su precio, horarios y opiniones. Cada profe elige su primera clase: a prueba, gratis o con descuento.">
 <meta property="og:url" content="https://clasuno.com/buscar.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-general.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ClasUno: profes particulares de confianza en Madrid"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -34,7 +34,7 @@ main{overflow-x:clip}
 .barra-ia input{flex:1;border:0;background:transparent;font-size:16px;outline:none;min-width:0;padding:8px 0}
 .barra-ia input::placeholder{color:var(--tinta-2)}
 .punto-ia{width:8px;height:8px;border-radius:50%;background:var(--butano);flex:none;box-shadow:0 0 0 0 var(--brillo);animation:late-punto 2.4s ease-out infinite}
-.fila-filtros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fila-filtros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 /* Desplegables con la etiqueta pequeña dentro (como un buscador de viajes) */
 .campo-flot{position:relative;display:block;font-weight:600;font-size:14px}
 .campo-flot>span{position:absolute;left:16px;top:8px;z-index:2;font-size:11.5px;font-weight:600;letter-spacing:.01em;color:var(--tinta-2);pointer-events:none;margin:0!important}
@@ -152,7 +152,7 @@ main{overflow-x:clip}
 @media (max-width:1100px){.panel-mas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panel-mas .interruptores{flex-direction:row;flex-wrap:wrap;gap:12px 22px}}
 @media (max-width:1000px){.fila-busca{grid-template-columns:1fr}}
 @media (max-width:600px){
-  .fila-filtros{grid-template-columns:1fr 1fr}.fila-filtros>label:nth-child(3){grid-column:1/-1}
+  .fila-filtros{grid-template-columns:1fr 1fr}
   .panel-mas{grid-template-columns:1fr;padding:14px;display:none}
   .panel-mas.abierto{display:grid;animation:entendido .45s var(--sal)}
   .panel-mas .interruptores{flex-direction:column}
@@ -177,7 +177,7 @@ main{overflow-x:clip}
 <main>
   <section class="envoltura cab-buscar">
     <div class="halo halo-b" aria-hidden="true"></div>
-    <p class="pildora aparece"><span class="punto-vivo"></span><span><b id="cuentaTotal">—</b> profes en Madrid y online · comprobados en persona</span></p>
+    <p class="pildora aparece"><span class="punto-vivo"></span><span><b id="cuentaTotal">—</b> profes en toda España y online · comprobados en persona</span></p>
     <h1 data-palabras>Tu profe, <span class="clave">cerca de casa.</span></h1>
   </section>
 
@@ -193,6 +193,7 @@ main{overflow-x:clip}
         <div class="fila-filtros">
           <label class="campo campo-flot"><span>Asignatura</span><select class="entrada" id="asig"><option value="">Todas</option></select></label>
           <label class="campo campo-flot"><span>Curso</span><select class="entrada" id="nivel"><option value="">Todos</option></select></label>
+          <label class="campo campo-flot"><span>Ciudad</span><select class="entrada" id="ciudad"></select></label>
           <label class="campo campo-flot"><span>Cerca de</span><select class="entrada" id="zona"><option value="">Toda la ciudad</option></select></label>
         </div>
       </div>
@@ -211,7 +212,7 @@ main{overflow-x:clip}
         <label class="interruptor"><input type="checkbox" id="soloGrupos"> Hace grupos de estudio</label>
         <label class="interruptor"><input type="checkbox" id="soloFavs"> Solo mis guardados</label>
       </div>
-      <div class="limpiar-caja pie-filtros"><button class="enlace-btn" type="button" id="limpiar" hidden>✕ Quitar filtros</button></div>
+      <div class="limpiar-caja pie-filtros"><button class="enlace-btn" type="button" id="ubicacion" title="Para ordenar por cercanía y ver los km desde donde estás. La ubicación no sale de este navegador.">📍 Usar mi ubicación</button> <button class="enlace-btn" type="button" id="limpiar" hidden>✕ Quitar filtros</button></div>
     </div>
   </section>
 
@@ -226,7 +227,7 @@ main{overflow-x:clip}
     </div>
     <div class="pegado">
       <div id="mapa"></div>
-      <p class="suave nota-mapa">Cada profe sale en su barrio aproximado, nunca en su dirección. Pulsa un barrio para buscar cerca.</p>
+      <p class="suave nota-mapa">Cada profe sale en su barrio aproximado, nunca en su dirección. Pulsa un barrio para buscar cerca. Los km son en línea recta y aproximados.</p>
     </div>
   </section>
   <button class="boton placa cambiar-vista" type="button" id="cambiarVista">Ver plano</button>
@@ -247,8 +248,14 @@ D.listo.then(() => {
 
   D.ASIG.forEach(a => $('#asig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`));
   D.NIVELES.forEach(n => $('#nivel').insertAdjacentHTML('beforeend', `<option>${n}</option>`));
-  [...D.ZONAS].sort((a, b) => a.nombre.localeCompare(b.nombre)).forEach(z => $('#zona').insertAdjacentHTML('beforeend', `<option value="${z.id}">${z.nombre}</option>`));
-  $('#asig').value = f.asig; $('#zona').value = f.zona; $('#soloFavs').checked = f.favs;
+  // Ciudad y zona: primero la ciudad (de la dirección, de la zona, o la última que eligió) y luego sus zonas
+  $('#zona').value = f.zona;
+  const CZ = U.enlazarCiudad($('#ciudad'), $('#zona'), { vacia: c => 'Toda ' + c.nombre, ciudad: U.param('ciudad') });
+  f.ciudad = CZ.ciudad();
+  $('#asig').value = f.asig; $('#soloFavs').checked = f.favs;
+  // Desde dónde se mide «Más cerca» y los km: la zona elegida; si no, su ubicación (si está en esta ciudad) o el centro de la ciudad
+  const desde = () => { if (f.zona) return f.zona; const u = U.miUbicacion(); if (u && U.ciudadDeRef(u) === f.ciudad) return u; const z = U.miZona(); return z && D.zona(z).ciudad === f.ciudad ? z : D.ciudad(f.ciudad); };
+  const lejos = p => p.zona && D.zona(p.zona) && D.zona(p.zona).ciudad !== f.ciudad;
 
   // Cifra de arriba: cuenta hasta el número de profes
   const ct = $('#cuentaTotal'); ct.dataset.contar = D.PROFES.length; ct.textContent = '0';
@@ -274,8 +281,8 @@ D.listo.then(() => {
   $('#verMas').onclick = () => { const a = $('#panelMas').classList.toggle('abierto'); $('#verMas').setAttribute('aria-expanded', a); };
 
   const mapa = crearMapa($('#mapa'), {
-    id: 'b', elegirZona: true, botonesZoom: true,
-    onZona: id => { f.zona = id; $('#zona').value = id; pintar(true); },
+    id: 'b', elegirZona: true, botonesZoom: true, ciudad: f.ciudad,
+    onZona: id => { CZ.poner(id); f.zona = id; f.ciudad = CZ.ciudad(); U.recordarZona(id); pintar(true); },
     onHover: id => document.querySelectorAll('.tarjeta-profe').forEach(t => t.classList.toggle('foco', t.dataset.id === id)),
     onPin: id => {
       const t = document.querySelector(`.tarjeta-profe[data-id="${id}"]`);
@@ -297,15 +304,18 @@ D.listo.then(() => {
       const t = normal([p.nombre, p.estudios, p.corta, p.bio, p.asig.map(a => D.asig(a).nombre).join(' ')].join(' '));
       if (!normal(f.texto).split(/\s+/).every(w => t.includes(w))) return false;
     }
-    // En persona: que no esté demasiado lejos (≈ 9 km) si se ha elegido barrio
+    // En persona: que no esté demasiado lejos (≈ 9 km) si se ha elegido barrio, ni en otra ciudad
     if (f.zona && p.zona && f.modo !== 'online' && D.distancia(f.zona, p.zona) > 120 && p.modo === 'presencial') return false;
+    if (lejos(p) && p.modo === 'presencial') return false;
+    // Buscando en persona, los que dan clase en otra ciudad no sirven aunque también den online
+    if (lejos(p) && f.modo === 'presencial') return false;
     return true;
   };
 
   // Título con el número de profes: el número corre del anterior al nuevo
   let nAntes = null, tNum = 0, tFin = 0;
   function ponerTitulo(n) {
-    const resto = ` profe${n === 1 ? '' : 's'}${f.zona ? ' cerca de ' + D.zona(f.zona).nombre : ''}`;
+    const resto = ` profe${n === 1 ? '' : 's'}${f.zona ? ' cerca de ' + D.lugar(f.zona) : f.modo === 'online' ? ' online' : ' en ' + D.ciudad(f.ciudad).nombre + ' y online'}`;
     const t = $('#titulo'), desde = nAntes;
     const escribir = v => { t.innerHTML = `<span class="num-res">${v}</span>${U.esc(resto)}`; };
     nAntes = n; cancelAnimationFrame(tNum); clearTimeout(tFin);
@@ -347,12 +357,14 @@ D.listo.then(() => {
   function pintar(moverMapa) {
     const res = D.PROFES.filter(cumple);
     res.sort({
-      cerca: (a, b) => (f.zona ? (a.zona ? D.distancia(f.zona, a.zona) : 60) - (b.zona ? D.distancia(f.zona, b.zona) : 60) : 0) || b.nota - a.nota,
+      // Más cerca primero; los de solo online, como si estuvieran a ~4,5 km; los de otra ciudad, al final
+      cerca: (a, b) => { const r = desde(), d = p => p.zona ? D.distancia(r, p.zona) : 60; return d(a) - d(b) || b.nota - a.nota; },
       nota: (a, b) => b.nota - a.nota || b.clases - a.clases,
       precio: (a, b) => a.precio - b.precio,
       clases: (a, b) => b.clases - a.clases
     }[f.orden]);
     mapa.filtrar(cumple);
+    mapa.ciudad(f.ciudad);
     mapa.zona(f.zona || null);
     if (moverMapa) mapa.zoom(f.zona || null, 1.7);
     ponerTitulo(res.length);
@@ -371,7 +383,7 @@ D.listo.then(() => {
       <ol>${top.map(p => `<li><a href="profe.html?id=${p.id}"><span class="rk-n">${p.ranking.puesto}</span>${U.cara(p)}<span style="min-width:0"><b>${U.esc(p.nombre)}</b><small>${p.asig.map(a => D.asig(a).nombre).slice(0, 2).join(' · ')} · ${p.ranking.n} reseñas este mes</small></span><span class="rk-nota"><span>★</span> ${U.coma(p.ranking.nota)}</span></a></li>`).join('')}</ol>
       <p class="suave" style="font-size:12.5px;margin-top:10px">Según las reseñas de las familias de los últimos 30 días. Hace falta un mínimo de 3 reseñas.</p></section>` : '';
     $('#lista').innerHTML = aviso + ranking + (res.length
-      ? res.map(p => U.tarjetaProfe(p, f.zona)).join('')
+      ? res.map(p => U.tarjetaProfe(p, f.zona || (typeof desde() === 'string' ? desde() : ''), f.ciudad)).join('')
       : `<div class="hoja vacio"><div class="radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div><h3>Nadie con esos filtros… todavía</h3><p class="suave" style="margin:10px auto 18px;max-width:440px">Prueba a quitar algún filtro. Si quieres, te avisamos cuando llegue un profe así a tu barrio.</p>
         ${chips.length ? `<div class="quitar-uno">${chips.map(([k, t]) => `<button type="button" data-quitar="${k}" aria-label="Quitar el filtro ${U.esc(t)}">${U.esc(t)} <span aria-hidden="true">×</span></button>`).join('')}</div>` : ''}
         <button class="boton" type="button" data-apuntarme data-asig="${f.asig}" data-zona="${f.zona}" data-origen="buscar · sin resultados">Avisarme</button></div>`);
@@ -388,7 +400,7 @@ D.listo.then(() => {
         if (Math.abs(dy) > 2 && Math.abs(dy) < innerHeight * 1.5) t.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.16,1,.3,1)' });
       }
     });
-    const qs = new URLSearchParams(); if (f.asig) qs.set('asig', f.asig); if (f.zona) qs.set('zona', f.zona); if (f.modo) qs.set('modo', f.modo);
+    const qs = new URLSearchParams(); if (f.asig) qs.set('asig', f.asig); if (f.zona) qs.set('zona', f.zona); else qs.set('ciudad', f.ciudad); if (f.modo) qs.set('modo', f.modo);
     history.replaceState(null, '', 'buscar.html' + (qs.toString() ? '?' + qs : ''));
     resumenFiltros();
   }
@@ -398,7 +410,20 @@ D.listo.then(() => {
   // Si se borra la barra de búsqueda, se quita también lo que buscaba por nombre o tema
   $('#textoIA').oninput = e => { if (!e.target.value.trim() && (f.texto || !$('#entendidoIA').hidden)) { f.texto = ''; $('#entendidoIA').hidden = true; pintar(); } };
   $('#nivel').onchange = e => { f.nivel = e.target.value; if (/cámbialo en «Curso»/.test($('#entendidoIA').textContent)) $('#entendidoIA').hidden = true; pintar(); };
-  $('#zona').onchange = e => { f.zona = e.target.value; pintar(true); };
+  $('#zona').onchange = e => { f.zona = e.target.value; f.ciudad = CZ.ciudad(); if (f.zona) U.recordarZona(f.zona); pintar(true); };
+  // Con la ubicación: se pone su ciudad y su zona, y los km se cuentan desde donde está
+  $('#ubicacion').onclick = async () => {
+    const b = $('#ubicacion'); b.disabled = true; b.textContent = '📍 Buscando dónde estás…';
+    try {
+      const u = await U.usarUbicacion();
+      if (!u.zona) U.tostada('Aún no tenemos zonas cerca de ti: te enseñamos los profes online');
+      else { CZ.poner(u.zona); f.zona = u.zona; f.ciudad = CZ.ciudad(); U.tostada('Cerca de ' + D.lugar(u.zona) + '. Los km son aproximados.'); }
+      if (!u.zona) { f.modo = 'online'; $('#modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === 'online')); }
+      f.orden = 'cerca'; $('#orden').value = 'cerca';
+      pintar(true);
+    } catch (err) { U.tostada(err.message); }
+    b.disabled = false; b.textContent = '📍 Usar mi ubicación';
+  };
   $('#precio').oninput = e => { f.precio = +e.target.value; precioTxt(); pintar(); };
   $('#orden').onchange = e => { f.orden = e.target.value; pintar(); };
   $('#soloGrupos').onchange = e => { f.grupos = e.target.checked; pintar(); };
@@ -422,7 +447,7 @@ D.listo.then(() => {
     f.texto = '';
     if (n.asig.length) { f.asig = n.asig[0]; $('#asig').value = f.asig; puesto.push(D.asig(f.asig).nombre); }
     if (n.nivel) { f.nivel = n.nivel; $('#nivel').value = n.nivel; puesto.push(n.curso || n.nivel); }
-    if (n.zona) { f.zona = n.zona; $('#zona').value = n.zona; puesto.push('cerca de ' + D.zona(n.zona).nombre); }
+    if (n.zona) { CZ.poner(n.zona); f.zona = n.zona; f.ciudad = CZ.ciudad(); puesto.push('cerca de ' + D.lugar(n.zona)); }
     if (n.precioMax) { f.precio = Math.min(30, n.precioMax); $('#precio').value = f.precio; precioTxt(); puesto.push('hasta ' + n.precioMax + ' €'); }
     if (n.modo) { f.modo = n.modo; $('#modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === n.modo)); puesto.push(n.modo === 'online' ? 'online' : 'en persona'); }
     if (n.grupo) { f.grupos = true; $('#soloGrupos').checked = true; puesto.push('en grupo'); }

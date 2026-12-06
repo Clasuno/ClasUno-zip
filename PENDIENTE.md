@@ -16,6 +16,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] Invitar familias y cupones: SQL Editor → pegar `supabase/12-invitaciones-cupones.sql` → Run (apartado 2).
 - [ ] Ranking del barrio y pizarras guardadas: SQL Editor → pegar `supabase/13-ranking-pizarras.sql` → Run (apartado 2).
 - [ ] Primera clase que elige cada profe: SQL Editor → pegar `supabase/14-primera-clase.sql` → Run (apartado 2).
+- [ ] **Toda España (ciudades y zonas):** SQL Editor → pegar `supabase/15-ciudades.sql` → Run, después del 11. Mete las ~450 zonas nuevas en `public.zones`: **sin esto, un profe de fuera de los 20 barrios de Madrid de siempre no puede guardar su ficha** (ni crear un grupo). También hace que el aviso de «grupo nuevo en tu zona» funcione en cualquier ciudad.
 
 ---
 
@@ -72,6 +73,14 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 ---
 
 ## Lo que está hecho (todo en `main`)
+
+**Toda España: primero la ciudad y luego la zona, con los km aproximados (6-dic-2026)**
+- 60 ciudades (todas las capitales de provincia, Ceuta, Melilla y Vigo, Gijón, Elche, Cartagena, Jerez, Marbella, Algeciras y Santiago) con unas 450 zonas: distritos y barrios en las grandes, y Centro, Norte, Sur, Este y Oeste en las pequeñas. Madrid tiene ahora sus 21 distritos y los municipios de alrededor. Lista y coordenadas en `web/assets/datos.js` (`D.CIUDADES`, `D.ZONAS`).
+- En todos los sitios donde se elige zona (buscador, portada, alta de profe, crear cuenta, Mi perfil, Ajustes, grupos y lista de espera) primero se elige la ciudad y luego salen sus zonas (`U.enlazarCiudad`, en `comun.js`). El plano se va a la ciudad elegida.
+- **Kilómetros aproximados** (en línea recta) en las tarjetas del buscador, en la ficha del profe («a ~2,4 km de ti») y en los grupos. Se cuentan desde la zona elegida en el buscador, desde la ubicación (botón «📍 Usar mi ubicación» del buscador; la ubicación se queda en el navegador) o desde la zona de la cuenta; si no hay ninguna, desde el centro de la ciudad.
+- «Con tus palabras» entiende ciudades y barrios de toda España («Ruzafa, Valencia», «Delicias, Zaragoza», «el centro de Bilbao»).
+- Textos e imagen al compartir: «Clases particulares en toda España».
+- Falta que Bruno ejecute `supabase/15-ciudades.sql` (ver «Para Bruno»). Si se añaden zonas, `supabase/zonas-sql.ps1` saca el SQL para la base de datos.
 
 **La sala de clase online se abre en su propia pestaña (6-dic-2026)**
 - «Entrar a la clase» (panel) y «Probar la sala ahora» (portada) abren la sala en una pestaña aparte; la web sigue abierta en la suya. Si se vuelve a pulsar, se va a la misma pestaña de la sala, sin abrir otra.

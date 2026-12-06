@@ -255,9 +255,14 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       </section>
 
       <section class="hoja paso-alta" data-paso="5">
-        <h2>Dónde das clase</h2><p class="suave">Si das clases en persona, marca tu barrio en el plano. Solo se verá la zona aproximada, nunca tu dirección.</p>
+        <h2>Dónde das clase</h2><p class="suave">Si das clases en persona, elige tu ciudad y tu zona (o márcala en el plano). Solo se verá la zona aproximada, nunca tu dirección.</p>
         <div class="segmentado" id="modo" style="margin:22px 0 18px"><button type="button" data-m="presencial" aria-pressed="false">En persona</button><button type="button" data-m="online" aria-pressed="false">Online</button><button type="button" data-m="ambas" aria-pressed="true">Las dos</button></div>
-        <div id="zonaBloque"><div id="mapaAlta"></div><p style="margin-top:10px" id="zonaTxt" class="suave">Pulsa tu barrio en el plano.</p></div>
+        <div id="zonaBloque">
+          <div class="dos" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+            <label class="campo"><span>Tu ciudad</span><select class="entrada" id="altaCiudad"></select></label>
+            <label class="campo"><span>Tu zona</span><select class="entrada" id="altaZona"></select></label>
+          </div>
+          <div id="mapaAlta"></div><p style="margin-top:10px" id="zonaTxt" class="suave">Elige tu zona o púlsala en el plano.</p></div>
       </section>
 
       <section class="hoja paso-alta" data-paso="6">
@@ -398,10 +403,19 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
 
   // Modalidad y plano
   let mapa = null;
+  // Primero la ciudad y luego la zona (en el desplegable o pulsándola en el plano)
+  const CZ = U.enlazarCiudad($('#altaCiudad'), $('#altaZona'), { vacia: 'Elige tu zona', recordar: false });
+  const ponerZona = id => {
+    est.zona = id || null;
+    if (mapa) { mapa.ciudad(CZ.ciudad(), !id); mapa.zona(id || null, !!id); if (id) mapa.zoom(id, 1.7); }
+    $('#zonaTxt').innerHTML = id ? `Tu zona: <b>${U.esc(D.lugar(id))}</b>. Las familias verán un círculo aproximado como este, y a cuántos km les pillas.` : 'Elige tu zona o púlsala en el plano.';
+    previa();
+  };
+  $('#altaZona').onchange = e => ponerZona(e.target.value);
   const asegurarMapa = () => {
     if (mapa) return;
-    mapa = crearMapa($('#mapaAlta'), { id: 'a', profes: [], sinOnline: true, elegirZona: true, botonesZoom: true,
-      onZona: id => { est.zona = id; mapa.zona(id, true); $('#zonaTxt').innerHTML = `Tu zona: <b>${D.zona(id).nombre}</b>. Las familias verán un círculo aproximado como este.`; previa(); } });
+    mapa = crearMapa($('#mapaAlta'), { id: 'a', profes: [], sinOnline: true, elegirZona: true, botonesZoom: true, ciudad: CZ.ciudad(),
+      onZona: id => { CZ.poner(id); ponerZona(id); } });
   };
   $('#modo').onclick = e => {
     const b = e.target.closest('button'); if (!b) return; est.modo = b.dataset.m;
@@ -456,7 +470,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     if (n === 3 && !v('titulacion')) return 'Indica tu titulación.';
     if (n === 4) { if (!est.asig.length) return 'Elige al menos una asignatura.'; if (!est.niveles.length) return 'Elige al menos un curso.';
       if (tituloBasico(v('titulacion')) && est.niveles.some(x => x !== 'Primaria')) return 'Con el título de la ESO, Bachillerato o Grado Medio puedes dar clases Kids (Primaria). Para ESO o más hace falta un Grado Superior, una carrera o estar estudiándola: deja marcado solo «Primaria».'; }
-    if (n === 5 && est.modo !== 'online' && !est.zona) return 'Si das clases en persona, marca tu barrio en el plano.';
+    if (n === 5 && est.modo !== 'online' && !est.zona) return 'Si das clases en persona, elige tu ciudad y tu zona.';
     if (n === 7 && !form.terminos.checked) return 'Acepta los términos para continuar.';
     return '';
   };

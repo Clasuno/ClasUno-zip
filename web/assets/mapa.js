@@ -1,4 +1,4 @@
-/* Mapa real de Madrid (Leaflet + teselas de Esri).
+/* Mapa real de la ciudad elegida (Leaflet + teselas de Esri).
    crearMapa(caja, opciones) → api { filtrar, foco, zona, zoom, contar, mapa, abrir, cerrar }
    v4 (2-dic-2026, «negro»): plano casi negro con el tema oscuro y claro con el claro (cambia solo al cambiar el tema, sin parpadeo),
    chinchetas de cristal que caen una detrás de otra, la del profe resaltado late, y fichas emergentes oscuras.
@@ -101,8 +101,15 @@ window.crearMapa = function (caja, op = {}) {
   mapa.on('click', () => mapa.scrollWheelZoom.enable());
   mapa.on('mouseout', () => mapa.scrollWheelZoom.disable());
 
-  const zonasCiudad = D.ZONAS.filter(z => z.id !== 'alcala');
-  const limites = L.latLngBounds(zonasCiudad.map(z => [z.lat, z.lng]));
+  // Ciudad que se ve: la que se pide, o la de la familia (U.miCiudad), o Madrid. El plano encuadra sus zonas
+  // (las que están a menos de 15 km del centro: los municipios lejanos, como Alcalá, no alejan el plano).
+  let ciudadAct = op.ciudad && D.ciudad(op.ciudad) ? op.ciudad : window.U && U.miCiudad ? U.miCiudad() : 'madrid';
+  const limitesDe = cid => {
+    const c = D.ciudad(cid) || D.ciudad('madrid');
+    const zs = D.zonasDe(c.id).filter(z => D.kmEntre(c, z) < 15);
+    return (zs.length > 1 ? L.latLngBounds(zs.map(z => [z.lat, z.lng])) : L.latLng(c.lat, c.lng).toBounds(4000)).pad(.05);
+  };
+  let limites = limitesDe(ciudadAct);
   // Un plano oculto (por ejemplo, el del buscador en el móvil hasta pulsar «Ver plano») no tiene tamaño:
   // Leaflet no puede calcular el zoom, así que se deja pendiente para cuando se vea.
   const oculto = () => !lienzo.offsetWidth || !lienzo.offsetHeight;
@@ -111,15 +118,21 @@ window.crearMapa = function (caja, op = {}) {
   else mapa.fitBounds(limites, { padding: [20, 20] });
 
   // --- Barrios que se pueden pulsar ---
-  const zonasEl = {};
-  if (op.elegirZona) {
-    D.ZONAS.forEach(z => {
-      const c = L.circle([z.lat, z.lng], { radius: 1300, className: 'zona-area', weight: 1.5 }).addTo(mapa);
+  // Solo los de la ciudad que se ve; el círculo, como mucho de 1,3 km y sin pisar mucho a la zona de al lado
+  let zonasEl = {};
+  function pintarZonas() {
+    Object.values(zonasEl).forEach(c => mapa.removeLayer(c)); zonasEl = {};
+    if (!op.elegirZona) return;
+    const zs = D.zonasDe(ciudadAct);
+    zs.forEach(z => {
+      const vecina = Math.min(...zs.filter(o => o !== z).map(o => D.kmEntre(z, o)), 3);
+      const c = L.circle([z.lat, z.lng], { radius: Math.max(450, Math.min(1300, vecina * 1000 * .55)), className: 'zona-area', weight: 1.5 }).addTo(mapa);
       c.bindTooltip(z.nombre, { direction: 'top', className: 'mapa-etq' });
       c.on('click', e => { L.DomEvent.stopPropagation(e); op.onZona && op.onZona(z.id); });
       zonasEl[z.id] = c;
     });
   }
+  pintarZonas();
   let radio = null;
 
   // --- Profes ---
@@ -172,6 +185,12 @@ window.crearMapa = function (caja, op = {}) {
     if (radio) { mapa.removeLayer(radio); radio = null; }
     if (conRadio && id) { const z = D.zona(id); radio = L.circle([z.lat, z.lng], { radius: 1500, className: 'zona-radio', weight: 2 }).addTo(mapa); }
   }
+  // Cambiar de ciudad: sus zonas y su encuadre (mover: false para no mover el plano todavía)
+  function ciudad(cid, mover) {
+    if (!cid || !D.ciudad(cid) || cid === ciudadAct) return;
+    ciudadAct = cid; limites = limitesDe(cid); pintarZonas();
+    if (mover) zoom(null, 0, true);
+  }
   function zoom(id, factor, sinAnimar) {
     if (oculto()) { pendiente = [id, factor, true]; return; }
     if (!id) return sinAnimar ? mapa.fitBounds(limites, { padding: [20, 20] }) : mapa.flyToBounds(limites, { padding: [20, 20], duration: .8 });
@@ -222,5 +241,5 @@ window.crearMapa = function (caja, op = {}) {
     if (pendiente && !oculto()) { const p = pendiente; pendiente = null; zoom(...p); }
   }).observe(caja);
   filtrar(() => true);
-  return { filtrar, foco, zona, zoom, contar: () => visibles.size, mapa, abrir, cerrar };
+  return { filtrar, foco, zona, zoom, ciudad, contar: () => visibles.size, mapa, abrir, cerrar };
 };

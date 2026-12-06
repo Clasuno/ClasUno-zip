@@ -1408,7 +1408,7 @@ D.listo.then(async () => {
   const cuponesLibres = () => CUPONES.filter(c => !c.usado && new Date(c.caduca) > new Date());
   const euros = n => { n = Number(n) || 0; return (n % 1 ? n.toFixed(2).replace('.', ',') : n) + ' €'; };
   const enlaceInvitar = () => REAL ? SUPA.enlaceInvitar() : WEB_PUBLICA + '?ref=a1b2c3d4';
-  const textoInvitar = () => `Te paso ClasUno: profes particulares en Madrid, con un informe después de cada clase. Crea tu cuenta con mi enlace: ${enlaceInvitar()}`;
+  const textoInvitar = () => `Te paso ClasUno: profes particulares cerca de casa, con un informe después de cada clase. Crea tu cuenta con mi enlace: ${enlaceInvitar()}`;
   const filaCupon = c => { const libre = !c.usado && new Date(c.caduca) > new Date();
     return `<div class="fila-clase cupon ${libre ? '' : 'tachada'}" style="grid-template-columns:auto 1fr auto">
       <div class="cupon-imp">${euros(c.importe)}</div>
@@ -2242,7 +2242,6 @@ D.listo.then(async () => {
     const e = MI_PERFIL.estado, v = x => U.esc(x == null ? '' : x), marca = c => c ? 'checked' : '';
     const fotoFondo = PF.foto || PF.avatar ? `background:url(${PF.foto || PF.avatar}) center/cover` : `background:${D.asig(PF.asig[0] || 'mat').c}`;
     const casillas = (lista, elegidos, attr) => lista.map(n => `<label class="casilla-ed"><input type="checkbox" ${attr} value="${v(n)}" ${marca(elegidos.includes(n))}> ${v(n)}</label>`).join('');
-    const zonas = [...D.ZONAS].sort((a, b) => a.nombre.localeCompare(b.nombre)).map(z => `<option value="${z.id}" ${PF.zona === z.id ? 'selected' : ''}>${z.nombre}</option>`).join('');
     const horario = `<div class="horario-ed"><span></span>${D.DIAS.map(d => `<span class="d">${d}</span>`).join('')}${D.HORAS.map(h => `<span class="h">${h}h</span>` + D.DIAS.map(d => `<button type="button" class="hueco-ed" data-pf-hueco="${d + h}" aria-pressed="${PF.libre.includes(d + h)}" aria-label="${d} ${h}h"></button>`).join('')).join('')}</div>`;
     return `<h1>Mi perfil</h1><p class="suave" style="margin:-10px 0 22px">Cambia lo que quieras: a la derecha ves cómo te verán las familias.</p>
     <div class="perfil-p">
@@ -2272,7 +2271,7 @@ D.listo.then(async () => {
 
         <section class="hoja sec-pf"><h3>Dónde das clase</h3>
           <div class="segmentado-pf">${[['presencial', 'En persona'], ['online', 'Online'], ['ambas', 'Las dos']].map(([k, t]) => `<button type="button" data-pf-modo="${k}" aria-pressed="${PF.modo === k}">${t}</button>`).join('')}</div>
-          <label class="campo" id="pfZonaCampo" style="margin-top:14px" ${PF.modo === 'online' ? 'hidden' : ''}><span>Tu barrio <span class="suave">(las familias solo ven la zona aproximada)</span></span><select class="entrada" name="zona"><option value="">Elige tu barrio…</option>${zonas}</select></label></section>
+          <div id="pfZonaCampo" style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px" ${PF.modo === 'online' ? 'hidden' : ''}><label class="campo"><span>Tu ciudad</span><select class="entrada" data-ciudad data-vacia="Elige tu barrio…"></select></label><label class="campo"><span>Tu barrio <span class="suave">(las familias solo ven la zona aproximada y a cuántos km les pillas)</span></span><select class="entrada" name="zona" data-valor="${v(PF.zona || '')}"><option value="">Elige tu barrio…</option></select></label></div></section>
 
         <section class="hoja sec-pf"><h3>Precio, primera clase y grupos</h3>
           <label class="campo"><span>Precio por hora: <b id="pfPrecio">${PF.precio} €</b></span><input type="range" name="precio" min="10" max="60" value="${v(PF.precio)}"></label>
@@ -2352,7 +2351,6 @@ D.listo.then(async () => {
     const av = Object.assign({}, ...AVISOS[rol].map(([k]) => ({ [k]: !['resumen', 'novedades'].includes(k) })), c.avisos || {});
     let tema = 'auto'; try { tema = localStorage.getItem('tema') === 'light' ? 'light' : 'auto'; } catch (x) {} // negro por defecto («dark» guardado también es negro)
     const v = x => U.esc(x == null ? '' : x);
-    const zonas = [...D.ZONAS].sort((a, b) => a.nombre.localeCompare(b.nombre)).map(z => `<option value="${z.id}" ${c.zona === z.id ? 'selected' : ''}>${z.nombre}</option>`).join('');
     const opcCurso = sel => CURSOS.map(x => `<option ${x === sel ? 'selected' : ''}>${x}</option>`).join('');
     const filaHijo = h => `<div class="hijo-aj"><input class="entrada" data-hijo-nombre value="${v(h.nombre)}" placeholder="Nombre" maxlength="40" aria-label="Nombre"><select class="entrada" data-hijo-curso aria-label="Curso">${CURSOS.includes(h.curso) ? '' : '<option value="">Elige el curso…</option>'}${opcCurso(h.curso)}</select><button type="button" class="boton sec peq" data-quitar-hijo>Quitar</button></div>`;
     const sec = (id, titulo, cuerpo, sub = '') => `<section class="hoja sec-aj" id="aj-${id}"><h3>${titulo}</h3>${sub ? `<p class="suave sub-aj">${sub}</p>` : ''}${cuerpo}</section>`;
@@ -2363,7 +2361,7 @@ D.listo.then(async () => {
       ${sec('cuenta', 'Tu cuenta', `<form id="ajCuenta" class="campos-aj">
           <label class="campo"><span>Nombre</span><input class="entrada" name="nombre" value="${v(c.first_name)}" maxlength="60" autocomplete="given-name" required></label>
           <label class="campo"><span>Apellidos</span><input class="entrada" name="apellidos" value="${v(c.last_name)}" maxlength="80" autocomplete="family-name"></label>
-          ${esProfe ? '' : `<label class="campo ancho"><span>Tu barrio <span class="suave">(para enseñarte profes y grupos cerca)</span></span><select class="entrada" name="zona"><option value="">Sin barrio</option>${zonas}</select></label>`}
+          ${esProfe ? '' : `<label class="campo"><span>Tu ciudad</span><select class="entrada" data-ciudad data-vacia="Sin barrio"></select></label><label class="campo"><span>Tu barrio <span class="suave">(para enseñarte profes y grupos cerca, y a cuántos km están)</span></span><select class="entrada" name="zona" data-valor="${v(c.zona || '')}"><option value="">Sin barrio</option></select></label>`}
           <p class="ancho"><button class="boton">Guardar</button></p></form>`, esProfe ? 'Tu nombre sale en tu ficha de profe. El resto de tu perfil público se cambia en «Mi perfil».' : 'Los profes ven tu nombre y la inicial de tu apellido, nunca tu correo.')}
 
       ${esProfe ? sec('perfil', 'Perfil y cobros', `<p>Tu perfil está ${MI_PERFIL ? `<b>${(ESTADO_PERFIL[MI_PERFIL.estado] || { t: MI_PERFIL.estado }).t.toLowerCase()}</b>` : 'sin crear'}. Ahí cambias foto, asignaturas, precio, horario y puedes ponerlo en pausa.</p>

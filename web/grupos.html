@@ -205,7 +205,8 @@ main{overflow-x:clip}
     <div class="cab-tablon">
       <div><p class="kicker"><span class="punto-vivo"></span>En directo</p><h2>Grupos abiertos</h2></div>
       <div class="filtros-g">
-        <select class="entrada" id="fZona" style="width:auto"><option value="">Todos los barrios</option></select>
+        <select class="entrada" id="fCiudad" style="width:auto" aria-label="Ciudad"></select>
+        <select class="entrada" id="fZona" style="width:auto" aria-label="Barrio"><option value="">Todos los barrios</option></select>
         <select class="entrada" id="fAsig" style="width:auto"><option value="">Todas las asignaturas</option></select>
       </div>
     </div>
@@ -234,6 +235,7 @@ main{overflow-x:clip}
             <optgroup label="Bachillerato"><option>1º Bachillerato</option><option>2º Bachillerato</option></optgroup>
             <optgroup label="FP y otros"><option>FP Grado medio</option><option>FP Grado superior</option><option>Universidad</option><option>Adultos</option></optgroup>
           </select></label>
+          <label class="campo"><span>Ciudad</span><select class="entrada" id="pCiudad"></select></label>
           <label class="campo"><span>Barrio</span><select class="entrada" name="zona" required id="pZona"></select></label>
           <label class="campo"><span>Alumnos como mucho</span><select class="entrada" name="plazas"><option value="2">2</option><option value="3">3</option><option value="4" selected>4 (más barato)</option></select></label>
           <label class="campo"><span>Día</span><select class="entrada" name="dia"><option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option><option>Por decidir</option></select></label>
@@ -261,8 +263,10 @@ main{overflow-x:clip}
 D.listo.then(async () => {
   const D = window.D, $ = s => document.querySelector(s), esc = U.esc;
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const zonas = [...D.ZONAS].sort((a, b) => a.nombre.localeCompare(b.nombre));
-  zonas.forEach(z => { $('#fZona').insertAdjacentHTML('beforeend', `<option value="${z.id}">${z.nombre}</option>`); $('#pZona').insertAdjacentHTML('beforeend', `<option value="${z.id}">${z.nombre}</option>`); });
+  // Ciudad y luego barrio: en el tablón (todos los de la ciudad o los de un barrio) y al crear un grupo
+  const FCZ = U.enlazarCiudad($('#fCiudad'), $('#fZona'), { vacia: 'Todos los barrios' });
+  const PCZ = U.enlazarCiudad($('#pCiudad'), $('#pZona'), { vacia: 'Elige tu barrio', recordar: false });
+  if (U.miZona()) PCZ.poner(U.miZona());
   D.ASIG.forEach(a => { $('#fAsig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`); $('#pAsig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`); });
   const esReal = () => D.modo === 'real' && !!window.SUPA;
 
@@ -297,7 +301,7 @@ D.listo.then(async () => {
     const p = profeDe(g), a = D.asig(g.asig), z = D.zona(g.zona), b = base(g), unos = p ? '' : 'unos ';
     const yo = estoy(g), ocup = g.ocupadas + (yo ? 1 : 0), conTi = Math.min(g.plazas, ocup + 1);
     const dia = (!g.dia || g.dia === 'Por decidir') ? '' : `, los ${g.dia.toLowerCase()}${g.hora && g.hora !== 'Por decidir' ? ' a las ' + g.hora : ''}`;
-    return `¡Hola! ${g.mio ? 'He creado' : yo ? 'Me he apuntado a' : 'Estoy mirando'} un grupo de estudio${g.privado ? ' privado' : ''} de ${a.nombre} de ${g.curso} en ${z.nombre}${dia}${p ? ', con ' + p.nombre.split(' ')[0] : ''}.\n\n` +
+    return `¡Hola! ${g.mio ? 'He creado' : yo ? 'Me he apuntado a' : 'Estoy mirando'} un grupo de estudio${g.privado ? ' privado' : ''} de ${a.nombre} de ${g.curso} en ${D.lugar(g.zona)}${dia}${p ? ', con ' + p.nombre.split(' ')[0] : ''}.\n\n` +
       (ocup >= 2 ? `Ahora sale a ${unos}${eur(precio(b, ocup))} la hora por alumno. Si te apuntas, bajamos todos a ${unos}${eur(precio(b, conTi))}.`
         : `Si te apuntas, el grupo arranca y pagamos ${unos}${eur(precio(b, conTi))} la hora cada uno, en vez de ${eur(b)}.`) +
       (p ? '' : ' En cuanto seamos dos, ClasUno nos propone un profe de la zona.') +
@@ -377,13 +381,13 @@ D.listo.then(async () => {
 
   function pintar() {
     pintarInvita();
-    const fz = $('#fZona').value, fa = $('#fAsig').value;
+    const fz = $('#fZona').value, fa = $('#fAsig').value, fc = FCZ.ciudad();
     // Cómo estaba cada grupo antes de volver a pintar: para animar solo lo que cambia
     const antes = {};
     document.querySelectorAll('#tablon .grupo').forEach(c => { antes[c.dataset.g] = { ocup: +c.dataset.ocup, ahora: +c.dataset.ahora }; });
     // Primero el grupo de la invitación y luego los tuyos
     const orden = g => (g.id === invitado ? 2 : 0) + (estoy(g) ? 1 : 0);
-    const gs = D.GRUPOS.filter(g => g.id === invitado || ((!fz || g.zona === fz) && (!fa || g.asig === fa))).sort((x, y) => orden(y) - orden(x));
+    const gs = D.GRUPOS.filter(g => g.id === invitado || ((fz ? g.zona === fz : (D.zona(g.zona) || {}).ciudad === fc) && (!fa || g.asig === fa))).sort((x, y) => orden(y) - orden(x));
     $('#tablon').innerHTML = gs.length ? gs.map(g => {
       const p = profeDe(g), a = D.asig(g.asig), z = D.zona(g.zona), b = base(g), apr = p ? '' : '≈ ';
       const yo = estoy(g), ocup = g.ocupadas + (yo ? 1 : 0), completo = ocup >= g.plazas;
@@ -404,7 +408,7 @@ D.listo.then(async () => {
         ${etiquetas ? `<div class="etiquetas">${etiquetas}</div>` : ''}
         <p class="asig-g"><i style="background:${a.c}"></i>${a.nombre}</p>
         <h3 style="margin-top:6px">${esc(g.curso)}</h3>
-        <p class="suave" style="font-size:14.5px">📍 ${z.nombre} · ${esc(cuando(g))}</p>
+        <p class="suave" style="font-size:14.5px">📍 ${z.nombre}${U.kmTxt(U.refKm(), g.zona) ? ' · ' + U.kmTxt(U.refKm(), g.zona) : ''} · ${esc(cuando(g))}</p>
         <div class="asientos">${Array.from({ length: g.plazas }, (_, i) => i < g.ocupadas ? '<span class="asiento ocupado">●</span>' : i === g.ocupadas && yo ? '<span class="asiento tuyo">tú</span>' : '<span class="asiento libre">+</span>').join('')}</div>
         ${quien}
         <div class="precio-grupo"><div><span class="cifra-g">${apr}${eur(ahora)}</span><small>${ocup >= 2 ? 'la hora por alumno, ahora' : 'la hora por alumno, con 2'}</small></div><s title="Clase individual">${eur(b)}</s></div>
@@ -491,7 +495,8 @@ D.listo.then(async () => {
     const pend = JSON.parse(sessionStorage.getItem('grupoPendiente') || 'null');
     if (pend) {
       sessionStorage.removeItem('grupoPendiente');
-      ['asig', 'curso', 'zona', 'dia', 'hora', 'plazas'].forEach(k => { if (pend[k] != null) fG[k].value = pend[k]; });
+      ['asig', 'curso', 'dia', 'hora', 'plazas'].forEach(k => { if (pend[k] != null) fG[k].value = pend[k]; });
+      if (pend.zona) PCZ.poner(pend.zona);
       fG.querySelector(`input[name="privado"][value="${pend.privado ? 1 : 0}"]`).checked = true;
       setTimeout(() => { $('#crear').scrollIntoView({ behavior: 'smooth' }); U.tostada('Revisa los datos y pulsa «Crear grupo»'); }, 400);
     }
@@ -543,8 +548,8 @@ D.listo.then(async () => {
       unidos.push(g.id); guardarUnidos();
     }
     D.GRUPOS.unshift(g);
-    fG.reset(); calcCrear();
-    $('#fZona').value = ''; $('#fAsig').value = '';
+    fG.reset(); PCZ.poner(g.zona); calcCrear();
+    FCZ.poner(g.zona); $('#fZona').value = ''; $('#fAsig').value = '';
     pintar();
     dlgCreado(g);
   };

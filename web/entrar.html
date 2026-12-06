@@ -11,7 +11,7 @@
 <meta property="og:description" content="Clases particulares en tu barrio con profes comprobados en persona.">
 <meta property="og:url" content="https://clasuno.com/entrar.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-general.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ClasUno: profes particulares de confianza en Madrid"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#000000">
@@ -147,7 +147,8 @@
           </div>
           <label class="campo"><span>Correo electrónico</span><input class="entrada" type="email" name="correo" autocomplete="email" placeholder="tu@correo.com" required></label>
           <label class="campo"><span>Contraseña</span><input class="entrada" type="password" name="clave" autocomplete="new-password" minlength="8" required><p class="ayuda">Mínimo 8 caracteres.</p></label>
-          <label class="campo"><span>Tu barrio <span class="suave">(para enseñarte lo más cerca)</span></span><select class="entrada" name="zona" id="zona"></select></label>
+          <div class="fila2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label class="campo"><span>Tu ciudad</span><select class="entrada" id="ciudad"></select></label>
+          <label class="campo"><span>Tu barrio <span class="suave">(para enseñarte lo más cerca)</span></span><select class="entrada" name="zona" id="zona"></select></label></div>
         </div>
         <div id="bloqueAlumno" class="campos" style="margin-top:16px" hidden>
           <label class="campo"><span>Tu curso</span><select class="entrada" name="cursoAlumno" id="cursoAlumno"></select><p class="ayuda">Se queda en tu perfil: con él te enseñamos profes de tu nivel y te preparamos los planes de estudio. Lo puedes cambiar en Ajustes.</p></label>
@@ -179,7 +180,7 @@
   const D = window.D, $ = s => document.querySelector(s);
   const fE = $('#fEntrar'), fA = $('#fAlta');
   UNO.vivo($('#miniUno'));
-  $('#zona').innerHTML = '<option value="">Elige…</option>' + [...D.ZONAS].sort((a, b) => a.nombre.localeCompare(b.nombre)).map(z => `<option value="${z.id}">${z.nombre}</option>`).join('');
+  U.enlazarCiudad($('#ciudad'), $('#zona'), { vacia: 'Elige…' });
   const pestana = t => {
     document.querySelectorAll('.pestanas button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
     fE.hidden = t !== 'entrar'; fA.hidden = t !== 'alta';

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Abrimos pronto · ClasUno</title>
-<meta name="description" content="ClasUno abre en Madrid: clases particulares en tu barrio con profes comprobados en persona. Profes: date de alta como fundador. Familias: apúntate y reserva antes que nadie.">
+<meta name="description" content="ClasUno abre en toda España: clases particulares en tu barrio con profes comprobados en persona. Profes: date de alta como fundador. Familias: apúntate y reserva antes que nadie.">
 <!-- Lo que enseñan WhatsApp, Instagram, Telegram… al compartir el enlace (imágenes: marca/vista-previa) -->
 <meta property="og:type" content="website"><meta property="og:site_name" content="ClasUno"><meta property="og:locale" content="es_ES">
-<meta property="og:title" content="ClasUno abre en Madrid el 6 de enero">
+<meta property="og:title" content="ClasUno abre el 6 de enero">
 <meta property="og:description" content="Clases particulares en tu barrio con profes comprobados en persona. Apúntate y reserva antes que nadie.">
 <meta property="og:url" content="https://clasuno.com/lanzamiento.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-general.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ClasUno: profes particulares de confianza en Madrid"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#000000">
@@ -111,7 +111,7 @@
     <div class="envoltura">
       <p class="pildora"><span class="punto-vivo" aria-hidden="true"></span><span id="kicker" data-descifra>Lanzamiento</span></p>
       <h1 id="titular" data-palabras>Abrimos pronto<i class="punto-h1" aria-hidden="true"></i></h1>
-      <p class="lz-sub aparece" style="--retraso:.35s">Clases particulares en tu barrio de Madrid, con profes comprobados en persona y la primera clase a prueba, gratis o con descuento (según el profe). Ahora mismo se están dando de alta los primeros profes.</p>
+      <p class="lz-sub aparece" style="--retraso:.35s">Clases particulares en tu barrio, en toda España, con profes comprobados en persona y la primera clase a prueba, gratis o con descuento (según el profe). Ahora mismo se están dando de alta los primeros profes.</p>
       <div class="lz-cuenta" data-cuenta-atras aria-label="Tiempo que falta para abrir"></div>
       <p class="lz-ctas aparece" style="--retraso:.55s"><a class="boton iman" href="alta-profe.html">Soy profe: crear mi perfil</a><button class="boton sec iman" type="button" data-apuntarme data-origen="lanzamiento · arriba">Soy familia: avisadme</button></p>
       <div class="lz-cifras" data-cifras hidden>
@@ -212,14 +212,14 @@
   // Fin de la ventaja de fundador: 30 de junio siguiente a la apertura
   const fin = new Date(L.APERTURA.getFullYear(), 5, 30);
   document.querySelectorAll('[data-fin-fundador]').forEach(x => x.textContent = fin.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }));
-  if (!L.altasAbiertas()) $('.lz-sub').textContent = `Clases particulares en tu barrio de Madrid, con profes comprobados en persona y la primera clase a prueba, gratis o con descuento (según el profe). Las altas de profes abren el ${L.altas}.`;
+  if (!L.altasAbiertas()) $('.lz-sub').textContent = `Clases particulares en tu barrio, en toda España, con profes comprobados en persona y la primera clase a prueba, gratis o con descuento (según el profe). Las altas de profes abren el ${L.altas}.`;
   $('#tituloDia').textContent = `Desde el ${L.anticipadoCorto} (con cuenta) o el ${L.fechaCorta}`;
   const hoy = Date.now(), quince = new Date(L.APERTURA - 14 * 864e5);
   const pasos = [
     [hoy < L.ALTA_PROFES ? may(L.altas) : hoy < quince ? 'Desde el ' + L.altasCorto : 'Hecho', 'Altas de profes', 'Los profes crean su perfil y hacen la videollamada. Las familias se apuntan y crean su cuenta.', hoy < quince],
     ['Las dos semanas antes', 'Revisión', 'Comprobamos titulaciones y certificados y publicamos las fichas: el buscador se llena de profes de verdad.', hoy >= quince && hoy < L.ANTICIPADO],
     [may(L.anticipado), 'Acceso anticipado', 'Las familias con cuenta o apuntadas ya pueden reservar su primera clase.', hoy >= L.ANTICIPADO && hoy < L.APERTURA],
-    [may(L.fecha), 'Abrimos a todos', 'Cualquiera puede buscar, escribir y reservar en toda la Comunidad de Madrid.', hoy >= L.APERTURA]
+    [may(L.fecha), 'Abrimos a todos', 'Cualquiera puede buscar, escribir y reservar en toda España.', hoy >= L.APERTURA]
   ];
   // La línea verde se dibuja hasta el paso en el que estamos (los anteriores quedan rellenos)
   const k = pasos.findIndex(p => p[3]), hasta = k < 0 ? pasos.length : k;

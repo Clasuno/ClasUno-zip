@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ClasUno · Clases particulares en Madrid</title>
-<meta name="description" content="Profes particulares de confianza en tu barrio de Madrid: comprobados en persona, sin cuotas y con la primera clase a prueba, gratis o con descuento según el profe. Para Primaria, ESO, Bachillerato y universidad.">
+<title>ClasUno · Clases particulares en toda España</title>
+<meta name="description" content="Profes particulares de confianza en tu barrio, en toda España: comprobados en persona, sin cuotas y con la primera clase a prueba, gratis o con descuento según el profe. Para Primaria, ESO, Bachillerato y universidad.">
 <!-- Lo que enseñan WhatsApp, Instagram, Telegram… al compartir el enlace (imágenes: marca/vista-previa) -->
 <meta property="og:type" content="website"><meta property="og:site_name" content="ClasUno"><meta property="og:locale" content="es_ES">
 <meta property="og:title" content="ClasUno · Profes particulares de confianza, cerca de casa">
-<meta property="og:description" content="Profes de tu barrio de Madrid comprobados en persona, con la primera clase a prueba, gratis o con descuento (según el profe) y un resumen después de cada clase.">
+<meta property="og:description" content="Profes de tu barrio comprobados en persona, con la primera clase a prueba, gratis o con descuento (según el profe) y un resumen después de cada clase.">
 <meta property="og:url" content="https://clasuno.com/">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-general.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ClasUno: profes particulares de confianza en Madrid"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -84,7 +84,11 @@ main{overflow-x:clip}
 .bus-pestanas button:hover,.bus-pestanas button[aria-selected="true"]{color:var(--tinta)}
 .bus-pestanas button[aria-selected="true"] .ico{color:var(--butano)}
 .bus-pestanas .ico{width:16px;height:16px;transition:color .25s}
-.bus-campos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:stretch}
+.bus-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:stretch}
+/* Dos filas de dos (asignatura y curso; ciudad y zona) con el botón a la derecha */
+.bus-campos>.bus-ir{grid-column:3;grid-row:1/span 2}
+.bus-campos .bus-campo:nth-child(3)::before{left:16px;right:16px;top:0;bottom:auto;width:auto;height:1px}
+.bus-campos .bus-campo:nth-child(4)::after{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:var(--linea-2)}
 .bus-campo{position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:10px 16px 11px;border-radius:16px;cursor:pointer;min-width:0;transition:background .2s}
 .bus-campo:hover,.bus-campo:focus-within{background:color-mix(in srgb,var(--tinta) 5%,transparent)}
 .bus-campo+.bus-campo::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:1px;background:var(--linea-2);transition:opacity .2s}
@@ -100,6 +104,8 @@ main{overflow-x:clip}
 @media (max-width:720px){
   .bus-pestanas{display:grid;margin:2px 2px 4px}
   .bus-campos{grid-template-columns:1fr}
+  .bus-campos>.bus-ir{grid-column:auto;grid-row:auto}
+  .bus-campos .bus-campo:nth-child(4)::after{display:none}
   .bus-campo{padding:11px 14px}
   .bus-campo+.bus-campo::before{left:14px;right:14px;top:0;bottom:auto;width:auto;height:1px}
   .bus-ir{margin:6px 4px 4px;min-height:52px}
@@ -578,7 +584,7 @@ main{overflow-x:clip}
     <div class="portada-fondo" aria-hidden="true"><span class="pf-rejilla"></span><span class="pf-halo"></span><span class="pf-halo b"></span><span class="pf-foco"></span></div>
     <div class="envoltura portada-rejilla">
       <div class="portada-txt">
-        <p class="pildora portada-pildora aparece"><span class="punto-vivo" aria-hidden="true"></span><span data-descifra>Clases particulares en Madrid</span></p>
+        <p class="pildora portada-pildora aparece"><span class="punto-vivo" aria-hidden="true"></span><span data-descifra>Clases particulares en toda España</span></p>
         <h1 data-palabras>Profes particulares de confianza, <span class="h1-gris">cerca de <span class="nw">casa<i class="punto-marca" aria-hidden="true"></i></span></span></h1>
         <p class="portada-sub aparece" style="--retraso:.45s">Para Primaria, ESO, Bachillerato y universidad. <b>Conocemos a cada profe en persona</b>, no hay cuotas y cada profe elige cómo es tu primera clase: a prueba, gratis o con descuento.</p>
         <div class="buscador borde-vivo aparece" style="--retraso:.6s">
@@ -589,7 +595,8 @@ main{overflow-x:clip}
           <form class="bus-campos" id="fBus" action="buscar.html" role="tabpanel" aria-labelledby="tabCampos">
             <label class="bus-campo"><span>Asignatura</span><select class="bus-sel" name="asig" id="bAsig" aria-label="Asignatura"><option value="">Todas</option></select></label>
             <label class="bus-campo"><span>Curso</span><select class="bus-sel" name="nivel" id="bNivel" aria-label="Curso"><option value="">Cualquiera</option></select></label>
-            <label class="bus-campo"><span>Dónde</span><select class="bus-sel" name="zona" id="bZona" aria-label="Barrio"><option value="">Toda Madrid</option></select></label>
+            <label class="bus-campo"><span>Ciudad</span><select class="bus-sel" name="ciudad" id="bCiudad" aria-label="Ciudad"></select></label>
+            <label class="bus-campo"><span>Zona</span><select class="bus-sel" name="zona" id="bZona" aria-label="Zona o barrio"><option value="">Toda la ciudad</option></select></label>
             <button class="boton bus-ir iman" type="submit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Buscar</button>
           </form>
           <form class="caja-ia" id="fIA" role="tabpanel" aria-labelledby="tabIA" hidden>
@@ -613,7 +620,7 @@ main{overflow-x:clip}
         </div>
         <ul class="portada-datos aparece" style="--retraso:.95s">
           <li><b id="datoAsig">10</b><span>asignaturas</span></li>
-          <li><b id="datoZonas">20</b><span>barrios de Madrid, y online</span></li>
+          <li><b id="datoZonas">60</b><span>ciudades de España, y online</span></li>
           <li><b>0 €</b><span>de cuota, siempre</span></li>
         </ul>
       </div>
@@ -642,11 +649,11 @@ main{overflow-x:clip}
         <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><b>Comprobados en persona</b><span>Videollamada y títulos revisados antes de publicar a cada profe.</span></li>
         <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9.5 15 1.8 1.8 3.4-3.4"/></svg></span><b>Primera clase a prueba o gratis</b><span>Lo elige cada profe: a prueba, gratis o con descuento.</span></li>
         <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 7.2A6.5 6.5 0 1 0 17.5 16.8"/><path d="M4.5 10.5h8M4.5 13.5h8"/></svg></span><b>Sin cuotas</b><span>Buscar y escribir es gratis. Solo pagas las clases.</span></li>
-        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><b>En tu barrio u online</b><span>Profes de tu zona de Madrid, en casa o por videollamada.</span></li>
+        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><b>En tu barrio u online</b><span>Profes de tu zona, en cualquier ciudad de España, en casa o por videollamada.</span></li>
         <li class="dup" aria-hidden="true"><span class="c-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><b>Comprobados en persona</b><span>Videollamada y títulos revisados antes de publicar a cada profe.</span></li>
         <li class="dup" aria-hidden="true"><span class="c-ico"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9.5 15 1.8 1.8 3.4-3.4"/></svg></span><b>Primera clase a prueba o gratis</b><span>Lo elige cada profe: a prueba, gratis o con descuento.</span></li>
         <li class="dup" aria-hidden="true"><span class="c-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M17.5 7.2A6.5 6.5 0 1 0 17.5 16.8"/><path d="M4.5 10.5h8M4.5 13.5h8"/></svg></span><b>Sin cuotas</b><span>Buscar y escribir es gratis. Solo pagas las clases.</span></li>
-        <li class="dup" aria-hidden="true"><span class="c-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><b>En tu barrio u online</b><span>Profes de tu zona de Madrid, en casa o por videollamada.</span></li>
+        <li class="dup" aria-hidden="true"><span class="c-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><b>En tu barrio u online</b><span>Profes de tu zona, en cualquier ciudad de España, en casa o por videollamada.</span></li>
       </ul>
     </div>
   </section>
@@ -1037,20 +1044,21 @@ D.listo.then(() => {
   };
   pestana('campos');
   // Los datos de la portada cuentan desde 0 con lo que hay de verdad (asignaturas y barrios)
-  [['#datoAsig', D.ASIG.length], ['#datoZonas', D.ZONAS.length]].forEach(([s, n]) => { const b = $(s); if (b && n) { b.textContent = n; b.dataset.contar = n; } });
+  [['#datoAsig', D.ASIG.length], ['#datoZonas', D.CIUDADES.length]].forEach(([s, n]) => { const b = $(s); if (b && n) { b.textContent = n; b.dataset.contar = n; } });
   window.MOV && MOV.refrescar();
   // Los tres campos: asignatura, curso y barrio (con lo del perfil ya puesto si hay sesión)
   D.ASIG.forEach(a => $('#bAsig').insertAdjacentHTML('beforeend', `<option value="${U.esc(a.id)}">${U.esc(a.nombre)}</option>`));
   D.NIVELES.forEach(n => $('#bNivel').insertAdjacentHTML('beforeend', `<option>${U.esc(n)}</option>`));
-  [...D.ZONAS].sort((a, b) => a.nombre.localeCompare(b.nombre)).forEach(z => $('#bZona').insertAdjacentHTML('beforeend', `<option value="${U.esc(z.id)}">${U.esc(z.nombre)}</option>`));
   const perfil0 = U.cursoPerfil(), ses0 = U.sesion();
   if (perfil0 && perfil0.nivel) $('#bNivel').value = perfil0.nivel;
-  if (ses0 && ses0.zona && D.zona(ses0.zona)) $('#bZona').value = ses0.zona;
+  // Ciudad y luego zona (con la de su cuenta o la última que eligió ya puesta)
+  const z0 = U.miZona(); if (z0) $('#bZona').dataset.valor = z0;
+  const CZ0 = U.enlazarCiudad($('#bCiudad'), $('#bZona'), { vacia: c => 'Toda ' + c.nombre });
   // Al buscar, en la dirección solo van los campos elegidos
   $('#fBus').onsubmit = e => {
     e.preventDefault();
     const q = new URLSearchParams();
-    ['asig', 'nivel', 'zona'].forEach(k => { const v = $('#fBus').elements[k].value; if (v) q.set(k, v); });
+    ['asig', 'nivel', 'ciudad', 'zona'].forEach(k => { const v = $('#fBus').elements[k].value; if (v) q.set(k, v); });
     location.href = 'buscar.html' + (q.toString() ? '?' + q : '');
   };
 

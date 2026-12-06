@@ -60,9 +60,18 @@ window.SUPA = (() => {
   const lista = v => Array.isArray(v) ? v : (typeof v === 'string' && v ? (v.startsWith('[') || v.startsWith('{') ? (() => { try { return JSON.parse(v.replace(/^\{(.*)\}$/, '[$1]')); } catch (e) { return v.replace(/[{}"]/g, '').split(','); } })() : v.split(',')) : []);
 
   // Nombres de la base de datos ↔ identificadores de la web
-  const zonaDeNombre = n => { const x = norm(n); const z = D.ZONAS.find(z => { const y = norm(z.nombre); return x === y || x.startsWith(y) || y.startsWith(x); }); return z ? z.id : null; };
+  // Zonas: las de Madrid se guardan con su nombre («Chamberí»); las de otras ciudades, con la ciudad («Centro, Valencia»).
+  // Primero se busca el nombre exacto; si no, se prueba como antes, solo con las de Madrid («Las Rozas de Madrid» → Las Rozas).
   const NOMBRE_BD = { rozas: 'Las Rozas de Madrid', pozuelo: 'Pozuelo de Alarcón', boadilla: 'Boadilla del Monte' };
-  const nombreZonaBD = id => NOMBRE_BD[id] || (D.zona(id) || {}).nombre || null;
+  const zonaDeNombre = n => {
+    const x = norm(n); if (!x) return null;
+    const exacta = D.ZONAS.find(z => norm(z.bd) === x || norm(NOMBRE_BD[z.id]) === x); if (exacta) return exacta.id;
+    const z = D.ZONAS.find(z => { if (z.ciudad !== 'madrid') return false; const y = norm(z.nombre); return x === y || x.startsWith(y) || y.startsWith(x); });
+    return z ? z.id : null;
+  };
+  const nombreZonaBD = id => NOMBRE_BD[id] || (D.zona(id) || {}).bd || null;
+  // En la cuenta se guarda el identificador de la zona (zona) y, para los avisos por correo, su nombre (zona_bd)
+  const conZonaBD = d => d && 'zona' in d ? { ...d, zona_bd: d.zona && D.zona(d.zona) ? nombreZonaBD(d.zona) : null } : d;
   const asigDeNombre = n => (D.ASIG.find(a => norm(a.nombre) === norm(n)) || {}).id;
   const MODO = { presencial: 'presencial', online: 'online', ambas: 'ambas', both: 'ambas', in_person: 'presencial', 'en persona': 'presencial' };
 
@@ -193,7 +202,7 @@ window.SUPA = (() => {
 
   async function registrar({ email, clave, nombre, apellidos, rol, extra = {} }) {
     const { data, error } = await sb.auth.signUp({ email, password: clave, options: {
-      data: { role: rol === 'profe' ? 'teacher' : 'student', first_name: nombre, last_name: apellidos, ...(LANZA.ref() ? { ref: LANZA.ref() } : {}), ...extra },
+      data: { role: rol === 'profe' ? 'teacher' : 'student', first_name: nombre, last_name: apellidos, ...(LANZA.ref() ? { ref: LANZA.ref() } : {}), ...conZonaBD(extra) },
       emailRedirectTo: urlWeb(rol === 'profe' ? 'panel.html?rol=profe' : 'panel.html')
     } });
     if (error) throw new Error(errorBonito(error));
@@ -441,7 +450,7 @@ window.SUPA = (() => {
   // ---------- Ajustes de la cuenta ----------
   // Guarda datos de la cuenta (nombre, hijos, barrio, avisos…) en la cuenta de Supabase; el nombre también en el perfil público
   async function guardarAjustes(datos) {
-    const { error } = await sb.auth.updateUser({ data: datos });
+    const { error } = await sb.auth.updateUser({ data: conZonaBD(datos) });
     if (error) throw new Error(errorBonito(error));
     if ('first_name' in datos || 'last_name' in datos) await cambiarNombre(datos.first_name || '', datos.last_name || '');
   }

@@ -139,9 +139,67 @@
   const modoTxt = m => ({ presencial: 'En persona', online: 'Online', ambas: 'En persona y online' })[m];
   const placa = (a, pulsada = false, extra = '') => `<button type="button" class="placa-calle" style="--c:${a.c}" aria-pressed="${pulsada}" data-asig="${a.id}" ${extra}>${a.nombre}</button>`;
 
-  const tarjetaProfe = (p, zonaRef) => {
+  // ---------- Ciudad, zona y kilómetros ----------
+  // Toda España: primero se elige la ciudad y luego la zona (datos en D.CIUDADES y D.ZONAS, assets/datos.js).
+  const leerLS = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const guardarLS = (k, v) => { try { v == null || v === '' ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  // La ubicación que ha dado la familia con «Usar mi ubicación» (solo en este navegador, 30 días; nunca se envía a ningún sitio)
+  const miUbicacion = () => { const u = leerLS('clasuno-ubicacion'); return u && typeof u.lat === 'number' && typeof u.lng === 'number' && Date.now() - (u.t || 0) < 30 * 864e5 ? u : null; };
+  // Su zona: la última que eligió en el buscador o la de su cuenta
+  const miZona = () => [leerLS('clasuno-zona'), (sesion() || {}).zona].find(z => z && window.D && D.zona(z)) || '';
+  const miCiudad = () => { const z = miZona(), u = miUbicacion(), c = leerLS('clasuno-ciudad');
+    return z ? D.zona(z).ciudad : c && D.ciudad(c) ? c : u ? (D.zonaCercana(u.lat, u.lng) || {}).ciudad || 'madrid' : 'madrid'; };
+  const recordarZona = (zona, ciudad) => { if (zona !== undefined) guardarLS('clasuno-zona', zona && D.zona(zona) ? zona : null); const c = zona && D.zona(zona) ? D.zona(zona).ciudad : ciudad; if (c && D.ciudad(c)) guardarLS('clasuno-ciudad', c); };
+  // Desde dónde se cuentan los km: la zona elegida en el buscador; si no hay, su ubicación o su zona
+  const refKm = zonaElegida => zonaElegida && D.zona(zonaElegida) ? zonaElegida : miUbicacion() || miZona() || null;
+  const ciudadDeRef = ref => !ref ? '' : typeof ref === 'string' ? (D.zona(ref) || {}).ciudad || '' : (D.zonaCercana(ref.lat, ref.lng) || {}).ciudad || '';
+  // «a ~2,4 km», «a menos de 1 km», «en la misma zona». Lejos (otra ciudad) no se dice: ya sale la ciudad.
+  const kmTxt = (ref, zonaId) => {
+    if (!ref || !zonaId || !D.zona(zonaId)) return '';
+    if (ref === zonaId) return 'en la misma zona';
+    const k = D.kmEntre(ref, zonaId);
+    return k > 60 ? '' : k < 1 ? 'a menos de 1 km' : `a ~${D.km(ref, zonaId)} km`;
+  };
+  // Une un desplegable de ciudad con el de zonas: al cambiar la ciudad, salen sus zonas (y se avisa con «change» en el de zonas).
+  // vacia: el texto de la primera opción («Toda la ciudad», «Elige tu zona»…), o una función que recibe la ciudad.
+  function enlazarCiudad(selC, selZ, { vacia = 'Elige tu zona', ciudad: cIni, extra = '', recordar = true } = {}) {
+    const ordenadas = [...D.CIUDADES].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    selC.innerHTML = ordenadas.map(c => `<option value="${c.id}">${esc(c.nombre)}</option>`).join('');
+    const zIni = selZ.value || selZ.dataset.valor || '';
+    selC.value = (D.zona(zIni) && D.zona(zIni).ciudad) || (cIni && D.ciudad(cIni) ? cIni : '') || miCiudad();
+    const llenar = val => {
+      const c = D.ciudad(selC.value), zs = D.zonasDe(selC.value).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+      selZ.innerHTML = `<option value="">${esc(typeof vacia === 'function' ? vacia(c) : vacia)}</option>` + zs.map(z => `<option value="${z.id}">${esc(z.nombre)}</option>`).join('') + extra;
+      selZ.value = [...selZ.options].some(o => o.value === val) ? val : '';
+    };
+    llenar(zIni);
+    selC.addEventListener('change', () => { if (recordar) recordarZona(undefined, selC.value); llenar(''); selZ.dispatchEvent(new Event('change', { bubbles: true })); });
+    return {
+      ciudad: () => selC.value,
+      poner: id => { const z = D.zona(id); if (z && selC.value !== z.ciudad) { selC.value = z.ciudad; llenar(id); } else selZ.value = id || ''; },
+      ponerCiudad: cid => { if (D.ciudad(cid) && selC.value !== cid) { selC.value = cid; llenar(''); } }
+    };
+  }
+  // «Usar mi ubicación»: pide la ubicación al navegador y devuelve la zona más cercana (la ubicación se queda en este navegador)
+  const usarUbicacion = () => new Promise((ok, mal) => {
+    if (!navigator.geolocation) return mal(new Error('Este navegador no puede dar la ubicación'));
+    navigator.geolocation.getCurrentPosition(p => {
+      const u = { lat: +p.coords.latitude.toFixed(4), lng: +p.coords.longitude.toFixed(4), t: Date.now() };
+      guardarLS('clasuno-ubicacion', u);
+      const z = D.zonaCercana(u.lat, u.lng);
+      ok({ ...u, zona: z && D.kmEntre(u, z.id) < 40 ? z.id : '', ciudad: z ? z.ciudad : '' });
+    }, e => mal(new Error(e.code === 1 ? 'No has dado permiso para ver tu ubicación' : 'No se ha podido saber dónde estás')), { timeout: 10000, maximumAge: 600000 });
+  });
+
+  // zonaRef: desde dónde contar los km (si no, su ubicación o su zona). ciudadCtx: la ciudad que se está mirando
+  // (no se repite en la tarjeta y, si no hay desde dónde contar, los km son desde su centro).
+  const tarjetaProfe = (p, zonaRef, ciudadCtx) => {
     const z = p.zona ? D.zona(p.zona) : null;
-    const lugar = z ? `${z.nombre}${zonaRef && zonaRef !== p.zona ? ` · a ${D.km(zonaRef, p.zona)} km` : ''}` : 'Online';
+    let ref = refKm(zonaRef), dist = z ? kmTxt(ref, p.zona) : '';
+    if (z && !dist && ciudadCtx && z.ciudad === ciudadCtx && D.ciudad(ciudadCtx)) { const k = D.kmEntre(D.ciudad(ciudadCtx), p.zona); dist = k < 1 ? 'en el centro' : `a ~${D.km(D.ciudad(ciudadCtx), p.zona)} km del centro`; }
+    // De otra ciudad (buscando en esta): para esta familia solo puede ser online
+    const fuera = z && ciudadCtx && z.ciudad !== ciudadCtx;
+    const lugar = fuera ? `Online, desde ${D.ciudad(z.ciudad).nombre}` : z ? `${D.lugar(p.zona, ciudadCtx || ciudadDeRef(ref))}${dist ? ` · ${dist}` : ''}` : 'Online';
     const fav = favs().includes(p.id);
     return `<article class="hoja tarjeta-profe" data-id="${p.id}">
       ${cara(p)}
@@ -506,7 +564,15 @@
       .observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'selected'] });
     leerOpciones(); sync();
   }
-  const mejorar = raiz => raiz.querySelectorAll('select').forEach(combo);
+  // Desplegables de ciudad que se pintan con el resto del HTML (Mi perfil, Ajustes…): <select data-ciudad data-vacia="…">
+  // se une solo con el <select name="zona"> de su formulario (que lleva la zona guardada en data-valor)
+  const enlazarSolos = raiz => raiz.querySelectorAll('select[data-ciudad]:not([data-enlazada])').forEach(selC => {
+    const caja = selC.closest('form') || selC.parentElement.parentElement, selZ = caja && caja.querySelector('select[name="zona"]');
+    if (!selZ || !window.D || !D.CIUDADES) return;
+    selC.dataset.enlazada = '1';
+    enlazarCiudad(selC, selZ, { vacia: selC.dataset.vacia || 'Elige tu zona', recordar: false, extra: 'online' in selC.dataset ? '<option value="online">Me vale online</option>' : '' });
+  });
+  const mejorar = raiz => { enlazarSolos(raiz); raiz.querySelectorAll('select').forEach(combo); };
   mejorar(document);
   // También los desplegables que se pintan después (paneles, formularios que añaden filas…)
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
@@ -522,7 +588,7 @@
     '1. El certificado negativo de delitos de naturaleza sexual (el PDF de la sede del Ministerio de Justicia, de los últimos 12 meses).\n' +
     '2. Mi título o certificado académico (o la matrícula, si lo estoy estudiando).\n\nMi DNI o NIE lo enseño en la videollamada.\n\nGracias.');
 
-  window.U = { CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
+  window.U = { enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
 
   // Llega alguien con el enlace para invitar de otra familia (?ref=…, lo guarda supa.js y va con el alta): bienvenida, una vez
   try {

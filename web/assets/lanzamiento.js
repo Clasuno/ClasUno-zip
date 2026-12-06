@@ -119,7 +119,6 @@
     const yaEmail = leer('clasuno-apuntado');
     const hijo = (s.hijos || []).find(h => h && h.curso) || {};
     const profe = o.profe && D.profe(o.profe);
-    const zonas = D.ZONAS.filter(z => z.id !== 'online').sort((a, b) => a.nombre.localeCompare(b.nombre));
     const asigSel = new Set(o.asig ? [o.asig] : profe ? profe.asig.slice(0, 1) : []);
     // Profes que llegan antes de que abran las altas: solo correo, barrio y lo que dan
     const esProfe = o.tipo === 'profe';
@@ -135,7 +134,10 @@
         </div>`}
         <label class="campo"><span>Tu correo</span><input class="entrada" type="email" name="email" autocomplete="email" inputmode="email" required value="${esc(s.email || yaEmail || '')}" placeholder="nombre@correo.com"></label>
         <div class="lanza-2">
-          <label class="campo"><span>Barrio</span><select class="entrada" name="zona" data-nativo><option value="">Elige tu zona</option>${zonas.map(z => `<option value="${z.id}" ${zonaIni === z.id ? 'selected' : ''}>${esc(z.nombre)}</option>`).join('')}<option value="online">Me vale online</option></select></label>
+          <label class="campo"><span>Ciudad</span><select class="entrada" data-ciudad data-online data-nativo></select></label>
+          <label class="campo"><span>Barrio</span><select class="entrada" name="zona" data-nativo data-valor="${esc(zonaIni)}"><option value="">Elige tu zona</option><option value="online">Me vale online</option></select></label>
+        </div>
+        <div class="lanza-2">
           ${esProfe ? '' : `<label class="campo"><span>Curso</span><select class="entrada" name="curso" data-nativo><option value="">Elige el curso</option>${U.CURSOS.map(c => `<option ${hijo.curso === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>`}
         </div>
         <details class="lz-mas" ${asigSel.size ? 'open' : ''}><summary>${esProfe ? 'Qué das' : 'Asignaturas'} <small>(opcional)</small></summary>
@@ -195,7 +197,7 @@
     const ref = s && s.id ? '?ref=' + String(s.id).slice(0, 8) : '';
     const url = urlWeb((para === 'profe' ? 'dar-clases.html' : 'lanzamiento.html') + ref);
     const texto = para === 'profe'
-      ? `Me he apuntado como profe en ClasUno, clases particulares en tu barrio en Madrid. Abren el ${L.fechaCorta} y los que entran antes son profes fundadores (comisión mínima los primeros meses). Te dejo el enlace:`
+      ? `Me he apuntado como profe en ClasUno, clases particulares en tu barrio. Abren el ${L.fechaCorta} y los que entran antes son profes fundadores (comisión mínima los primeros meses). Te dejo el enlace:`
       : `Mira esto: ClasUno, profes comprobados en tu barrio y la primera clase a prueba o gratis (según el profe). Abren el ${L.fechaCorta}; si te apuntas, te avisan antes:`;
     try { if (navigator.share) { await navigator.share({ title: 'ClasUno', text: texto, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(texto + ' ' + url); U.tostada('Enlace copiado: pégalo en WhatsApp'); }

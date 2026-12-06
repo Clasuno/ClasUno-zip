@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Zonas para la base de datos</title>
+<!-- No se publica. Saca la lista de zonas de web/assets/datos.js (ciudades y barrios de toda España) en SQL,
+     para meterlas en public.zones. Ábrelo en el navegador y copia el texto, o deja que lo haga
+     supabase/zonas-sql.ps1, que lo escribe en supabase/15-ciudades.sql.
+     Si se añaden zonas en datos.js, hay que volver a hacerlo y que Bruno lo ejecute: si una zona no está
+     en public.zones, los profes de esa zona no pueden guardar su ficha. -->
+<style>body{font:14px/1.4 ui-monospace,monospace;margin:20px}pre{white-space:pre-wrap}</style>
+</head>
+<body>
+<pre id="sql">Cargando…</pre>
+<script src="../web/assets/datos.js"></script>
+<script>
+  // Como en web/assets/supa.js (nombreZonaBD): tres municipios de Madrid se guardan con su nombre completo
+  const NOMBRE_BD = { rozas: 'Las Rozas de Madrid', pozuelo: 'Pozuelo de Alarcón', boadilla: 'Boadilla del Monte' };
+  const q = s => "'" + String(s).replace(/'/g, "''") + "'";
+  const filas = D.ZONAS.map(z => `(${q(NOMBRE_BD[z.id] || z.bd)}, ${z.lat.toFixed(4)}, ${z.lng.toFixed(4)}, ${q(D.ciudad(z.ciudad).nombre)})`);
+  const trozos = []; for (let i = 0; i < filas.length; i += 3) trozos.push('  ' + filas.slice(i, i + 3).join(', '));
+  document.getElementById('sql').textContent =
+    `-- ${D.CIUDADES.length} ciudades, ${D.ZONAS.length} zonas (sacado de web/assets/datos.js con supabase/zonas-sql.html)\n` +
+    'insert into public.zones (name, lat, lng, ciudad) values\n' + trozos.join(',\n') +
+    '\non conflict (name) do update set lat = excluded.lat, lng = excluded.lng, ciudad = excluded.ciudad;';
+</script>
+</body>
+</html>
