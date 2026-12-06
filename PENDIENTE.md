@@ -73,6 +73,10 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ## Lo que está hecho (todo en `main`)
 
+**La sala de clase online se abre en su propia pestaña (6-dic-2026)**
+- «Entrar a la clase» (panel) y «Probar la sala ahora» (portada) abren la sala en una pestaña aparte; la web sigue abierta en la suya. Si se vuelve a pulsar, se va a la misma pestaña de la sala, sin abrir otra.
+- Al salir, «Volver a ClasUno» cierra la pestaña de la sala y vuelve a la de la web. Si el navegador bloquea la pestaña nueva, o en la app del móvil, la sala se abre en la misma ventana, como antes.
+
 **Cada profe elige su primera clase (3-dic-2026)**
 - En el alta (paso «Precio») y en Mi perfil, el profe elige cómo es su primera clase con cada familia nueva: **a prueba** (como hasta ahora, si no encaja no se paga), **con descuento** (10, 20, 25, 30 o 50 %), **gratis** o **a precio normal** (sin clase de prueba). Por defecto, a prueba.
 - Se ve en su ficha (junto al precio y al reservar, con el precio ya rebajado), en su tarjeta del buscador («1ª clase gratis», «1ª clase −25 %»), en su mensaje de WhatsApp, en su cartel y en la vista previa al compartir su enlace.

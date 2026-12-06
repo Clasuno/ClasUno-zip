@@ -190,6 +190,22 @@
     pintar();
     return pintar;
   };
+  // Sala de clase online (enlaces con data-sala): se abre en su propia pestaña, fuera de la web, y la web sigue en la suya.
+  // Si la sala ya está abierta en otra pestaña, solo se trae al frente (no se corta la llamada).
+  // En la app nativa y en el iPhone con la web instalada se abre en la misma (fuera perderían la sesión).
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[data-sala]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (document.documentElement.classList.contains('app-nativa') || navigator.standalone === true) return;
+    e.preventDefault();
+    const w = window.open('', 'clasuno-sala');
+    if (!w) { location.href = a.href; return; } // el navegador ha bloqueado la pestaña: se entra aquí mismo
+    let ya = false;
+    try { const u = new URL(w.location.href), d = new URL(a.href, location.href); ya = u.pathname === d.pathname && u.search === d.search; } catch (x) {}
+    if (!ya) w.location.href = a.href;
+    w.focus();
+  });
+
   // Delegación: botones de favorito en cualquier página
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-fav]'); if (!b) return;

@@ -1220,7 +1220,7 @@ D.listo.then(async () => {
     const t = e.d.getTime(), ahora = Date.now();
     return ahora >= t - 15 * 60e3 && ahora <= t + ((e.minutos || 60) + 60) * 60e3;
   }
-  const botonSala = (e, sec) => salaAbierta(e) ? `<a class="boton ${sec ? 'sec' : ''} peq" href="${REAL ? 'clase.html?id=' + encodeURIComponent(e.id) : 'clase.html?demo=1'}">🎥 Entrar a la clase</a>` : '';
+  const botonSala = (e, sec) => salaAbierta(e) ? `<a class="boton ${sec ? 'sec' : ''} peq" data-sala href="${REAL ? 'clase.html?id=' + encodeURIComponent(e.id) : 'clase.html?demo=1'}" title="Se abre en una pestaña aparte">🎥 Entrar a la clase ↗</a>` : '';
 
   function detalleClase(e, pasada) {
     const fam = e.fam && FAMILIAS[e.fam];

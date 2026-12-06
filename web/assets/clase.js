@@ -498,8 +498,18 @@
     if (canal) { try { SUPA.sb.removeChannel(canal); } catch (e) {} canal = null; }
     [camTrack, micTrack, pantallaTrack].forEach(t => t && t.stop()); camTrack = micTrack = pantallaTrack = null;
     pararCrono(false);
-    if (mostrar) { ver('fin'); dingSale(); }
+    if (mostrar) { ver('fin'); dingSale(); if (webAbierta()) $('#finPanel').textContent = 'Cerrar y volver a ClasUno'; }
   }
+  // La sala se abre en su propia pestaña (enlaces data-sala, assets/comun.js). Si la pestaña de la web sigue abierta,
+  // «Ir a mi panel» y «Volver a ClasUno» cierran la sala y vuelven a ella; si no, se va aquí mismo.
+  const webAbierta = () => { try { return window.name === 'clasuno-sala' && !!window.opener && !window.opener.closed; } catch (e) { return false; } };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('#finPanel, #avisoBotones a, .cl-logo');
+    if (!a || !webAbierta()) return;
+    e.preventDefault();
+    try { window.opener.focus(); } catch (x) {}
+    window.close();
+  });
   const invitarEnlace = () => `${location.origin}${location.pathname}?demo=1&sala=${SALA.replace(/^demo-/, '')}`;
   async function copiarInvitacion() {
     const url = invitarEnlace();
