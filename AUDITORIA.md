@@ -63,12 +63,15 @@ Se trabaja por fases. Este archivo dice qué se encontró, qué está arreglado 
 - **Menos efectos:** el destello que cruza los botones queda solo en el botón principal, no en los secundarios ni en los pequeños.
 - **Colores sueltos de la paleta antigua** en el corrector pasan a las variables (`--tomate`, `--aviso`), así cambian bien con el tema.
 
-### Queda de la fase 2 (se hará con una cuenta de prueba abierta, para poder verlo)
-- **Mi panel:** solo se puede ver con una cuenta.
-  - Cambiar sus unos 30 emojis-icono por `U.icono(…)`.
-  - Unificar sus interruptores (hay 3 tamaños).
-  - Pasar a clases sus unos 200 estilos sueltos.
-  - Bajar sus halos de luz.
+### Mi panel (hecho el 7-dic-2026, falta verlo con una cuenta)
+- Hecho: 13 emojis-icono pasan a iconos de línea (`U.icono`), los interruptores tienen un solo tamaño (también en el buscador) y fuera los halos decorativos. El panel carga sin errores de código.
+- [ ] **Revisarlo con las cuentas de prueba abiertas** (familia y profe), en el ordenador y en el móvil, con los dos temas. Hay que mirar:
+  - los iconos nuevos: «Entrar a la clase», «Escribir el informe», «Contarlo», la cámara de la nota del examen, la zona y el candado de privacidad, el aviso de examen, online/en persona en las solicitudes y el icono de contacto;
+  - los interruptores: «Horario completo» y los avisos de Ajustes;
+  - el botón «Atrás» entre secciones y la tira del menú en el móvil (estas dos cosas son de la fase 1).
+- Los unos 200 estilos sueltos del panel se dejan como están a propósito: funcionan y pasarlos a clases no cambia nada a la vista.
+
+### Queda de la fase 2
 - **Estado vacío y selector de opciones:** una sola versión de cada uno. Hay que tocar el HTML de varias páginas.
 - **Cabecera con cuadrícula:** hoy está copiada en 7 páginas. Se ve igual en todas, así que solo es orden del código.
 
