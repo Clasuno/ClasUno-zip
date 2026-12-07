@@ -74,6 +74,13 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ## Lo que está hecho (todo en `main`)
 
+**Portada ordenada como lo vive una familia (7-dic-2026)**
+- Se probó un estilo «cuaderno» (letra a mano, notas de papel) y no gustó: se ha vuelto al diseño de antes.
+- Los apartados siguen ahora el camino de una familia: 01 Cómo funciona, 02 Asignaturas, 03 Profes comprobados, 04 Clase online, 05 Resumen de cada clase, 06 Precios; después un separador «Gratis para todas las familias» y 07 Corrector, 08 Plan de estudio, 09 Ayuda entre clases.
+- «Cómo funciona» tiene 4 pasos (Busca, Elige, Primera clase, Después) y cada uno lleva a su apartado. El paso 4 enseña un resumen de clase de muestra.
+- Índice fijo debajo de la cabecera (aparece al llegar a «Cómo funciona», marca el apartado en el que estás y lleva a cada uno). Lo crea el script del final de `index.html` a partir de los `<section data-indice="…">`.
+- Cada apartado lleva su número en verde con el total («03 / 09»). Si se añade o quita un apartado, cambiar el «09» en `.k-num::after` de `index.html`.
+
 **Toda España: primero la ciudad y luego la zona, con los km aproximados (6-dic-2026)**
 - 60 ciudades (todas las capitales de provincia, Ceuta, Melilla y Vigo, Gijón, Elche, Cartagena, Jerez, Marbella, Algeciras y Santiago) con unas 450 zonas: distritos y barrios en las grandes, y Centro, Norte, Sur, Este y Oeste en las pequeñas. Madrid tiene ahora sus 21 distritos y los municipios de alrededor. Lista y coordenadas en `web/assets/datos.js` (`D.CIUDADES`, `D.ZONAS`).
 - En todos los sitios donde se elige zona (buscador, portada, alta de profe, crear cuenta, Mi perfil, Ajustes, grupos y lista de espera) primero se elige la ciudad y luego salen sus zonas (`U.enlazarCiudad`, en `comun.js`). El plano se va a la ciudad elegida.
