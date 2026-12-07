@@ -723,7 +723,6 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
 .peli:not(.vivo) .peli-escenario,.peli:not(.vivo) .peli-pista,.peli:not(.vivo) .peli-desliza{display:none}
 .peli:not(.vivo) .peli-textos{display:grid;gap:36px;padding:72px 0}
 
-.peli.vivo{height:calc(var(--n) * 70svh + 100svh)}
 .peli-fija{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;padding-top:var(--cab-h);overflow:hidden;isolation:isolate}
 .peli.vivo .peli-fija{margin-top:calc(-1 * var(--cab-h))}
 .peli-fija>.envoltura{width:100%}
@@ -902,13 +901,66 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
 .e-dias .examen{border-color:color-mix(in srgb,var(--tomate) 60%,transparent)}
 .e-dias .examen i{background:var(--tomate);color:#fff}
 
+/* ---------- Entrada y salida de la presentación (7-dic-2026) ----------
+   · Portada: al bajar se aleja un poco y se apaga (--sal, de 0 a 1, lo pone pelicula.js), y la pantalla de la presentación entra inclinada.
+   · Final: la hoja «Y ahora, a tu ritmo» (#explora) sube por encima mientras la pantalla se aleja y se apaga (--fin, de 0 a 1).
+     A partir de ahí la web es normal: se baja libremente, sin pasos ni animaciones atadas al scroll.
+   · .ligero (móvil o equipo con poca potencia): sin desenfoques. .quieto (menos movimiento): sin desplazamientos, solo fundidos. */
+.portada-rejilla{transform-origin:50% 0;opacity:calc(1 - var(--sal,0) * .8);transform:translateY(calc(var(--sal,0) * -56px)) scale(calc(1 - var(--sal,0) * .04))}
+.portada-fondo{opacity:calc(1 - var(--sal,0) * .7)}
+.peli-escenario{opacity:calc(1 - var(--fin,0) * .85)}
+.peli.vivo .peli-escenario{transform:perspective(1600px) translateY(calc(var(--fin,0) * -10svh)) rotateY(calc(var(--giro,0) * 1deg)) rotateX(calc(var(--cabeceo,0) * 1deg + var(--fin,0) * 14deg)) scale(calc(var(--zoom,1) * (1 - var(--fin,0) * .2)))}
+.peli.vivo .peli-izq{opacity:calc(1 - var(--fin,0) * 1.6);transform:translateY(calc(var(--fin,0) * -60px))}
+.peli.vivo .peli-fija::before{opacity:calc(1 - var(--fin,0))}
+
+/* «Saltar presentación»: siempre a mano mientras dura */
+.peli-saltar{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 16px;margin-top:-8px;border-radius:999px;border:1px solid var(--linea-2);
+  font-size:14px;font-weight:600;color:var(--tinta-2);text-decoration:none;transition:color .2s,border-color .2s,background .2s}
+.peli-saltar .ico{width:16px;height:16px;transition:transform .2s}
+.peli-saltar:hover,.peli-saltar:focus-visible{color:var(--tinta);border-color:var(--peli-ac);background:color-mix(in srgb,var(--peli-ac) 10%,transparent)}
+.peli-saltar:hover .ico{transform:translateY(2px)}
+.peli:not(.vivo) .peli-saltar{display:none}
+
+/* La hoja que cierra la presentación: tapa la pantalla al subir y lleva a cada apartado */
+.peli-fin{position:relative;z-index:2;display:grid;align-items:center;padding:clamp(80px,10vw,128px) 0 clamp(56px,7vw,96px);background:var(--papel)}
+.peli.vivo .peli-fin{min-height:100svh;margin-top:calc(var(--n) * 70svh)}
+.peli-fin::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:36svh;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--papel) 92%)}
+.peli-fin>.envoltura{display:grid;gap:clamp(32px,4.5vw,56px);width:100%}
+.peli-fin-cab{max-width:820px}
+.peli-fin h2{margin-top:14px;font-size:clamp(40px,5.6vw,80px);line-height:1;letter-spacing:-.05em;text-wrap:balance;background:none;-webkit-text-fill-color:currentColor;color:var(--tinta)}
+.peli-fin h2 span{color:var(--butano)}
+.peli-fin-sub{margin-top:20px;max-width:36em;font-size:clamp(17px,1.4vw,20px);line-height:1.55;color:var(--tinta-2)}
+.peli-fin-acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.explora{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.explora a{--ac2:var(--ac,var(--butano));display:flex;align-items:center;gap:14px;min-height:64px;padding:14px 18px;border-radius:18px;border:1px solid var(--linea-2);background:var(--hoja);
+  color:var(--tinta);font-weight:600;text-decoration:none;transition:border-color .2s,background .2s,transform .25s var(--sal)}
+.explora a b{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--ac2)}
+.explora a small{padding:3px 8px;border-radius:999px;font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;background:color-mix(in srgb,var(--ac2) 16%,transparent);color:var(--ac2)}
+.explora a i{margin-left:auto;font-style:normal;color:var(--tinta-2);transition:transform .2s,color .2s}
+.explora a:hover,.explora a:focus-visible{border-color:var(--ac2);background:color-mix(in srgb,var(--ac2) 8%,var(--hoja));transform:translateY(-2px)}
+.explora a:hover i,.explora a:focus-visible i{transform:translateX(3px);color:var(--ac2)}
+
+/* Móvil y equipos con poca potencia: los mismos movimientos, sin desenfoques ni cristal (van más fluidos) */
+.peli.ligero .escena,.peli.ligero .sc,.peli.ligero .peli-txt h2 .pal,.peli.ligero.vivo .peli-txt{filter:none}
+.peli.ligero .flota{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--hoja-2)}
+/* Menos movimiento: las escenas y los textos se funden, sin desplazarse */
+.peli.quieto .escena,.peli.quieto .sc,.peli.quieto .peli-txt h2 .pal,.peli.quieto.vivo .peli-txt,.peli.quieto.vivo .peli-izq{transform:none;filter:none}
+.peli.quieto.vivo .peli-escenario{transform:none}
+.portada.quieto .portada-rejilla{transform:none}
+
 /* Móvil y tableta: texto arriba, pantalla debajo; la barra de abajo de la app ocupa su sitio */
 @media (max-width:1080px){
   .peli{--cab-h:60px}
   .peli-fija{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 @media (max-width:900px){
-  .peli.vivo{height:calc(var(--n) * 62svh + 100svh)}
+  .peli.vivo .peli-fin{margin-top:calc(var(--n) * 62svh)}
+  .peli-fin{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  .explora{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .explora a{min-height:56px;padding:10px 12px;gap:8px;font-size:14px;border-radius:14px;flex-wrap:wrap}
+  .explora a i{display:none}
+  .peli-izq{position:relative}
+  .peli-saltar{position:absolute;top:-4px;right:0;margin:0;padding:5px 10px 5px 12px;font-size:12.5px}
   .peli-rejilla{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:14px;padding-top:14px}
   .peli-izq{gap:12px}
   .peli-pildora,.peli-desliza{display:none!important}
@@ -994,26 +1046,10 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
     </div>
   </section>
 
-  <!-- 2. Garantías: cinta sin fin (la segunda copia es solo para que no se corte) -->
-  <section class="franja-confianza" aria-label="Por qué ClasUno">
-    <div class="cinta" style="--dur:46s">
-      <ul class="cinta-pista confianza">
-        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><b>Comprobados en persona</b><span>Videollamada y títulos revisados antes de publicar a cada profe.</span></li>
-        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9.5 15 1.8 1.8 3.4-3.4"/></svg></span><b>Primera clase a prueba o gratis</b><span>Lo elige cada profe: a prueba, gratis o con descuento.</span></li>
-        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 7.2A6.5 6.5 0 1 0 17.5 16.8"/><path d="M4.5 10.5h8M4.5 13.5h8"/></svg></span><b>Sin cuotas</b><span>Buscar y escribir es gratis. Solo pagas las clases.</span></li>
-        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><b>En tu barrio u online</b><span>Profes de tu zona, en cualquier ciudad de España, en casa o por videollamada.</span></li>
-        <li class="dup" aria-hidden="true"><span class="c-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><b>Comprobados en persona</b><span>Videollamada y títulos revisados antes de publicar a cada profe.</span></li>
-        <li class="dup" aria-hidden="true"><span class="c-ico"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9.5 15 1.8 1.8 3.4-3.4"/></svg></span><b>Primera clase a prueba o gratis</b><span>Lo elige cada profe: a prueba, gratis o con descuento.</span></li>
-        <li class="dup" aria-hidden="true"><span class="c-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M17.5 7.2A6.5 6.5 0 1 0 17.5 16.8"/><path d="M4.5 10.5h8M4.5 13.5h8"/></svg></span><b>Sin cuotas</b><span>Buscar y escribir es gratis. Solo pagas las clases.</span></li>
-        <li class="dup" aria-hidden="true"><span class="c-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><b>En tu barrio u online</b><span>Profes de tu zona, en cualquier ciudad de España, en casa o por videollamada.</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- «ClasUno en 1 minuto»: una pantalla fija que avanza con el scroll como un vídeo, un paso por cada scroll
+  <!-- 2. «Así funciona ClasUno»: una pantalla fija que avanza con el scroll, como un vídeo (sin saltos ni bloqueos)
        (assets/pelicula.js). Cada .peli-txt va con su .escena del mismo orden. Dentro de cada escena, .sc aparece
        entre --a y --b del avance de su paso (0 → 1); .tecleo se escribe y .traza se dibuja. -->
-  <section class="peli" id="pelicula" aria-label="ClasUno en un minuto">
+  <section class="peli" id="pelicula" aria-label="Así funciona ClasUno">
     <div class="peli-fija">
       <div class="envoltura peli-rejilla">
         <div class="peli-izq">
@@ -1038,6 +1074,7 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
           </div>
           <div class="peli-pista" role="group" aria-label="Pasos"></div>
           <p class="peli-desliza" aria-hidden="true"><span class="raton"><i></i></span>Baja para ver cada paso</p>
+          <a class="peli-saltar" href="#explora">Saltar presentación<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
         </div>
 
         <div class="peli-escenario" aria-hidden="true">
@@ -1132,6 +1169,35 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
         </div>
         </div>
       </div>
+    </div>
+    <!-- Cierre: esta hoja sube por encima de la pantalla (que se aleja y se apaga) y da paso a la web normal.
+         Los apartados los pone el script del índice, al final de la página. -->
+    <div class="peli-fin" id="explora">
+      <div class="envoltura">
+        <div class="peli-fin-cab">
+          <p class="kicker aparece"><span class="punto-vivo" aria-hidden="true"></span>Y ahora, a tu ritmo</p>
+          <h2 class="aparece" style="--retraso:.08s">Todo ClasUno, <span>a un clic.</span></h2>
+          <p class="peli-fin-sub aparece" style="--retraso:.16s">Ve directo al apartado que quieras y míralo con calma, o empieza ya a buscar profe.</p>
+          <p class="peli-fin-acc aparece" style="--retraso:.24s"><a class="boton" href="buscar.html">Buscar profe</a><a class="boton sec" href="#corrector">Probar el corrector gratis</a></p>
+        </div>
+        <nav class="explora aparece" style="--retraso:.3s" aria-label="Ir a un apartado" data-apartados></nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- Garantías, ya en la web normal: cinta sin fin (la segunda copia es solo para que no se corte) -->
+  <section class="franja-confianza" aria-label="Por qué ClasUno">
+    <div class="cinta" style="--dur:46s">
+      <ul class="cinta-pista confianza">
+        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><b>Comprobados en persona</b><span>Videollamada y títulos revisados antes de publicar a cada profe.</span></li>
+        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9.5 15 1.8 1.8 3.4-3.4"/></svg></span><b>Primera clase a prueba o gratis</b><span>Lo elige cada profe: a prueba, gratis o con descuento.</span></li>
+        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 7.2A6.5 6.5 0 1 0 17.5 16.8"/><path d="M4.5 10.5h8M4.5 13.5h8"/></svg></span><b>Sin cuotas</b><span>Buscar y escribir es gratis. Solo pagas las clases.</span></li>
+        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><b>En tu barrio u online</b><span>Profes de tu zona, en cualquier ciudad de España, en casa o por videollamada.</span></li>
+        <li class="dup" aria-hidden="true"><span class="c-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><b>Comprobados en persona</b><span>Videollamada y títulos revisados antes de publicar a cada profe.</span></li>
+        <li class="dup" aria-hidden="true"><span class="c-ico"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9.5 15 1.8 1.8 3.4-3.4"/></svg></span><b>Primera clase a prueba o gratis</b><span>Lo elige cada profe: a prueba, gratis o con descuento.</span></li>
+        <li class="dup" aria-hidden="true"><span class="c-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M17.5 7.2A6.5 6.5 0 1 0 17.5 16.8"/><path d="M4.5 10.5h8M4.5 13.5h8"/></svg></span><b>Sin cuotas</b><span>Buscar y escribir es gratis. Solo pagas las clases.</span></li>
+        <li class="dup" aria-hidden="true"><span class="c-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><b>En tu barrio u online</b><span>Profes de tu zona, en cualquier ciudad de España, en casa o por videollamada.</span></li>
+      </ul>
     </div>
   </section>
 
@@ -1905,6 +1971,19 @@ D.listo.then(() => {
     a.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b>${s.dataset.indice.replace(/[<&]/g, '')}`;
     caja.append(a);
   });
+  // Los mismos apartados, en la hoja que cierra la presentación (#explora): uno por tarjeta, con «Gratis» desde el corrector
+  const explora = document.querySelector('[data-apartados]');
+  if (explora) {
+    let gratis = false;
+    secs.forEach((s, i) => {
+      if (s.id === 'corrector') gratis = true;
+      const a = document.createElement('a'); a.href = '#' + s.id;
+      const ac = getComputedStyle(s).getPropertyValue('--ac').trim(); if (ac) a.style.setProperty('--ac', ac);
+      a.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b><span></span>${gratis ? '<small>Gratis</small>' : ''}<i aria-hidden="true">→</i>`;
+      a.querySelector('span').textContent = s.dataset.indice;
+      explora.append(a);
+    });
+  }
   document.body.append(nav);
   const enlaces = [...caja.querySelectorAll('a')], cab = document.querySelector('.cab');
   let activo = -2, pendiente = false;

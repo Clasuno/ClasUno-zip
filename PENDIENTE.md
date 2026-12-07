@@ -76,6 +76,12 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ## Lo que está hecho (todo en `main`)
 
+**Inicio en dos ritmos: presentación con el scroll y luego web normal (7-dic-2026)**
+- **Orden:** portada (buscador) → «Así funciona ClasUno» (8 pasos) → hoja «Todo ClasUno, a un clic» (`#explora`) → franja de garantías → lanzamiento → los 9 apartados de siempre. No se ha quitado nada: solo se ha movido la franja de garantías detrás de la presentación.
+- **Entrada:** al bajar, la portada se aleja y se apaga poco a poco mientras entra la pantalla inclinada.
+- **Sin saltos:** el scroll ya no se recoloca solo. Cada paso tiene un tramo en el que la escena se queda quieta y la transición va entre uno y otro. «Saltar presentación» lleva directo a `#explora`; las rayas llevan a cada paso.
+- **Salida:** la hoja `#explora` sube por encima mientras la pantalla se aleja y se apaga. Tiene «Buscar profe», «Probar el corrector gratis» y una tarjeta por apartado (las pone el script del índice). Desde ahí, web normal con el índice de arriba.
+- **Móvil y equipos con poca potencia** (`.ligero`): sin desenfoques ni cristal. **Menos movimiento** (`.quieto`): solo fundidos, sin desplazamientos.
 **Portada: «Así funciona ClasUno», 8 pasos que avanzan con el scroll (7-dic-2026)**
 - Justo debajo de la portada, una pantalla fija enseña en 8 pasos todo lo que ofrecemos (buscar, profes comprobados, primera clase a prueba, en casa u online, resumen de cada clase, grupos, corrector y plan de estudio). Cada scroll lleva al paso siguiente y la escena se va montando como un vídeo. No parece un reproductor (sin play ni tiempo): el scroll se suaviza y mueve una «cámara» 3D, un cursor que hace clic, tarjetas flotantes y cada pieza de la pantalla; las palabras del título se encienden una a una. Abajo, 8 rayitas para saltar a un paso.
 - Textos y escenas en `index.html` (`#pelicula`, estilo en «Así funciona ClasUno»); el movimiento en `assets/pelicula.js`. Para cambiar un paso: su `.peli-txt` y su `.escena` van en el mismo orden.

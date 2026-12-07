@@ -4,19 +4,27 @@
      El estilo está en index.html, «Así funciona ClasUno».
    · La «cámara» (--giro, --cabeceo, --zoom) se mueve entre pasos y se queda quieta en cada uno.
    · Un cursor recorre la pantalla y hace clic; en la pizarra, un boli dibuja la curva; en el grupo, el precio baja.
-   · Cada scroll lleva a un paso: al soltar, la página se coloca en el siguiente (o en el anterior si se sube). */
+   · El scroll es siempre libre (nada salta ni se bloquea): cada paso tiene un tramo en el que se queda quieto y la
+     transición va entre uno y otro, así que se avanza «paso a paso» sin forzar la página.
+   · Al entrar, la portada se aleja (--sal en .portada); al final, la hoja #explora sube tapando la pantalla (--fin)
+     y empieza la web normal. «Saltar presentación» lleva directo a esa hoja.
+   · .ligero (móvil o poca potencia) quita los desenfoques; .quieto (menos movimiento) deja solo fundidos. */
 (() => {
   const sec = document.getElementById('pelicula'); if (!sec) return;
   const $$ = s => [...sec.querySelectorAll(s)];
   const textos = $$('.peli-txt'), escenas = $$('.escena'), flotas = $$('.flota'), n = escenas.length;
   const pista = sec.querySelector('.peli-pista'), url = sec.querySelector('.peli-url'), escenario = sec.querySelector('.peli-escenario');
-  const pantalla = sec.querySelector('.peli-pantalla'), cursor = sec.querySelector('.peli-cursor');
+  const pantalla = sec.querySelector('.peli-pantalla'), cursor = sec.querySelector('.peli-cursor'), fin = sec.querySelector('.peli-fin');
+  const portada = document.getElementById('portada'), rejilla = portada && portada.querySelector('.portada-rejilla');
   const quieto = !!(window.MOV && MOV.quieto) || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const LISTA = .62; // a qué parte de cada paso está su escena completa (y donde se para la página)
+  const LISTA = .62; // a qué parte de cada paso está su escena completa (ahí se queda quieta un rato)
+  const QUIETO = .2;  // parte del tramo de cada paso, a cada lado, en la que la escena no se mueve
   const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const sm = x => { x = cl(x); return x * x * (3 - 2 * x); };
   const pon = (el, k, v) => el.style.setProperty(k, typeof v === 'number' ? v.toFixed(4) : v);
   sec.classList.add('vivo'); sec.style.setProperty('--n', n);
+  const ligero = matchMedia('(max-width: 900px), (pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+  sec.classList.toggle('ligero', ligero); sec.classList.toggle('quieto', quieto); if (portada) portada.classList.toggle('quieto', quieto);
 
   // Títulos palabra a palabra (la última, en el color del paso)
   textos.forEach(t => {
@@ -89,9 +97,19 @@
     grupo.querySelector('[data-barra]').style.transform = `scaleX(${factor.toFixed(4)})`;
   }
 
-  const rango = () => { const ini = sec.getBoundingClientRect().top + scrollY; return { ini, largo: Math.max(1, sec.offsetHeight - innerHeight) }; };
-  const posDe = i => { const { ini, largo } = rango(); return Math.round(ini + (i + LISTA) * largo / n); };
-  const avance = () => { const { ini, largo } = rango(); return (scrollY - ini) / largo * n; }; // sin recortar: negativo antes de llegar
+  // Cada paso ocupa un tramo de scroll igual (el margen de arriba de la hoja final, dividido entre los pasos)
+  let tramo = 1;
+  const medir = () => { tramo = Math.max(1, parseFloat(getComputedStyle(fin).marginTop) / n); };
+  const ini = () => sec.getBoundingClientRect().top + scrollY;
+  const posDe = i => Math.round(ini() + (i + LISTA) * tramo);
+  const avance = () => (scrollY - ini()) / tramo; // sin recortar: negativo antes de llegar
+  // Del scroll a la historia: en cada paso, un tramo quieto antes y después de la escena completa; entre medias, la transición.
+  // Antes del primer paso y después del último, tal cual.
+  const historia = p => {
+    const q = p - LISTA; if (q <= 0 || q >= n - 1 || quieto) return p;
+    const j = Math.floor(q), r = q - j;
+    return LISTA + j + (r < QUIETO ? 0 : r > 1 - QUIETO ? 1 : sm((r - QUIETO) / (1 - 2 * QUIETO)));
+  };
 
   let actual = -1;
   function pintar(ps) {
@@ -132,11 +150,20 @@
     }
   }
 
+  // Entrada y salida: la portada se aleja al bajar y, al final, la pantalla se aleja mientras sube la hoja de cierre (sin suavizar: van pegadas al scroll)
+  function bordes() {
+    if (rejilla && !quieto) { const r = rejilla.getBoundingClientRect(); pon(portada, '--sal', r.top < 0 ? cl(-r.top / (r.height * .75)) : 0); }
+    const f = cl(1 - fin.getBoundingClientRect().top / innerHeight);
+    pon(sec, '--fin', quieto ? 0 : sm(f));
+  }
+
   // Suavizado: el avance que se pinta (ps) persigue al del scroll (p)
-  let ps = avance(), corriendo = false, tAnt = 0;
+  medir();
+  let ps = historia(avance()), corriendo = false, tAnt = 0;
   function bucle(ahora) {
     const dt = Math.min(64, ahora - (tAnt || ahora - 16)); tAnt = ahora;
-    const p = avance();
+    bordes();
+    const p = historia(avance());
     ps = quieto ? p : ps + (p - ps) * (1 - Math.exp(-dt / 90));
     if (Math.abs(p - ps) < .0004) ps = p;
     pintar(ps);
@@ -144,28 +171,12 @@
   }
   const pedir = () => { if (!corriendo) { corriendo = true; requestAnimationFrame(bucle); } };
 
-  // Un paso por scroll: al soltar, colocarse en el paso siguiente o en el anterior según hacia dónde se ha movido
-  let ultimo = null, tParado, mio = false, tocando = false;
-  const irA = i => { ultimo = i; mio = true; scrollTo({ top: posDe(i), behavior: quieto ? 'auto' : 'smooth' }); };
-  function alParar() {
-    if (tocando) return;
-    if (mio) { mio = false; return; }
-    const p = avance();
-    if (p < 0) { ultimo = -1; return; }   // por encima: al bajar, va al paso 1
-    if (p > n) { ultimo = n; return; }    // por debajo: al subir, va al último
-    if (ultimo === null) ultimo = cl(Math.round(p - LISTA), 0, n - 1);
-    const d = p - (ultimo + LISTA);
-    if (Math.abs(d) < .04) return;
-    const obj = d > 0 ? ultimo + Math.max(1, Math.round(d)) : ultimo - Math.max(1, Math.round(-d));
-    if (obj < 0 || obj > n - 1) { ultimo = obj < 0 ? -1 : n; return; } // al principio o al final se sale sin frenar
-    irA(obj);
-  }
-  addEventListener('scroll', () => { pedir(); clearTimeout(tParado); tParado = setTimeout(alParar, 150); }, { passive: true });
-  addEventListener('touchstart', () => { tocando = true; }, { passive: true });
-  addEventListener('touchend', () => { tocando = false; clearTimeout(tParado); tParado = setTimeout(alParar, 220); }, { passive: true });
-  addEventListener('resize', pedir);
+  // Las rayas llevan a su paso (el scroll del usuario nunca se corrige solo)
+  const irA = i => scrollTo({ top: posDe(i), behavior: quieto ? 'auto' : 'smooth' });
+  addEventListener('scroll', pedir, { passive: true });
+  addEventListener('resize', () => { medir(); pedir(); });
   // Al cambiar entre tema claro y oscuro cambian los colores de los pasos
   new MutationObserver(() => { leerColores(); pintar(ps); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   pista.addEventListener('click', e => { const c = e.target.closest('.peli-cap'); if (c) irA(+c.dataset.i); });
-  pintar(ps);
+  bordes(); pintar(ps);
 })();
