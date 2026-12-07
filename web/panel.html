@@ -1528,6 +1528,8 @@ D.listo.then(async () => {
     const pintar = () => {
       animar = entra;
       $('#vista').innerHTML = `<div class="vista${entra ? ' recien' : ''}">${VISTAS[rol][v]()}</div>`; animar = false;
+      // Al abrir otra sección se empieza por arriba (si no, desde abajo de Ajustes, «Mis grupos» se abría enseñando solo el pie)
+      if (entra && !sinAnim && scrollY > 0) scrollTo(0, 0);
       DESPUES[v] && DESPUES[v]();
       if (entra) { const vv = $('#vista .vista'); clearTimeout(tRecien); tRecien = setTimeout(() => vv.classList.remove('recien'), 1800); if (window.MOV) MOV.refrescar($('#vista')); }
     };
@@ -2368,7 +2370,7 @@ D.listo.then(async () => {
       ${sec('cuenta', 'Tu cuenta', `<form id="ajCuenta" class="campos-aj">
           <label class="campo"><span>Nombre</span><input class="entrada" name="nombre" value="${v(c.first_name)}" maxlength="60" autocomplete="given-name" required></label>
           <label class="campo"><span>Apellidos</span><input class="entrada" name="apellidos" value="${v(c.last_name)}" maxlength="80" autocomplete="family-name"></label>
-          ${esProfe ? '' : `<label class="campo"><span>Tu ciudad</span><select class="entrada" data-ciudad data-vacia="Sin barrio"></select></label><label class="campo"><span>Tu barrio <span class="suave">(para enseñarte profes y grupos cerca, y a cuántos km están)</span></span><select class="entrada" name="zona" data-valor="${v(c.zona || '')}"><option value="">Sin barrio</option></select></label>`}
+          ${esProfe ? '' : `<label class="campo"><span>Tu ciudad</span><select class="entrada" data-ciudad data-vacia="Sin barrio"></select></label><label class="campo"><span>Tu barrio <span class="opcional">opcional</span></span><select class="entrada" name="zona" data-valor="${v(c.zona || '')}"><option value="">Sin barrio</option></select><p class="ayuda">Para enseñarte profes y grupos cerca, y a cuántos km están.</p></label>`}
           <p class="ancho"><button class="boton">Guardar</button></p></form>`, esProfe ? 'Tu nombre sale en tu ficha de profe. El resto de tu perfil público se cambia en «Mi perfil».' : 'Los profes ven tu nombre y la inicial de tu apellido, nunca tu correo.')}
 
       ${esProfe ? sec('perfil', 'Perfil y cobros', `<p>Tu perfil está ${MI_PERFIL ? `<b>${(ESTADO_PERFIL[MI_PERFIL.estado] || { t: MI_PERFIL.estado }).t.toLowerCase()}</b>` : 'sin crear'}. Ahí cambias foto, asignaturas, precio, horario y puedes ponerlo en pausa.</p>
