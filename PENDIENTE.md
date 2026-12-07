@@ -69,11 +69,15 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] **Clases online: canal privado.** El canal de Supabase de la sala lleva el identificador de la clase, imposible de adivinar. Para cerrarlo del todo, usar los canales privados de Realtime con reglas en `realtime.messages` (Bruno, con un SQL nuevo en `supabase/`).
 - [ ] **App en App Store y Google Play:** cuentas de Apple Developer (99 $/año) y Google Play (25 $), y conectar Codemagic. Pasos en `app/LEEME.md`.
 - [ ] **Verificación de profes más profesional**, tipo Uber, con un proveedor de identidad. Aparcada a propósito: de momento va por correo.
+- [ ] **Decidir qué hacer con el análisis de la competencia** (`COMPETENCIA.md`, 7-dic-2026). Su top 5: pagos «cero sorpresas» al montar Stripe (nada se renueva solo, clases del bono que no caducan); certificado para menores obligatorio, con fecha y renovación anual (hoy el alta lo pone como «opcional ahora» y `ayuda.html` promete revisarlo cada año sin que haya nada que lo haga); campaña para fichar profes de otras plataformas; activar la IA y enseñar el informe de cada clase en la publicidad; atención con personas y grupos como alternativa a la academia.
 - [ ] **Si cambiáis la fecha de apertura:** cambiarla en `LANZA` (`web/assets/supa.js`) y en `supabase/10-reservas-tras-apertura.sql`, y volver a ejecutar ese SQL.
 
 ---
 
 ## Lo que está hecho (todo en `main`)
+
+**Análisis de la competencia (7-dic-2026)**
+- `COMPETENCIA.md`: Superprof, Tusclasesparticulares, Classgap, Apprentus (Apprendo no existe en España), Preply, GoStudent, Smartick, Cronoshare (Habitissimo ya no tiene clases), Wallapop y Milanuncios, y las academias. Recoge sus 11 puntos débiles con fuentes (OCU, Trustpilot, App Store, GoWork, Glassdoor), qué hace ya ClasUno para cada uno y un top 5 de acciones.
 
 **Grupos: sin clases mientras solo haya una familia (7-dic-2026)**
 - Se puede crear un grupo y estar dentro siendo el único alumno (chat, ajustes, invitar), pero no hay clases de grupo ni se pueden añadir clases extra hasta que entra otra familia. El grupo, el calendario y el panel lo explican y ofrecen «Reservar clase individual».
