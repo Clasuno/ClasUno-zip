@@ -530,7 +530,7 @@ main{overflow-x:clip}
 .hechos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:48px}
 .hechos .hoja{padding:26px 22px 28px;overflow:hidden}
 .hechos .hoja>*{position:relative;z-index:1}
-.hechos b{display:block;font-weight:600;font-size:clamp(34px,3.4vw,46px);line-height:1.05;letter-spacing:-.05em;margin-bottom:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hechos b{display:block;font-weight:600;font-size:clamp(30px,2.9vw,42px);line-height:1.05;letter-spacing:-.05em;margin-bottom:14px;font-variant-numeric:tabular-nums;text-wrap:balance}
 .hechos b .flecha{color:var(--tinta-2);font-weight:400}
 .hechos p{color:var(--tinta-2);font-size:15px;line-height:1.5}
 .hechos .destacado{background:radial-gradient(90% 80% at 0% 0%,color-mix(in srgb,var(--butano) 14%,transparent),transparent 70%),linear-gradient(180deg,var(--hoja-2),var(--hoja));border-color:color-mix(in srgb,var(--butano) 25%,var(--linea))}
@@ -583,7 +583,8 @@ main{overflow-x:clip}
 .k-num{background:var(--butano);color:var(--butano-t);border-color:var(--butano);font-weight:600;padding:4px 9px}
 .k-num::after{content:" / 09";opacity:.6;font-weight:500}
 .oscura .k-num{background:#8FDDB8;color:#04130C;border-color:#8FDDB8}
-section[data-indice],#gratis{scroll-margin-top:96px}
+section[data-indice],#gratis{scroll-margin-top:40px}
+#asignaturas{padding-top:96px!important}
 
 /* Los 4 pasos */
 .pasos-c li{min-width:0}
@@ -638,6 +639,69 @@ section[data-indice],#gratis{scroll-margin-top:96px}
 .indice-sep{flex:none;margin:0 6px 0 10px;padding-left:14px;border-left:1px solid var(--linea-2);font-size:12px;font-weight:650;color:var(--butano);white-space:nowrap}
 @media (max-width:1080px){.indice .envoltura{height:46px}.indice a{font-size:13px;padding:6px 10px}}
 @media (prefers-reduced-motion:reduce){.indice{transition:none}}
+/* ---------- Apartados con color propio (7-dic-2026) ----------
+   Cada <section data-indice> tiene su color (--ac). Dentro del apartado, el verde de marca (--butano) pasa a ser ese color:
+   etiqueta, palabra clave del título, botones y marcas. Arriba de cada apartado, el script del final pone .marca-sec
+   (número grande, línea que crece y nombre «Asignaturas · 2 de 9»). Entre apartados, el color se funde, sin cortes. */
+#como-funciona{--ac:#3DD598}
+#asignaturas{--ac:#8DB0F5}
+#seguridad{--ac:#5EEAD4}
+#clases-online{--ac:#B79CFF}
+#resumen{--ac:#8FDDB8}
+#precios{--ac:#F5CE52}
+#corrector{--ac:#FF8A6B}
+#plan{--ac:#7DD3FC}
+#entre-clases{--ac:#F0ABFC}
+:root[data-theme="light"] #como-funciona{--ac:#0B6B4C}
+:root[data-theme="light"] #asignaturas{--ac:#2F5AA8}
+:root[data-theme="light"] #seguridad{--ac:#0F766E}
+:root[data-theme="light"] #clases-online{--ac:#6D4BD8}
+:root[data-theme="light"] #precios{--ac:#A16207}
+:root[data-theme="light"] #corrector{--ac:#C2410C}
+:root[data-theme="light"] #plan{--ac:#0369A1}
+:root[data-theme="light"] #entre-clases{--ac:#9333EA}
+section[data-indice]:not(#resumen):not(#como-funciona){--butano:var(--ac);--butano-2:color-mix(in srgb,var(--ac) 78%,#fff);--butano-claro:color-mix(in srgb,var(--ac) 15%,var(--papel));--brillo:color-mix(in srgb,var(--ac) 40%,transparent)}
+:root[data-theme="light"] section[data-indice]:not(#resumen):not(#como-funciona){--butano-2:color-mix(in srgb,var(--ac) 80%,#000);--butano-claro:color-mix(in srgb,var(--ac) 10%,#fff);--brillo:color-mix(in srgb,var(--ac) 22%,transparent)}
+section[data-indice] .kicker .k-num{display:none}
+
+/* Fondo: una luz del color del apartado, que se enciende al entrar; los bordes se funden con el negro */
+section[data-indice]{position:relative;isolation:isolate}
+section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(55% 42% at var(--gx,82%) 16%,color-mix(in srgb,var(--ac) 15%,transparent),transparent 72%)}
+#asignaturas,#clases-online,#precios,#plan{--gx:14%}
+:root[data-theme="light"] section[data-indice]::before{opacity:.7}
+.sec-seguridad,.sec-corrector,.oscura{border-top:0!important;border-bottom:0!important}
+.sec-seguridad::after,.sec-corrector::after,.oscura::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(var(--papel),transparent 160px),linear-gradient(0deg,var(--papel),transparent 160px)}
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion:no-preference){
+    section[data-indice]::before{animation:luzEntra linear both;animation-timeline:view();animation-range:entry 5% entry 85%}
+    .marca-linea i{animation:lineaCrece linear both;animation-timeline:view();animation-range:entry 30% cover 30%}
+  }
+}
+@keyframes luzEntra{from{opacity:0;transform:scale(.75) translateY(40px)}}
+@keyframes lineaCrece{from{transform:scaleX(0)}}
+
+/* Cabecera de cada apartado: «02 ———— Asignaturas · 2 de 9» */
+.marca-sec{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;align-items:end;gap:clamp(14px,2.2vw,28px);margin-bottom:clamp(30px,4vw,52px)}
+.marca-n{font-size:clamp(64px,8.5vw,128px);font-weight:700;letter-spacing:-.07em;line-height:.78;font-variant-numeric:tabular-nums;padding-right:.04em;
+  background:linear-gradient(180deg,var(--ac) 10%,color-mix(in srgb,var(--ac) 18%,transparent) 105%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  transform:translateY(30%);opacity:0;transition:transform 1s var(--sal),opacity .7s}
+.marca-linea{position:relative;height:2px;margin-bottom:.55em;border-radius:2px;background:color-mix(in srgb,var(--ac) 16%,transparent);overflow:hidden}
+.marca-linea i{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,var(--ac),color-mix(in srgb,var(--ac) 30%,transparent));transform-origin:0 50%;box-shadow:0 0 14px var(--ac)}
+.marca-t{display:grid;justify-items:end;gap:3px;padding-bottom:.2em;text-align:right}
+.marca-t b{font-size:clamp(16px,1.5vw,20px);font-weight:650;letter-spacing:-.02em;color:var(--tinta);white-space:nowrap}
+.marca-t small{font-family:var(--mono);font-size:12px;color:var(--ac);letter-spacing:.04em}
+.oscura .marca-t b{color:var(--tiza)}
+.marca-sec.visto .marca-n,.marca-sec:not(.aparece) .marca-n{transform:none;opacity:1}
+.marca-sec.aparece{opacity:1;transform:none;filter:none}
+@media (max-width:600px){.marca-sec{grid-template-columns:auto 1fr;row-gap:12px}.marca-linea{grid-column:1/-1;grid-row:2;margin:0}.marca-t{align-self:end}}
+@media (prefers-reduced-motion:reduce){.marca-n{transform:none;opacity:1;transition:none}}
+
+/* El índice de arriba se pinta del color de cada apartado */
+.indice a.activo{background:var(--ac,var(--butano));color:var(--papel)}
+.indice a:not(.activo):hover{color:var(--ac,var(--tinta))}
+
 </style>
 </head>
 <body>
@@ -1472,11 +1536,21 @@ D.listo.then(() => {
 (() => {
   const secs = [...document.querySelectorAll('section[data-indice]')];
   if (!secs.length) return;
-  const nav = document.createElement('nav'); nav.className = 'indice'; nav.id = 'indice'; nav.setAttribute('aria-label', 'Apartados de la página');
+  // Cabecera de cada apartado: número grande, línea y «Nombre · 2 de 9» (el estilo, en «Apartados con color propio»)
+  secs.forEach((s, i) => {
+    const m = document.createElement('div');
+    m.className = 'envoltura marca-sec aparece'; m.setAttribute('aria-hidden', 'true');
+    m.innerHTML = `<span class="marca-n">${String(i + 1).padStart(2, '0')}</span><span class="marca-linea"><i></i></span><span class="marca-t"><b></b><small>${i + 1} de ${secs.length}</small></span>`;
+    m.querySelector('b').textContent = s.dataset.indice;
+    s.prepend(m);
+  });
+  if (window.MOV && MOV.refrescar) MOV.refrescar();
+  const nav =document.createElement('nav'); nav.className = 'indice'; nav.id = 'indice'; nav.setAttribute('aria-label', 'Apartados de la página');
   const caja = document.createElement('div'); caja.className = 'envoltura'; nav.append(caja);
   secs.forEach((s, i) => {
     if (s.id === 'corrector') { const sep = document.createElement('span'); sep.className = 'indice-sep'; sep.textContent = 'Gratis'; caja.append(sep); }
     const a = document.createElement('a'); a.href = '#' + s.id;
+    const ac = getComputedStyle(s).getPropertyValue('--ac').trim(); if (ac) a.style.setProperty('--ac', ac);
     a.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b>${s.dataset.indice.replace(/[<&]/g, '')}`;
     caja.append(a);
   });

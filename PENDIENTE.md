@@ -79,7 +79,8 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - Los apartados siguen ahora el camino de una familia: 01 Cómo funciona, 02 Asignaturas, 03 Profes comprobados, 04 Clase online, 05 Resumen de cada clase, 06 Precios; después un separador «Gratis para todas las familias» y 07 Corrector, 08 Plan de estudio, 09 Ayuda entre clases.
 - «Cómo funciona» tiene 4 pasos (Busca, Elige, Primera clase, Después) y cada uno lleva a su apartado. El paso 4 enseña un resumen de clase de muestra.
 - Índice fijo debajo de la cabecera (aparece al llegar a «Cómo funciona», marca el apartado en el que estás y lleva a cada uno). Lo crea el script del final de `index.html` a partir de los `<section data-indice="…">`.
-- Cada apartado lleva su número en verde con el total («03 / 09»). Si se añade o quita un apartado, cambiar el «09» en `.k-num::after` de `index.html`.
+- Cada apartado tiene su propio color (verde, azul, turquesa, morado, amarillo, naranja, celeste, rosa) y empieza con una cabecera grande: número («03»), una línea que se dibuja al bajar y «Comprobados · 3 de 9». Al pasar de un apartado a otro cambia la luz de fondo, sin rayas duras. El índice se pinta del color del apartado en el que estás.
+- Los colores están en el bloque «Apartados con color propio» de `index.html` (`#seguridad{--ac:…}`, también para el tema claro). Las cabeceras y el total las pone solo el script del final, así que añadir o quitar un apartado no obliga a tocar números.
 
 **Toda España: primero la ciudad y luego la zona, con los km aproximados (6-dic-2026)**
 - 60 ciudades (todas las capitales de provincia, Ceuta, Melilla y Vigo, Gijón, Elche, Cartagena, Jerez, Marbella, Algeciras y Santiago) con unas 450 zonas: distritos y barrios en las grandes, y Centro, Norte, Sur, Este y Oeste en las pequeñas. Madrid tiene ahora sus 21 distritos y los municipios de alrededor. Lista y coordenadas en `web/assets/datos.js` (`D.CIUDADES`, `D.ZONAS`).
