@@ -68,11 +68,15 @@
   function descifrar(n) {
     const final = n.dataset.texto || n.textContent; n.dataset.texto = final;
     if (quieto) { n.textContent = final; return; }
-    n.setAttribute('aria-label', final); n.classList.add('descifrando');
+    // El lector de pantalla lee el texto final (oculto a la vista); las letras que cambian quedan fuera de su alcance
+    n.classList.add('descifrando');
+    const esc = c => c.replace(/[<&]/g, m => m === '<' ? '&lt;' : '&amp;');
+    n.innerHTML = `<span class="oculto">${esc(final)}</span><span class="descifra-vista" aria-hidden="true"></span>`;
+    const vista = n.lastChild;
     const t0 = performance.now(), dur = +(n.dataset.duracion || 900 + final.length * 25);
     const paso = t => {
       const p = Math.min(1, (t - t0) / dur), hechas = Math.floor(p * final.length);
-      n.innerHTML = [...final].map((c, i) => i < hechas || c === ' ' ? c.replace(/[<&]/g, m => m === '<' ? '&lt;' : '&amp;')
+      vista.innerHTML = [...final].map((c, i) => i < hechas || c === ' ' ? esc(c)
         : `<span class="cifra">${SIGNOS[(Math.random() * SIGNOS.length) | 0]}</span>`).join('');
       if (p < 1) raf(paso); else { n.textContent = final; n.classList.remove('descifrando'); }
     };

@@ -55,6 +55,16 @@ export function ponerProfe(html, p, id) {
     html = html.replace(/<meta property="og:image:width"[^>]*>/, '').replace(/<meta property="og:image:height"[^>]*>/, '');
   }
   html = html.replace(/(<meta property="og:description"[^>]*>)/, '$1\n<meta property="og:url" content="' + esc(url) + '"><link rel="canonical" href="' + esc(url) + '">');
+  // Datos para Google (schema.org): la clase particular que ofrece este profe, con su precio y su zona.
+  // Son los mismos datos que enseña la ficha a todo el mundo; no se añade nada privado.
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'Service', name: titulo, serviceType: 'Clases particulares', url, description: texto,
+    provider: { '@type': 'Person', name: nombre, jobTitle: 'Profe particular', ...(foto ? { image: foto } : {}), ...(p.headline ? { description: corta(p.headline, 160) } : {}) },
+    broker: { '@type': 'Organization', name: 'ClasUno', url: WEB },
+    ...(p.zone ? { areaServed: { '@type': 'Place', name: corta(p.zone, 80) } } : {}),
+    ...(precio ? { offers: { '@type': 'Offer', price: precio.toFixed(2), priceCurrency: 'EUR', description: 'Precio por hora de clase' } } : {})
+  };
+  html = html.replace('</head>', '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>\n</head>');
   return html;
 }
 

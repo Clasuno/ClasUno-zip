@@ -80,7 +80,8 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - Fase 1 hecha: volver al profe o al grupo tras confirmar el correo, errores claros y con enlace (sin conexión, correo sin confirmar, cuenta que ya existe), barra «Pedir clase» en la ficha del profe en el móvil, «Atrás» dentro de Mi panel, filtros del buscador en la dirección, estrellas y sombras legibles en el tema claro, «Saltar al contenido», `robots.txt`, `sitemap.xml` y direcciones canónicas.
 - Fase 2 hecha: una escala de redondeos y de títulos para toda la web, deslizador, botón rojo y botón de WhatsApp comunes, iconos de línea en vez de emojis (buscador, profe, grupos), destello solo en el botón principal.
 - Fases 3 y 4 hechas: el alta de profe guarda un borrador, pedir clase sin cuenta recuerda la clase elegida, Grupos enseña primero los grupos abiertos (y vuelve a cargar: tenía un error), botón para ver la contraseña, barrio opcional y corrector de deberes más arriba en el móvil.
-- [ ] Lo que queda (revisar Mi panel con las cuentas de prueba, aviso de correo ya registrado en el paso 1 del alta, carga del mapa y de la letra más ligera, pruebas con cuentas reales): por orden en `AUDITORIA.md`.
+- Fase 5 hecha: el plano se carga solo cuando se ve, fotos más ligeras en el móvil, huella de seguridad en las librerías de fuera, datos para Google en cada ficha de profe y textos animados legibles con lector de pantalla.
+- [ ] Lo que queda (revisar Mi panel con las cuentas de prueba, aviso de correo ya registrado en el paso 1 del alta, fase 6 de pruebas con cuentas reales): por orden en `AUDITORIA.md`.
 
 **Buscador de la portada, más fácil de ver (7-dic-2026)**
 - Cada campo (Asignatura, Curso, Ciudad, Barrio o zona) es una casilla con su icono, que se pone en verde al elegir algo. En el móvil estrecho, cada campo es una fila entera para que se lea todo.

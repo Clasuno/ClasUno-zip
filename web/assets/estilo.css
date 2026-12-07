@@ -1181,3 +1181,9 @@ svg.ico-txt{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.2em;f
 .ver-clave:hover,.ver-clave:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 8%,transparent)}
 .ver-clave svg.ico-ver{width:20px;height:20px}
 label.campo>.clave-caja{margin-bottom:0}
+
+/* Plano mientras se carga (mapa.js lo carga solo cuando se ve) y si falla la carga */
+.mapa-caja.mapa-cargando{background:linear-gradient(100deg,var(--papel-2) 30%,color-mix(in srgb,var(--papel-2) 70%,var(--linea)) 50%,var(--papel-2) 70%) 0 0/300% 100%;animation:mapa-carga 1.6s linear infinite}
+@keyframes mapa-carga{to{background-position:-150% 0}}
+.mapa-error{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:20px;color:var(--tinta-2);font-size:14px}
+@media (prefers-reduced-motion:reduce){.mapa-caja.mapa-cargando{animation:none}}

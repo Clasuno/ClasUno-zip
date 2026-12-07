@@ -95,13 +95,17 @@ Se trabaja por fases. Este archivo dice qué se encontró, qué está arreglado 
 - **Mi panel de familia:** el menú tiene 12 secciones. Se pueden juntar Pagos, Cupones y Ajustes en «Cuenta». Mejor hacerlo cuando revisemos el panel con las cuentas de prueba.
 - **Apellidos opcionales:** decisión vuestra. Hoy son obligatorios.
 
-### Fase 5 · Técnica
-- **Cargar el mapa (Leaflet) solo cuando se ve.** Hoy frena la carga del inicio, el buscador y el perfil.
-- **Letra (Google Fonts):** servirla desde la propia web o cargarla sin bloquear la página.
-- **Fotos del inicio y de «Dar clases»:** ponerles medidas y versiones de varios tamaños (`srcset`), para que la página no salte al cargar y sea más ligera en el móvil.
-- **Librerías de fuera:** añadirles `integrity` y `defer`.
-- Datos para Google en cada ficha de profe (Person y Service), desde `netlify/edge-functions/ficha-profe.js`.
-- El texto animado «descifrado» se lee mal con lector de pantalla: hay que darle una copia oculta del texto final.
+### Fase 5 · Hecho (7-dic-2026): técnica
+- **El plano (Leaflet) se carga solo cuando va a verse.** Antes se descargaba en el inicio, el buscador, la ficha del profe y el alta aunque no se mirara. Ahora el inicio no lo descarga nunca (salvo al buscar con tus palabras) y en el buscador del móvil espera a «Ver plano». Mientras llega, se ve un hueco gris animado; si falla la conexión, sale «No se ha podido cargar el plano» con un botón «Reintentar». Está en `web/assets/mapa.js`.
+- **Fotos del inicio y de «Dar clases» en varios tamaños** (`srcset`): el móvil baja la versión pequeña. Por ejemplo, la foto de «Dar clases» pasa de 1800 a 800 píxeles de ancho en el móvil.
+- **Librerías de fuera con huella de seguridad** (`integrity`): Supabase, el plano y el código QR del cartel. Si alguien cambiara esos archivos en el servidor de origen, el navegador no los ejecutaría. Llevan `?sri=1` en la dirección para no chocar con las copias antiguas que guarda la app.
+- **Datos para Google en cada ficha de profe** (schema.org: clase particular, profe, zona y precio), en `netlify/edge-functions/ficha-profe.js`. Solo se ven cuando Netlify esté conectado a GitHub (pendiente de Bruno).
+- **Texto «descifrado»:** el lector de pantalla lee la frase entera desde el principio, no las letras que van cambiando.
+- **Alta de profe:** el plano del paso 5 marca la zona si ya estaba elegida (por ejemplo, al recuperar el borrador).
+
+### Fase 5 · Lo que no se ha tocado y por qué
+- **La letra (Google Fonts)** se sigue cargando igual. Cargarla «sin bloquear» haría que las letras cambiaran de forma en cada página durante un instante. La app ya la guarda en el móvil, así que desde la segunda visita no se descarga.
+- **`defer` en las librerías:** no se pone, porque el código de cada página las necesita en orden. Ya están al final de la página, así que no frenan lo que se ve.
 
 ### Fase 6 · Pruebas
 - Probar con cuentas reales:

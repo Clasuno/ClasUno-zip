@@ -15,7 +15,6 @@
 <meta property="og:image:alt" content="ClasUno para profes: da clases a cinco minutos de casa"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
@@ -315,11 +314,10 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
 </main>
 
 <script src="assets/datos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js?sri=1" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
 <script src="assets/uno.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="assets/mapa.js"></script>
 <script>
 (() => {
@@ -420,6 +418,8 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     if (mapa) return;
     mapa = crearMapa($('#mapaAlta'), { id: 'a', profes: [], sinOnline: true, elegirZona: true, botonesZoom: true, ciudad: CZ.ciudad(),
       onZona: id => { CZ.poner(id); ponerZona(id); } });
+    // Si la zona ya estaba elegida (por ejemplo, al recuperar el borrador), el plano la marca al crearse
+    if (est.zona) ponerZona(est.zona);
   };
   $('#modo').onclick = e => {
     const b = e.target.closest('button'); if (!b) return; est.modo = b.dataset.m;

@@ -69,7 +69,7 @@
   document.head.prepend(s);
 })();
 
-window.crearMapa = function (caja, op = {}) {
+const crearMapaYa = function (caja, op = {}) {
   const D = window.D;
   caja.classList.add('mapa-caja');
   caja.innerHTML = '<div class="mapa-lienzo"></div>';
@@ -242,4 +242,47 @@ window.crearMapa = function (caja, op = {}) {
   }).observe(caja);
   filtrar(() => true);
   return { filtrar, foco, zona, zoom, ciudad, contar: () => visibles.size, mapa, abrir, cerrar };
+};
+
+// La librería del plano (Leaflet, unos 150 KB) se carga solo cuando un plano va a verse en pantalla,
+// en vez de en cada visita. Mientras llega, lo que se le pide al plano (filtrar, zona, zoom…) se apunta y se hace después.
+// «?sri=1» y la huella (integrity) comprueban que el archivo es el original; si cambiara, no se ejecuta.
+const LEAFLET = {
+  js: ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js?sri=1', 'sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO'],
+  css: ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css?sri=1', 'sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb']
+};
+let cargaLeaflet = null;
+const cargarLeaflet = () => cargaLeaflet || (cargaLeaflet = new Promise((ok, mal) => {
+  if (window.L && window.L.map) return ok();
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = LEAFLET.css[0]; css.integrity = LEAFLET.css[1]; css.crossOrigin = 'anonymous';
+  document.head.appendChild(css);
+  const js = document.createElement('script');
+  js.src = LEAFLET.js[0]; js.integrity = LEAFLET.js[1]; js.crossOrigin = 'anonymous';
+  js.onload = () => ok(); js.onerror = () => { cargaLeaflet = null; js.remove(); mal(new Error('No se ha podido cargar el plano')); };
+  document.head.appendChild(js);
+}));
+
+window.crearMapa = function (caja, op = {}) {
+  if (window.L && window.L.map) return crearMapaYa(caja, op);
+  caja.classList.add('mapa-caja', 'mapa-cargando');
+  const cola = [];
+  let real = null;
+  const plano = { contar: () => real ? real.contar() : 0 };
+  ['filtrar', 'foco', 'zona', 'zoom', 'ciudad', 'abrir', 'cerrar'].forEach(n => { plano[n] = (...a) => real ? real[n](...a) : cola.push([n, a]); });
+  const arrancar = () => cargarLeaflet().then(() => {
+    caja.classList.remove('mapa-cargando');
+    real = crearMapaYa(caja, op); plano.mapa = real.mapa;
+    cola.splice(0).forEach(([n, a]) => real[n](...a));
+  }).catch(() => {
+    caja.classList.remove('mapa-cargando');
+    caja.innerHTML = '<div class="mapa-error"><p>No se ha podido cargar el plano.</p><button class="boton sec peq" type="button">Reintentar</button></div>';
+    caja.querySelector('button').onclick = () => { caja.innerHTML = ''; caja.classList.add('mapa-cargando'); arrancar(); };
+  });
+  // Empieza a cargar un poco antes de que el plano entre en pantalla (y no lo hace si está escondido)
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); arrancar(); } }, { rootMargin: '600px 0px' });
+    io.observe(caja);
+  } else arrancar();
+  return plano;
 };
