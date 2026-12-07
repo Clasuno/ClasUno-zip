@@ -49,29 +49,34 @@ Se trabaja por fases. Este archivo dice qué se encontró, qué está arreglado 
 - La mascota Uno se cargaba dos veces en el inicio, Kids, Entrar, alta de profe y Juegos. Ahora una.
 - **Uso sin conexión:** la app guarda también los iconos de Android, la página de confirmar y la foto de ejemplo del corrector (`sw.js`, versión 30).
 
+## Fase 2 · Hecho (7-dic-2026): sistema de diseño
+- **Una sola escala de redondeos** en `estilo.css`: `--r-xs` 8 · `--r-peq` 12 · `--r-med` 16 · `--r` 18 · `--r-gran` 24 · `--r-pil` píldora. Unos 370 redondeos de todas las páginas usan ya estas variables (antes había 23 valores sueltos). Las cajas grandes de 26 a 32 px pasan a 24: más sobrio. Solo se han dejado a propósito la barra de abajo del móvil, el sobre de «Mira tu correo» y las tarjetas de Kids, que es más juguetona.
+- **Títulos con la misma escala.**
+  - `--t-cabecera`: el título grande de Ayuda, Legal, Cómo se paga, Dar clases, Kids, Corregir deberes y Lanzamiento. Antes llegaba a 104–128 px, más grande que el del inicio; ahora, como mucho, igual que el inicio (78 px). También con la misma separación entre letras.
+  - `--t-bloque`: los títulos de bloque dentro de una página (antes había cinco tamaños distintos).
+  - Las ventanas del panel usan `--t-seccion`, como todas las demás.
+- **Piezas comunes en `estilo.css`:**
+  - el deslizador (`.rango`, antes copiado en tres páginas; Kids pone sus colores encima);
+  - el botón de acciones sin vuelta atrás (`.boton.rojo`: era ámbar en un grupo y rojo en el panel; ahora siempre rojo);
+  - el botón de WhatsApp (`.boton.wa`, antes copiado en dos páginas).
+- **Iconos de línea en vez de emojis** en el buscador, las tarjetas de profe, la ficha del profe y los grupos (📍🔒🌍💻🤝🎁). Se pintan con `U.icono('pin')` desde `comun.js` (también hay candado, mundo, portátil, regalo, prueba, cámara, micro y vídeo, listos para el panel).
+- **Menos efectos:** el destello que cruza los botones queda solo en el botón principal, no en los secundarios ni en los pequeños.
+- **Colores sueltos de la paleta antigua** en el corrector pasan a las variables (`--tomate`, `--aviso`), así cambian bien con el tema.
+
+### Queda de la fase 2 (se hará con una cuenta de prueba abierta, para poder verlo)
+- **Mi panel:** solo se puede ver con una cuenta.
+  - Cambiar sus unos 30 emojis-icono por `U.icono(…)`.
+  - Unificar sus interruptores (hay 3 tamaños).
+  - Pasar a clases sus unos 200 estilos sueltos.
+  - Bajar sus halos de luz.
+- **Estado vacío y selector de opciones:** una sola versión de cada uno. Hay que tocar el HTML de varias páginas.
+- **Cabecera con cuadrícula:** hoy está copiada en 7 páginas. Se ve igual en todas, así que solo es orden del código.
+
 ---
 
 ## Lo que queda, por fases
 
-### Fase 2 · Sistema de diseño (todo en `estilo.css`, una vez para todas las páginas)
-1. **Escalas únicas.**
-   - Bordes redondeados: 8 / 12 / 18 / 24 / píldora. Hoy hay 23 valores distintos.
-   - Títulos de cabecera: todas las páginas con `--t-pagina`. Algunas páginas secundarias tienen títulos más grandes que el inicio.
-   - Espaciado de las cabeceras.
-2. **Componentes repetidos en varias páginas, que pasan a uno solo:**
-   - selector de opciones (10 versiones);
-   - deslizador de precio (4 copias);
-   - interruptor (3 tamaños);
-   - estado vacío (6);
-   - cabecera de página con cuadrícula (7 copias);
-   - botón de «peligro» (dos colores distintos con el mismo nombre);
-   - burbuja de WhatsApp (3 copias).
-3. **Iconos.** Unos 100 emojis hacen de icono (📍🔒🎥📷…) y se cambian por los iconos de línea de la web. Queda un solo juego de iconos, con un solo grosor.
-4. **Menos efectos.**
-   - El brillo que barre los botones, solo en los botones principales.
-   - Como mucho un borde animado por pantalla.
-   - Menos halos de luz dentro del panel.
-5. Quitar del panel los estilos sueltos dentro del HTML (unos 200) y pasarlos a clases.
+### Fase 2 · Lo que falta: ver arriba, «Queda de la fase 2»
 
 ### Fase 3 y 4 · Rediseño y experiencia
 - **Alta de profe:**

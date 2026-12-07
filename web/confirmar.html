@@ -14,7 +14,7 @@
 /* ---------- Confirmar el correo o escribir el código: tarjeta negra con halo ---------- */
 .conf{position:relative;max-width:500px;margin:0 auto;padding:clamp(40px,9vh,100px) 16px 100px}
 .conf.halo::before{inset:-5% max(-40%,calc((100% - 100vw) / 2 + 40px)) 20%}
-.conf .hoja{padding:clamp(24px,5vw,38px);border-radius:26px;box-shadow:var(--sombra-alta)}
+.conf .hoja{padding:clamp(24px,5vw,38px);border-radius:var(--r-gran);box-shadow:var(--sombra-alta)}
 /* Cada vez que cambia lo de dentro, entra en cascada */
 #caja>*{animation:entraConf .7s var(--sal) both}
 #caja>:nth-child(2){animation-delay:.06s}#caja>:nth-child(3){animation-delay:.12s}#caja>:nth-child(4){animation-delay:.18s}#caja>:nth-child(n+5){animation-delay:.24s}
@@ -26,7 +26,7 @@
 .conf .boton.grande:disabled{opacity:.85}
 .conf .boton.grande:disabled::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor;animation:corrGira .7s linear infinite}
 /* El icono: llega con un pequeño salto y se dibuja */
-.conf .icono{position:relative;width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--butano-claro);color:var(--butano);margin-bottom:20px;
+.conf .icono{position:relative;width:64px;height:64px;border-radius:var(--r-gran);display:grid;place-items:center;background:var(--butano-claro);color:var(--butano);margin-bottom:20px;
   box-shadow:0 0 0 1px color-mix(in srgb,var(--butano) 28%,transparent),0 16px 40px -18px var(--brillo);animation:iconoLlega .8s var(--rebote) both!important}
 .conf .icono svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .conf .icono svg>*{stroke-dasharray:1;stroke-dashoffset:1;animation:trazoConf .9s .25s var(--sal) forwards}
@@ -46,7 +46,7 @@
 .conf .codigo{position:relative;margin-top:22px}
 .conf .codigo input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:text;z-index:1;border:0}
 .cajas{display:flex;gap:8px;justify-content:space-between}
-.cajas span{flex:1;min-width:0;aspect-ratio:5/6;display:grid;place-items:center;border-radius:14px;border:1px solid var(--linea-2);background:color-mix(in srgb,var(--papel-2) 70%,var(--hoja));box-shadow:var(--filo);
+.cajas span{flex:1;min-width:0;aspect-ratio:5/6;display:grid;place-items:center;border-radius:var(--r-med);border:1px solid var(--linea-2);background:color-mix(in srgb,var(--papel-2) 70%,var(--hoja));box-shadow:var(--filo);
   font-family:var(--mono);font-size:clamp(22px,6vw,30px);font-weight:500;font-variant-numeric:tabular-nums;transition:border-color .2s,box-shadow .3s var(--sal),background .2s}
 .cajas span.llena{border-color:color-mix(in srgb,var(--butano) 50%,var(--linea-2));animation:cifraEntra .35s var(--rebote)}
 .cajas span.activa{border-color:var(--butano);box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 18%,transparent),0 0 24px -6px var(--brillo)}
@@ -58,7 +58,7 @@
 @keyframes cifraEntra{from{transform:translateY(6px) scale(.85);opacity:.3}}
 @keyframes cursor{50%{opacity:0}}
 @keyframes sacudeCod{25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
-.conf .error:not(:empty){margin-top:14px;padding:10px 14px;border-radius:12px;color:var(--tomate);background:color-mix(in srgb,var(--tomate) 10%,transparent);border:1px solid color-mix(in srgb,var(--tomate) 28%,transparent);animation:entraConf .35s var(--sal)}
+.conf .error:not(:empty){margin-top:14px;padding:10px 14px;border-radius:var(--r-peq);color:var(--tomate);background:color-mix(in srgb,var(--tomate) 10%,transparent);border:1px solid color-mix(in srgb,var(--tomate) 28%,transparent);animation:entraConf .35s var(--sal)}
 .conf .otra{margin-top:24px;padding-top:18px;border-top:1px solid var(--linea);font-size:14.5px;color:var(--tinta-2)}
 .conf .otra button{font-size:14.5px}
 .conf label.campo{margin-top:18px}

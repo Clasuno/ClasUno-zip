@@ -25,7 +25,7 @@
 .rejilla{position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:.5;
   background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);background-size:56px 56px;
   -webkit-mask-image:radial-gradient(ellipse 60% 80% at 15% 0%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse 60% 80% at 15% 0%,#000 10%,transparent 75%)}
-.cab-legal h1{font-size:clamp(46px,8vw,120px);letter-spacing:-.066em;line-height:.93;margin-top:22px}
+.cab-legal h1{font-size:var(--t-cabecera);letter-spacing:-.058em;line-height:.96;margin-top:22px}
 .punto-h1{display:inline-block;width:.15em;height:.15em;border-radius:50%;background:var(--tomate);margin-left:.05em;box-shadow:0 0 30px color-mix(in srgb,var(--tomate) 60%,transparent)}
 .partido .punto-h1{transform:scale(0);transition:transform .8s var(--rebote) .6s}
 .partido.palabras-ver .punto-h1{transform:scale(1)}
@@ -47,7 +47,7 @@
 .texto p{font-size:17px;line-height:1.72;color:color-mix(in srgb,var(--tinta) 82%,var(--tinta-2))}
 .texto p b{color:var(--tinta)}
 .texto p+p{margin-top:14px}
-.pendiente{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--aviso) 12%,transparent);border:1px dashed color-mix(in srgb,var(--aviso) 70%,transparent);border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.5;margin-bottom:clamp(32px,4vw,48px)}
+.pendiente{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--aviso) 12%,transparent);border:1px dashed color-mix(in srgb,var(--aviso) 70%,transparent);border-radius:var(--r-med);padding:14px 16px;font-size:14.5px;line-height:1.5;margin-bottom:clamp(32px,4vw,48px)}
 .pendiente::before{content:"!";flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--aviso);color:var(--papel);font-weight:800;font-size:13px;margin-top:1px}
 .hueco-dato{font-family:var(--mono);background:var(--papel-2);border:1px solid var(--linea-2);border-radius:6px;padding:1px 7px;font-size:14px;white-space:nowrap}
 @media (max-width:800px){

@@ -26,7 +26,7 @@
 :root[data-theme="light"] .cab-profes .cab-foto{opacity:.2;filter:grayscale(1)}
 .halo-caja{position:absolute;left:-10%;top:-20%;width:min(1000px,140vw);height:100%;z-index:-1;pointer-events:none}
 .cab-profes .envoltura{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:48px;align-items:center}
-.cab-profes h1{font-size:clamp(46px,7.6vw,116px);letter-spacing:-.064em;line-height:.93;margin-top:22px;max-width:11ch}
+.cab-profes h1{font-size:var(--t-cabecera);letter-spacing:-.058em;line-height:.96;margin-top:22px;max-width:11ch}
 .punto-h1{display:inline-block;width:.15em;height:.15em;border-radius:50%;background:var(--tomate);margin-left:.05em;box-shadow:0 0 30px color-mix(in srgb,var(--tomate) 60%,transparent)}
 .partido .punto-h1{transform:scale(0);transition:transform .8s var(--rebote) .8s}
 .partido.palabras-ver .punto-h1{transform:scale(1)}
@@ -34,10 +34,10 @@
 .cab-profes .ctas{margin-top:34px;display:flex;gap:12px;flex-wrap:wrap}
 /* Avisos de cobro: entran uno detrás de otro y el último late */
 .cobros{position:relative;display:grid;gap:12px;justify-items:end}
-.cobro{display:flex;align-items:center;gap:12px;width:min(360px,100%);padding:14px 16px;border-radius:18px;border:1px solid var(--linea-2);
+.cobro{display:flex;align-items:center;gap:12px;width:min(360px,100%);padding:14px 16px;border-radius:var(--r);border:1px solid var(--linea-2);
   background:color-mix(in srgb,var(--hoja) 78%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--sombra-alta)}
 .cobro:nth-child(2){margin-right:28px}.cobro:nth-child(3){margin-right:6px}
-.cobro .ico{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--butano-claro);color:var(--butano)}
+.cobro .ico{flex:none;width:38px;height:38px;border-radius:var(--r-peq);display:grid;place-items:center;background:var(--butano-claro);color:var(--butano)}
 .cobro .ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cobro div{flex:1;min-width:0;line-height:1.3}
 .cobro b{display:block;font-size:14.5px}
@@ -67,16 +67,7 @@
 .calc label.campo>span{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14.5px;color:var(--tinta-2);font-weight:500}
 .calc label.campo>span b{font-family:var(--mono);font-size:17px;color:var(--tinta);font-weight:600;transition:color .2s}
 .calc label.campo:focus-within>span b{color:var(--butano)}
-/* Barra deslizante con el tramo relleno en verde (la página pone --p) */
-input[type=range].rango{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:6px 0 0;cursor:pointer}
-input[type=range].rango::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--butano) var(--p,50%),var(--linea-2) var(--p,50%))}
-input[type=range].rango::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--butano) var(--p,50%),var(--linea-2) var(--p,50%))}
-input[type=range].rango::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--placa);border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 35%,transparent),0 4px 12px color-mix(in srgb,var(--sombra-c) 35%,transparent);transition:transform .25s var(--rebote),box-shadow .25s}
-input[type=range].rango::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--placa);border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 35%,transparent),0 4px 12px color-mix(in srgb,var(--sombra-c) 35%,transparent)}
-input[type=range].rango:hover::-webkit-slider-thumb{transform:scale(1.1)}
-input[type=range].rango:active::-webkit-slider-thumb{transform:scale(1.22);box-shadow:0 0 0 8px color-mix(in srgb,var(--butano) 25%,transparent),0 4px 12px color-mix(in srgb,var(--sombra-c) 35%,transparent)}
-input[type=range].rango:focus-visible{outline:none}
-input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--butano),0 4px 12px color-mix(in srgb,var(--sombra-c) 35%,transparent)}
+/* Barra deslizante: estilos comunes en estilo.css (.rango); la página pone --p */
 .calc .ayuda{margin-top:22px;padding-top:16px;border-top:1px dashed var(--linea-2)}
 /* Resultado */
 .resultado{position:relative;overflow:hidden;isolation:isolate;padding:clamp(22px,3vw,34px)!important;display:flex;flex-direction:column}
@@ -87,7 +78,7 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
 .ganancia-fila{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-top:12px}
 .ganancia{font-size:clamp(60px,8vw,108px);font-weight:650;letter-spacing:-.06em;line-height:.9;color:var(--butano);font-variant-numeric:tabular-nums;text-shadow:0 0 50px var(--brillo);transition:transform .35s var(--rebote)}
 .resultado.sube .ganancia{transform:scale(1.035)}
-.delta{display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;padding:5px 11px;border-radius:99px;font-size:13.5px;font-weight:600;background:var(--butano-claro);color:var(--butano);border:1px solid color-mix(in srgb,var(--butano) 30%,transparent)}
+.delta{display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;padding:5px 11px;border-radius:var(--r-pil);font-size:13.5px;font-weight:600;background:var(--butano-claro);color:var(--butano);border:1px solid color-mix(in srgb,var(--butano) 30%,transparent)}
 .delta.pop{animation:deltaPop .5s var(--rebote)}
 @keyframes deltaPop{from{transform:translateY(6px) scale(.85);opacity:.3}}
 #explica{margin-top:14px}

@@ -29,13 +29,13 @@
 .acceso-cab{display:flex;justify-content:center}
 .acceso-cab .punto-vivo{width:7px;height:7px}
 /* La tarjeta */
-.tarjeta-acceso{position:relative;padding:clamp(22px,4.6vw,38px);border-radius:26px;box-shadow:var(--sombra-alta)}
+.tarjeta-acceso{position:relative;padding:clamp(22px,4.6vw,38px);border-radius:var(--r-gran);box-shadow:var(--sombra-alta)}
 .acceso-col.halo::before{inset:-10% -30% 10%;opacity:.95}
 /* Pestañas: una píldora clara que se desliza de una a otra */
-.pestanas{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;border:1px solid var(--linea-2);background:color-mix(in srgb,var(--papel-2) 80%,transparent);margin-bottom:28px;box-shadow:var(--filo)}
-.pestanas::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--placa);box-shadow:0 6px 20px -8px color-mix(in srgb,var(--tinta) 45%,transparent);transition:transform .55s var(--rebote)}
+.pestanas{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:var(--r-pil);border:1px solid var(--linea-2);background:color-mix(in srgb,var(--papel-2) 80%,transparent);margin-bottom:28px;box-shadow:var(--filo)}
+.pestanas::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:var(--r-pil);background:var(--placa);box-shadow:0 6px 20px -8px color-mix(in srgb,var(--tinta) 45%,transparent);transition:transform .55s var(--rebote)}
 .pestanas:has([data-t="alta"][aria-selected="true"])::before{transform:translateX(100%)}
-.pestanas button{position:relative;z-index:1;border:0;background:transparent;padding:11px 10px;border-radius:999px;font-weight:600;font-size:15px;letter-spacing:-.01em;color:var(--tinta-2);transition:color .35s var(--sal)}
+.pestanas button{position:relative;z-index:1;border:0;background:transparent;padding:11px 10px;border-radius:var(--r-pil);font-weight:600;font-size:15px;letter-spacing:-.01em;color:var(--tinta-2);transition:color .35s var(--sal)}
 .pestanas button:hover{color:var(--tinta)}
 .pestanas button[aria-selected="true"]{color:var(--placa-t)}
 /* Cambio de modo: el formulario nuevo entra desenfocado y se enfoca */
@@ -48,7 +48,7 @@
 /* Al escribir, la etiqueta del campo se enciende */
 .tarjeta-acceso .campo>span{transition:color .25s}
 .tarjeta-acceso .campo:focus-within>span{color:var(--butano)}
-.tarjeta-acceso .entrada{border-radius:14px;padding:13px 16px}
+.tarjeta-acceso .entrada{border-radius:var(--r-med);padding:13px 16px}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .olvido{margin-top:12px;text-align:right}
 .olvido .enlace-btn{font-weight:500;font-size:14px;color:var(--tinta-2);text-decoration-color:var(--linea-2)}
@@ -60,11 +60,11 @@
 .pie-acceso{margin-top:18px;font-size:14px;color:var(--tinta-2);text-align:center}
 .pie-acceso a,.sub-acceso a,.acepto a{color:var(--tinta);text-decoration-color:var(--linea-2);text-underline-offset:3px;transition:color .2s}
 .pie-acceso a:hover,.sub-acceso a:hover,.acepto a:hover{color:var(--butano)}
-.tarjeta-acceso .error:not(:empty){margin-top:14px;padding:10px 14px;border-radius:12px;color:var(--tomate);background:color-mix(in srgb,var(--tomate) 10%,transparent);border:1px solid color-mix(in srgb,var(--tomate) 28%,transparent);animation:sacude .45s var(--sal)}
+.tarjeta-acceso .error:not(:empty){margin-top:14px;padding:10px 14px;border-radius:var(--r-peq);color:var(--tomate);background:color-mix(in srgb,var(--tomate) 10%,transparent);border:1px solid color-mix(in srgb,var(--tomate) 28%,transparent);animation:sacude .45s var(--sal)}
 @keyframes sacude{0%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
 /* Quién eres: tarjetas que se encienden en verde al elegir */
 .quien{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
-.quien label{position:relative;display:grid;gap:2px;align-content:start;border:1px solid var(--linea-2);border-radius:16px;padding:14px 14px 14px 44px;cursor:pointer;background:color-mix(in srgb,var(--papel-2) 70%,var(--hoja));transition:border-color .25s,background .25s,box-shadow .35s var(--sal),transform .25s var(--sal)}
+.quien label{position:relative;display:grid;gap:2px;align-content:start;border:1px solid var(--linea-2);border-radius:var(--r-med);padding:14px 14px 14px 44px;cursor:pointer;background:color-mix(in srgb,var(--papel-2) 70%,var(--hoja));transition:border-color .25s,background .25s,box-shadow .35s var(--sal),transform .25s var(--sal)}
 .quien label:hover{border-color:color-mix(in srgb,var(--tinta) 30%,var(--linea-2));transform:translateY(-2px)}
 .quien label::before{content:"";position:absolute;left:15px;top:16px;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--linea-2);transition:border-color .25s,box-shadow .4s var(--rebote),background .25s}
 .quien label:has(input:checked){border-color:var(--butano);background:color-mix(in srgb,var(--butano-claro) 70%,var(--hoja));box-shadow:0 0 0 1px var(--butano),0 12px 30px -16px var(--brillo)}
@@ -76,7 +76,7 @@
 /* ClasUno Kids: ocupa toda la fila, con el amarillo de Kids */
 .quien .quien-kids{grid-column:1/-1;display:flex;gap:12px;align-items:center;background:color-mix(in srgb,var(--sol) 9%,var(--hoja));border-color:color-mix(in srgb,var(--sol) 40%,var(--linea-2))}
 .quien .quien-kids::before{top:50%;margin-top:-9px}
-.quien-kids b i{font-style:normal;background:var(--sol);color:#2A2200;border-radius:99px;padding:1px 8px;font-size:13px;margin-left:2px}
+.quien-kids b i{font-style:normal;background:var(--sol);color:#2A2200;border-radius:var(--r-pil);padding:1px 8px;font-size:13px;margin-left:2px}
 .quien .quien-kids:has(input:checked){background:color-mix(in srgb,var(--k-cielo) 14%,var(--hoja));border-color:var(--k-cielo);box-shadow:0 0 0 1px var(--k-cielo),0 12px 30px -16px var(--k-cielo)}
 .quien .quien-kids:has(input:checked)::before{border-color:var(--k-cielo);background:var(--k-cielo)}
 .mini-uno{flex:none;width:52px;margin:-4px 0}
@@ -84,7 +84,7 @@
 .titulo-hijos .suave{font-weight:400}
 .hijo{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;animation:entraH .5s var(--rebote) both}
 @keyframes entraH{from{opacity:0;transform:translateY(-10px) scale(.97)}}
-.quitar{border:1px solid var(--linea-2);background:var(--papel-2);color:var(--tinta-2);border-radius:14px;width:48px;height:49px;font-size:20px;transition:background .2s,color .2s,border-color .2s,transform .3s var(--sal)}
+.quitar{border:1px solid var(--linea-2);background:var(--papel-2);color:var(--tinta-2);border-radius:var(--r-med);width:48px;height:49px;font-size:20px;transition:background .2s,color .2s,border-color .2s,transform .3s var(--sal)}
 .quitar:hover{color:var(--tomate);border-color:color-mix(in srgb,var(--tomate) 40%,var(--linea-2));transform:rotate(90deg)}
 .otro-hijo{margin-top:14px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 .otro-hijo::before{content:"+";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--butano-claro);font-size:16px;line-height:1;transition:transform .4s var(--rebote)}
@@ -105,7 +105,7 @@
 .ventajas-acceso{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:var(--tinta-2);list-style:none;margin:0;padding:0}
 .ventajas-acceso li{display:inline-flex;align-items:center;gap:7px}
 .ventajas-acceso svg{width:15px;height:15px;fill:none;stroke:var(--butano);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:480px){.dos,.quien{grid-template-columns:1fr}.hijo{grid-template-columns:1fr 1fr}.hijo .quitar{grid-column:1/-1;width:100%}.tarjeta-acceso{border-radius:22px}.olvido{text-align:left}}
+@media (max-width:480px){.dos,.quien{grid-template-columns:1fr}.hijo{grid-template-columns:1fr 1fr}.hijo .quitar{grid-column:1/-1;width:100%}.tarjeta-acceso{border-radius:var(--r-gran)}.olvido{text-align:left}}
 @media (prefers-reduced-motion:reduce){.sobre svg :is(path,rect){stroke-dashoffset:0}}
 </style>
 </head>

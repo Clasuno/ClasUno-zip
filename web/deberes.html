@@ -29,10 +29,10 @@
 .deb-hero .escaner::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--butano) 30%,var(--butano-2) 50%,var(--butano) 70%,transparent);box-shadow:0 0 18px 2px var(--brillo)}
 @keyframes escanea{0%{transform:translateY(0);opacity:0}10%{opacity:.7}60%{opacity:.5}75%{transform:translateY(100%);opacity:0}100%{transform:translateY(100%);opacity:0}}
 .deb-cab{padding:clamp(56px,8vw,112px) 0 clamp(32px,4vw,56px)}
-.deb-cab h1{font-size:clamp(40px,6.4vw,96px);letter-spacing:-.062em;line-height:.95;max-width:15ch;margin-top:22px}
+.deb-cab h1{font-size:var(--t-cabecera);letter-spacing:-.058em;line-height:.96;max-width:15ch;margin-top:22px}
 .deb-cab p.entra{font-size:clamp(17px,1.8vw,20px);color:var(--tinta-2);max-width:640px;margin-top:22px}
 .deb-sellos{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
-.deb-sellos span{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:550;color:var(--tinta-2);border:1px solid var(--linea-2);border-radius:99px;padding:6px 13px;background:color-mix(in srgb,var(--hoja) 70%,transparent);box-shadow:var(--filo)}
+.deb-sellos span{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:550;color:var(--tinta-2);border:1px solid var(--linea-2);border-radius:var(--r-pil);padding:6px 13px;background:color-mix(in srgb,var(--hoja) 70%,transparent);box-shadow:var(--filo)}
 .deb-sellos span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--butano)}
 @media (prefers-reduced-motion:reduce){.deb-hero .escaner{display:none}}
 </style>

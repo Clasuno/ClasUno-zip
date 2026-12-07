@@ -216,7 +216,7 @@
         <p style="font-size:15px;margin-top:6px">${p.corta}</p>
         <p style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
           ${p.ranking && z && zonaRef === p.zona ? `<span class="etiqueta top" title="Entre los 3 mejor valorados de ${z.nombre} en las reseñas de los últimos 30 días">Nº ${p.ranking.puesto} en ${z.nombre} este mes</span>` : ''}
-          <span class="etiqueta">📍 ${lugar}</span>
+          <span class="etiqueta">${icono('pin')} ${lugar}</span>
           <span class="etiqueta">${modoTxt(p.modo)}</span>
           ${(p.niveles || []).includes('Primaria') ? '<span class="etiqueta kids">Kids · Primaria</span>' : ''}
           ${window.D && D.primera && D.primera(p).etiqueta ? `<span class="etiqueta ok">${D.primera(p).etiqueta}</span>` : ''}
@@ -355,7 +355,17 @@
     campana: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
     cerrar: '<path d="M6 6l12 12M18 6 6 18"/>',
     instalar: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3M10.5 18.5h3"/>',
-    flecha: '<path d="m9 6 6 6-6 6"/>'
+    flecha: '<path d="m9 6 6 6-6 6"/>',
+    // Iconos para dentro del texto (en vez de emojis): U.icono('pin')
+    pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+    candado: '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
+    mundo: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/>',
+    portatil: '<rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2.5 19h19"/>',
+    regalo: '<rect x="4.5" y="11.5" width="15" height="9" rx="1.5"/><rect x="3" y="8" width="18" height="3.5" rx="1"/><path d="M12 8v12.5M12 8C10.5 4.5 6.8 4.2 6.8 6.4 6.8 7.6 8.6 8 12 8zm0 0c1.5-3.5 5.2-3.8 5.2-1.6 0 1.2-1.8 1.6-5.2 1.6z"/>',
+    prueba: '<circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.3 2.5 2.5 5-5.2"/>',
+    camara: '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.3"/>',
+    micro: '<rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3.5"/>',
+    video: '<rect x="3.5" y="6.5" width="12" height="11" rx="2"/><path d="m15.5 10.5 5-3v9l-5-3z"/>'
   };
   const BARRA = {
     visita: [['index.html', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['grupos.html', 'Grupos', 'grupos'], ['deberes.html', 'Deberes', 'ia'], ['#mas', 'Más', 'mas']],
@@ -598,7 +608,9 @@
     '1. El certificado negativo de delitos de naturaleza sexual (el PDF de la sede del Ministerio de Justicia, de los últimos 12 meses).\n' +
     '2. Mi título o certificado académico (o la matrícula, si lo estoy estudiando).\n\nMi DNI o NIE lo enseño en la videollamada.\n\nGracias.');
 
-  window.U = { enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
+  // Icono de línea dentro de un texto o un botón (mismo trazo que los de la barra de abajo)
+  const icono = (n, cls = 'ico-txt') => ico(ICO[n] || '', cls);
+  window.U = { icono, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
 
   // Llega alguien con el enlace para invitar de otra familia (?ref=…, lo guarda supa.js y va con el alta): bienvenida, una vez
   try {
