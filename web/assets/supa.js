@@ -186,6 +186,7 @@ window.SUPA = (() => {
 
   const errorBonito = e => {
     const m = (e && (e.message || e.error_description)) || String(e);
+    if (/failed to fetch|networkerror|network request failed|load failed|fetch failed/i.test(m)) return 'Sin conexión. Revisa internet y vuelve a intentarlo.';
     if (/already registered|already exists/i.test(m)) return 'Ya existe una cuenta con ese correo. Prueba a entrar.';
     if (/invalid login|invalid credentials/i.test(m)) return 'Correo o contraseña incorrectos.';
     if (/not confirmed/i.test(m)) return 'Confirma tu correo antes de entrar: revisa tu bandeja de entrada (y la carpeta de spam).';

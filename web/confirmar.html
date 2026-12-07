@@ -103,6 +103,12 @@
   function destino() {
     if (tipo === 'recovery') { try { sessionStorage.setItem('cambiarClave', '1'); } catch (e) {} return 'panel.html#ajustes'; }
     if (tipo === 'email_change') return 'panel.html#ajustes';
+    // Si al crear la cuenta venía de pedir clase o de un grupo (guardado en entrar.html), vuelve allí
+    try {
+      const v = JSON.parse(localStorage.getItem('volverTras') || 'null');
+      localStorage.removeItem('volverTras');
+      if (v && /^[a-z-]+\.html/.test(v.url) && Date.now() - v.t < 3 * 864e5) return v.url;
+    } catch (e) {}
     return SUPA.rol() === 'profe' ? 'panel.html?rol=profe' : 'panel.html?nuevo=1';
   }
   function hecho() {

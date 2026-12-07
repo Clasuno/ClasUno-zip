@@ -47,7 +47,9 @@
   function ponerUnoNav() {
     const hueco = cab.querySelector('.uno-nav'); if (!hueco || hueco.firstChild) return;
     if (window.UNO) { hueco.innerHTML = UNO.svg(); return; }
-    if (document.querySelector('script[data-uno]')) return;
+    // Si la página aún se está leyendo, puede que ella misma cargue uno.js más abajo: se espera a que termine
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', ponerUnoNav, { once: true }); return; }
+    if (document.querySelector('script[data-uno], script[src$="uno.js"]')) return;
     const s = document.createElement('script'); s.src = 'assets/uno.js'; s.dataset.uno = '1'; s.onload = ponerUnoNav; document.head.appendChild(s);
   }
   // «Dar clases» va aparte, justo a la izquierda del botón «Entrar»
@@ -65,13 +67,16 @@
       <a class="boton peq boton-entrar" href="${sesion() ? 'panel.html' : 'entrar.html'}">${sesion() ? 'Mi panel' : 'Entrar'}</a>
     </nav></div>`;
   document.body.prepend(cab);
+  // Enlace «Saltar al contenido»: solo se ve al llegar con el tabulador (teclado y lectores de pantalla)
+  const principal = document.querySelector('main');
+  if (principal) { const s = document.createElement('a'); s.className = 'saltar'; s.href = '#'; s.textContent = 'Saltar al contenido'; s.onclick = e => { e.preventDefault(); if (!principal.hasAttribute('tabindex')) principal.tabIndex = -1; principal.focus(); }; document.body.prepend(s); }
   const menu = cab.querySelector('.menu-btn'), nav = cab.querySelector('.nav');
   menu.onclick = () => { const a = nav.classList.toggle('abierto'); menu.setAttribute('aria-expanded', a); menu.textContent = a ? 'Cerrar' : 'Menú'; };
   cab.querySelector('.tema-btn').onclick = () => {
     const oscuro = getComputedStyle(document.documentElement).colorScheme === 'dark';
     const nuevo = oscuro ? 'light' : 'dark';
     const aplicar = () => { document.documentElement.dataset.theme = nuevo; try { localStorage.setItem('tema', nuevo); } catch (e) {} };
-    document.startViewTransition ? document.startViewTransition(aplicar) : aplicar();
+    if (document.startViewTransition) { const vt = document.startViewTransition(aplicar); vt.ready.catch(() => {}); vt.finished.catch(() => {}); } else aplicar();
   };
 
   const pie = document.createElement('footer');
@@ -129,7 +134,9 @@
     let t = document.querySelector('.tostada');
     if (!t) { t = document.createElement('div'); t.className = 'tostada'; t.setAttribute('role', 'status'); document.body.append(t); }
     t.textContent = txt; requestAnimationFrame(() => t.classList.add('ver'));
-    clearTimeout(tTost); tTost = setTimeout(() => t.classList.remove('ver'), 2800);
+    t.onclick = () => t.classList.remove('ver');
+    // Cuanto más largo el aviso, más rato se queda (para que dé tiempo a leerlo); se quita tocándolo
+    clearTimeout(tTost); tTost = setTimeout(() => t.classList.remove('ver'), Math.min(9000, Math.max(2800, String(txt).length * 75)));
   };
 
   const iniciales = n => n.split(' ').map(s => s[0]).join('').slice(0, 2);
@@ -402,7 +409,7 @@
     // Arriba a la derecha: avisos y tu foto (con cuenta) o «Entrar»
     accionesApp.innerHTML = !s
       ? `<a class="boton peq" href="entrar.html">Entrar</a>`
-      : `<a class="campana-app" href="${t === 'profe' ? 'panel.html#solicitudes' : 'panel.html#mensajes'}" aria-label="Avisos">${ico(ICO.campana)}${avisos.mensajes + avisos.solicitudes ? '<i class="punto-campana"></i>' : ''}</a>
+      : `<a class="campana-app" href="${t === 'profe' ? 'panel.html#solicitudes' : 'panel.html#mensajes'}" aria-label="${avisos.mensajes + avisos.solicitudes ? `Avisos: ${avisos.mensajes + avisos.solicitudes} sin ver` : 'Avisos'}">${ico(ICO.campana)}${avisos.mensajes + avisos.solicitudes ? '<i class="punto-campana"></i>' : ''}</a>
          <a class="cuenta-app" href="${t === 'profe' ? 'panel.html#perfil' : 'panel.html#ajustes'}" aria-label="${t === 'profe' ? 'Mi perfil' : 'Mi cuenta'}">${avatarHtml(s, 'ava-app')}</a>`;
   }
   function pintarMas() {
@@ -417,10 +424,12 @@
           ${window.ClasApp && ClasApp.puedeInstalar() ? `<button type="button" data-instalar-app><span class="ico-fila instalar">${ico(ICO.instalar)}</span><span>Instalar la app<small>Con su icono, a pantalla completa</small></span></button>` : ''}</div>
       </div>`;
   }
-  let ultimoFoco = null;
+  let ultimoFoco = null, inertes = [];
   function abrirMas() {
     pintarMas(); ultimoFoco = document.activeElement;
     hojaMas.hidden = false; document.documentElement.classList.add('con-hoja');
+    // Mientras está abierta, lo de detrás no se puede tocar ni recorrer con el tabulador
+    inertes = [...document.body.children].filter(el => el !== hojaMas && !el.inert && el.tagName !== 'SCRIPT'); inertes.forEach(el => { el.inert = true; });
     requestAnimationFrame(() => requestAnimationFrame(() => hojaMas.classList.add('abierta')));
     barra.querySelector('[data-mas]')?.setAttribute('aria-expanded', 'true');
     setTimeout(() => hojaMas.querySelector('.cerrar-app')?.focus(), 60);
@@ -428,6 +437,7 @@
   function cerrarMas() {
     if (hojaMas.hidden) return;
     hojaMas.classList.remove('abierta'); document.documentElement.classList.remove('con-hoja');
+    inertes.forEach(el => { el.inert = false; }); inertes = [];
     barra.querySelector('[data-mas]')?.setAttribute('aria-expanded', 'false');
     setTimeout(() => { hojaMas.hidden = true; }, 320);
     if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();

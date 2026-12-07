@@ -10,6 +10,7 @@
 <meta property="og:title" content="Crea tu ficha de profe en 5 minutos · ClasUno">
 <meta property="og:description" content="Tú pones el precio y el horario. Perfil gratis y cobro a las 48 horas de cada clase.">
 <meta property="og:url" content="https://clasuno.com/alta-profe.html">
+<link rel="canonical" href="https://clasuno.com/alta-profe.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-profes.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ClasUno para profes: da clases a cinco minutos de casa"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -503,9 +504,14 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
         extra: { nacimiento: form.nacimiento.value, videollamada: borrador.video, certificado: borrador.cert } });
       if (r.session) await SUPA.guardarPerfilProfe(borrador);
       else { confirmar = true; try { localStorage.setItem('borradorProfe', JSON.stringify(borrador)); } catch (x) {} }
-    } catch (x) { $('#error').textContent = x.message; btn.disabled = false; btn.textContent = 'Crear mi perfil'; return; }
+    } catch (x) {
+      $('#error').textContent = x.message; btn.disabled = false; btn.textContent = 'Crear mi perfil';
+      // Si el correo ya tiene cuenta, un enlace para entrar y seguir aquí
+      if (/^Ya existe una cuenta/.test(x.message)) $('#error').insertAdjacentHTML('beforeend', ' <a href="entrar.html?volver=alta-profe.html">Entrar con ese correo</a>');
+      return;
+    }
     form.hidden = true; $('#recorrido').hidden = true;
-    $('#hechoTxt').innerHTML = `Gracias, ${U.esc(form.nombre.value.trim())}. Te escribimos para confirmar la videollamada (te viene bien el <b>${U.esc(form.video.value)}</b>). ${confirmar ? `Antes, confirma tu correo con el enlace que te hemos mandado a <b>${U.esc(form.correo.value.trim())}</b>: al entrar terminamos de guardar tu perfil. ¿No lo ves? Mira en spam, <a href="confirmar.html?codigo=1&email=${encodeURIComponent(form.correo.value.trim())}">escribe el código</a> o <a href="confirmar.html?email=${encodeURIComponent(form.correo.value.trim())}">pide otro</a>.` : `Te mandaremos el enlace a <b>${U.esc(form.correo.value.trim())}</b>.`} Después publicamos tu perfil en el mapa.`;
+    $('#hechoTxt').innerHTML = `Gracias, ${U.esc(form.nombre.value.trim())}. ${form.video.value.trim() ? `Te escribimos para confirmar la videollamada (te viene bien el <b>${U.esc(form.video.value)}</b>).` : 'Te escribimos para elegir juntos la hora de la videollamada.'} ${confirmar ? `Antes, confirma tu correo con el enlace que te hemos mandado a <b>${U.esc(form.correo.value.trim())}</b>: al entrar terminamos de guardar tu perfil. ¿No lo ves? Mira en spam, <a href="confirmar.html?codigo=1&email=${encodeURIComponent(form.correo.value.trim())}">escribe el código</a> o <a href="confirmar.html?email=${encodeURIComponent(form.correo.value.trim())}">pide otro</a>.` : `Te mandaremos el enlace a <b>${U.esc(form.correo.value.trim())}</b>.`} Después publicamos tu perfil en el mapa.`;
     // Antes de abrir: qué es ser fundador y qué hacer mientras tanto
     if (!LANZA.abierto()) $('#hechoTxt').insertAdjacentHTML('afterend', `<div class="lz-lista" style="text-align:left;max-width:560px;margin:24px auto 0"><h2>Eres profe fundador</h2>
       <p class="suave" style="margin-top:6px">Abrimos el ${U.esc(LANZA.fecha)}. Si tu perfil está publicado ese día, tienes la comisión más baja los primeros meses, el sello «Fundador» y sales primero en tu barrio.</p>

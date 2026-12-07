@@ -10,6 +10,7 @@
 <meta property="og:title" content="Únete a nuestro grupo de estudio y pagamos todos menos">
 <meta property="og:description" content="Misma zona y mismo curso, hasta 4 alumnos. Cada alumno que entra baja el precio para todas las familias: hasta la mitad.">
 <meta property="og:url" content="https://clasuno.com/grupos.html">
+<link rel="canonical" href="https://clasuno.com/grupos.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-grupos.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Grupos de estudio de ClasUno: con 4 alumnos cada familia paga la mitad"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -97,7 +98,7 @@ main{overflow-x:clip}
 .wa-chat{display:block;border-radius:20px;padding:22px 18px;text-decoration:none;color:var(--tinta);transition:transform .35s var(--sal);
   background:radial-gradient(color-mix(in srgb,var(--tinta) 6%,transparent) 1px,transparent 1px) 0 0/14px 14px,color-mix(in srgb,#25D366 6%,var(--papel-2));border:1px solid var(--linea)}
 .wa-chat:hover{transform:translateY(-3px) rotate(-.4deg)}
-.wa-burbuja{margin-left:auto;max-width:400px;background:color-mix(in srgb,#25D366 18%,var(--hoja));border-radius:14px 4px 14px 14px;padding:5px 5px 8px;box-shadow:0 1px 2px rgba(0,0,0,.2),0 12px 30px -16px rgba(0,0,0,.6);position:relative;transform-origin:100% 0}
+.wa-burbuja{margin-left:auto;max-width:400px;background:color-mix(in srgb,#25D366 18%,var(--hoja));border-radius:14px 4px 14px 14px;padding:5px 5px 8px;box-shadow:0 1px 2px rgba(0,0,0,.2),0 12px 30px -16px color-mix(in srgb,var(--sombra-c) 60%,transparent);position:relative;transform-origin:100% 0}
 :root[data-theme="light"] .wa-burbuja{background:#D9FDD3}
 .invita.visto .wa-burbuja{animation:burbuja .8s .25s var(--rebote) both}
 @keyframes burbuja{from{opacity:0;transform:scale(.6) translateY(10px)}}
@@ -207,7 +208,7 @@ main{overflow-x:clip}
       <div class="filtros-g">
         <select class="entrada" id="fCiudad" style="width:auto" aria-label="Ciudad"></select>
         <select class="entrada" id="fZona" style="width:auto" aria-label="Barrio"><option value="">Todos los barrios</option></select>
-        <select class="entrada" id="fAsig" style="width:auto"><option value="">Todas las asignaturas</option></select>
+        <select class="entrada" id="fAsig" aria-label="Asignatura" style="width:auto"><option value="">Todas las asignaturas</option></select>
       </div>
     </div>
     <div class="aviso-invitado" id="avisoInvitado" hidden></div>
@@ -492,9 +493,9 @@ D.listo.then(async () => {
   fG.onchange = calcCrear;
   // Si alguien empezó a crear un grupo sin haber entrado en su cuenta, se le deja el formulario como lo tenía
   try {
-    const pend = JSON.parse(sessionStorage.getItem('grupoPendiente') || 'null');
+    const pend = JSON.parse((localStorage.getItem('grupoPendiente') || sessionStorage.getItem('grupoPendiente')) || 'null');
     if (pend) {
-      sessionStorage.removeItem('grupoPendiente');
+      try { localStorage.removeItem('grupoPendiente'); sessionStorage.removeItem('grupoPendiente'); } catch (x) {}
       ['asig', 'curso', 'dia', 'hora', 'plazas'].forEach(k => { if (pend[k] != null) fG[k].value = pend[k]; });
       if (pend.zona) PCZ.poner(pend.zona);
       fG.querySelector(`input[name="privado"][value="${pend.privado ? 1 : 0}"]`).checked = true;
@@ -527,7 +528,7 @@ D.listo.then(async () => {
     let g;
     if (esReal()) {
       if (!SUPA.usuario()) {
-        try { sessionStorage.setItem('grupoPendiente', JSON.stringify(datos)); } catch (x) {}
+        try { localStorage.setItem('grupoPendiente', JSON.stringify(datos)); } catch (x) {}
         location.href = 'entrar.html?volver=' + encodeURIComponent('grupos.html#crear');
         return;
       }

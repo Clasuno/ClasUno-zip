@@ -10,6 +10,7 @@
 <meta property="og:title" content="ClasUno Kids · Clases para niños de Primaria con profes jóvenes">
 <meta property="og:description" content="Deberes, lectura y mates de 1º a 6º de Primaria, en casa o online. Y si tienes 18 años y la ESO, puedes darlas tú.">
 <meta property="og:url" content="https://clasuno.com/kids.html">
+<link rel="canonical" href="https://clasuno.com/kids.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-kids.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ClasUno Kids: Uno, la mascota, saluda"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -131,7 +132,7 @@
 .k-req .ck{flex:none;width:30px;height:30px;border-radius:10px;background:var(--c);color:var(--k-tinta);display:grid;place-items:center;font-weight:800;font-size:15px;transform:rotate(-6deg);box-shadow:0 6px 16px -6px var(--c)}
 .k-req b{display:block;color:var(--tiza);font-size:16px}
 .k-req p{color:var(--tiza-2);font-size:14.5px;margin-top:2px}
-.k-calc{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,var(--hoja-2),var(--hoja));color:var(--tinta);border:1px solid var(--linea-2);border-radius:26px;padding:28px;box-shadow:var(--filo),0 30px 60px -30px rgba(0,0,0,.7)}
+.k-calc{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,var(--hoja-2),var(--hoja));color:var(--tinta);border:1px solid var(--linea-2);border-radius:26px;padding:28px;box-shadow:var(--filo),0 30px 60px -30px color-mix(in srgb,var(--sombra-c) 70%,transparent)}
 .k-calc::after{content:"";position:absolute;right:-25%;top:-35%;width:75%;height:75%;z-index:-1;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--k-sol) 22%,transparent),transparent)}
 .k-calc label.campo>span{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14.5px;color:var(--tinta-2);font-weight:500}
 .k-calc label.campo>span b{font-family:var(--mono);font-size:16px;color:var(--tinta);font-weight:600}
@@ -140,12 +141,12 @@
 input[type=range].rango{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:6px 0 0;cursor:pointer}
 input[type=range].rango::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--k-coral),var(--k-sol) var(--p,50%),var(--linea-2) var(--p,50%))}
 input[type=range].rango::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--k-coral),var(--k-sol) var(--p,50%),var(--linea-2) var(--p,50%))}
-input[type=range].rango::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--placa);border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--k-sol) 45%,transparent),0 4px 12px rgba(0,0,0,.35);transition:transform .3s var(--rebote),box-shadow .25s}
-input[type=range].rango::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--placa);border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--k-sol) 45%,transparent),0 4px 12px rgba(0,0,0,.35)}
+input[type=range].rango::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--placa);border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--k-sol) 45%,transparent),0 4px 12px color-mix(in srgb,var(--sombra-c) 35%,transparent);transition:transform .3s var(--rebote),box-shadow .25s}
+input[type=range].rango::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--placa);border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--k-sol) 45%,transparent),0 4px 12px color-mix(in srgb,var(--sombra-c) 35%,transparent)}
 input[type=range].rango:hover::-webkit-slider-thumb{transform:scale(1.12)}
 input[type=range].rango:active::-webkit-slider-thumb{transform:scale(1.25) rotate(20deg)}
 input[type=range].rango:focus-visible{outline:none}
-input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--k-coral),0 4px 12px rgba(0,0,0,.35)}
+input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--k-coral),0 4px 12px color-mix(in srgb,var(--sombra-c) 35%,transparent)}
 .k-cifra{font-weight:700;font-size:clamp(60px,7vw,92px);letter-spacing:-.06em;line-height:1;color:var(--butano);margin-top:26px;font-variant-numeric:tabular-nums;text-shadow:0 0 44px var(--brillo);transition:transform .35s var(--rebote)}
 .k-cifra.pop{transform:scale(1.04) rotate(-1deg)}
 .k-calc .cuenta{color:var(--tinta-2);font-size:15px;margin-top:8px}

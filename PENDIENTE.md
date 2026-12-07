@@ -76,6 +76,10 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ## Lo que está hecho (todo en `main`)
 
+**Auditoría de toda la plataforma (7-dic-2026)** · detalle en `AUDITORIA.md`
+- Fase 1 hecha: volver al profe o al grupo tras confirmar el correo, errores claros y con enlace (sin conexión, correo sin confirmar, cuenta que ya existe), barra «Pedir clase» en la ficha del profe en el móvil, «Atrás» dentro de Mi panel, filtros del buscador en la dirección, estrellas y sombras legibles en el tema claro, «Saltar al contenido», `robots.txt`, `sitemap.xml` y direcciones canónicas.
+- [ ] Fases 2 a 6 (sistema de diseño único, iconos sin emojis, alta de profe con borrador, carga del mapa y de la letra más ligera, pruebas con cuentas reales): por orden en `AUDITORIA.md`.
+
 **Buscador de la portada, más fácil de ver (7-dic-2026)**
 - Cada campo (Asignatura, Curso, Ciudad, Barrio o zona) es una casilla con su icono, que se pone en verde al elegir algo. En el móvil estrecho, cada campo es una fila entera para que se lea todo.
 - «A un toque»: las 6 primeras asignaturas de `D.ASIG` con su color; un toque la elige y otro la quita.

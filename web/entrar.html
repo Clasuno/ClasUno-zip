@@ -10,6 +10,7 @@
 <meta property="og:title" content="Entra en ClasUno">
 <meta property="og:description" content="Clases particulares en tu barrio con profes comprobados en persona.">
 <meta property="og:url" content="https://clasuno.com/entrar.html">
+<link rel="canonical" href="https://clasuno.com/entrar.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-general.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,6 +43,7 @@
 @keyframes entraModo{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(8px)}}
 .tit-acceso{font-size:var(--t-app);letter-spacing:-.05em;line-height:1}
 .sub-acceso{margin-top:10px;color:var(--tinta-2);font-size:15.5px}
+.vuelves{display:block;margin-top:6px;color:var(--butano);font-weight:550;font-size:14.5px}
 .campos{display:grid;gap:16px;margin-top:24px}
 /* Al escribir, la etiqueta del campo se enciende */
 .tarjeta-acceso .campo>span{transition:color .25s}
@@ -187,6 +189,8 @@
   };
   document.querySelector('.pestanas').onclick = e => { const b = e.target.closest('button'); if (b) pestana(b.dataset.t); };
   if (U.param('alta')) pestana('alta');
+  // Si venía de pedir clase o de un grupo, se le dice que vuelve justo allí
+  if (/^[a-z-]+\.html/.test(U.param('volver') || '')) document.querySelectorAll('.sub-acceso').forEach(p => p.insertAdjacentHTML('beforeend', ' <span class="vuelves">Después vuelves justo donde estabas.</span>'));
 
   // El curso se elige siempre (no viene uno puesto por defecto) y se guarda en el perfil
   // ClasUno Kids: solo cursos de Primaria; alumno adulto: sin Primaria
@@ -220,7 +224,11 @@
     if (!window.SUPA) return err(fE, 'No hay conexión con el servidor. Inténtalo en un rato.');
     ocupado(fE, true, 'Entrando…');
     try { await SUPA.entrar(fE.correo.value.trim().toLowerCase(), fE.clave.value); location.href = U.param('volver') && /^[a-z-]+\.html/.test(U.param('volver')) ? U.param('volver') : (SUPA.rol() === 'profe' ? 'panel.html?rol=profe' : 'panel.html'); }
-    catch (x) { err(fE, x.message); ocupado(fE, false, 'Entrar'); }
+    catch (x) {
+      err(fE, x.message); ocupado(fE, false, 'Entrar');
+      // Sin confirmar: se le deja a mano pedir otro correo o escribir el código
+      if (/^Confirma tu correo/.test(x.message)) { const c = encodeURIComponent(fE.correo.value.trim()); fE.querySelector('.error').insertAdjacentHTML('beforeend', ` <a href="confirmar.html?email=${c}">Mandarme otro correo</a> · <a href="confirmar.html?codigo=1&email=${c}">Tengo un código</a>`); }
+    }
   };
   $('#olvido').onclick = async () => {
     const c = fE.correo.value.trim(); if (!/^\S+@\S+\.\S+$/.test(c)) return err(fE, 'Escribe tu correo arriba y vuelve a pulsar.');
@@ -256,6 +264,7 @@
       // Si venía de pedir clase, de un grupo o de «Avísame», vuelve allí; si no, a su panel
       const volver = U.param('volver');
       if (r.session) { location.href = volver && /^[a-z-]+\.html/.test(volver) ? volver : 'panel.html?nuevo=1'; return; }
+      if (volver && /^[a-z-]+\.html/.test(volver)) { try { localStorage.setItem('volverTras', JSON.stringify({ url: volver, t: Date.now() })); } catch (x) {} }
       // Hecho: fuera las pestañas y un sobre que llega
       document.querySelector('.pestanas').hidden = true;
       fA.innerHTML = `<div class="exito-acceso"><div class="sobre" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" pathLength="1"/><path d="m4 7 8 6 8-6" pathLength="1"/></svg></div>
@@ -263,7 +272,11 @@
         <p class="pie-acceso">¿No lo ves? Mira en spam o en promociones.<br><a href="confirmar.html?codigo=1&email=${encodeURIComponent(v('correo'))}">Escribir el código del correo</a> · <a href="confirmar.html?email=${encodeURIComponent(v('correo'))}">Mandarme otro</a></p></div>`;
       if (!(window.MOV && MOV.quieto)) fA.animate([{ opacity: 0, transform: 'scale(.97)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 600, easing: 'cubic-bezier(.16,1,.3,1)' });
       fA.closest('.acceso').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } catch (x) { err(fA, x.message); ocupado(fA, false, 'Crear cuenta'); }
+    } catch (x) {
+      err(fA, x.message); ocupado(fA, false, 'Crear cuenta');
+      // «Ya existe una cuenta»: enlace directo a Entrar con el correo puesto
+      if (/^Ya existe una cuenta/.test(x.message)) { const a = document.createElement('a'); a.href = '#'; a.textContent = 'Entrar con ese correo'; a.onclick = ev => { ev.preventDefault(); fE.correo.value = v('correo'); pestana('entrar'); fE.clave.focus(); }; fA.querySelector('.error').append(' ', a); }
+    }
   };
 })();
 </script>

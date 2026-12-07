@@ -10,6 +10,14 @@
 <meta property="og:title" content="ClasUno · Profes particulares de confianza, cerca de casa">
 <meta property="og:description" content="Profes de tu barrio comprobados en persona, con la primera clase a prueba, gratis o con descuento (según el profe) y un resumen después de cada clase.">
 <meta property="og:url" content="https://clasuno.com/">
+<link rel="canonical" href="https://clasuno.com/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Organization","@id":"https://clasuno.com/#org","name":"ClasUno","url":"https://clasuno.com/","logo":"https://clasuno.com/assets/marca/icono-apple.png","email":"gestion@clasuno.com","areaServed":"ES"},
+ {"@type":"WebSite","@id":"https://clasuno.com/#web","name":"ClasUno","url":"https://clasuno.com/","inLanguage":"es","publisher":{"@id":"https://clasuno.com/#org"},
+  "potentialAction":{"@type":"SearchAction","target":"https://clasuno.com/buscar.html?q={q}","query-input":"required name=q"}}
+]}
+</script>
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-general.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -78,7 +86,7 @@ main{overflow-x:clip}
 .buscador:focus-within::before{opacity:.9}
 /* Pestañas con una píldora que se desliza a la elegida */
 .bus-pestanas{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;margin:2px 2px 6px;padding:3px;border-radius:14px;background:color-mix(in srgb,var(--papel) 55%,transparent);border:1px solid var(--linea)}
-.bus-pestanas::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:11px;background:var(--hoja-2);border:1px solid var(--linea-2);box-shadow:var(--filo),0 4px 14px -6px rgba(0,0,0,.35);transition:transform .45s var(--sal)}
+.bus-pestanas::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:11px;background:var(--hoja-2);border:1px solid var(--linea-2);box-shadow:var(--filo),0 4px 14px -6px color-mix(in srgb,var(--sombra-c) 35%,transparent);transition:transform .45s var(--sal)}
 .bus-pestanas:has(#tabIA[aria-selected="true"])::before{transform:translateX(100%)}
 .bus-pestanas button{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;padding:8px 14px;border-radius:11px;font-size:14px;font-weight:600;color:var(--tinta-2);white-space:nowrap;transition:color .25s}
 .bus-pestanas button:hover,.bus-pestanas button[aria-selected="true"]{color:var(--tinta)}
@@ -363,7 +371,7 @@ main{overflow-x:clip}
 @media (max-width:960px){.funcion{grid-template-columns:1fr}}
 
 /* Clases online: maqueta de la sala (siempre oscura, como la sala de verdad) */
-.co-sala{margin-top:48px;border-radius:22px;background:#0B0E0D;border:1px solid rgba(241,243,242,.12);color:#F1F3F2;overflow:hidden;box-shadow:0 40px 90px -40px rgba(0,0,0,.7),0 0 0 1px rgba(61,213,152,.06),inset 0 1px 0 rgba(255,255,255,.06)}
+.co-sala{margin-top:48px;border-radius:22px;background:#0B0E0D;border:1px solid rgba(241,243,242,.12);color:#F1F3F2;overflow:hidden;box-shadow:0 40px 90px -40px color-mix(in srgb,var(--sombra-c) 70%,transparent),0 0 0 1px rgba(61,213,152,.06),inset 0 1px 0 rgba(255,255,255,.06)}
 .co-sala svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .co-cab{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid rgba(241,243,242,.08);font-size:13.5px;white-space:nowrap}
 .co-cab b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
@@ -452,7 +460,7 @@ main{overflow-x:clip}
 .ch-asig{display:inline-flex;gap:4px;flex-wrap:wrap;margin-top:40px;padding:4px;border-radius:16px;border:1px solid var(--linea);background:color-mix(in srgb,var(--papel) 50%,transparent)}
 .ch-asig button{border:1px solid transparent;background:transparent;color:var(--tinta-2);border-radius:12px;padding:7px 14px;font:inherit;font-size:14px;font-weight:550;cursor:pointer;transition:background .25s,color .2s,border-color .25s,box-shadow .25s}
 .ch-asig button:hover{color:var(--tinta);background:color-mix(in srgb,var(--tinta) 5%,transparent)}
-.ch-asig button[aria-pressed="true"]{background:var(--placa);color:var(--placa-t);box-shadow:0 6px 18px -8px rgba(0,0,0,.4)}
+.ch-asig button[aria-pressed="true"]{background:var(--placa);color:var(--placa-t);box-shadow:0 6px 18px -8px color-mix(in srgb,var(--sombra-c) 40%,transparent)}
 .ch-mesa{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;margin-top:18px;align-items:start}
 .ch-marco{position:relative}
 /* Visor de cámara: cuatro esquinas y una línea de luz que barre la hoja mientras se corrige */
@@ -600,7 +608,7 @@ main{overflow-x:clip}
 .puerta div{padding:34px;text-shadow:0 2px 24px rgba(0,0,0,.45)}
 .puerta h2{font-size:clamp(30px,3.2vw,44px);color:#FFFFFF}
 .puerta p{margin:10px 0 22px;color:rgba(255,255,255,.84);max-width:400px;font-size:16px}
-.puerta .boton{background:#FFFFFF;color:#000000;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.puerta .boton{background:#FFFFFF;color:#000000;box-shadow:0 10px 30px -10px color-mix(in srgb,var(--sombra-c) 50%,transparent)}
 .puerta .boton .ico{width:17px;height:17px;transition:transform .35s var(--sal)}
 .puerta:hover .boton .ico{transform:translateX(4px)}
 @media (max-width:800px){.puertas{grid-template-columns:1fr}.puerta{min-height:340px}.puerta div{padding:24px}}
@@ -823,7 +831,7 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
 /* Tarjetas flotantes, por delante de la pantalla */
 .flota{position:absolute;left:var(--x);top:var(--y);z-index:3;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;border-radius:16px;white-space:nowrap;font-size:14px;
   background:color-mix(in srgb,var(--hoja-2) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--c) 35%,var(--linea-2));
-  box-shadow:0 24px 50px -18px rgba(0,0,0,.6),0 0 30px -12px var(--c);color:var(--tinta);
+  box-shadow:0 24px 50px -18px color-mix(in srgb,var(--sombra-c) 60%,transparent),0 0 30px -12px var(--c);color:var(--tinta);
   --kf:clamp(0,(var(--t,0) - .25 - var(--d,0)) / .3,1);--ef:calc(1 - (1 - var(--kf)) * (1 - var(--kf)));
   opacity:calc(var(--kf) * (1 - var(--out,0)));
   transform:translate(-50%,-50%) translateZ(var(--z)) translateY(calc((1 - var(--ef)) * 40px - var(--out,0) * 40px)) scale(calc(.7 + var(--ef) * .3 + sin(var(--kf) * 180deg) * .06))}
@@ -911,7 +919,7 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
 .peli:not(.vivo) .peli-acc{display:none}
 /* «Ir directo a todos los apartados»: abajo de la primera pantalla; se va en cuanto se baja (clase .lejos, la pone pelicula.js) */
 .portada-explora{position:fixed;right:28px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:30;display:inline-flex;align-items:center;gap:8px;padding:9px 16px 9px 18px;border-radius:999px;
-  border:1px solid var(--linea-2);background:color-mix(in srgb,var(--hoja) 80%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 12px 30px -14px rgba(0,0,0,.5);
+  border:1px solid var(--linea-2);background:color-mix(in srgb,var(--hoja) 80%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 12px 30px -14px color-mix(in srgb,var(--sombra-c) 50%,transparent);
   font-size:14px;font-weight:600;color:var(--tinta-2);text-decoration:none;white-space:nowrap;transition:color .2s,opacity .35s,translate .35s var(--sal);animation:exploraEntra .8s var(--sal) 1.4s backwards}
 @keyframes exploraEntra{from{opacity:0;translate:0 16px}}
 .portada.lejos .portada-explora{opacity:0;translate:0 16px;pointer-events:none}

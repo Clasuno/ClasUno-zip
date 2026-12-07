@@ -1,0 +1,14 @@
+# ClasUno · qué pueden mirar los buscadores (Google, Bing…)
+User-agent: *
+Allow: /
+# Páginas privadas o de uso interno
+Disallow: /panel.html
+Disallow: /admin.html
+Disallow: /clase.html
+Disallow: /grupo.html
+Disallow: /confirmar.html
+Disallow: /cartel.html
+Disallow: /vista-app.html
+Disallow: /sin-conexion.html
+
+Sitemap: https://clasuno.com/sitemap.xml
