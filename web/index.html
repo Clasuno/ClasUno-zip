@@ -35,6 +35,7 @@ main{overflow-x:clip}
 .sec-cab.dos .sec-acc{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 @media (max-width:900px){.sec-cab.dos{grid-template-columns:1fr;align-items:start}}
 /* Número de apartado en el kicker: «02 — Cómo funciona» */
+.k-num{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.02em;color:var(--tinta-2);padding:3px 8px;border:1px solid var(--linea-2);border-radius:999px;line-height:1}
 
 /* ---------- 1. Portada ---------- */
 .portada{position:relative;isolation:isolate;padding:clamp(32px,4.5vw,64px) 0 clamp(48px,6vw,84px)}
@@ -574,99 +575,6 @@ main{overflow-x:clip}
 .puerta .boton .ico{width:17px;height:17px;transition:transform .35s var(--sal)}
 .puerta:hover .boton .ico{transform:translateX(4px)}
 @media (max-width:800px){.puertas{grid-template-columns:1fr}.puerta{min-height:340px}.puerta div{padding:24px}}
-/* ==========================================================
-   v5 · CUADERNO (7-dic-2026): sin recuadros con icono ni pastillas. Va al final para mandar sobre lo de arriba.
-   ========================================================== */
-/* Portada: fondo limpio, sin rejilla ni halos */
-.pf-rejilla,.pf-halo,.pf-foco{display:none}
-.portada-pildora{margin-bottom:22px;font-family:var(--mano);font-size:27px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--butano)}
-/* Buscador: una caja sencilla; las pestañas se marcan con una raya debajo */
-.buscador{border-radius:14px;background:var(--hoja);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
-.buscador::before{content:none}
-.buscador:focus-within{box-shadow:none;border-color:color-mix(in srgb,var(--butano) 55%,var(--linea-2))}
-.bus-pestanas{background:none;border:0;border-radius:0;padding:0 6px;gap:6px;margin:4px 4px 2px}
-.bus-pestanas::before{top:auto;bottom:0;height:2px;left:6px;width:calc(50% - 9px);border:0;border-radius:2px;background:var(--butano);box-shadow:none}
-.bus-pestanas button{border-radius:0;padding:9px 6px 10px}
-.bus-pestanas .ico{display:none}
-.bus-campo{border-radius:10px}
-.bus-campo>span{font-family:var(--f);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none}
-.bus-ir,.caja-ia .boton,.voz{border-radius:10px}
-.ejemplos{gap:6px 18px}
-.ejemplos button{border:0;background:none;box-shadow:none;border-radius:0;padding:2px 0;color:var(--tinta);text-decoration:underline;text-decoration-color:var(--linea-2);text-underline-offset:5px;text-decoration-thickness:1px}
-.ejemplos button:hover{background:none;text-decoration-color:var(--butano)}
-.ejemplos button::after{content:none}
-/* La foto, como pegada en el cuaderno, con notas de papel encima */
-.pm-foto{border-radius:6px;border:0;box-shadow:0 40px 70px -35px rgba(0,0,0,.9);animation:none}
-.pm-foto::after{content:none}
-.nota-mano{animation:fichaEntra .9s var(--sal) var(--e,1s) backwards}
-.nota-mano.n1{left:-34px;bottom:46px;--e:1.05s}
-.nota-mano.n2{right:-28px;top:40px;max-width:200px;--e:.85s}
-.nota-mano.n3{left:-46px;top:30%;max-width:190px;--e:1.25s}
-@media (max-width:980px){.nota-mano.n1{left:12px;bottom:14px}.nota-mano.n2{right:12px;top:16px}.nota-mano.n3{display:none}}
-@media (max-width:560px){.nota-mano{font-size:21px;padding:10px 13px 11px}.nota-mano small{display:none}.nota-mano.n1{max-width:200px}}
-
-/* Garantías: solo texto grande, separado por el punto rojo del logo */
-.franja-confianza .cinta{padding:26px 0}
-.cinta-pista.confianza{gap:0}
-.confianza li{padding:0;border:0;border-radius:0;background:none;box-shadow:none;gap:0}
-.confianza b{font-size:clamp(21px,2.3vw,30px);font-weight:600;letter-spacing:-.035em}
-.confianza li span{display:none}
-.confianza li::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--tomate);margin:0 clamp(22px,3vw,38px);flex:none}
-
-/* Cómo funciona: tres columnas abiertas con el número rodeado a mano */
-.pasos-riel{display:none}
-.pasos-c{counter-reset:paso;gap:clamp(24px,3.5vw,48px);margin-top:52px}
-.pasos-c li{counter-increment:paso;border:0;border-top:1px solid var(--linea-2);border-radius:0;background:none;box-shadow:none;overflow:visible}
-.pasos-c li:hover{translate:none;box-shadow:none}
-.pasos-c li::before{content:counter(paso);display:grid;place-items:center;width:2.3em;height:1.55em;margin:20px 0 16px -6px;font-family:var(--mano);font-size:34px;font-weight:700;line-height:1;color:var(--tinta);background:var(--rodea) center/100% 100% no-repeat}
-.paso-vis{order:2;height:170px;border:0;border-radius:8px;background:color-mix(in srgb,var(--tinta) 3.5%,transparent);margin-top:22px}
-.paso-vis::before{content:none}
-.paso-txt{order:1;padding:0}
-.paso-txt h3{font-size:22px;letter-spacing:-.03em}
-@media (max-width:900px){.pasos-c{gap:36px}}
-
-/* Asignaturas: un índice, como el de un libro */
-.asig-rej{counter-reset:asig;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(24px,3.5vw,48px);margin-top:40px}
-.asig-c{counter-increment:asig;gap:16px;padding:20px 2px;border:0;border-top:1px solid var(--linea);border-radius:0;background:none;box-shadow:none}
-.asig-c:hover{translate:none;box-shadow:none;border-color:var(--linea)}
-.asig-c::before{content:counter(asig,decimal-leading-zero);font-size:13px;font-weight:500;color:var(--tinta-2);font-variant-numeric:tabular-nums;width:22px;flex:none}
-.asig-c b{font-size:clamp(19px,1.7vw,23px);font-weight:550;letter-spacing:-.03em;transition:color .2s}
-.asig-c small{font-size:13.5px;margin-top:2px}
-.asig-c:hover b{color:var(--butano)}
-.asig-c .ico{width:20px;height:20px}
-.uno-asoma{position:relative;display:inline-block;left:auto;top:auto;z-index:auto;width:30px;margin-left:8px;vertical-align:-4px;rotate:8deg}
-@media (max-width:1000px){.asig-rej{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.asig-rej{grid-template-columns:1fr}}
-
-/* Clases online: funciones sin cajas ni iconos */
-.co-funciones{gap:8px clamp(24px,3.5vw,48px)}
-.co-funciones article{background:none;border:0;border-top:1px solid var(--linea-2);border-radius:0;padding:22px 0 18px}
-.co-funciones h3{font-size:19px;letter-spacing:-.025em}
-.co-notas{gap:6px 0}
-.co-notas li{padding:0;border:0;border-radius:0;font-size:15px;color:var(--tinta-2)}
-.co-notas li+li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--butano);margin:0 14px}
-
-/* Precios: cuatro cifras en columnas, separadas por una línea */
-.hechos{gap:0}
-.hechos .hoja{background:none;border:0;border-left:1px solid var(--linea);border-radius:0;padding:6px 26px 10px}
-.hechos .hoja:first-child{border-left:0;padding-left:0}
-.hechos .destacado{background:none}
-.hechos b{white-space:normal;font-size:clamp(32px,3.1vw,44px);text-wrap:balance}
-#lzPortada .lz-portada-caja{background:var(--hoja)}
-#lzPortada .lz-cuenta div{box-shadow:none}
-@media (max-width:900px){.hechos{gap:28px 0}.hechos .hoja:nth-child(odd){border-left:0;padding-left:0}}
-@media (max-width:520px){.hechos .hoja{border-left:0;padding:22px 0 0;border-top:1px solid var(--linea)}}
-
-/* Seguridad: marca de boli en vez de círculo, y la nota de papel en la foto */
-.personas .foto{border-radius:6px;border:0}
-.personas li::before{content:"✓";width:auto;height:auto;border-radius:0;background:none!important;color:var(--butano)!important;font-family:var(--mano);font-size:28px;line-height:.9;display:block}
-.personas li.aparece:not(.visto)::before{transform:scale(0)}
-.personas .nota-mano.foto-sello{display:block;right:18px;bottom:18px;padding:11px 17px 13px;border:0;border-radius:2px;background:#FBF8EC;-webkit-backdrop-filter:none;backdrop-filter:none;color:#1F2F6B;font-size:25px;font-weight:600}
-
-/* Las dos puertas del final */
-.puerta{border-radius:10px;border:0}
-.puerta:hover{box-shadow:var(--sombra-alta)}
-.puerta .boton{box-shadow:none}
 </style>
 </head>
 <body>
@@ -676,7 +584,7 @@ main{overflow-x:clip}
     <div class="portada-fondo" aria-hidden="true"><span class="pf-rejilla"></span><span class="pf-halo"></span><span class="pf-halo b"></span><span class="pf-foco"></span></div>
     <div class="envoltura portada-rejilla">
       <div class="portada-txt">
-        <p class="kicker portada-pildora aparece">Clases particulares en toda España</p>
+        <p class="pildora portada-pildora aparece"><span class="punto-vivo" aria-hidden="true"></span><span data-descifra>Clases particulares en toda España</span></p>
         <h1 data-palabras>Profes particulares de confianza, <span class="h1-gris">cerca de <span class="nw">casa<i class="punto-marca" aria-hidden="true"></i></span></span></h1>
         <p class="portada-sub aparece" style="--retraso:.45s">Para Primaria, ESO, Bachillerato y universidad. <b>Conocemos a cada profe en persona</b>, no hay cuotas y cada profe elige cómo es tu primera clase: a prueba, gratis o con descuento.</p>
         <div class="buscador borde-vivo aparece" style="--retraso:.6s">
@@ -718,8 +626,9 @@ main{overflow-x:clip}
       </div>
       <div class="portada-media inclina" data-grados="6">
         <div class="pm-foto"><img src="https://images.unsplash.com/photo-1758525861793-9258e09708e2?auto=format&fit=crop&w=1200&h=1380&q=75" alt="Una profesora ayuda a una niña con los deberes" fetchpriority="high" data-paralaje=".07"></div>
-        <p class="nota-mano giro-2 n2" aria-hidden="true">Primera clase a prueba o gratis<small>lo elige cada profe</small></p>
-        <p class="nota-mano n1" aria-hidden="true"><span class="tic">✓</span> Comprobado en persona<small>videollamada, títulos y certificado para dar clase a menores</small></p>
+        <div class="portada-ficha f2" aria-hidden="true"><span class="pf-ico"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><div><b>Primera clase a prueba o gratis</b><small>Lo elige cada profe</small></div></div>
+        <div class="portada-ficha f3" aria-hidden="true"><span class="pf-ico pf-voz"><i></i><i></i><i></i><i></i><i></i></span><div><b>Resumen de cada clase</b><small>Le llega a la familia al acabar</small></div></div>
+        <div class="portada-ficha f1" aria-hidden="true"><span class="pf-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><div><b>Comprobado en persona</b><small>Videollamada, títulos y certificado para dar clase a menores</small></div></div>
       </div>
     </div>
     <div class="envoltura">
@@ -737,14 +646,14 @@ main{overflow-x:clip}
   <section class="franja-confianza" aria-label="Por qué ClasUno">
     <div class="cinta" style="--dur:46s">
       <ul class="cinta-pista confianza">
-        <li><b>Comprobados en persona</b><span>Videollamada y títulos revisados antes de publicar a cada profe.</span></li>
-        <li><b>Primera clase a prueba o gratis</b><span>Lo elige cada profe: a prueba, gratis o con descuento.</span></li>
-        <li><b>Sin cuotas</b><span>Buscar y escribir es gratis. Solo pagas las clases.</span></li>
-        <li><b>En tu barrio u online</b><span>Profes de tu zona, en cualquier ciudad de España, en casa o por videollamada.</span></li>
-        <li class="dup" aria-hidden="true"><b>Comprobados en persona</b><span>Videollamada y títulos revisados antes de publicar a cada profe.</span></li>
-        <li class="dup" aria-hidden="true"><b>Primera clase a prueba o gratis</b><span>Lo elige cada profe: a prueba, gratis o con descuento.</span></li>
-        <li class="dup" aria-hidden="true"><b>Sin cuotas</b><span>Buscar y escribir es gratis. Solo pagas las clases.</span></li>
-        <li class="dup" aria-hidden="true"><b>En tu barrio u online</b><span>Profes de tu zona, en cualquier ciudad de España, en casa o por videollamada.</span></li>
+        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><b>Comprobados en persona</b><span>Videollamada y títulos revisados antes de publicar a cada profe.</span></li>
+        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9.5 15 1.8 1.8 3.4-3.4"/></svg></span><b>Primera clase a prueba o gratis</b><span>Lo elige cada profe: a prueba, gratis o con descuento.</span></li>
+        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 7.2A6.5 6.5 0 1 0 17.5 16.8"/><path d="M4.5 10.5h8M4.5 13.5h8"/></svg></span><b>Sin cuotas</b><span>Buscar y escribir es gratis. Solo pagas las clases.</span></li>
+        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><b>En tu barrio u online</b><span>Profes de tu zona, en cualquier ciudad de España, en casa o por videollamada.</span></li>
+        <li class="dup" aria-hidden="true"><span class="c-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><b>Comprobados en persona</b><span>Videollamada y títulos revisados antes de publicar a cada profe.</span></li>
+        <li class="dup" aria-hidden="true"><span class="c-ico"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9.5 15 1.8 1.8 3.4-3.4"/></svg></span><b>Primera clase a prueba o gratis</b><span>Lo elige cada profe: a prueba, gratis o con descuento.</span></li>
+        <li class="dup" aria-hidden="true"><span class="c-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M17.5 7.2A6.5 6.5 0 1 0 17.5 16.8"/><path d="M4.5 10.5h8M4.5 13.5h8"/></svg></span><b>Sin cuotas</b><span>Buscar y escribir es gratis. Solo pagas las clases.</span></li>
+        <li class="dup" aria-hidden="true"><span class="c-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><b>En tu barrio u online</b><span>Profes de tu zona, en cualquier ciudad de España, en casa o por videollamada.</span></li>
       </ul>
     </div>
   </section>
@@ -772,15 +681,15 @@ main{overflow-x:clip}
       </div>
       <div class="pasos-riel aparece" aria-hidden="true"><span>01</span><span>02</span><span>03</span></div>
       <ol class="pasos-c" data-escalonado="160">
-        <li>
+        <li class="foco-raton">
           <div class="paso-vis" aria-hidden="true"><div class="mini mini-bus"><span><b>Matemáticas</b> · 3º ESO · Chamberí</span><i><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></i></div></div>
           <div class="paso-txt"><h3>Cuéntanos qué necesitáis</h3><p>Asignatura, curso, barrio y horario. O escríbelo con tus palabras y lo entendemos nosotros.</p></div>
         </li>
-        <li>
+        <li class="foco-raton">
           <div class="paso-vis" aria-hidden="true"><div class="mini atras mini-profe"><i class="m">M</i><div><b>Marta</b><small>Inglés</small></div><em>16 €</em></div><div class="mini mini-profe"><i>J</i><div><b>Javier · Física y Mates</b><small>Chamberí · ESO y Bachillerato</small><span class="mini-sello"><svg class="ico" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Comprobado</span></div><em>20 €</em></div></div>
           <div class="paso-txt"><h3>Elige a tu profe</h3><p>Ves su formación, su precio y cuándo tiene hueco. Escríbele antes de reservar, sin compromiso.</p></div>
         </li>
-        <li>
+        <li class="foco-raton">
           <div class="paso-vis" aria-hidden="true"><div class="mini mini-cita"><span class="dia"><small>JUE</small><b>14</b></span><div><b>Primera clase · 17:00</b><small>✓ A prueba: si no encaja, no la pagas</small></div></div></div>
           <div class="paso-txt"><h3>Primera clase a prueba o gratis</h3><p>Cada profe elige cómo es: a prueba (si no encaja, te devolvemos el dinero), gratis o con descuento. Lo ves en su ficha. Después de cada clase recibes un resumen del profe.</p></div>
         </li>
@@ -935,31 +844,37 @@ main{overflow-x:clip}
       <!-- Qué se puede hacer, con ejemplos -->
       <div class="co-funciones" data-escalonado="90">
         <article>
+          <span class="co-ico"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></svg></span>
           <h3>Pizarra compartida</h3>
           <p>Lápiz, subrayador, goma, texto, flechas, círculos y varias páginas. Lo que escribe uno lo ve el otro al momento.</p>
           <p class="co-ej"><b>Ejemplo:</b> Laura resuelve la ecuación paso a paso y Lucía rodea en rojo dónde se ha perdido.</p>
         </article>
         <article>
+          <span class="co-ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="M20.5 15.5l-5-5L6 19"/></svg></span>
           <h3>La foto del ejercicio, en la pizarra</h3>
           <p>Se sube una foto del libro o de la hoja (o se pega con Ctrl+V) y los dos escriben encima.</p>
           <p class="co-ej"><b>Ejemplo:</b> el alumno hace una foto al problema 4 de la página 87 y lo corrigen juntos sobre la imagen.</p>
         </article>
         <article>
+          <span class="co-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4M9 10.5l3-3 3 3M12 7.5v6"/></svg></span>
           <h3>Compartir pantalla</h3>
           <p>Desde el ordenador, el profe o el alumno enseñan lo que tienen abierto: un PDF, un vídeo o una web.</p>
           <p class="co-ej"><b>Ejemplo:</b> el profe abre el examen del año pasado y lo van leyendo pregunta a pregunta.</p>
         </article>
         <article>
+          <span class="co-ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-2 2.5M12 3l2 2.5M21 12l-2.5-2M21 12l-2.5 2"/></svg></span>
           <h3>Ejes, recta numérica y símbolos</h3>
           <p>Con un toque aparecen unos ejes de coordenadas o una recta numérica, y hay teclas para √, π, ², ≤, ∫, α…</p>
           <p class="co-ej"><b>Ejemplo:</b> dibujar la parábola de y = x² − 5x + 6 y ver dónde corta al eje x.</p>
         </article>
         <article>
+          <span class="co-ico"><svg viewBox="0 0 24 24"><path d="M8 12.5V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V5.5a1.5 1.5 0 0 1 3 0V13c0 4.4-2.6 8-6.5 8-2.6 0-4.1-1.3-5.4-3.5L3.4 14.6a1.5 1.5 0 0 1 2.4-1.8L8 15"/></svg></span>
           <h3>Levantar la mano, chat y reacciones</h3>
           <p>Para preguntar sin cortar la explicación, pasar un enlace o mandar un 👍. Y el puntero láser para señalar.</p>
           <p class="co-ej"><b>Ejemplo:</b> Lucía levanta la mano ✋ y Laura le da paso cuando termina el ejercicio.</p>
         </article>
         <article>
+          <span class="co-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg></span>
           <h3>Cuenta atrás y apuntes</h3>
           <p>El profe pone 5 minutos para un ejercicio y suena al acabar. Al final, la pizarra se descarga como imagen para repasar.</p>
           <p class="co-ej"><b>Ejemplo:</b> «Tienes 5 minutos para el ejercicio 6» y luego lo corrigen en la pizarra.</p>
@@ -967,10 +882,10 @@ main{overflow-x:clip}
       </div>
 
       <ul class="co-notas aparece">
-        <li>Sin instalar nada</li>
-        <li>Ordenador, tablet o móvil</li>
-        <li>No se graba: solo profe y alumno</li>
-        <li>Se entra desde el panel, con un botón</li>
+        <li><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg>Sin instalar nada</li>
+        <li><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg>Ordenador, tablet o móvil</li>
+        <li><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>No se graba: solo profe y alumno</li>
+        <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Se entra desde el panel, con un botón</li>
       </ul>
       <div class="co-cta aparece">
         <a class="boton iman" data-sala href="clase.html?demo=1" title="Se abre en una pestaña aparte">Probar la sala ahora ↗</a>
@@ -1030,7 +945,7 @@ main{overflow-x:clip}
     <div class="envoltura">
       <div class="personas">
         <div class="foto aparece" data-anim="izq"><img src="https://images.unsplash.com/photo-1758687126493-c31e40d92dbd?auto=format&fit=crop&w=1200&q=70" alt="Un profesor ayuda a un niño con los deberes" loading="lazy" data-paralaje=".06">
-          <span class="nota-mano foto-sello" aria-hidden="true"><span class="tic">✓</span> Profe comprobado</span></div>
+          <span class="foto-sello" aria-hidden="true"><span class="pf-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span>Profe comprobado</span></div>
         <div>
           <p class="kicker aparece"><span class="k-num" aria-hidden="true">09</span>Seguridad</p>
           <h2 data-palabras>A cada profe lo conocemos en persona antes de publicarlo.</h2>
@@ -1148,9 +1063,10 @@ D.listo.then(() => {
   };
 
   /* ---------- Asignaturas: una tarjeta por asignatura, que lleva al buscador ya filtrado ---------- */
-  $('#asigRej').innerHTML = D.ASIG.map(a => `<a class="asig-c" href="buscar.html?asig=${encodeURIComponent(a.id)}" style="--c:${U.esc(a.c || '#0B6B4C')}"><span><b>${U.esc(a.nombre)}</b></span>${FLECHA}</a>`).join('')
-    + `<a class="asig-c" href="buscar.html?nivel=Bachillerato" style="--c:#0B6B4C"><span><b>Selectividad (PAU)</b><small>2º de Bachillerato</small></span>${FLECHA}</a>`
-    + `<a class="asig-c asig-kids" href="kids.html" style="--c:#C98A00"><span><b>ClasUno Kids<span class="uno-asoma" aria-hidden="true">${window.UNO ? UNO.svg() : ""}</span></b><small>Primaria: deberes y hábitos</small></span>${FLECHA}</a>`;
+  const sigla = n => { const w = n.split(/\s+/).filter(x => !/^(y|de|la|el)$/i.test(x)); return w.length > 1 ? (w[0][0] + w[1][0]).toUpperCase() : n.slice(0, 2); };
+  $('#asigRej').innerHTML = D.ASIG.map(a => `<a class="asig-c foco-raton" href="buscar.html?asig=${encodeURIComponent(a.id)}" style="--c:${U.esc(a.c || '#0B6B4C')}"><span class="asig-ico">${U.esc(sigla(a.nombre))}</span><span><b>${U.esc(a.nombre)}</b><small>Ver profes</small></span>${FLECHA}</a>`).join('')
+    + `<a class="asig-c foco-raton" href="buscar.html?nivel=Bachillerato" style="--c:#0B6B4C"><span class="asig-ico">PAU</span><span><b>Selectividad (PAU)</b><small>2º de Bachillerato</small></span>${FLECHA}</a>`
+    + `<a class="asig-c foco-raton asig-kids" href="kids.html" style="--c:#C98A00"><span class="asig-ico kids-ico"><span class="uno-asoma" aria-hidden="true">${window.UNO ? UNO.svg() : ""}</span>K</span><span><b>ClasUno Kids</b><small>Primaria: deberes y hábitos</small></span>${FLECHA}</a>`;
   $('#asigRej').dataset.escalonado = '45'; // las tarjetas entran una detrás de otra (movimiento.js)
 
   /* ---------- Con tus palabras: el asistente ---------- */

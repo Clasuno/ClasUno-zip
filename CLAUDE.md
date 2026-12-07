@@ -18,7 +18,6 @@ Plataforma de clases particulares (profes y familias, Madrid). Web estática en 
 ## Estructura
 - `web/` — la web (HTML + `assets/` con CSS y JS). Es lo que se publica.
 - Estilo: `web/assets/estilo.css` (colores en variables; negro por defecto y claro con `data-theme="light"`). Animaciones: `web/assets/movimiento.js`, que `comun.js` carga solo en todas las páginas; se usan con clases y atributos (`aparece`, `data-palabras`, `data-descifra`, `data-contar`…, lista al final de `estilo.css`). No uses `data-cuenta` para cifras: ese atributo ya lo pone `comun.js` en `<html>`.
-- Estilo «cuaderno» (v5, 7-dic-2026): nada de tarjetas en rejilla con un icono en un cuadradito, ni pastillas de cristal, ni emojis de adorno, ni brillos. Para destacar se usa tipografía, líneas finas y lo hecho a mano: `.kicker` (etiqueta escrita a mano), `.k-num` (número rodeado), `.clave` en un título (subrayado a mano), `.nota-mano` (nota de papel sobre una foto), `.rayas` (lista con líneas). Detalle al final de `estilo.css`.
 - `soon/` — página «próximamente».
 - `supabase/` — SQL de la base de datos (`0-base-clasuno.sql`, `1-conectar-web.sql`…). Cualquier cambio que se haga en Supabase se anota aquí también.
 - `supabase/functions/` — funciones de Supabase (Deno). `corregir-deberes` llama a Claude para el corrector de deberes; la clave `ANTHROPIC_API_KEY` va solo en los *Secrets* de Supabase, nunca en el código.

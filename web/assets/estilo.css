@@ -7,7 +7,7 @@
    · Movimiento: assets/movimiento.js (lo carga comun.js en todas las páginas). Ver la sección «Movimiento» al final.
    Los nombres de las variables se mantienen (--butano = color de marca, --serif = letra de los títulos) para no tocar cada página.
    ========================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&family=Caveat:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap');
 :root{
   /* Negro (por defecto) */
   --papel:#000000; --papel-2:#0B0D0C; --hoja:#0E1110; --hoja-2:#141816; --tinta:#F3F5F4; --tinta-2:#98A29D;
@@ -71,7 +71,10 @@ h1{font-size:var(--t-portada);letter-spacing:-.058em;line-height:.96}
 h2{font-size:clamp(34px,4.6vw,64px)}
 h1 em,h2 em{font-style:normal}
 h3{font-size:var(--t-tarjeta);font-weight:600;letter-spacing:-.02em;line-height:1.3}
-/* v5: titulares en tinta lisa (sin degradado). La frase clave lleva un subrayado hecho a mano (ver «v5 · Cuaderno» al final) */
+/* Titulares en negro: la tinta se apaga un poco hacia abajo, como en la maqueta «soon» */
+:root:not([data-theme="light"]) h1,:root:not([data-theme="light"]) h2{background:linear-gradient(180deg,#fff 30%,#AEB8B3 120%);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root:not([data-theme="light"]) h1 .clave,:root:not([data-theme="light"]) h2 .clave{-webkit-text-fill-color:var(--butano)}
+:root:not([data-theme="light"]) .hoja h2,:root:not([data-theme="light"]) dialog h2,:root:not([data-theme="light"]) .sin-degradado{background:none;color:inherit}
 .t-pagina{font-size:var(--t-pagina)!important}
 .t-app{font-size:var(--t-app)!important}
 .t-seccion{font-size:var(--t-seccion)!important;letter-spacing:-.022em}
@@ -1075,6 +1078,8 @@ body::after{content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;o
 /* Al partirlo, el degradado del titular pasa a cada palabra (si no, el texto quedaría transparente) */
 :root [data-palabras].partido{background:none!important;color:var(--tinta)!important;-webkit-text-fill-color:currentColor}
 :root .seccion.tinta [data-palabras].partido,:root .oscura [data-palabras].partido{color:var(--tiza)!important}
+:root:not([data-theme="light"]) [data-palabras].partido .palabra>span{background:linear-gradient(180deg,#fff 30%,#AEB8B3 130%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+:root [data-palabras].partido .clave .palabra>span{background:none;-webkit-text-fill-color:var(--butano)}
 .palabra{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
 .palabra>span{display:inline-block;transform:translateY(108%) rotate(4deg);transform-origin:0 100%;opacity:0;
   transition:transform 1s var(--sal),opacity .6s;transition-delay:calc(var(--i,0) * 70ms + var(--retraso,0s))}
@@ -1130,75 +1135,3 @@ body::after{content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;o
 html,body{overflow-x:clip}
 /* Fichas de ejemplo del corrector (papel): en negro, con un filo para que no parezcan un bloque blanco suelto */
 :root:not([data-theme="light"]) .cx-ej-chips button{border-color:rgba(255,255,255,.18);box-shadow:0 8px 20px -12px rgba(0,0,0,.8)}
-
-/* ==========================================================
-   v5 · CUADERNO (7-dic-2026)
-   Fuera los recuadros con un iconito dentro, las pastillas de cristal y los brillos que parecían de plantilla.
-   En su lugar: tipografía grande, líneas finas para separar y lo «hecho a mano» de un cuaderno de clase
-   (letra Caveat, subrayados y círculos de rotulador, notas de papel con celo). Los colores y las variables son los mismos.
-   · .kicker               → etiqueta escrita a mano en verde, encima de un título. Un .k-num dentro sale rodeado a mano.
-   · h1/h2 .clave          → la frase clave lleva un subrayado de rotulador.
-   · .nota-mano            → nota de papel escrita a mano (encima de una foto). .giro-2 / .giro-3 cambian la inclinación.
-   · .rayas                → lista sin cajas: cada elemento separado por una línea fina.
-   ========================================================== */
-:root{--r:12px;--r-peq:9px;--mano:'Caveat','Segoe Print','Comic Sans MS',cursive;
-  --subraya:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9.5C38 4.5 82 3.2 121 5.6c29 1.8 52 3.6 76 1.4' fill='none' stroke='%233DD598' stroke-width='3.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-  --rodea:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 36' preserveAspectRatio='none'%3E%3Cpath d='M14 6.5C26 2.6 47 3.4 55 11.5c6 6.2-1 16.5-17 19.6C22 34.2 6 31 3.6 22.5 1.6 15 9.6 8.6 21 6' fill='none' stroke='%233DD598' stroke-width='1.8' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")}
-:root[data-theme="light"]{
-  --subraya:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9.5C38 4.5 82 3.2 121 5.6c29 1.8 52 3.6 76 1.4' fill='none' stroke='%2337B07D' stroke-width='3.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-  --rodea:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 36' preserveAspectRatio='none'%3E%3Cpath d='M14 6.5C26 2.6 47 3.4 55 11.5c6 6.2-1 16.5-17 19.6C22 34.2 6 31 3.6 22.5 1.6 15 9.6 8.6 21 6' fill='none' stroke='%230B6B4C' stroke-width='1.8' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")}
-
-/* Fuera los efectos de plantilla: halo que respira, grano, luz que sigue al ratón, borde que gira y destello de los botones */
-body::before,body::after,.foco-raton::before,.borde-vivo::after,.boton::after{content:none!important}
-.progreso-lectura{box-shadow:none}
-
-/* Botones: rectángulo de esquina suave, sin sombras de color */
-.boton,.boton.peq,.cab .boton.peq{border-radius:10px}
-.boton{box-shadow:none}
-.boton.sec{background:transparent;box-shadow:none}
-@media (hover:hover){
-  .boton:hover{box-shadow:none;transform:none}
-  .boton.sec:hover{box-shadow:none;background:color-mix(in srgb,var(--tinta) 6%,transparent)}
-}
-
-/* Superficies planas: sin degradado ni filo de luz */
-.hoja{background:var(--hoja);box-shadow:none}
-.tarjeta-profe:hover,.tarjeta-profe.foco{box-shadow:none;transform:none;border-color:var(--linea-2)}
-.entrada,select.entrada,textarea.entrada{box-shadow:none}
-.entrada:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--butano) 20%,transparent)}
-
-/* Etiqueta encima de los títulos: escrita a mano, en verde */
-.kicker{font-family:var(--mano);font-size:25px;font-weight:600;letter-spacing:0;line-height:1.05;color:var(--butano);gap:8px;margin-bottom:14px;rotate:-1.5deg;transform-origin:0 50%}
-.kicker .punto-vivo{display:none}
-.k-num{display:inline-grid;place-items:center;min-width:2.3em;height:1.45em;padding:0 .25em;font-family:var(--mano);font-size:1em;font-weight:700;letter-spacing:0;color:var(--tinta);border:0;border-radius:0;background:var(--rodea) center/100% 100% no-repeat}
-.pildora{padding:0;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;font-family:var(--mano);font-size:24px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--butano);rotate:-1.5deg;transform-origin:0 50%}
-.pildora .punto-vivo{display:none}
-
-/* La frase clave de un título: subrayado de rotulador */
-h1 .clave,h2 .clave{color:inherit;-webkit-text-fill-color:currentColor;background:var(--subraya) 0 100%/100% .2em no-repeat;padding-bottom:.06em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .9s var(--sal) .6s}
-/* Con las palabras que suben, el subrayado se dibuja cuando ya han llegado */
-.partido:not(.palabras-ver) .clave{background-size:0% .2em}
-
-/* Nota de papel escrita a mano, sujeta con celo */
-.nota-mano{position:absolute;z-index:2;max-width:240px;margin:0;padding:13px 17px 15px;background:#FBF8EC;color:#1F2F6B;font-family:var(--mano);font-size:24px;font-weight:600;line-height:1.02;letter-spacing:0;
-  border-radius:2px;box-shadow:0 1px 1px rgba(0,0,0,.18),0 16px 30px -14px rgba(0,0,0,.6);rotate:-3deg}
-.nota-mano::before{content:"";position:absolute;left:50%;top:-11px;width:70px;height:22px;translate:-50% 0;rotate:3deg;background:rgba(240,228,180,.62);box-shadow:0 1px 1px rgba(0,0,0,.06)}
-.nota-mano small{display:block;margin-top:5px;font-size:19px;font-weight:500;line-height:1.05;color:#56649A}
-.nota-mano .tic{color:#1B8A57}
-.nota-mano.giro-2{rotate:2.5deg}
-.nota-mano.giro-3{rotate:-1deg}
-
-/* Listas sin cajas */
-.rayas{list-style:none;margin:0;padding:0}
-.rayas>li{padding:16px 0;border-top:1px solid var(--linea)}
-.rayas>li:last-child{border-bottom:1px solid var(--linea)}
-
-/* Iconos que iban dentro de un cuadradito: ahora sueltos */
-.ico-fila{width:28px;height:28px;border-radius:0;background:none}
-.lista-app [aria-current="page"] .ico-fila{background:none;color:var(--butano)}
-.cx-zona-icono{background:none;transform:none;width:auto;height:auto;margin-bottom:8px}
-.cx-como li::before,.cx-pasos li::before{border-radius:0;background:none;color:var(--butano);font-family:var(--mano);font-size:22px;font-weight:700}
-.pl-ico{background:none!important;width:auto;height:auto;color:var(--c,var(--tinta-2))!important;font-size:22px;padding-top:2px}
-.pl-item{grid-template-columns:28px minmax(0,1fr) auto}
-.lz-op-ico{background:none!important;color:var(--tinta)!important;width:30px;height:30px}
-.lz-op.profe .lz-op-ico{color:var(--butano)!important}

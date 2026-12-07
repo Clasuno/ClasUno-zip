@@ -74,13 +74,6 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ## Lo que está hecho (todo en `main`)
 
-**Rediseño «cuaderno»: fuera los recuadros con icono (7-dic-2026)**
-- Se quitan las tarjetas en rejilla con un iconito en un cuadrado, las pastillas de cristal, los títulos con degradado, el halo que respira, el grano, la luz que sigue al ratón, el imán y la inclinación 3D, el destello de los botones y las letras que se «descifran». Los colores de la marca (negro y verde) siguen igual.
-- En su lugar, cosas de cuaderno de clase: etiquetas escritas a mano (letra Caveat) encima de los títulos, números rodeados con rotulador, la frase clave del título subrayada a mano (se dibuja al aparecer), notas de papel con celo sobre las fotos y listas separadas por líneas finas.
-- Portada: notas de papel en la foto, garantías en letra grande separadas por el punto rojo del logo, pasos con el número rodeado, asignaturas como el índice de un libro, funciones de la clase online y precios sin cajas.
-- También en «Dar clases», Kids y Grupos. Botones con esquina suave en vez de píldora.
-- Todo está en `web/assets/estilo.css` → «v5 · CUADERNO» (al final) y en un bloque «v5» al final del estilo de cada página. Los efectos de ratón se pueden volver a encender en `movimiento.js` (`raton`).
-
 **Toda España: primero la ciudad y luego la zona, con los km aproximados (6-dic-2026)**
 - 60 ciudades (todas las capitales de provincia, Ceuta, Melilla y Vigo, Gijón, Elche, Cartagena, Jerez, Marbella, Algeciras y Santiago) con unas 450 zonas: distritos y barrios en las grandes, y Centro, Norte, Sur, Este y Oeste en las pequeñas. Madrid tiene ahora sus 21 distritos y los municipios de alrededor. Lista y coordenadas en `web/assets/datos.js` (`D.CIUDADES`, `D.ZONAS`).
 - En todos los sitios donde se elige zona (buscador, portada, alta de profe, crear cuenta, Mi perfil, Ajustes, grupos y lista de espera) primero se elige la ciudad y luego salen sus zonas (`U.enlazarCiudad`, en `comun.js`). El plano se va a la ciudad elegida.
