@@ -76,6 +76,12 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ## Lo que está hecho (todo en `main`)
 
+**Buscador de la portada, más fácil de ver (7-dic-2026)**
+- Cada campo (Asignatura, Curso, Ciudad, Barrio o zona) es una casilla con su icono, que se pone en verde al elegir algo. En el móvil estrecho, cada campo es una fila entera para que se lea todo.
+- «A un toque»: las 6 primeras asignaturas de `D.ASIG` con su color; un toque la elige y otro la quita.
+- Botón grande «Buscar profe» debajo, a todo lo ancho. El título de la portada es algo más pequeño para que el buscador quepa entero en la primera pantalla del ordenador.
+- «Lo más buscado» va ahora dentro de la pestaña «Con tus palabras» (busca con el asistente). La búsqueda lleva a `buscar.html` con los mismos parámetros que antes.
+
 **Inicio en dos ritmos: presentación con el scroll y luego web normal (7-dic-2026)**
 - **Orden:** portada (buscador) → «Así funciona ClasUno» (5 pasos; 4 en el móvil) → hoja «Todo ClasUno, a un clic» (`#explora`) → franja de garantías → lanzamiento → los 9 apartados de siempre. No se ha quitado nada: solo se ha movido la franja de garantías detrás de la presentación.
 - **Entrada:** al bajar, la portada se aleja y se apaga poco a poco mientras entra la pantalla inclinada.
