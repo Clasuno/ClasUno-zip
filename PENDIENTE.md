@@ -76,6 +76,10 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ## Lo que está hecho (todo en `main`)
 
+**Portada: «ClasUno en 1 minuto», una película que avanza con el scroll (7-dic-2026)**
+- Justo debajo de la portada, una pantalla fija enseña en 8 pasos todo lo que ofrecemos (buscar, profes comprobados, primera clase a prueba, en casa u online, resumen de cada clase, grupos, corrector y plan de estudio). Cada scroll lleva al paso siguiente y la escena se va montando como un vídeo, con su barra de capítulos y el tiempo («0:23 / 1:00»).
+- Textos y escenas en `index.html` (`#pelicula`, estilo en «ClasUno en 1 minuto»); el movimiento en `assets/pelicula.js`. Para cambiar un paso: su `.peli-txt` y su `.escena` van en el mismo orden.
+
 **Análisis de la competencia (7-dic-2026)**
 - `COMPETENCIA.md`: Superprof, Tusclasesparticulares, Classgap, Apprentus (Apprendo no existe en España), Preply, GoStudent, Smartick, Cronoshare (Habitissimo ya no tiene clases), Wallapop y Milanuncios, y las academias. Recoge sus 11 puntos débiles con fuentes (OCU, Trustpilot, App Store, GoWork, Glassdoor), qué hace ya ClasUno para cada uno y un top 5 de acciones.
 
