@@ -63,12 +63,9 @@ Se trabaja por fases. Este archivo dice qué se encontró, qué está arreglado 
 - **Menos efectos:** el destello que cruza los botones queda solo en el botón principal, no en los secundarios ni en los pequeños.
 - **Colores sueltos de la paleta antigua** en el corrector pasan a las variables (`--tomate`, `--aviso`), así cambian bien con el tema.
 
-### Mi panel (hecho el 7-dic-2026, falta verlo con una cuenta)
-- Hecho: 13 emojis-icono pasan a iconos de línea (`U.icono`), los interruptores tienen un solo tamaño (también en el buscador) y fuera los halos decorativos. El panel carga sin errores de código.
-- [ ] **Revisarlo con las cuentas de prueba abiertas** (familia y profe), en el ordenador y en el móvil, con los dos temas. Hay que mirar:
-  - los iconos nuevos: «Entrar a la clase», «Escribir el informe», «Contarlo», la cámara de la nota del examen, la zona y el candado de privacidad, el aviso de examen, online/en persona en las solicitudes y el icono de contacto;
-  - los interruptores: «Horario completo» y los avisos de Ajustes;
-  - el botón «Atrás» entre secciones y la tira del menú en el móvil (estas dos cosas son de la fase 1).
+### Mi panel (hecho y revisado el 7-dic-2026)
+- 13 emojis-icono pasan a iconos de línea (`U.icono`), los interruptores tienen un solo tamaño (también en el buscador) y fuera los halos decorativos.
+- Revisado con las cuentas de prueba de familia (Marta) y de profe (Javier), en el ordenador y en el móvil, con los dos temas: ver «Fase 6».
 - Los unos 200 estilos sueltos del panel se dejan como están a propósito: funcionan y pasarlos a clases no cambia nada a la vista.
 
 ### Queda de la fase 2
@@ -107,12 +104,19 @@ Se trabaja por fases. Este archivo dice qué se encontró, qué está arreglado 
 - **La letra (Google Fonts)** se sigue cargando igual. Cargarla «sin bloquear» haría que las letras cambiaran de forma en cada página durante un instante. La app ya la guarda en el móvil, así que desde la segunda visita no se descarga.
 - **`defer` en las librerías:** no se pone, porque el código de cada página las necesita en orden. Ya están al final de la página, así que no frenan lo que se ve.
 
-### Fase 6 · Pruebas
-- Probar con cuentas reales:
-  - alta de familia → confirmar correo → volver al profe;
-  - alta de profe con un correo que ya existe;
-  - el «Atrás» dentro de Mi panel.
-- Recorrido completo en el iPhone y en Android, dentro de la app (Capacitor).
+### Fase 6 · Pruebas (7-dic-2026)
+- **Sin cuenta:** 18 páginas abiertas una a una (inicio, buscador, ficha del profe, grupos, grupo, deberes, kids, cómo se paga, ayuda, legal, lanzamiento, dar clases, juegos, entrar, alta de profe, confirmar, clase online, sin conexión): ninguna da errores.
+- **Mi panel de familia (Marta):** las 12 secciones abren sin errores; «Atrás» vuelve a la sección anterior; interruptores de avisos, ojo de la contraseña y menú «Más» del móvil, bien.
+- **Mi panel de profe (Javier):** las 11 secciones abren sin errores; el interruptor «Horario completo» tiene el tamaño común; en el móvil se llega a todas las secciones.
+- **Arreglado en esta fase:**
+  - Mi panel no subía al cambiar de sección: desde abajo de Ajustes, «Mis grupos» se abría enseñando solo el pie.
+  - En el móvil no se podía llegar a «Cupones» (invitar a otras familias): ya está en «Más».
+  - La etiqueta del barrio en Ajustes se partía en dos líneas: ahora «opcional» y la explicación debajo.
+- **No se ha podido ver** (las cuentas de prueba no tienen clases ni solicitudes): los iconos de «Entrar a la clase», «Escribir el informe», online/en persona en las solicitudes y la nota del examen. Se verán la primera vez que Marta pida una clase a Javier.
+- [ ] **Lo hacéis vosotros** (crean cuentas o usan contraseñas):
+  - alta de familia nueva → confirmar el correo → comprobar que vuelve al profe que estaba mirando;
+  - alta de profe con un correo que ya tiene cuenta → debe salir el aviso con «Entrar con ese correo»;
+  - recorrido completo en el iPhone y en Android, dentro de la app.
 
 ## Lo que funciona bien y no se toca
 - La página de confirmar: hay que pulsar un botón (así los antivirus del correo no gastan el enlace) y se puede usar un código de 6 cifras.
