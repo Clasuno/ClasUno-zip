@@ -496,12 +496,24 @@ D.listo.then(() => {
     $('.reserva').classList.toggle('lista', !!hueco);
   }
   calc();
+  // Si pidió clase sin tener cuenta, al volver de crearla se encuentra la misma elección (tipo, duración, modo y hueco)
+  try {
+    const r = JSON.parse(localStorage.getItem('reservaPendiente') || 'null');
+    localStorage.removeItem('reservaPendiente');
+    if (r && r.id === p.id && Date.now() - r.t < 2 * 864e5) {
+      const bt = $(`#tipos .tipo[data-t="${r.tipo}"]`); if (bt) bt.click();
+      const bd = $(`#durSel button[data-d="${r.dur}"]`); if (bd && !bd.disabled) bd.click();
+      const bm = $('#modoSel') && $(`#modoSel [data-m="${r.modalidad}"]`); if (bm) bm.click();
+      const bh = r.hueco && sem.querySelector(`.hueco.libre[data-h="${r.hueco}"]`); if (bh) bh.click();
+      if (bh) setTimeout(() => { $('#pedir').scrollIntoView({ behavior: 'smooth', block: 'center' }); U.tostada('Tu elección sigue aquí: ya puedes pedir la clase'); }, 600);
+    }
+  } catch (e) {}
   // Próxima fecha real para un hueco «L16», «X18»…
   const fechaHueco = h => { const dias = { L: 1, M: 2, X: 3, J: 4, V: 5, S: 6 }; const d = new Date(); d.setHours(+h.slice(1), 0, 0, 0); let suma = (dias[h[0]] - d.getDay() + 7) % 7; if (suma === 0 && d < new Date()) suma = 7; d.setDate(d.getDate() + suma); return d; };
   $('#pedir').onclick = async () => {
     if (p.real && window.SUPA) {
       const u = SUPA.usuario();
-      if (!u) { location.href = 'entrar.html?alta=familia&volver=' + encodeURIComponent(location.pathname.split('/').pop() + location.search); return; }
+      if (!u) { try { localStorage.setItem('reservaPendiente', JSON.stringify({ id: p.id, tipo, dur, hueco, modalidad, t: Date.now() })); } catch (e) {} location.href = 'entrar.html?alta=familia&volver=' + encodeURIComponent(location.pathname.split('/').pop() + location.search); return; }
       if (SUPA.rol() === 'profe') return U.tostada('Las clases las piden las familias desde su cuenta');
       const btn = $('#pedir'); btn.disabled = true; btn.textContent = 'Enviando…';
       // Con varios hijos, el primero cuyo curso da este profe

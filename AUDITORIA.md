@@ -81,18 +81,19 @@ Se trabaja por fases. Este archivo dice qué se encontró, qué está arreglado 
 
 ### Fase 2 · Lo que falta: ver arriba, «Queda de la fase 2»
 
-### Fase 3 y 4 · Rediseño y experiencia
-- **Alta de profe:**
-  - guardar el borrador mientras se rellena, para no perderlo si se recarga;
-  - comprobar en el paso 1 si el correo ya tiene cuenta, no en el 7.
-- **Reservar sin cuenta:** recordar la clase elegida (tipo, duración, hueco) después de crear la cuenta.
-- **Grupos:**
-  - poner primero «Grupos abiertos» y después el bloque de invitar por WhatsApp;
-  - el formulario de crear grupo, con el curso del perfil en vez de «3º ESO» fijo.
-- **Crear cuenta:** marcar «(opcional)» en el barrio y poner un botón para ver la contraseña. Que los apellidos sean opcionales es decisión vuestra: hoy son obligatorios.
-- **El corrector de deberes en el móvil:** la herramienta empieza muy abajo; se puede subir o poner un botón «Subir foto» arriba.
-- **Plan de estudio:** no tiene página pública. Los visitantes que pulsan un enlace al plan acaban en «Entrar».
-- **Mi panel de familia:** el menú tiene 12 secciones. Se pueden juntar Pagos, Cupones y Ajustes en «Cuenta».
+### Fase 3 y 4 · Hecho (7-dic-2026)
+- **Alta de profe con borrador:** lo que se rellena se guarda en ese navegador (30 días) y se recupera al volver, en el mismo paso, con un aviso y un botón «Empezar de cero». La contraseña nunca se guarda: si falta al final, lleva al paso 1 a escribirla. Al terminar el alta, el borrador se borra.
+- **Reservar sin cuenta:** al pulsar «Pedir» sin cuenta se guarda la elección (tipo, duración, en persona u online y hueco). Al volver tras crear la cuenta, la ficha la recupera y lleva al botón de pedir.
+- **Grupos:** primero «Grupos abiertos» y después el bloque de invitar por WhatsApp. El curso de «Crear grupo» sale del perfil cuando hay un solo hijo con curso (si no, sigue «3º ESO»).
+- **Crear cuenta:** el barrio lleva la etiqueta «opcional». Todos los campos de contraseña de la web (entrar, alta de profe, cambiar contraseña en Mi panel) tienen un botón con un ojo para verla.
+- **Corrector de deberes en el móvil:** cabecera más compacta, y la zona para subir la foto ya asoma sin bajar.
+- **Arreglo:** la página de Grupos de estudio no cargaba los grupos por un error de la fase 2 (el candado de «Privado»). Corregido.
+- **Plan de estudio:** revisado. El enlace al plan solo sale a familias con cuenta; los visitantes tienen la sección «Plan de estudio» de la portada. Sin cambios.
+
+### Fase 3 y 4 · Lo que queda
+- **Alta de profe:** avisar en el paso 1 si el correo ya tiene cuenta (hoy se sabe en el paso 7). Necesita una consulta nueva en Supabase.
+- **Mi panel de familia:** el menú tiene 12 secciones. Se pueden juntar Pagos, Cupones y Ajustes en «Cuenta». Mejor hacerlo cuando revisemos el panel con las cuentas de prueba.
+- **Apellidos opcionales:** decisión vuestra. Hoy son obligatorios.
 
 ### Fase 5 · Técnica
 - **Cargar el mapa (Leaflet) solo cuando se ve.** Hoy frena la carga del inicio, el buscador y el perfil.

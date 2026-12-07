@@ -198,6 +198,9 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
 @media (max-width:560px){.campos{grid-template-columns:1fr}.subir-foto{grid-template-columns:1fr;justify-items:center}.paso-alta h2{padding-right:56px}
   .navegacion{padding:6px;gap:8px}.navegacion #pasoTxt{display:none}.navegacion .boton{white-space:nowrap;padding:11px 16px;font-size:15px}.navegacion #sigue{min-width:0;flex:1}}
 @media (prefers-reduced-motion:reduce){.sello-ok svg path{stroke-dashoffset:0}.confeti{display:none}}
+  .borrador-aviso{margin:0 0 16px;padding:12px 14px;border-radius:var(--r-peq);background:color-mix(in srgb,var(--butano) 9%,transparent);border:1px solid color-mix(in srgb,var(--butano) 28%,transparent);font-size:14px;line-height:1.5}
+  .borrador-aviso .ico-txt{color:var(--butano)}
+  .borrador-aviso .enlace-btn{font-size:14px;margin-left:4px}
 </style>
 </head>
 <body>
@@ -536,6 +539,56 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
   // Viene de ClasUno Kids: la casilla Kids marcada y un precio de Primaria
   if (U.param('kids')) { $('#kids').checked = true; $('#kids').onchange(); form.precio.value = 12; $('.alta .kicker').innerHTML = 'Crear perfil de profe · ClasUno <span class="etiqueta kids">Kids</span>'; }
   precioTxt(); ir(1);
+
+  // ---------- Borrador: lo rellenado se guarda en este navegador mientras escribes ----------
+  // Así no se pierde si recargas, pulsas «Atrás» sin querer o el móvil cierra la pestaña. La contraseña nunca se guarda.
+  const CLAVE_BORRADOR = 'altaProfeBorrador', CAMPOS = ['nombre', 'apellidos', 'correo', 'nacimiento', 'titulacion', 'centro', 'cursando', 'corta', 'bio', 'precio', 'grupos', 'cara', 'cert', 'video'];
+  const valorCampo = k => { const el = form[k]; if (!el) return null; if (el instanceof RadioNodeList) return el.value; return el.type === 'checkbox' ? el.checked : el.value; };
+  let tGuardar = null;
+  const guardarBorrador = () => {
+    clearTimeout(tGuardar);
+    tGuardar = setTimeout(() => {
+      if (form.hidden) return;
+      const datos = { t: Date.now(), paso, ciudad: CZ.ciudad(), campos: {}, est: { asig: est.asig, niveles: est.niveles, modo: est.modo, zona: est.zona, libre: est.libre, foto: est.foto, primera: est.primera, primeraPct: est.primeraPct } };
+      CAMPOS.forEach(k => { datos.campos[k] = valorCampo(k); });
+      try { localStorage.setItem(CLAVE_BORRADOR, JSON.stringify(datos)); } catch (x) { try { delete datos.est.foto; localStorage.setItem(CLAVE_BORRADOR, JSON.stringify(datos)); } catch (y) {} }
+    }, 400);
+  };
+  const borrarBorrador = () => { clearTimeout(tGuardar); try { localStorage.removeItem(CLAVE_BORRADOR); } catch (x) {} };
+  ['input', 'change', 'click'].forEach(ev => form.addEventListener(ev, guardarBorrador));
+  // Al terminar el alta (se esconde el formulario), el borrador ya no hace falta
+  new MutationObserver(() => { if (form.hidden) borrarBorrador(); }).observe(form, { attributes: true, attributeFilter: ['hidden'] });
+
+  function recuperarBorrador() {
+    let b = null; try { b = JSON.parse(localStorage.getItem(CLAVE_BORRADOR) || 'null'); } catch (x) {}
+    if (!b || !b.campos || Date.now() - b.t > 30 * 864e5) return;
+    CAMPOS.forEach(k => {
+      const el = form[k], v = b.campos[k]; if (!el || v == null) return;
+      if (el instanceof RadioNodeList) { [...el].forEach(r => { r.checked = r.value === v; }); return; }
+      if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+    });
+    const e = b.est || {};
+    if (e.asig && e.asig.length) { $('#asigs').querySelectorAll('.placa-calle').forEach(p => p.setAttribute('aria-pressed', e.asig.includes(p.dataset.asig))); est.asig = e.asig.filter(a => $('#asigs').querySelector(`[data-asig="${a}"]`)); }
+    if (e.niveles && e.niveles.length) { $('#niveles').querySelectorAll('input').forEach(x => { x.checked = e.niveles.includes(x.value); }); $('#niveles').onchange(); }
+    if (e.modo) { const bm = $('#modo').querySelector(`[data-m="${e.modo}"]`); if (bm) bm.click(); }
+    if (e.zona && D.zona(e.zona)) { CZ.poner(e.zona); ponerZona(e.zona); }
+    if (e.libre && e.libre.length) { $('#semana').querySelectorAll('.hueco').forEach(h => h.setAttribute('aria-pressed', e.libre.includes(h.dataset.h))); est.libre = e.libre.filter(h => $('#semana').querySelector(`[data-h="${h}"]`)); }
+    if (e.foto) { est.foto = e.foto; const c = $('#fotoCirculo'); c.style.backgroundImage = `url(${e.foto})`; c.classList.add('con'); }
+    if (e.primera) { est.primera = e.primera; if (e.primeraPct != null) est.primeraPct = e.primeraPct; }
+    form.corta.oninput(); form.bio.oninput(); precioTxt(); pintarPrimera(); previa();
+    if (b.paso > 1 && b.paso <= TOTAL) ir(b.paso);
+    // Aviso con la opción de empezar de cero
+    form.insertAdjacentHTML('afterbegin', `<p class="borrador-aviso" id="borradorAviso">${U.icono('prueba')} Hemos recuperado lo que habías rellenado en este navegador.${SUPA.usuario && SUPA.usuario() ? '' : ' La contraseña no se guarda: la vuelves a escribir en el paso 1.'} <button type="button" class="enlace-btn" id="borradorBorrar">Empezar de cero</button></p>`);
+    $('#borradorBorrar').onclick = () => { borrarBorrador(); location.href = 'alta-profe.html' + location.search; };
+  }
+  if (window.SUPA) recuperarBorrador();
+
+  // Al enviar, si la contraseña está vacía (por ejemplo, tras recuperar un borrador), se vuelve al paso 1 a escribirla
+  form.addEventListener('click', e => {
+    if (e.target.closest('#sigue') && paso === TOTAL && window.SUPA && !SUPA.usuario() && form.clave.value.length < 8) {
+      e.stopImmediatePropagation(); ir(1); $('#error').textContent = 'Escribe tu contraseña (por seguridad no la guardamos en el borrador).'; form.clave.focus();
+    }
+  }, true);
 })();
 </script>
 </body>

@@ -365,7 +365,9 @@
     prueba: '<circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.3 2.5 2.5 5-5.2"/>',
     camara: '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.3"/>',
     micro: '<rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3.5"/>',
-    video: '<rect x="3.5" y="6.5" width="12" height="11" rx="2"/><path d="m15.5 10.5 5-3v9l-5-3z"/>'
+    video: '<rect x="3.5" y="6.5" width="12" height="11" rx="2"/><path d="m15.5 10.5 5-3v9l-5-3z"/>',
+    ojo: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    ojoNo: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/>'
   };
   const BARRA = {
     visita: [['index.html', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['grupos.html', 'Grupos', 'grupos'], ['deberes.html', 'Deberes', 'ia'], ['#mas', 'Más', 'mas']],
@@ -610,6 +612,18 @@
 
   // Icono de línea dentro de un texto o un botón (mismo trazo que los de la barra de abajo)
   const icono = (n, cls = 'ico-txt') => ico(ICO[n] || '', cls);
+  // Botón «ver contraseña» en cada campo de contraseña (también en los que se crean después, como los de los diálogos)
+  const ponerVerClave = raiz => (raiz.querySelectorAll ? raiz : document).querySelectorAll('input[type="password"]:not([data-ver])').forEach(inp => {
+    inp.dataset.ver = '1';
+    const caja = document.createElement('span'); caja.className = 'clave-caja';
+    inp.parentNode.insertBefore(caja, inp); caja.appendChild(inp);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ver-clave';
+    const pintar = () => { const ver = inp.type === 'text'; b.innerHTML = icono(ver ? 'ojoNo' : 'ojo', 'ico-ver'); b.setAttribute('aria-label', ver ? 'Ocultar la contraseña' : 'Mostrar la contraseña'); b.setAttribute('aria-pressed', ver); };
+    b.onclick = e => { e.preventDefault(); inp.type = inp.type === 'password' ? 'text' : 'password'; pintar(); inp.focus(); };
+    pintar(); caja.appendChild(b);
+  });
+  const arrancarVerClave = () => { ponerVerClave(document); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) ponerVerClave(n.matches && n.matches('input[type="password"]') ? n.parentNode : n); }))).observe(document.body, { childList: true, subtree: true }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancarVerClave, { once: true }); else arrancarVerClave();
   window.U = { icono, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
 
   // Llega alguien con el enlace para invitar de otra familia (?ref=…, lo guarda supa.js y va con el alta): bienvenida, una vez

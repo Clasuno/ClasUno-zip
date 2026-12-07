@@ -35,6 +35,8 @@
 .deb-sellos span{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:550;color:var(--tinta-2);border:1px solid var(--linea-2);border-radius:var(--r-pil);padding:6px 13px;background:color-mix(in srgb,var(--hoja) 70%,transparent);box-shadow:var(--filo)}
 .deb-sellos span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--butano)}
 @media (prefers-reduced-motion:reduce){.deb-hero .escaner{display:none}}
+/* En el móvil, la cabecera más compacta para que el corrector (subir la foto) asome sin bajar */
+@media (max-width:640px){.deb-cab{padding:26px 0 18px}.deb-cab h1{font-size:clamp(32px,9vw,42px);margin-top:14px}.deb-cab p.entra{font-size:15.5px;margin-top:12px}.deb-sellos{gap:6px;margin-top:14px}.deb-sellos span{font-size:12px;padding:4px 10px;gap:6px}}
 </style>
 </head>
 <body>

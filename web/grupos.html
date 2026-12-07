@@ -90,7 +90,7 @@ main{overflow-x:clip}
 .tablon-vacio{grid-column:1/-1;padding:40px 24px;text-align:center;border:1px dashed var(--linea-2);border-radius:var(--r-gran)}
 
 /* ---------- Bloque «Invita a otra familia» con la vista previa del mensaje de WhatsApp ---------- */
-.invita{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,48px);align-items:center;padding:clamp(22px,3vw,36px);margin:0 0 clamp(40px,5vw,64px);border-radius:var(--r-gran);overflow:hidden}
+.invita{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,48px);align-items:center;padding:clamp(22px,3vw,36px);margin:clamp(40px,5vw,64px) 0 0;border-radius:var(--r-gran);overflow:hidden}
 .invita .wa{flex:0 1 auto}
 .wa-chat{display:block;border-radius:var(--r-gran);padding:22px 18px;text-decoration:none;color:var(--tinta);transition:transform .35s var(--sal);
   background:radial-gradient(color-mix(in srgb,var(--tinta) 6%,transparent) 1px,transparent 1px) 0 0/14px 14px,color-mix(in srgb,#25D366 6%,var(--papel-2));border:1px solid var(--linea)}
@@ -176,6 +176,16 @@ main{overflow-x:clip}
       <div class="hoja"><b data-contar="50" data-prefijo="−" data-sufijo=" %">−50 %</b><p>paga cada familia en un grupo de cuatro frente a una clase individual.</p></div>
       <div class="hoja"><b>0 €</b><p>si el grupo no llega a dos alumnos: no se cobra nada.</p></div>
     </div>
+    <div class="cab-tablon">
+      <div><p class="kicker"><span class="punto-vivo"></span>En directo</p><h2>Grupos abiertos</h2></div>
+      <div class="filtros-g">
+        <select class="entrada" id="fCiudad" style="width:auto" aria-label="Ciudad"></select>
+        <select class="entrada" id="fZona" style="width:auto" aria-label="Barrio"><option value="">Todos los barrios</option></select>
+        <select class="entrada" id="fAsig" aria-label="Asignatura" style="width:auto"><option value="">Todas las asignaturas</option></select>
+      </div>
+    </div>
+    <div class="aviso-invitado" id="avisoInvitado" hidden></div>
+    <div class="tablon" id="tablon"></div>
     <!-- Invitar a otra familia: así se ve el mensaje en WhatsApp, con la tarjeta del enlace -->
     <div class="hoja invita aparece" id="invita">
       <div>
@@ -200,16 +210,6 @@ main{overflow-x:clip}
         </div>
       </a>
     </div>
-    <div class="cab-tablon">
-      <div><p class="kicker"><span class="punto-vivo"></span>En directo</p><h2>Grupos abiertos</h2></div>
-      <div class="filtros-g">
-        <select class="entrada" id="fCiudad" style="width:auto" aria-label="Ciudad"></select>
-        <select class="entrada" id="fZona" style="width:auto" aria-label="Barrio"><option value="">Todos los barrios</option></select>
-        <select class="entrada" id="fAsig" aria-label="Asignatura" style="width:auto"><option value="">Todas las asignaturas</option></select>
-      </div>
-    </div>
-    <div class="aviso-invitado" id="avisoInvitado" hidden></div>
-    <div class="tablon" id="tablon"></div>
   </section>
 
   <section class="seccion" id="crear">
@@ -265,6 +265,10 @@ D.listo.then(async () => {
   const FCZ = U.enlazarCiudad($('#fCiudad'), $('#fZona'), { vacia: 'Todos los barrios' });
   const PCZ = U.enlazarCiudad($('#pCiudad'), $('#pZona'), { vacia: 'Elige tu barrio', recordar: false });
   if (U.miZona()) PCZ.poner(U.miZona());
+  // El curso del formulario «Crear grupo» sale del perfil (si hay un solo hijo con curso), en vez de «3º ESO» fijo
+  const cursoDelPerfil = () => { const sel = $('#formGrupo').curso, cp = U.cursoPerfil(); if (!sel.dataset.tocado && cp && cp.curso && [...sel.options].some(o => o.value === cp.curso)) sel.value = cp.curso; };
+  $('#formGrupo').curso.addEventListener('change', e => { e.target.dataset.tocado = '1'; });
+  cursoDelPerfil(); if (window.SUPA && SUPA.sesionLista) SUPA.sesionLista.then(cursoDelPerfil).catch(() => {});
   D.ASIG.forEach(a => { $('#fAsig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`); $('#pAsig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`); });
   const esReal = () => D.modo === 'real' && !!window.SUPA;
 
@@ -397,7 +401,7 @@ D.listo.then(async () => {
         + (p ? '' : '<br><span class="suave" style="font-size:13px">Precio orientativo: depende del profe que elijáis.</span>');
       // Escalones: la altura es el precio; el verde es donde está el grupo ahora
       const escalera = [1, 2, 3, 4].map(n => `<div class="escalon ${n === Math.max(1, ocup) ? 'actual' : ''} ${n > g.plazas ? 'fuera' : ''}" style="height:${FACTOR[n] * 100}%;--i:${n - 1}" title="${n} alumno${n > 1 ? 's' : ''}: ${eur(precio(b, n))} cada uno"><b>${eur(precio(b, n))}</b>${n} alum.</div>`).join('');
-      const etiquetas = (g.privado ? '<span class="etiqueta priv">${U.icono('candado')} Privado</span>' : '') + (g.mio ? '<span class="etiqueta">Creado por ti</span>' : '');
+      const etiquetas = (g.privado ? '<span class="etiqueta priv">' + U.icono('candado') + ' Privado</span>' : '') + (g.mio ? '<span class="etiqueta">Creado por ti</span>' : '');
       const quien = p
         ? `<p style="display:flex;gap:10px;align-items:center">${U.cara(p, 'p')}<span><a href="profe.html?id=${p.id}" style="text-decoration:none"><b>${p.nombre}</b></a><br><span class="suave" style="font-size:13px">${p.nota ? '★ ' + U.coma(p.nota) + ' · ' : ''}${p.clases ? p.clases + ' clases' : 'Nuevo'}</span></span></p>`
         : `<p style="display:flex;gap:10px;align-items:center"><span class="sin-profe" aria-hidden="true">?</span><span><b>Profe por asignar</b><br><span class="suave" style="font-size:13px">Os proponemos uno de la zona cuando seáis dos</span></span></p>`;
