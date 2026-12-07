@@ -1,6 +1,7 @@
 /* «Así funciona ClasUno» (portada, #pelicula): una pantalla fija que avanza con el scroll, como un vídeo que mueves con la rueda.
-   · El avance (p) va de 0 a 8 y se suaviza (ps) para que todo se deslice aunque la rueda vaya a saltos.
-   · Cada escena, su tarjeta flotante y su texto reciben --in / --out (entrar y salir) y --t (lo construida que está).
+   · 5 pasos (4 en el móvil: sin «Grupos»), cada uno con un tramo corto de scroll (38svh; 40svh en el móvil).
+   · El avance (p) va de 0 al número de pasos y se suaviza (ps) para que todo se deslice aunque la rueda vaya a saltos.
+   · Cada escena, sus tarjetas flotantes y su texto reciben --in / --out (entrar y salir) y --t (lo construida que está).
      El estilo está en index.html, «Así funciona ClasUno».
    · La «cámara» (--giro, --cabeceo, --zoom) se mueve entre pasos y se queda quieta en cada uno.
    · Un cursor recorre la pantalla y hace clic; en la pizarra, un boli dibuja la curva; en el grupo, el precio baja.
@@ -12,7 +13,16 @@
 (() => {
   const sec = document.getElementById('pelicula'); if (!sec) return;
   const $$ = s => [...sec.querySelectorAll(s)];
-  const textos = $$('.peli-txt'), escenas = $$('.escena'), flotas = $$('.flota'), n = escenas.length;
+  // En el móvil la presentación es más corta: fuera los pasos marcados data-movil="no" (su texto, su escena y sus tarjetas)
+  if (matchMedia('(max-width: 900px)').matches) $$('[data-movil="no"]').forEach(el => {
+    if (el.classList.contains('escena')) $$(`.flota[data-i="${el.dataset.i}"]`).forEach(f => f.remove());
+    el.remove();
+  });
+  const textos = $$('.peli-txt'), escenas = $$('.escena'), n = escenas.length;
+  // Las tarjetas flotantes van con la escena del mismo data-i (puede haber dos por escena; --d retrasa la segunda)
+  const flotasDe = escenas.map(e => $$(`.flota[data-i="${e.dataset.i}"]`));
+  const dos = x => String(x).padStart(2, '0');
+  textos.forEach((t, i) => { t.querySelector('.peli-num').innerHTML = `${dos(i + 1)} <span>/ ${dos(n)}</span>`; });
   const pista = sec.querySelector('.peli-pista'), url = sec.querySelector('.peli-url'), escenario = sec.querySelector('.peli-escenario');
   const pantalla = sec.querySelector('.peli-pantalla'), cursor = sec.querySelector('.peli-cursor'), fin = sec.querySelector('.peli-fin');
   const portada = document.getElementById('portada'), rejilla = portada && portada.querySelector('.portada-rejilla');
@@ -48,20 +58,17 @@
   const mezcla = (a, b, f) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * f)).join(',')})`;
   leerColores();
 
-  // Cursor: por dónde pasa en cada escena (elemento o punto de la pantalla), cuándo llega (t) y si hace clic
+  // Cursor: por dónde pasa en cada escena (según su data-i), por qué elemento o punto de la pantalla, cuándo llega (t) y si hace clic
   const CURSOR = {
     0: [{ x: .92, y: 1.08, t: 0 }, { s: '.e-bus>i', t: .34, clic: .38 }, { s: '.e-prof', t: .78 }],
     1: [{ x: .95, y: .15, t: 0 }, { s: '.e-checks li:nth-child(1)', t: .2 }, { s: '.e-checks li:nth-child(4)', t: .58 }],
-    2: [{ x: .9, y: 1.05, t: 0 }, { s: '.e-semana .sel', t: .16, clic: .2 }, { s: '.e-horas .sel', t: .3, clic: .34 }, { s: '.e-prueba', t: .6 }],
-    4: [{ x: .95, y: .08, t: 0 }, { s: '.e-fila', t: .25 }, { s: '.e-graf', t: .8 }],
-    5: [{ x: .08, y: 1.05, t: 0 }, { s: '.asiento:nth-child(2)', t: .2 }, { s: '.asiento:nth-child(4)', t: .58 }, { s: '.e-precio b', t: .9 }],
-    7: [{ x: .95, y: 1.05, t: 0 }, { s: '.e-dias .examen', t: .56, clic: .6 }]
+    5: [{ x: .08, y: 1.05, t: 0 }, { s: '.asiento:nth-child(2)', t: .2 }, { s: '.asiento:nth-child(4)', t: .58 }, { s: '.e-precio b', t: .9 }]
   };
   const centro = (el, esc) => { let x = el.offsetWidth / 2, y = el.offsetHeight / 2, nodo = el; while (nodo && nodo !== esc) { x += nodo.offsetLeft; y += nodo.offsetTop; nodo = nodo.offsetParent; } return [x + esc.offsetLeft, y + esc.offsetTop]; };
   const puntoDe = (w, esc) => { if (w.s) { const el = esc.querySelector(w.s); if (el) return centro(el, esc); } return [w.x * pantalla.clientWidth, w.y * pantalla.clientHeight]; };
   const io = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
   function moverCursor(k, t, vis) {
-    const ruta = CURSOR[k];
+    const ruta = CURSOR[escenas[k].dataset.i];
     if (!ruta || quieto) { pon(cursor, '--cv', 0); return; }
     const esc = escenas[k]; let j = 0;
     while (j < ruta.length - 1 && t > ruta[j + 1].t) j++;
@@ -120,11 +127,11 @@
       const eIn = k === 0 ? sm((ps + 1) / .8) : sm((u + .2) / .3), eOut = k === n - 1 ? 0 : sm((u - .8) / .3);
       const tIn = k === 0 ? sm((ps + 1.1) / .9) : sm((u + .1) / .45), tOut = k === n - 1 ? 0 : sm((u - .8) / .2);
       pon(e, '--in', eIn); pon(e, '--out', eOut); pon(e, '--t', t);
-      if (flotas[k]) { pon(flotas[k], '--t', t); pon(flotas[k], '--out', eOut); }
+      flotasDe[k].forEach(f => { pon(f, '--t', t); pon(f, '--out', eOut); });
       pon(textos[k], '--in', quieto ? 1 : tIn); pon(textos[k], '--out', tOut);
       const vis = eIn * (1 - eOut); if (vis > vMejor) { vMejor = vis; mejor = k; }
-      if (k === 3) pintarPizarra(t);
-      if (k === 5) pintarGrupo(t);
+      if (e.classList.contains('e-sala')) pintarPizarra(t);
+      if (e === grupo) pintarGrupo(t);
     });
     moverCursor(mejor, quieto ? 1 : cl((ps - mejor + .16) / (LISTA + .16)), vMejor);
 
@@ -152,6 +159,7 @@
 
   // Entrada y salida: la portada se aleja al bajar y, al final, la pantalla se aleja mientras sube la hoja de cierre (sin suavizar: van pegadas al scroll)
   function bordes() {
+    if (portada) portada.classList.toggle('lejos', scrollY > 60); // el atajo «Ir directo a todos los apartados» solo en la primera pantalla
     if (rejilla && !quieto) { const r = rejilla.getBoundingClientRect(); pon(portada, '--sal', r.top < 0 ? cl(-r.top / (r.height * .75)) : 0); }
     const f = cl(1 - fin.getBoundingClientRect().top / innerHeight);
     pon(sec, '--fin', quieto ? 0 : sm(f));

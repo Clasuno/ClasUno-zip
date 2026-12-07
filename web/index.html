@@ -795,7 +795,7 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
 .flota{position:absolute;left:var(--x);top:var(--y);z-index:3;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;border-radius:16px;white-space:nowrap;font-size:14px;
   background:color-mix(in srgb,var(--hoja-2) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--c) 35%,var(--linea-2));
   box-shadow:0 24px 50px -18px rgba(0,0,0,.6),0 0 30px -12px var(--c);color:var(--tinta);
-  --kf:clamp(0,(var(--t,0) - .25) / .3,1);--ef:calc(1 - (1 - var(--kf)) * (1 - var(--kf)));
+  --kf:clamp(0,(var(--t,0) - .25 - var(--d,0)) / .3,1);--ef:calc(1 - (1 - var(--kf)) * (1 - var(--kf)));
   opacity:calc(var(--kf) * (1 - var(--out,0)));
   transform:translate(-50%,-50%) translateZ(var(--z)) translateY(calc((1 - var(--ef)) * 40px - var(--out,0) * 40px)) scale(calc(.7 + var(--ef) * .3 + sin(var(--kf) * 180deg) * .06))}
 .flota>i{width:10px;height:10px;flex:none;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
@@ -825,20 +825,7 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
 .e-sello{position:absolute;right:7%;bottom:9%;padding:.5em 1em;border:2.5px solid var(--c);border-radius:.6em;color:var(--c);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.82em;
   transform:rotate(calc(-8deg - (1 - var(--k)) * 20deg)) scale(calc(2.4 - var(--e) * 1.4));opacity:var(--k);filter:none;background:color-mix(in srgb,var(--hoja) 80%,transparent);box-shadow:0 0 30px -8px var(--c)}
 
-/* 3 · Primera clase */
-.e-semana{display:grid;grid-template-columns:repeat(7,1fr);gap:.45em}
-.e-semana span,.e-horas span{position:relative;text-align:center;padding:.5em 0;border-radius:.8em;border:1px solid var(--linea);background:color-mix(in srgb,var(--papel) 45%,transparent);overflow:hidden;isolation:isolate}
-.e-semana small{display:block;font-size:.75em}.e-semana b{display:block;font-size:1.15em}
-.e-semana i,.e-horas i{position:absolute;inset:0;z-index:-1;background:var(--c);border-radius:inherit;filter:none;transform:scale(calc(.2 + var(--e) * .8));border-radius:calc((1 - var(--k)) * 50%)}
-.e-semana .sel,.e-horas .sel{--k:clamp(0,(var(--t,1) - var(--a,0)) / (var(--b,1) - var(--a,0)),1);color:color-mix(in srgb,var(--c-t) calc(var(--k) * 100%),var(--tinta))}
-.e-semana .sel small{color:inherit}
-.e-horas{display:grid;grid-template-columns:repeat(4,1fr);gap:.45em;font-family:var(--mono);font-size:.9em}
-.e-prueba{padding:.8em 1em;border-radius:1em;border:1px dashed color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 9%,transparent)}
-.e-prueba b{display:block;color:var(--c)}
-.e-listo{align-self:flex-start;padding:.6em 1.1em;border-radius:999px;font-weight:600;background:var(--c);color:var(--c-t);box-shadow:0 10px 30px -10px var(--c)}
-.e-listo.sc{transform:scale(calc(.6 + var(--e) * .4 + sin(var(--k) * 180deg) * .08));filter:none}
-
-/* 4 · Clase */
+/* 3 · En casa u online (con el resumen en la tarjeta flotante) */
 .e-sala{flex-direction:row;align-items:stretch}
 .e-pizarra{position:relative;flex:1;border-radius:1em;background:#F4F6F3;border:1px solid var(--linea-2);overflow:hidden}
 .e-pizarra svg{position:absolute;inset:8% 4% 4%;width:92%;height:88%;fill:none;stroke-linecap:round}
@@ -853,17 +840,7 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
 .e-caras span i{box-shadow:0 0 0 calc(var(--habla,0) * 5px) color-mix(in srgb,var(--c) 45%,transparent)}
 .e-caras b{text-align:center;font-size:.85em;padding:.5em;border-radius:.8em;background:var(--c);color:var(--c-t)}
 
-/* 5 · Resumen */
-.e-inf b{display:block;font-size:1.25em}
-.e-fila{display:flex;gap:.8em;align-items:flex-start;padding:.6em .8em;border-radius:.9em;border:1px solid var(--linea);background:color-mix(in srgb,var(--papel) 45%,transparent)}
-.e-fila.sc{transform:translateY(calc((1 - var(--e)) * 30px)) rotateX(calc((1 - var(--e)) * 50deg));transform-origin:50% 0}
-.e-fila>span{width:.7em;height:.7em;margin-top:.4em;flex:none;border-radius:50%;background:var(--p);box-shadow:0 0 10px var(--p)}
-.e-fila b,.e-fila small{display:block}
-.e-graf{display:flex;align-items:center;gap:1em}
-.e-graf svg{flex:1;height:3.2em;fill:none;stroke:var(--c);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.e-graf small{white-space:nowrap}.e-graf small b{color:var(--c);display:inline-block}
-
-/* 6 · Grupos: los sitios se llenan y el precio baja (el número lo pone el JS) */
+/* 4 · Grupos (no sale en el móvil): los sitios se llenan y el precio baja (el número lo pone el JS) */
 .e-asientos{display:grid;grid-template-columns:repeat(4,1fr);gap:.6em}
 .asiento{--k:clamp(0,(var(--t,1) - var(--a,0)) / (var(--b,1) - var(--a,0)),1);display:flex;flex-direction:column;align-items:center;gap:.4em;padding:.8em .3em;border-radius:1em;font-size:.85em;
   border:1.5px solid color-mix(in srgb,var(--c) calc(var(--k) * 50%),var(--linea-2));background:color-mix(in srgb,var(--c) calc(var(--k) * 9%),transparent);color:color-mix(in srgb,var(--tinta) calc(var(--k) * 100%),var(--tinta-2))}
@@ -874,7 +851,7 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
 .e-barra-precio{height:.5em;border-radius:1em;background:var(--linea);overflow:hidden}
 .e-barra-precio i{display:block;height:100%;width:100%;border-radius:inherit;background:var(--c);transform-origin:0 50%}
 
-/* 7 · Corrector: foto (destello), escáner y marcas */
+/* 5 · Gratis: corrector (y el plan, en la tarjeta flotante): foto (destello), escáner y marcas */
 .e-flash{position:absolute;inset:0;z-index:4;background:#fff;pointer-events:none;--kf:clamp(0,var(--t,1) / .1,1);opacity:calc(sin(var(--kf) * 180deg) * .85)}
 .e-hoja{position:relative;display:grid;gap:.4em;padding:1em 1.2em;border-radius:1em;background:#FBFAF5;color:#1A1D1B;font-family:var(--mono);font-size:.95em;overflow:hidden;
   background-image:repeating-linear-gradient(transparent 0 2.05em,#DDE4EE 2.05em calc(2.05em + 1px))}
@@ -886,20 +863,6 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
 .e-escaner{--k:clamp(0,(var(--t,1) - .1) / .36,1);position:absolute;left:0;right:0;height:3px;top:calc(var(--k) * 100%);background:var(--c);box-shadow:0 0 18px 4px var(--c);opacity:min(var(--k) * 8,(1 - var(--k)) * 8,1)}
 .e-pista{padding:.8em 1em;border-radius:1em;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}
 .e-pista b{display:block;color:var(--c)}.e-pista small{display:block;color:var(--tinta)}
-
-/* 8 · Plan */
-.e-plan-cab{display:flex;justify-content:space-between;align-items:center;gap:1em}
-.e-plan-cab b{display:block;font-size:1.2em}
-.e-plan-cab>span{padding:.4em .9em;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);font-weight:600;white-space:nowrap}
-.e-plan-cab>span b{display:inline;font-size:1.1em}
-.e-dias{display:grid;grid-template-columns:repeat(5,1fr);gap:.45em}
-.e-dias span{display:flex;flex-direction:column;gap:.35em;padding:.45em;border-radius:.8em;border:1px solid var(--linea);background:color-mix(in srgb,var(--papel) 45%,transparent);min-height:3.6em}
-.e-dias small{font-family:var(--mono);font-size:.75em}
-.e-dias i{font-style:normal;font-size:.78em;font-weight:600;padding:.25em .4em;border-radius:.45em;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.e-dias i.sc{transform:translateY(calc((1 - var(--e)) * -26px)) scale(calc(.6 + var(--e) * .4 + sin(var(--k) * 180deg) * .12));filter:none}
-.e-dias i.clase{background:var(--c);color:var(--c-t)}
-.e-dias .examen{border-color:color-mix(in srgb,var(--tomate) 60%,transparent)}
-.e-dias .examen i{background:var(--tomate);color:#fff}
 
 /* ---------- Entrada y salida de la presentación (7-dic-2026) ----------
    · Portada: al bajar se aleja un poco y se apaga (--sal, de 0 a 1, lo pone pelicula.js), y la pantalla de la presentación entra inclinada.
@@ -914,7 +877,20 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
 .peli.vivo .peli-fija::before{opacity:calc(1 - var(--fin,0))}
 
 /* «Saltar presentación»: siempre a mano mientras dura */
-.peli-saltar{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 16px;margin-top:-8px;border-radius:999px;border:1px solid var(--linea-2);
+.peli-acc{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:-6px}
+.peli-acc .boton{padding:11px 22px;font-size:15px}
+.peli:not(.vivo) .peli-acc{display:none}
+/* «Ir directo a todos los apartados»: abajo de la primera pantalla; se va en cuanto se baja (clase .lejos, la pone pelicula.js) */
+.portada-explora{position:fixed;right:28px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:30;display:inline-flex;align-items:center;gap:8px;padding:9px 16px 9px 18px;border-radius:999px;
+  border:1px solid var(--linea-2);background:color-mix(in srgb,var(--hoja) 80%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 12px 30px -14px rgba(0,0,0,.5);
+  font-size:14px;font-weight:600;color:var(--tinta-2);text-decoration:none;white-space:nowrap;transition:color .2s,opacity .35s,translate .35s var(--sal);animation:exploraEntra .8s var(--sal) 1.4s backwards}
+@keyframes exploraEntra{from{opacity:0;translate:0 16px}}
+.portada.lejos .portada-explora{opacity:0;translate:0 16px;pointer-events:none}
+@media (max-width:1080px){.portada-explora{display:none}} /* en el móvil taparía el buscador; allí está «Saltar presentación» en cuanto empieza */
+.portada-explora .ico{width:16px;height:16px;transition:transform .2s}
+.portada-explora:hover,.portada-explora:focus-visible{color:var(--tinta)}
+.portada-explora:hover .ico{transform:translateY(2px)}
+.peli-saltar{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 16px;border-radius:999px;border:1px solid var(--linea-2);
   font-size:14px;font-weight:600;color:var(--tinta-2);text-decoration:none;transition:color .2s,border-color .2s,background .2s}
 .peli-saltar .ico{width:16px;height:16px;transition:transform .2s}
 .peli-saltar:hover,.peli-saltar:focus-visible{color:var(--tinta);border-color:var(--peli-ac);background:color-mix(in srgb,var(--peli-ac) 10%,transparent)}
@@ -923,7 +899,7 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
 
 /* La hoja que cierra la presentación: tapa la pantalla al subir y lleva a cada apartado */
 .peli-fin{position:relative;z-index:2;display:grid;align-items:center;padding:clamp(80px,10vw,128px) 0 clamp(56px,7vw,96px);background:var(--papel)}
-.peli.vivo .peli-fin{min-height:100svh;margin-top:calc(var(--n) * 70svh)}
+.peli.vivo .peli-fin{min-height:100svh;margin-top:calc(var(--n) * 38svh)}
 .peli-fin::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:36svh;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--papel) 92%)}
 .peli-fin>.envoltura{display:grid;gap:clamp(32px,4.5vw,56px);width:100%}
 .peli-fin-cab{max-width:820px}
@@ -954,12 +930,13 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
   .peli-fija{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 @media (max-width:900px){
-  .peli.vivo .peli-fin{margin-top:calc(var(--n) * 62svh)}
+  .peli.vivo .peli-fin{margin-top:calc(var(--n) * 40svh)}
   .peli-fin{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
   .explora{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .explora a{min-height:56px;padding:10px 12px;gap:8px;font-size:14px;border-radius:14px;flex-wrap:wrap}
   .explora a i{display:none}
   .peli-izq{position:relative}
+  .peli-acc .boton{display:none}
   .peli-saltar{position:absolute;top:-4px;right:0;margin:0;padding:5px 10px 5px 12px;font-size:12.5px}
   .peli-rejilla{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:14px;padding-top:14px}
   .peli-izq{gap:12px}
@@ -986,6 +963,7 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
   <!-- 1. Portada -->
   <section class="portada" id="portada">
     <div class="portada-fondo" aria-hidden="true"><span class="pf-rejilla"></span><span class="pf-halo"></span><span class="pf-halo b"></span><span class="pf-foco"></span></div>
+    <a class="portada-explora" href="#explora">Ir directo a todos los apartados<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
     <div class="envoltura portada-rejilla">
       <div class="portada-txt">
         <p class="pildora portada-pildora aparece"><span class="punto-vivo" aria-hidden="true"></span><span data-descifra>Clases particulares en toda España</span></p>
@@ -1055,37 +1033,31 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
         <div class="peli-izq">
           <p class="pildora peli-pildora"><span class="punto-vivo"></span>Así funciona ClasUno</p>
           <div class="peli-textos">
-            <article class="peli-txt" data-corto="Busca"><p class="peli-num">01 <span>/ 08</span></p><h2>Busca profe cerca de casa.</h2>
-              <p>Dinos qué necesitas con tus palabras: asignatura, curso y zona. Te enseñamos profes de tu barrio, a cuántos km están y cuánto cobran.</p><a class="peli-ir" href="buscar.html">Buscar profe →</a></article>
-            <article class="peli-txt" data-corto="Comprobados"><p class="peli-num">02 <span>/ 08</span></p><h2>Cada profe, comprobado en persona.</h2>
-              <p>Antes de publicarlo hablamos con él por videollamada y vemos su DNI y sus títulos. Para dar clase a menores, también su certificado de delitos sexuales.</p><a class="peli-ir" href="#seguridad">Cómo los comprobamos →</a></article>
-            <article class="peli-txt" data-corto="Primera clase"><p class="peli-num">03 <span>/ 08</span></p><h2>La primera clase, a prueba.</h2>
-              <p>Cada profe elige cómo es su primera clase: a prueba, gratis o con descuento. Si es a prueba y no encaja, nos avisas en 24 horas y no la pagas.</p><a class="peli-ir" href="buscar.html">Ver profes →</a></article>
-            <article class="peli-txt" data-corto="En casa u online"><p class="peli-num">04 <span>/ 08</span></p><h2>En casa o por videollamada.</h2>
-              <p>Clases en persona en tu zona, u online con vídeo y una pizarra en la que escriben los dos a la vez. Sin instalar nada.</p><a class="peli-ir" href="#clases-online">Probar la sala →</a></article>
-            <article class="peli-txt" data-corto="Resumen"><p class="peli-num">05 <span>/ 08</span></p><h2>Sabes qué ha hecho en cada clase.</h2>
-              <p>Al acabar te llega un resumen: qué ha ido bien, qué le cuesta y qué toca en la próxima. Y ves cómo mejoran sus notas.</p><a class="peli-ir" href="#resumen">Ver un resumen →</a></article>
-            <article class="peli-txt" data-corto="Grupos"><p class="peli-num">06 <span>/ 08</span></p><h2>Grupos de 2 a 4: hasta la mitad de precio.</h2>
+            <article class="peli-txt" data-corto="Busca"><p class="peli-num">01 <span>/ 05</span></p><h2>Busca profe cerca de casa.</h2>
+              <p>Profes de tu barrio, a cuántos km están y cuánto cobran. Y la primera clase, a prueba, gratis o con descuento: lo elige cada profe.</p><a class="peli-ir" href="buscar.html">Ver profes de tu zona →</a></article>
+            <article class="peli-txt" data-corto="Comprobados"><p class="peli-num">02 <span>/ 05</span></p><h2>Cada profe, comprobado en persona.</h2>
+              <p>Videollamada, DNI y títulos antes de publicarlo. Para dar clase a menores, también su certificado de delitos sexuales.</p><a class="peli-ir" href="#seguridad">Cómo los comprobamos →</a></article>
+            <article class="peli-txt" data-corto="En casa u online"><p class="peli-num">03 <span>/ 05</span></p><h2>En casa u online, y sabes qué ha hecho.</h2>
+              <p>Clases en tu zona o por videollamada con pizarra compartida, sin instalar nada. Al acabar, te llega un resumen de la clase.</p><a class="peli-ir" href="#clases-online">Probar la sala →</a></article>
+            <article class="peli-txt" data-corto="Grupos" data-movil="no"><p class="peli-num">04 <span>/ 05</span></p><h2>Grupos de 2 a 4: hasta la mitad de precio.</h2>
               <p>Con alumnos de su curso y su zona. Cuantos más sois, menos paga cada familia. Mientras estés solo, la clase es individual.</p><a class="peli-ir" href="grupos.html">Ver grupos →</a></article>
-            <article class="peli-txt" data-corto="Corrector"><p class="peli-num">07 <span>/ 08</span></p><h2>Corrige los deberes con una foto. Gratis.</h2>
-              <p>Te dice qué está bien, dónde falla y le da una pista para que lo intente otra vez, sin darle la solución.</p><a class="peli-ir" href="#corrector">Probar el corrector →</a></article>
-            <article class="peli-txt" data-corto="Plan"><p class="peli-num">08 <span>/ 08</span></p><h2>Un plan hasta el examen.</h2>
-              <p>Apunta la fecha del examen y te preparamos un plan día a día, junto con las clases de su profe.</p><a class="peli-ir" href="#plan">Hacer mi plan →</a></article>
+            <article class="peli-txt" data-corto="Gratis"><p class="peli-num">05 <span>/ 05</span></p><h2>Corrector y plan de estudio. Gratis.</h2>
+              <p>Haz una foto: te dice dónde falla y le da una pista, sin darle la solución. Y con la fecha del examen, un plan día a día.</p><a class="peli-ir" href="#corrector">Probar el corrector →</a></article>
           </div>
           <div class="peli-pista" role="group" aria-label="Pasos"></div>
+          <p class="peli-acc"><a class="boton" href="buscar.html">Buscar profe</a><a class="peli-saltar" href="#explora">Saltar presentación<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a></p>
           <p class="peli-desliza" aria-hidden="true"><span class="raton"><i></i></span>Baja para ver cada paso</p>
-          <a class="peli-saltar" href="#explora">Saltar presentación<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
         </div>
 
         <div class="peli-escenario" aria-hidden="true">
         <div class="flota" data-i="0" style="--x:2%;--y:96%;--z:90px"><i></i><span><b>3 profes</b> a menos de 2 km</span></div>
+        <div class="flota" data-i="0" style="--x:6%;--y:14%;--z:110px;--d:.18"><i></i><span><b>Primera clase</b> a prueba o gratis</span></div>
         <div class="flota" data-i="1" style="--x:96%;--y:20%;--z:110px"><i></i><span><b>Certificado</b> para dar clase a menores</span></div>
-        <div class="flota" data-i="2" style="--x:6%;--y:16%;--z:90px"><i></i><span><b>Sin cuotas</b> ni permanencia</span></div>
-        <div class="flota" data-i="3" style="--x:95%;--y:84%;--z:100px"><i></i><span><b>Sin instalar</b> nada</span></div>
-        <div class="flota aviso" data-i="4" style="--x:92%;--y:14%;--z:120px"><i class="cara">L</i><span><b>Laura</b> te ha enviado el resumen de hoy</span></div>
+        <div class="flota" data-i="3" style="--x:40%;--y:97%;--z:100px"><i></i><span><b>Sin instalar</b> nada</span></div>
+        <div class="flota aviso" data-i="3" style="--x:92%;--y:12%;--z:120px;--d:.3"><i class="cara">L</i><span><b>Laura</b> te ha enviado el resumen de hoy</span></div>
         <div class="flota" data-i="5" style="--x:5%;--y:80%;--z:100px"><i></i><span><b>−50 %</b> con 4 alumnos</span></div>
-        <div class="flota" data-i="6" style="--x:95%;--y:82%;--z:100px"><i></i><span><b>Una pista,</b> no la solución</span></div>
-        <div class="flota" data-i="7" style="--x:6%;--y:18%;--z:110px"><i></i><span><b>Hoy:</b> repaso a las 18:00</span></div>
+        <div class="flota" data-i="6" style="--x:95%;--y:84%;--z:100px"><i></i><span><b>Una pista,</b> no la solución</span></div>
+        <div class="flota" data-i="6" style="--x:6%;--y:14%;--z:110px;--d:.3"><i></i><span><b>Examen</b> el viernes: plan listo</span></div>
         <div class="peli-pantalla">
           <div class="peli-cab"><i></i><i></i><i></i><span class="peli-url">clasuno.com/buscar</span></div>
           <i class="peli-cursor"><svg viewBox="0 0 24 24"><path d="M5.5 3.5 18.5 11l-5.6 1.4-3 5.1z"/></svg><b></b></i>
@@ -1109,15 +1081,6 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
             <div class="e-sello sc" style="--a:.66;--b:.86">Comprobado por ClasUno</div>
           </div>
 
-          <div class="escena" data-i="2" data-url="clasuno.com/profe/laura#reservar">
-            <p class="e-tit sc" style="--a:0;--b:.12">Elige día y hora con Laura</p>
-            <div class="e-semana sc" style="--a:.04;--b:.18">
-              <span><small>L</small><b>7</b></span><span><small>M</small><b>8</b></span><span class="sel" style="--a:.2;--b:.3"><small>X</small><b>9</b><i class="sc"></i></span><span><small>J</small><b>10</b></span><span><small>V</small><b>11</b></span><span><small>S</small><b>12</b></span><span><small>D</small><b>13</b></span>
-            </div>
-            <div class="e-horas sc" style="--a:.26;--b:.36"><span>16:00</span><span class="sel" style="--a:.34;--b:.44">17:00<i class="sc"></i></span><span>18:00</span><span>19:00</span></div>
-            <div class="e-prueba sc" style="--a:.46;--b:.62"><b>Primera clase a prueba</b><small>Si no encaja, avisas en 24 h y no la pagas.</small></div>
-            <div class="e-listo sc" style="--a:.68;--b:.86">✓ Clase reservada · miércoles 9, a las 17:00</div>
-          </div>
 
           <div class="escena e-sala" data-i="3" data-url="clasuno.com/clase">
             <div class="e-pizarra sc" style="--a:0;--b:.12">
@@ -1132,15 +1095,8 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
             <div class="e-caras"><span class="sc" style="--a:0;--b:.12"><i style="--cara:#8DB0F5">L</i>Laura · profe</span><span class="sc" style="--a:.06;--b:.18"><i style="--cara:#F5CE52">L</i>Lucas</span><b class="sc" style="--a:.78;--b:.92">En casa u online</b></div>
           </div>
 
-          <div class="escena" data-i="4" data-url="clasuno.com/panel#informes">
-            <div class="e-inf sc" style="--a:0;--b:.12"><b>Resumen de la clase</b><small>Matemáticas · martes 8 · con Laura</small></div>
-            <div class="e-fila sc" style="--a:.12;--b:.26"><span style="--p:var(--ok)"></span><div><b>Ha ido bien</b><small>Las ecuaciones de segundo grado: ya las resuelve solo.</small></div></div>
-            <div class="e-fila sc" style="--a:.24;--b:.38"><span style="--p:var(--aviso)"></span><div><b>Le cuesta</b><small>Factorizar cuando hay fracciones.</small></div></div>
-            <div class="e-fila sc" style="--a:.36;--b:.5"><span style="--p:var(--boli)"></span><div><b>Para la próxima</b><small>Problemas con enunciado.</small></div></div>
-            <div class="e-graf sc" style="--a:.5;--b:.6"><svg viewBox="0 0 300 64" preserveAspectRatio="none"><path class="sc traza" style="--a:.56;--b:.9" pathLength="1" d="M4 58 L74 50 L148 40 L222 26 L296 8"/></svg><small>Sus notas: <b class="sc" style="--a:.85;--b:.95">4,5 → 7,5</b></small></div>
-          </div>
 
-          <div class="escena" data-i="5" data-url="clasuno.com/grupos" data-grupo>
+          <div class="escena" data-i="5" data-url="clasuno.com/grupos" data-grupo data-movil="no">
             <p class="e-tit sc" style="--a:0;--b:.12">Grupo de Matemáticas · 3º ESO · Chamberí</p>
             <div class="e-asientos"><span class="asiento" style="--a:-1;--b:0"><i>L</i>Lucas</span><span class="asiento" style="--a:.18;--b:.32"><i>M</i>Martina</span><span class="asiento" style="--a:.36;--b:.5"><i>D</i>Dani</span><span class="asiento" style="--a:.54;--b:.68"><i>S</i>Sara</span></div>
             <div class="e-precio"><b data-precio>22 €</b><small data-precio-txt>la hora · solo tú: clase individual</small></div>
@@ -1158,14 +1114,6 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
             <div class="e-pista sc" style="--a:.72;--b:.88"><b>Pista para el 3</b><small>Pasa el 2x a la izquierda y el 3 a la derecha: 5x − 2x = 9 + 3. ¿Cuánto da x?</small></div>
           </div>
 
-          <div class="escena" data-i="7" data-url="clasuno.com/panel#plan">
-            <div class="e-plan-cab sc" style="--a:0;--b:.12"><div><b>Examen de Matemáticas</b><small>viernes 18 de diciembre</small></div><span>faltan <b>9</b> días</span></div>
-            <div class="e-dias">
-              <span><small>X 9</small><i class="sc" style="--a:.12;--b:.2">Repaso</i></span><span><small>J 10</small><i class="sc clase" style="--a:.18;--b:.26">Clase</i></span><span><small>V 11</small><i class="sc" style="--a:.24;--b:.32">Ejercicios</i></span><span><small>S 12</small></span><span><small>D 13</small></span>
-              <span><small>L 14</small><i class="sc" style="--a:.3;--b:.38">Ejercicios</i></span><span><small>M 15</small><i class="sc clase" style="--a:.36;--b:.44">Clase</i></span><span><small>X 16</small><i class="sc" style="--a:.42;--b:.5">Repaso</i></span><span><small>J 17</small><i class="sc" style="--a:.48;--b:.56">Simulacro</i></span><span class="examen"><small>V 18</small><i class="sc" style="--a:.54;--b:.62">Examen</i></span>
-            </div>
-            <div class="e-listo sc" style="--a:.7;--b:.88">✓ Llega al examen con todo repasado</div>
-          </div>
         </div>
         </div>
       </div>
@@ -2003,6 +1951,18 @@ D.listo.then(() => {
   addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(mirar); } }, { passive: true });
   addEventListener('resize', mirar);
   mirar();
+  // Al entrar con un apartado en la dirección (index.html#precios): la página se sigue montando después del salto
+  // (presentación, cabeceras, datos), así que al terminar de cargar se vuelve a colocar, salvo que ya se haya movido.
+  if (location.hash.length > 1) {
+    const destino = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (destino) {
+      let movido = false; const marca = () => { movido = true; };
+      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, marca, { once: true, passive: true }));
+      const colocar = () => { if (!movido) destino.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+      if (document.readyState === 'complete') colocar(); else addEventListener('load', colocar);
+      [300, 900, 1800].forEach(ms => setTimeout(colocar, ms));
+    }
+  }
 })();
 </script>
 </body>
