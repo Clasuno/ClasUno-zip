@@ -76,10 +76,10 @@ main{overflow-x:clip}
 .segmentado:has(button:nth-child(2)[aria-pressed="true"]) .seg-pildora{transform:translateX(100%)}
 .segmentado:has(button:nth-child(3)[aria-pressed="true"]) .seg-pildora{transform:translateX(200%)}
 .interruptor{display:inline-flex;gap:10px;align-items:center;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
-.interruptor input{appearance:none;width:42px;height:24px;border-radius:var(--r-pil);background:var(--papel-2);position:relative;cursor:pointer;transition:background .25s,border-color .25s;margin:0;border:1px solid var(--linea-2);flex:none}
-.interruptor input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--tinta-2);transition:transform .4s var(--rebote),background .25s}
+.interruptor input{appearance:none;width:44px;height:26px;border-radius:var(--r-pil);background:var(--papel-2);position:relative;cursor:pointer;transition:background .25s,border-color .25s;margin:0;border:1px solid var(--linea-2);flex:none}
+.interruptor input::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px color-mix(in srgb,var(--sombra-c) 35%,transparent);transition:transform .4s var(--rebote),background .25s}
 .interruptor input:checked{background:var(--butano);border-color:var(--butano)}
-.interruptor input:checked::after{transform:translateX(18px);background:var(--butano-t)}
+.interruptor input:checked::after{transform:translateX(18px)}
 .limpiar-caja{display:flex;align-items:center}
 /* En el móvil, precio, modalidad e interruptores van plegados detrás de «Más filtros» */
 .mas-filtros-btn{display:none;margin-top:4px;gap:8px}

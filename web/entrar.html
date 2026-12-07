@@ -190,7 +190,7 @@
   document.querySelector('.pestanas').onclick = e => { const b = e.target.closest('button'); if (b) pestana(b.dataset.t); };
   if (U.param('alta')) pestana('alta');
   // Si venía de pedir clase o de un grupo, se le dice que vuelve justo allí
-  if (/^[a-z-]+\.html/.test(U.param('volver') || '')) document.querySelectorAll('.sub-acceso').forEach(p => p.insertAdjacentHTML('beforeend', ' <span class="vuelves">Después vuelves justo donde estabas.</span>'));
+  if (/^[a-z-]+\.html/.test(U.param('volver') || '') && !/^panel\.html/.test(U.param('volver'))) document.querySelectorAll('.sub-acceso').forEach(p => p.insertAdjacentHTML('beforeend', ' <span class="vuelves">Después vuelves justo donde estabas.</span>'));
 
   // El curso se elige siempre (no viene uno puesto por defecto) y se guarda en el perfil
   // ClasUno Kids: solo cursos de Primaria; alumno adulto: sin Primaria
