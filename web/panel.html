@@ -1100,6 +1100,7 @@ D.listo.then(async () => {
   const profeGrupo = g => (g.profe && D.profe(g.profe)) || null;
   const nombreProfeGrupo = g => (profeGrupo(g) || g.profeInfo || {}).nombre || '';
   function sesionesGrupo(g, desde, hasta) {
+    if ((g.ocupadas || 0) + 1 < 2) return []; // solo está esta familia: sin clases de grupo hasta que entre otra (grupo.html)
     const out = [], dn = DIA_N[g.dia], ses = g.sesiones || [], hayP = !!(profeGrupo(g) || g.profeInfo);
     // Sin profe las clases aún no han empezado: se enseñan desde hoy como «previstas»
     const inicio = hayP && g.creado ? deIso(g.creado) : deIso(isoD(hoy));
@@ -2044,7 +2045,7 @@ D.listo.then(async () => {
     return `<article class="hoja tarjeta-grupo">
       <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><p style="color:${a.c};font-weight:600;font-size:14px">${a.nombre}</p><h3>${U.esc(g.curso)}</h3></div><span class="etiqueta-p ${g.privado ? 'priv' : ''}">${g.privado ? '🔒 Privado' : 'Público'}</span></div>
       <p class="suave" style="font-size:14px;margin-top:6px">📍 ${z ? z.nombre : ''} · ${U.esc(!g.dia || g.dia === 'Por decidir' ? 'día por decidir' : g.dia + (g.hora && g.hora !== 'Por decidir' ? ' ' + g.hora : ''))} · ${n} de ${g.plazas} alumnos</p>
-      <p style="font-size:14px;margin-top:8px">${nombreProfeGrupo(g) ? 'Con ' + U.esc(nombreProfeGrupo(g)) : '<span class="suave">Profe por asignar</span>'}${sig ? ` · próxima: <b>${fmt(sig.d, { weekday: 'long', day: 'numeric' })}</b>` : ''}</p>
+      <p style="font-size:14px;margin-top:8px">${n < 2 ? '<span class="suave">Solo estás tú: las clases de grupo empiezan cuando entre otra familia</span>' : `${nombreProfeGrupo(g) ? 'Con ' + U.esc(nombreProfeGrupo(g)) : '<span class="suave">Profe por asignar</span>'}`}${sig ? ` · próxima: <b>${fmt(sig.d, { weekday: 'long', day: 'numeric' })}</b>` : ''}</p>
       <p style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><a class="boton peq" href="${url}">Abrir el grupo</a><a class="boton sec peq" href="${url}#chat">Chat</a><a class="boton sec peq" href="${url}#calendario">Calendario</a></p></article>`;
   }
 

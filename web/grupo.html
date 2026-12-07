@@ -204,6 +204,10 @@ window.PanelGrupo = (() => {
   // Alumnos en el grupo. «ocupadas» son las plazas de los demás; el profe no ocupa plaza.
   const enGrupo = () => G.ocupadas + (!real || G.dentro ? 1 : 0);
   const hayProfe = () => !!(profeDe(G) || G.profeInfo);
+  // Con una sola familia el grupo existe (chat, ajustes, invitar) pero no tiene clases: se reserva de forma individual
+  const solo = () => enGrupo() < 2;
+  const urlIndividual = () => `buscar.html?asig=${encodeURIComponent(G.asig)}${G.zona ? '&zona=' + encodeURIComponent(G.zona) : ''}`;
+  const avisoSolo = () => `<p class="aviso-g">Ahora mismo solo estás tú en el grupo, así que todavía no hay clases de grupo: empiezan cuando entre otra familia. Mientras tanto puedes reservar una <a href="${urlIndividual()}">clase individual</a> como siempre.</p>`;
   const nombreProfe = () => (profeDe(G) || {}).nombre || (G.profeInfo || {}).nombre || '';
   const enlaceGrupo = () => urlWeb('grupos.html') +
     (G.privado && G.codigo ? '?invitacion=' + encodeURIComponent(G.codigo) : '?grupo=' + encodeURIComponent(G.id));
@@ -263,6 +267,7 @@ window.PanelGrupo = (() => {
 
   // ---------- Calendario: una clase cada semana el día del grupo, menos las canceladas, más las extra ----------
   function clasesEntre(desde, hasta) {
+    if (solo()) return []; // sin otra familia no hay clases de grupo
     const out = [], dia = DIAS_SEMANA[G.dia], ses = G.sesiones || [];
     // Sin profe, las clases aún no han empezado: se enseñan desde hoy como «previstas»
     const inicio = hayProfe() ? deIso(String(G.creado || hoyIso()).slice(0, 10)) : deIso(hoyIso());
@@ -318,15 +323,18 @@ window.PanelGrupo = (() => {
       <div class="hoja"><h3>Quién está en el grupo</h3><div class="lista-m">${asientos.join('')}</div>
         <h3 style="margin-top:22px">Profe</h3>${quien}</div>
       <div style="display:grid;gap:18px;align-content:start">
-        <div class="hoja"><h3>Próxima clase</h3>${prox
+        <div class="hoja"><h3>Próxima clase</h3>${solo()
+          ? `<p class="suave">Las clases de grupo empiezan cuando entre otra familia. Invítala con tu enlace o, si queréis empezar ya, reserva una clase individual.</p>
+             <p style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><a class="boton peq" href="${urlIndividual()}">Reservar clase individual</a>${G.privado && !G.codigo ? '' : '<button class="boton sec peq" type="button" data-accion="copiar">Copiar enlace</button>'}</p>`
+          : prox
           ? `<div class="proxima"><div class="fecha-g"><span>${DIAS_CORTOS[deIso(prox.fecha).getDay()]}</span><b>${deIso(prox.fecha).getDate()}</b></div>
               <div><b>${may(fechaLarga(prox.fecha))}</b><br><span class="suave">${esc(prox.hora && prox.hora !== 'Por decidir' ? prox.hora : 'Hora por decidir')}${hayProfe() ? '' : ' · pendiente de profe'}</span></div></div>
              <p style="margin-top:14px"><button class="boton sec peq" type="button" data-pestana="calendario">Ver calendario</button></p>`
           : `<p class="suave">Aún no hay día fijo. ${G.gestiona ? 'Elígelo en <a href="#ajustes" data-pestana="ajustes">Ajustes</a>.' : 'Lo elige quien creó el grupo.'}</p>`}</div>
-        <div class="hoja precio-g"><h3>Lo que pagáis</h3>
+        <div class="hoja precio-g"><h3>${solo() ? 'Lo que pagaréis' : 'Lo que pagáis'}</h3>
           <p><b class="grande">${unos}${(v => `<span data-contar="${v}" data-decimales="${Number.isInteger(v) ? 0 : 2}" data-sufijo=" €" data-duracion="1200">${eur(v)}</span>`)(precio(b, Math.max(2, n)))}</b> <span class="antes">${eur(b)}</span><br><span class="suave">la hora por alumno</span></p>
           <p class="suave" style="margin-top:4px">En una clase individual serían ${eur(b)}: ${Math.round((1 - FACTOR[Math.max(2, Math.min(4, n))]) * 100)} % menos.</p>
-          ${n < G.plazas ? `<p class="baja">Si entra <b>1 alumno más</b>, cada familia pasa a pagar <b>${unos}${eur(precio(b, Math.min(4, Math.max(2, n + 1))))}</b>.</p>` : '<p class="baja">Grupo completo: <b>el precio más bajo</b>.</p>'}
+          ${solo() ? `<p class="baja">Mientras estés solo no se paga nada. Cuando entre <b>1 alumno más</b>, el grupo arranca a este precio.</p>` : n < G.plazas ? `<p class="baja">Si entra <b>1 alumno más</b>, cada familia pasa a pagar <b>${unos}${eur(precio(b, Math.min(4, Math.max(2, n + 1))))}</b>.</p>` : '<p class="baja">Grupo completo: <b>el precio más bajo</b>.</p>'}
           ${p ? '' : '<p class="suave" style="font-size:13px;margin-top:8px">Precio orientativo hasta que haya profe.</p>'}
           <p class="suave" style="font-size:13px;margin-top:8px">No se cobra nada hasta la primera clase.</p></div>
       </div></div>`;
@@ -344,7 +352,8 @@ window.PanelGrupo = (() => {
       celdas += `<button type="button" class="dia ${est} ${f === hoy ? 'hoy' : ''} ${f === diaSel ? 'sel' : ''} ${f < hoy ? 'pasada' : ''}" data-dia="${f}" aria-label="${fechaLarga(f)}${est ? ': clase ' + est : ''}">${d}${est ? '<i></i>' : ''}</button>`;
     }
     const lista = proximas(6);
-    const aviso = !G.dia || G.dia === 'Por decidir'
+    const aviso = solo() ? avisoSolo()
+      : !G.dia || G.dia === 'Por decidir'
       ? `<p class="aviso-g">Aún no hay día fijo para las clases. ${G.gestiona ? 'Elígelo en <a href="#ajustes" data-pestana="ajustes">Ajustes</a> y saldrán aquí cada semana.' : 'Lo elige quien creó el grupo.'}</p>`
       : !hayProfe() ? '<p class="aviso-g">Las clases empiezan cuando haya profe. Mientras, el calendario enseña cuándo serían, cada semana el mismo día.</p>' : '';
     return `<div class="vista-g">${aviso}<div class="cal-cont">
@@ -369,7 +378,7 @@ window.PanelGrupo = (() => {
     if (!diaSel) return '<h3 style="font-size:var(--t-tarjeta)">Elige un día</h3><p class="suave" style="margin-top:8px">Pulsa un día del calendario para ver la clase' + (G.gestiona ? ', cancelarla o añadir una clase extra.' : '.') + '</p>';
     const d = deIso(diaSel), cs = clasesEntre(d, d), pasado = diaSel < hoyIso();
     let acciones = '';
-    if (G.gestiona && !pasado) {
+    if (G.gestiona && !pasado && !solo()) {
       const prev = cs.find(c => c.estado === 'prevista'), canc = cs.find(c => c.estado === 'cancelada'), ext = cs.find(c => c.estado === 'extra');
       if (prev) acciones += '<button class="boton rojo peq" type="button" data-ses="cancelar">Cancelar esta clase</button> ';
       if (canc) acciones += '<button class="boton sec peq" type="button" data-ses="recuperar">Volver a poner la clase</button> ';

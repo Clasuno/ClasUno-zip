@@ -17,6 +17,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] Ranking del barrio y pizarras guardadas: SQL Editor → pegar `supabase/13-ranking-pizarras.sql` → Run (apartado 2).
 - [ ] Primera clase que elige cada profe: SQL Editor → pegar `supabase/14-primera-clase.sql` → Run (apartado 2).
 - [ ] **Toda España (ciudades y zonas):** SQL Editor → pegar `supabase/15-ciudades.sql` → Run, después del 11. Mete las ~450 zonas nuevas en `public.zones`: **sin esto, un profe de fuera de los 20 barrios de Madrid de siempre no puede guardar su ficha** (ni crear un grupo). También hace que el aviso de «grupo nuevo en tu zona» funcione en cualquier ciudad.
+- [ ] **Grupos de una sola familia:** SQL Editor → pegar `supabase/16-grupo-minimo-dos.sql` → Run. Así nadie puede poner clases en un grupo donde solo hay una familia.
 
 ---
 
@@ -73,6 +74,10 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 ---
 
 ## Lo que está hecho (todo en `main`)
+
+**Grupos: sin clases mientras solo haya una familia (7-dic-2026)**
+- Se puede crear un grupo y estar dentro siendo el único alumno (chat, ajustes, invitar), pero no hay clases de grupo ni se pueden añadir clases extra hasta que entra otra familia. El grupo, el calendario y el panel lo explican y ofrecen «Reservar clase individual».
+- En `grupo.html` (`solo()`), `panel.html` (`sesionesGrupo`) y `grupos.html`. En la base de datos lo asegura `supabase/16-grupo-minimo-dos.sql` (pendiente de Bruno).
 
 **Portada ordenada como lo vive una familia (7-dic-2026)**
 - Se probó un estilo «cuaderno» (letra a mano, notas de papel) y no gustó: se ha vuelto al diseño de antes.

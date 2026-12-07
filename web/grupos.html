@@ -469,7 +469,7 @@ D.listo.then(async () => {
       const ocup = g.ocupadas + 1, hayHueco = ocup < g.plazas;
       $('#dlgCuerpo').innerHTML = `${OK}<p class="kicker">Plaza reservada</p><h2 style="font-size:var(--t-seccion)">Ya estás en el grupo de ${esc(g.curso)}.</h2>
         <p style="margin-top:12px">${D.asig(g.asig).nombre}${p ? ' con ' + p.nombre : ''} · ${esc(cuando(g))} · ${D.zona(g.zona).nombre}.</p>
-        <p class="suave" style="margin-top:10px">No se cobra hasta la primera clase. Si entra alguien más, el precio baja para todos y te avisamos.${p ? '' : ' En cuanto seáis dos, os proponemos profe.'}</p>
+        <p class="suave" style="margin-top:10px">No se cobra hasta la primera clase. Si entra alguien más, el precio baja para todos y te avisamos.${ocup < 2 ? ' Las clases de grupo empiezan cuando seáis al menos dos; hasta entonces puedes reservar clase individual.' : p ? '' : ' Ya sois dos: os proponemos profe.'}</p>
         ${hayHueco && (!g.privado || g.codigo) ? `<p class="baja" style="margin-top:16px">${ocup >= 2 ? `Estás pagando <b style="color:inherit">${unos}${eur(precio(b, ocup))}</b>. Si se apunta <b>1 más</b>, pagas <b>${unos}${eur(precio(b, ocup + 1))}</b>.` : `Con <b>1 alumno más</b> el grupo arranca y pagas <b>${unos}${eur(precio(b, 2))}</b>.`} ¿Conoces a alguien de tu zona y del mismo curso?</p>
         <div class="invitar"><button class="boton wa" type="button" id="dlgWa">${ICONO_WA} Invitar por WhatsApp</button></div>` : ''}
         <p style="margin-top:16px"><a class="boton ${hayHueco ? 'sec' : ''}" href="grupo.html?id=${encodeURIComponent(g.id)}">Abrir el grupo: calendario y chat</a></p>`;
@@ -508,7 +508,7 @@ D.listo.then(async () => {
     $('#dlgCuerpo').innerHTML = `${OK}<p class="kicker">${g.privado ? '🔒 Grupo privado creado' : '🌍 Grupo público creado'}</p>
       <h2 style="font-size:var(--t-seccion)">Tu grupo de ${a.nombre} de ${esc(g.curso)} ya está listo.</h2>
       <p style="margin-top:12px">${z.nombre} · ${esc(cuando(g))} · hasta ${g.plazas} alumnos. Ya estás dentro.</p>
-      <p class="suave" style="margin-top:10px">${g.privado ? 'No sale en el tablón: solo podrán entrar las familias a las que mandes este enlace.' : 'Ya sale en el tablón para las familias de la zona. Si conoces a alguien, mándale el enlace.'} En cuanto seáis dos, os proponemos profe y hora.</p>
+      <p class="suave" style="margin-top:10px">${g.privado ? 'No sale en el tablón: solo podrán entrar las familias a las que mandes este enlace.' : 'Ya sale en el tablón para las familias de la zona. Si conoces a alguien, mándale el enlace.'} En cuanto seáis dos, os proponemos profe y hora. Mientras estés solo no hay clases de grupo: si quieres empezar ya, reserva una clase individual.</p>
       <div class="enlace-inv"><input class="entrada" readonly value="${esc(enlace)}" aria-label="Enlace de invitación" onclick="this.select()"><button class="boton sec peq" type="button" id="dlgCopiar">Copiar</button></div>
       <div class="invitar" style="margin-top:10px"><button class="boton wa" type="button" id="dlgWa">${ICONO_WA} Invitar por WhatsApp</button></div>
       <p style="margin-top:12px"><a class="boton sec" style="width:100%" href="grupo.html?id=${encodeURIComponent(g.id)}">Abrir el grupo: calendario, chat y ajustes</a></p>`;
