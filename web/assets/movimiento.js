@@ -6,7 +6,9 @@
 (() => {
   if (window.MOV) return;
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const raton = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  // v5 (7-dic-2026): sin luz que sigue al ratón, sin imán en los botones y sin inclinación 3D (parecían de plantilla).
+  // Para volver a ponerlos, cambiar el «false» por matchMedia('(hover: hover) and (pointer: fine)').matches.
+  const raton = false;
   const raf = requestAnimationFrame;
   const html = document.documentElement;
 
@@ -67,7 +69,8 @@
   const SIGNOS = 'abcdefghijklmnopqrstuvwxyz0123456789';
   function descifrar(n) {
     const final = n.dataset.texto || n.textContent; n.dataset.texto = final;
-    if (quieto) { n.textContent = final; return; }
+    // v5: las letras ya no se «descifran» (era un efecto de plantilla); el texto sale tal cual
+    if (quieto || true) { n.textContent = final; return; }
     n.setAttribute('aria-label', final); n.classList.add('descifrando');
     const t0 = performance.now(), dur = +(n.dataset.duracion || 900 + final.length * 25);
     const paso = t => {

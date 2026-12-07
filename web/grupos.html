@@ -153,6 +153,11 @@ main{overflow-x:clip}
 @media (max-width:900px){.cab-grupos,.proponer,.invita{grid-template-columns:1fr}.reglas{grid-template-columns:1fr}.escalera-cab{height:170px}}
 @media (max-width:520px){.form-grid,.visibilidad{grid-template-columns:1fr}.tablon{grid-template-columns:1fr}.cab-tablon .filtros-g{width:100%;display:grid;grid-template-columns:1fr 1fr}.cab-tablon .filtros-g .combo,.cab-tablon .filtros-g .entrada{width:100%!important;display:block;min-width:0}}
 @media (prefers-reduced-motion:reduce){.escalera-cab .esc,.grupo.entra,.grupo.entra .escalon,.sin-profe,.aviso-invitado>span:first-child{animation:none}.pasos-crear li::after{transform:none}.ok-dibujo circle,.ok-dibujo path{stroke-dashoffset:0;animation:none}.invita .wa-burbuja{animation:none}}
+/* ---------- v5 · Cuaderno (7-dic-2026): las tres cifras en columnas abiertas, sin cajas ---------- */
+.reglas{gap:0}
+.reglas .hoja{background:none;border:0;border-left:1px solid var(--linea);border-radius:0;padding:4px 26px 8px}
+.reglas .hoja:first-child{border-left:0;padding-left:0}
+@media (max-width:900px){.reglas .hoja,.reglas .hoja:first-child{border-left:0;padding:18px 0 0;border-top:1px solid var(--linea)}}
 </style>
 </head>
 <body>
