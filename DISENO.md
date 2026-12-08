@@ -77,6 +77,11 @@ En el móvil, las tarjetas de «Qué es», los 4 pasos y las funciones de la cla
 | `.vacio-caja` (+ `.izq`, `.plano`) | Estado vacío: icono (`.vacio-ico`), título, una frase y siempre un siguiente paso (`p.acc`). En el panel se pinta con `cajaVacia(icono, título, texto, botones)`. |
 | `U.falloCarga('#sitio')` | Si fallan los datos de una página: aviso en la propia página con «Reintentar» e «Ir al inicio» (buscador, ficha, grupos y panel). |
 | `.acordeon` | Preguntas frecuentes con `<details>` (Ayuda y Cómo se paga). |
+| `.selector` (+ `.grande`) | Elegir una de 2 a 4 opciones con una píldora que se desliza (`aria-pressed` o `aria-selected`). Cuenta sola las opciones. La usan el buscador (Clase), la ficha (duración y dónde), el alta de profe y «Mi perfil» (modalidad). |
+| `.interruptor`, `.interruptor-aj` | Sí / no. Con casilla (`<label class="interruptor"><input type="checkbox">`), como botón (`<button class="interruptor" role="switch" aria-checked><span>`) o en una lista de ajustes (`.interruptor-aj`). |
+| `.caja-aviso` (+ `.ok`, `.marca`, `.atencion`) | Aviso dentro de la página. `.baja` y `.borrador-aviso` son nombres antiguos que comparten el mismo estilo. (No se llama `.aviso` porque ese nombre ya se usa para otras cosas en el cartel, la portada, el panel y la clase.) |
+| `.vis-opcion` | Tarjeta con casilla para elegir una opción (grupos). |
+| `.ok-dibujo` | Visto que se dibuja al terminar algo bien (solicitud enviada, grupo creado). |
 
 **Movimiento:**
 - `.aparece`, `data-palabras` y `data-descifra` funcionan con `assets/movimiento.js`.
@@ -89,10 +94,9 @@ En el móvil, las tarjetas de «Qué es», los 4 pasos y las funciones de la cla
 
 ## Lo que falta unificar (auditoría del 8-dic-2026)
 Se repite con estilos distintos y conviene pasarlo a una sola pieza en `estilo.css`, página a página y probando cada una:
-- **Pestañas y selectores** (unas 13 versiones): `.pestanas` en entrar y grupo, `.adm-pest`, `.segmentado` en buscar y alta-profe, `.seg` en profe y cartel, `.bus-pestanas`, `.ch-asig`, `.rol`, `.segmentado-pf` y `.pl-seg` en el panel, y `.lz-seg`. Lo común debería ser `.conmutador`.
-- **Interruptores:** `.interruptor` en buscar y dar-clases es igual; en el panel el mismo nombre es otra cosa (un botón), y hay un `.interruptor-aj`.
-- **Opciones para elegir:** `.opcion`, `.quien label`, `.vis-opcion` (copiada igual en grupo y grupos), `.tipo`, `.seg-aj`, `.op-primera`, `.cx-modo`, `.lz-op`.
-- **Avisos:** `.aviso-g`, `.aviso-invitado`, `.aviso-kids`, `.aviso-pf`, `.aviso-ia`, `.borrador-aviso`, `.baja`, `.cx-aviso`, `.aviso-lz`.
+- **Pestañas y selectores:** ya unificados en `.selector` el buscador, la ficha, el alta de profe y «Mi perfil». Quedan `.pestanas` en entrar y grupo, `.adm-pest`, `.seg` del cartel, `.bus-pestanas` y `.ch-asig` de la portada, `.rol` y `.pl-seg` del panel y `.lz-seg`. Las pestañas de verdad (`role="tablist"`) deberían ir con `.conmutador`, y las de elegir una opción, con `.selector`.
+- **Opciones para elegir:** `.opcion`, `.quien label`, `.tipo`, `.seg-aj`, `.op-primera`, `.cx-modo`, `.lz-op` (la común es `.vis-opcion`).
+- **Avisos:** `.aviso-g`, `.aviso-invitado`, `.aviso-kids`, `.aviso-pf`, `.aviso-ia`, `.cx-aviso`, `.aviso-lz` (el común es `.caja-aviso`).
 - **Tablas:** `.tabla` tiene dos estilos distintos en admin y en Cómo se paga.
 - **Cifras:** `.adm-cifras`, `.dato`, `.est-tile`, `.datos-rapidos`, `.portada-datos`, `.hechos`, `.cifra-lz`.
 - **Otros estados vacíos** que aún no usan `.vacio-caja`: `.adm-vacio`, `.vacio` del buscador (este a propósito, con el radar), `.vacio-g`, `.tablon-vacio`, `.ex-vacio`, `.pl-vacio`, `.ini-vacio`.

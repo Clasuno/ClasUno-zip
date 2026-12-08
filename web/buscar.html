@@ -58,6 +58,7 @@ main{overflow-x:clip}
 @keyframes entendido{from{opacity:0;transform:translateY(-6px);filter:blur(4px)}}
 .panel-mas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto auto;gap:16px 26px;align-items:center;margin-top:10px;padding:14px 18px;border:1px solid var(--linea);border-radius:var(--r);background:linear-gradient(180deg,var(--hoja-2),var(--hoja));box-shadow:var(--filo)}
 .panel-mas .interruptores{display:flex;flex-direction:column;gap:9px}
+.panel-mas .interruptor{white-space:nowrap}
 .panel-mas .campo>span{margin-bottom:8px}
 .precio-campo b{color:var(--butano);font-variant-numeric:tabular-nums}
 /* Barra del precio: la parte elegida se pinta en verde */
@@ -67,18 +68,6 @@ main{overflow-x:clip}
 #precio::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--tinta);border:4px solid var(--butano)}
 #precio:active::-webkit-slider-thumb{transform:scale(1.18);box-shadow:0 0 0 10px color-mix(in srgb,var(--butano) 20%,transparent)}
 /* Selector de tres con una píldora que se desliza */
-.segmentado{position:relative;display:flex;border:1px solid var(--linea-2);border-radius:var(--r-pil);padding:3px;background:var(--papel-2);isolation:isolate}
-.segmentado button{position:relative;z-index:1;flex:1;border:0;background:transparent;padding:9px 6px;font-weight:600;font-size:14px;color:var(--tinta-2);border-radius:var(--r-pil);transition:color .25s}
-.segmentado button:hover{color:var(--tinta)}
-.segmentado button[aria-pressed="true"]{color:var(--placa-t)}
-.seg-pildora{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / 3);border-radius:var(--r-pil);background:var(--placa);box-shadow:0 4px 14px -4px color-mix(in srgb,var(--sombra-c) 50%,transparent);transition:transform .45s var(--sal)}
-.segmentado:has(button:nth-child(2)[aria-pressed="true"]) .seg-pildora{transform:translateX(100%)}
-.segmentado:has(button:nth-child(3)[aria-pressed="true"]) .seg-pildora{transform:translateX(200%)}
-.interruptor{display:inline-flex;gap:10px;align-items:center;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
-.interruptor input{appearance:none;width:44px;height:26px;border-radius:var(--r-pil);background:var(--papel-2);position:relative;cursor:pointer;transition:background .25s,border-color .25s;margin:0;border:1px solid var(--linea-2);flex:none}
-.interruptor input::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px color-mix(in srgb,var(--sombra-c) 35%,transparent);transition:transform .4s var(--rebote),background .25s}
-.interruptor input:checked{background:var(--butano);border-color:var(--butano)}
-.interruptor input:checked::after{transform:translateX(18px)}
 .limpiar-caja{display:flex;align-items:center}
 /* En el móvil, precio, modalidad e interruptores van plegados detrás de «Más filtros» */
 .mas-filtros-btn{display:none;margin-top:4px;gap:8px}
@@ -252,7 +241,7 @@ body.con-comparar .cambiar-vista{bottom:88px}
     <div class="panel-mas" id="panelMas">
       <label class="campo precio-campo"><span>Hasta <b id="precioTxt">cualquier precio</b> la hora</span><input type="range" id="precio" min="10" max="30" value="30"></label>
       <div class="campo"><span style="display:block;margin-bottom:8px;font-weight:600;font-size:14px">Clase</span>
-        <div class="segmentado" id="modo"><button type="button" aria-pressed="true" data-m="">Todas</button><button type="button" aria-pressed="false" data-m="presencial">En persona</button><button type="button" aria-pressed="false" data-m="online">Online</button><span class="seg-pildora" aria-hidden="true"></span></div>
+        <div class="selector" id="modo" role="group" aria-label="Clase"><button type="button" aria-pressed="true" data-m="">Todas</button><button type="button" aria-pressed="false" data-m="presencial">En persona</button><button type="button" aria-pressed="false" data-m="online">Online</button></div>
       </div>
       <div class="interruptores">
         <label class="interruptor"><input type="checkbox" id="soloGrupos"> Hace grupos de estudio</label>

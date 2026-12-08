@@ -99,12 +99,6 @@
 .placas .placa-calle{transition:background .25s,border-color .25s,color .25s,transform .3s var(--rebote)}
 .placas .placa-calle[aria-pressed="true"]{transform:scale(1.04)}
 /* En persona / Online / Las dos: una píldora que se desliza */
-.segmentado{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border:1px solid var(--linea-2);border-radius:var(--r-pil);background:color-mix(in srgb,var(--papel-2) 80%,transparent);box-shadow:var(--filo)}
-.segmentado::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 3);border-radius:var(--r-pil);background:var(--placa);transition:transform .55s var(--rebote)}
-.segmentado:has([data-m="online"][aria-pressed="true"])::before{transform:translateX(100%)}
-.segmentado:has([data-m="ambas"][aria-pressed="true"])::before{transform:translateX(200%)}
-.segmentado button{position:relative;z-index:1;border:0;background:transparent;padding:11px 6px;border-radius:var(--r-pil);font-weight:600;color:var(--tinta-2);transition:color .35s}
-.segmentado button[aria-pressed="true"]{color:var(--placa-t)}
 #zonaBloque:not([hidden]){animation:subePaso .5s var(--sal)}
 #mapaAlta{border-radius:var(--r);overflow:hidden}
 /* Precio */
@@ -195,9 +189,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
 @media (max-width:560px){.campos{grid-template-columns:1fr}.subir-foto{grid-template-columns:1fr;justify-items:center}.paso-alta h2{padding-right:56px}
   .navegacion{padding:6px;gap:8px}.navegacion #pasoTxt{display:none}.navegacion .boton{white-space:nowrap;padding:11px 16px;font-size:15px}.navegacion #sigue{min-width:0;flex:1}}
 @media (prefers-reduced-motion:reduce){.sello-ok svg path{stroke-dashoffset:0}.confeti{display:none}}
-  .borrador-aviso{margin:0 0 16px;padding:12px 14px;border-radius:var(--r-peq);background:color-mix(in srgb,var(--butano) 9%,transparent);border:1px solid color-mix(in srgb,var(--butano) 28%,transparent);font-size:14px;line-height:1.5}
-  .borrador-aviso .ico-txt{color:var(--butano)}
-  .borrador-aviso .enlace-btn{font-size:14px;margin-left:4px}
+.borrador-aviso{margin:0 0 16px}
 </style>
 </head>
 <body>
@@ -257,7 +249,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
 
       <section class="hoja paso-alta" data-paso="5">
         <h2>Dónde das clase</h2><p class="suave">Si das clases en persona, elige tu ciudad y tu zona (o márcala en el plano). Solo se verá la zona aproximada, nunca tu dirección.</p>
-        <div class="segmentado" id="modo" style="margin:22px 0 18px"><button type="button" data-m="presencial" aria-pressed="false">En persona</button><button type="button" data-m="online" aria-pressed="false">Online</button><button type="button" data-m="ambas" aria-pressed="true">Las dos</button></div>
+        <div class="selector grande" id="modo" role="group" aria-label="Modalidad" style="margin:22px 0 18px"><button type="button" data-m="presencial" aria-pressed="false">En persona</button><button type="button" data-m="online" aria-pressed="false">Online</button><button type="button" data-m="ambas" aria-pressed="true">Las dos</button></div>
         <div id="zonaBloque">
           <div class="dos" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
             <label class="campo"><span>Tu ciudad</span><select class="entrada" id="altaCiudad"></select></label>

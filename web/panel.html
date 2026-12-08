@@ -359,13 +359,6 @@ button.hoy-c:active{transform:scale(.985)}
 .est-completo{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:20px 22px;margin-bottom:16px}
 .est-completo b{font-size:17px;letter-spacing:-.015em}
 .est-completo p{margin-top:4px;font-size:15px;max-width:620px}
-.interruptor{flex:none;width:44px;height:26px;border-radius:var(--r-pil);border:1px solid var(--linea-2);background:var(--papel-2);position:relative;cursor:pointer;transition:background .3s,border-color .3s,box-shadow .3s}
-.interruptor span{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--sombra-c) 35%,transparent);transition:transform .45s var(--rebote),width .2s}
-.interruptor:active span{width:24px}
-.interruptor[aria-checked="true"]{background:var(--butano);border-color:transparent}
-.interruptor[aria-checked="true"] span{transform:translateX(18px)}
-.interruptor[aria-checked="true"]:active span{transform:translateX(14px)}
-.interruptor:focus-visible{outline:2px solid var(--butano);outline-offset:2px}
 .est-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .est-tile{padding:18px 20px;display:grid;gap:4px;align-content:start}
 .est-tile>span{font-size:13.5px;color:var(--tinta-2)}
@@ -746,10 +739,6 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
 .casilla-ed{display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer}
 .casilla-ed input{accent-color:var(--butano);width:17px;height:17px}
 .aviso-pf{margin-top:12px;font-size:13.5px;padding:10px 12px;border-radius:var(--r-peq);background:color-mix(in srgb,var(--aviso) 12%,transparent);border:1px solid color-mix(in srgb,var(--aviso) 25%,transparent)}
-.segmentado-pf{display:flex;padding:3px;gap:2px;border:1px solid var(--linea);border-radius:var(--r-peq);background:var(--papel-2)}
-.segmentado-pf button{flex:1;border:0;background:transparent;padding:9px;font-weight:650;color:var(--tinta-2);border-radius:var(--r-peq);transition:background .25s,color .2s}
-.segmentado-pf button:hover{color:var(--tinta)}
-.segmentado-pf button[aria-pressed="true"]{background:var(--placa);color:var(--placa-t)}
 .horario-ed{display:grid;grid-template-columns:44px repeat(6,1fr);gap:5px;max-width:520px}
 .horario-ed .d,.horario-ed .h{font-size:12px;font-weight:600;color:var(--tinta-2);display:grid;place-items:center}
 .hueco-ed{height:34px;border-radius:var(--r-xs);border:1px solid var(--linea-2);background:var(--papel-2);transition:background .2s,border-color .2s,transform .25s var(--rebote)}
@@ -787,13 +776,6 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
 .seg-aj label:has(input:checked){border-color:var(--butano);background:var(--butano-claro);box-shadow:0 0 0 1px var(--butano)}
 .seg-aj input{accent-color:var(--butano)}
 .avisos-aj{display:grid;gap:4px}
-.interruptor-aj{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:11px 0;border-bottom:1px solid var(--linea);cursor:pointer;font-size:15px}
-.interruptor-aj:last-child{border-bottom:0}
-.interruptor-aj input{order:2;appearance:none;-webkit-appearance:none;margin:0;width:44px;height:26px;border-radius:var(--r-pil);background:var(--papel-2);border:1px solid var(--linea-2);position:relative;cursor:pointer;flex:none;transition:background .3s,border-color .3s,box-shadow .3s}
-.interruptor-aj input::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px color-mix(in srgb,var(--sombra-c) 35%,transparent);transition:transform .45s var(--rebote)}
-.interruptor-aj input:checked{background:var(--butano);border-color:transparent}
-.interruptor-aj input:checked::after{transform:translateX(18px)}
-.interruptor-aj input:focus-visible{outline:2px solid var(--butano);outline-offset:2px}
 /* Tema: dos muestras (negro y claro) */
 .seg-tema{display:flex;gap:10px;flex-wrap:wrap}
 .seg-tema button{display:grid;gap:10px;justify-items:start;border:1px solid var(--linea-2);background:var(--papel-2);padding:10px 10px 12px;border-radius:var(--r-med);font-weight:600;font-size:14.5px;color:var(--tinta);min-width:170px;text-align:left;transition:border-color .2s,box-shadow .3s,transform .25s var(--rebote)}
@@ -2232,7 +2214,8 @@ D.listo.then(async () => {
   const previaPF = () => ({ id: MI_PERFIL.id, nombre: `${PF.nombrePila} ${PF.apellidos}`.trim() || 'Tu nombre', avatar: PF.foto || PF.avatar,
     estudios: [PF.titulacion, PF.centro].filter(Boolean).join(' · ') || 'Tu titulación', corta: PF.corta || 'Tu frase de presentación', asig: PF.asig.length ? PF.asig : ['mat'],
     modo: PF.modo, zona: PF.modo === 'online' ? null : PF.zona || null, precio: +PF.precio, nota: MI_PERFIL.nota, clases: MI_PERFIL.clases, grupos: PF.grupos, primera: PF.primera, primeraPct: PF.primeraPct,
-    verificado: MI_PERFIL.verificado, certificado: MI_PERFIL.certificado, idiomas: PF.idiomas, niveles: PF.niveles, libre: PF.libre, real: true });
+    verificado: MI_PERFIL.verificado, certificado: MI_PERFIL.certificado, idiomas: PF.idiomas, niveles: PF.niveles, libre: PF.libre, real: true,
+    experiencia: PF.experiencia === '' || PF.experiencia == null ? null : Math.max(0, Math.round(+PF.experiencia) || 0) });
   function pintarPrevia() {
     const el = $('#previaPerfil'); if (!el) return;
     el.innerHTML = U.tarjetaProfe(previaPF(), '', '', { sinKm: true }).replace(/<p class="acciones-tarjeta">[\s\S]*?<\/p>/, '').replace(/<a [^>]*class="enlace-tarjeta"[^>]*>([\s\S]*?)<\/a>/, '<span>$1</span>');
@@ -2287,7 +2270,7 @@ D.listo.then(async () => {
           <label class="campo" style="margin-top:14px"><span>Sobre ti <span class="suave" id="pfBio"></span></span><textarea class="entrada" name="bio" maxlength="3000" style="min-height:150px">${v(PF.bio)}</textarea></label></section>
 
         <section class="hoja sec-pf"><h3>Dónde das clase</h3>
-          <div class="segmentado-pf">${[['presencial', 'En persona'], ['online', 'Online'], ['ambas', 'Las dos']].map(([k, t]) => `<button type="button" data-pf-modo="${k}" aria-pressed="${PF.modo === k}">${t}</button>`).join('')}</div>
+          <div class="selector" role="group" aria-label="Modalidad">${[['presencial', 'En persona'], ['online', 'Online'], ['ambas', 'Las dos']].map(([k, t]) => `<button type="button" data-pf-modo="${k}" aria-pressed="${PF.modo === k}">${t}</button>`).join('')}</div>
           <div id="pfZonaCampo" style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px" ${PF.modo === 'online' ? 'hidden' : ''}><label class="campo"><span>Tu ciudad</span><select class="entrada" data-ciudad data-vacia="Elige tu barrio…"></select></label><label class="campo"><span>Tu barrio <span class="suave">(las familias solo ven la zona aproximada y a cuántos km les pillas)</span></span><select class="entrada" name="zona" data-valor="${v(PF.zona || '')}"><option value="">Elige tu barrio…</option></select></label></div></section>
 
         <section class="hoja sec-pf"><h3>Precio, primera clase y grupos</h3>

@@ -131,15 +131,6 @@ main{overflow-x:clip}
 .tipo[aria-pressed="true"]{border-color:var(--butano);background:color-mix(in srgb,var(--butano) 10%,var(--hoja));box-shadow:0 0 0 3px color-mix(in srgb,var(--butano) 14%,transparent)}
 .tipo[aria-pressed="true"]::before{border-color:var(--butano);background:var(--butano);box-shadow:inset 0 0 0 2.5px var(--hoja)}
 /* Selectores de duración y modalidad: la elegida va en una píldora que se desliza */
-.seg{position:relative;display:flex;border:1px solid var(--linea-2);border-radius:var(--r-pil);padding:3px;background:var(--papel-2);isolation:isolate}
-.seg button{position:relative;z-index:1;flex:1;border:0;padding:8px 6px!important;font-weight:600;font-size:14px;border-radius:var(--r-pil);background:transparent!important;color:var(--tinta-2)!important;transition:color .25s}
-.seg button[aria-pressed="true"]{color:var(--placa-t)!important}
-.seg .seg-pildora{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;border-radius:var(--r-pil);background:var(--placa);box-shadow:0 4px 14px -4px color-mix(in srgb,var(--sombra-c) 50%,transparent);transition:transform .45s var(--sal)}
-#durSel .seg-pildora{width:calc((100% - 6px) / 3)}
-#durSel:has(button:nth-child(2)[aria-pressed="true"]) .seg-pildora{transform:translateX(100%)}
-#durSel:has(button:nth-child(3)[aria-pressed="true"]) .seg-pildora{transform:translateX(200%)}
-#modoSel .seg-pildora{width:calc((100% - 6px) / 2)}
-#modoSel:has(button:nth-child(2)[aria-pressed="true"]) .seg-pildora{transform:translateX(100%)}
 /* Huecos de la semana */
 .semana{display:grid;grid-template-columns:34px repeat(6,1fr);gap:4px;font-size:12px;margin-top:6px;padding:8px;border-radius:var(--r-med);transition:box-shadow .4s}
 .semana.espera{box-shadow:0 0 0 1px color-mix(in srgb,var(--butano) 35%,transparent);animation:espera 2.4s ease-in-out infinite}
@@ -170,10 +161,6 @@ main{overflow-x:clip}
 @keyframes entraTxt{from{opacity:0;transform:translateY(6px)}}
 .enlace-quitar{border:0;background:none;padding:6px 0 0;color:var(--tinta-2);font-size:14px;text-decoration:underline;cursor:pointer}
 /* Diálogo de solicitud enviada: el visto se dibuja y los pasos entran uno a uno */
-.ok-dibujo{width:64px;height:64px;margin-bottom:16px}
-.ok-dibujo circle{fill:color-mix(in srgb,var(--butano) 14%,transparent);stroke:var(--butano);stroke-width:2;stroke-dasharray:190;stroke-dashoffset:190;animation:traza .8s var(--sal) forwards}
-.ok-dibujo path{fill:none;stroke:var(--butano);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:traza .5s .55s var(--sal) forwards}
-@keyframes traza{to{stroke-dashoffset:0}}
 .pasos-ok{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px;counter-reset:po}
 .pasos-ok li{counter-increment:po;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;line-height:1.45;animation:entraTxt .5s var(--sal) both}
 .pasos-ok li::before{content:counter(po);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:650;font-size:13px;background:var(--papel-2);border:1px solid var(--linea-2)}
@@ -368,13 +355,13 @@ D.listo.then(() => {
       </div>
       <p class="paso-t hecho"><i>2</i>Cómo y cuánto</p>
       <label class="campo"><span class="oculto">Duración</span>
-        <div class="seg" id="durSel">
-          ${[60, 90, 120].map((d, i) => `<button type="button" data-d="${d}" aria-pressed="${i === 0}">${d} min</button>`).join('')}<span class="seg-pildora" aria-hidden="true"></span>
+        <div class="selector" id="durSel" role="group" aria-label="Duración">
+          ${[60, 90, 120].map((d, i) => `<button type="button" data-d="${d}" aria-pressed="${i === 0}">${d} min</button>`).join('')}
         </div></label>
       <p class="suave" id="notaPrueba" style="font-size:13px;margin-top:6px">La primera clase es siempre de 60 minutos.</p>
       <div class="campo" style="margin-top:12px">
         ${p.modo === 'ambas'
-          ? `<div class="seg" id="modoSel">${[['presencial', 'En persona'], ['online', 'Online']].map(([k, t], i) => `<button type="button" data-m="${k}" aria-pressed="${i === 0}">${t}</button>`).join('')}<span class="seg-pildora" aria-hidden="true"></span></div>
+          ? `<div class="selector" id="modoSel" role="group" aria-label="Dónde">${[['presencial', 'En persona'], ['online', 'Online']].map(([k, t], i) => `<button type="button" data-m="${k}" aria-pressed="${i === 0}">${t}</button>`).join('')}</div>
              <p class="suave" style="font-size:13px;margin-top:6px" id="notaModo">${z ? `En persona por la zona de ${z.nombre}: el sitio lo acordáis por mensaje.` : ''}</p>`
           : `<p style="font-size:14.5px">${p.modo === 'online' ? U.icono('portatil') + ' <b>Online</b>, por videollamada: este profe solo da clases online.' : `${U.icono('pin')} <b>En persona</b>${z ? ` por la zona de ${z.nombre}` : ''}: este profe no da clases online.`}</p>`}</div>
       <p class="paso-t" id="pasoHueco"><i>3</i>Elige hueco <span class="suave">(esta semana)</span></p>

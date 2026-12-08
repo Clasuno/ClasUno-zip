@@ -27,7 +27,8 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ### Rediseño v6 (8-dic-2026)
 - [ ] Probar con sesión real (cuentas de prueba) el buscador con «Comparar» y los estados vacíos nuevos del panel (cupones, informes, pagos, mensajes, solicitudes): en local se han probado con los datos de ejemplo.
-- [ ] Unificar las piezas repetidas que quedan (pestañas, interruptores, avisos, tablas, cifras): lista en `DISENO.md` → «Lo que falta unificar».
+- [x] Interruptores, selector en píldora, avisos `.baja`/`.borrador-aviso`, `.vis-opcion` y `.ok-dibujo` en una sola pieza cada uno (8-dic-2026).
+- [ ] Unificar las piezas repetidas que quedan (pestañas de entrar, grupo, admin, portada y panel; opciones para elegir; avisos; tablas; cifras): lista en `DISENO.md` → «Lo que falta unificar».
 - [ ] Pasar poco a poco los tamaños de letra sueltos a `--txt-*`.
 
 ### Rediseño v5 (8-dic-2026)

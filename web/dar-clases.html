@@ -118,14 +118,8 @@
 .req p{margin-top:4px}
 .req a{color:var(--butano)}
 @media (prefers-reduced-motion:reduce){.req .ck path{stroke-dashoffset:0}}
-/* Calculadora: interruptor de fundador y lo que llega de cada clase */
-.interruptor{display:inline-flex;gap:10px;align-items:center;font-weight:600;font-size:14px;cursor:pointer;margin-top:16px}
-.interruptor small{display:block;font-weight:500;font-size:12.5px}
-.interruptor input{appearance:none;width:44px;height:26px;border-radius:var(--r-pil);background:var(--papel-2);position:relative;cursor:pointer;transition:background .25s,border-color .25s;margin:0;border:1px solid var(--linea-2);flex:none}
-.interruptor input::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px color-mix(in srgb,var(--sombra-c) 35%,transparent);transition:transform .4s var(--rebote),background .25s}
-.interruptor input:checked{background:var(--butano);border-color:var(--butano)}
-.interruptor input:checked::after{transform:translateX(18px)}
-.interruptor input:focus-visible{outline:2px solid var(--butano);outline-offset:2px}
+/* Calculadora: interruptor de fundador (pieza común en estilo.css) y lo que llega de cada clase */
+#fundCalc{margin-top:16px}
 .por-clase{margin-top:20px;padding-top:16px;border-top:1px solid var(--linea)}
 .por-clase .etq{margin-bottom:10px}
 #porClase{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
