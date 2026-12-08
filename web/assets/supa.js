@@ -509,6 +509,25 @@ window.SUPA = (() => {
     throw new Error(errorBonito(error));
   }
   async function cifras() { try { const { data, error } = await conTiempo(sb.rpc('cifras_lanzamiento'), 4000); return error ? null : data; } catch (e) { return null; } }
+  // ---------- Medición propia (supabase/17-medir.sql) ----------
+  // Solo qué pasó y en qué página, con un dato corto; sin cookies ni nada de quién. No mide al equipo (?probar=1 o cuenta @clasuno.com),
+  // a quien tiene activado «No rastrear», ni en localhost (salvo con ?medir=1; la app nativa sí, aunque por dentro también sea localhost).
+  // Va con keepalive para que llegue aunque se cambie de página al momento. Si aún falta el SQL 17, se deja de intentar durante un día.
+  function medir(evento, dato) {
+    try {
+      if (new URLSearchParams(location.search).get('medir') === '1') sessionStorage.setItem('medir', '1');
+      const app = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+      if (!app && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && sessionStorage.getItem('medir') !== '1') return;
+      if (LANZA.probando() || navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
+      if (Date.now() - (+localStorage.getItem('clasuno-medir-no') || 0) < 864e5) return;
+      const pagina = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') || 'index';
+      fetch(URL_SB + '/rest/v1/rpc/medir', { method: 'POST', keepalive: true, headers: { apikey: KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ e: evento, p: pagina, d: dato == null || dato === '' ? null : String(dato).slice(0, 80), a: app }) })
+        .then(r => { if (r.status === 404) localStorage.setItem('clasuno-medir-no', Date.now()); }, () => {});
+    } catch (e) {}
+  }
+  const adminMedicion = async dias => { const { data, error } = await sb.rpc('admin_medicion', { dias }); if (error) throw new Error(/PGRST202|does not exist/i.test(error.message) ? 'Falta ejecutar «17-medir.sql» en Supabase.' : errorBonito(error)); return data; };
+
   // Equipo (admin.html)
   async function esAdmin() { await sesionLista; if (!usuario) return false; const { data } = await sb.from('profiles').select('is_admin').eq('id', usuario.id).maybeSingle(); return !!(data && data.is_admin); }
   const rpcAdmin = async (f, a) => { const { data, error } = await sb.rpc(f, a); if (error) throw new Error(/PGRST202|does not exist/i.test(error.message) ? 'Falta ejecutar «9-lanzamiento.sql» en Supabase.' : errorBonito(error)); return data; };
@@ -531,5 +550,5 @@ window.SUPA = (() => {
     contarVisita, misEstadisticas, ponerCompleto, misAvisos, pedirAviso, quitarAviso, avisoVisto, FALTA_8, datosCuenta, correo, cambiarCorreo, cambiarClave, salirDeTodo, misDatos,
     conversaciones, abrirConversacion, mensajes, enviar, escuchar, soporte, nombreZonaBD, errorBonito,
     confirmarEnlace, confirmarCodigo, reenviarConfirmacion, preferenciaNovedades, correosPrueba, correosEstado, sincronizarListaBrevo,
-    apuntarme, cifras, esAdmin, adminProfes, adminLista, adminEstado, adminCertificado, adminAvisados };
+    apuntarme, cifras, medir, adminMedicion, esAdmin, adminProfes, adminLista, adminEstado, adminCertificado, adminAvisados };
 })();

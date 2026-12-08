@@ -212,6 +212,8 @@
   // ClasUno Kids: solo cursos de Primaria; alumno adulto: sin Primaria
   const opcCursos = (modo = '') => '<option value="">Elige…</option>' + U.CURSOS.filter(c => modo === 'adulto' ? !/primaria/i.test(c) : modo === 'kids' ? /primaria/i.test(c) : true).map(c => `<option>${c}</option>`).join('');
   $('#cursoAlumno').innerHTML = opcCursos('adulto');
+  // Medición: empieza a rellenar el alta (una vez por visita)
+  fA.addEventListener('input', () => window.medirUnaVez && medirUnaVez('registro_inicio', fA.tipo.value), { once: true });
   const esKids = () => fA.tipo.value === 'kids';
   const anadirHijo = () => {
     const d = document.createElement('div'); d.className = 'hijo';
@@ -310,6 +312,7 @@
       // Kids es una cuenta de familia con hijos de Primaria (se guarda como familia y se marca «kids»)
       const extra = tipo === 'kids' ? { tipo: 'familia', kids: true, zona: v('zona'), hijos } : { tipo, zona: v('zona'), hijos };
       const r = await SUPA.registrar({ email: v('correo').toLowerCase(), clave: fA.clave.value, nombre: v('nombre'), apellidos: v('apellidos'), rol: 'familia', extra });
+      if (window.medir) medir('registro_fin', tipo);
       // Si venía de pedir clase, de un grupo o de «Avísame», vuelve allí; si no, a su panel
       const volver = U.param('volver');
       borrarB();

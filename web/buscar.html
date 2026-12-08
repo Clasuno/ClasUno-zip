@@ -356,6 +356,30 @@ D.listo.then(() => {
     pintar(k === 'zona');
   }
 
+  // Buscadores (Google…): título, descripción y enlace canónico según la asignatura y el sitio. Sin resultados, que no lo indexen.
+  const ciudadEnUrl = !!U.param('ciudad'), metaDesc = document.querySelector('meta[name="description"]'), canon = document.querySelector('link[rel="canonical"]');
+  let robots = document.querySelector('meta[name="robots"]');
+  function seo(n) {
+    const a = f.asig && D.asig(f.asig) ? D.asig(f.asig).nombre : '', lugar = f.zona ? D.lugar(f.zona) : (D.ciudad(f.ciudad) || {}).nombre || 'tu ciudad';
+    document.title = (a ? `Profes de ${a} en ${lugar}` : `Profes particulares en ${lugar}`) + ' · ClasUno';
+    metaDesc.content = `${a ? 'Clases particulares de ' + a : 'Clases particulares'} en ${lugar} y online: profes revisados por ClasUno, con su precio, sus horarios y las opiniones de otras familias. Primaria, ESO, Bachillerato y universidad.`;
+    const qs = new URLSearchParams(); if (f.asig) qs.set('asig', f.asig); if (f.zona) qs.set('zona', f.zona); else if (f.asig || ciudadEnUrl) qs.set('ciudad', f.ciudad);
+    canon.href = WEB_PUBLICA + 'buscar.html' + (qs.toString() ? '?' + qs : '');
+    if (!robots) { robots = document.createElement('meta'); robots.name = 'robots'; document.head.append(robots); }
+    robots.content = n ? 'index,follow' : 'noindex,follow';
+  }
+  // Medición: cada búsqueda distinta, cuando se queda quieta 1,5 s (sin el texto escrito, solo si lo hubo)
+  let tMedir, ultimaMedida = '';
+  function medirBusqueda(n) {
+    clearTimeout(tMedir);
+    tMedir = setTimeout(() => {
+      const d = [f.asig || '-', f.zona || f.ciudad, f.nivel || '-', f.modo || '-'].join('|') + (f.texto ? '|texto' : '');
+      const k = d + (n ? '' : '|0');
+      if (k === ultimaMedida || !window.medir) return; ultimaMedida = k;
+      medir('busqueda', d); if (!n) medir('sin_resultados', d);
+    }, 1500);
+  }
+
   function pintar(moverMapa) {
     const res = D.PROFES.filter(cumple);
     // Si escribió un día («el lunes»), primero los que tienen huecos ese día; después, el orden elegido
@@ -372,7 +396,7 @@ D.listo.then(() => {
     mapa.ciudad(f.ciudad);
     mapa.zona(f.zona || null);
     if (moverMapa) mapa.zoom(f.zona || null, 1.7);
-    ponerTitulo(res.length);
+    ponerTitulo(res.length); seo(res.length); medirBusqueda(res.length);
     // Dónde estaba cada tarjeta antes de volver a pintar (para deslizarla a su sitio nuevo)
     const antes = {};
     document.querySelectorAll('#lista .tarjeta-profe').forEach(t => { antes[t.dataset.id] = t.getBoundingClientRect().top; });

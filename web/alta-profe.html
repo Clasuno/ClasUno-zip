@@ -322,6 +322,8 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
 <script>
 (() => {
   const D = window.D, $ = s => document.querySelector(s), form = $('#form');
+  // Medición: empieza a rellenar el alta (una vez por visita)
+  form.addEventListener('input', () => window.medirUnaVez && medirUnaVez('alta_profe_inicio'), { once: true });
   // Las altas de profes abren a una hora concreta (LANZA.ALTA_PROFES); antes, cuenta atrás y qué tener preparado
   if (!LANZA.altasAbiertas()) {
     document.title = 'Altas de profes · ClasUno';
@@ -513,6 +515,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       if (/^Ya existe una cuenta/.test(x.message)) $('#error').insertAdjacentHTML('beforeend', ' <a href="entrar.html?volver=alta-profe.html">Entrar con ese correo</a>');
       return;
     }
+    if (window.medir) medir('alta_profe_fin', confirmar ? 'falta confirmar el correo' : 'con sesión');
     form.hidden = true; $('#recorrido').hidden = true;
     $('#hechoTxt').innerHTML = `Gracias, ${U.esc(form.nombre.value.trim())}. ${form.video.value.trim() ? `Te escribimos para confirmar la videollamada (te viene bien el <b>${U.esc(form.video.value)}</b>).` : 'Te escribimos para elegir juntos la hora de la videollamada.'} ${confirmar ? `Antes, confirma tu correo con el enlace que te hemos mandado a <b>${U.esc(form.correo.value.trim())}</b>: al entrar terminamos de guardar tu perfil. ¿No lo ves? Mira en spam, <a href="confirmar.html?codigo=1&email=${encodeURIComponent(form.correo.value.trim())}">escribe el código</a> o <a href="confirmar.html?email=${encodeURIComponent(form.correo.value.trim())}">pide otro</a>.` : `Te mandaremos el enlace a <b>${U.esc(form.correo.value.trim())}</b>.`} Después publicamos tu perfil en el mapa.`;
     // Antes de abrir: qué es ser fundador y qué hacer mientras tanto

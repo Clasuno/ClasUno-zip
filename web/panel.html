@@ -1064,7 +1064,7 @@ D.listo.then(async () => {
       const url = WEB_PUBLICA + 'profe.html?id=' + encodeURIComponent(id) + '&ref=' + (REAL ? SUPA.codigoInvitar() : 'a1b2c3d4');
       const txt = `Te paso a ${D.profe(id).nombre}, profe de ${D.profe(id).asig.map(a => D.asig(a).nombre).join(' · ')}: estamos muy contentos. Está en ClasUno: ${url}`;
       c.insertAdjacentHTML('beforeend', `<div class="valora-recomienda"><span>¿Conoces a otra familia a la que le vendría bien ${nom}?</span>
-        <a class="boton sec peq" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Pasarle su ficha por WhatsApp</a></div>`);
+        <a class="boton sec peq" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener" data-medir="recomendar profe tras valorarlo">Pasarle su ficha por WhatsApp</a></div>`);
     }
     if (!c.querySelector('.valora-mas')) {
       c.insertAdjacentHTML('beforeend', `<div class="valora-mas"><label class="campo"><span>¿Quieres contar algo más? Es opcional.</span>
@@ -1433,7 +1433,7 @@ D.listo.then(async () => {
         <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center">
           <input class="entrada" id="invEnlace" readonly value="${U.esc(enlaceInvitar())}" aria-label="Tu enlace para invitar" style="flex:1 1 240px;min-width:0" onclick="this.select()">
           <button class="boton peq" type="button" data-invitar="copiar">Copiar enlace</button>
-          <a class="boton sec peq" href="https://wa.me/?text=${encodeURIComponent(textoInvitar())}" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="boton sec peq" href="https://wa.me/?text=${encodeURIComponent(textoInvitar())}" target="_blank" rel="noopener" data-medir="cupones: whatsapp">WhatsApp</a>
           ${navigator.share ? '<button class="boton sec peq" type="button" data-invitar="compartir">Compartir</button>' : ''}</div>
         <p class="suave" style="font-size:13px;margin-top:12px">El cupón es para quien invita. Se descuenta solo al reservar y, si esa clase se cancela, vuelve a tu lista.</p></div>
       <h3 style="margin:26px 0 10px">Tus cupones</h3>

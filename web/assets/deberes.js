@@ -92,6 +92,7 @@ window.Deberes = (() => {
 
   async function corregir({ imagenes = [], texto = '', curso = '', asignatura = '', enfoque = 'corregir' }) {
     const r = await llamar({ modo: 'corregir', imagenes: imagenes.map(i => ({ tipo: i.tipo, datos: i.datos })), texto, curso, asignatura, enfoque });
+    if (window.medir) medir('corrector', (asignatura || '-') + '|' + (r.sinIA ? 'hoja de ejemplo' : r.ok ? 'corregido' : 'error'));
     if (r.sinIA) return { ...ejemplo(null, asignatura), aviso: 'La corrección automática todavía no está activada en esta versión de la web. Mientras tanto, así es como corrige una hoja de ejemplo.' };
     if (r.ok && r.resultado) return { ok: true, resultado: normalizar(r.resultado), ia: true };
     return { ok: false, error: r.error || 'No se ha podido corregir. Vuelve a intentarlo.' };

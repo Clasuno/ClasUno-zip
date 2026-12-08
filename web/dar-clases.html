@@ -329,6 +329,7 @@
     [...$('#meses').children].forEach((col, i) => { col.querySelector('i').style.height = (max > suelo ? 12 + (netos[i] - suelo) / (max - suelo) * 46 : 30).toFixed(1) + '%'; U.contar(col.querySelector('b'), Math.round(netos[i]), 600); });
   };
   ['precio', 'horas', 'grupo'].forEach(id => $('#' + id).oninput = pintar);
+  ['precio', 'horas', 'grupo', 'fund'].forEach(id => $('#' + id).addEventListener('input', () => window.medirUnaVez && medirUnaVez('herramienta', 'calculadora del profe')));
   $('#fund').onchange = pintar;
   if (window.LANZA && Date.now() < LANZA.APERTURA) { $('#fundCalc').hidden = false; $('#notaFund').textContent = ' (los profes fundadores, 5 % desde la primera hasta el 30 de junio de 2027)'; }
   pintar();

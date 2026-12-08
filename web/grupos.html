@@ -347,7 +347,7 @@ D.listo.then(async () => {
       (p ? '' : ' En cuanto seamos dos, ClasUno nos propone un profe de la zona.') +
       `\n\n${g.privado ? 'Entra con este enlace' : 'Míralo aquí'}: ${enlaceGrupo(g)}`;
   }
-  const abrirTexto = t => window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
+  const abrirTexto = t => { if (window.medir) medir('invitar', 'grupo por WhatsApp'); window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener'); };
   const abrirWhatsApp = g => abrirTexto(mensaje(g));
   async function copiarEnlace(g) {
     try { await navigator.clipboard.writeText(enlaceGrupo(g)); U.tostada('Enlace copiado: pégalo donde quieras'); }

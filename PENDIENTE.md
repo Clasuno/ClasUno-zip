@@ -18,6 +18,8 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] Primera clase que elige cada profe: SQL Editor → pegar `supabase/14-primera-clase.sql` → Run (apartado 2).
 - [ ] **Toda España (ciudades y zonas):** SQL Editor → pegar `supabase/15-ciudades.sql` → Run, después del 11. Mete las ~450 zonas nuevas en `public.zones`: **sin esto, un profe de fuera de los 20 barrios de Madrid de siempre no puede guardar su ficha** (ni crear un grupo). También hace que el aviso de «grupo nuevo en tu zona» funcione en cualquier ciudad.
 - [ ] **Grupos de una sola familia:** SQL Editor → pegar `supabase/16-grupo-minimo-dos.sql` → Run. Así nadie puede poner clases en un grupo donde solo hay una familia.
+- [ ] **Medición (visitas, búsquedas, altas, solicitudes…):** SQL Editor → pegar `supabase/17-medir.sql` → Run. Sin cookies ni datos personales. Las cifras salen en `admin.html` → «Medición».
+- [ ] **Google Search Console:** dar de alta clasuno.com (registro TXT en el DNS del dominio) y enviar `https://clasuno.com/sitemap.xml`. Mejor después de conectar Netlify.
 
 ---
 
@@ -80,10 +82,11 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - Fase 1 hecha: «Crear cuenta» dice para qué sirve y guarda lo escrito si se cierra la página, tarjeta para ir al alta de profe, y en «Dar clases» las condiciones juntas (con profe fundador) y cómo llegan los alumnos.
 - Fase 2 hecha: tarjetas del buscador con asignaturas, cursos y días con hueco; «Qué pasa después de pedir» en la ficha; «Y ahora» al acabar el corrector (plan, cuenta, juegos de Uno); calculadora del profe con fundador y lo que llega de cada clase.
 - Fase 3 hecha: «Lo que ha comprobado ClasUno» en cada ficha (solo lo comprobado de verdad), «Tu dinero y tus clases» en Ayuda, ejemplo de precios en la portada y reseñas explicadas con exactitud.
+- Fase 5 hecha: medición propia sin cookies (falta el SQL 17; cifras en admin → «Medición»), títulos y descripciones del buscador por asignatura y sitio, `noindex` en búsquedas vacías y fichas de ejemplo, y la medición explicada en el aviso legal.
 - Fase 4 hecha: comparación con la academia en Grupos, «Pasar la ficha a otra familia» en cada ficha, recomendar al profe tras valorarlo con 4 o 5 estrellas y precios de ejemplo con céntimos.
 - [ ] **Decidir** las 12 contradicciones entre lo que dice la web y lo que funciona (apartado 1 de `AUDITORIA-COMERCIAL.md`): «comprobado en persona», certificado obligatorio, «le penalizamos», profe para los grupos de familias…
 - [ ] **Precio de los grupos (contradicción 12):** la base de datos cobra siempre el 58 % y la web anuncia 70 / 58 / 50 % según los alumnos. Hace falta un SQL nuevo para Bruno.
-- [ ] Fases 5 y 6: SEO y analítica, pruebas.
+- [ ] Fase 6: pruebas.
 
 **Auditoría de toda la plataforma (7-dic-2026)** · detalle en `AUDITORIA.md`
 - Fase 1 hecha: volver al profe o al grupo tras confirmar el correo, errores claros y con enlace (sin conexión, correo sin confirmar, cuenta que ya existe), barra «Pedir clase» en la ficha del profe en el móvil, «Atrás» dentro de Mi panel, filtros del buscador en la dirección, estrellas y sombras legibles en el tema claro, «Saltar al contenido», `robots.txt`, `sitemap.xml` y direcciones canónicas.

@@ -218,6 +218,7 @@ D.listo.then(() => {
   // Enlace viejo, perfil en pausa o que ya no está publicado: no se enseña a otro profe en su lugar
   if (!p) {
     document.title = 'Perfil no disponible · ClasUno';
+    document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">');
     $('#ficha').innerHTML = `<section class="envoltura no-publicado"><p class="pildora aparece" style="margin-bottom:18px"><span class="punto-vivo" style="background:var(--tomate)"></span>Perfil no disponible</p><h1 class="aparece" style="font-size:var(--t-app)">Este perfil no está publicado.</h1>
       <p class="suave aparece" style="margin:14px auto 26px;max-width:520px">Puede que el profe lo haya pausado o que el enlace sea antiguo. Hay más profes de tu barrio en el buscador.</p>
       <p class="aparece" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="boton" href="buscar.html">Buscar profe</a>${LANZA.abierto() ? '' : '<button class="boton sec" type="button" data-apuntarme data-origen="profe · no publicado">Avisadme cuando abráis</button>'}</p></section>`;
@@ -228,6 +229,22 @@ D.listo.then(() => {
   const cerrado = ejemplo || (!LANZA.puedeReservar() && !(U.sesion() && U.sesion().rol === 'profe'));
   document.title = p.nombre + ' · clases de ' + p.asig.map(a => D.asig(a).nombre).join(' y ');
   const z = p.zona && D.zona(p.zona);
+  if (window.medir) medir('ver_perfil', p.real ? p.id : 'ejemplo');
+  // Buscadores y vista previa al compartir: lo que de verdad pone la ficha (sin notas ni reseñas añadidas). Los de ejemplo, que no se indexen.
+  (() => {
+    const pon = (sel, v) => { const m = document.querySelector(sel); if (m) m.setAttribute('content', v); };
+    if (!p.real) return document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">');
+    // A Google y a las vistas previas ya se lo pone la función de Netlify (netlify/edge-functions/ficha-profe.js): si ya está, no se repite
+    if (document.querySelector('link[rel="canonical"]')) return;
+    const url = WEB_PUBLICA + 'profe.html?id=' + encodeURIComponent(p.id), asigs = p.asig.map(a => D.asig(a).nombre), sitio = z ? D.lugar(p.zona) : '';
+    const desc = `${p.nombre}, profe particular de ${asigs.join(' · ')}${sitio ? ' en ' + sitio + (p.modo === 'ambas' ? ' y online' : '') : ' online'}. ${p.precio} € la hora. ${p.estudios || ''}`.trim().slice(0, 300);
+    pon('meta[name="description"]', desc); pon('meta[property="og:title"]', document.title); pon('meta[property="og:description"]', desc);
+    document.head.insertAdjacentHTML('beforeend', `<link rel="canonical" href="${U.esc(url)}"><meta property="og:url" content="${U.esc(url)}">`);
+    const ld = { '@context': 'https://schema.org', '@type': 'Person', name: p.nombre, jobTitle: 'Profe particular', url, knowsAbout: asigs,
+      makesOffer: { '@type': 'Offer', price: p.precio, priceCurrency: 'EUR', url, itemOffered: { '@type': 'Service', name: 'Clases particulares de ' + asigs.join(' · '), areaServed: sitio || 'Online' } } };
+    if (z) ld.address = { '@type': 'PostalAddress', addressLocality: D.ciudad(z.ciudad).nombre, addressCountry: 'ES' };
+    const s = document.createElement('script'); s.type = 'application/ld+json'; s.textContent = JSON.stringify(ld); document.head.append(s);
+  })();
   // A cuántos km está (desde su ubicación o su zona; en línea recta y aproximado) y su zona con la ciudad si es de otra
   const refTi = U.refKm(), kmTi = z ? U.kmTxt(refTi, p.zona) : '', lugarP = z ? D.lugar(p.zona, U.ciudadDeRef(refTi)) : '';
   const distTi = kmTi === 'en la misma zona' ? 'en tu zona' : kmTi ? kmTi + ' de ti' : '';
@@ -551,6 +568,7 @@ D.listo.then(() => {
     catch (e) { prompt('Copia el enlace de la ficha', url); }
   };
   $('#pedir').onclick = async () => {
+    if (window.medir) medir('pedir_clase', tipo);
     if (p.real && window.SUPA) {
       const u = SUPA.usuario();
       if (!u) { try { localStorage.setItem('reservaPendiente', JSON.stringify({ id: p.id, tipo, dur, hueco, modalidad, t: Date.now() })); } catch (e) {} location.href = 'entrar.html?alta=familia&volver=' + encodeURIComponent(location.pathname.split('/').pop() + location.search); return; }
@@ -561,6 +579,7 @@ D.listo.then(() => {
       const alumno = ((hijos.find(h => p.niveles.includes(U.nivelDeCurso(h.curso))) || hijos[0]) || {}).nombre || null;
       try { await SUPA.pedirClase({ teacherId: p.id, tipo, empieza: fechaHueco(hueco).toISOString(), minutos: tipo === 'prueba' ? 60 : dur, alumno, modalidad, cuponId: cuponVale() ? cupon.id : undefined }); }
       catch (x) { if (/cup[oó]n/i.test(x.message)) cupon = null; U.tostada(x.message); btn.disabled = false; calc(); return; }
+      if (window.medir) medir('solicitud', tipo);
     }
     const conCupon = cuponVale() ? Number(cupon.importe) : 0;
     if (conCupon) cupon = null;

@@ -34,7 +34,7 @@
 .adm-pest button:hover{color:var(--tinta)}
 .adm-pest button[aria-pressed="true"]{background:var(--placa);color:var(--placa-t)}
 .adm-pest .n{font-family:var(--mono);font-size:12px;opacity:.65;margin-left:4px}
-#vProfes:not([hidden]),#vLista:not([hidden]),#vBarrios:not([hidden]),#vCorreos:not([hidden]){animation:entraAdm .45s var(--sal) both}
+#vProfes:not([hidden]),#vLista:not([hidden]),#vBarrios:not([hidden]),#vCorreos:not([hidden]),#vMedicion:not([hidden]){animation:entraAdm .45s var(--sal) both}
 /* Filtros */
 .adm-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .adm-filtros select,.adm-filtros input{width:auto}
@@ -95,11 +95,13 @@
       <button type="button" data-p="lista" aria-pressed="false">Lista de espera <span class="n" id="nL"></span></button>
       <button type="button" data-p="barrios" aria-pressed="false">Barrios</button>
       <button type="button" data-p="correos" aria-pressed="false">Correos</button>
+      <button type="button" data-p="medicion" aria-pressed="false">Medición</button>
     </div>
     <section id="vProfes"></section>
     <section id="vLista" hidden></section>
     <section id="vBarrios" hidden></section>
     <section id="vCorreos" hidden></section>
+    <section id="vMedicion" hidden></section>
   </div>
 </main>
 <script src="assets/datos.js"></script>
@@ -227,6 +229,35 @@
       </tbody></table></div>`;
   }
 
+  // ---------- Medición (supabase/17-medir.sql): qué se usa de la web, sin cookies ni datos de quién. No cuenta al equipo. ----------
+  const EVENTOS = [['visita', 'Páginas vistas'], ['clic_buscar', 'Clics para ir al buscador'], ['busqueda', 'Búsquedas'], ['sin_resultados', 'Búsquedas sin resultados'],
+    ['ver_perfil', 'Fichas de profe vistas'], ['pedir_clase', 'Clics en «Pedir clase»'], ['solicitud', 'Solicitudes de clase enviadas'],
+    ['registro_inicio', 'Altas de familia empezadas'], ['registro_fin', 'Altas de familia terminadas'], ['alta_profe_inicio', 'Altas de profe empezadas'], ['alta_profe_fin', 'Altas de profe terminadas'],
+    ['corrector', 'Usos del corrector de deberes'], ['herramienta', 'Usos de las herramientas gratis'], ['invitar', 'Invitaciones y fichas compartidas']];
+  const nomEv = k => (EVENTOS.find(e => e[0] === k) || [k, k])[1];
+  let diasMed = 30;
+  async function pintarMedicion() {
+    const v = $('#vMedicion');
+    v.innerHTML = '<p class="suave">Cargando…</p>';
+    let m; try { m = await SUPA.adminMedicion(diasMed); } catch (x) { v.innerHTML = `<div class="hoja adm-vacio"><p>${esc(x.message)}</p><p class="suave" style="margin-top:8px">Hasta entonces la web no mide nada.</p></div>`; return; }
+    const t = m.total || {}, ap = m.app || {}, n = k => +t[k] || 0, pct = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
+    const dato = (e, d) => e === 'ver_perfil' ? ((PROFES.find(p => p.id === d) || {}).nombre || d) : d;
+    const tabla = (cab, filas) => `<div class="tabla-caja"><table class="tabla"><thead><tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${filas || `<tr><td colspan="${cab.length}" class="suave">Todavía no hay datos.</td></tr>`}</tbody></table></div>`;
+    v.innerHTML = `<div class="adm-filtros" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px"><select id="mDias" aria-label="Periodo">${[7, 30, 90, 365].map(d => `<option value="${d}"${d === diasMed ? ' selected' : ''}>Últimos ${d} días</option>`).join('')}</select>
+      <span class="suave">Sin cookies ni datos de quién. No cuenta al equipo ni a quien tiene activado «No rastrear».</span></div>
+      ${tabla(['Qué', 'Total', 'Desde la app'], EVENTOS.map(([k, txt]) => `<tr><td>${txt}</td><td><b>${n(k)}</b></td><td>${+ap[k] || 0}</td></tr>`).join(''))}
+      <h3 style="margin:24px 0 10px">Embudos</h3>
+      ${tabla(['Paso', '%'], [['Búsquedas que no encuentran a nadie', pct(n('sin_resultados'), n('busqueda'))], ['De ver una ficha a pulsar «Pedir clase»', pct(n('pedir_clase'), n('ver_perfil'))],
+        ['De «Pedir clase» a solicitud enviada', pct(n('solicitud'), n('pedir_clase'))], ['Altas de familia que se terminan', pct(n('registro_fin'), n('registro_inicio'))],
+        ['Altas de profe que se terminan', pct(n('alta_profe_fin'), n('alta_profe_inicio'))]].map(([a, b]) => `<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join(''))}
+      <h3 style="margin:24px 0 10px">Páginas más vistas</h3>
+      ${tabla(['Página', 'Vistas'], (m.paginas || []).map(x => `<tr><td>${esc(x.pagina || '—')}</td><td>${x.n}</td></tr>`).join(''))}
+      <h3 style="margin:24px 0 10px">Lo que más se repite</h3>
+      <p class="suave" style="margin-bottom:10px">De dónde llegan las visitas, qué se busca (asignatura | barrio o ciudad | curso | modalidad), qué fichas se ven, qué herramientas se usan y cómo se invita.</p>
+      ${tabla(['Qué', 'Dato', 'Veces'], (m.datos || []).map(x => `<tr><td>${esc(nomEv(x.evento))}</td><td>${esc(dato(x.evento, x.dato))}</td><td>${x.n}</td></tr>`).join(''))}`;
+    $('#mDias').onchange = e => { diasMed = +e.target.value; pintarMedicion(); };
+  }
+
   // ---------- Correos (función «correos» + Brevo; guía en supabase/correos/LEEME.md) ----------
   const NOMBRES_CORREO = { solicitud: 'Solicitud de clase (profe)', aceptada: 'Clase aceptada (familia)', rechazada: 'Clase rechazada (familia)', informe: 'Informe de la clase (familia)',
     mensaje: 'Mensaje nuevo', publicada: 'Ficha publicada (profe)', lista: 'Estás en la lista', recordatorio: 'Recordatorio del día antes', resumen: 'Resumen semanal (profe)',
@@ -276,6 +307,7 @@
     const b = e.target.closest('[data-p]'); if (!b) return;
     $('#pest').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     $('#vProfes').hidden = b.dataset.p !== 'profes'; $('#vLista').hidden = b.dataset.p !== 'lista'; $('#vBarrios').hidden = b.dataset.p !== 'barrios'; $('#vCorreos').hidden = b.dataset.p !== 'correos'; if (b.dataset.p === 'correos') pintarCorreos();
+    $('#vMedicion').hidden = b.dataset.p !== 'medicion'; if (b.dataset.p === 'medicion') pintarMedicion();
   };
   cargar();
 })();

@@ -1656,6 +1656,7 @@ D.listo.then(() => {
     e.preventDefault();
     const q = new URLSearchParams();
     ['asig', 'nivel', 'ciudad', 'zona'].forEach(k => { const v = $('#fBus').elements[k].value; if (v) q.set(k, v); });
+    if (window.medir) medir('clic_buscar', 'buscador de la portada');
     location.href = 'buscar.html' + (q.toString() ? '?' + q : '');
   };
 
@@ -2032,6 +2033,8 @@ D.listo.then(() => {
 })();
 </script>
 <script>
+// Medición: la primera vez que se toca el plan de estudio
+['input', 'change'].forEach(t => document.querySelector('.controles-plan')?.addEventListener(t, () => window.medirUnaVez && medirUnaVez('herramienta', 'plan de estudio')));
 // Plan de estudio: con sesión, el enlace lleva a su plan del panel
 if (window.SUPA && SUPA.usuario && SUPA.usuario()) document.getElementById('planCuenta').innerHTML = 'Tu plan de verdad, con sus exámenes y sus clases, está en <a href="panel.html#plan">Mi panel → Plan de estudio</a>.';
 // Precios: ejemplo con un profe de 18 €/h

@@ -647,6 +647,27 @@
     }
   } catch (e) {}
 
+  // ---------- Medición (supabase/17-medir.sql, la hace SUPA.medir): qué pasa y en qué página, sin cookies ni datos de quién ----------
+  // medir('evento', 'dato corto') desde cualquier página; medirUnaVez, solo la primera vez por página abierta (por ejemplo, al tocar una herramienta).
+  const medido = new Set();
+  const medir = (e, d) => { try { if (window.SUPA && SUPA.medir) SUPA.medir(e, d); } catch (x) {} };
+  const medirUnaVez = (e, d) => { const k = e + '|' + (d || ''); if (medido.has(k)) return; medido.add(k); medir(e, d); };
+  window.medir = medir; window.medirUnaVez = medirUnaVez;
+  try {
+    // De dónde llega: una campaña (?utm_source), un enlace de invitar, la ficha que pasa un profe u otra web (solo su nombre, nunca la dirección entera)
+    const otraWeb = (() => { try { const h = new URL(document.referrer).hostname.replace(/^www\./, ''); return h && h !== location.hostname ? h : ''; } catch (x) { return ''; } })();
+    const utm = (param('utm_source') || '').replace(/[^\w.-]/g, '').slice(0, 30);
+    medir('visita', utm ? 'campaña ' + utm : param('ref') ? 'invitación' : param('de') ? 'ficha pasada por el profe' : otraWeb);
+    // Clics que se miden en todas las páginas: ir al buscador, WhatsApp y los botones de invitar o pasar una ficha
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href]'), h = a ? a.getAttribute('href') : '';
+      if (/^buscar\.html/.test(h) && !/\/buscar(\.html)?$/.test(location.pathname)) medir('clic_buscar', (a.dataset.medir || a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40));
+      else if (/^https:\/\/wa\.me\//.test(h)) medir('invitar', a.dataset.medir || 'whatsapp');
+      const b = e.target.closest('[data-invitar],[data-df],#compartirFicha');
+      if (b) medir('invitar', b.id === 'compartirFicha' ? 'pasar ficha de profe' : b.dataset.df ? 'profe difunde: ' + b.dataset.df : 'cupones: ' + b.dataset.invitar);
+    }, true);
+  } catch (e) {}
+
   // La web como app instalable (service worker, «Instalar la app», arranque): assets/app.js
   const app = document.createElement('script'); app.src = 'assets/app.js'; document.body.append(app);
 // Prelanzamiento (franja con la fecha, hoja «Apúntate», cuenta atrás): assets/lanzamiento.js

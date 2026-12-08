@@ -166,3 +166,35 @@ Detalle de cada función en el apartado 4.
 - **Comprobado:** grupos (ordenador y móvil), portada y ficha (el botón copia el enlace correcto), sin errores en la consola. El bloque de recomendar de Mi panel no se ha podido ver en pantalla porque hace falta entrar con una cuenta; el código se ha comprobado sin errores.
 
 **No se ha tocado:** «os proponemos profe y hora» de los grupos (contradicción 7), ni los cupones, que dependen del SQL 12 y 13 (contradicción 10): el bloque de recomendar no promete ningún cupón.
+
+
+## Fase 5 · Hecho (8-dic-2026): SEO y medición
+**Medición propia, sin cookies.** Elegida en lugar de Google Analytics porque no necesita aviso de cookies ni manda datos a Google, y cuenta a todo el mundo (con GA4, solo a quien acepta). Se puede añadir GA4 más adelante, con su aviso de cookies.
+- Qué guarda: el evento, la página, un dato corto y si es desde la app. **No guarda** quién: ni cuenta, ni correo, ni IP, ni cookies. Se borra a los 13 meses.
+- No cuenta al equipo (`?probar=1` o cuenta @clasuno.com), ni a quien tiene activado «No rastrear», ni en `localhost` (salvo con `?medir=1`).
+- **Falta que Bruno ejecute `supabase/17-medir.sql`.** Hasta entonces la web lo intenta una vez al día por navegador (un 404 en la consola) y no mide nada.
+- Las cifras salen en `admin.html` → pestaña **Medición**: totales por periodo, desde la app, embudos (búsquedas sin resultados, ficha → «Pedir clase» → solicitud, altas empezadas → terminadas), páginas más vistas y lo que más se repite (de dónde llegan, qué se busca, qué fichas se ven).
+- Eventos (código en `web/assets/supa.js` → `medir` y `web/assets/comun.js`):
+
+| Evento | Cuándo | Dato |
+|---|---|---|
+| `visita` | cada página abierta | de dónde llega: `utm_source`, invitación, ficha pasada por el profe o la web de origen (solo su nombre) |
+| `clic_buscar` | un enlace o el buscador de la portada que lleva al buscador | el texto del botón |
+| `busqueda` / `sin_resultados` | cada búsqueda distinta, cuando se queda quieta 1,5 s | asignatura, barrio o ciudad, curso y modalidad (nunca lo escrito) |
+| `ver_perfil` | se abre una ficha | el id del profe (en admin sale su nombre) |
+| `pedir_clase` / `solicitud` | se pulsa «Pedir clase» / la solicitud llega a la base de datos | el tipo de clase |
+| `registro_inicio` / `registro_fin` | se empieza a rellenar / se crea una cuenta de familia | familia, alumno o kids |
+| `alta_profe_inicio` / `alta_profe_fin` | lo mismo en el alta de profe | si falta confirmar el correo |
+| `corrector` | cada corrección | asignatura y si fue corrección de verdad o la hoja de ejemplo |
+| `herramienta` | la primera vez que se toca el plan de estudio, los juegos o la calculadora del profe | cuál |
+| `invitar` | WhatsApp, copiar o compartir: cupones, grupos, pasar una ficha, recomendar tras valorar, el profe difundiendo su ficha | por dónde |
+
+**SEO:**
+- **Buscador:** el título, la descripción y el enlace canónico cambian con la asignatura y el sitio («Profes de Matemáticas en Chamberí · ClasUno»). Si no hay ningún profe, se pide a Google que no la indexe (`noindex`), para no tener páginas vacías en Google. Archivo: `buscar.html`.
+- **Ficha del profe:** a Google y a las vistas previas ya les pone el título, la descripción, el canónico y los datos estructurados la función de Netlify `netlify/edge-functions/ficha-profe.js` (cuando Netlify esté conectado). La página hace lo mismo en el navegador si no vienen puestos, y los perfiles de ejemplo y los que ya no están publicados llevan `noindex`. Archivo: `profe.html`.
+- **Sitemap:** fechas al día. **No** se han añadido páginas por ciudad y asignatura: hoy casi no hay profes publicados y serían páginas vacías, que Google castiga. Cuando haya profes en una ciudad, se añaden al `sitemap.xml` las de `buscar.html?asig=…&ciudad=…` con resultados.
+- **Aviso legal:** el apartado de cookies explica la medición (`legal.html#cookies`).
+
+**Para que Google lo vea hace falta:** que Bruno conecte Netlify (la web publicada sigue siendo la del 2-dic) y dar de alta clasuno.com en **Google Search Console** (verificar el dominio con un registro TXT en el DNS y enviar `https://clasuno.com/sitemap.xml`).
+
+**Comprobado:** con un interceptor en el navegador, cada evento sale con su dato (búsqueda, sin resultados, alta empezada, calculadora, plan de estudio, corrector, clic al buscador); con `?probar=1` no se manda nada; la llamada a Supabase llega bien y da 404 solo porque falta el SQL 17. Títulos, descripción, canónico y `noindex` del buscador y de la ficha, sin errores en la consola. La pestaña «Medición» de admin no se ha podido ver en pantalla (hace falta entrar como equipo y el SQL 17); el código se ha comprobado sin errores.

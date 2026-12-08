@@ -243,6 +243,7 @@
   const RAPIDO = ['⚡ ¡Rapidísimo!', '⚡ ¡Como un rayo!', '⚡ ¡Qué velocidad!', '⚡ ¡Zas! ¡Rapidísimo!'];
   const totalDe = (g, cfg) => g.tipo === 'quiz' ? cfg.preguntas.length : g.tipo === 'burbujas' ? (cfg.meta || 8) : g.tipo === 'ordenar' ? cfg.rondas.length : g.tipo === 'parejas' ? cfg.pares.length : cfg.items.length;
   function jugar(asig, i, g, cfg) {
+    if (window.medirUnaVez) medirUnaVez('herramienta', 'juegos|' + asig);
     const A = J.ASIGNATURAS.find(x => x.id === asig);
     cambiar(`<div class="jg-pelea" id="pelea"></div><div class="jg-progreso" aria-hidden="true"><i id="prog"></i></div><div class="jg-juego jg-tipo-${g.tipo}" id="juego" style="--c:${A.c}"></div>`, barraCon('mapa', `${g.e} ${g.titulo}`));
     document.body.dataset.jugando = '1';
