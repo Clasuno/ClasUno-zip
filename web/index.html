@@ -1195,7 +1195,7 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
         <div class="lz-cuenta" data-cuenta-atras aria-label="Tiempo que falta para abrir"></div></div>
       <div class="lz-portada-dos">
         <div><h3>¿Das clases?</h3><p class="suave">Date de alta ahora y sé <b>profe fundador</b>: la comisión más baja desde la primera clase durante los primeros meses, sello en tu ficha y primero en tu barrio el día de la apertura.</p>
-          <p class="lz-acc-cam"><a class="boton" href="alta-profe.html">Crear mi perfil (10 min)</a><a class="boton sec" href="lanzamiento.html#profes">Qué tengo que hacer</a></p></div>
+          <p class="lz-acc-cam"><a class="boton" href="alta-profe.html">Crear mi perfil (5 min)</a><a class="boton sec" href="lanzamiento.html#profes">Qué tengo que hacer</a></p></div>
         <div><h3>¿Buscas profe?</h3><p class="suave">Apúntate y reserva <b>antes que nadie</b>. Mientras tanto, el corrector de deberes y el plan de estudio ya son gratis.</p>
           <p class="lz-acc-cam"><button class="boton" type="button" data-apuntarme data-origen="portada">Avisadme</button><a class="boton sec" href="lanzamiento.html#familias">Cómo funciona</a></p></div>
       </div>
@@ -1539,7 +1539,7 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
       <div class="puertas" data-escalonado="140">
         <a class="puerta" href="entrar.html?alta=familia">
           <img src="https://images.unsplash.com/photo-1758687126375-e2c1683219e9?auto=format&fit=crop&w=1100&q=70" srcset="https://images.unsplash.com/photo-1758687126375-e2c1683219e9?auto=format&fit=crop&w=600&q=70 600w, https://images.unsplash.com/photo-1758687126375-e2c1683219e9?auto=format&fit=crop&w=900&q=70 900w, https://images.unsplash.com/photo-1758687126375-e2c1683219e9?auto=format&fit=crop&w=1100&q=70 1100w" sizes="(max-width: 900px) 92vw, 560px" alt="Padre e hijo estudiando juntos" loading="lazy" decoding="async">
-          <div><h2 class="sin-degradado">Busco profe</h2><p>Crea la cuenta de la familia y añade a cada hijo con su curso.</p><span class="boton">Crear cuenta<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <div><h2 class="sin-degradado">Busco profe</h2><p id="puertaFamilia">Crea la cuenta de la familia y añade a cada hijo con su curso.</p><span class="boton">Crear cuenta<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </a>
         <a class="puerta" href="dar-clases.html">
           <img src="https://images.unsplash.com/photo-1517971129774-8a2b38fa128e?auto=format&fit=crop&w=1100&q=70" srcset="https://images.unsplash.com/photo-1517971129774-8a2b38fa128e?auto=format&fit=crop&w=600&q=70 600w, https://images.unsplash.com/photo-1517971129774-8a2b38fa128e?auto=format&fit=crop&w=900&q=70 900w, https://images.unsplash.com/photo-1517971129774-8a2b38fa128e?auto=format&fit=crop&w=1100&q=70 1100w" sizes="(max-width: 900px) 92vw, 560px" alt="Una chica preparando apuntes" loading="lazy" decoding="async">
@@ -2016,6 +2016,10 @@ D.listo.then(() => {
     }
   }
 })();
+</script>
+<script>
+// «Empieza hoy»: antes del acceso anticipado, la cuenta de familia sirve para reservar antes que nadie
+if (window.LANZA && Date.now() < LANZA.ANTICIPADO) document.getElementById('puertaFamilia').textContent = `Con cuenta reservas desde el ${LANZA.anticipadoCorto}, antes que nadie. Buscar profe ya se puede sin ella.`;
 </script>
 </body>
 </html>

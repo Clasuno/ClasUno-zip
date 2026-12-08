@@ -124,6 +124,18 @@
 .req p{margin-top:4px}
 .req a{color:var(--butano)}
 @media (prefers-reduced-motion:reduce){.req .ck path{stroke-dashoffset:0}}
+/* Tus condiciones */
+.condiciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.cond{padding:22px}
+.cond>b{display:block;font-size:clamp(26px,3vw,34px);font-weight:650;letter-spacing:-.04em;color:var(--butano);line-height:1;margin-bottom:14px}
+.cond h3{font-size:18px;letter-spacing:-.02em}
+.cond p{margin-top:6px;font-size:15px}
+.fundador-banda{display:flex;align-items:center;gap:18px;padding:20px 22px;margin-top:clamp(28px,4vw,44px);border-color:color-mix(in srgb,var(--sol) 45%,var(--linea-2));background:color-mix(in srgb,var(--sol) 8%,var(--hoja))}
+.fundador-banda .sello-f{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--sol);color:#2A2200}
+.fundador-banda>div{flex:1}.fundador-banda p{margin-top:4px;font-size:15px}
+.nota-cond{margin-top:18px;font-size:14px}.nota-cond a{color:var(--butano)}
+@media (max-width:900px){.condiciones{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.condiciones{grid-template-columns:1fr}.fundador-banda{flex-wrap:wrap}.fundador-banda .boton{width:100%;justify-content:center}}
 @media (max-width:900px){.calc,.requisitos,.cab-profes .envoltura{grid-template-columns:1fr}.cobros{justify-items:start;margin-top:8px}.cobro:nth-child(n){margin-right:0}}
 @media (max-width:560px){.cobros .cobro:nth-child(3){display:none}.meses{height:200px}.mes em{display:none}.cab-profes .ctas .boton{flex:1 1 auto}.cab-profes .cab-foto{width:100%;opacity:.25}}
 
@@ -161,6 +173,30 @@
     </a>
   </section>
 
+  <section class="seccion" id="condiciones">
+    <div class="envoltura">
+      <div class="cab-sec">
+        <p class="pildora"><span data-descifra>Tus condiciones</span></p>
+        <h2 data-palabras>Lo que cuesta, sin letra pequeña.</h2>
+      </div>
+      <div class="hoja fundador-banda aparece" id="bandaFundador" hidden>
+        <span class="sello-f" aria-hidden="true">★</span>
+        <div><b>Profe fundador: 5 % de comisión desde la primera clase hasta el 30 de junio de 2027.</b>
+          <p class="suave">Para quien esté publicado el día que abrimos, el <span id="fFecha">6 de enero</span>. Además, sello «Fundador» en tu ficha y sales primero en tu barrio.</p></div>
+        <a class="boton peq" href="alta-profe.html">Quiero serlo</a>
+      </div>
+      <div class="condiciones" data-escalonado="80">
+        <div class="hoja cond aparece"><b>0 €</b><h3>Perfil gratis</h3><p class="suave">Sin cuota, sin pagar por salir destacado ni por cada familia que te escribe.</p></div>
+        <div class="hoja cond aparece"><b>Tú</b><h3>Pones el precio y el horario</h3><p class="suave">La familia paga lo que tú pones, sin recargos ni gastos de gestión.</p></div>
+        <div class="hoja cond aparece"><b>15 → 5 %</b><h3>Comisión que baja</h3><p class="suave">Con cada familia: 15 % las 5 primeras clases, 10 % hasta la 20 y 5 % a partir de la 21.</p></div>
+        <div class="hoja cond aparece"><b>48 h</b><h3>Cobras cada clase</h3><p class="suave">En tu cuenta, 48 horas después de cada clase. Los bonos se te pagan clase a clase.</p></div>
+        <div class="hoja cond aparece"><b>1ª</b><h3>Tu primera clase, como quieras</h3><p class="suave">A prueba (si no encaja, la mitad te la pagamos nosotros), gratis, con descuento o a precio normal.</p></div>
+        <div class="hoja cond aparece"><b>Sin</b><h3>Permanencia</h3><p class="suave">Pausas tu perfil cuando quieras y vuelves cuando te venga bien.</p></div>
+      </div>
+      <p class="suave nota-cond">Los cobros empiezan con la apertura. La comisión sale del precio que pones: es lo único que cobramos. <a href="como-se-paga.html">Cómo se paga, en detalle</a></p>
+    </div>
+  </section>
+
   <section class="seccion" id="calculadora">
     <div class="envoltura">
       <div class="cab-sec">
@@ -192,7 +228,7 @@
         <h2 data-palabras>Cuatro pasos y sales en el plano.</h2>
       </div>
       <div class="pasos aparece" data-escalonado="120">
-        <div class="paso"><h3>Creas tu perfil</h3><p class="suave" style="margin-top:8px">Diez minutos: foto, estudios, qué enseñas, barrio y precio.</p></div>
+        <div class="paso"><h3>Creas tu perfil</h3><p class="suave" style="margin-top:8px">Unos 5 minutos: estudios, qué enseñas, zona y precio. La foto y el horario, cuando quieras. Se guarda solo si lo dejas a medias.</p></div>
         <div class="paso"><h3>Videollamada</h3><p class="suave" style="margin-top:8px">Quince minutos con nosotros para conocerte y comprobar tu titulación.</p></div>
         <div class="paso"><h3>Certificado</h3><p class="suave" style="margin-top:8px">Nos mandas a gestion@clasuno.com el certificado negativo de delitos sexuales y tu título. El certificado es gratis y se pide online.</p></div>
         <div class="paso"><h3>Publicado</h3><p class="suave" style="margin-top:8px">Apareces en el plano de tu barrio y empiezan a llegarte mensajes.</p></div>
@@ -202,6 +238,23 @@
         <div class="hoja req"><span class="ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Estudios de lo que enseñas</b><p class="suave">Grado, ciclo, máster, conservatorio o estar cursándolos. Para <a href="kids.html">ClasUno Kids</a> (Primaria) basta con tener 18 años y el título de la ESO; cualquier profe puede dar Kids además de sus cursos.</p></div></div>
         <div class="hoja req"><span class="ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Mayor de 18 años</b><p class="suave">Y con cuenta bancaria española para cobrar.</p></div></div>
         <div class="hoja req"><span class="ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Un barrio aproximado</b><p class="suave">Si das clases en persona. Nunca mostramos tu dirección.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" id="alumnos" style="padding-top:0">
+    <div class="envoltura">
+      <div class="cab-sec">
+        <p class="pildora"><span data-descifra>Cómo te llegan alumnos</span></p>
+        <h2 data-palabras>Tú das la clase. Lo demás, desde ClasUno.</h2>
+      </div>
+      <div class="condiciones" data-escalonado="80">
+        <div class="hoja cond aparece"><h3>Te encuentran cerca</h3><p class="suave">Sales en el buscador y en el plano de tu zona, con los km hasta cada familia, y online para toda España.</p></div>
+        <div class="hoja cond aparece"><h3>Grupos de 2 a 4</h3><p class="suave">Alumnos del mismo curso y zona. Cada familia paga menos que en una clase individual y tú ganas más por hora.</p></div>
+        <div class="hoja cond aparece"><h3>Tu enlace y tu cartel</h3><p class="suave">En tu panel tienes tu enlace, un mensaje de WhatsApp ya escrito y un cartel con QR para imprimir. Trae a tus familias de siempre.</p></div>
+        <div class="hoja cond aparece"><h3>Solicitudes en tu panel</h3><p class="suave">Aceptas o propones otra hora con un toque. No se cobra nada a la familia hasta que tú aceptas.</p></div>
+        <div class="hoja cond aparece"><h3>El informe, dictado</h3><p class="suave">Al acabar, cuentas la clase en voz alta y la familia recibe qué ha ido bien, qué cuesta y qué toca.</p></div>
+        <div class="hoja cond aparece"><h3>Clase online sin instalar nada</h3><p class="suave">Vídeo y pizarra compartida desde el navegador, y un plan de estudio para cada examen de tus alumnos.</p></div>
       </div>
     </div>
   </section>
@@ -251,6 +304,8 @@
     [...$('#meses').children].forEach((col, i) => { col.querySelector('i').style.height = (max > suelo ? 12 + (netos[i] - suelo) / (max - suelo) * 46 : 30).toFixed(1) + '%'; U.contar(col.querySelector('b'), Math.round(netos[i]), 600); });
   };
   ['precio', 'horas', 'grupo'].forEach(id => $('#' + id).oninput = pintar); pintar();
+  // Antes de abrir: la banda de profe fundador (con la fecha de apertura de LANZA)
+  if (window.LANZA && Date.now() < LANZA.APERTURA) { $('#fFecha').textContent = LANZA.fecha; $('#bandaFundador').hidden = false; }
 })();
 </script>
 </body>

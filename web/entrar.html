@@ -43,6 +43,16 @@
 @keyframes entraModo{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(8px)}}
 .tit-acceso{font-size:var(--t-app);letter-spacing:-.05em;line-height:1}
 .sub-acceso{margin-top:10px;color:var(--tinta-2);font-size:15.5px}
+/* Para qué sirve la cuenta y el enlace al alta de profe */
+.para-que{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:14.5px;color:var(--tinta-2)}
+.para-que li{position:relative;padding-left:24px}
+.para-que li::before{content:"";position:absolute;left:3px;top:.32em;width:10px;height:5px;border-left:2px solid var(--butano);border-bottom:2px solid var(--butano);transform:rotate(-45deg)}
+.quien-profe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:12px 16px;border:1px dashed var(--linea-2);border-radius:var(--r-med);color:var(--tinta);text-decoration:none;transition:border-color .25s,background .25s}
+.quien-profe b{font-weight:600}.quien-profe .det{display:block;font-size:13px;color:var(--tinta-2)}
+.quien-profe .flecha{color:var(--butano);font-size:18px;transition:transform .25s var(--sal)}
+.quien-profe:hover{border-color:var(--butano);background:color-mix(in srgb,var(--butano) 6%,transparent)}.quien-profe:hover .flecha{transform:translateX(3px)}
+.borrador-aviso{margin:14px 0 0;padding:10px 14px;border-radius:var(--r-peq);background:color-mix(in srgb,var(--butano) 9%,transparent);border:1px solid color-mix(in srgb,var(--butano) 28%,transparent);font-size:14px;line-height:1.5}
+.borrador-aviso .enlace-btn{font-size:14px;margin-left:4px}
 .vuelves{display:block;margin-top:6px;color:var(--butano);font-weight:550;font-size:14.5px}
 .campos{display:grid;gap:16px;margin-top:24px}
 /* Al escribir, la etiqueta del campo se enciende */
@@ -136,12 +146,18 @@
 
       <form id="fAlta" novalidate hidden>
         <h1 class="tit-acceso" data-palabras>Crea tu cuenta.</h1>
-        <p class="sub-acceso">Gratis y sin cuotas. Para profes hay un <a href="alta-profe.html">alta aparte</a>.</p>
+        <p class="sub-acceso">Gratis y sin cuotas. Con la cuenta:</p>
+        <ul class="para-que">
+          <li>Pides clases y escribes a los profes</li>
+          <li>Recibes el informe de cada clase y ves cómo va cada hijo</li>
+          <li>Tienes un plan de estudio hasta cada examen</li>
+        </ul>
         <div class="quien">
           <label><input type="radio" name="tipo" value="familia" checked><b>Soy madre, padre o tutor</b><span class="det">Busco profe para mis hijos</span></label>
           <label><input type="radio" name="tipo" value="alumno"><b>Soy alumno adulto</b><span class="det">Tengo 18 años o más</span></label>
           <label class="quien-kids"><input type="radio" name="tipo" value="kids"><span class="mini-uno" id="miniUno"></span><span><b>ClasUno <i>Kids</i></b><span class="det">Para niños de Primaria (1º a 6º), con profes jóvenes del barrio</span></span></label>
         </div>
+        <a class="quien-profe" href="alta-profe.html"><span><b>¿Das clases?</b><span class="det">El perfil de profe tiene su propia alta, también gratis</span></span><span class="flecha" aria-hidden="true">→</span></a>
         <div class="campos">
           <div class="dos">
             <label class="campo"><span>Nombre</span><input class="entrada" name="nombre" autocomplete="given-name" required></label>
@@ -182,7 +198,7 @@
   const D = window.D, $ = s => document.querySelector(s);
   const fE = $('#fEntrar'), fA = $('#fAlta');
   UNO.vivo($('#miniUno'));
-  U.enlazarCiudad($('#ciudad'), $('#zona'), { vacia: 'Elige…' });
+  const CZ = U.enlazarCiudad($('#ciudad'), $('#zona'), { vacia: 'Elige…' });
   const pestana = t => {
     document.querySelectorAll('.pestanas button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
     fE.hidden = t !== 'entrar'; fA.hidden = t !== 'alta';
@@ -216,6 +232,39 @@
   fA.addEventListener('change', e => { fA.querySelector('.error').textContent = ''; if (e.target.name === 'tipo') ponerTipo(e.target.value); });
   if (U.param('alta') === 'kids') { fA.querySelector('input[name=tipo][value=kids]').checked = true; ponerTipo('kids'); }
 
+  // Antes del acceso anticipado, la cuenta sirve también para reservar antes que nadie
+  if (window.LANZA && Date.now() < LANZA.ANTICIPADO) fA.querySelector('.para-que').insertAdjacentHTML('afterbegin', `<li><b>Reservas desde el ${U.esc(LANZA.anticipadoCorto)}</b>, tres días antes que nadie</li>`);
+
+  // Borrador de «Crear cuenta»: si se cierra la pestaña a medias, lo escrito sigue aquí 7 días (nunca la contraseña)
+  const CLAVE_B = 'altaFamiliaBorrador';
+  let tB = null;
+  const guardarB = () => { clearTimeout(tB); tB = setTimeout(() => {
+    if (fA.hidden || !fA.nombre) return;
+    const hijos = [...document.querySelectorAll('.hijo')].map(h => ({ nombre: h.querySelector('[name=hijo]').value, curso: h.querySelector('[name=curso]').value }));
+    const b = { t: Date.now(), tipo: fA.tipo.value, nombre: fA.nombre.value, apellidos: fA.apellidos.value, correo: fA.correo.value, zona: $('#zona').value, ciudad: CZ.ciudad(), cursoAlumno: fA.cursoAlumno.value, hijos };
+    try { if (b.nombre || b.apellidos || b.correo || hijos.some(h => h.nombre)) localStorage.setItem(CLAVE_B, JSON.stringify(b)); } catch (x) {}
+  }, 400); };
+  const borrarB = () => { clearTimeout(tB); try { localStorage.removeItem(CLAVE_B); } catch (x) {} };
+  ['input', 'change'].forEach(ev => fA.addEventListener(ev, guardarB));
+  $('#otroHijo').addEventListener('click', guardarB);
+  (() => {
+    let b = null; try { b = JSON.parse(localStorage.getItem(CLAVE_B) || 'null'); } catch (x) {}
+    if (!b || Date.now() - b.t > 7 * 864e5) return borrarB();
+    const tipo = fA.querySelector(`input[name=tipo][value="${b.tipo}"]`);
+    if (tipo && !U.param('alta')?.match(/kids/)) { tipo.checked = true; ponerTipo(b.tipo); }
+    ['nombre', 'apellidos', 'correo'].forEach(k => { if (b[k]) fA[k].value = b[k]; });
+    if (b.zona && D.zona(b.zona)) CZ.poner(b.zona); else if (b.ciudad) CZ.ponerCiudad(b.ciudad);
+    if (b.cursoAlumno) fA.cursoAlumno.value = b.cursoAlumno;
+    (b.hijos || []).filter(h => h.nombre || h.curso).forEach((h, i) => {
+      if (i) anadirHijo();
+      const fila = $('#hijos').children[i]; fila.querySelector('[name=hijo]').value = h.nombre || ''; const s = fila.querySelector('[name=curso]'); if ([...s.options].some(o => o.value === h.curso)) s.value = h.curso;
+    });
+    // Se abre en «Crear cuenta» y se avisa, con la opción de empezar de cero
+    pestana('alta');
+    fA.querySelector('.quien').insertAdjacentHTML('beforebegin', `<p class="borrador-aviso" id="borradorAviso">Hemos recuperado lo que habías escrito. La contraseña no se guarda. <button type="button" class="enlace-btn" id="borradorBorrar">Empezar de cero</button></p>`);
+    $('#borradorBorrar').onclick = () => { borrarB(); location.href = 'entrar.html?alta=1' + (U.param('volver') ? '&volver=' + encodeURIComponent(U.param('volver')) : ''); };
+  })();
+
   const err = (f, t) => { f.querySelector('.error').textContent = t; return false; };
   const ocupado = (f, on, txt) => { const b = f.querySelector('button.boton:not([type=button])'); b.disabled = on; if (txt) b.textContent = txt; };
   fE.onsubmit = async e => {
@@ -223,7 +272,7 @@
     if (!/^\S+@\S+\.\S+$/.test(fE.correo.value.trim()) || !fE.clave.value) return err(fE, 'Escribe tu correo y tu contraseña.');
     if (!window.SUPA) return err(fE, 'No hay conexión con el servidor. Inténtalo en un rato.');
     ocupado(fE, true, 'Entrando…');
-    try { await SUPA.entrar(fE.correo.value.trim().toLowerCase(), fE.clave.value); location.href = U.param('volver') && /^[a-z-]+\.html/.test(U.param('volver')) ? U.param('volver') : (SUPA.rol() === 'profe' ? 'panel.html?rol=profe' : 'panel.html'); }
+    try { await SUPA.entrar(fE.correo.value.trim().toLowerCase(), fE.clave.value); borrarB(); location.href = U.param('volver') && /^[a-z-]+\.html/.test(U.param('volver')) ? U.param('volver') : (SUPA.rol() === 'profe' ? 'panel.html?rol=profe' : 'panel.html'); }
     catch (x) {
       err(fE, x.message); ocupado(fE, false, 'Entrar');
       // Sin confirmar: se le deja a mano pedir otro correo o escribir el código
@@ -263,6 +312,7 @@
       const r = await SUPA.registrar({ email: v('correo').toLowerCase(), clave: fA.clave.value, nombre: v('nombre'), apellidos: v('apellidos'), rol: 'familia', extra });
       // Si venía de pedir clase, de un grupo o de «Avísame», vuelve allí; si no, a su panel
       const volver = U.param('volver');
+      borrarB();
       if (r.session) { location.href = volver && /^[a-z-]+\.html/.test(volver) ? volver : 'panel.html?nuevo=1'; return; }
       if (volver && /^[a-z-]+\.html/.test(volver)) { try { localStorage.setItem('volverTras', JSON.stringify({ url: volver, t: Date.now() })); } catch (x) {} }
       // Hecho: fuera las pestañas y un sobre que llega

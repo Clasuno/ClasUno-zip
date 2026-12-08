@@ -1,0 +1,120 @@
+# Auditoría comercial y de conversión (8-dic-2026)
+
+Segunda ronda de mejoras, centrada en que entren más familias y profes, se registren y pidan clases. Recorrido hecho como una familia y como un profe que llegan por primera vez, en el ordenador y en el móvil, con `?probar=1` (la web como estará abierta).
+
+Se trabaja por fases y cada fase se comprueba antes de seguir. **Reglas de siempre:** no se quita ninguna página ni función, no se cambian el modelo de negocio ni las promesas comerciales por nuestra cuenta, no se toca la estructura de datos y la app nativa tiene que seguir funcionando.
+
+---
+
+## 1. Antes de nada: contradicciones entre lo que dice la web y lo que funciona
+
+**Las tienes que decidir tú.** Hasta que digas algo, no he cambiado ninguna de estas promesas.
+
+| # | Lo que dice la web | Lo que pasa de verdad | Propuesta |
+|---|---|---|---|
+| 1 | Todo lo hecho desde el 2-dic (diseño negro, km, auditoría…) | **clasuno.com sigue con la web del 2-dic**: Netlify no está conectado a GitHub | Bruno: conectar Netlify (lo primero de «Para Bruno») |
+| 2 | «El corrector de deberes y el plan de estudio **ya funcionan**» (portada, preguntas, lanzamiento) | El plan sí. El corrector **no corrige fotos reales** hasta que Bruno ponga la clave de Claude: enseña hojas de ejemplo y lo avisa | Activar la IA cuanto antes: es la mejor puerta de entrada. Mientras tanto, la web ya avisa al usarlo |
+| 3 | «El profe graba 30 s y ClasUno lo convierte en un resumen… en el idioma de la familia» | Sin la clave de Claude, el informe por voz se reparte por frases. La traducción solo está en la demo de la portada | Igual que el 2 |
+| 4 | «**Comprobado en persona**» y «Conocemos a cada profe **en persona**» (portada, buscador, fichas) | Se le conoce por **videollamada** | Decidir: dejarlo («en persona» = una persona, no un robot) o cambiarlo a «Comprobado por el equipo» o «Comprobado por videollamada» |
+| 5 | «Certificado de delitos sexuales, **obligatorio** para dar clase a menores» y «se revisa **cada año**» | En el alta sale como «opcional ahora» y el equipo puede publicar sin él. No se guarda la fecha | Decidir si se publica a alguien sin certificado (y entonces que solo dé clase a adultos) |
+| 6 | «Si el que falta es el profe, te devolvemos todo **y le penalizamos**» (`como-se-paga.html`) | No hay ninguna penalización definida. `COMPETENCIA.md` propone justo lo contrario para fichar profes: «sin multas» | Decidir cuál de las dos |
+| 7 | Grupos: «En cuanto seáis dos **os proponemos profe y hora**» | No hay ninguna herramienta para asignar profe a un grupo creado por familias: habría que hacerlo a mano en Supabase | Una pestaña «Grupos sin profe» en `admin.html` (necesita un SQL nuevo para Bruno) |
+| 8 | Pagos: cobro a las 48 h, devoluciones, cancelaciones, bonos, cupones | **No se cobra nada todavía** (falta Stripe). Es normal antes de abrir, pero todo eso tiene que funcionar el 3-ene | Stripe, como ya dice `PENDIENTE.md`. La web no dice si las clases del bono caducan: decidirlo antes |
+| 9 | «Primera clase a prueba, gratis o con descuento» | La web lo enseña, pero **no se guarda** hasta que Bruno ejecute `14-primera-clase.sql`: todos los profes salen «a prueba» | Bruno: SQL 14 |
+| 10 | Ranking del barrio, cupones de 5 €, pizarras guardadas | Hechos en la web, sin el SQL 12 y 13 no funcionan (por eso sale un error 404 en la consola de algunas páginas) | Bruno: SQL 12 y 13 |
+| 11 | «Ayuda entre clases» | Marcado como «Próximamente». **Está bien**: no promete nada | Nada |
+
+Detalle de cada función en el apartado 4.
+
+---
+
+## 2. Recorrido A · una familia
+
+| Pregunta | Ahora | Dónde se puede perder |
+|---|---|---|
+| ¿Entiende qué es ClasUno? | **Sí.** Titular claro, buscador en la primera pantalla y presentación corta | — |
+| ¿Encuentra profes? | **Sí**, en un clic desde la portada | Si en su zona no hay profes, solo ve «Avisarme». Antes de abrir habrá pocos |
+| ¿Entiende cómo funciona? | **Sí**: 4 pasos en la portada | — |
+| ¿Confía en los profes? | **En parte.** Se ve «Comprobado», pero en la ficha no se explica **qué** se ha comprobado de ese profe | Fase 3: la lista de comprobaciones de cada profe en su ficha |
+| ¿Entiende los precios? | **En parte.** «Sin cuotas, solo pagas la clase» está claro, pero en la portada no hay ni un precio de ejemplo | Fase 3 |
+| ¿Sabe cuánto va a pagar? | **Sí**, en la ficha: precio, gastos 0 €, total | — |
+| ¿Entiende cómo reservar? | **En parte.** Elige tipo, hueco y pide. Pero **no se dice qué pasa después**: que el profe tiene que aceptar, cuándo se cobra, cómo se queda el sitio | Fase 2: «Qué pasa después» junto al botón de pedir |
+| ¿El registro es sencillo? | **Bastante**: una pantalla. Son 9 campos (tipo, nombre, apellidos, correo, contraseña, ciudad, barrio, hijo y curso) | No dice para qué sirve la cuenta. Si se cierra la pestaña, se pierde todo. El enlace para profes es una línea pequeña |
+| ¿Hay obstáculos? | Antes de abrir no se puede reservar (sale «Avisadme»). Es lo previsto | — |
+
+## 3. Recorrido B · un profe
+
+| Pregunta | Ahora | Dónde se puede perder |
+|---|---|---|
+| ¿Entiende las ventajas? | **Sí**: perfil gratis, alumnos del barrio, cobro a las 48 h | — |
+| ¿Sabe cuánto cuesta? | **En parte.** La comisión está en la letra pequeña de la calculadora | Fase 1: las condiciones, juntas y en claro |
+| ¿Entiende la comisión? | **En parte**, igual que arriba | Lo mismo |
+| ¿Sabe lo de fundador? | **No en «Dar clases»**: solo en la portada y en el alta. Es su mejor argumento ahora mismo | Fase 1 |
+| ¿Le resulta atractivo el perfil? | **Sí**: vista previa en directo mientras rellena | — |
+| ¿El alta es sencilla? | **Sí**: 7 pasos con nombre, borrador que se guarda solo, «Seguir sin foto» | «Dar clases» dice 10 minutos y el alta 5 |
+| ¿Sabe cómo conseguir alumnos? | **Solo dentro del panel** (enlace propio, cartel con QR) | Fase 1: contarlo antes de darse de alta |
+| ¿Sabe cómo cobrará? | **Sí**: 48 h después de cada clase, en su cuenta | Depende de Stripe |
+| ¿Percibe valor? | **Sí**: informes en 30 s, sala online, plan de estudio de sus alumnos | La calculadora no tiene en cuenta el 5 % de fundador ni compara con otras webs (fase 2) |
+
+---
+
+## 4. Estado real de cada función (8-dic-2026)
+
+**Terminadas y funcionando** (con Supabase, ya en marcha):
+- Buscador con filtros, plano, km, ciudades y «Con tus palabras».
+- Fichas de profe, favoritos, chat, solicitudes (aceptar o proponer otra hora).
+- Alta de profe con borrador, verificación por correo y `admin.html`.
+- Cuentas de familia, alumno adulto y Kids.
+- Grupos: tablón, crear, unirse, privado con enlace, chat, calendario.
+- Mi panel de familia y de profe, reseñas, exámenes, notas, estadísticas, «Avísame cuando tenga hueco».
+- Plan de estudio, juegos de Uno, sala de clase online.
+- Lista de espera, cuenta atrás y enlace y cartel de cada profe.
+
+**Hechas, pendientes de configuración (Bruno):**
+- Corrector de deberes, informe por voz y lectura de notas: falta `ANTHROPIC_API_KEY`.
+- Correos (Brevo): falta el SMTP, las plantillas, el SQL 11 y la función `correos`.
+- Invitaciones y cupones: falta el SQL 12.
+- Ranking del barrio y pizarras guardadas: falta el SQL 13.
+- Primera clase que elige cada profe: falta el SQL 14.
+- Toda España: falta el SQL 15; sin él, un profe de fuera de los barrios de Madrid de siempre no puede guardar su ficha.
+- Grupos de una sola familia: falta el SQL 16.
+- Netlify conectado a GitHub (y con él, los datos para Google de cada ficha).
+- Admins y direcciones de Authentication.
+
+**Parcialmente disponibles:**
+- Grupos creados por familias: se crean y se llenan, pero no hay forma de ponerles profe desde la web.
+- Certificado para menores: se pide, pero no es obligatorio en la práctica ni se renueva.
+- Verificación de profes: por correo y a mano. El sistema tipo Uber está aparcado.
+
+**Todavía no hechas:**
+- **Pagos (Stripe Connect)**: cobros, devoluciones, bonos, comisión, cupones y la comisión de fundador.
+- Ayuda entre clases (sale como «Próximamente»).
+- Servidor TURN para la sala online en redes cerradas.
+- Analítica (no hay ninguna; la política de cookies dice que, si se añade, se pedirá permiso).
+
+---
+
+## 5. Plan por fases
+
+| Fase | Qué |
+|---|---|
+| **1 · Conversión y registros** | Crear cuenta: para qué sirve, alta de profe bien separada y lo escrito se guarda si se sale. «Dar clases»: condiciones claras con fundador y cómo se consiguen alumnos. Tiempos de alta iguales en toda la web. |
+| 2 · Captación | Corrector, plan de estudio y juegos como puerta de entrada; buscador; ficha del profe con «qué pasa después» de pedir; calculadora del profe con fundador y comparativa |
+| 3 · Confianza | Comprobaciones de cada profe en su ficha, precios de ejemplo, pagos, cancelaciones y contacto explicados sin letra pequeña |
+| 4 · Retención | Mi panel (qué tengo pendiente), invitaciones, grupos explicados como alternativa a la academia |
+| 5 · SEO y analítica | Páginas por ciudad y asignatura con datos reales, títulos, enlaces internos y medición de conversiones |
+| 6 · Pruebas | Recorridos completos con las cuentas de prueba |
+
+---
+
+## Fase 1 · Hecho (8-dic-2026): conversión y registros
+- **Crear cuenta dice para qué sirve:** pedir clases y escribir a profes, el informe de cada clase, el plan de estudio y, antes del 3 de enero, «reservas antes que nadie». Archivo: `entrar.html`.
+- **Profe o familia, sin confusión:** en «Crear cuenta», una tarjeta «¿Das clases?» lleva al alta de profe. Antes era un enlace pequeño en una frase.
+- **Crear cuenta no pierde lo escrito:** si la familia cierra la página a medias, al volver recupera nombre, correo, ciudad, barrio e hijos con su curso, durante 7 días. La contraseña nunca se guarda. Hay un botón «Empezar de cero», y al crear la cuenta o entrar se borra.
+- **Dar clases, con todas las condiciones juntas:** «Lo que cuesta, sin letra pequeña»: perfil gratis, tu precio, la comisión que baja, el cobro a las 48 h, la primera clase como quieras y sin permanencia. Hasta la apertura sale además la banda de **profe fundador** (5 % hasta el 30-jun-2027), que antes no aparecía en esta página.
+- **Dar clases explica cómo llegan los alumnos:** el buscador y el plano de su zona, los grupos, su enlace y su cartel, las solicitudes, el informe dictado y la clase online. Antes solo se veía dentro del panel.
+- **El mismo tiempo de alta en toda la web:** «unos 5 minutos», igual que en el alta (antes, en unos sitios 5 y en otros 10).
+- **Portada, «Busco profe»:** hasta el 3 de enero dice la ventaja real de la cuenta (reservar antes que nadie) y que buscar no necesita cuenta.
+- **Comprobado:** en el ordenador y en el móvil, sin errores en la consola. El borrador de «Crear cuenta» se ha probado guardando, recargando y con «Empezar de cero».
+
+**No se ha tocado:** ninguna promesa de la tabla del apartado 1, ni los campos obligatorios de crear cuenta (el curso de cada hijo y los apellidos siguen siendo obligatorios: es decisión vuestra).

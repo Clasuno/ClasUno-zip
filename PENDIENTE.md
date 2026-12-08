@@ -76,6 +76,11 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ## Lo que está hecho (todo en `main`)
 
+**Mejora comercial (8-dic-2026)** · detalle en `AUDITORIA-COMERCIAL.md`
+- Fase 1 hecha: «Crear cuenta» dice para qué sirve y guarda lo escrito si se cierra la página, tarjeta para ir al alta de profe, y en «Dar clases» las condiciones juntas (con profe fundador) y cómo llegan los alumnos.
+- [ ] **Decidir** las 11 contradicciones entre lo que dice la web y lo que funciona (apartado 1 de `AUDITORIA-COMERCIAL.md`): «comprobado en persona», certificado obligatorio, «le penalizamos», profe para los grupos de familias…
+- [ ] Fases 2 a 6: captación, confianza, retención, SEO y analítica, pruebas.
+
 **Auditoría de toda la plataforma (7-dic-2026)** · detalle en `AUDITORIA.md`
 - Fase 1 hecha: volver al profe o al grupo tras confirmar el correo, errores claros y con enlace (sin conexión, correo sin confirmar, cuenta que ya existe), barra «Pedir clase» en la ficha del profe en el móvil, «Atrás» dentro de Mi panel, filtros del buscador en la dirección, estrellas y sombras legibles en el tema claro, «Saltar al contenido», `robots.txt`, `sitemap.xml` y direcciones canónicas.
 - Fase 2 hecha: una escala de redondeos y de títulos para toda la web, deslizador, botón rojo y botón de WhatsApp comunes, iconos de línea en vez de emojis (buscador, profe, grupos), destello solo en el botón principal.
