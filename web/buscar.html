@@ -173,6 +173,49 @@ main{overflow-x:clip}
   #mapa.mapa-caja{height:max(380px,calc(100svh - 300px))}
   .cambiar-vista{display:inline-flex}
 }
+/* ---------- Filtros puestos (encima de la lista) ---------- */
+.filtros-puestos{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-4px 0 14px}
+.filtros-puestos:empty{display:none}
+.filtros-puestos button{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--linea-2);background:var(--papel-2);color:var(--tinta);border-radius:var(--r-pil);padding:5px 10px 5px 12px;font-size:13.5px;font-weight:600;min-height:34px;transition:border-color .2s}
+.filtros-puestos button:hover{border-color:var(--tomate)}
+.filtros-puestos button span{color:var(--tinta-2);font-size:15px;line-height:1}
+
+/* ---------- Comparar (hasta 3 profes) ---------- */
+.bandeja-comparar{position:fixed;left:50%;bottom:20px;z-index:35;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;border-radius:var(--r-pil);
+  background:color-mix(in srgb,var(--hoja) 92%,transparent);border:1px solid var(--linea-2);box-shadow:var(--filo),0 18px 50px -16px color-mix(in srgb,var(--sombra-c) 80%,transparent);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);max-width:calc(100vw - 24px);animation:entendido .4s var(--sal)}
+.bandeja-comparar[hidden]{display:none}
+.bandeja-comparar .caras{display:flex}
+.bandeja-comparar .cara{width:34px;height:34px;font-size:12.5px;border:2px solid var(--hoja);margin-left:-8px}
+.bandeja-comparar .cara:first-child{margin-left:0}
+.bandeja-comparar .cara .v{display:none}
+.bandeja-comparar p{font-size:14px;font-weight:600;white-space:nowrap}
+.bandeja-comparar .enlace-btn{font-size:13.5px;color:var(--tinta-2)}
+body.con-comparar .cambiar-vista{bottom:88px}
+.dlg-comparar{max-width:min(980px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+.dlg-comparar h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.025em;padding-right:44px;margin-bottom:6px}
+.tabla-comparar{width:100%;border-collapse:separate;border-spacing:0;margin-top:18px;font-size:14.5px}
+.tabla-comparar th,.tabla-comparar td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--linea)}
+.tabla-comparar thead th{vertical-align:bottom;border-bottom:1px solid var(--linea-2)}
+.tabla-comparar tbody th{font-weight:600;color:var(--tinta-2);font-size:13.5px;white-space:nowrap;width:1%}
+.tabla-comparar .tc-profe{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:150px}
+.tabla-comparar .tc-profe a{color:inherit;text-decoration:none;font-weight:650;font-size:16px;letter-spacing:-.01em}
+.tabla-comparar .mejor{color:var(--butano);font-weight:700}
+.tabla-comparar .mejor::after{content:" · mejor";font-weight:500;font-size:12.5px;color:var(--tinta-2)}
+.tabla-comparar tfoot td{border-bottom:0;padding-top:16px}
+.tabla-comparar .acciones{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+@media (max-width:640px){
+  .dlg-comparar .dlg-cuerpo{padding:22px 0 18px}
+  .dlg-comparar h2,.dlg-comparar .dlg-cuerpo>p{padding-left:18px;padding-right:56px}
+  .tabla-comparar-caja{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tabla-comparar tbody th{position:sticky;left:0;background:var(--hoja);z-index:1}
+  .tabla-comparar th,.tabla-comparar td{padding:10px 12px}
+}
+.bandeja-comparar .ver-plano{display:none}
+@media (max-width:1080px){.bandeja-comparar{bottom:calc(100px + env(safe-area-inset-bottom))}}
+/* En el móvil, «Ver plano» entra en la bandeja (así no se apilan dos botones flotantes) */
+@media (max-width:860px){body.con-comparar .cambiar-vista{display:none}.bandeja-comparar .ver-plano{display:inline-flex}.bandeja-comparar #txtComparar{display:none}
+  .bandeja-comparar{gap:10px;padding:6px 6px 6px 10px}.bandeja-comparar .cara{width:30px;height:30px;font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){.radar i{opacity:.5;transform:scale(.7)}.radar i:nth-child(2){transform:scale(.9)}}
 </style>
 </head>
@@ -226,6 +269,7 @@ main{overflow-x:clip}
         <label class="campo orden-campo"><span style="margin:0" class="suave">Ordenar</span>
           <select class="entrada" id="orden" style="width:auto"><option value="cerca">Más cerca</option><option value="nota">Mejor nota</option><option value="precio">Más barato</option><option value="clases">Más clases dadas</option></select></label>
       </div>
+      <div class="filtros-puestos" id="filtrosPuestos" aria-label="Filtros puestos"></div>
       <div class="lista" id="lista"></div>
     </div>
     <div class="pegado">
@@ -234,7 +278,14 @@ main{overflow-x:clip}
     </div>
   </section>
   <button class="boton placa cambiar-vista" type="button" id="cambiarVista">Ver plano</button>
+  <div class="bandeja-comparar" id="bandejaComparar" role="region" aria-label="Profes para comparar" hidden>
+    <span class="caras" id="carasComparar"></span><p id="txtComparar"></p>
+    <button class="enlace-btn" type="button" id="vaciarComparar">Quitar</button>
+    <button class="boton sec peq ver-plano" type="button" id="planoBandeja">Plano</button>
+    <button class="boton peq" type="button" id="abrirComparar">Comparar</button>
+  </div>
 </main>
+<dialog id="dlgComparar" class="dlg-comparar" aria-labelledby="tituloComparar"><button class="dlg-cerrar" type="button" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button><div class="dlg-cuerpo" id="cuerpoComparar"></div></dialog>
 
 <script src="assets/datos.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js?sri=1" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
@@ -415,7 +466,7 @@ D.listo.then(() => {
     const refAhora = U.refKm(f.zona), sabeDonde = refAhora && U.ciudadDeRef(refAhora) === f.ciudad;
     const pideKm = res.some(p => p.zona) && !sabeDonde ? `<p class="km-ti">${U.icono('pin')}<span>¿A cuántos km está cada profe de ti? <button type="button" class="enlace-btn" data-km-ubicacion>Usa tu ubicación</button> o elige tu barrio en «Cerca de».</span></p>` : '';
     $('#lista').innerHTML = aviso + ranking + pideKm + (res.length
-      ? res.map(p => U.tarjetaProfe(p, f.zona || (typeof desde() === 'string' ? desde() : ''), f.ciudad)).join('')
+      ? res.map(p => U.tarjetaProfe(p, f.zona || (typeof desde() === 'string' ? desde() : ''), f.ciudad, { comparar: true })).join('')
       : `<div class="hoja vacio"><div class="radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div><h3>Nadie con esos filtros… todavía</h3><p class="suave" style="margin:10px auto 18px;max-width:440px">Prueba a quitar algún filtro. Si quieres, te avisamos cuando llegue un profe así a tu barrio.</p>
         ${chips.length ? `<div class="quitar-uno">${chips.map(([k, t]) => `<button type="button" data-quitar="${k}" aria-label="Quitar el filtro ${U.esc(t)}">${U.esc(t)} <span aria-hidden="true">×</span></button>`).join('')}</div>` : ''}
         <button class="boton" type="button" data-apuntarme data-asig="${f.asig}" data-zona="${f.zona}" data-origen="buscar · sin resultados">Avisarme</button></div>`);
@@ -437,7 +488,60 @@ D.listo.then(() => {
     if (f.nivel) qs.set('nivel', f.nivel); if (f.precio < 30) qs.set('precio', f.precio); if (f.orden !== 'cerca') qs.set('orden', f.orden);
     history.replaceState(null, '', 'buscar.html' + (qs.toString() ? '?' + qs : ''));
     resumenFiltros();
+    // Filtros puestos, encima de la lista: se quitan de uno en uno (sin resultados, ya salen dentro del aviso)
+    $('#filtrosPuestos').innerHTML = res.length ? chips.map(([k, t]) => `<button type="button" data-quitar="${k}" aria-label="Quitar el filtro ${U.esc(t)}">${U.esc(t)} <span aria-hidden="true">×</span></button>`).join('') : '';
+    document.querySelectorAll('#lista [data-comparar]').forEach(c => { c.checked = comp.includes(c.dataset.comparar); });
   }
+  $('#filtrosPuestos').addEventListener('click', e => { const b = e.target.closest('[data-quitar]'); if (b) quitarUno(b.dataset.quitar); });
+
+  // ---------- Comparar: hasta 3 profes, con sus datos de verdad ----------
+  const MAX_COMP = 3;
+  let comp = (() => { try { return JSON.parse(sessionStorage.getItem('clasuno-comparar') || '[]').filter(id => D.profe(id)).slice(0, MAX_COMP); } catch (e) { return []; } })();
+  function bandeja() {
+    try { sessionStorage.setItem('clasuno-comparar', JSON.stringify(comp)); } catch (e) {}
+    const b = $('#bandejaComparar'); b.hidden = !comp.length; document.body.classList.toggle('con-comparar', !!comp.length);
+    $('#carasComparar').innerHTML = comp.map(id => U.cara(D.profe(id), 'p')).join('');
+    $('#txtComparar').textContent = comp.length === 1 ? 'Elige otro profe' : comp.length + ' profes';
+    $('#abrirComparar').disabled = comp.length < 2;
+    document.querySelectorAll('#lista [data-comparar]').forEach(c => { c.checked = comp.includes(c.dataset.comparar); });
+  }
+  $('#lista').addEventListener('change', e => {
+    const c = e.target.closest('[data-comparar]'); if (!c) return;
+    const id = c.dataset.comparar;
+    if (c.checked) { if (comp.length >= MAX_COMP) { c.checked = false; U.tostada(`Puedes comparar hasta ${MAX_COMP} profes a la vez`); return; } comp.push(id); }
+    else comp = comp.filter(x => x !== id);
+    bandeja();
+  });
+  $('#vaciarComparar').onclick = () => { comp = []; bandeja(); };
+  $('#planoBandeja').onclick = () => { $('#cambiarVista').click(); $('#planoBandeja').textContent = document.body.classList.contains('ver-mapa') ? 'Lista' : 'Plano'; };
+  $('#abrirComparar').onclick = () => {
+    const ps = comp.map(id => D.profe(id)).filter(Boolean); if (ps.length < 2) return;
+    const DN = { L: 'Lun', M: 'Mar', X: 'Mié', J: 'Jue', V: 'Vie', S: 'Sáb', D: 'Dom' };
+    // Lo mejor de cada fila (solo si hay diferencia): el precio más bajo, la mejor nota, más clases dadas
+    const mejor = (vals, menor) => { const v = vals.filter(x => x > 0); if (v.length < 2 || new Set(v).size < 2) return null; return menor ? Math.min(...v) : Math.max(...v); };
+    const mPrecio = mejor(ps.map(p => p.precio), true), mNota = mejor(ps.map(p => p.nResenas ? p.nota : 0)), mClases = mejor(ps.map(p => p.clases));
+    const filas = [
+      ['Precio', p => `<span class="${p.precio === mPrecio ? 'mejor' : ''}">${p.precio} € la hora</span>`],
+      ['Primera clase', p => { const pr = D.primera(p); return pr.titulo ? U.esc(pr.titulo) : 'Clase suelta a su precio'; }],
+      ['Valoración', p => p.nota && p.nResenas ? `<span class="${p.nota === mNota ? 'mejor' : ''}">★ ${U.coma(p.nota)}</span> <span class="suave">(${p.nResenas} ${p.nResenas === 1 ? 'reseña' : 'reseñas'})</span>` : '<span class="suave">Nuevo, aún sin reseñas</span>'],
+      ['Clases dadas', p => `<span class="${p.clases === mClases ? 'mejor' : ''}">${p.clases}</span>`],
+      ['Enseña', p => U.esc(p.asig.map(a => D.asig(a) && D.asig(a).nombre).filter(Boolean).join(', '))],
+      ['Cursos', p => U.esc((p.niveles || []).join(', ')) || '—'],
+      ['Clase', p => U.modoTxt(p.modo)],
+      ['Dónde', p => p.zona && D.zona(p.zona) ? U.esc(D.lugar(p.zona)) + (U.refKm(f.zona) ? ' · ' + U.esc(U.kmDeTi(U.refKm(f.zona), p.zona)) : '') : 'Online'],
+      ['Huecos', p => p.completo ? 'Sin huecos ahora' : Object.keys(DN).filter(d => (p.libre || []).some(x => x[0] === d)).map(d => DN[d]).join(' · ') || '—'],
+      ['Responde', p => p.responde ? 'En ' + U.esc(p.responde) : '<span class="suave">Sin datos aún</span>'],
+      ['Grupos de estudio', p => p.grupos ? 'Sí' : 'No'],
+      ['Estudios', p => p.estudios]];
+    $('#cuerpoComparar').innerHTML = `<h2 id="tituloComparar">Comparar profes</h2>
+      <p class="suave">Los datos de cada perfil, uno al lado del otro.</p>
+      <div class="tabla-comparar-caja"><table class="tabla-comparar">
+        <thead><tr><td></td>${ps.map(p => `<th scope="col"><span class="tc-profe">${U.cara(p)}<a href="profe.html?id=${p.id}">${p.nombre}</a></span></th>`).join('')}</tr></thead>
+        <tbody>${filas.map(([t, fn]) => `<tr><th scope="row">${t}</th>${ps.map(p => `<td>${fn(p)}</td>`).join('')}</tr>`).join('')}</tbody>
+        <tfoot><tr><td></td>${ps.map(p => `<td><span class="acciones"><a class="boton peq" href="profe.html?id=${p.id}">Ver perfil</a><a class="boton sec peq" href="panel.html?chat=${p.id}">Escribir</a></span></td>`).join('')}</tr></tfoot>
+      </table></div>`;
+    $('#dlgComparar').showModal();
+  };
   $('#lista').addEventListener('click', e => { const b = e.target.closest('[data-quitar]'); if (b) quitarUno(b.dataset.quitar); });
   // «Usa tu ubicación» de la lista: solo para los km (no cambia los filtros). La ubicación se queda en este navegador.
   $('#lista').addEventListener('click', async e => {
@@ -509,7 +613,7 @@ D.listo.then(() => {
     const e = $('#entendidoIA'); e.hidden = false;
     e.innerHTML = `<span>Profes de <b>${U.esc(perfil.curso || perfil.nivel)}</b>, ${perfil.alumno ? 'tu curso' : perfil.quien ? 'el curso de ' + U.esc(perfil.quien) : 'el curso de tus hijos'}. Si buscas para otro curso, cámbialo en «Curso».</span>`;
   } else if (U.param('nivel') && D.NIVELES.includes(U.param('nivel'))) { f.nivel = U.param('nivel'); $('#nivel').value = f.nivel; }
-  precioTxt();
+  precioTxt(); bandeja();
   if (U.param('q')) { $('#textoIA').value = U.param('q'); aplicarIA(U.param('q')); } else
   pintar(!!f.zona);
   // Si ya dio permiso de ubicación otra vez, se coge sola (sin volver a preguntar) para poner los km desde donde está

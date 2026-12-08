@@ -234,7 +234,8 @@
   // zonaRef: desde dónde contar los km (si no, su ubicación o su zona). ciudadCtx: la ciudad que se está mirando (no se repite en la tarjeta).
   // Los km son siempre desde la familia («a ~2 km de ti»). Si no sabemos dónde está, no se ponen (el buscador le ofrece dar su ubicación).
   // sinKm: para la vista previa del propio profe («Así te verán las familias»), donde los km no tienen sentido.
-  const tarjetaProfe = (p, zonaRef, ciudadCtx, { sinKm = false } = {}) => {
+  // comparar: añade el botón «Comparar» (solo en el buscador).
+  const tarjetaProfe = (p, zonaRef, ciudadCtx, { sinKm = false, comparar = false } = {}) => {
     const z = p.zona ? D.zona(p.zona) : null;
     const ref = sinKm ? null : refKm(zonaRef), dist = z && ref ? kmDeTi(ref, p.zona) : '';
     // De otra ciudad (buscando en esta): para esta familia solo puede ser online
@@ -246,29 +247,34 @@
     const nivs = (p.niveles || []).filter(Boolean), nivTxt = nivs.length > 1 ? nivs.slice(0, -1).join(', ') + ' y ' + nivs[nivs.length - 1] : nivs.join('');
     const DN = { L: 'lun', M: 'mar', X: 'mié', J: 'jue', V: 'vie', S: 'sáb', D: 'dom' };
     const dias = Object.keys(DN).filter(d => (p.libre || []).some(x => x[0] === d));
+    // Sellos (lo que destaca) en color; los datos prácticos, en una línea discreta con iconos
+    const sellos = [
+      p.ranking && z && zonaRef === p.zona ? `<span class="etiqueta top" title="Entre los 3 mejor valorados de ${z.nombre} en las reseñas de los últimos 30 días">Nº ${p.ranking.puesto} en ${z.nombre} este mes</span>` : '',
+      window.D && D.primera && D.primera(p).etiqueta ? `<span class="etiqueta ok">${D.primera(p).etiqueta}</span>` : '',
+      (p.niveles || []).includes('Primaria') ? '<span class="etiqueta kids">Kids · Primaria</span>' : '',
+      p.grupos ? '<span class="etiqueta naranja">Grupos de estudio</span>' : ''].filter(Boolean).join('');
+    const datos = [
+      z ? `<li>${icono('pin')} ${lugar}</li>` : '',
+      `<li>${icono(p.modo === 'online' ? 'portatil' : 'persona')} ${modoTxt(p.modo)}</li>`,
+      p.completo ? `<li>${icono('calendario')} Sin huecos ahora</li>` : dias.length ? `<li title="Días con huecos libres en su horario">${icono('calendario')} Huecos: ${dias.map(d => DN[d]).join(' · ')}</li>` : '',
+      p.responde ? `<li title="Lo que suele tardar en contestar">${icono('mensajes')} Responde en ${p.responde}</li>` : ''].filter(Boolean).join('');
     return `<article class="hoja tarjeta-profe" data-id="${p.id}">
       ${cara(p)}
-      <div>
-        <h3><a class="enlace-tarjeta" href="profe.html?id=${p.id}" style="text-decoration:none">${p.nombre}</a></h3>
+      <div class="tp-cuerpo">
+        <h3 class="tp-nombre"><a class="enlace-tarjeta" href="profe.html?id=${p.id}">${p.nombre}</a></h3>
         ${asigTxt ? `<p class="tp-que">${esc(asigTxt)}${nivTxt ? `<span> · ${esc(nivTxt)}</span>` : ''}</p>` : ''}
-        <p class="suave" style="font-size:14px">${p.estudios}</p>
-        <p style="font-size:15px;margin-top:6px">${p.corta}</p>
-        <p style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
-          ${p.ranking && z && zonaRef === p.zona ? `<span class="etiqueta top" title="Entre los 3 mejor valorados de ${z.nombre} en las reseñas de los últimos 30 días">Nº ${p.ranking.puesto} en ${z.nombre} este mes</span>` : ''}
-          <span class="etiqueta">${icono('pin')} ${lugar}</span>
-          <span class="etiqueta">${modoTxt(p.modo)}</span>
-          ${(p.niveles || []).includes('Primaria') ? '<span class="etiqueta kids">Kids · Primaria</span>' : ''}
-          ${window.D && D.primera && D.primera(p).etiqueta ? `<span class="etiqueta ok">${D.primera(p).etiqueta}</span>` : ''}
-          ${p.grupos ? '<span class="etiqueta naranja">Grupos de estudio</span>' : ''}
-          ${p.completo ? '<span class="etiqueta">Sin huecos ahora</span>' : dias.length ? `<span class="etiqueta" title="Días con huecos libres en su horario">${icono('calendario')} Huecos: ${dias.map(d => DN[d]).join(' · ')}</span>` : ''}
-        </p>
+        <p class="tp-estudios">${p.estudios}</p>
+        <p class="tp-frase">${p.corta}</p>
+        <ul class="tp-datos">${datos}</ul>
+        ${sellos ? `<p class="tp-sellos">${sellos}</p>` : ''}
         <p class="acciones-tarjeta">
           <a class="boton peq" href="profe.html?id=${p.id}">Ver perfil</a>
           <a class="boton sec peq" href="panel.html?chat=${p.id}">Escribir a ${p.nombre.split(' ')[0]}</a>
           <button class="boton sec peq" type="button" data-fav="${p.id}" data-fav-txt aria-pressed="${fav}">${fav ? '♥ Guardado' : '♡ Guardar'}</button>
+          ${comparar ? `<label class="tp-comparar"><input type="checkbox" data-comparar="${p.id}"> Comparar</label>` : ''}
         </p>
       </div>
-      <div class="precio">${p.precio} €<small>la hora</small><div style="font-size:14px;margin-top:10px;font-stretch:100%;font-weight:650">${p.nota && p.nResenas ? `<span class="estrellas">★</span> ${coma(p.nota)} <span class="suave mono" title="${p.nResenas} ${p.nResenas === 1 ? 'reseña' : 'reseñas'}">(${p.nResenas})</span>` : '<span class="etiqueta naranja">Nuevo</span>'}</div></div>
+      <div class="precio">${p.precio} €<small>la hora</small><div class="tp-nota">${p.nota && p.nResenas ? `<span class="estrellas">★</span> ${coma(p.nota)} <span class="suave mono" title="${p.nResenas} ${p.nResenas === 1 ? 'reseña' : 'reseñas'}">(${p.nResenas})</span>` : '<span class="etiqueta naranja">Nuevo</span>'}</div></div>
     </article>`;
   };
   // «Tu primera clase con cada familia nueva» (alta de profe y Mi perfil): a prueba, con descuento, gratis o precio normal.

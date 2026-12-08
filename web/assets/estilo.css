@@ -612,7 +612,33 @@ input[type=range]{width:100%;accent-color:var(--butano)}
 .enlace-tarjeta::after{content:"";position:absolute;inset:0;border-radius:var(--r);z-index:0}
 .tarjeta-profe .fav,.acciones-tarjeta{position:relative;z-index:1}
 .tarjeta-profe .fav{position:absolute}
-.acciones-tarjeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.acciones-tarjeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.tp-nombre{font-size:var(--t-tarjeta,19px);letter-spacing:-.02em;line-height:1.2}
+.tp-nombre a{text-decoration:none;color:inherit}
+.tp-estudios{font-size:14px;color:var(--tinta-2)}
+.tp-frase{font-size:15px;margin-top:6px;line-height:1.5}
+/* Datos prácticos: una línea discreta con iconos, separados por un punto */
+.tp-datos{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--tinta-2)}
+.tp-datos li{display:inline-flex;align-items:center;gap:6px}
+.tp-datos svg.ico-txt{width:15px;height:15px;color:var(--tinta-2);flex:none}
+.tp-sellos{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tp-nota{font-size:14px;margin-top:10px;font-weight:650}
+/* «Comparar»: casilla pequeña al final de las acciones */
+.tp-comparar{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--tinta-2);cursor:pointer;padding:6px 4px;min-height:40px}
+.tp-comparar input{width:18px;height:18px;accent-color:var(--butano);margin:0;cursor:pointer}
+.tp-comparar:has(input:checked){color:var(--tinta)}
+.tarjeta-profe:has(.tp-comparar input:checked){border-color:color-mix(in srgb,var(--butano) 55%,var(--linea-2))}
+@media (max-width:600px){
+  /* En el móvil: cara, nombre y precio en la primera línea; lo demás, a todo el ancho */
+  .tarjeta-profe{grid-template-columns:48px minmax(0,1fr) auto;gap:0 12px;padding:16px}
+  .tarjeta-profe .cara{width:48px;height:48px;font-size:17px;grid-row:1 / span 2}
+  .tarjeta-profe .tp-cuerpo{display:contents}
+  .tarjeta-profe .tp-nombre{grid-column:2;grid-row:1;align-self:end}
+  .tarjeta-profe .tp-que{grid-column:2;grid-row:2;align-self:start}
+  .tarjeta-profe .precio{grid-column:3;grid-row:1 / span 2;font-size:19px}
+  .tarjeta-profe .tp-cuerpo>:not(.tp-nombre):not(.tp-que){grid-column:1 / -1}
+  .tarjeta-profe .tp-estudios{margin-top:12px}
+  .tp-comparar{margin-left:0}}
 .acciones-tarjeta [data-fav-txt][aria-pressed="true"]{color:#E0465B}
 
 /* ---------- Secciones ---------- */
