@@ -214,7 +214,8 @@ Hechas en local (`localhost:8130`), con la web como la ve una persona de fuera a
 | Tema claro: grupos (academia), ficha («Lo que ha comprobado ClasUno»), precios de la portada, condiciones de «Dar clases» | ✅ Se lee bien |
 | Medición: cada evento con su dato; nada del equipo; la llamada a Supabase llega bien | ✅ (da 404 hasta que Bruno ejecute el SQL 17) |
 | SEO: título, descripción, canónico y `noindex` del buscador y la ficha | ✅ |
-| **Con cuenta:** el bloque de recomendar tras valorar (Mi panel) y la pestaña «Medición» (admin) | ⏳ Sin probar en pantalla: hace falta entrar con la cuenta de familia de prueba y con una del equipo (y el SQL 17). El código se ha comprobado sin errores |
+| **Con la cuenta de familia de prueba:** valorar a un profe en Mi panel (simulando solo en el navegador el guardado de la reseña, porque la cuenta no tiene clases terminadas) | ✅ Con 5 estrellas sale «¿Conoces a otra familia…?» con el WhatsApp ya escrito y el enlace de invitar de la familia; con 3 no sale. Cupones abre bien |
+| **Pestaña «Medición» de admin** | ⏳ Sin probar en pantalla: hace falta una cuenta con `is_admin` y el SQL 17. El código se ha comprobado sin errores |
 
 No se puede probar en local: lo que depende de Netlify (la web publicada), de los SQL 11 a 17, de la clave de Anthropic (corrector de verdad), de Brevo (correos) y de Stripe (pagos).
 

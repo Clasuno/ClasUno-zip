@@ -87,7 +87,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - Fase 4 hecha: comparación con la academia en Grupos, «Pasar la ficha a otra familia» en cada ficha, recomendar al profe tras valorarlo con 4 o 5 estrellas y precios de ejemplo con céntimos.
 - [ ] **Decidir** las 12 contradicciones entre lo que dice la web y lo que funciona (apartado 1 de `AUDITORIA-COMERCIAL.md`): «comprobado en persona», certificado obligatorio, «le penalizamos», profe para los grupos de familias…
 - [ ] **Precio de los grupos (contradicción 12):** la base de datos cobra siempre el 58 % y la web anuncia 70 / 58 / 50 % según los alumnos. Hace falta un SQL nuevo para Bruno.
-- [ ] Probar con cuenta el bloque de recomendar de Mi panel (familia de prueba) y la pestaña «Medición» de admin (cuenta del equipo, tras el SQL 17).
+- [ ] Probar la pestaña «Medición» de admin con una cuenta del equipo, tras el SQL 17. (El bloque de recomendar de Mi panel ya está probado.)
 
 **Auditoría de toda la plataforma (7-dic-2026)** · detalle en `AUDITORIA.md`
 - Fase 1 hecha: volver al profe o al grupo tras confirmar el correo, errores claros y con enlace (sin conexión, correo sin confirmar, cuenta que ya existe), barra «Pedir clase» en la ficha del profe en el móvil, «Atrás» dentro de Mi panel, filtros del buscador en la dirección, estrellas y sombras legibles en el tema claro, «Saltar al contenido», `robots.txt`, `sitemap.xml` y direcciones canónicas.
