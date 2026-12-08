@@ -992,6 +992,13 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
 @media (prefers-reduced-motion:reduce){
   .raton i{animation:none}
 }
+.ejemplo-precio{margin-top:14px;padding:22px 24px}
+.ep-t{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-2)}
+.ep-filas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.ep-filas div{display:grid;gap:2px;padding:12px 14px;border:1px solid var(--linea-2);border-radius:var(--r-peq)}
+.ep-filas span{font-size:13px;color:var(--tinta-2)}.ep-filas b{font-size:24px;letter-spacing:-.03em}.ep-filas small{font-size:12px;color:var(--tinta-2)}
+.ep-pie{margin-top:14px;font-size:14px;color:var(--tinta-2)}.ep-pie a{color:var(--butano)}
+@media (max-width:640px){.ep-filas{grid-template-columns:1fr 1fr}}
 .plan-cuenta{margin-top:14px;padding-top:14px;border-top:1px solid var(--linea);font-size:14px;color:var(--tinta-2)}.plan-cuenta a{color:var(--butano)}
 </style>
 </head>
@@ -1436,6 +1443,11 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
         <div class="hoja"><b>Cada vez menos</b><p>Nuestra comisión baja cuanto más tiempo seguís con el mismo profe: a él le llega más por la misma clase.</p></div>
         <div class="hoja"><b>1ª clase</b><p>A prueba, gratis o con descuento: lo elige cada profe y lo ves en su ficha.</p></div>
         <div class="hoja"><b><span data-contar="50" data-prefijo="−" data-sufijo=" %">−50 %</span></b><p>Por alumno en grupos de estudio de cuatro, con alumnos de tu zona y del mismo curso.</p></div>
+      </div>
+      <div class="hoja ejemplo-precio aparece">
+        <p class="ep-t">Ejemplo con un profe que cobra 18 € la hora</p>
+        <div class="ep-filas" id="epFilas"></div>
+        <p class="ep-pie">Es lo que pagas: sin gastos de gestión ni cuota. No se cobra nada hasta que el profe acepta, y cancelar es gratis hasta 24 h antes. <a href="como-se-paga.html">Ver un recibo</a> · <a href="grupos.html">Ver grupos</a></p>
       </div>
     </div>
   </section>
@@ -2022,6 +2034,9 @@ D.listo.then(() => {
 <script>
 // Plan de estudio: con sesión, el enlace lleva a su plan del panel
 if (window.SUPA && SUPA.usuario && SUPA.usuario()) document.getElementById('planCuenta').innerHTML = 'Tu plan de verdad, con sus exámenes y sus clases, está en <a href="panel.html#plan">Mi panel → Plan de estudio</a>.';
+// Precios: ejemplo con un profe de 18 €/h (los precios de grupo salen de D.precioGrupo, los mismos que en la ficha)
+if (window.D && D.precioGrupo) document.getElementById('epFilas').innerHTML = [['Clase individual', 18, ''], ['Grupo de 2', D.precioGrupo(18, 2), 'por alumno'], ['Grupo de 3', D.precioGrupo(18, 3), 'por alumno'], ['Grupo de 4', D.precioGrupo(18, 4), 'por alumno']]
+  .map(([t, e, x]) => `<div><span>${t}</span><b>${e} €</b><small>${x || 'la hora'}</small></div>`).join('');
 // «Empieza hoy»: antes del acceso anticipado, la cuenta de familia sirve para reservar antes que nadie
 if (window.LANZA && Date.now() < LANZA.ANTICIPADO) document.getElementById('puertaFamilia').textContent = `Con cuenta reservas desde el ${LANZA.anticipadoCorto}, antes que nadie. Buscar profe ya se puede sin ella.`;
 </script>

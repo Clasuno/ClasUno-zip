@@ -132,3 +132,26 @@ Detalle de cada función en el apartado 4.
 - **Comprobado:** buscador, ficha, corrector (con la hoja de ejemplo), plan y calculadora, sin errores en la consola.
 
 **Queda para más adelante:** guardar las correcciones del corrector en la cuenta. Hoy las fotos y los resultados no se guardan (lo promete la web: «se corrigen y se borran»); guardarlos necesitaría una tabla nueva en Supabase y cambiar ese texto. Decisión vuestra.
+
+## Fase 3 · Hecho (8-dic-2026): confianza
+- **Ficha del profe, «Lo que ha comprobado ClasUno»:** videollamada con el equipo, DNI visto en la llamada, titulación revisada (la suya, con su nombre) y el certificado de delitos sexuales.
+  - Cada punto sale solo si de verdad está hecho: sale si el equipo ha aprobado al profe (`verified`) o ha marcado «Certificado visto» (`certificado`).
+  - Si el certificado falta, se dice: «todavía no lo hemos revisado».
+  - Debajo: no guardamos su DNI ni copias, y un enlace a cómo comprobamos a cada profe.
+  - Archivo: `profe.html`.
+- **Reseñas, dicho con exactitud:** «solo pueden opinar familias que han terminado una clase con este profe, una vez cada una» (ficha y ayuda). Antes decía «clase pagada», pero todavía no se cobra nada y una primera clase gratis también se puede valorar; la base de datos pide que la clase esté terminada.
+- **Ayuda, «Tu dinero y tus clases»:** seis puntos:
+  - sin cuotas;
+  - nada se cobra hasta que el profe acepta;
+  - la primera clase, como la elige cada profe;
+  - cancelaciones;
+  - por qué el profe cobra aquí;
+  - te contesta el equipo, no un robot.
+  - Avisa de que los pagos se activan el día que abrimos. Archivo: `ayuda.html` (`#dinero`).
+- **Precios de la portada con un ejemplo:** con un profe de 18 €/h, lo que paga la familia en clase individual y en grupos de 2, 3 y 4 (las mismas cuentas que la ficha), sin gastos de gestión ni cuota, con enlaces al recibo y a los grupos.
+- **Comprobado:** ficha, ayuda y portada, sin errores en la consola.
+
+**No se ha tocado (espera vuestra decisión, apartado 1):**
+- «Comprobado en persona»;
+- el «le penalizamos» de `como-se-paga.html` (en la ayuda nueva no se repite);
+- que el certificado se revise cada año.
