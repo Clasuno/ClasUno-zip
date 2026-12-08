@@ -53,7 +53,7 @@ main{overflow-x:clip}
 .compartir-ficha{border:0;background:transparent;color:var(--tinta-2);font:inherit;font-size:14px;padding:2px 0;display:inline-flex;align-items:center;gap:6px;cursor:pointer;justify-self:start}
 .compartir-ficha:hover{color:var(--tinta)}
 .caja-precio .fav-g{flex:none!important;width:46px;padding:0;font-size:20px}
-.caja-precio .fav-g[aria-pressed="true"]{color:#E0465B;animation:latido .45s var(--rebote)}
+.caja-precio .fav-g[aria-pressed="true"]{color:var(--corazon);animation:latido .45s var(--rebote)}
 @keyframes latido{50%{transform:scale(1.25)}}
 .caja-precio small{color:var(--tinta-2);font-size:12.5px;line-height:1.4}
 /* Cifras rápidas */
@@ -613,7 +613,7 @@ D.listo.then(() => {
       <p style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap"><a class="boton" href="panel.html">Ir a mi panel</a><button class="boton sec" type="button" onclick="this.closest('dialog').close()">Seguir mirando</button></p>`;
     $('#dlg').showModal();
   };
-}).catch(e => { console.error(e); U.tostada('Algo ha fallado al cargar. Recarga la página.'); });
+}).catch(e => { console.error(e); U.falloCarga('#ficha'); });
 </script>
 </body>
 </html>

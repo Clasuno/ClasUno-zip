@@ -40,17 +40,8 @@
 /* ---------- Preguntas ---------- */
 .cuantas{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--tinta-2);margin-bottom:8px;min-height:1.2em}
 .acordeon{max-width:880px;margin:0 auto}
-.acordeon details{border-top:1px solid var(--linea);interpolate-size:allow-keywords;animation:entraFaq .5s var(--sal) both;animation-delay:calc(var(--i,0) * 35ms)}
-.acordeon details:last-child{border-bottom:1px solid var(--linea)}
+.acordeon details{animation:entraFaq .5s var(--sal) both;animation-delay:calc(var(--i,0) * 35ms)}
 @keyframes entraFaq{from{opacity:0;transform:translateY(10px)}}
-.acordeon summary{font-weight:600;font-size:clamp(17px,1.8vw,20px);letter-spacing:-.02em;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;transition:color .2s}
-.acordeon summary:hover{color:var(--butano)}
-.acordeon summary::-webkit-details-marker{display:none}
-.acordeon summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--linea-2);font-size:20px;font-weight:400;line-height:1;color:var(--tinta);transition:transform .45s var(--rebote),background .3s,color .3s,border-color .3s}
-.acordeon details[open] summary::after{transform:rotate(45deg);background:var(--butano);color:var(--butano-t);border-color:var(--butano)}
-.acordeon details::details-content{height:0;overflow:clip;transition:height .45s var(--sal),content-visibility .45s allow-discrete}
-.acordeon details[open]::details-content{height:auto}
-.acordeon details p{padding:0 0 24px;max-width:760px;line-height:1.65}
 /* Lo que coincide con la búsqueda: un subrayado que se rellena */
 .acordeon mark{color:inherit;border-radius:4px;padding:0 1px;background:linear-gradient(color-mix(in srgb,var(--butano) 32%,transparent),color-mix(in srgb,var(--butano) 32%,transparent)) 0 0/0% 100% no-repeat;animation:marca .5s var(--sal) .1s forwards}
 @keyframes marca{to{background-size:100% 100%}}

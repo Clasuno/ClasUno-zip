@@ -678,7 +678,13 @@
   });
   const arrancarVerClave = () => { ponerVerClave(document); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) ponerVerClave(n.matches && n.matches('input[type="password"]') ? n.parentNode : n); }))).observe(document.body, { childList: true, subtree: true }); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancarVerClave, { once: true }); else arrancarVerClave();
-  window.U = { icono, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
+  // Fallo al cargar los datos de una página: en vez de dejarla vacía, un aviso con «Reintentar» (estilo.css → .vacio-caja)
+  const falloCarga = sel => {
+    tostada('Algo ha fallado al cargar. Vuelve a intentarlo.');
+    const n = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!n) return;
+    n.innerHTML = `<div class="hoja vacio-caja" role="alert" style="margin:24px 0"><span class="vacio-ico" aria-hidden="true">${icono('mundo', '')}</span><h3>No hemos podido cargar esto</h3><p>Puede ser la conexión. Vuelve a intentarlo en un momento; si sigue igual, escríbenos a ${CORREO_GESTION}.</p><p class="acc"><button class="boton" type="button" onclick="location.reload()">Reintentar</button><a class="boton sec" href="index.html">Ir al inicio</a></p></div>`;
+  };
+  window.U = { falloCarga, icono, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
 
   // Llega alguien con el enlace para invitar de otra familia (?ref=…, lo guarda supa.js y va con el alta): bienvenida, una vez
   try {

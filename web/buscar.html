@@ -620,7 +620,7 @@ D.listo.then(() => {
   // Si ya dio permiso de ubicación otra vez, se coge sola (sin volver a preguntar) para poner los km desde donde está
   if (!U.miUbicacion() && navigator.permissions && navigator.geolocation) navigator.permissions.query({ name: 'geolocation' })
     .then(s => { if (s.state === 'granted') return U.usarUbicacion().then(() => pintar()); }).catch(() => {});
-}).catch(e => { console.error(e); U.tostada('Algo ha fallado al cargar. Recarga la página.'); });
+}).catch(e => { console.error(e); U.falloCarga('#lista'); });
 </script>
 </body>
 </html>

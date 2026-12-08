@@ -596,7 +596,7 @@ D.listo.then(async () => {
 
   pintar();
   if (gInv) setTimeout(() => $('#avisoInvitado').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
-}).catch(e => { console.error(e); U.tostada('Algo ha fallado al cargar. Recarga la página.'); });
+}).catch(e => { console.error(e); U.falloCarga('#tablon'); });
 </script>
 </body>
 </html>

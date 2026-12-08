@@ -25,6 +25,10 @@
   --halo:radial-gradient(closest-side,#16201C 0%,#0A0E0C 45%,#000 100%);
   /* Redondeos: una sola escala para toda la web (pastillas y botones redondos: 999px) */
   --r-xs:8px; --r-peq:12px; --r-med:16px; --r:18px; --r-gran:24px; --r-pil:999px; --ancho:1240px;
+  /* Letra del texto (no títulos): una escala corta. Úsala en lo nuevo en vez de px sueltos */
+  --txt-xs:12.5px; --txt-s:13.5px; --txt:15px; --txt-m:16px; --txt-l:18px;
+  /* Rojo del corazón de «Guardado» */
+  --corazon:#E0465B;
   --f:'Geist','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --mono:'Geist Mono',ui-monospace,monospace;
   /* «--serif» es la letra de los títulos (se llama así por historia): la misma Geist */
   --serif:var(--f);
@@ -605,7 +609,7 @@ input[type=range]{width:100%;accent-color:var(--butano)}
 .precio small{display:block;font-size:12px;font-weight:400;color:var(--tinta-2);margin-top:4px;letter-spacing:0}
 .estrellas{color:var(--sol-t);letter-spacing:1px}
 .fav{position:absolute;top:10px;right:10px;border:0;background:transparent;font-size:20px;line-height:1;padding:4px;color:var(--tinta-2)}
-.fav[aria-pressed="true"]{color:#E0465B}
+.fav[aria-pressed="true"]{color:var(--corazon)}
 /* Toda la tarjeta lleva a la ficha del profe; los botones quedan por encima */
 .tarjeta-profe{cursor:pointer}
 .tp-que{font-size:13.5px;font-weight:600;color:var(--butano);margin:2px 0 4px;letter-spacing:-.005em}.tp-que span{color:var(--tinta-2);font-weight:500}
@@ -639,7 +643,7 @@ input[type=range]{width:100%;accent-color:var(--butano)}
   .tarjeta-profe .tp-cuerpo>:not(.tp-nombre):not(.tp-que){grid-column:1 / -1}
   .tarjeta-profe .tp-estudios{margin-top:12px}
   .tp-comparar{margin-left:0}}
-.acciones-tarjeta [data-fav-txt][aria-pressed="true"]{color:#E0465B}
+.acciones-tarjeta [data-fav-txt][aria-pressed="true"]{color:var(--corazon)}
 
 /* ---------- Estado vacío (cuando aún no hay nada): icono, título, una frase y siempre un siguiente paso ----------
    <div class="hoja vacio-caja"><span class="vacio-ico">(icono)</span><h3>…</h3><p>…</p><p class="acc">(botones)</p></div>
@@ -653,6 +657,18 @@ input[type=range]{width:100%;accent-color:var(--butano)}
 .vacio-caja>p{color:var(--tinta-2);max-width:480px;font-size:15px;line-height:1.55}
 .vacio-caja>p.acc{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;max-width:none}
 .vacio-caja.izq>p.acc{justify-content:flex-start}
+
+/* ---------- Acordeón (preguntas frecuentes): <div class="acordeon"><details><summary>Pregunta</summary><p>Respuesta</p></details>… ---------- */
+.acordeon details{border-top:1px solid var(--linea);interpolate-size:allow-keywords}
+.acordeon details:last-child{border-bottom:1px solid var(--linea)}
+.acordeon summary{font-weight:600;font-size:clamp(17px,1.8vw,20px);letter-spacing:-.02em;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;transition:color .2s}
+.acordeon summary:hover{color:var(--butano)}
+.acordeon summary::-webkit-details-marker{display:none}
+.acordeon summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--linea-2);font-size:20px;font-weight:400;line-height:1;color:var(--tinta);transition:transform .45s var(--rebote),background .3s,color .3s,border-color .3s}
+.acordeon details[open] summary::after{transform:rotate(45deg);background:var(--butano);color:var(--butano-t);border-color:var(--butano)}
+.acordeon details::details-content{height:0;overflow:clip;transition:height .45s var(--sal),content-visibility .45s allow-discrete}
+.acordeon details[open]::details-content{height:auto}
+.acordeon details p{padding:0 0 24px;max-width:760px;line-height:1.65}
 
 /* ---------- Secciones ---------- */
 .seccion{padding:var(--sec-pad) 0;position:relative}
@@ -1018,17 +1034,8 @@ button.uno:focus-visible{outline:3px solid var(--k-cielo);outline-offset:6px;bor
 .lanza-form label.campo{margin-top:14px}
 .lanza-form input:not([type=checkbox]):not([type=radio]),.lanza-form select{width:100%}
 .lanza-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.segmentado-lz{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
-.segmentado-lz label{flex:1 1 auto}
-.segmentado-lz input{position:absolute;opacity:0;pointer-events:none}
-.segmentado-lz span{display:block;text-align:center;border:1px solid var(--linea-2);border-radius:var(--r-peq);padding:9px 10px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
-.segmentado-lz input:checked+span{background:var(--butano);border-color:var(--butano);color:var(--butano-t)}
-.segmentado-lz input:focus-visible+span{outline:2px solid var(--butano);outline-offset:2px}
-.lanza-et{font-weight:600;font-size:14px;margin:16px 0 8px}
 .lanza-asig{display:flex;flex-wrap:wrap;gap:6px}
 .lanza-asig .placa-calle{padding:5px 11px;font-size:13.5px}
-.lanza-ok{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin:18px 0 8px;line-height:1.45}
-.lanza-ok input{margin-top:3px;flex:none}
 .lanza-form .boton[type=submit]{margin-top:10px}
 .lanza-hecho{text-align:left}
 .lanza-hecho .sello-ok,.lz-pagina .sello-ok{width:56px;height:56px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:800;margin-bottom:14px}

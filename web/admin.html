@@ -146,8 +146,8 @@
     const q = filtro.q.toLowerCase();
     const lista = PROFES.filter(p => (!filtro.estado || p.estado === filtro.estado) && (!q || [p.nombre, p.apellidos, p.email, p.zona, ...(p.asignaturas || [])].join(' ').toLowerCase().includes(q)));
     $('#vProfes').innerHTML = `<div class="adm-filtros">
-        <select id="fEst" data-nativo>${[['', 'Todos'], ...Object.entries(ESTADOS)].map(([v, t]) => `<option value="${v}" ${filtro.estado === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
-        <input class="entrada" id="fQ" placeholder="Buscar nombre, correo, barrio…" value="${esc(filtro.q)}">
+        <select id="fEst" data-nativo aria-label="Filtrar por estado">${[['', 'Todos'], ...Object.entries(ESTADOS)].map(([v, t]) => `<option value="${v}" ${filtro.estado === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+        <input class="entrada" id="fQ" type="search" aria-label="Buscar profes" placeholder="Buscar nombre, correo, barrio…" value="${esc(filtro.q)}">
         <span class="suave">${lista.length} profes</span></div>
       ${lista.length ? lista.map(p => `<article class="hoja profe-adm" data-id="${esc(p.id)}">
         <div class="foto" style="${p.avatar && /^https:\/\//.test(p.avatar) ? `background-image:url('${encodeURI(p.avatar)}')` : ''}">${p.avatar ? '' : esc((p.nombre || '?')[0])}</div>
@@ -190,9 +190,9 @@
     const zonas = [...new Set(LISTA.map(l => l.zona).filter(Boolean))].sort();
     const l = filtradaL();
     $('#vLista').innerHTML = `<div class="adm-filtros">
-        <select id="lTipo" data-nativo>${[['', 'Todos'], ['familia', 'Familias'], ['alumno', 'Alumnos adultos'], ['kids', 'Kids'], ['profe', 'Profes']].map(([v, t]) => `<option value="${v}" ${filtroL.tipo === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
-        <select id="lZona" data-nativo><option value="">Todos los barrios</option>${zonas.map(z => `<option ${filtroL.zona === z ? 'selected' : ''}>${esc(z)}</option>`).join('')}</select>
-        <input class="entrada" id="lQ" placeholder="Buscar…" value="${esc(filtroL.q)}">
+        <select id="lTipo" data-nativo aria-label="Tipo de apuntado">${[['', 'Todos'], ['familia', 'Familias'], ['alumno', 'Alumnos adultos'], ['kids', 'Kids'], ['profe', 'Profes']].map(([v, t]) => `<option value="${v}" ${filtroL.tipo === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+        <select id="lZona" data-nativo aria-label="Zona"><option value="">Todos los barrios</option>${zonas.map(z => `<option ${filtroL.zona === z ? 'selected' : ''}>${esc(z)}</option>`).join('')}</select>
+        <input class="entrada" id="lQ" type="search" aria-label="Buscar en la lista" placeholder="Buscar…" value="${esc(filtroL.q)}">
         <button class="boton sec peq" type="button" id="lCopiar">Copiar correos (${l.length})</button>
         <button class="boton sec peq" type="button" id="lCsv">Descargar CSV</button>
         <button class="boton sec peq" type="button" id="lAvisados">Marcar como avisados</button></div>
@@ -269,7 +269,7 @@
     v.innerHTML = `<div class="hoja" style="padding:20px;margin-bottom:14px"><h3>Estado</h3><p class="det" id="cEstado">Comprobando…</p></div>
       <div class="hoja" style="padding:20px;margin-bottom:14px"><h3>Probar los correos</h3>
         <p class="det">Te llegan a tu correo de admin con datos de ejemplo. Míralos en el móvil y en el ordenador, y en Gmail y Outlook si puedes.</p>
-        <div class="adm-filtros" style="margin-top:12px"><select class="entrada" id="cUno" data-nativo><option value="">Todos (${Object.keys(NOMBRES_CORREO).length})</option>${Object.entries(NOMBRES_CORREO).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select>
+        <div class="adm-filtros" style="margin-top:12px"><select class="entrada" id="cUno" data-nativo aria-label="Qué correo probar"><option value="">Todos (${Object.keys(NOMBRES_CORREO).length})</option>${Object.entries(NOMBRES_CORREO).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select>
           <button class="boton peq" type="button" id="cProbar">Mandarme la prueba</button></div><p class="det" id="cProbarRes"></p></div>
       <div class="hoja" style="padding:20px;margin-bottom:14px"><h3>Lista de espera en Brevo</h3>
         <p class="det">Cada persona que se apunta entra sola en la lista de Brevo. Si ya había gente apuntada antes de activar los correos, pásala con este botón (no duplica a nadie).</p>
