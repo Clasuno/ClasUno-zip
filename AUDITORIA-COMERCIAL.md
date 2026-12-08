@@ -23,6 +23,7 @@ Se trabaja por fases y cada fase se comprueba antes de seguir. **Reglas de siemp
 | 9 | «Primera clase a prueba, gratis o con descuento» | La web lo enseña, pero **no se guarda** hasta que Bruno ejecute `14-primera-clase.sql`: todos los profes salen «a prueba» | Bruno: SQL 14 |
 | 10 | Ranking del barrio, cupones de 5 €, pizarras guardadas | Hechos en la web, sin el SQL 12 y 13 no funcionan (por eso sale un error 404 en la consola de algunas páginas) | Bruno: SQL 12 y 13 |
 | 11 | «Ayuda entre clases» | Marcado como «Próximamente». **Está bien**: no promete nada | Nada |
+| 12 | Precio de los grupos: la web dice que cada alumno paga el **70 %** con 2, el **58 %** con 3 y el **50 %** con 4 (`grupos.html`, portada, ficha) | La base de datos cobra **siempre el 58 %**, sea el grupo de 2, 3 o 4 (`precio … when 'grupo' then 0.58`). Con 2 alumnos cobraría menos de lo anunciado y con 4, más. Además, la ficha redondea a euros enteros (10 € en vez de 10,44 €) | Corregir la fórmula del SQL para que dependa del número de alumnos (un SQL nuevo para Bruno) y que la ficha enseñe los céntimos. La portada ya los enseña |
 
 Detalle de cada función en el apartado 4.
 
@@ -155,3 +156,13 @@ Detalle de cada función en el apartado 4.
 - «Comprobado en persona»;
 - el «le penalizamos» de `como-se-paga.html` (en la ayuda nueva no se repite);
 - que el certificado se revise cada año.
+
+## Fase 4 · Hecho (8-dic-2026): retención y crecimiento
+- **Mi panel:** revisado. El inicio de la familia y el del profe ya enseñan lo pendiente y el siguiente paso (clases de hoy, exámenes, informes, «Por responder», lista para completar el perfil, tarjeta para difundir). **No se ha cambiado.**
+- **Grupos, «Como una academia, pero de 4 como mucho»:** comparación con lo habitual en una academia (sin nombres de nadie) y los cuatro pasos de la vida de un grupo: creas o te unes, lo pasas por WhatsApp, entra otra familia (el precio baja y os avisamos; hasta que seáis dos no se cobra) y clase cada semana. Solo cuenta lo que ya funciona. Archivo: `grupos.html` (`#academia`).
+- **Recomendar al profe:** al valorar a un profe con 4 o 5 estrellas en Mi panel, sale «¿Conoces a otra familia a la que le vendría bien…?» con un botón para pasarle su ficha por WhatsApp (con el enlace de invitar de la familia). Archivo: `panel.html`.
+- **«Pasar la ficha a otra familia»** en la ficha de cada profe: abre la hoja de compartir del móvil o copia el enlace. Si quien la pasa es una familia con cuenta, va con su código de invitar. Archivo: `profe.html`.
+- **Precios de la portada con céntimos** (12,60 €, 10,44 €, 9 €), como la escalera de `grupos.html`. Al revisarlo apareció la contradicción 12 (apartado 1).
+- **Comprobado:** grupos (ordenador y móvil), portada y ficha (el botón copia el enlace correcto), sin errores en la consola. El bloque de recomendar de Mi panel no se ha podido ver en pantalla porque hace falta entrar con una cuenta; el código se ha comprobado sin errores.
+
+**No se ha tocado:** «os proponemos profe y hora» de los grupos (contradicción 7), ni los cupones, que dependen del SQL 12 y 13 (contradicción 10): el bloque de recomendar no promete ningún cupón.

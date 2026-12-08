@@ -50,6 +50,8 @@ main{overflow-x:clip}
 .caja-precio .primera-caja .ico-primera{width:22px;height:22px;margin:0;color:var(--ok)}
 .caja-precio .acciones{display:flex;gap:8px}
 .caja-precio .acciones .boton{flex:1}
+.compartir-ficha{border:0;background:transparent;color:var(--tinta-2);font:inherit;font-size:14px;padding:2px 0;display:inline-flex;align-items:center;gap:6px;cursor:pointer;justify-self:start}
+.compartir-ficha:hover{color:var(--tinta)}
 .caja-precio .fav-g{flex:none!important;width:46px;padding:0;font-size:20px}
 .caja-precio .fav-g[aria-pressed="true"]{color:#E0465B;animation:latido .45s var(--rebote)}
 @keyframes latido{50%{transform:scale(1.25)}}
@@ -275,6 +277,7 @@ D.listo.then(() => {
             <a class="boton sec" href="panel.html?chat=${p.id}">Escribir a ${nom}</a>
           </div>
           <small>No se cobra nada hasta que ${nom} acepta.</small>
+          ${ejemplo ? '' : `<button type="button" class="compartir-ficha" id="compartirFicha">${U.icono('mensajes', 'ico-txt')}Pasar la ficha a otra familia</button>`}
         </div>
       </div>
       <div class="datos-rapidos" data-escalonado="80">
@@ -537,6 +540,16 @@ D.listo.then(() => {
   } catch (e) {}
   // Próxima fecha real para un hueco «L16», «X18»…
   const fechaHueco = h => { const dias = { L: 1, M: 2, X: 3, J: 4, V: 5, S: 6 }; const d = new Date(); d.setHours(+h.slice(1), 0, 0, 0); let suma = (dias[h[0]] - d.getDay() + 7) % 7; if (suma === 0 && d < new Date()) suma = 7; d.setDate(d.getDate() + suma); return d; };
+  // Pasar la ficha: con la hoja de compartir del móvil o, si no la hay, copiando el enlace.
+  // Si quien la pasa tiene cuenta, va con su código de invitar (?ref=), como el enlace de Cupones.
+  if ($('#compartirFicha')) $('#compartirFicha').onclick = async () => {
+    const ref = window.SUPA && SUPA.usuario() && SUPA.rol() !== 'profe' ? SUPA.codigoInvitar() : '';
+    const url = WEB_PUBLICA + 'profe.html?id=' + encodeURIComponent(p.id) + (ref ? '&ref=' + ref : '');
+    const texto = `${p.nombre}, profe de ${p.asig.map(a => D.asig(a).nombre).join(' · ')} en ClasUno`;
+    if (navigator.share) { try { await navigator.share({ title: p.nombre + ' · ClasUno', text: texto, url }); } catch (e) {} return; }
+    try { await navigator.clipboard.writeText(texto + ': ' + url); U.tostada('Enlace copiado: pégalo en WhatsApp o donde quieras'); }
+    catch (e) { prompt('Copia el enlace de la ficha', url); }
+  };
   $('#pedir').onclick = async () => {
     if (p.real && window.SUPA) {
       const u = SUPA.usuario();

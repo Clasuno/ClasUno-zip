@@ -80,8 +80,10 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - Fase 1 hecha: «Crear cuenta» dice para qué sirve y guarda lo escrito si se cierra la página, tarjeta para ir al alta de profe, y en «Dar clases» las condiciones juntas (con profe fundador) y cómo llegan los alumnos.
 - Fase 2 hecha: tarjetas del buscador con asignaturas, cursos y días con hueco; «Qué pasa después de pedir» en la ficha; «Y ahora» al acabar el corrector (plan, cuenta, juegos de Uno); calculadora del profe con fundador y lo que llega de cada clase.
 - Fase 3 hecha: «Lo que ha comprobado ClasUno» en cada ficha (solo lo comprobado de verdad), «Tu dinero y tus clases» en Ayuda, ejemplo de precios en la portada y reseñas explicadas con exactitud.
-- [ ] **Decidir** las 11 contradicciones entre lo que dice la web y lo que funciona (apartado 1 de `AUDITORIA-COMERCIAL.md`): «comprobado en persona», certificado obligatorio, «le penalizamos», profe para los grupos de familias…
-- [ ] Fases 4 a 6: retención, SEO y analítica, pruebas.
+- Fase 4 hecha: comparación con la academia en Grupos, «Pasar la ficha a otra familia» en cada ficha, recomendar al profe tras valorarlo con 4 o 5 estrellas y precios de ejemplo con céntimos.
+- [ ] **Decidir** las 12 contradicciones entre lo que dice la web y lo que funciona (apartado 1 de `AUDITORIA-COMERCIAL.md`): «comprobado en persona», certificado obligatorio, «le penalizamos», profe para los grupos de familias…
+- [ ] **Precio de los grupos (contradicción 12):** la base de datos cobra siempre el 58 % y la web anuncia 70 / 58 / 50 % según los alumnos. Hace falta un SQL nuevo para Bruno.
+- [ ] Fases 5 y 6: SEO y analítica, pruebas.
 
 **Auditoría de toda la plataforma (7-dic-2026)** · detalle en `AUDITORIA.md`
 - Fase 1 hecha: volver al profe o al grupo tras confirmar el correo, errores claros y con enlace (sin conexión, correo sin confirmar, cuenta que ya existe), barra «Pedir clase» en la ficha del profe en el móvil, «Atrás» dentro de Mi panel, filtros del buscador en la dirección, estrellas y sombras legibles en el tema claro, «Saltar al contenido», `robots.txt`, `sitemap.xml` y direcciones canónicas.

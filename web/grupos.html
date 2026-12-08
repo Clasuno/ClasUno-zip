@@ -36,6 +36,20 @@ main{overflow-x:clip}
 @keyframes creceEsc{from{transform:scaleY(.04);opacity:0}}
 @keyframes entraTxt{from{opacity:0;transform:translateY(8px)}}
 
+/* Academia frente a grupo de ClasUno */
+.cab-sec-g{margin-bottom:24px}
+.comparativa{padding:6px 0;overflow:hidden}
+.cmp-fila{display:grid;grid-template-columns:1fr 1.2fr 1.4fr;gap:16px;padding:14px 22px;border-top:1px solid var(--linea);font-size:15px;align-items:baseline}
+.cmp-fila:first-child{border-top:0}
+.cmp-fila>span:first-child{font-weight:600}
+.cmp-fila>span:nth-child(2){color:var(--tinta-2)}
+.cmp-fila b{color:var(--butano);font-weight:600}
+.cmp-cab{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-2)}
+.vida-grupo{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.vida-grupo li{display:grid;gap:6px;padding:16px 18px;border:1px solid var(--linea-2);border-radius:var(--r-med)}
+.vida-grupo b{font-size:15.5px}.vida-grupo span{font-size:14px;color:var(--tinta-2);line-height:1.45}
+@media (max-width:860px){.vida-grupo{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.cmp-fila{grid-template-columns:1fr 1fr;gap:6px 14px}.cmp-fila>span:first-child{grid-column:1/-1}.cmp-cab>span:first-child{display:none}.vida-grupo{grid-template-columns:1fr}}
 .reglas{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:6px 0 clamp(40px,5vw,64px)}
 .reglas .hoja{padding:24px}
 .reglas b{font-size:clamp(40px,4.4vw,56px);font-weight:650;letter-spacing:-.06em;color:var(--tinta);display:block;line-height:1;margin-bottom:10px;font-variant-numeric:tabular-nums}
@@ -209,6 +223,30 @@ main{overflow-x:clip}
           <span class="wa-hora">ahora <i aria-hidden="true">✓✓</i></span>
         </div>
       </a>
+    </div>
+  </section>
+
+  <section class="seccion" id="academia">
+    <div class="envoltura">
+      <div class="cab-sec-g">
+        <p class="kicker">Otra forma de ir a clase en grupo</p>
+        <h2 data-palabras>Como una academia, pero de 4 como mucho.</h2>
+        <p class="suave aparece" style="margin-top:14px;font-size:17px;max-width:640px">Lo bueno de ir en grupo (paga menos cada uno y se estudia acompañado), con un profe que conoce a cada alumno.</p>
+      </div>
+      <div class="hoja comparativa aparece" role="table" aria-label="Academia de barrio frente a grupo de estudio de ClasUno">
+        <div class="cmp-fila cmp-cab" role="row"><span role="columnheader"></span><span role="columnheader">Lo habitual en una academia</span><span role="columnheader">Grupo de estudio de ClasUno</span></div>
+        <div class="cmp-fila" role="row"><span role="rowheader">Alumnos por clase</span><span role="cell">Depende; a menudo, bastantes</span><span role="cell"><b>De 2 a 4</b></span></div>
+        <div class="cmp-fila" role="row"><span role="rowheader">Curso</span><span role="cell">A veces se juntan cursos y niveles</span><span role="cell"><b>Todos del mismo curso</b></span></div>
+        <div class="cmp-fila" role="row"><span role="rowheader">Cómo se paga</span><span role="cell">Suele haber matrícula y mensualidad</span><span role="cell"><b>Cada clase, sin matrícula, cuotas ni permanencia</b></span></div>
+        <div class="cmp-fila" role="row"><span role="rowheader">Dónde</span><span role="cell">En el local de la academia</span><span role="cell"><b>En vuestra zona, cerca de casa o del colegio</b></span></div>
+        <div class="cmp-fila" role="row"><span role="rowheader">Las familias</span><span role="cell">Cada una por su lado</span><span role="cell"><b>Chat del grupo con el profe y las otras familias</b></span></div>
+      </div>
+      <ol class="vida-grupo" data-escalonado="110">
+        <li><b>1 · Creas o te unes</b><span>Gratis. Público, para tu zona, o privado, para quien invites.</span></li>
+        <li><b>2 · Lo pasas por WhatsApp</b><span>Un enlace con el mensaje ya escrito, por ejemplo al grupo de padres de la clase.</span></li>
+        <li><b>3 · Entra otra familia</b><span>El precio baja para todos y os avisamos. Hasta que seáis dos no hay clases de grupo ni se cobra nada.</span></li>
+        <li><b>4 · Clase cada semana</b><span>El mismo día y hora, con calendario y chat del grupo.</span></li>
+      </ol>
     </div>
   </section>
 

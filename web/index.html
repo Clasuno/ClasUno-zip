@@ -2034,9 +2034,10 @@ D.listo.then(() => {
 <script>
 // Plan de estudio: con sesión, el enlace lleva a su plan del panel
 if (window.SUPA && SUPA.usuario && SUPA.usuario()) document.getElementById('planCuenta').innerHTML = 'Tu plan de verdad, con sus exámenes y sus clases, está en <a href="panel.html#plan">Mi panel → Plan de estudio</a>.';
-// Precios: ejemplo con un profe de 18 €/h (los precios de grupo salen de D.precioGrupo, los mismos que en la ficha)
-if (window.D && D.precioGrupo) document.getElementById('epFilas').innerHTML = [['Clase individual', 18, ''], ['Grupo de 2', D.precioGrupo(18, 2), 'por alumno'], ['Grupo de 3', D.precioGrupo(18, 3), 'por alumno'], ['Grupo de 4', D.precioGrupo(18, 4), 'por alumno']]
-  .map(([t, e, x]) => `<div><span>${t}</span><b>${e} €</b><small>${x || 'la hora'}</small></div>`).join('');
+// Precios: ejemplo con un profe de 18 €/h
+// Con céntimos, como la escalera de grupos.html: 70 %, 58 % y 50 % del precio por alumno
+document.getElementById('epFilas').innerHTML = [['Clase individual', 1, ''], ['Grupo de 2', .7, 'por alumno'], ['Grupo de 3', .58, 'por alumno'], ['Grupo de 4', .5, 'por alumno']]
+  .map(([t, f, x]) => `<div><span>${t}</span><b>${(18 * f).toLocaleString('es-ES', { minimumFractionDigits: 18 * f % 1 ? 2 : 0, maximumFractionDigits: 2 })} €</b><small>${x || 'la hora'}</small></div>`).join('');
 // «Empieza hoy»: antes del acceso anticipado, la cuenta de familia sirve para reservar antes que nadie
 if (window.LANZA && Date.now() < LANZA.ANTICIPADO) document.getElementById('puertaFamilia').textContent = `Con cuenta reservas desde el ${LANZA.anticipadoCorto}, antes que nadie. Buscar profe ya se puede sin ella.`;
 </script>
