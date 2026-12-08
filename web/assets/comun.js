@@ -157,8 +157,13 @@
   const miCiudad = () => { const z = miZona(), u = miUbicacion(), c = leerLS('clasuno-ciudad');
     return z ? D.zona(z).ciudad : c && D.ciudad(c) ? c : u ? (D.zonaCercana(u.lat, u.lng) || {}).ciudad || 'madrid' : 'madrid'; };
   const recordarZona = (zona, ciudad) => { if (zona !== undefined) guardarLS('clasuno-zona', zona && D.zona(zona) ? zona : null); const c = zona && D.zona(zona) ? D.zona(zona).ciudad : ciudad; if (c && D.ciudad(c)) guardarLS('clasuno-ciudad', c); };
-  // Desde dónde se cuentan los km: la zona elegida en el buscador; si no hay, su ubicación o su zona
-  const refKm = zonaElegida => zonaElegida && D.zona(zonaElegida) ? zonaElegida : miUbicacion() || miZona() || null;
+  // Desde dónde se cuentan los km: la zona elegida en el buscador; si no hay, su ubicación o su zona.
+  // Si ha dado su ubicación y la zona elegida es la suya, se cuenta desde donde está de verdad (más exacto que el centro del barrio).
+  const refKm = zonaElegida => {
+    const u = miUbicacion();
+    if (zonaElegida && D.zona(zonaElegida)) { const zc = u && D.zonaCercana(u.lat, u.lng); return zc && zc.id === zonaElegida ? u : zonaElegida; }
+    return u || miZona() || null;
+  };
   const ciudadDeRef = ref => !ref ? '' : typeof ref === 'string' ? (D.zona(ref) || {}).ciudad || '' : (D.zonaCercana(ref.lat, ref.lng) || {}).ciudad || '';
   // «a ~2,4 km», «a menos de 1 km», «en la misma zona». Lejos (otra ciudad) no se dice: ya sale la ciudad.
   const kmTxt = (ref, zonaId) => {
@@ -167,6 +172,8 @@
     const k = D.kmEntre(ref, zonaId);
     return k > 60 ? '' : k < 1 ? 'a menos de 1 km' : `a ~${D.km(ref, zonaId)} km`;
   };
+  // Lo mismo, dicho a la familia: «en tu zona», «a ~2,4 km de ti», «a menos de 1 km de ti»
+  const kmDeTi = (ref, zonaId) => { const t = kmTxt(ref, zonaId); return t === 'en la misma zona' ? 'en tu zona' : t ? t + ' de ti' : ''; };
   // Une un desplegable de ciudad con el de zonas: al cambiar la ciudad, salen sus zonas (y se avisa con «change» en el de zonas).
   // vacia: el texto de la primera opción («Toda la ciudad», «Elige tu zona»…), o una función que recibe la ciudad.
   function enlazarCiudad(selC, selZ, { vacia = 'Elige tu zona', ciudad: cIni, extra = '', recordar = true } = {}) {
@@ -198,12 +205,12 @@
     }, e => mal(new Error(e.code === 1 ? 'No has dado permiso para ver tu ubicación' : 'No se ha podido saber dónde estás')), { timeout: 10000, maximumAge: 600000 });
   });
 
-  // zonaRef: desde dónde contar los km (si no, su ubicación o su zona). ciudadCtx: la ciudad que se está mirando
-  // (no se repite en la tarjeta y, si no hay desde dónde contar, los km son desde su centro).
-  const tarjetaProfe = (p, zonaRef, ciudadCtx) => {
+  // zonaRef: desde dónde contar los km (si no, su ubicación o su zona). ciudadCtx: la ciudad que se está mirando (no se repite en la tarjeta).
+  // Los km son siempre desde la familia («a ~2 km de ti»). Si no sabemos dónde está, no se ponen (el buscador le ofrece dar su ubicación).
+  // sinKm: para la vista previa del propio profe («Así te verán las familias»), donde los km no tienen sentido.
+  const tarjetaProfe = (p, zonaRef, ciudadCtx, { sinKm = false } = {}) => {
     const z = p.zona ? D.zona(p.zona) : null;
-    let ref = refKm(zonaRef), dist = z ? kmTxt(ref, p.zona) : '';
-    if (z && !dist && ciudadCtx && z.ciudad === ciudadCtx && D.ciudad(ciudadCtx)) { const k = D.kmEntre(D.ciudad(ciudadCtx), p.zona); dist = k < 1 ? 'en el centro' : `a ~${D.km(D.ciudad(ciudadCtx), p.zona)} km del centro`; }
+    const ref = sinKm ? null : refKm(zonaRef), dist = z && ref ? kmDeTi(ref, p.zona) : '';
     // De otra ciudad (buscando en esta): para esta familia solo puede ser online
     const fuera = z && ciudadCtx && z.ciudad !== ciudadCtx;
     const lugar = fuera ? `Online, desde ${D.ciudad(z.ciudad).nombre}` : z ? `${D.lugar(p.zona, ciudadCtx || ciudadDeRef(ref))}${dist ? ` · ${dist}` : ''}` : 'Online';
@@ -624,7 +631,7 @@
   });
   const arrancarVerClave = () => { ponerVerClave(document); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) ponerVerClave(n.matches && n.matches('input[type="password"]') ? n.parentNode : n); }))).observe(document.body, { childList: true, subtree: true }); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancarVerClave, { once: true }); else arrancarVerClave();
-  window.U = { icono, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
+  window.U = { icono, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
 
   // Llega alguien con el enlace para invitar de otra familia (?ref=…, lo guarda supa.js y va con el alta): bienvenida, una vez
   try {

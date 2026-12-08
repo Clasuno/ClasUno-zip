@@ -410,7 +410,7 @@ D.listo.then(async () => {
         ${etiquetas ? `<div class="etiquetas">${etiquetas}</div>` : ''}
         <p class="asig-g"><i style="background:${a.c}"></i>${a.nombre}</p>
         <h3 style="margin-top:6px">${esc(g.curso)}</h3>
-        <p class="suave" style="font-size:14.5px">${U.icono('pin')} ${z.nombre}${U.kmTxt(U.refKm(), g.zona) ? ' · ' + U.kmTxt(U.refKm(), g.zona) : ''} · ${esc(cuando(g))}</p>
+        <p class="suave" style="font-size:14.5px">${U.icono('pin')} ${z.nombre}${U.kmDeTi(U.refKm(), g.zona) ? ' · ' + U.kmDeTi(U.refKm(), g.zona) : ''} · ${esc(cuando(g))}</p>
         <div class="asientos">${Array.from({ length: g.plazas }, (_, i) => i < g.ocupadas ? '<span class="asiento ocupado">●</span>' : i === g.ocupadas && yo ? '<span class="asiento tuyo">tú</span>' : '<span class="asiento libre">+</span>').join('')}</div>
         ${quien}
         <div class="precio-grupo"><div><span class="cifra-g">${apr}${eur(ahora)}</span><small>${ocup >= 2 ? 'la hora por alumno, ahora' : 'la hora por alumno, con 2'}</small></div><s title="Clase individual">${eur(b)}</s></div>

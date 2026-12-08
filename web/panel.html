@@ -2227,7 +2227,7 @@ D.listo.then(async () => {
     verificado: MI_PERFIL.verificado, certificado: MI_PERFIL.certificado, idiomas: PF.idiomas, niveles: PF.niveles, libre: PF.libre, real: true });
   function pintarPrevia() {
     const el = $('#previaPerfil'); if (!el) return;
-    el.innerHTML = U.tarjetaProfe(previaPF()).replace(/<p class="acciones-tarjeta">[\s\S]*?<\/p>/, '').replace(/<a [^>]*class="enlace-tarjeta"[^>]*>([\s\S]*?)<\/a>/, '<span>$1</span>');
+    el.innerHTML = U.tarjetaProfe(previaPF(), '', '', { sinKm: true }).replace(/<p class="acciones-tarjeta">[\s\S]*?<\/p>/, '').replace(/<a [^>]*class="enlace-tarjeta"[^>]*>([\s\S]*?)<\/a>/, '<span>$1</span>');
     const c = $('#pfCambios'); if (c) { const hay = clavePF() !== PF0; c.textContent = hay ? 'Tienes cambios sin guardar' : 'Sin cambios'; c.classList.toggle('hay', hay); }
   }
   function validarPF() {

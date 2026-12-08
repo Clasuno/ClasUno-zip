@@ -112,6 +112,9 @@ main{overflow-x:clip}
 @keyframes destello{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--butano) 70%,transparent),var(--sombra-alta)}100%{box-shadow:0 0 0 14px transparent,var(--sombra)}}
 .pegado{position:sticky;top:calc(64px + var(--alto-barra,76px) + 16px);align-self:start}
 #mapa.mapa-caja{aspect-ratio:auto;height:clamp(420px,calc(100vh - 64px - var(--alto-barra,76px) - 84px),860px);border-radius:var(--r-gran)}
+.km-ti{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--tinta-2);padding:12px 14px;margin-bottom:14px;border:1px dashed var(--linea-2);border-radius:var(--r-peq)}
+.km-ti svg.ico-txt{color:var(--butano);margin-top:.15em}
+.km-ti .enlace-btn{font-size:14px}
 .nota-mapa{font-size:13px;margin-top:10px;display:flex;gap:8px;align-items:center}
 .nota-mapa::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--butano);flex:none}
 
@@ -384,7 +387,10 @@ D.listo.then(() => {
       <h3>Los mejor valorados de ${U.esc(D.zona(f.zona).nombre)} este mes</h3>
       <ol>${top.map(p => `<li><a href="profe.html?id=${p.id}"><span class="rk-n">${p.ranking.puesto}</span>${U.cara(p)}<span style="min-width:0"><b>${U.esc(p.nombre)}</b><small>${p.asig.map(a => D.asig(a).nombre).slice(0, 2).join(' · ')} · ${p.ranking.n} reseñas este mes</small></span><span class="rk-nota"><span>★</span> ${U.coma(p.ranking.nota)}</span></a></li>`).join('')}</ol>
       <p class="suave" style="font-size:12.5px;margin-top:10px">Según las reseñas de las familias de los últimos 30 días. Hace falta un mínimo de 3 reseñas.</p></section>` : '';
-    $('#lista').innerHTML = aviso + ranking + (res.length
+    // Si no sabemos dónde está la familia, en vez de km «del centro» se le ofrece verlos desde donde está
+    const refAhora = U.refKm(f.zona), sabeDonde = refAhora && U.ciudadDeRef(refAhora) === f.ciudad;
+    const pideKm = res.some(p => p.zona) && !sabeDonde ? `<p class="km-ti">${U.icono('pin')}<span>¿A cuántos km está cada profe de ti? <button type="button" class="enlace-btn" data-km-ubicacion>Usa tu ubicación</button> o elige tu barrio en «Cerca de».</span></p>` : '';
+    $('#lista').innerHTML = aviso + ranking + pideKm + (res.length
       ? res.map(p => U.tarjetaProfe(p, f.zona || (typeof desde() === 'string' ? desde() : ''), f.ciudad)).join('')
       : `<div class="hoja vacio"><div class="radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div><h3>Nadie con esos filtros… todavía</h3><p class="suave" style="margin:10px auto 18px;max-width:440px">Prueba a quitar algún filtro. Si quieres, te avisamos cuando llegue un profe así a tu barrio.</p>
         ${chips.length ? `<div class="quitar-uno">${chips.map(([k, t]) => `<button type="button" data-quitar="${k}" aria-label="Quitar el filtro ${U.esc(t)}">${U.esc(t)} <span aria-hidden="true">×</span></button>`).join('')}</div>` : ''}
@@ -409,6 +415,13 @@ D.listo.then(() => {
     resumenFiltros();
   }
   $('#lista').addEventListener('click', e => { const b = e.target.closest('[data-quitar]'); if (b) quitarUno(b.dataset.quitar); });
+  // «Usa tu ubicación» de la lista: solo para los km (no cambia los filtros). La ubicación se queda en este navegador.
+  $('#lista').addEventListener('click', async e => {
+    const b = e.target.closest('[data-km-ubicacion]'); if (!b) return;
+    b.disabled = true; b.textContent = 'Buscando dónde estás…';
+    try { const u = await U.usarUbicacion(); U.tostada(u.zona ? 'Listo: los km son desde donde estás, en línea recta y aproximados' : 'Aún no tenemos zonas cerca de ti'); pintar(); }
+    catch (err) { U.tostada(err.message); b.disabled = false; b.textContent = 'Usa tu ubicación'; }
+  });
 
   $('#asig').onchange = e => { f.asig = e.target.value; pintar(); };
   // Si se borra la barra de búsqueda, se quita también lo que buscaba por nombre o tema
@@ -475,6 +488,9 @@ D.listo.then(() => {
   precioTxt();
   if (U.param('q')) { $('#textoIA').value = U.param('q'); aplicarIA(U.param('q')); } else
   pintar(!!f.zona);
+  // Si ya dio permiso de ubicación otra vez, se coge sola (sin volver a preguntar) para poner los km desde donde está
+  if (!U.miUbicacion() && navigator.permissions && navigator.geolocation) navigator.permissions.query({ name: 'geolocation' })
+    .then(s => { if (s.state === 'granted') return U.usarUbicacion().then(() => pintar()); }).catch(() => {});
 }).catch(e => { console.error(e); U.tostada('Algo ha fallado al cargar. Recarga la página.'); });
 </script>
 </body>
