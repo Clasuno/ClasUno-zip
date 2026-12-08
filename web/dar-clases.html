@@ -124,6 +124,19 @@
 .req p{margin-top:4px}
 .req a{color:var(--butano)}
 @media (prefers-reduced-motion:reduce){.req .ck path{stroke-dashoffset:0}}
+/* Calculadora: interruptor de fundador y lo que llega de cada clase */
+.interruptor{display:inline-flex;gap:10px;align-items:center;font-weight:600;font-size:14px;cursor:pointer;margin-top:16px}
+.interruptor small{display:block;font-weight:500;font-size:12.5px}
+.interruptor input{appearance:none;width:44px;height:26px;border-radius:var(--r-pil);background:var(--papel-2);position:relative;cursor:pointer;transition:background .25s,border-color .25s;margin:0;border:1px solid var(--linea-2);flex:none}
+.interruptor input::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px color-mix(in srgb,var(--sombra-c) 35%,transparent);transition:transform .4s var(--rebote),background .25s}
+.interruptor input:checked{background:var(--butano);border-color:var(--butano)}
+.interruptor input:checked::after{transform:translateX(18px)}
+.interruptor input:focus-visible{outline:2px solid var(--butano);outline-offset:2px}
+.por-clase{margin-top:20px;padding-top:16px;border-top:1px solid var(--linea)}
+.por-clase .etq{margin-bottom:10px}
+#porClase{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+#porClase div{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--linea-2);border-radius:var(--r-peq)}
+#porClase span{font-size:12.5px;color:var(--tinta-2)}#porClase b{font-size:19px;letter-spacing:-.02em}#porClase small{font-size:12px;color:var(--tinta-2)}
 /* Tus condiciones */
 .condiciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
 .cond{padding:22px}
@@ -209,13 +222,16 @@
           <label class="campo"><span>Horas de clase a la semana <b id="tHoras">8 h</b></span><input class="rango" type="range" id="horas" min="1" max="30" value="8"></label>
           <label class="campo"><span>De esas, en grupo de estudio <b id="tGrupo">25 %</b></span><input class="rango" type="range" id="grupo" min="0" max="100" step="25" value="25"></label>
           <p class="ayuda">En los grupos de 3 cobras unas 1,7 veces tu precio por hora.</p>
+          <label class="interruptor" id="fundCalc" hidden><input type="checkbox" id="fund"> <span>Soy profe fundador <small class="suave">5 % desde la primera clase</small></span></label>
+          <div class="por-clase" aria-live="polite"><p class="etq">De cada clase de <span id="pcPrecio">18 €</span> te llega</p><div id="porClase"></div></div>
         </div>
         <div class="hoja resultado aparece" data-anim="der">
           <p class="etq">Lo que te llega al mes cuando ya llevas medio año</p>
           <div class="ganancia-fila"><div class="ganancia" id="ganancia">0 €</div><span class="delta" id="delta" hidden></span></div>
           <p class="suave" id="explica" aria-live="polite"></p>
           <div class="meses aparece" id="meses" aria-hidden="true"></div>
-          <p class="suave nota-calc">Cálculo orientativo con una clase por semana y alumno, 4,3 semanas por mes. La comisión baja sola cuanto más tiempo sigues con cada familia: 15 % las 5 primeras clases, 10 % hasta la 20 y 5 % después.</p>
+          <p class="suave" id="seQueda" style="margin-top:12px;font-size:14px"></p>
+          <p class="suave nota-calc">Cálculo orientativo con una clase por semana y alumno, 4,3 semanas por mes. La comisión baja sola cuanto más tiempo sigues con cada familia: 15 % las 5 primeras clases, 10 % hasta la 20 y 5 % después<span id="notaFund"></span>.</p>
         </div>
       </div>
     </div>
@@ -275,7 +291,10 @@
   const D = window.D, $ = s => document.querySelector(s);
   const eur = n => Math.round(n).toLocaleString('es-ES');
   // Comisión media del mes m (1..6) con una clase por semana y alumno
-  const comMes = m => { let s = 0; for (let c = 1; c <= 4; c++) s += D.comision((m - 1) * 4 + c); return s / 4 / 100; };
+  // Profe fundador (antes de abrir): 5 % desde la primera clase hasta el 30-jun-2027, que cubre los 6 meses del cálculo
+  const fundador = () => $('#fund').checked;
+  const comMes = m => { if (fundador()) return .05; let s = 0; for (let c = 1; c <= 4; c++) s += D.comision((m - 1) * 4 + c); return s / 4 / 100; };
+  const cent = n => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   // La barra deslizante se rellena en verde hasta el valor elegido
   const relleno = r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100).toFixed(1) + '%');
   // Las 6 barras se crean una vez y luego solo cambian de altura (así crecen con muelle)
@@ -298,12 +317,21 @@
       res.classList.toggle('sube', fin > antes); clearTimeout(tSube); tSube = setTimeout(() => res.classList.remove('sube'), 380);
     }
     antes = fin;
-    $('#explica').textContent = `El primer mes: ${eur(netos[0])} €. Sin cambiar nada, cada mes te queda más porque la comisión baja.`;
+    $('#explica').textContent = fundador() ? `Cada mes, ${eur(netos[0])} €: como fundador pagas el 5 % desde la primera clase.` : `El primer mes: ${eur(netos[0])} €. Sin cambiar nada, cada mes te queda más porque la comisión baja.`;
+    if (fundador()) delta.hidden = true;
+    // Transparencia: lo que llega de cada clase y lo que se queda ClasUno
+    $('#pcPrecio').textContent = precio + ' €';
+    $('#porClase').innerHTML = (fundador() ? [['Desde la 1ª clase', 5]] : [['Clases 1 a 5', 15], ['De la 6 a la 20', 10], ['Desde la 21', 5]])
+      .map(([t, c]) => `<div><span>${t}</span><b>${cent(precio * (1 - c / 100))} €</b><small>${c} %</small></div>`).join('');
+    $('#seQueda').textContent = `ClasUno se queda ${fundador() ? eur(brutoMes - netos[0]) + ' € al mes' : eur(brutoMes - netos[0]) + ' € el primer mes y ' + eur(brutoMes - netos[5]) + ' € el sexto'}, de ${eur(brutoMes)} € que pagan tus familias. Sin cuotas ni nada más.`;
     // Altura de cada barra: desde un suelo para que se note cómo sube mes a mes
     const max = Math.max(...netos), suelo = Math.min(...netos) * .6;
     [...$('#meses').children].forEach((col, i) => { col.querySelector('i').style.height = (max > suelo ? 12 + (netos[i] - suelo) / (max - suelo) * 46 : 30).toFixed(1) + '%'; U.contar(col.querySelector('b'), Math.round(netos[i]), 600); });
   };
-  ['precio', 'horas', 'grupo'].forEach(id => $('#' + id).oninput = pintar); pintar();
+  ['precio', 'horas', 'grupo'].forEach(id => $('#' + id).oninput = pintar);
+  $('#fund').onchange = pintar;
+  if (window.LANZA && Date.now() < LANZA.APERTURA) { $('#fundCalc').hidden = false; $('#notaFund').textContent = ' (los profes fundadores, 5 % desde la primera hasta el 30 de junio de 2027)'; }
+  pintar();
   // Antes de abrir: la banda de profe fundador (con la fecha de apertura de LANZA)
   if (window.LANZA && Date.now() < LANZA.APERTURA) { $('#fFecha').textContent = LANZA.fecha; $('#bandaFundador').hidden = false; }
 })();

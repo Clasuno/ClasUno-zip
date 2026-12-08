@@ -992,6 +992,7 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
 @media (prefers-reduced-motion:reduce){
   .raton i{animation:none}
 }
+.plan-cuenta{margin-top:14px;padding-top:14px;border-top:1px solid var(--linea);font-size:14px;color:var(--tinta-2)}.plan-cuenta a{color:var(--butano)}
 </style>
 </head>
 <body>
@@ -1496,6 +1497,7 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
           <p class="suave" style="font-size:14px" id="pResumen"></p>
           <button class="boton sec peq" type="button" id="pIcs">Añadir a mi calendario</button>
         </div>
+        <p class="plan-cuenta" id="planCuenta">Con la <a href="entrar.html?alta=familia">cuenta de la familia</a> (gratis) apuntas sus exámenes, el plan se va marcando día a día y en tu panel ves «Hoy toca…». Y si tiene profe, sus clases entran solas en el plan.</p>
       </div>
     </div>
   </section>
@@ -2018,6 +2020,8 @@ D.listo.then(() => {
 })();
 </script>
 <script>
+// Plan de estudio: con sesión, el enlace lleva a su plan del panel
+if (window.SUPA && SUPA.usuario && SUPA.usuario()) document.getElementById('planCuenta').innerHTML = 'Tu plan de verdad, con sus exámenes y sus clases, está en <a href="panel.html#plan">Mi panel → Plan de estudio</a>.';
 // «Empieza hoy»: antes del acceso anticipado, la cuenta de familia sirve para reservar antes que nadie
 if (window.LANZA && Date.now() < LANZA.ANTICIPADO) document.getElementById('puertaFamilia').textContent = `Con cuenta reservas desde el ${LANZA.anticipadoCorto}, antes que nadie. Buscar profe ya se puede sin ella.`;
 </script>

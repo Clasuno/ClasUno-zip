@@ -297,6 +297,19 @@ window.Deberes = (() => {
     const r = res.resultado;
     if (!r.es_tarea) { cont.innerHTML = `<div class="hoja cx-vacio"><h3>Eso no parecen deberes</h3><p class="suave">${esc(r.mensaje || 'Haz una foto a la hoja de ejercicios, con buena luz y de frente.')}</p></div>`; return { abrir() {} }; }
     const { n, b, mal } = cuenta(r);
+    // Siguientes pasos, sin ventanas: el plan hasta el examen, la cuenta de la familia y, en Primaria, los juegos de Uno
+    const siguientes = r => {
+      const conCuenta = !!(window.SUPA && SUPA.usuario && SUPA.usuario());
+      const nPrim = (/(\d)º\s*Primaria/i.exec(r.curso || '') || [])[1];
+      const pasos = [
+        conCuenta
+          ? ['panel.html#plan', 'Plan hasta el examen', 'Apunta la fecha y te repartimos el estudio día a día, con un simulacro y el repaso de la víspera.']
+          : ['index.html#plan', 'Plan hasta el examen, gratis', 'Pon la fecha del examen y te repartimos el estudio día a día. Sin cuenta.'],
+        conCuenta ? null : ['entrar.html?alta=familia', 'La cuenta de la familia', 'Apuntas sus exámenes, el plan se va marcando día a día y, con profe, recibes el informe de cada clase. Gratis.'],
+        nPrim ? [`juegos.html?curso=${nPrim}${['mat', 'len', 'ing'].includes(r.asig_id) ? '&asig=' + r.asig_id : ''}`, 'Practicar jugando', `Los juegos de Uno para ${nPrim}º de Primaria: mates, lengua, inglés y ciencias. Gratis y sin cuenta.`] : null
+      ].filter(Boolean);
+      return `<section class="cx-siguiente"><p class="cx-sig-t">Y ahora</p><div>${pasos.map(([href, t, d]) => `<a class="hoja cx-sig" href="${href}"><b>${esc(t)} <span aria-hidden="true">→</span></b><span>${esc(d)}</span></a>`).join('')}</div></section>`;
+    };
     const primeroMal = (r.ejercicios.find(e => e.estado !== 'bien') || {}).numero;
     const familia = r.para_la_familia || '';
     cont.innerHTML = `
@@ -321,7 +334,8 @@ window.Deberes = (() => {
           <div class="cx-fila-resp"><input class="entrada" placeholder="Tu resultado" aria-label="Tu resultado del ejercicio ${i + 1}" autocomplete="off" maxlength="200"><button class="boton sec peq">Comprobar</button></div>
           <p class="cx-feedback" role="status"></p><button type="button" class="enlace-btn" data-sol>Ver solución</button><p class="cx-sol" hidden>${esc(p.solucion)}</p></form>`).join('')}</div></section>` : ''}
       ${familia ? `<section class="cx-familia"><div><b>Para la familia</b><p>${esc(familia)}</p></div><button type="button" class="boton sec peq" data-copiar-familia>Copiar para mandarlo</button></section>` : ''}
-      <section class="cx-cta"><div><h3>¿Le cuesta ${esc((r.tipos_error[0] && r.tipos_error[0].tipo || r.tema || 'esto').toLowerCase())}?</h3><p class="suave">Un profe de tu barrio lo trabaja contigo en un par de clases. La primera, a prueba, gratis o con descuento según el profe.</p></div><a class="boton" href="buscar.html${r.asig_id && r.asig_id !== 'otra' ? '?asig=' + esc(r.asig_id) : ''}">Ver profes</a></section>`;
+      <section class="cx-cta"><div><h3>¿Le cuesta ${esc((r.tipos_error[0] && r.tipos_error[0].tipo || r.tema || 'esto').toLowerCase())}?</h3><p class="suave">Un profe de tu barrio lo trabaja contigo en un par de clases. La primera, a prueba, gratis o con descuento según el profe.</p></div><a class="boton" href="buscar.html${r.asig_id && r.asig_id !== 'otra' ? '?asig=' + esc(r.asig_id) : ''}">Ver profes</a></section>
+      ${siguientes(r)}`;
 
     const historiales = {};
     const art = num => cont.querySelector(`.cx-ej[data-ej="${CSS.escape(String(num))}"]`);

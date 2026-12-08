@@ -182,6 +182,13 @@ main{overflow-x:clip}
   .reserva{padding:18px}
 }
 @media (prefers-reduced-motion:reduce){.retrato::before,.retrato::after,.semana.espera,.pasos-res li.ahora::before{animation:none}.ok-dibujo circle,.ok-dibujo path{stroke-dashoffset:0}.pasos-ok li{animation:none}}
+/* Qué pasa después de pedir: sin sorpresas */
+.despues{margin-top:16px;padding-top:14px;border-top:1px solid var(--linea)}
+.despues-t{font-size:13.5px;font-weight:650;margin-bottom:8px}
+.despues ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:d}
+.despues li{counter-increment:d;position:relative;padding-left:28px;font-size:13.5px;line-height:1.45;color:var(--tinta-2)}
+.despues li::before{content:counter(d);position:absolute;left:0;top:0;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--butano-claro);color:var(--butano);border:1px solid color-mix(in srgb,var(--butano) 35%,transparent)}
+.despues-pie{font-size:12.5px;margin-top:10px}.despues-pie a{color:var(--butano)}
 </style>
 </head>
 <body>
@@ -326,6 +333,13 @@ D.listo.then(() => {
       <div class="desglose" id="desglose"></div>
       <button class="boton" type="button" id="pedir" style="width:100%" disabled>Elige un hueco</button>
       <p class="suave" style="font-size:12.5px;margin-top:12px">No se cobra nada hasta que ${nom} acepta. Cancelación gratis hasta 24 h antes.</p>
+      <div class="despues"><p class="despues-t">Qué pasa después de pedir</p>
+        <ol>
+          <li>${nom} recibe tu solicitud y la acepta o te propone otra hora. Lo ves en tu panel.</li>
+          <li>${p.modo === 'online' ? 'El día de la clase te sale «Entrar a la clase» en tu panel: vídeo y pizarra, sin instalar nada.' : p.modo === 'ambas' ? 'En persona, el sitio lo acordáis por mensaje. Online, el día de la clase te sale «Entrar a la clase» en tu panel.' : 'El sitio de la clase lo acordáis por mensaje. Tu dirección no se publica nunca.'}</li>
+          <li>Al acabar, te llega el resumen: qué ha ido bien, qué cuesta y qué toca después.</li>
+        </ol>
+        <p class="suave despues-pie"><a href="como-se-paga.html">Precios, pagos y cancelaciones</a></p></div>
       </div>
     </aside>
   </section>`;

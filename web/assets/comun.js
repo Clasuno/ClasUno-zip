@@ -215,10 +215,16 @@
     const fuera = z && ciudadCtx && z.ciudad !== ciudadCtx;
     const lugar = fuera ? `Online, desde ${D.ciudad(z.ciudad).nombre}` : z ? `${D.lugar(p.zona, ciudadCtx || ciudadDeRef(ref))}${dist ? ` · ${dist}` : ''}` : 'Online';
     const fav = favs().includes(p.id);
+    // Para comparar de un vistazo: qué enseña, a qué cursos y qué días tiene hueco
+    const asigTxt = (p.asig || []).map(a => D.asig(a) && D.asig(a).nombre).filter(Boolean).join(' · ');
+    const nivs = (p.niveles || []).filter(Boolean), nivTxt = nivs.length > 1 ? nivs.slice(0, -1).join(', ') + ' y ' + nivs[nivs.length - 1] : nivs.join('');
+    const DN = { L: 'lun', M: 'mar', X: 'mié', J: 'jue', V: 'vie', S: 'sáb', D: 'dom' };
+    const dias = Object.keys(DN).filter(d => (p.libre || []).some(x => x[0] === d));
     return `<article class="hoja tarjeta-profe" data-id="${p.id}">
       ${cara(p)}
       <div>
         <h3><a class="enlace-tarjeta" href="profe.html?id=${p.id}" style="text-decoration:none">${p.nombre}</a></h3>
+        ${asigTxt ? `<p class="tp-que">${esc(asigTxt)}${nivTxt ? `<span> · ${esc(nivTxt)}</span>` : ''}</p>` : ''}
         <p class="suave" style="font-size:14px">${p.estudios}</p>
         <p style="font-size:15px;margin-top:6px">${p.corta}</p>
         <p style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
@@ -228,7 +234,7 @@
           ${(p.niveles || []).includes('Primaria') ? '<span class="etiqueta kids">Kids · Primaria</span>' : ''}
           ${window.D && D.primera && D.primera(p).etiqueta ? `<span class="etiqueta ok">${D.primera(p).etiqueta}</span>` : ''}
           ${p.grupos ? '<span class="etiqueta naranja">Grupos de estudio</span>' : ''}
-          ${p.completo ? '<span class="etiqueta">Sin huecos ahora</span>' : ''}
+          ${p.completo ? '<span class="etiqueta">Sin huecos ahora</span>' : dias.length ? `<span class="etiqueta" title="Días con huecos libres en su horario">${icono('calendario')} Huecos: ${dias.map(d => DN[d]).join(' · ')}</span>` : ''}
         </p>
         <p class="acciones-tarjeta">
           <a class="boton peq" href="profe.html?id=${p.id}">Ver perfil</a>

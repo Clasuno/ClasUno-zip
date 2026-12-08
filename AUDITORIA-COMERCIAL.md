@@ -118,3 +118,17 @@ Detalle de cada función en el apartado 4.
 - **Comprobado:** en el ordenador y en el móvil, sin errores en la consola. El borrador de «Crear cuenta» se ha probado guardando, recargando y con «Empezar de cero».
 
 **No se ha tocado:** ninguna promesa de la tabla del apartado 1, ni los campos obligatorios de crear cuenta (el curso de cada hijo y los apellidos siguen siendo obligatorios: es decisión vuestra).
+
+## Fase 2 · Hecho (8-dic-2026): captación
+- **Tarjetas del buscador, para comparar de un vistazo:** además de foto, precio, zona y km, modalidad, primera clase, reseñas y sello de comprobado, ahora dicen **qué asignaturas y cursos da** y **qué días tiene hueco** («Huecos: lun · mié · jue», sacado de su horario real). Archivo: `assets/comun.js` (`U.tarjetaProfe`), así que sale igual en el buscador, en la portada y en el panel.
+- **Ficha del profe, «Qué pasa después de pedir»:** tres pasos junto al botón: el profe acepta o propone otra hora; dónde es la clase (el sitio por mensaje, o «Entrar a la clase» si es online); y el resumen al acabar. Enlaza a precios, pagos y cancelaciones. Se adapta a si el profe da clase en persona, online o las dos. Archivo: `profe.html`.
+- **Corrector de deberes, «Y ahora»:** al terminar de corregir, además de «Ver profes» (ya estaba), salen el plan de estudio hasta el examen (gratis y sin cuenta), la cuenta de la familia (qué aporta, sin prometer que guarda las correcciones, porque no lo hace) y, si la hoja es de Primaria, los juegos de Uno de ese curso. Sin ventanas emergentes. Con sesión, lleva a su plan del panel. Archivo: `assets/deberes.js`.
+- **Plan de estudio de la portada:** debajo, qué añade la cuenta (exámenes apuntados, el plan que se va marcando, «Hoy toca…» y las clases de su profe dentro del plan). Con sesión, lleva a su plan.
+- **Calculadora de «Dar clases»:**
+  - Hasta la apertura, un interruptor **«Soy profe fundador»** (5 % desde la primera clase).
+  - **Lo que le llega de cada clase** a su precio: 15,30 / 16,20 / 17,10 € en una clase de 18 €.
+  - **Lo que se queda ClasUno** al mes, en euros, de lo que pagan sus familias.
+  - No se compara con otras webs por su nombre (lo pide `COMPETENCIA.md`: antes, que lo revise el gestor).
+- **Comprobado:** buscador, ficha, corrector (con la hoja de ejemplo), plan y calculadora, sin errores en la consola.
+
+**Queda para más adelante:** guardar las correcciones del corrector en la cuenta. Hoy las fotos y los resultados no se guardan (lo promete la web: «se corrigen y se borran»); guardarlos necesitaría una tabla nueva en Supabase y cambiar ese texto. Decisión vuestra.
