@@ -1,4 +1,4 @@
-# ClasUno · Diseño y estructura (v5, 8-dic-2026)
+# ClasUno · Diseño y estructura (v6, 8-dic-2026)
 
 Este documento recoge cómo está organizada la web y las piezas comunes del diseño. Antes de inventar un estilo nuevo en una página, mira si ya existe aquí.
 
@@ -54,6 +54,8 @@ En el móvil, las tarjetas de «Qué es», los 4 pasos y las funciones de la cla
 - **Redondeos:** `--r-xs` … `--r-gran` y `--r-pil`.
 - **Sombras:** `--filo`, `--sombra` y `--sombra-alta`.
 - **Tiempos:** `--dur-1` (pasar el ratón), `--dur-2` (abrir y cerrar) y `--dur-3` (apariciones).
+- **Letra del texto** (no títulos): `--txt-xs` 12,5 · `--txt-s` 13,5 · `--txt` 15 · `--txt-m` 16 · `--txt-l` 18 px. Hoy hay unos 130 tamaños distintos sueltos por las páginas; lo nuevo se escribe con estas variables y lo viejo se va pasando poco a poco.
+- **`--corazon`:** el rojo de «♥ Guardado».
 
 **Piezas comunes:**
 
@@ -71,11 +73,30 @@ En el móvil, las tarjetas de «Qué es», los 4 pasos y las funciones de la cla
 | `.etiqueta`, `.pildora` | Etiquetas pequeñas. |
 | `dialog`, `.tostada`, `.error` | Ventanas, avisos breves y errores. |
 | `.lista-app`, `.lista-app-tit` | Listas tipo app (hoja «Más», sin conexión). |
+| `U.tarjetaProfe(p, zona, ciudad, { comparar })` | Tarjeta del profe (buscador, panel, vista previa). Arriba: nombre, asignaturas y cursos; luego estudios (y años dando clase, si los puso), su frase, una línea de datos con iconos (`.tp-datos`: dónde, modalidad, huecos, cuánto tarda en responder) y solo los sellos que destacan (`.tp-sellos`). Con `comparar: true` sale la casilla «Comparar». |
+| `.vacio-caja` (+ `.izq`, `.plano`) | Estado vacío: icono (`.vacio-ico`), título, una frase y siempre un siguiente paso (`p.acc`). En el panel se pinta con `cajaVacia(icono, título, texto, botones)`. |
+| `U.falloCarga('#sitio')` | Si fallan los datos de una página: aviso en la propia página con «Reintentar» e «Ir al inicio» (buscador, ficha, grupos y panel). |
+| `.acordeon` | Preguntas frecuentes con `<details>` (Ayuda y Cómo se paga). |
 
 **Movimiento:**
 - `.aparece`, `data-palabras` y `data-descifra` funcionan con `assets/movimiento.js`.
 - Desde la v5 las apariciones son más cortas (0,6–0,75 s) y con menos desplazamiento y desenfoque. El cambio entre páginas dura 0,4 s y no lleva desenfoque.
 - Con «reducir movimiento» no se anima nada.
+
+## Buscador y ficha del profe (v6)
+- **Buscador:** los filtros puestos salen como píldoras encima de la lista y se quitan de uno en uno. **Comparar:** casilla en cada tarjeta, hasta 3 profes; una bandeja abajo (en el móvil lleva también el botón del plano) abre una tabla con sus datos de verdad: precio, primera clase, valoración, clases dadas, experiencia (si la ponen), asignaturas, cursos, modalidad, dónde, huecos, tiempo de respuesta, grupos y estudios. Se marca «mejor» solo en precio, nota y clases, y solo si hay diferencia. La elección se guarda mientras dura la pestaña.
+- **Ficha:** índice de apartados debajo de las cifras (Sobre · Comprobado · Qué enseña · Dónde · Reseñas · Pedir clase). «Volver a la búsqueda» lleva a la misma búsqueda de antes. En el móvil, retrato pequeño al lado del nombre para que el precio y «Pedir clase» se vean sin bajar.
+
+## Lo que falta unificar (auditoría del 8-dic-2026)
+Se repite con estilos distintos y conviene pasarlo a una sola pieza en `estilo.css`, página a página y probando cada una:
+- **Pestañas y selectores** (unas 13 versiones): `.pestanas` en entrar y grupo, `.adm-pest`, `.segmentado` en buscar y alta-profe, `.seg` en profe y cartel, `.bus-pestanas`, `.ch-asig`, `.rol`, `.segmentado-pf` y `.pl-seg` en el panel, y `.lz-seg`. Lo común debería ser `.conmutador`.
+- **Interruptores:** `.interruptor` en buscar y dar-clases es igual; en el panel el mismo nombre es otra cosa (un botón), y hay un `.interruptor-aj`.
+- **Opciones para elegir:** `.opcion`, `.quien label`, `.vis-opcion` (copiada igual en grupo y grupos), `.tipo`, `.seg-aj`, `.op-primera`, `.cx-modo`, `.lz-op`.
+- **Avisos:** `.aviso-g`, `.aviso-invitado`, `.aviso-kids`, `.aviso-pf`, `.aviso-ia`, `.borrador-aviso`, `.baja`, `.cx-aviso`, `.aviso-lz`.
+- **Tablas:** `.tabla` tiene dos estilos distintos en admin y en Cómo se paga.
+- **Cifras:** `.adm-cifras`, `.dato`, `.est-tile`, `.datos-rapidos`, `.portada-datos`, `.hechos`, `.cifra-lz`.
+- **Otros estados vacíos** que aún no usan `.vacio-caja`: `.adm-vacio`, `.vacio` del buscador (este a propósito, con el radar), `.vacio-g`, `.tablon-vacio`, `.ex-vacio`, `.pl-vacio`, `.ini-vacio`.
+- **Colores sueltos** en las maquetas de la portada (`#3DD598`, `#9CA6A1`…) que repiten variables.
 
 ## Reglas para seguir
 - Una página nueva empieza con `.cab-pagina` y sus apartados con `.seccion` + `.sec-cab`. No se copian en la página los estilos de rejilla, halo o punto del titular: ya están en `estilo.css`.

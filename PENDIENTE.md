@@ -25,6 +25,11 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ## Lo que falta, por orden
 
+### Rediseño v6 (8-dic-2026)
+- [ ] Probar con sesión real (cuentas de prueba) el buscador con «Comparar» y los estados vacíos nuevos del panel (cupones, informes, pagos, mensajes, solicitudes): en local se han probado con los datos de ejemplo.
+- [ ] Unificar las piezas repetidas que quedan (pestañas, interruptores, avisos, tablas, cifras): lista en `DISENO.md` → «Lo que falta unificar».
+- [ ] Pasar poco a poco los tamaños de letra sueltos a `--txt-*`.
+
 ### Rediseño v5 (8-dic-2026)
 - [ ] Probar «Mi panel» con las cuentas de prueba de verdad (familia y profe): el menú lateral nuevo por grupos se ha probado en el panel de ejemplo (`panel.html?probar=0` en local), no con sesión real.
 

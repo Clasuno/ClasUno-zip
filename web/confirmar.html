@@ -112,9 +112,12 @@
     return SUPA.rol() === 'profe' ? 'panel.html?rol=profe' : 'panel.html?nuevo=1';
   }
   function hecho() {
+    // Se calcula una vez (destino() borra la página a la que volver) y queda también un enlace por si el salto no llega
+    const ir = destino();
     caja.innerHTML = `<div class="icono ok">${ICO.ok}</div><h1>${tipo === 'recovery' ? 'Ya puedes cambiarla' : tipo === 'email_change' ? 'Correo cambiado' : '¡Listo!'}</h1>
-      <p class="sub">${tipo === 'recovery' ? 'Te llevamos a Ajustes para que escribas tu contraseña nueva…' : 'Te llevamos a tu panel…'}</p><div class="barra-ir" aria-hidden="true"><i></i></div>`;
-    setTimeout(() => { location.href = destino(); }, 1200);
+      <p class="sub">${tipo === 'recovery' ? 'Te llevamos a Ajustes para que escribas tu contraseña nueva…' : 'Te llevamos a tu panel…'}</p><div class="barra-ir" aria-hidden="true"><i></i></div>
+      <p class="sub" style="margin-top:14px"><a href="${esc(ir)}">Si no pasa nada, entra aquí</a></p>`;
+    setTimeout(() => { location.href = ir; }, 1200);
   }
   // Pedir otro correo de confirmación o escribir el código
   function pedirOtro(motivo) {
