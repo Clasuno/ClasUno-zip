@@ -63,11 +63,6 @@
 .lateral nav [data-v="cupones"]{--ico:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M3.5 7.5A1.5 1.5 0 0 1 5 6h14a1.5 1.5 0 0 1 1.5 1.5V10a2 2 0 0 0 0 4v2.5A1.5 1.5 0 0 1 19 18H5a1.5 1.5 0 0 1-1.5-1.5V14a2 2 0 0 0 0-4z'/><path d='M14.5 6v2M14.5 11v2M14.5 16v2'/></svg>")}
 
 /* Familia / Profe (maqueta): interruptor con una pastilla que se desliza */
-.rol{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border:1px solid var(--linea);border-radius:var(--r-peq);background:var(--papel-2);isolation:isolate}
-.rol::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:var(--r-peq);background:var(--butano);box-shadow:0 6px 18px -8px var(--brillo);transition:transform .5s var(--rebote)}
-.rol:has([data-r="profe"][aria-pressed="true"])::before{transform:translateX(100%)}
-.rol button{border:0;background:transparent;padding:8px;font-weight:650;font-size:14px;color:var(--tinta-2);border-radius:var(--r-peq);transition:color .3s}
-.rol button[aria-pressed="true"]{color:var(--butano-t)}
 
 /* ---------- Vista: entrada al abrir una sección ----------
    ir() pone .recien en la vista nueva: cada bloque sube un poco después del anterior. Al repintar (cada minuto, al marcar algo) no se repite. */
@@ -848,7 +843,7 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
 <body>
 <main class="envoltura panel">
   <aside class="lateral">
-    <div class="rol" id="rol" aria-label="Ver el panel como"><button type="button" data-r="familia">Familia</button><button type="button" data-r="profe">Profe</button></div>
+    <div class="rol selector" id="rol" role="group" aria-label="Ver el panel como"><button type="button" data-r="familia">Familia</button><button type="button" data-r="profe">Profe</button></div>
     <p class="mono suave" style="font-size:11px;margin-top:6px">Ejemplo: cambia de vista para ver el panel de familia y el de profe</p>
     <nav id="menu"></nav>
   </aside>

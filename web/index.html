@@ -78,11 +78,9 @@ main{overflow-x:clip}
 .buscador:focus-within{border-color:color-mix(in srgb,var(--butano) 45%,var(--linea-2));box-shadow:var(--sombra-alta),0 0 0 4px color-mix(in srgb,var(--butano) 13%,transparent)}
 .buscador:focus-within::before{opacity:.9}
 /* Pestañas con una píldora que se desliza a la elegida */
-.bus-pestanas{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;margin:2px 2px 6px;padding:3px;border-radius:var(--r-med);background:color-mix(in srgb,var(--papel) 55%,transparent);border:1px solid var(--linea)}
-.bus-pestanas::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:var(--r-peq);background:var(--hoja-2);border:1px solid var(--linea-2);box-shadow:var(--filo),0 4px 14px -6px color-mix(in srgb,var(--sombra-c) 35%,transparent);transition:transform .45s var(--sal)}
-.bus-pestanas:has(#tabIA[aria-selected="true"])::before{transform:translateX(100%)}
-.bus-pestanas button{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;padding:8px 14px;border-radius:var(--r-peq);font-size:14px;font-weight:600;color:var(--tinta-2);white-space:nowrap;transition:color .25s}
-.bus-pestanas button:hover,.bus-pestanas button[aria-selected="true"]{color:var(--tinta)}
+/* Pestañas del buscador: pieza común .selector; aquí solo el tamaño y los iconos */
+.bus-pestanas{display:inline-grid;margin:2px 2px 6px}
+.bus-pestanas button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;white-space:nowrap}
 .bus-pestanas button[aria-selected="true"] .ico{color:var(--butano)}
 .bus-pestanas .ico{width:16px;height:16px;transition:color .25s}
 /* Los cuatro campos (7-dic-2026): cada uno es una casilla con su icono, que se pone en verde al elegir algo;
@@ -1007,7 +1005,7 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
         <h1 data-palabras>Profes particulares de confianza, <span class="h1-gris">cerca de <span class="nw">casa<i class="punto-marca" aria-hidden="true"></i></span></span></h1>
         <p class="portada-sub aparece" style="--retraso:.45s">Para Primaria, ESO, Bachillerato y universidad. <b>Conocemos a cada profe en persona</b>, no hay cuotas y cada profe elige cómo es tu primera clase: a prueba, gratis o con descuento.</p>
         <div class="buscador borde-vivo aparece" style="--retraso:.6s">
-          <div class="bus-pestanas" role="tablist" aria-label="Cómo quieres buscar">
+          <div class="bus-pestanas selector" role="tablist" aria-label="Cómo quieres buscar">
             <button type="button" role="tab" id="tabCampos" aria-selected="true" aria-controls="fBus"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Buscar profe</button>
             <button type="button" role="tab" id="tabIA" aria-selected="false" aria-controls="fIA"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/></svg>Con tus palabras</button>
           </div>

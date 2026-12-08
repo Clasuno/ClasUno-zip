@@ -29,13 +29,9 @@
 .etiqueta.priv{background:var(--butano-claro);border-color:transparent;color:var(--butano)}
 .cab-acciones{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 /* Pestañas: una píldora que se desliza hasta la elegida */
-.pestanas{position:relative;display:flex;gap:2px;margin-bottom:26px;overflow-x:auto;scrollbar-width:none;padding:4px;border:1px solid var(--linea);border-radius:var(--r-pil);background:var(--papel-2);width:max-content;max-width:100%;isolation:isolate}
-.pestanas::-webkit-scrollbar{display:none}
-.pestanas button{position:relative;z-index:1;border:0;background:transparent;padding:9px 18px;font-weight:600;font-size:15px;color:var(--tinta-2);border-radius:var(--r-pil);white-space:nowrap;display:flex;gap:7px;align-items:center;transition:color .25s}
-.pestanas button:hover{color:var(--tinta)}
-.pestanas button[aria-selected="true"]{color:var(--placa-t)}
-.pestanas .indicador{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:var(--w,0);transform:translateX(var(--x,0));border-radius:var(--r-pil);background:var(--placa);box-shadow:0 6px 18px -6px color-mix(in srgb,var(--sombra-c) 60%,transparent)}
-.pestanas .num{background:var(--butano);color:var(--butano-t);border-radius:var(--r-pil);font-size:11.5px;padding:0 7px;line-height:18px;animation:numSale .5s var(--rebote)}
+.pestanas{margin-bottom:26px}
+.pestanas .num{animation:numSale .5s var(--rebote)}
+@media (max-width:440px){.pestanas{width:100%}.pestanas button{flex:1 1 auto;justify-content:center;padding:9px 8px;font-size:14px}}
 @keyframes numSale{from{transform:scale(0)}}
 .vista-g{padding-bottom:70px}
 .vista-g.entra{animation:entraG .55s var(--sal)}
@@ -131,7 +127,7 @@
 .peligro{border-color:color-mix(in srgb,var(--aviso) 40%,var(--linea-2))}
 .vacio-g{padding:80px 0 100px;text-align:center;max-width:560px;margin:0 auto}
 @media (max-width:900px){.cab-g,.resumen,.cal-cont,.ajustes{grid-template-columns:1fr}.cab-acciones{justify-content:flex-start}}
-@media (max-width:520px){.form-grid{grid-template-columns:1fr}.msj-g{max-width:88%}.pestanas button{padding:9px 13px;font-size:14.5px}.cab-acciones>*{flex:1}.chat-g{height:min(600px,calc(100svh - 230px))}}
+@media (max-width:520px){.form-grid{grid-template-columns:1fr}.msj-g{max-width:88%}.cab-acciones>*{flex:1}.chat-g{height:min(600px,calc(100svh - 230px))}}
 @media (prefers-reduced-motion:reduce){.miembro .ava.libre{animation:none}}
 .baja{margin-top:12px}
 </style>
@@ -182,6 +178,15 @@ window.PanelGrupo = (() => {
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pintados = new Set();
   let pestanaAntes = null, mesAntes = null, diaAntes = null, primeraVez = true, indAntes = null;
+  // La píldora de las pestañas se vuelve a medir cuando carga la letra o cambia el ancho (sin animar)
+  function recolocarInd() {
+    const nav = document.querySelector('#app .pestanas'), act = nav && nav.querySelector('[aria-selected="true"]'), ind = nav && nav.querySelector('.indicador');
+    if (!act || !ind) return;
+    ind.style.setProperty('--x', act.offsetLeft + 'px'); ind.style.setProperty('--w', act.offsetWidth + 'px');
+    indAntes = { x: act.offsetLeft, w: act.offsetWidth };
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => recolocarInd()).observe(document.documentElement); else window.addEventListener('resize', recolocarInd);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(recolocarInd);
 
   const profeDe = g => (g.profe && D.profe(g.profe)) || null;
   function precioRef(asig) {
@@ -290,7 +295,7 @@ window.PanelGrupo = (() => {
       </div>
       <div class="cab-acciones">${hueco && (!G.privado || G.codigo) ? `<button class="boton wa" type="button" data-accion="whatsapp">${ICONO_WA} Invitar por WhatsApp</button><button class="boton sec" type="button" data-accion="copiar">Copiar enlace</button>` : ''}</div>
     </section>
-    <nav class="pestanas" role="tablist" aria-label="Secciones del grupo">
+    <nav class="pestanas conmutador" role="tablist" aria-label="Secciones del grupo">
       ${[['resumen', 'Resumen'], ['calendario', 'Calendario'], ['chat', 'Chat'], ['ajustes', 'Ajustes']].map(([k, t]) =>
         `<button type="button" role="tab" data-pestana="${k}" aria-selected="${pestana === k}">${t}${k === 'chat' && noLeidos() ? `<span class="num">${noLeidos()}</span>` : ''}</button>`).join('')}
       <span class="indicador" aria-hidden="true"></span>

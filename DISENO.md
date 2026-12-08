@@ -66,7 +66,7 @@ En el móvil, las tarjetas de «Qué es», los 4 pasos y las funciones de la cla
 | `.boton` (`.sec`, `.peq`, `.placa`, `.rojo` para lo que no tiene vuelta atrás, `.wa` para WhatsApp), `.enlace-btn` | Botones: uno principal por bloque y los demás secundarios. |
 | `.hoja` | Tarjeta. |
 | `label.campo` + `.entrada` | Campos de formulario. Los `<select>` se convierten solos en desplegables en los que se puede escribir. |
-| `.conmutador` | Pestañas en píldora (`role="tablist"`). |
+| `.conmutador` | Pestañas en píldora (`role="tablist"` con `aria-selected`, o botones con `aria-pressed`). Con un `<span class="indicador">` dentro, la píldora se desliza (la página pone `--x` y `--w`). `.num` para el número de avisos. La usan grupo (con indicador), admin y las herramientas gratis de la portada. |
 | `.nav-grupo` / `.nav-menu` | Menú desplegable de la cabecera. |
 | `.carrusel-movil` | En el móvil (hasta 600 px), una rejilla pasa a ser una fila que se desliza. |
 | `.esqueleto`, `.esqueleto-tiles` | Cargando. |
@@ -77,7 +77,7 @@ En el móvil, las tarjetas de «Qué es», los 4 pasos y las funciones de la cla
 | `.vacio-caja` (+ `.izq`, `.plano`) | Estado vacío: icono (`.vacio-ico`), título, una frase y siempre un siguiente paso (`p.acc`). En el panel se pinta con `cajaVacia(icono, título, texto, botones)`. |
 | `U.falloCarga('#sitio')` | Si fallan los datos de una página: aviso en la propia página con «Reintentar» e «Ir al inicio» (buscador, ficha, grupos y panel). |
 | `.acordeon` | Preguntas frecuentes con `<details>` (Ayuda y Cómo se paga). |
-| `.selector` (+ `.grande`) | Elegir una de 2 a 4 opciones con una píldora que se desliza (`aria-pressed` o `aria-selected`). Cuenta sola las opciones. La usan el buscador (Clase), la ficha (duración y dónde), el alta de profe y «Mi perfil» (modalidad). |
+| `.selector` (+ `.grande`) | Elegir una de 2 a 4 opciones con una píldora que se desliza (`aria-pressed` o `aria-selected`). Cuenta sola las opciones. La usan el buscador (Clase), la ficha (duración y dónde), el alta de profe, «Mi perfil» (modalidad), entrar (Entrar / Crear cuenta), la búsqueda de la portada y el cambio Familia / Profe del panel de ejemplo. |
 | `.interruptor`, `.interruptor-aj` | Sí / no. Con casilla (`<label class="interruptor"><input type="checkbox">`), como botón (`<button class="interruptor" role="switch" aria-checked><span>`) o en una lista de ajustes (`.interruptor-aj`). |
 | `.caja-aviso` (+ `.ok`, `.marca`, `.atencion`) | Aviso dentro de la página. `.baja` y `.borrador-aviso` son nombres antiguos que comparten el mismo estilo. (No se llama `.aviso` porque ese nombre ya se usa para otras cosas en el cartel, la portada, el panel y la clase.) |
 | `.vis-opcion` | Tarjeta con casilla para elegir una opción (grupos). |
@@ -94,7 +94,7 @@ En el móvil, las tarjetas de «Qué es», los 4 pasos y las funciones de la cla
 
 ## Lo que falta unificar (auditoría del 8-dic-2026)
 Se repite con estilos distintos y conviene pasarlo a una sola pieza en `estilo.css`, página a página y probando cada una:
-- **Pestañas y selectores:** ya unificados en `.selector` el buscador, la ficha, el alta de profe y «Mi perfil». Quedan `.pestanas` en entrar y grupo, `.adm-pest`, `.seg` del cartel, `.bus-pestanas` y `.ch-asig` de la portada, `.rol` y `.pl-seg` del panel y `.lz-seg`. Las pestañas de verdad (`role="tablist"`) deberían ir con `.conmutador`, y las de elegir una opción, con `.selector`.
+- **Pestañas y selectores:** hecho (8-dic-2026). Van con `.selector` el buscador, la ficha, el alta de profe, «Mi perfil», entrar, la búsqueda de la portada y el panel de ejemplo; con `.conmutador`, grupo, admin y las herramientas de la portada. Se quedan aparte a propósito: `.seg` del cartel (colores de imprenta), `.ch-asig` de la portada (chips de asignaturas), `.pl-seg` del panel (se eligen varios días a la vez) y `.lz-seg` (casillas de radio del aviso de lanzamiento).
 - **Opciones para elegir:** `.opcion`, `.quien label`, `.tipo`, `.seg-aj`, `.op-primera`, `.cx-modo`, `.lz-op` (la común es `.vis-opcion`).
 - **Avisos:** `.aviso-g`, `.aviso-invitado`, `.aviso-kids`, `.aviso-pf`, `.aviso-ia`, `.cx-aviso`, `.aviso-lz` (el común es `.caja-aviso`).
 - **Tablas:** `.tabla` tiene dos estilos distintos en admin y en Cómo se paga.

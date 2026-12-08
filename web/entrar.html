@@ -32,12 +32,6 @@
 .tarjeta-acceso{position:relative;padding:clamp(22px,4.6vw,38px);border-radius:var(--r-gran);box-shadow:var(--sombra-alta)}
 .acceso-col.halo::before{inset:-10% -30% 10%;opacity:.95}
 /* Pestañas: una píldora clara que se desliza de una a otra */
-.pestanas{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:var(--r-pil);border:1px solid var(--linea-2);background:color-mix(in srgb,var(--papel-2) 80%,transparent);margin-bottom:28px;box-shadow:var(--filo)}
-.pestanas::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:var(--r-pil);background:var(--placa);box-shadow:0 6px 20px -8px color-mix(in srgb,var(--tinta) 45%,transparent);transition:transform .55s var(--rebote)}
-.pestanas:has([data-t="alta"][aria-selected="true"])::before{transform:translateX(100%)}
-.pestanas button{position:relative;z-index:1;border:0;background:transparent;padding:11px 10px;border-radius:var(--r-pil);font-weight:600;font-size:15px;letter-spacing:-.01em;color:var(--tinta-2);transition:color .35s var(--sal)}
-.pestanas button:hover{color:var(--tinta)}
-.pestanas button[aria-selected="true"]{color:var(--placa-t)}
 /* Cambio de modo: el formulario nuevo entra desenfocado y se enfoca */
 .tarjeta-acceso form:not([hidden]){animation:entraModo .6s var(--sal) both}
 @keyframes entraModo{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(8px)}}
@@ -116,6 +110,7 @@
 @media (max-width:480px){.dos,.quien{grid-template-columns:1fr}.hijo{grid-template-columns:1fr 1fr}.hijo .quitar{grid-column:1/-1;width:100%}.tarjeta-acceso{border-radius:var(--r-gran)}.olvido{text-align:left}}
 @media (prefers-reduced-motion:reduce){.sobre svg :is(path,rect){stroke-dashoffset:0}}
 .borrador-aviso{margin:14px 0 0;padding:10px 14px;font-size:14px}
+.pestanas{margin-bottom:28px}
 </style>
 </head>
 <body>
@@ -125,7 +120,7 @@
       <span class="pildora"><span class="punto-vivo" aria-hidden="true"></span>Una cuenta para toda la familia</span>
     </div>
     <div class="hoja tarjeta-acceso aparece" data-anim="escala" data-sin-foco>
-      <div class="pestanas" role="tablist">
+      <div class="pestanas selector grande" role="tablist" aria-label="Entrar o crear cuenta">
         <button type="button" role="tab" aria-selected="true" data-t="entrar">Entrar</button>
         <button type="button" role="tab" aria-selected="false" data-t="alta">Crear cuenta</button>
       </div>
