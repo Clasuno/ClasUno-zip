@@ -123,13 +123,6 @@ main{overflow-x:clip}
 .paso-t.hecho i{background:var(--butano);border-color:var(--butano);color:var(--butano-t)}
 .paso-t .suave{font-weight:400}
 .tipos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tipo{position:relative;border:1px solid var(--linea-2);border-radius:var(--r-med);padding:11px 12px 11px 34px;text-align:left;background:var(--papel-2);transition:border-color .25s,background .25s,transform .3s var(--sal),box-shadow .3s}
-.tipo::before{content:"";position:absolute;left:12px;top:14px;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--linea-2);transition:border-color .2s,box-shadow .3s var(--rebote),background .2s}
-.tipo:hover:not([disabled]){border-color:color-mix(in srgb,var(--tinta) 30%,var(--linea-2));transform:translateY(-1px)}
-.tipo b{display:block;font-size:14.5px;letter-spacing:-.01em}
-.tipo small{color:var(--tinta-2);font-size:12px;line-height:1.3;display:block;margin-top:2px}
-.tipo[aria-pressed="true"]{border-color:var(--butano);background:color-mix(in srgb,var(--butano) 10%,var(--hoja));box-shadow:0 0 0 3px color-mix(in srgb,var(--butano) 14%,transparent)}
-.tipo[aria-pressed="true"]::before{border-color:var(--butano);background:var(--butano);box-shadow:inset 0 0 0 2.5px var(--hoja)}
 /* Selectores de duración y modalidad: la elegida va en una píldora que se desliza */
 /* Huecos de la semana */
 .semana{display:grid;grid-template-columns:34px repeat(6,1fr);gap:4px;font-size:12px;margin-top:6px;padding:8px;border-radius:var(--r-med);transition:box-shadow .4s}
@@ -348,10 +341,10 @@ D.listo.then(() => {
       <ol class="pasos-res" id="pasosRes" aria-hidden="true"><li data-paso="1" class="hecho">Tipo de clase</li><li data-paso="2" class="hecho">Cómo y cuánto</li><li data-paso="3" class="ahora">Hueco</li></ol>
       <p class="paso-t hecho"><i>1</i>Tipo de clase</p>
       <div class="tipos" id="tipos">
-        ${pr.tipo === 'normal' ? '' : `<button class="tipo" type="button" aria-pressed="true" data-t="prueba"><b>${{ prueba: 'Primera a prueba', descuento: `1ª clase −${pr.pct} %`, gratis: '1ª clase gratis' }[pr.tipo]}</b><small>${{ prueba: '60 min · si no encaja, no pagas', descuento: `60 min · ${precioPrimera()} € en vez de ${p.precio} €`, gratis: '60 min · no se paga' }[pr.tipo]}</small></button>`}
-        <button class="tipo" type="button" aria-pressed="${pr.tipo === 'normal'}" data-t="suelta"><b>Clase suelta</b><small>${p.precio} € la hora</small></button>
-        <button class="tipo" type="button" aria-pressed="false" data-t="bono"><b>Bono de 10</b><small>5 % menos</small></button>
-        ${p.grupos ? `<button class="tipo" type="button" aria-pressed="false" data-t="grupo"><b>Grupo de estudio</b><small>${D.precioGrupo(p.precio, 3)} € por alumno</small></button>` : `<button class="tipo" type="button" disabled style="opacity:.4"><b>Grupo de estudio</b><small>No hace grupos</small></button>`}
+        ${pr.tipo === 'normal' ? '' : `<button class="tipo eleccion peq" type="button" aria-pressed="true" data-t="prueba"><b>${{ prueba: 'Primera a prueba', descuento: `1ª clase −${pr.pct} %`, gratis: '1ª clase gratis' }[pr.tipo]}</b><small>${{ prueba: '60 min · si no encaja, no pagas', descuento: `60 min · ${precioPrimera()} € en vez de ${p.precio} €`, gratis: '60 min · no se paga' }[pr.tipo]}</small></button>`}
+        <button class="tipo eleccion peq" type="button" aria-pressed="${pr.tipo === 'normal'}" data-t="suelta"><b>Clase suelta</b><small>${p.precio} € la hora</small></button>
+        <button class="tipo eleccion peq" type="button" aria-pressed="false" data-t="bono"><b>Bono de 10</b><small>5 % menos</small></button>
+        ${p.grupos ? `<button class="tipo eleccion peq" type="button" aria-pressed="false" data-t="grupo"><b>Grupo de estudio</b><small>${D.precioGrupo(p.precio, 3)} € por alumno</small></button>` : `<button class="tipo eleccion peq" type="button" disabled style="opacity:.4"><b>Grupo de estudio</b><small>No hace grupos</small></button>`}
       </div>
       <p class="paso-t hecho"><i>2</i>Cómo y cuánto</p>
       <label class="campo"><span class="oculto">Duración</span>

@@ -312,12 +312,6 @@ textarea.entrada{min-height:110px;resize:vertical}
 .cx-opciones{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 @container (max-width:460px){.cx-opciones{grid-template-columns:1fr}}
 .cx-modo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.cx-modo input{position:absolute;opacity:0;pointer-events:none}
-.cx-modo span{display:block;border:1px solid var(--linea-2);border-radius:var(--r-med);padding:11px 14px;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s;height:100%}
-.cx-modo b{display:block;font-size:15px}
-.cx-modo small{display:block;color:var(--tinta-2);font-size:13px}
-.cx-modo input:checked+span{border-color:var(--butano);background:var(--butano-claro);box-shadow:inset 0 0 0 1px var(--butano)}
-.cx-modo input:focus-visible+span{outline:2px solid var(--butano);outline-offset:2px}
 .cx-ir-btn{width:100%;margin-top:16px;padding:16px;font-size:17px}
 .cx-estado-txt{margin-top:10px;font-size:15px;min-height:4px}
 .cx-error{color:var(--tomate);font-weight:600}
@@ -354,7 +348,7 @@ textarea.entrada{min-height:110px;resize:vertical}
 .cx-fases li.ok::before{content:"✓";background:var(--butano);border-color:var(--butano);color:var(--butano-t)}
 .cx-fases-t{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:13px;color:var(--tinta-2)}
 .cx-hoja-ayuda{font-size:13px;color:var(--tinta-2);margin-top:10px;text-align:center}
-.cx-aviso{padding:12px 16px;border-radius:var(--r-med);background:color-mix(in srgb,var(--aviso) 13%,var(--hoja));border:1px solid color-mix(in srgb,var(--aviso) 32%,transparent);font-size:14.5px;margin-bottom:14px}
+.cx-aviso{margin-bottom:14px}
 
 /* Resumen */
 .cx-resumen{background:var(--hoja);border:1px solid var(--linea);border-radius:var(--r);box-shadow:var(--sombra);padding:clamp(18px,3cqi,26px)}
@@ -575,10 +569,6 @@ input[type=range]{width:100%;accent-color:var(--butano)}
 .etiqueta.naranja{background:var(--tomate-claro);color:var(--tomate)}
 /* «Tu primera clase» (alta de profe y Mi perfil): U.elegirPrimera */
 .op-primera{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-.op-primera button{text-align:left;padding:11px 13px;border-radius:var(--r-med);border:1px solid var(--linea);background:var(--hoja);color:var(--tinta);font:inherit;font-size:14.5px;font-weight:650;cursor:pointer;transition:border-color .2s,box-shadow .2s,background .2s}
-.op-primera button small{display:block;margin-top:2px;font-size:12.5px;font-weight:450;color:var(--tinta-2)}
-.op-primera button:hover{border-color:var(--tinta-2)}
-.op-primera button[aria-checked="true"]{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--hoja))}
 .pct-primera{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .pct-primera button{padding:6px 12px;border-radius:var(--r-pil);border:1px solid var(--linea);background:var(--hoja);color:var(--tinta);font:inherit;font-size:14px;font-weight:650;cursor:pointer;font-variant-numeric:tabular-nums}
 .pct-primera button[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#04130C}
@@ -659,7 +649,7 @@ input[type=range]{width:100%;accent-color:var(--butano)}
 .vacio-caja.izq>p.acc{justify-content:flex-start}
 
 /* ---------- Aviso dentro de la página (no confundir con .tostada, que se va sola) ----------
-   <p class="caja-aviso">…</p> gris; .caja-aviso.ok en verde de «hecho»; .caja-aviso.marca en el verde de ClasUno; .caja-aviso.atencion en ámbar.
+   <p class="caja-aviso">…</p> gris; .caja-aviso.ok en verde de «hecho»; .caja-aviso.marca en el verde de ClasUno; .caja-aviso.atencion en ámbar; .caja-aviso.kids en el amarillo de Kids.
    .baja (grupos: «tu precio baja») y .borrador-aviso (formulario recuperado) son nombres antiguos de .caja-aviso.ok y .caja-aviso.marca. */
 .caja-aviso,.baja,.borrador-aviso{padding:12px 14px;border-radius:var(--r-med);border:1px solid var(--linea);background:var(--papel-2);font-size:14.5px;line-height:1.5}
 .caja-aviso.ok,.baja{background:color-mix(in srgb,var(--ok) 10%,transparent);border-color:color-mix(in srgb,var(--ok) 28%,transparent)}
@@ -667,17 +657,38 @@ input[type=range]{width:100%;accent-color:var(--butano)}
 .caja-aviso.marca,.borrador-aviso{background:color-mix(in srgb,var(--butano) 9%,transparent);border-color:color-mix(in srgb,var(--butano) 28%,transparent)}
 .caja-aviso.marca .ico-txt,.borrador-aviso .ico-txt{color:var(--butano)}
 .caja-aviso.atencion{background:color-mix(in srgb,var(--aviso) 12%,transparent);border-color:color-mix(in srgb,var(--aviso) 38%,transparent)}
+.caja-aviso.kids{background:color-mix(in srgb,var(--sol) 10%,var(--hoja));border-color:color-mix(in srgb,var(--sol) 35%,var(--linea))}
 .caja-aviso .enlace-btn,.borrador-aviso .enlace-btn{font-size:inherit;margin-left:4px}
 
-/* ---------- Opción para elegir con casilla (tarjeta que se marca) ----------
-   <label class="vis-opcion"><input type="radio" name="…"><span><b>Título</b><small>Explicación</small></span></label> */
-.vis-opcion{display:flex;gap:10px;align-items:flex-start;padding:14px;border:1px solid var(--linea-2);border-radius:var(--r-med);cursor:pointer;background:var(--papel-2);transition:border-color .2s,background .2s,box-shadow .3s,transform .3s var(--sal)}
-.vis-opcion:hover:not(:has(input:disabled)){transform:translateY(-1px)}
-.vis-opcion input{margin-top:3px;accent-color:var(--butano)}
-.vis-opcion b{display:block;font-size:var(--txt)}
-.vis-opcion small{display:block;color:var(--tinta-2);font-size:13px;line-height:1.35;margin-top:3px}
-.vis-opcion:has(input:checked){border-color:var(--butano);background:color-mix(in srgb,var(--butano) 10%,var(--hoja));box-shadow:0 0 0 3px color-mix(in srgb,var(--butano) 14%,transparent)}
-.vis-opcion:has(input:disabled){cursor:default;opacity:.75}
+/* ---------- Opción para elegir (tarjeta con un círculo que se marca) ----------
+   <label class="eleccion"><input type="radio" name="…"><b>Título</b><small>Explicación</small></label>
+   o <button class="eleccion" type="button" aria-pressed="true|false"> (también role="radio" con aria-checked).
+   Con <input type="checkbox"> el círculo es un cuadrado con visto. El input queda oculto pero sigue siendo el del formulario.
+   .eleccion.peq: más compacta (ficha del profe, primera clase). .eleccion.centro: el círculo centrado en alto (con dibujo al lado). .eleccion.kids: en el amarillo de Kids.
+   Antes eran .vis-opcion, .quien label, .tipo, .cx-modo, .op-primera, .seg-aj y .opcion. */
+.eleccion{--e-x:14px;--e-y:15px;--e-tam:18px;position:relative;display:block;width:100%;text-align:left;font:inherit;color:var(--tinta);border:1px solid var(--linea-2);border-radius:var(--r-med);padding:13px 14px 13px 42px;cursor:pointer;background:color-mix(in srgb,var(--papel-2) 70%,var(--hoja));transition:border-color .25s,background .25s,box-shadow .3s,transform .3s var(--sal)}
+.eleccion::before{content:"";position:absolute;left:var(--e-x);top:var(--e-y);width:var(--e-tam);height:var(--e-tam);box-sizing:border-box;border-radius:50%;border:1.5px solid var(--linea-2);background:var(--hoja);transition:border-color .2s,box-shadow .35s var(--rebote),background .2s}
+.eleccion:has(>input[type="checkbox"])::before{border-radius:5px}
+.eleccion:has(>input[type="checkbox"])::after{content:"";position:absolute;left:calc(var(--e-x) + var(--e-tam) / 2 - 2.5px);top:calc(var(--e-y) + var(--e-tam) / 2 - 6px);width:5px;height:9px;border:solid var(--butano-t);border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .3s var(--rebote)}
+.eleccion>input[type="radio"],.eleccion>input[type="checkbox"]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.eleccion b{display:block;font-weight:600;font-size:var(--txt);letter-spacing:-.01em}
+.eleccion small,.eleccion .det{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--tinta-2)}
+.eleccion :is(small,.det,.suave) b{display:inline;font-size:inherit;letter-spacing:0;color:var(--tinta)}
+.eleccion:hover:not([disabled]):not(:has(>input:disabled)){border-color:color-mix(in srgb,var(--tinta) 28%,var(--linea-2));transform:translateY(-1px)}
+.eleccion:is([aria-pressed="true"],[aria-checked="true"],:has(>input:checked)){border-color:var(--butano);background:color-mix(in srgb,var(--butano-claro) 65%,var(--hoja));box-shadow:0 0 0 1px var(--butano),0 12px 30px -18px var(--brillo)}
+.eleccion:is([aria-pressed="true"],[aria-checked="true"],:has(>input[type="radio"]:checked))::before{border-color:var(--butano);background:var(--butano);box-shadow:inset 0 0 0 4px var(--hoja)}
+.eleccion:has(>input[type="checkbox"]:checked)::before{border-color:var(--butano);background:var(--butano)}
+.eleccion:has(>input[type="checkbox"]:checked)::after{transform:rotate(45deg) scale(1)}
+.eleccion:is(:focus-visible,:has(>input:focus-visible)){outline:2px solid var(--butano);outline-offset:2px}
+.eleccion:is([disabled],:has(>input:disabled)){cursor:default;opacity:.7}
+.eleccion.peq{--e-x:12px;--e-y:14px;--e-tam:15px;padding:11px 12px 11px 36px}
+.eleccion.peq:is([aria-pressed="true"],[aria-checked="true"],:has(>input[type="radio"]:checked))::before{box-shadow:inset 0 0 0 3px var(--hoja)}
+.eleccion.peq b{font-size:14.5px}
+.eleccion.peq small{font-size:12.5px;line-height:1.3}
+.eleccion.centro{--e-y:calc(50% - var(--e-tam) / 2)}
+.eleccion.kids{background:color-mix(in srgb,var(--sol) 8%,var(--hoja));border-color:color-mix(in srgb,var(--sol) 40%,var(--linea-2))}
+.eleccion b:has(+.etiqueta){display:inline}
+@media (prefers-reduced-motion:reduce){.eleccion:hover:not([disabled]):not(:has(>input:disabled)){transform:none}}
 
 /* ---------- Visto que se dibuja (al terminar algo bien): <svg class="ok-dibujo" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path d="M20 33l8 8 16-17"/></svg> ---------- */
 .ok-dibujo{width:64px;height:64px;margin-bottom:16px}

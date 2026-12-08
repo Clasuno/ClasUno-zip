@@ -314,7 +314,7 @@ window.Deberes = (() => {
     const primeroMal = (r.ejercicios.find(e => e.estado !== 'bien') || {}).numero;
     const familia = r.para_la_familia || '';
     cont.innerHTML = `
-      ${res.aviso ? `<div class="cx-aviso">${esc(res.aviso)}</div>` : ''}
+      ${res.aviso ? `<div class="caja-aviso atencion cx-aviso">${esc(res.aviso)}</div>` : ''}
       <section class="cx-resumen">
         <div class="cx-res-cab">${anillo(b, n)}
           <div><p class="cx-meta">${res.ia ? '<span class="cx-chip">Corregido</span>' : '<span class="cx-chip ej">Ejemplo</span>'} ${esc(r.asignatura)} · ${esc(r.curso)}${r.tema ? ' · ' + esc(r.tema) : ''}</p>

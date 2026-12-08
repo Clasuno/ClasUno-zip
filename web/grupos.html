@@ -96,7 +96,7 @@ main{overflow-x:clip}
 .invitar{display:flex;gap:8px;margin-top:10px}
 .invitar .wa{flex:1}
 .grupo.invitado{border-color:color-mix(in srgb,var(--butano) 50%,var(--linea-2))}
-.aviso-invitado{display:flex;gap:12px;align-items:center;padding:14px 18px;border-radius:var(--r);background:var(--butano-claro);border:1px solid color-mix(in srgb,var(--butano) 30%,transparent);margin-bottom:18px;font-size:15px;animation:entraTxt .6s var(--sal)}
+.aviso-invitado{display:flex;gap:12px;align-items:center;padding:14px 18px;margin-bottom:18px;font-size:15px;animation:entraTxt .6s var(--sal)}
 .aviso-invitado>span:first-child{animation:saluda 1.6s .4s ease-in-out 2;transform-origin:70% 80%;display:inline-block}
 @keyframes saluda{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(16deg)}40%,80%{transform:rotate(-8deg)}}
 .tablon-vacio{grid-column:1/-1;padding:40px 24px;text-align:center;border:1px dashed var(--linea-2);border-radius:var(--r-gran)}
@@ -188,7 +188,7 @@ main{overflow-x:clip}
         <select class="entrada" id="fAsig" aria-label="Asignatura" style="width:auto"><option value="">Todas las asignaturas</option></select>
       </div>
     </div>
-    <div class="aviso-invitado" id="avisoInvitado" hidden></div>
+    <div class="caja-aviso marca aviso-invitado" id="avisoInvitado" hidden></div>
     <div class="tablon" id="tablon"></div>
     <!-- Invitar a otra familia: así se ve el mensaje en WhatsApp, con la tarjeta del enlace -->
     <div class="hoja invita aparece" id="invita">
@@ -269,8 +269,8 @@ main{overflow-x:clip}
         </div>
         <fieldset class="visibilidad">
           <legend>¿Quién puede unirse?</legend>
-          <label class="vis-opcion"><input type="radio" name="privado" value="0" checked><span><b><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/></svg> Público</b><small>Sale en el tablón y se puede unir cualquier familia.</small></span></label>
-          <label class="vis-opcion"><input type="radio" name="privado" value="1"><span><b><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg> Privado</b><small>No sale en el tablón. Solo entra quien tenga tu enlace de invitación.</small></span></label>
+          <label class="eleccion"><input type="radio" name="privado" value="0" checked><span><b><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/></svg> Público</b><small>Sale en el tablón y se puede unir cualquier familia.</small></span></label>
+          <label class="eleccion"><input type="radio" name="privado" value="1"><span><b><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg> Privado</b><small>No sale en el tablón. Solo entra quien tenga tu enlace de invitación.</small></span></label>
         </fieldset>
         <p class="calc-crear" id="calcCrear"></p>
         <button class="boton" style="margin-top:14px;width:100%" id="btnCrear">Crear grupo</button>

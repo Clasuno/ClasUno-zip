@@ -286,7 +286,7 @@
       const pr = D.primera(est), base = precio ? +precio() || 0 : 0;
       const ej = base && pr.tipo === 'descuento' ? ` Con tu precio, la primera clase saldría a ${(n => (Number.isInteger(n) ? String(n) : n.toFixed(2)).replace('.', ','))(Math.round(base * pr.factor * 100) / 100)} € en vez de ${base} €.` : '';
       nodo.innerHTML = `<div class="op-primera" role="radiogroup" aria-label="Tu primera clase">${Object.entries(D.PRIMERA).map(([k, o]) =>
-          `<button type="button" role="radio" data-primera="${k}" aria-checked="${est.primera === k}"><span>${o.nombre}</span><small>${SUB[k]}</small></button>`).join('')}</div>
+          `<button class="eleccion peq" type="button" role="radio" data-primera="${k}" aria-checked="${est.primera === k}"><b>${o.nombre}</b><small>${SUB[k]}</small></button>`).join('')}</div>
         ${est.primera === 'descuento' ? `<div class="pct-primera" aria-label="Cuánto descuento">${D.PCT_PRIMERA.map(n => `<button type="button" data-pct="${n}" aria-pressed="${pr.pct === n}">−${n} %</button>`).join('')}</div>` : ''}
         <p class="ayuda-primera">${D.PRIMERA[est.primera].ayuda}${ej} La primera clase es siempre de 60 minutos y una sola vez por familia.</p>`;
     };

@@ -79,8 +79,8 @@ En el móvil, las tarjetas de «Qué es», los 4 pasos y las funciones de la cla
 | `.acordeon` | Preguntas frecuentes con `<details>` (Ayuda y Cómo se paga). |
 | `.selector` (+ `.grande`) | Elegir una de 2 a 4 opciones con una píldora que se desliza (`aria-pressed` o `aria-selected`). Cuenta sola las opciones. La usan el buscador (Clase), la ficha (duración y dónde), el alta de profe, «Mi perfil» (modalidad), entrar (Entrar / Crear cuenta), la búsqueda de la portada y el cambio Familia / Profe del panel de ejemplo. |
 | `.interruptor`, `.interruptor-aj` | Sí / no. Con casilla (`<label class="interruptor"><input type="checkbox">`), como botón (`<button class="interruptor" role="switch" aria-checked><span>`) o en una lista de ajustes (`.interruptor-aj`). |
-| `.caja-aviso` (+ `.ok`, `.marca`, `.atencion`) | Aviso dentro de la página. `.baja` y `.borrador-aviso` son nombres antiguos que comparten el mismo estilo. (No se llama `.aviso` porque ese nombre ya se usa para otras cosas en el cartel, la portada, el panel y la clase.) |
-| `.vis-opcion` | Tarjeta con casilla para elegir una opción (grupos). |
+| `.caja-aviso` (+ `.ok`, `.marca`, `.atencion`, `.kids`) | Aviso dentro de la página: gris, verde de «hecho», verde de ClasUno, ámbar o amarillo de Kids. Lo usan también los avisos de grupo (`.aviso-g`), invitación (`.aviso-invitado`), Kids del alta (`.aviso-kids`), revisión del perfil (`.aviso-pf`) y el corrector (`.cx-aviso`), que solo añaden márgenes. `.baja` y `.borrador-aviso` son nombres antiguos que comparten el mismo estilo. (No se llama `.aviso` porque ese nombre ya se usa para otras cosas en el cartel, la portada, el panel y la clase.) |
+| `.eleccion` (+ `.peq`, `.centro`, `.kids`) | Tarjeta para elegir una opción, con un círculo (o un cuadrado con visto si se pueden marcar varias). Vale con `<label>` + `<input>` (radio o casilla, que queda oculto pero sigue en el formulario) o con `<button aria-pressed>` / `role="radio"` + `aria-checked`. La usan entrar y Ajustes (quién eres), la ficha (tipo de clase), el corrector, la primera clase del profe, el alta de profe (Kids y certificado), «Mi perfil» (Kids) y los grupos (público o privado). Sustituye a `.vis-opcion`, `.quien label`, `.tipo`, `.cx-modo`, `.op-primera`, `.seg-aj` y `.opcion`. |
 | `.ok-dibujo` | Visto que se dibuja al terminar algo bien (solicitud enviada, grupo creado). |
 
 **Movimiento:**
@@ -95,8 +95,8 @@ En el móvil, las tarjetas de «Qué es», los 4 pasos y las funciones de la cla
 ## Lo que falta unificar (auditoría del 8-dic-2026)
 Se repite con estilos distintos y conviene pasarlo a una sola pieza en `estilo.css`, página a página y probando cada una:
 - **Pestañas y selectores:** hecho (8-dic-2026). Van con `.selector` el buscador, la ficha, el alta de profe, «Mi perfil», entrar, la búsqueda de la portada y el panel de ejemplo; con `.conmutador`, grupo, admin y las herramientas de la portada. Se quedan aparte a propósito: `.seg` del cartel (colores de imprenta), `.ch-asig` de la portada (chips de asignaturas), `.pl-seg` del panel (se eligen varios días a la vez) y `.lz-seg` (casillas de radio del aviso de lanzamiento).
-- **Opciones para elegir:** `.opcion`, `.quien label`, `.tipo`, `.seg-aj`, `.op-primera`, `.cx-modo`, `.lz-op` (la común es `.vis-opcion`).
-- **Avisos:** `.aviso-g`, `.aviso-invitado`, `.aviso-kids`, `.aviso-pf`, `.aviso-ia`, `.cx-aviso`, `.aviso-lz` (el común es `.caja-aviso`).
+- **Opciones para elegir:** hecho (8-dic-2026), todas con `.eleccion`. Se queda aparte `.lz-op` (el aviso de lanzamiento): no elige nada, son dos botones que llevan a otra página.
+- **Avisos:** hecho (8-dic-2026), con `.caja-aviso`. Se quedan aparte `.aviso-ia` (panel) y `.aviso-lz` (buscador), que son tarjetas destacadas con botón, no avisos.
 - **Tablas:** `.tabla` tiene dos estilos distintos en admin y en Cómo se paga.
 - **Cifras:** `.adm-cifras`, `.dato`, `.est-tile`, `.datos-rapidos`, `.portada-datos`, `.hechos`, `.cifra-lz`.
 - **Otros estados vacíos** que aún no usan `.vacio-caja`: `.adm-vacio`, `.vacio` del buscador (este a propósito, con el radar), `.vacio-g`, `.tablon-vacio`, `.ex-vacio`, `.pl-vacio`, `.ini-vacio`.

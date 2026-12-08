@@ -53,8 +53,8 @@ window.Corrector = (() => {
             <label class="campo"><span>Asignatura</span><select class="entrada" data-c="asig"><option value="">Lo deduce de la hoja</option>${D.ASIG.map(a => `<option value="${a.nombre}">${a.nombre}</option>`).join('')}</select></label>
           </div>
           <div class="cx-modo" role="radiogroup" aria-label="¿Qué necesitas?" data-c="enfoque">
-            <label><input type="radio" name="enfoque" value="corregir" checked><span><b>Corrígemelo</b><small>Ya los he terminado</small></span></label>
-            <label><input type="radio" name="enfoque" value="pistas"><span><b>Solo pistas</b><small>Los estoy haciendo</small></span></label>
+            <label class="eleccion"><input type="radio" name="enfoque" value="corregir" checked><b>Corrígemelo</b><small>Ya los he terminado</small></label>
+            <label class="eleccion"><input type="radio" name="enfoque" value="pistas"><b>Solo pistas</b><small>Los estoy haciendo</small></label>
           </div>
           <button class="boton cx-ir-btn" data-c="corregir">Corregir</button>
           <p class="cx-estado-txt" data-c="estado" role="status"></p>

@@ -123,15 +123,10 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
 .hueco[aria-pressed="true"]{background:var(--butano);border-color:var(--butano);box-shadow:0 0 16px -4px var(--brillo);animation:huecoOn .4s var(--rebote)}
 @keyframes huecoOn{40%{transform:scale(1.18)}}
 /* Opciones (certificado, Kids) */
-.opcion{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--linea-2);border-radius:var(--r-med);padding:15px 16px;cursor:pointer;background:color-mix(in srgb,var(--papel-2) 70%,var(--hoja));transition:border-color .25s,background .25s,box-shadow .35s var(--sal),transform .25s var(--sal)}
-.opcion:hover{border-color:color-mix(in srgb,var(--tinta) 28%,var(--linea-2));transform:translateY(-1px)}
 .opcion+.opcion{margin-top:10px}
-.opcion input{accent-color:var(--butano);width:18px;height:18px;margin-top:3px;flex:none}
-.opcion:has(input:checked){border-color:var(--butano);background:color-mix(in srgb,var(--butano-claro) 60%,var(--hoja));box-shadow:0 0 0 1px var(--butano),0 14px 34px -18px var(--brillo)}
-.aviso-kids{display:flex;gap:10px;align-items:flex-start;margin-top:22px;padding:14px 16px;border-radius:var(--r-med);font-size:14.5px;line-height:1.5;background:color-mix(in srgb,var(--sol) 10%,var(--hoja));border:1px solid color-mix(in srgb,var(--sol) 35%,var(--linea))}
+.aviso-kids{display:flex;gap:10px;align-items:flex-start;margin-top:22px}
 .aviso-kids .etiqueta{flex:none;margin-top:1px}
-.op-kids{background:color-mix(in srgb,var(--sol) 8%,var(--hoja));align-items:center}
-.op-kids input{margin-top:4px}
+.op-kids{display:flex;gap:12px;align-items:center}
 .mini-uno{flex:none;width:56px}
 /* La ficha en vivo: se inclina con el ratón y brilla un momento al cambiar */
 .vista-previa{position:sticky;top:92px}
@@ -231,12 +226,12 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
           <label class="campo"><span>Centro <span class="suave">(opcional)</span></span><input class="entrada" name="centro" placeholder="p. ej. UCM"></label>
           <label class="campo" style="display:flex;gap:10px;align-items:center;margin-top:28px"><input type="checkbox" name="cursando"> <span>Todavía lo estoy cursando</span></label>
         </div>
-        <p class="aviso-kids"><span class="etiqueta kids">Kids</span> <span>Para dar clases <b>ClasUno Kids</b> a niños de Primaria solo hace falta <b>tener 18 años y el título de la ESO</b>. Si es lo que tienes, elige «Graduado en ESO» en titulación; en el paso siguiente marca Kids. <a href="kids.html#jovenes">Más información</a></span></p>
+        <p class="caja-aviso kids aviso-kids"><span class="etiqueta kids">Kids</span> <span>Para dar clases <b>ClasUno Kids</b> a niños de Primaria solo hace falta <b>tener 18 años y el título de la ESO</b>. Si es lo que tienes, elige «Graduado en ESO» en titulación; en el paso siguiente marca Kids. <a href="kids.html#jovenes">Más información</a></span></p>
       </section>
 
       <section class="hoja paso-alta" data-paso="4">
         <h2>Qué enseñas</h2><p class="suave">Elige las asignaturas y los cursos que dominas de verdad.</p>
-        <label class="opcion op-kids" style="margin-top:20px"><input type="checkbox" id="kids"><span class="mini-uno" id="miniUno"></span><span><b>Quiero dar clases ClasUno Kids</b> <span class="etiqueta kids">Kids</span><br><span class="suave">Niños de 1º a 6º de Primaria: deberes, lectura, mates e inglés. Basta con tener 18 años y el título de la ESO. Si das clases de ESO o más, también puedes marcarlo y dar Kids a la vez. Al marcarlo, se marca «Primaria» en los cursos.</span></span></label>
+        <label class="opcion eleccion centro kids op-kids" style="margin-top:20px"><input type="checkbox" id="kids"><span class="mini-uno" id="miniUno"></span><span><b>Quiero dar clases ClasUno Kids</b> <span class="etiqueta kids">Kids</span><br><span class="suave">Niños de 1º a 6º de Primaria: deberes, lectura, mates e inglés. Basta con tener 18 años y el título de la ESO. Si das clases de ESO o más, también puedes marcarlo y dar Kids a la vez. Al marcarlo, se marca «Primaria» en los cursos.</span></span></label>
         <p class="etq-sec">Asignaturas</p>
         <div class="placas" id="asigs"></div>
         <p class="etq-sec">Cursos</p>
@@ -273,8 +268,8 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       <section class="hoja paso-alta" data-paso="7">
         <h2>Lo último</h2><p class="suave">Antes de publicar tu ficha hacemos una videollamada de 15 minutos y revisamos tu certificado. Si ahora no sabes qué marcar, déjalo: te escribimos.</p>
         <p class="etq-sec">Certificado negativo de delitos de naturaleza sexual <span class="opcional">opcional ahora</span></p>
-        <label class="opcion"><input type="radio" name="cert" value="tengo"> <span><b>Ya lo tengo</b><br><span class="suave">Al terminar el alta nos lo mandas a <b>gestion@clasuno.com</b>. Lo revisamos y borramos el correo.</span></span></label>
-        <label class="opcion"><input type="radio" name="cert" value="pedir"> <span><b>Lo pido ahora</b><br><span class="suave">Es gratis y se pide en la sede electrónica del Ministerio de Justicia. Suele llegar al momento.</span></span></label>
+        <label class="opcion eleccion"><input type="radio" name="cert" value="tengo"> <span><b>Ya lo tengo</b><span class="suave">Al terminar el alta nos lo mandas a <b>gestion@clasuno.com</b>. Lo revisamos y borramos el correo.</span></span></label>
+        <label class="opcion eleccion"><input type="radio" name="cert" value="pedir"> <span><b>Lo pido ahora</b><span class="suave">Es gratis y se pide en la sede electrónica del Ministerio de Justicia. Suele llegar al momento.</span></span></label>
         <p class="etq-sec" style="margin-bottom:4px">Videollamada de 15 minutos <span class="opcional">opcional ahora</span></p><p class="suave" style="font-size:14px;margin-bottom:10px">Elige cuándo te viene mejor. Te confirmamos la hora y el enlace por correo.</p>
         <div class="casillas" id="videollamada"></div>
         <label style="display:flex;gap:10px;align-items:flex-start;margin-top:22px"><input type="checkbox" name="terminos" style="margin-top:5px"> <span>Acepto los <a href="legal.html#terminos">términos para profes</a> y la <a href="legal.html#privacidad">política de privacidad</a>.</span></label>

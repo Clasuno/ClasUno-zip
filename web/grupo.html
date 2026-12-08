@@ -92,7 +92,7 @@
 .estado-s.extra{background:color-mix(in srgb,var(--sol) 15%,transparent);color:var(--sol)}
 :root[data-theme="light"] .estado-s.extra{color:var(--aviso)}
 .estado-s.cancelada{background:color-mix(in srgb,var(--aviso) 15%,transparent);color:var(--aviso)}
-.aviso-g{padding:14px 18px;border-radius:var(--r-med);background:var(--papel-2);border:1px solid var(--linea);font-size:14.5px;margin-bottom:16px;line-height:1.45}
+.aviso-g{margin-bottom:16px}
 /* Chat */
 .chat-g{display:flex;flex-direction:column;height:min(640px,72vh);padding:0;overflow:hidden;border-radius:var(--r-gran)}
 .chat-cab{padding:14px 18px;border-bottom:1px solid var(--linea);display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,var(--hoja-2) 80%,transparent)}
@@ -200,7 +200,7 @@ window.PanelGrupo = (() => {
   // Con una sola familia el grupo existe (chat, ajustes, invitar) pero no tiene clases: se reserva de forma individual
   const solo = () => enGrupo() < 2;
   const urlIndividual = () => `buscar.html?asig=${encodeURIComponent(G.asig)}${G.zona ? '&zona=' + encodeURIComponent(G.zona) : ''}`;
-  const avisoSolo = () => `<p class="aviso-g">Ahora mismo solo estás tú en el grupo, así que todavía no hay clases de grupo: empiezan cuando entre otra familia. Mientras tanto puedes reservar una <a href="${urlIndividual()}">clase individual</a> como siempre.</p>`;
+  const avisoSolo = () => `<p class="caja-aviso aviso-g">Ahora mismo solo estás tú en el grupo, así que todavía no hay clases de grupo: empiezan cuando entre otra familia. Mientras tanto puedes reservar una <a href="${urlIndividual()}">clase individual</a> como siempre.</p>`;
   const nombreProfe = () => (profeDe(G) || {}).nombre || (G.profeInfo || {}).nombre || '';
   const enlaceGrupo = () => urlWeb('grupos.html') +
     (G.privado && G.codigo ? '?invitacion=' + encodeURIComponent(G.codigo) : '?grupo=' + encodeURIComponent(G.id));
@@ -347,8 +347,8 @@ window.PanelGrupo = (() => {
     const lista = proximas(6);
     const aviso = solo() ? avisoSolo()
       : !G.dia || G.dia === 'Por decidir'
-      ? `<p class="aviso-g">Aún no hay día fijo para las clases. ${G.gestiona ? 'Elígelo en <a href="#ajustes" data-pestana="ajustes">Ajustes</a> y saldrán aquí cada semana.' : 'Lo elige quien creó el grupo.'}</p>`
-      : !hayProfe() ? '<p class="aviso-g">Las clases empiezan cuando haya profe. Mientras, el calendario enseña cuándo serían, cada semana el mismo día.</p>' : '';
+      ? `<p class="caja-aviso aviso-g">Aún no hay día fijo para las clases. ${G.gestiona ? 'Elígelo en <a href="#ajustes" data-pestana="ajustes">Ajustes</a> y saldrán aquí cada semana.' : 'Lo elige quien creó el grupo.'}</p>`
+      : !hayProfe() ? '<p class="caja-aviso aviso-g">Las clases empiezan cuando haya profe. Mientras, el calendario enseña cuándo serían, cada semana el mismo día.</p>' : '';
     return `<div class="vista-g">${aviso}<div class="cal-cont">
       <div class="hoja cal">
         <div class="cal-cab"><button type="button" data-mes="-1" aria-label="Mes anterior">‹</button><h3>${MESES[m.getMonth()]} ${m.getFullYear()}</h3><button type="button" data-mes="1" aria-label="Mes siguiente">›</button></div>
@@ -425,8 +425,8 @@ window.PanelGrupo = (() => {
         <h3>Ajustes del grupo</h3>
         <p class="suave" style="font-size:14.5px">${puede ? 'Lo que cambies aquí lo verán todas las familias del grupo.' : 'Solo quien creó el grupo (o el profe) puede cambiar los ajustes. Si quieres proponer algo, escríbelo en el chat.'}</p>
         <fieldset class="visibilidad"><legend>¿Quién puede unirse?</legend>
-          <label class="vis-opcion"><input type="radio" name="privado" value="0" ${G.privado ? '' : 'checked'} ${dis}><span><b><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/></svg> Público</b><small>Sale en el tablón y se puede unir cualquier familia.</small></span></label>
-          <label class="vis-opcion"><input type="radio" name="privado" value="1" ${G.privado ? 'checked' : ''} ${dis}><span><b><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg> Privado</b><small>No sale en el tablón. Solo entra quien tenga el enlace de invitación.</small></span></label>
+          <label class="eleccion"><input type="radio" name="privado" value="0" ${G.privado ? '' : 'checked'} ${dis}><span><b><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/></svg> Público</b><small>Sale en el tablón y se puede unir cualquier familia.</small></span></label>
+          <label class="eleccion"><input type="radio" name="privado" value="1" ${G.privado ? 'checked' : ''} ${dis}><span><b><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg> Privado</b><small>No sale en el tablón. Solo entra quien tenga el enlace de invitación.</small></span></label>
         </fieldset>
         <div class="form-grid">
           <label class="campo"><span>Alumnos como mucho</span><select class="entrada" name="plazas" ${dis}>${[2, 3, 4].filter(x => x >= n).map(x => `<option value="${x}" ${x === G.plazas ? 'selected' : ''}>${x}</option>`).join('')}</select></label>

@@ -66,18 +66,8 @@
 @keyframes sacude{0%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
 /* Quién eres: tarjetas que se encienden en verde al elegir */
 .quien{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
-.quien label{position:relative;display:grid;gap:2px;align-content:start;border:1px solid var(--linea-2);border-radius:var(--r-med);padding:14px 14px 14px 44px;cursor:pointer;background:color-mix(in srgb,var(--papel-2) 70%,var(--hoja));transition:border-color .25s,background .25s,box-shadow .35s var(--sal),transform .25s var(--sal)}
-.quien label:hover{border-color:color-mix(in srgb,var(--tinta) 30%,var(--linea-2));transform:translateY(-2px)}
-.quien label::before{content:"";position:absolute;left:15px;top:16px;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--linea-2);transition:border-color .25s,box-shadow .4s var(--rebote),background .25s}
-.quien label:has(input:checked){border-color:var(--butano);background:color-mix(in srgb,var(--butano-claro) 70%,var(--hoja));box-shadow:0 0 0 1px var(--butano),0 12px 30px -16px var(--brillo)}
-.quien label:has(input:checked)::before{border-color:var(--butano);background:var(--butano);box-shadow:inset 0 0 0 4px var(--hoja)}
-.quien label:has(input:focus-visible){outline:2px solid var(--butano);outline-offset:2px}
-.quien input{position:absolute;opacity:0;pointer-events:none}
-.quien b{display:block;font-weight:600;letter-spacing:-.01em}
-.quien .det{display:block;font-size:13px;color:var(--tinta-2)}
 /* ClasUno Kids: ocupa toda la fila, con el amarillo de Kids */
 .quien .quien-kids{grid-column:1/-1;display:flex;gap:12px;align-items:center;background:color-mix(in srgb,var(--sol) 9%,var(--hoja));border-color:color-mix(in srgb,var(--sol) 40%,var(--linea-2))}
-.quien .quien-kids::before{top:50%;margin-top:-9px}
 .quien-kids b i{font-style:normal;background:var(--sol);color:#2A2200;border-radius:var(--r-pil);padding:1px 8px;font-size:13px;margin-left:2px}
 .quien .quien-kids:has(input:checked){background:color-mix(in srgb,var(--k-cielo) 14%,var(--hoja));border-color:var(--k-cielo);box-shadow:0 0 0 1px var(--k-cielo),0 12px 30px -16px var(--k-cielo)}
 .quien .quien-kids:has(input:checked)::before{border-color:var(--k-cielo);background:var(--k-cielo)}
@@ -147,9 +137,9 @@
           <li>Tienes un plan de estudio hasta cada examen</li>
         </ul>
         <div class="quien">
-          <label><input type="radio" name="tipo" value="familia" checked><b>Soy madre, padre o tutor</b><span class="det">Busco profe para mis hijos</span></label>
-          <label><input type="radio" name="tipo" value="alumno"><b>Soy alumno adulto</b><span class="det">Tengo 18 años o más</span></label>
-          <label class="quien-kids"><input type="radio" name="tipo" value="kids"><span class="mini-uno" id="miniUno"></span><span><b>ClasUno <i>Kids</i></b><span class="det">Para niños de Primaria (1º a 6º), con profes jóvenes del barrio</span></span></label>
+          <label class="eleccion"><input type="radio" name="tipo" value="familia" checked><b>Soy madre, padre o tutor</b><span class="det">Busco profe para mis hijos</span></label>
+          <label class="eleccion"><input type="radio" name="tipo" value="alumno"><b>Soy alumno adulto</b><span class="det">Tengo 18 años o más</span></label>
+          <label class="eleccion centro quien-kids"><input type="radio" name="tipo" value="kids"><span class="mini-uno" id="miniUno"></span><span><b>ClasUno <i>Kids</i></b><span class="det">Para niños de Primaria (1º a 6º), con profes jóvenes del barrio</span></span></label>
         </div>
         <a class="quien-profe" href="alta-profe.html"><span><b>¿Das clases?</b><span class="det">El perfil de profe tiene su propia alta, también gratis</span></span><span class="flecha" aria-hidden="true">→</span></a>
         <div class="campos">

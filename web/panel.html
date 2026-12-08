@@ -733,7 +733,7 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
 .casillas-ed{display:flex;flex-wrap:wrap;gap:8px 18px}
 .casilla-ed{display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer}
 .casilla-ed input{accent-color:var(--butano);width:17px;height:17px}
-.aviso-pf{margin-top:12px;font-size:13.5px;padding:10px 12px;border-radius:var(--r-peq);background:color-mix(in srgb,var(--aviso) 12%,transparent);border:1px solid color-mix(in srgb,var(--aviso) 25%,transparent)}
+.aviso-pf{margin-top:12px;font-size:13.5px;padding:10px 12px}
 .horario-ed{display:grid;grid-template-columns:44px repeat(6,1fr);gap:5px;max-width:520px}
 .horario-ed .d,.horario-ed .h{font-size:12px;font-weight:600;color:var(--tinta-2);display:grid;place-items:center}
 .hueco-ed{height:34px;border-radius:var(--r-xs);border:1px solid var(--linea-2);background:var(--papel-2);transition:background .2s,border-color .2s,transform .25s var(--rebote)}
@@ -766,10 +766,7 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
 .fila-aj .entrada{flex:1;min-width:200px}
 .hijo-aj{display:grid;grid-template-columns:1fr 190px auto;gap:8px;margin-top:8px;align-items:center;animation:entraBloque .4s var(--sal)}
 .etq-aj{font-weight:650;font-size:14px;margin-top:16px}
-.seg-aj{display:flex;gap:10px;flex-wrap:wrap}
-.seg-aj label{display:flex;gap:8px;align-items:center;padding:10px 14px;border:1px solid var(--linea-2);border-radius:var(--r-peq);cursor:pointer;font-weight:600;font-size:14.5px;background:var(--papel-2);transition:border-color .2s,background .2s}
-.seg-aj label:has(input:checked){border-color:var(--butano);background:var(--butano-claro);box-shadow:0 0 0 1px var(--butano)}
-.seg-aj input{accent-color:var(--butano)}
+.seg-aj{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 .avisos-aj{display:grid;gap:4px}
 /* Tema: dos muestras (negro y claro) */
 .seg-tema{display:flex;gap:10px;flex-wrap:wrap}
@@ -2253,12 +2250,12 @@ D.listo.then(async () => {
             <label class="campo"><span>Centro <span class="suave">(opcional)</span></span><input class="entrada" name="centro" value="${v(PF.centro)}" maxlength="160"></label>
             <label class="campo"><span>Años dando clase</span><input class="entrada" type="number" name="experiencia" min="0" max="60" value="${v(PF.experiencia)}"></label></div>
           <datalist id="titulaciones">${D.TITULACIONES.map(t => `<option>${v(t)}</option>`).join('')}</datalist>
-          ${e === 'approved' ? '<p class="aviso-pf">Si cambias la titulación o el centro, tu perfil vuelve a revisión hasta que lo comprobemos.</p>' : ''}</section>
+          ${e === 'approved' ? '<p class="caja-aviso atencion aviso-pf">Si cambias la titulación o el centro, tu perfil vuelve a revisión hasta que lo comprobemos.</p>' : ''}</section>
 
         <section class="hoja sec-pf"><h3>Qué enseñas</h3>
           <p class="etq-pf">Asignaturas</p><div class="chips-ed">${D.ASIG.map(a => `<button type="button" class="chip-ed" data-pf-asig="${a.id}" aria-pressed="${PF.asig.includes(a.id)}" style="--c:${a.c}">${a.nombre}</button>`).join('')}</div>
           <p class="etq-pf">Cursos</p><div class="casillas-ed">${casillas(D.NIVELES, PF.niveles, 'data-pf-nivel')}</div>
-          <label class="casilla-ed" style="margin-top:14px;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-med);border:1px solid color-mix(in srgb,var(--sol) 40%,var(--linea));background:color-mix(in srgb,var(--sol) 8%,var(--hoja))"><input type="checkbox" data-pf-kids ${marca(PF.niveles.includes('Primaria'))} style="margin-top:4px"><span><b>Dar también clases ClasUno Kids</b> <span class="etiqueta kids">Kids</span><br><span class="suave" style="font-size:13.5px">Niños de 1º a 6º de Primaria. Puedes darlas además de tus cursos de siempre. Al marcarlo se marca «Primaria».</span></span></label></section>
+          <label class="eleccion kids" style="margin-top:14px"><input type="checkbox" data-pf-kids ${marca(PF.niveles.includes('Primaria'))}><span><b>Dar también clases ClasUno Kids</b> <span class="etiqueta kids">Kids</span><br><span class="suave" style="font-size:13.5px">Niños de 1º a 6º de Primaria. Puedes darlas además de tus cursos de siempre. Al marcarlo se marca «Primaria».</span></span></label></section>
 
         <section class="hoja sec-pf"><h3>Cómo te presentas</h3>
           <label class="campo"><span>Frase de presentación <span class="suave" id="pfCorta">${PF.corta.length}/120</span></span><input class="entrada" name="corta" value="${v(PF.corta)}" maxlength="120"></label>
@@ -2363,7 +2360,7 @@ D.listo.then(async () => {
           <p style="margin-top:12px"><button class="boton sec peq" type="button" data-ir="perfil">Ir a Mi perfil</button></p>
           <hr class="regla" style="margin:18px 0"><p><b>Cobros</b></p><p class="suave" style="margin-top:4px">Los pagos todavía no están activados. Cuando lo estén, conectarás aquí tu cuenta bancaria a través de la pasarela de pago, en su propia página segura. ClasUno nunca te pedirá el número de cuenta por correo ni por chat.</p>`)
       : sec('alumnos', 'Quién da clase', `<form id="ajAlumnos">
-          <div class="seg-aj" role="radiogroup">${[['familia', 'Soy madre, padre o tutor'], ['alumno', 'Soy alumno adulto']].map(([k, t]) => `<label><input type="radio" name="tipo" value="${k}" ${tipo === k ? 'checked' : ''}> ${t}</label>`).join('')}</div>
+          <div class="seg-aj" role="radiogroup">${[['familia', 'Soy madre, padre o tutor'], ['alumno', 'Soy alumno adulto']].map(([k, t]) => `<label class="eleccion"><input type="radio" name="tipo" value="${k}" ${tipo === k ? 'checked' : ''}><b>${t}</b></label>`).join('')}</div>
           <div id="ajHijos" ${tipo === 'alumno' ? 'hidden' : ''}><p class="etq-aj">Tus hijos</p><div id="listaHijos">${hijos.map(filaHijo).join('')}</div>
             <p style="margin-top:10px"><button type="button" class="boton sec peq" id="masHijo">+ Añadir otro hijo</button></p></div>
           <div id="ajAdulto" ${tipo === 'alumno' ? '' : 'hidden'}><label class="campo" style="margin-top:12px"><span>Tu curso</span><select class="entrada" name="cursoAdulto">${tipo === 'alumno' && c.hijos && c.hijos[0] && CURSOS.includes(c.hijos[0].curso) ? '' : '<option value="">Elige…</option>'}${opcCurso(tipo === 'alumno' && c.hijos && c.hijos[0] && c.hijos[0].curso)}</select></label></div>
