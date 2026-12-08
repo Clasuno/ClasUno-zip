@@ -60,8 +60,6 @@ main{overflow-x:clip}
 .datos-rapidos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:clamp(26px,3vw,40px);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
 .datos-rapidos>div{padding:20px 18px 18px 0;position:relative}
 .datos-rapidos>div+div{padding-left:20px;border-left:1px solid var(--linea)}
-.datos-rapidos b{display:block;font-size:clamp(26px,2.6vw,34px);font-weight:650;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.datos-rapidos span{display:block;font-size:13px;color:var(--tinta-2);margin-top:8px;line-height:1.35}
 .datos-rapidos .estrella{color:var(--sol-t)}
 .mejora-ficha b{color:var(--ok)}
 
@@ -288,11 +286,11 @@ D.listo.then(() => {
         </div>
       </div>
       <div class="datos-rapidos" data-escalonado="80">
-        <div><b>${p.nota ? `<span class="estrella">★</span> <span data-contar="${p.nota}" data-decimales="1">${U.coma(p.nota)}</span>` : 'Nuevo'}</b><span>${p.nota ? totalRes + (totalRes === 1 ? ' reseña' : ' reseñas') : 'sin reseñas aún'}</span></div>
-        <div><b data-contar="${p.clases}">${p.clases}</b><span>clases en la web</span></div>
-        ${p.experiencia ? `<div><b><span data-contar="${p.experiencia}">${p.experiencia}</span> ${p.experiencia === 1 ? 'año' : 'años'}</b><span>dando clase, según su perfil</span></div>` : ''}
-        ${p.mejora && p.mejora.alumnos >= 3 ? `<div class="mejora-ficha" title="Media de lo que han cambiado las notas de examen de sus alumnos desde que empezaron con ${U.esc(nom)}, según las notas que apuntan las familias"><b>${p.mejora.media > 0 ? '+' : p.mejora.media < 0 ? '−' : ''}<span data-contar="${Math.abs(p.mejora.media)}" data-decimales="1">${U.coma(Math.abs(p.mejora.media))}</span></b><span>puntos de media en los exámenes de sus alumnos (${p.mejora.alumnos})</span></div>` : ''}
-        <div><b>${z ? U.esc(lugarP) : 'Online'}</b><span>${U.modoTxt(p.modo)}${distTi ? ' · ' + distTi : ''}</span></div>
+        <div class="cifra"><b>${p.nota ? `<span class="estrella">★</span> <span data-contar="${p.nota}" data-decimales="1">${U.coma(p.nota)}</span>` : 'Nuevo'}</b><span>${p.nota ? totalRes + (totalRes === 1 ? ' reseña' : ' reseñas') : 'sin reseñas aún'}</span></div>
+        <div class="cifra"><b data-contar="${p.clases}">${p.clases}</b><span>clases en la web</span></div>
+        ${p.experiencia ? `<div class="cifra"><b><span data-contar="${p.experiencia}">${p.experiencia}</span> ${p.experiencia === 1 ? 'año' : 'años'}</b><span>dando clase, según su perfil</span></div>` : ''}
+        ${p.mejora && p.mejora.alumnos >= 3 ? `<div class="cifra mejora-ficha" title="Media de lo que han cambiado las notas de examen de sus alumnos desde que empezaron con ${U.esc(nom)}, según las notas que apuntan las familias"><b>${p.mejora.media > 0 ? '+' : p.mejora.media < 0 ? '−' : ''}<span data-contar="${Math.abs(p.mejora.media)}" data-decimales="1">${U.coma(Math.abs(p.mejora.media))}</span></b><span>puntos de media en los exámenes de sus alumnos (${p.mejora.alumnos})</span></div>` : ''}
+        <div class="cifra"><b>${z ? U.esc(lugarP) : 'Online'}</b><span>${U.modoTxt(p.modo)}${distTi ? ' · ' + distTi : ''}</span></div>
       </div>
     </div>
   </section>

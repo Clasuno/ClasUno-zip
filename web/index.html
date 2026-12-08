@@ -162,8 +162,6 @@ main{overflow-x:clip}
 .ejemplos button:active{transform:scale(.96)}
 /* Tres datos que cuentan solos */
 .portada-datos{list-style:none;margin:34px 0 0;padding:22px 0 0;border-top:1px solid var(--linea);display:flex;gap:clamp(22px,4vw,48px);flex-wrap:wrap}
-.portada-datos b{display:block;font-size:clamp(26px,2.6vw,34px);font-weight:600;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
-.portada-datos span{display:block;margin-top:6px;font-size:13.5px;color:var(--tinta-2)}
 
 /* La foto, que se inclina con el ratón, con tres fichas de cristal flotando por delante */
 .portada-media{position:relative;aspect-ratio:4/4.75;transform-style:preserve-3d}
@@ -204,7 +202,7 @@ main{overflow-x:clip}
   .portada-media{aspect-ratio:4/4.2}
   .portada-ficha small{display:none}
   .portada-datos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-  .portada-datos span{font-size:12.5px;line-height:1.35}
+.portada-datos .cifra>span{font-size:12.5px}
 }
 
 /* Resultado del asistente */
@@ -1039,9 +1037,9 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
           </form>
         </div>
         <ul class="portada-datos aparece" style="--retraso:.95s">
-          <li><b id="datoAsig">10</b><span>asignaturas</span></li>
-          <li><b id="datoZonas">60</b><span>ciudades de España, y online</span></li>
-          <li><b>0 €</b><span>de cuota, siempre</span></li>
+          <li class="cifra"><b id="datoAsig">10</b><span>asignaturas</span></li>
+          <li class="cifra"><b id="datoZonas">60</b><span>ciudades de España, y online</span></li>
+          <li class="cifra"><b>0 €</b><span>de cuota, siempre</span></li>
         </ul>
       </div>
       <div class="portada-media inclina" data-grados="6">

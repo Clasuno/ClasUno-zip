@@ -75,6 +75,8 @@ En el móvil, las tarjetas de «Qué es», los 4 pasos y las funciones de la cla
 | `.lista-app`, `.lista-app-tit` | Listas tipo app (hoja «Más», sin conexión). |
 | `U.tarjetaProfe(p, zona, ciudad, { comparar })` | Tarjeta del profe (buscador, panel, vista previa). Arriba: nombre, asignaturas y cursos; luego estudios (y años dando clase, si los puso), su frase, una línea de datos con iconos (`.tp-datos`: dónde, modalidad, huecos, cuánto tarda en responder) y solo los sellos que destacan (`.tp-sellos`). Con `comparar: true` sale la casilla «Comparar». |
 | `.vacio-caja` (+ `.izq`, `.plano`) | Estado vacío: icono (`.vacio-ico`), título, una frase y siempre un siguiente paso (`p.acc`). En el panel se pinta con `cajaVacia(icono, título, texto, botones)`. |
+| `.tabla-caja` + `.tabla` | Tabla de datos: cabecera en mayúsculas pequeñas, números alineados, la fila se ilumina al pasar. Admin le añade la cabecera fija; «Cómo se paga», la columna de ClasUno destacada. Aparte, a propósito: `.tabla-comparar` (buscador) y `.mini-tabla` (tarjetas del panel). |
+| `.cifra` | Número grande y debajo qué es (`<b>` + `<span>` o `<small>`). El tamaño, con `--cifra-tam`. La usan la portada, la ficha del profe, admin, las estadísticas del profe y lanzamiento. |
 | `U.falloCarga('#sitio')` | Si fallan los datos de una página: aviso en la propia página con «Reintentar» e «Ir al inicio» (buscador, ficha, grupos y panel). |
 | `.acordeon` | Preguntas frecuentes con `<details>` (Ayuda y Cómo se paga). |
 | `.selector` (+ `.grande`) | Elegir una de 2 a 4 opciones con una píldora que se desliza (`aria-pressed` o `aria-selected`). Cuenta sola las opciones. La usan el buscador (Clase), la ficha (duración y dónde), el alta de profe, «Mi perfil» (modalidad), entrar (Entrar / Crear cuenta), la búsqueda de la portada y el cambio Familia / Profe del panel de ejemplo. |
@@ -97,9 +99,9 @@ Se repite con estilos distintos y conviene pasarlo a una sola pieza en `estilo.c
 - **Pestañas y selectores:** hecho (8-dic-2026). Van con `.selector` el buscador, la ficha, el alta de profe, «Mi perfil», entrar, la búsqueda de la portada y el panel de ejemplo; con `.conmutador`, grupo, admin y las herramientas de la portada. Se quedan aparte a propósito: `.seg` del cartel (colores de imprenta), `.ch-asig` de la portada (chips de asignaturas), `.pl-seg` del panel (se eligen varios días a la vez) y `.lz-seg` (casillas de radio del aviso de lanzamiento).
 - **Opciones para elegir:** hecho (8-dic-2026), todas con `.eleccion`. Se queda aparte `.lz-op` (el aviso de lanzamiento): no elige nada, son dos botones que llevan a otra página.
 - **Avisos:** hecho (8-dic-2026), con `.caja-aviso`. Se quedan aparte `.aviso-ia` (panel) y `.aviso-lz` (buscador), que son tarjetas destacadas con botón, no avisos.
-- **Tablas:** `.tabla` tiene dos estilos distintos en admin y en Cómo se paga.
-- **Cifras:** `.adm-cifras`, `.dato`, `.est-tile`, `.datos-rapidos`, `.portada-datos`, `.hechos`, `.cifra-lz`.
-- **Otros estados vacíos** que aún no usan `.vacio-caja`: `.adm-vacio`, `.vacio` del buscador (este a propósito, con el radar), `.vacio-g`, `.tablon-vacio`, `.ex-vacio`, `.pl-vacio`, `.ini-vacio`.
+- **Tablas:** hecho (8-dic-2026), con `.tabla-caja` y `.tabla`.
+- **Cifras:** hecho (8-dic-2026), con `.cifra`. `.hechos` de la portada se queda aparte: son frases cortas destacadas, no números.
+- **Otros estados vacíos:** hecho (8-dic-2026): admin, grupo, tablón de grupos, exámenes y plan de estudio usan `.vacio-caja`. Se quedan aparte, a propósito, `.vacio` del buscador (con el radar) y `.ini-vacio` del inicio del panel (una línea dentro de una tarjeta, no una caja).
 - **Colores sueltos** en las maquetas de la portada (`#3DD598`, `#9CA6A1`…) que repiten variables.
 
 ## Reglas para seguir

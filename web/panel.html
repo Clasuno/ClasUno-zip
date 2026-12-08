@@ -91,8 +91,6 @@ html.vt-panel::view-transition-group(vista){animation-duration:.32s;animation-ti
 
 /* ---------- Piezas comunes del panel ---------- */
 .tarjetas{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:26px}
-.dato{padding:20px}
-.dato b{display:block;font-size:42px;font-family:var(--serif);font-weight:650;line-height:1;margin-top:6px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .fila-clase{position:relative;display:grid;grid-template-columns:64px 1fr auto;gap:16px;align-items:center;padding:14px 20px;transition:background .2s}
 .fila-clase+.fila-clase{border-top:1px solid var(--linea)}
 .hoja>.fila-clase:hover{background:color-mix(in srgb,var(--tinta) 3%,transparent)}
@@ -331,8 +329,7 @@ button.hoy-c:active{transform:scale(.985)}
 .ex-c.pide-nota{grid-template-columns:minmax(0,1fr);background:linear-gradient(120deg,var(--butano-claro),var(--hoja) 80%);border-color:color-mix(in srgb,var(--butano) 30%,var(--linea))}
 .nota-rapida{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .nota-rapida .entrada{width:96px}
-.ex-vacio{padding:18px 20px;grid-column:1/-1}
-.ex-vacio p{color:var(--tinta-2);font-size:15px}
+.ex-vacio{grid-column:1/-1}
 .ex-lista{container-type:inline-size}
 @container (max-width:740px){.ex-c{grid-template-columns:auto minmax(0,1fr)}.ex-acc{grid-column:1/-1;justify-content:space-between}}
 .prog-notas{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:10px;border-top:1px solid var(--linea);font-size:14px}
@@ -355,10 +352,8 @@ button.hoy-c:active{transform:scale(.985)}
 .est-completo b{font-size:17px;letter-spacing:-.015em}
 .est-completo p{margin-top:4px;font-size:15px;max-width:620px}
 .est-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.est-tile{padding:18px 20px;display:grid;gap:4px;align-content:start}
-.est-tile>span{font-size:13.5px;color:var(--tinta-2)}
-.est-tile b{font-size:40px;font-family:var(--serif);font-weight:650;letter-spacing:-.05em;line-height:1.05;font-variant-numeric:tabular-nums}
-.est-tile small{font-size:13px;color:var(--tinta-2)}
+.est-tile{--cifra-tam:40px;padding:18px 20px;display:grid;gap:4px;align-content:start}
+.est-tile>span{margin:0 0 4px;font-size:13.5px}
 .est-conv{margin:14px 0 0;font-size:16px}
 .est-conv b{color:var(--butano)}
 .est-graf{padding:20px 22px;margin-top:16px}
@@ -525,7 +520,7 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
 /* ---------- Plan de estudio (vista) ---------- */
 .pl-intro{margin:-10px 0 22px;max-width:700px;font-size:17px}
 .pl-exs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.pl-vacio{padding:30px;display:grid;gap:12px;justify-items:start;max-width:640px}
+.pl-vacio{max-width:640px}
 .pl-resumen{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px 28px;align-items:center;padding:26px 28px;margin-bottom:16px;overflow:hidden;
   background:radial-gradient(90% 120% at 0% 0%,color-mix(in srgb,var(--c) 12%,transparent),transparent 60%),linear-gradient(180deg,var(--hoja-2),var(--hoja))}
 .pl-resumen::after{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0;background:var(--c);box-shadow:0 0 16px var(--c)}
@@ -1699,7 +1694,7 @@ D.listo.then(async () => {
       <div class="nota-rapida"><input class="entrada" type="text" inputmode="decimal" maxlength="5" placeholder="Nota" aria-label="Nota sobre 10" data-nota-de="${x.id}"><button type="button" class="boton peq" data-guardar-nota-ex="${x.id}">Guardar</button>
         <button type="button" class="boton sec peq" data-foto-nota-ex="${x.id}" title="Leer la nota de una foto del examen" aria-label="Leer la nota de una foto del examen">${U.icono('camara')}</button><button type="button" class="enlace-sec" data-sin-nota="${x.id}">Aún no la sabemos</button></div></article>`).join('');
     const vacio = !prox.length && !sinNota.length
-      ? `<div class="hoja ex-vacio"><p>Apunta sus exámenes: te avisamos con tiempo, sus profes los ven al preparar la clase y ClasUno te prepara un plan de repaso.</p></div>` : '';
+      ? cajaVacia('calendario', 'Sin exámenes apuntados', 'Apunta sus exámenes: te avisamos con tiempo, sus profes los ven al preparar la clase y ClasUno te prepara un plan de repaso.', '<button class="boton sec peq" type="button" data-nuevo-examen>+ Examen</button>', 'izq ex-vacio') : '';
     return `<div class="cab-seccion"><h2>Exámenes</h2><span class="cab-botones"><button type="button" class="enlace-sec" data-nueva-nota>+ Nota</button><button type="button" class="enlace-sec" data-nuevo-examen>+ Examen</button></span></div>
       <div class="ex-lista">${tarjetasNota}${tarjetasEx}${vacio}</div>`;
   }
@@ -1757,7 +1752,7 @@ D.listo.then(async () => {
   function vistaPlan() {
     const futuros = examenesFuturos(), tuSu = esAlumno ? 'tu' : 'su';
     const intro = `<h1>Plan de estudio</h1><p class="suave pl-intro">ClasUno reparte el tiempo hasta cada examen: clases con ${tuSu} profe en los huecos que tiene libres, ratos de estudio con una tarea concreta, un simulacro y el repaso de la víspera.</p>`;
-    if (!futuros.length) return `${intro}<div class="hoja pl-vacio"><h3>Apunta un examen y te hacemos el plan</h3><p class="suave">Con la fecha, la asignatura y lo que ${esAlumno ? 'te' : 'le'} cuesta, el plan sale solo, día a día. Lo puedes pasar a tu calendario.</p><button class="boton" type="button" data-nuevo-examen>+ Apuntar un examen</button></div>`;
+    if (!futuros.length) return `${intro}${cajaVacia('calendario', 'Apunta un examen y te hacemos el plan', `Con la fecha, la asignatura y lo que ${esAlumno ? 'te' : 'le'} cuesta, el plan sale solo, día a día. Lo puedes pasar a tu calendario.`, '<button class="boton" type="button" data-nuevo-examen>+ Apuntar un examen</button>', 'izq pl-vacio')}`;
     const ex = futuros.find(x => x.id === planEx) || futuros[0]; planEx = ex.id;
     const pl = planDe(ex), a = ajPlan(ex), hechas = a.hechas || {}, r = pl.resumen, n = r.dias;
     if (!planDia || !pl.dias.some(x => x.f === planDia)) planDia = pl.dias[0].f;
@@ -2168,7 +2163,7 @@ D.listo.then(async () => {
         ? `Tu ficha dice «Horario completo» y las familias pueden pedir que les avisemos cuando tengas hueco. ${st.esperando ? `Ahora esperan <b>${st.esperando}</b>: al quitarlo, les avisamos.` : 'Aún no lo ha pedido ninguna.'}`
         : 'Si ya no te caben más alumnos, márcalo: en vez de irse, las familias podrán pedir que les avisemos cuando tengas hueco.'}</p></div>
         <button type="button" class="interruptor" role="switch" aria-checked="${!!st.completo}" aria-label="Horario completo" id="swCompleto"><span></span></button></section>
-      <div class="est-tiles">${tiles.map(([k, v, s2]) => `<div class="hoja est-tile"><span>${k}</span><b>${numero(v)}</b><small>${s2}</small></div>`).join('')}</div>
+      <div class="est-tiles">${tiles.map(([k, v, s2]) => `<div class="hoja est-tile cifra"><span>${k}</span><b>${numero(v)}</b><small>${s2}</small></div>`).join('')}</div>
       ${conv}
       <section class="hoja est-graf"><div class="cab-seccion" style="margin:0 0 10px"><h2>Visitas a tu ficha por semana</h2></div>${graficaVisitas(st.visitas_semanas || [])}</section>
       ${mej ? `<section class="hoja est-mejora"><b class="${mej.media >= 0 ? 'sube' : ''}">${numero(Math.abs(mej.media), ' puntos', Number.isInteger(mej.media) ? 0 : 1, mej.media > 0 ? '+' : mej.media < 0 ? '−' : '')}</b><p>de media en los exámenes de tus alumnos (${mej.alumnos} ${mej.alumnos === 1 ? 'alumno' : 'alumnos'}), según las notas que apuntan las familias. ${mej.alumnos >= 3 ? 'Sale en tu ficha.' : `Saldrá en tu ficha cuando haya 3 alumnos con notas.`}</p></section>` : ''}

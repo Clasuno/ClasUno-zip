@@ -30,7 +30,8 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [x] Interruptores, selector en píldora, avisos `.baja`/`.borrador-aviso`, `.vis-opcion` y `.ok-dibujo` en una sola pieza cada uno (8-dic-2026).
 - [x] Pestañas de entrar, grupo, admin, portada y panel en `.selector` / `.conmutador` (8-dic-2026). En grupo, la píldora se vuelve a medir al cargar la letra o cambiar el ancho, y en móviles estrechos caben las cuatro pestañas.
 - [x] Opciones para elegir en una sola pieza `.eleccion` y avisos sueltos en `.caja-aviso` (8-dic-2026).
-- [ ] Unificar las piezas repetidas que quedan (tablas, cifras, otros estados vacíos): lista en `DISENO.md` → «Lo que falta unificar».
+- [x] Tablas (`.tabla`), cifras (`.cifra`) y los estados vacíos que quedaban (`.vacio-caja`) en una sola pieza cada uno (8-dic-2026).
+- [ ] Quitar los colores sueltos de las maquetas de la portada (lista en `DISENO.md` → «Lo que falta unificar»).
 - [ ] Pasar poco a poco los tamaños de letra sueltos a `--txt-*`.
 
 ### Rediseño v5 (8-dic-2026)

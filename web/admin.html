@@ -20,12 +20,10 @@
 #app:not([hidden]){animation:entraAdm .6s var(--sal) both}
 @keyframes entraAdm{from{opacity:0;transform:translateY(12px)}}
 /* Cifras */
-.adm-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:26px}
+.adm-cifras{--cifra-tam:clamp(28px,3vw,36px);display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:26px}
 .adm-cifras div{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--hoja-2),var(--hoja));border:1px solid var(--linea);border-radius:var(--r-med);padding:16px 16px 14px;box-shadow:var(--filo);transition:border-color .25s,transform .3s var(--sal)}
 .adm-cifras div:hover{border-color:var(--linea-2);transform:translateY(-2px)}
 .adm-cifras div::after{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--butano) 60%,transparent),transparent);opacity:.6}
-.adm-cifras b{display:block;font-family:var(--mono);font-size:clamp(28px,3vw,36px);font-weight:500;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
-.adm-cifras span{display:block;margin-top:8px;font-size:13px;color:var(--tinta-2);line-height:1.3}
 .adm-cifras>div:nth-child(2) b{color:var(--aviso)}
 .adm-cifras>div:nth-child(3) b{color:var(--butano)}
 /* Pestañas */
@@ -59,18 +57,10 @@
 .est.approved{background:var(--butano-claro);color:var(--butano)}
 .est.rejected,.est.paused{background:var(--papel-2);color:var(--tinta-2)}
 /* Tablas: cabecera fija, filas que se iluminan, números alineados */
-.tabla-caja{overflow:auto;max-height:70vh;border:1px solid var(--linea);border-radius:var(--r-med);background:var(--hoja);box-shadow:var(--filo)}
-.tabla{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;font-variant-numeric:tabular-nums}
-.tabla th,.tabla td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--linea);vertical-align:top}
-.tabla th{position:sticky;top:0;z-index:1;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--tinta-2);white-space:nowrap;
-  background:color-mix(in srgb,var(--papel-2) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.tabla tbody tr{transition:background .15s}
-.tabla tbody tr:hover{background:color-mix(in srgb,var(--butano) 6%,transparent)}
-.tabla tbody tr:last-child td{border-bottom:0}
-.tabla td a{color:var(--tinta);text-decoration-color:var(--linea-2);text-underline-offset:3px}
-.tabla td a:hover{color:var(--butano)}
+.tabla-caja{max-height:70vh}
+.tabla{font-size:14px}
+.tabla thead th{position:sticky;top:0;z-index:1;background:color-mix(in srgb,var(--papel-2) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .hueco-rojo{color:var(--tomate);font-weight:650}
-.adm-vacio{padding:44px;text-align:center}
 #vCorreos .hoja{transition:border-color .25s}
 #vCorreos .hoja:hover{border-color:var(--linea-2)}
 #vCorreos h3{letter-spacing:-.02em}
@@ -132,7 +122,7 @@
     const fam = LISTA.filter(l => l.tipo !== 'profe');
     $('#cifras').innerHTML = [[PROFES.length, 'profes dados de alta'], [n('pending'), 'pendientes de videollamada'], [n('approved'), 'publicados'],
       [PROFES.filter(p => p.certificado).length, 'con certificado visto'], [fam.length, 'familias en la lista'], [LISTA.filter(l => l.avisado).length, 'ya avisadas']]
-      .map(([v, t]) => `<div><b${cifrasVistas ? '' : ` data-contar="${+v || 0}" data-duracion="1200"`}>${v}</b><span>${t}</span></div>`).join('');
+      .map(([v, t]) => `<div class="cifra"><b${cifrasVistas ? '' : ` data-contar="${+v || 0}" data-duracion="1200"`}>${v}</b><span>${t}</span></div>`).join('');
     cifrasVistas = true; // los números cuentan desde 0 solo la primera vez
     $('#nP').textContent = PROFES.length; $('#nL').textContent = LISTA.length;
     pintarProfes(); pintarLista(); pintarBarrios();
@@ -161,7 +151,7 @@
           ${p.estado !== 'approved' ? '<button class="boton peq" type="button" data-estado="approved">Aprobar y publicar</button>' : '<button class="boton sec peq" type="button" data-estado="paused">Pausar</button>'}
           ${p.estado === 'pending' ? '<button class="boton sec peq" type="button" data-estado="rejected">Rechazar</button>' : ''}
           ${p.estado === 'approved' ? `<a class="boton sec peq" href="profe.html?id=${encodeURIComponent(p.id)}" target="_blank">Ver ficha</a>` : ''}
-        </div></article>`).join('') : '<div class="hoja adm-vacio"><p class="suave">No hay profes con ese filtro.</p></div>'}`;
+        </div></article>`).join('') : `<div class="hoja vacio-caja"><span class="vacio-ico" aria-hidden="true">${U.icono('buscar', '')}</span><h3>No hay profes con ese filtro</h3><p>Prueba con otro estado o borra la búsqueda.</p></div>`}`;
     $('#fEst').onchange = e => { filtro.estado = e.target.value; pintarProfes(); };
     $('#fQ').oninput = e => { filtro.q = e.target.value; clearTimeout(pintarProfes.t); pintarProfes.t = setTimeout(() => { pintarProfes(); const i = $('#fQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
   }
@@ -195,7 +185,7 @@
         <button class="boton sec peq" type="button" id="lAvisados">Marcar como avisados</button></div>
       ${l.length ? `<div class="tabla-caja"><table class="tabla"><thead><tr><th>Correo</th><th>Nombre</th><th>Tipo</th><th>Barrio</th><th>Curso</th><th>Asignaturas</th><th>Desde</th><th>Apuntado</th><th>Avisado</th></tr></thead><tbody>
         ${l.map(x => `<tr><td><a href="mailto:${esc(x.email)}">${esc(x.email)}</a></td><td>${esc(x.nombre || '')}</td><td>${esc(x.tipo)}</td><td>${esc(x.zona || '')}</td><td>${esc(x.curso || '')}</td><td>${esc((x.asignaturas || []).join(', '))}</td><td>${esc(x.origen || '')}${x.ref ? ' · ref ' + esc(x.ref) : ''}</td><td>${fecha(x.creado)}</td><td>${x.avisado ? fecha(x.avisado) : '—'}</td></tr>`).join('')}
-        </tbody></table></div>` : '<div class="hoja adm-vacio"><p class="suave">Nadie en la lista con ese filtro.</p></div>'}`;
+        </tbody></table></div>` : `<div class="hoja vacio-caja"><span class="vacio-ico" aria-hidden="true">${U.icono('buscar', '')}</span><h3>Nadie en la lista con ese filtro</h3><p>Prueba con otro tipo, otro barrio o borra la búsqueda.</p></div>`}`;
     $('#lTipo').onchange = e => { filtroL.tipo = e.target.value; pintarLista(); };
     $('#lZona').onchange = e => { filtroL.zona = e.target.value; pintarLista(); };
     $('#lQ').onchange = e => { filtroL.q = e.target.value; pintarLista(); };
@@ -236,7 +226,7 @@
   async function pintarMedicion() {
     const v = $('#vMedicion');
     v.innerHTML = '<p class="suave">Cargando…</p>';
-    let m; try { m = await SUPA.adminMedicion(diasMed); } catch (x) { v.innerHTML = `<div class="hoja adm-vacio"><p>${esc(x.message)}</p><p class="suave" style="margin-top:8px">Hasta entonces la web no mide nada.</p></div>`; return; }
+    let m; try { m = await SUPA.adminMedicion(diasMed); } catch (x) { v.innerHTML = `<div class="hoja vacio-caja izq"><span class="vacio-ico" aria-hidden="true">${U.icono('seguimiento', '')}</span><h3>${esc(x.message)}</h3><p>Hasta entonces la web no mide nada.</p></div>`; return; }
     const t = m.total || {}, ap = m.app || {}, n = k => +t[k] || 0, pct = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
     const dato = (e, d) => e === 'ver_perfil' ? ((PROFES.find(p => p.id === d) || {}).nombre || d) : d;
     const tabla = (cab, filas) => `<div class="tabla-caja"><table class="tabla"><thead><tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${filas || `<tr><td colspan="${cab.length}" class="suave">Todavía no hay datos.</td></tr>`}</tbody></table></div>`;

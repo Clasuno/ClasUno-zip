@@ -25,7 +25,7 @@
 .lz-hero .lz-cuenta{justify-content:center;margin-top:46px}
 .lz-hero .lz-ctas{justify-content:center;margin-top:38px}
 .lz-hero .lz-cifras{justify-content:center;gap:clamp(24px,5vw,56px);margin-top:44px}
-.lz-hero .cifra-lz b{font-size:clamp(34px,4vw,48px);letter-spacing:-.045em}
+.lz-hero .cifra-lz{--cifra-tam:clamp(34px,4vw,48px)}
 .lz-hero .cifra-lz span{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
 .bajar{display:inline-grid;place-items:center;margin-top:52px;width:34px;height:52px;border-radius:var(--r-pil);border:1px solid var(--linea-2);color:var(--tinta-2);text-decoration:none}
 .bajar i{width:4px;height:9px;border-radius:var(--r-peq);background:currentColor;animation:bajar 1.8s var(--suave) infinite}
@@ -108,9 +108,9 @@
       <div class="lz-cuenta" data-cuenta-atras aria-label="Tiempo que falta para abrir"></div>
       <p class="lz-ctas aparece" style="--retraso:.55s"><a class="boton iman" href="alta-profe.html">Soy profe: crear mi perfil</a><button class="boton sec iman" type="button" data-apuntarme data-origen="lanzamiento · arriba">Soy familia: avisadme</button></p>
       <div class="lz-cifras" data-cifras hidden>
-        <div class="cifra-lz"><b data-cifra="profes" data-minimo="10">0</b><span>profes dados de alta</span></div>
-        <div class="cifra-lz"><b data-cifra="barrios" data-minimo="5">0</b><span>barrios con profe</span></div>
-        <div class="cifra-lz"><b data-cifra="familias" data-minimo="20">0</b><span>familias esperando</span></div>
+        <div class="cifra cifra-lz"><b data-cifra="profes" data-minimo="10">0</b><span>profes dados de alta</span></div>
+        <div class="cifra cifra-lz"><b data-cifra="barrios" data-minimo="5">0</b><span>barrios con profe</span></div>
+        <div class="cifra cifra-lz"><b data-cifra="familias" data-minimo="20">0</b><span>familias esperando</span></div>
       </div>
       <a class="bajar" href="#calendario" aria-label="Ver el calendario"><i></i></a>
     </div>

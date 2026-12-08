@@ -99,7 +99,7 @@ main{overflow-x:clip}
 .aviso-invitado{display:flex;gap:12px;align-items:center;padding:14px 18px;margin-bottom:18px;font-size:15px;animation:entraTxt .6s var(--sal)}
 .aviso-invitado>span:first-child{animation:saluda 1.6s .4s ease-in-out 2;transform-origin:70% 80%;display:inline-block}
 @keyframes saluda{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(16deg)}40%,80%{transform:rotate(-8deg)}}
-.tablon-vacio{grid-column:1/-1;padding:40px 24px;text-align:center;border:1px dashed var(--linea-2);border-radius:var(--r-gran)}
+.tablon-vacio{grid-column:1/-1}
 
 /* ---------- Bloque «Invita a otra familia» con la vista previa del mensaje de WhatsApp ---------- */
 .invita{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,48px);align-items:center;padding:clamp(22px,3vw,36px);margin:clamp(40px,5vw,64px) 0 0;border-radius:var(--r-gran);overflow:hidden}
@@ -448,7 +448,7 @@ D.listo.then(async () => {
           : `<button class="boton" style="width:100%;margin-top:14px" data-g="${esc(g.id)}" ${completo ? 'disabled' : ''}>${completo ? 'Completo' : `Unirme · ${apr}${eur(precio(b, Math.max(2, ocup + 1)))}/h`}</button>`}
         ${puedeInvitar ? `<div class="invitar"><button class="boton peq wa" type="button" data-wa="${esc(g.id)}">${ICONO_WA} Invitar por WhatsApp</button><button class="boton sec peq" type="button" data-copiar="${esc(g.id)}" title="Copiar enlace de invitación">🔗</button></div>` : ''}
       </article>`;
-    }).join('') : '<div class="tablon-vacio"><p class="suave">No hay grupos abiertos con esos filtros. <a href="#crear">Crea uno</a>.</p></div>';
+    }).join('') : `<div class="hoja vacio-caja tablon-vacio"><span class="vacio-ico" aria-hidden="true">${U.icono('grupos', '')}</span><h3>No hay grupos abiertos con esos filtros</h3><p>Prueba con otro barrio u otra asignatura, o abre tú el grupo.</p><p class="acc"><a class="boton" href="#crear">Crea uno</a></p></div>`;
     // Los grupos nuevos en pantalla entran uno detrás de otro; en los que ha entrado alguien, el precio baja
     let k = 0; const bajadas = [];
     document.querySelectorAll('#tablon .grupo').forEach(c => {
