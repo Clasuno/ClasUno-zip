@@ -420,7 +420,7 @@ D.listo.then(() => {
         <p style="margin-top:10px">Abrimos el <b>${U.esc(LANZA.fecha)}</b>. Las familias con cuenta pueden pedir clase a ${nomE} desde el <b>${U.esc(LANZA.anticipado)}</b>, antes que nadie.</p>
         ${huecos ? `<p style="margin-top:16px;font-weight:650;font-size:14px">Sus huecos libres</p><p style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap" data-escalonado="50">${huecos}</p>` : ''}
         <p style="margin-top:18px;display:grid;gap:10px"><button class="boton" type="button" data-apuntarme data-profe="${U.esc(p.id)}" data-origen="profe · reservar${de ? ' · ' + de : ''}">Avisadme para reservar con ${nomE}</button>
-        ${U.sesion() ? '' : '<a class="boton sec" href="entrar.html?alta=familia">Crear mi cuenta (1 minuto)</a>'}</p>
+        ${U.sesion() ? '' : `<a class="boton sec" href="entrar.html?alta=familia&volver=${encodeURIComponent('profe.html?id=' + p.id)}">Crear mi cuenta (1 minuto)</a>`}</p>
         <p class="suave" style="font-size:12.5px;margin-top:12px">${pr.tipo === 'prueba' ? 'La primera clase es a prueba: si no encaja y avisas en 24 horas, no la pagas.' : pr.frase ? pr.frase + ' (60 minutos).' : 'No se cobra nada hasta que acepta.'}</p>`;
     return;
   }

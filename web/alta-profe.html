@@ -434,8 +434,12 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     const p = +form.precio.value;
     $('#tPrecio').textContent = p + ' €';
     form.precio.style.setProperty('--v', ((p - form.precio.min) / (form.precio.max - form.precio.min) * 100) + '%');
-    $('#precioAyuda').textContent = `Con la comisión que baja te llegan ${(p * .85).toFixed(2).replace('.', ',')} € por hora al principio y ${(p * .95).toFixed(2).replace('.', ',')} € a partir de la clase 21 con cada familia.${$('#kids').checked ? ' Para las clases Kids (Primaria) te recomendamos entre 10 y 15 € la hora.' : ''}`;
-    $('#grupoAyuda').textContent = form.grupos.checked ? `En un grupo de 3, cada familia pagaría ${D.precioGrupo(p, 3)} € y tú cobrarías ${D.precioGrupo(p, 3) * 3} € por hora.` : '';
+    // Antes de abrir, lo de profe fundador (5 % hasta el 30 de junio de 2027), como en dar-clases.html
+    const cent = n => n.toFixed(2).replace('.', ',');
+    $('#precioAyuda').textContent = (window.LANZA && Date.now() < LANZA.APERTURA
+      ? `Si tu ficha está publicada el día que abrimos (profe fundador), te llegan ${cent(p * .95)} € por hora hasta el 30 de junio de 2027. Después, con la comisión que baja, ${cent(p * .85)} € al principio y ${cent(p * .95)} € a partir de la clase 21 con cada familia.`
+      : `Con la comisión que baja te llegan ${cent(p * .85)} € por hora al principio y ${cent(p * .95)} € a partir de la clase 21 con cada familia.`) + `${$('#kids').checked ? ' Para las clases Kids (Primaria) te recomendamos entre 10 y 15 € la hora.' : ''}`;
+    $('#grupoAyuda').textContent = form.grupos.checked ? `En un grupo de 3, cada familia pagaría ${(p * .58).toFixed(2).replace('.', ',')} € y tú cobrarías ${(p * .58 * 3).toFixed(2).replace('.', ',')} € por hora.` : '';
     previa();
   };
   // Su primera clase con cada familia nueva (a prueba, con descuento, gratis o precio normal)

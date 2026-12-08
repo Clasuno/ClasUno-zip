@@ -198,3 +198,50 @@ Detalle de cada función en el apartado 4.
 **Para que Google lo vea hace falta:** que Bruno conecte Netlify (la web publicada sigue siendo la del 2-dic) y dar de alta clasuno.com en **Google Search Console** (verificar el dominio con un registro TXT en el DNS y enviar `https://clasuno.com/sitemap.xml`).
 
 **Comprobado:** con un interceptor en el navegador, cada evento sale con su dato (búsqueda, sin resultados, alta empezada, calculadora, plan de estudio, corrector, clic al buscador); con `?probar=1` no se manda nada; la llamada a Supabase llega bien y da 404 solo porque falta el SQL 17. Títulos, descripción, canónico y `noindex` del buscador y de la ficha, sin errores en la consola. La pestaña «Medición» de admin no se ha podido ver en pantalla (hace falta entrar como equipo y el SQL 17); el código se ha comprobado sin errores.
+
+
+## Fase 6 · Hecho (8-dic-2026): pruebas
+Hechas en local (`localhost:8130`), con la web como la ve una persona de fuera antes de abrir (sin `?probar=1`).
+
+| Prueba | Resultado |
+|---|---|
+| Enlaces de las 20 páginas: que existan la página y el apartado (`#…`) al que apuntan | ✅ Todos bien (los de `panel.html#…` y `grupo.html#…` son vistas que abre la propia página) |
+| Errores y archivos que faltan al cargar las 13 páginas públicas | ✅ Ninguno |
+| Familia sin cuenta, en móvil: buscador → tarjeta → ficha → «Ver cuándo reservar» → «Avisadme» → «Crear mi cuenta» | ✅ Funciona. **Arreglado:** «Crear mi cuenta» de la ficha no volvía a la ficha después del alta; ahora sí (`volver=`) |
+| Profe, en móvil: «Dar clases» → alta, los 7 pasos con datos de prueba (sin enviar) | ✅ Funciona y avisa de lo que falta en cada paso. **Arreglado:** el paso del precio no decía nada de profe fundador (5 %) antes de abrir, al contrario que «Dar clases»; y el grupo de 3 salía redondeado (10 € en vez de 10,44 €) |
+| Herramientas gratis sin cuenta (corrector, plan de estudio, juegos) | ✅ Sin muro de registro |
+| Móvil (375 px) en 12 páginas: que nada se salga de ancho | ✅ Ninguna página se sale de ancho |
+| Tema claro: grupos (academia), ficha («Lo que ha comprobado ClasUno»), precios de la portada, condiciones de «Dar clases» | ✅ Se lee bien |
+| Medición: cada evento con su dato; nada del equipo; la llamada a Supabase llega bien | ✅ (da 404 hasta que Bruno ejecute el SQL 17) |
+| SEO: título, descripción, canónico y `noindex` del buscador y la ficha | ✅ |
+| **Con cuenta:** el bloque de recomendar tras valorar (Mi panel) y la pestaña «Medición» (admin) | ⏳ Sin probar en pantalla: hace falta entrar con la cuenta de familia de prueba y con una del equipo (y el SQL 17). El código se ha comprobado sin errores |
+
+No se puede probar en local: lo que depende de Netlify (la web publicada), de los SQL 11 a 17, de la clave de Anthropic (corrector de verdad), de Brevo (correos) y de Stripe (pagos).
+
+---
+
+## Resumen final del proyecto (8-dic-2026)
+
+### Mejoras hechas
+- **Conversión y registros (fase 1):** «Crear cuenta» dice para qué sirve, guarda lo escrito una semana (sin la contraseña) y lleva al alta de profe; «Dar clases» junta las condiciones (con profe fundador) y explica cómo llegan alumnos.
+- **Captación (fase 2):** tarjetas del buscador comparables (asignaturas, cursos, días con hueco), «Qué pasa después de pedir» en la ficha, «Y ahora» al acabar el corrector, calculadora del profe con fundador y lo que llega de cada clase.
+- **Confianza (fase 3):** «Lo que ha comprobado ClasUno» en cada ficha (solo lo comprobado), «Tu dinero y tus clases» en Ayuda, precios de ejemplo en la portada y reseñas explicadas con exactitud.
+- **Retención y crecimiento (fase 4):** grupos frente a la academia, «Pasar la ficha a otra familia», recomendar al profe tras valorarlo con 4 o 5 estrellas.
+- **SEO y medición (fase 5):** medición propia sin cookies con 14 eventos y su pestaña en admin; títulos y descripciones por asignatura y sitio; `noindex` en búsquedas vacías y fichas de ejemplo.
+- **Pruebas (fase 6):** tres arreglos (volver a la ficha tras el alta, profe fundador y céntimos en el alta de profe).
+
+### Problemas encontrados que necesitan vuestra decisión
+Las **12 contradicciones** del apartado 1. Las más importantes:
+1. **«Comprobado en persona»**, cuando la comprobación es una videollamada (4).
+2. **Certificado para menores:** «obligatorio» y «se revisa cada año» frente a «opcional ahora» en el alta (5).
+3. **«Le penalizamos»** al profe que falta, sin penalización definida (6).
+4. **«Os proponemos profe y hora»** en los grupos que crean las familias, sin herramienta para hacerlo (7).
+5. **Precio de los grupos:** la web anuncia 70 / 58 / 50 % y la base de datos cobra siempre el 58 % (12).
+
+### Tareas que necesitan acción fuera del código (Bruno)
+1. **Conectar Netlify** a GitHub. Es lo más urgente: clasuno.com sigue con la web del 2-dic y no tiene nada de esto.
+2. Supabase, SQL Editor: `11-correos`, `12-invitaciones-cupones`, `13-ranking-pizarras`, `14-primera-clase`, `15-ciudades`, `16-grupo-minimo-dos` y **`17-medir`**.
+3. `ANTHROPIC_API_KEY` en los *Secrets* (corrector de verdad, informe por voz).
+4. Brevo (correos), URL de Authentication y acceso de admin.
+5. **Google Search Console:** verificar clasuno.com y enviar el sitemap.
+6. Antes del 3-ene: **Stripe** (pagos), sin el que no se puede abrir.
