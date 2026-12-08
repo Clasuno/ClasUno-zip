@@ -898,6 +898,8 @@ D.listo.then(async () => {
   const hoy = new Date();
   const dia = n => { const d = new Date(hoy); d.setDate(hoy.getDate() + n); return d; };
   const fmt = (d, o) => d.toLocaleDateString('es-ES', o);
+  // Estado vacío común (estilo.css → .vacio-caja): icono, título, frase y los botones del siguiente paso
+  const cajaVacia = (ico, tit, txt, acc = '', cls = '') => `<div class="hoja vacio-caja ${cls}"><span class="vacio-ico" aria-hidden="true">${U.icono(ico, '')}</span><h3>${tit}</h3>${txt ? `<p>${txt}</p>` : ''}${acc ? `<p class="acc">${acc}</p>` : ''}</div>`;
 
   // ---------- Datos simulados ----------
   // Las clases de los grupos de estudio no van aquí: salen del calendario de cada grupo (MIS_GRUPOS)
@@ -1433,7 +1435,7 @@ D.listo.then(async () => {
           ${navigator.share ? '<button class="boton sec peq" type="button" data-invitar="compartir">Compartir</button>' : ''}</div>
         <p class="suave" style="font-size:13px;margin-top:12px">El cupón es para quien invita. Se descuenta solo al reservar y, si esa clase se cancela, vuelve a tu lista.</p></div>
       <h3 style="margin:26px 0 10px">Tus cupones</h3>
-      <div class="hoja">${CUPONES.length ? [...libres, ...otros].map(filaCupon).join('') : '<p class="suave" style="padding:22px">Todavía no tienes cupones. Invita a una familia y el primero llegará cuando haga su primera clase.</p>'}</div>
+      ${CUPONES.length ? `<div class="hoja">${[...libres, ...otros].map(filaCupon).join('')}</div>` : cajaVacia('regalo', 'Todavía no tienes cupones', 'Pasa tu enlace de arriba a una familia: el primer cupón llega cuando haga su primera clase.', '', 'izq')}
       <h3 style="margin:26px 0 10px">Familias que has invitado${INVITADOS.length ? ` · ${hechas} de ${INVITADOS.length} ya han empezado` : ''}</h3>
       <div class="hoja">${INVITADOS.length ? INVITADOS.map(i => `<div class="fila-clase" style="grid-template-columns:1fr auto"><div><b>${U.esc(i.nombre)}</b><p class="suave" style="font-size:14px">Se apuntó el ${fmt(new Date(i.creada), { day: 'numeric', month: 'long' })}${i.primera_clase ? ` · primera clase el ${fmt(new Date(i.primera_clase), { day: 'numeric', month: 'long' })}` : ''}</p></div>${i.primera_clase ? `<span class="estado-ev extra">Cupón de ${euros(D.CUPON_INVITAR)}</span>` : '<span class="estado-ev sinAceptar">Falta su primera clase</span>'}</div>`).join('') : '<p class="suave" style="padding:22px">Aún no se ha apuntado nadie con tu enlace.</p>'}</div>`; };
 
@@ -1588,7 +1590,7 @@ D.listo.then(async () => {
           : '<p class="suave" style="margin-bottom:28px">Apunta las notas de sus exámenes (también la de antes de empezar) y verás en la gráfica cómo suben.</p>'}
         ${PIZARRAS.length ? `<div class="cab-seccion"><h2>Lo trabajado en la pizarra</h2></div><p class="suave" style="margin:-6px 0 14px">Las pizarras de las clases online se guardan solas. Pulsa una para verla en grande o descargarla.</p>${bloquePizarras(PIZARRAS)}` : ''}
         ${INFORMES.length ? '<h2 class="prog-h2">Todos los informes</h2>' : ''}
-        ${INFORMES.length ? INFORMES.map(tarjetaInforme).join('') : '<p class="suave">Todavía no hay informes. El profe lo escribe al acabar cada clase. Con ellos verás aquí cómo avanza en cada asignatura.</p>'}`,
+        ${INFORMES.length ? INFORMES.map(tarjetaInforme).join('') : cajaVacia('informes', 'Todavía no hay informes', 'El profe lo escribe al acabar cada clase. Con ellos verás aquí cómo avanza en cada asignatura.', '<button class="boton sec" type="button" data-ir="calendario">Ver el calendario</button>')}`,
       // Asistente IA: el corrector de deberes (assets/corrector.js), con el curso del hijo ya elegido
       corrector: () => `<h1>Corregir deberes</h1><p class="suave" style="margin:-10px 0 22px;font-size:18px;max-width:680px">Haz una foto a los deberes o escribe el ejercicio: te dice qué está bien, en qué paso falla cada uno y te da la solución explicada. Si te queda una duda, pregúntale.</p>
         <div id="corrPanel" aria-label="Corrector de deberes"></div>`,
@@ -1601,7 +1603,7 @@ D.listo.then(async () => {
         <div class="hoja" style="padding:24px;margin-bottom:18px" ${REAL ? 'hidden' : ''}><div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center"><div><b style="font-size:20px">Bono de 10 clases · Laura Méndez</b><p class="suave">Quedan 6 clases · comprado el ${fmt(dia(-30), { day: 'numeric', month: 'long' })}</p></div><a class="boton peq" href="profe.html?id=laura">Renovar</a></div>
           <div class="tramo-barra" style="height:18px"><i style="width:40%;background:var(--tinta)"></i><i style="width:60%;background:var(--ok)"></i></div>
           <p class="suave" style="font-size:13px">Llevas 14 clases con Laura: nuestra comisión ya ha bajado, así que a ella le llega más de lo que pagas. A partir de la 21, baja otra vez.</p></div>
-        <div class="hoja">${PAGOS.length ? '' : '<p class="suave" style="padding:22px">Aún no hay pagos.</p>'}${PAGOS.map(([d, t, e]) => `<div class="fila-clase" style="grid-template-columns:1fr auto"><div><b>${t}</b><p class="suave" style="font-size:14px">${fmt(dia(d), { day: 'numeric', month: 'long' })} · ${REAL ? 'pendiente de pago' : 'tarjeta ···· 4242'}</p></div><b>${e.toFixed(2).replace('.', ',')} €</b></div>`).join('')}</div>`,
+        ${PAGOS.length ? '' : cajaVacia('pagos', 'Aún no hay pagos', 'Cuando reserves una clase, aquí verás cada pago y lo que queda de tus bonos. No se cobra nada hasta que el profe acepta.', '<a class="boton sec" href="como-se-paga.html">Cómo se paga</a>')}<div class="hoja" ${PAGOS.length ? '' : 'hidden'}>${PAGOS.map(([d, t, e]) => `<div class="fila-clase" style="grid-template-columns:1fr auto"><div><b>${t}</b><p class="suave" style="font-size:14px">${fmt(dia(d), { day: 'numeric', month: 'long' })} · ${REAL ? 'pendiente de pago' : 'tarjeta ···· 4242'}</p></div><b>${e.toFixed(2).replace('.', ',')} €</b></div>`).join('')}</div>`,
       cupones: vistaCupones,
       ajustes: vistaAjustes
     },
@@ -2081,7 +2083,7 @@ D.listo.then(async () => {
         <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="boton peq" type="button" data-chat="${id}">Escribir</button><a class="boton sec peq" href="profe.html?id=${id}">Pedir clase</a>${nInf ? '<button class="boton sec peq" type="button" data-ir="informes">Informes</button>' : ''}${yaHuboClase(id) ? `<button class="boton sec peq" type="button" data-valorar="${id}">${MIS_RESENAS[id] ? 'Cambiar valoración' : '★ Valorar'}</button>` : ''}</p></article>`;
     };
     return `<h1>Mis profes</h1><p class="suave" style="margin:-10px 0 22px">Los profes con los que tienes clases, grupos o conversación.</p>
-      ${MIS_PROFES.length ? `<div class="profes-p">${MIS_PROFES.map(tarjeta).join('')}</div>` : `<div class="hoja" style="padding:32px;text-align:center"><h3>Todavía no tienes profes</h3><p class="suave" style="margin:10px 0 18px">Escribe a un profe o reserva una primera clase y saldrá aquí.</p><a class="boton" href="buscar.html">Buscar profe</a></div>`}
+      ${MIS_PROFES.length ? `<div class="profes-p">${MIS_PROFES.map(tarjeta).join('')}</div>` : cajaVacia('persona', 'Todavía no tienes profes', 'Escribe a un profe o reserva una primera clase y saldrá aquí.', '<a class="boton" href="buscar.html">Buscar profe</a>')}
       <h2 style="font-size:var(--t-seccion);margin:34px 0 12px">♥ Guardados</h2>
       ${favs.length ? `<div style="display:grid;gap:14px">${favs.map(p => U.tarjetaProfe(p, s.zona)).join('')}</div>` : `<p class="suave">${U.favs().length ? 'Tus profes guardados ya están arriba.' : 'Pulsa «♡ Guardar» en cualquier profe para tenerlo aquí.'}</p>`}`;
   }
@@ -2254,7 +2256,7 @@ D.listo.then(async () => {
     return '';
   }
   function vistaPerfilProfe() {
-    if (!MI_PERFIL) return `<h1>Mi perfil</h1><div class="hoja" style="padding:32px;text-align:center"><h3>Aún no tienes perfil de profe</h3><p class="suave" style="margin:10px 0 18px">Créalo para salir en el buscador.</p><a class="boton" href="alta-profe.html">Crear mi perfil</a></div>`;
+    if (!MI_PERFIL) return `<h1>Mi perfil</h1>${cajaVacia('persona', 'Aún no tienes perfil de profe', 'Créalo para salir en el buscador.', '<a class="boton" href="alta-profe.html">Crear mi perfil</a>')}`;
     if (!PF) nuevoPF();
     const e = MI_PERFIL.estado, v = x => U.esc(x == null ? '' : x), marca = c => c ? 'checked' : '';
     const fotoFondo = PF.foto || PF.avatar ? `background:url(${PF.foto || PF.avatar}) center/cover` : `background:${D.asig(PF.asig[0] || 'mat').c}`;
@@ -2462,7 +2464,7 @@ D.listo.then(async () => {
   }
 
   function vistaSolicitudes(corta) {
-    if (!SOLICITUDES.length) return `<div class="hoja" id="solicitudes" style="padding:22px"><p class="suave">No tienes solicitudes pendientes. Cuando una familia te pida una clase, te llegará aquí para aceptarla o proponer otra hora.</p></div>`;
+    if (!SOLICITUDES.length) return `<div id="solicitudes">${cajaVacia('solicitudes', 'No tienes solicitudes pendientes', 'Cuando una familia te pida una clase, te llegará aquí para aceptarla o proponer otra hora.', '<button class="boton sec" type="button" data-ir="perfil">Revisar mi perfil</button>', 'izq')}</div>`;
     return `<div class="hoja" id="solicitudes">${SOLICITUDES.slice(0, corta ? 2 : 9).map((r, i) => `<div class="fila-clase" style="grid-template-columns:1fr auto" data-i="${i}">
       <div><b>${U.esc(r.familia)} · ${U.esc(r.alumno)}</b><p class="suave" style="font-size:14px">${r.tipo} · ${r.cuando} · ${r.zona}${r.modalidad ? ` <span class="modo-sol ${r.modalidad}">${r.modalidad === 'online' ? U.icono('portatil') + ' Online' : U.icono('pin') + ' En persona'}</span>` : ''}</p>
         ${r.fam ? `<p class="acciones-sol"><button class="enlace-sec" type="button" data-perfil-fam="${r.fam}">Ver perfil del alumno</button><button class="enlace-sec" type="button" data-escribir-fam="${r.fam}">Escribir a la familia</button></p>` : ''}</div>
@@ -2473,12 +2475,8 @@ D.listo.then(async () => {
     if (pedido && D.profe(pedido) && !CHATS[pedido]) { CHATS[pedido] = []; ids.unshift(pedido); }
     const abierto = (pedido && CHATS[pedido]) ? pedido : ids[0];
     if (!abierto) return rol === 'profe'
-      ? `<h1>Mensajes</h1><div class="hoja" style="padding:36px;text-align:center"><h3>Aún no tienes conversaciones</h3>
-        <p class="suave" style="margin:10px auto 18px;max-width:460px">Cuando una familia te escriba desde tu ficha o te pida una clase, la conversación aparecerá aquí.</p>
-        <p><button class="boton sec" type="button" data-ir="perfil">Revisar mi perfil</button></p></div>`
-      : `<h1>Mensajes</h1><div class="hoja" style="padding:36px;text-align:center"><h3>Aún no tienes conversaciones</h3>
-      <p class="suave" style="margin:10px auto 18px;max-width:460px">Escribe a un profe desde su ficha para preguntarle lo que necesites. Los chats de tus grupos de estudio están dentro de cada grupo.</p>
-      <p style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="boton" href="buscar.html">Buscar profe</a>${MIS_GRUPOS.length ? '<button class="boton sec" type="button" data-ir="grupos">Chats de mis grupos</button>' : ''}</p></div>`;
+      ? `<h1>Mensajes</h1>${cajaVacia('mensajes', 'Aún no tienes conversaciones', 'Cuando una familia te escriba desde tu ficha o te pida una clase, la conversación aparecerá aquí.', '<button class="boton sec" type="button" data-ir="perfil">Revisar mi perfil</button>')}`
+      : `<h1>Mensajes</h1>${cajaVacia('mensajes', 'Aún no tienes conversaciones', 'Escribe a un profe desde su ficha para preguntarle lo que necesites. Los chats de tus grupos de estudio están dentro de cada grupo.', `<a class="boton" href="buscar.html">Buscar profe</a>${MIS_GRUPOS.length ? '<button class="boton sec" type="button" data-ir="grupos">Chats de mis grupos</button>' : ''}`)}`;
     const deGrupos = rol === 'familia' && MIS_GRUPOS.length ? `<p class="chats-grupo"><span class="suave">Chats de tus grupos:</span> ${MIS_GRUPOS.map(g => `<a class="boton sec peq" href="grupo.html?id=${encodeURIComponent(g.id)}#chat">${D.asig(g.asig).nombre} · ${U.esc(g.curso)}</a>`).join('')}</p>` : '';
     return `<h1>Mensajes</h1>${deGrupos}<div class="hoja chat">
       <div class="convs">${ids.map(id => { const p = persona(id), u = CHATS[id][CHATS[id].length - 1]; return `<button type="button" data-conv="${id}" aria-current="${id === abierto}">${U.cara(p, 'p')}<span><b>${rol === 'profe' ? U.esc(nombreFam(id)) : p.nombre}</b><small>${u ? U.esc(u[1]) : 'Nueva conversación'}</small></span></button>`; }).join('')}</div>

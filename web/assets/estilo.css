@@ -641,6 +641,19 @@ input[type=range]{width:100%;accent-color:var(--butano)}
   .tp-comparar{margin-left:0}}
 .acciones-tarjeta [data-fav-txt][aria-pressed="true"]{color:#E0465B}
 
+/* ---------- Estado vacío (cuando aún no hay nada): icono, título, una frase y siempre un siguiente paso ----------
+   <div class="hoja vacio-caja"><span class="vacio-ico">(icono)</span><h3>…</h3><p>…</p><p class="acc">(botones)</p></div>
+   Con .izq va alineado a la izquierda; con .plano, sin caja (dentro de otra .hoja). */
+.vacio-caja{padding:clamp(24px,4vw,36px);text-align:center;display:grid;justify-items:center;gap:6px}
+.vacio-caja.plano{background:none;border:0;box-shadow:none;padding:22px}
+.vacio-caja.izq{text-align:left;justify-items:start}
+.vacio-ico{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--papel-2);border:1px solid var(--linea);color:var(--tinta-2);margin-bottom:8px}
+.vacio-ico svg{width:22px;height:22px}
+.vacio-caja h3{font-size:clamp(18px,2vw,21px);letter-spacing:-.02em}
+.vacio-caja>p{color:var(--tinta-2);max-width:480px;font-size:15px;line-height:1.55}
+.vacio-caja>p.acc{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;max-width:none}
+.vacio-caja.izq>p.acc{justify-content:flex-start}
+
 /* ---------- Secciones ---------- */
 .seccion{padding:var(--sec-pad) 0;position:relative}
 /* Cabecera de cada apartado: etiqueta verde (.kicker), título y entradilla; con .dos, la entradilla va a la derecha */
