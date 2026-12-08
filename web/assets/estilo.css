@@ -14,7 +14,7 @@
   --linea:#1B201E; --linea-2:#2B322F;
   --butano:#3DD598; --butano-2:#6FE3B4; --butano-claro:#0C2A1E; --butano-t:#01140B;
   --tomate:#FF6A4D; --tomate-claro:#3A1810; --sol:#F5CE52; --sol-t:#F5CE52; --boli:#8DB0F5;
-  --pizarra:#060807; --pizarra-2:#0E1210; --tiza:#F1F3F2; --tiza-2:#9CA6A1;
+  --pizarra:#060807; --pizarra-2:#0E1210; --tiza:#F1F3F2; --tiza-2:#9CA6A1; --tiza-verde:#3DD598; --tiza-menta:#8FDDB8;
   --placa:#F3F5F4; --placa-t:#000000; --ok:#3DD598; --aviso:#EDB04F;
   --filo:inset 0 1px 0 rgba(255,255,255,.06);
   --sombra:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px -14px rgba(0,0,0,.9);
@@ -51,7 +51,7 @@
   --linea:#E8EAE9; --linea-2:#D6DAD8;
   --butano:#0B6B4C; --butano-2:#08573E; --butano-claro:#E8F3EE; --butano-t:#FFFFFF;
   --tomate:#D2492F; --tomate-claro:#FBE6DF; --sol:#F2C84B; --sol-t:#9A5F0C; --boli:#2F5AA8;
-  --pizarra:#050807; --pizarra-2:#0E1311; --tiza:#F1F3F2; --tiza-2:#9CA6A1;
+  --pizarra:#050807; --pizarra-2:#0E1311; --tiza:#F1F3F2; --tiza-2:#9CA6A1; --tiza-verde:#3DD598; --tiza-menta:#8FDDB8;
   --placa:#07100C; --placa-t:#FFFFFF; --ok:#14804F; --aviso:#A86A12;
   --filo:none;
   --sombra:0 1px 2px rgba(13,18,16,.04),0 4px 14px -6px rgba(13,18,16,.08);
@@ -830,7 +830,7 @@ label.interruptor input:focus-visible,.interruptor-aj input:focus-visible,button
 @keyframes brilloCarga{from{background-position:150% 0}to{background-position:-50% 0}}
 .seccion.tinta{background:radial-gradient(80% 60% at 50% 0%,color-mix(in srgb,var(--butano) 9%,var(--pizarra)),var(--pizarra) 70%);color:var(--tiza);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
 .seccion.tinta .suave{color:var(--tiza-2)}
-.seccion.tinta .clave{color:#8FDDB8}
+.seccion.tinta .clave{color:var(--tiza-menta)}
 .seccion.tinta .hoja{color:var(--tinta)}
 .seccion.tinta .hoja .suave{color:var(--tinta-2)}
 .regla{border:0;border-top:1px solid var(--linea);margin:0}

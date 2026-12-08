@@ -56,6 +56,8 @@ En el móvil, las tarjetas de «Qué es», los 4 pasos y las funciones de la cla
 - **Tiempos:** `--dur-1` (pasar el ratón), `--dur-2` (abrir y cerrar) y `--dur-3` (apariciones).
 - **Letra del texto** (no títulos): `--txt-xs` 12,5 · `--txt-s` 13,5 · `--txt` 15 · `--txt-m` 16 · `--txt-l` 18 px. Hoy hay unos 130 tamaños distintos sueltos por las páginas; lo nuevo se escribe con estas variables y lo viejo se va pasando poco a poco.
 - **`--corazon`:** el rojo de «♥ Guardado».
+- **Pizarra** (fondos que son oscuros también en el tema claro: el resumen de voz, la maqueta de la clase online, `.seccion.tinta`): `--pizarra`, `--pizarra-2`, `--tiza`, `--tiza-2`, y sus dos verdes `--tiza-verde` y `--tiza-menta`.
+- **Acentos de la portada** (solo en `index.html`): `--ac-verde`, `--ac-turquesa`, `--ac-oro`, `--ac-lila`, `--ac-menta`, `--ac-azul`, `--ac-coral`, `--ac-cielo`, `--ac-rosa`, con su versión más oscura en el tema claro. Cada sección y cada escena de la película toma uno en `--ac` / `--c`.
 
 **Piezas comunes:**
 
@@ -102,7 +104,7 @@ Se repite con estilos distintos y conviene pasarlo a una sola pieza en `estilo.c
 - **Tablas:** hecho (8-dic-2026), con `.tabla-caja` y `.tabla`.
 - **Cifras:** hecho (8-dic-2026), con `.cifra`. `.hechos` de la portada se queda aparte: son frases cortas destacadas, no números.
 - **Otros estados vacíos:** hecho (8-dic-2026): admin, grupo, tablón de grupos, exámenes y plan de estudio usan `.vacio-caja`. Se quedan aparte, a propósito, `.vacio` del buscador (con el radar) y `.ini-vacio` del inicio del panel (una línea dentro de una tarjeta, no una caja).
-- **Colores sueltos** en las maquetas de la portada (`#3DD598`, `#9CA6A1`…) que repiten variables.
+- **Colores sueltos de la portada:** hecho (8-dic-2026). La paleta de acentos se escribe una sola vez y los verdes de pizarra van en variables. Se quedan a mano, a propósito, los colores de los dibujos (tinta de la pizarra, papel de la foto, rotuladores, láser, colores de cada asignatura), que no cambian con el tema.
 
 ## Reglas para seguir
 - Una página nueva empieza con `.cab-pagina` y sus apartados con `.seccion` + `.sec-cab`. No se copian en la página los estilos de rejilla, halo o punto del titular: ya están en `estilo.css`.
