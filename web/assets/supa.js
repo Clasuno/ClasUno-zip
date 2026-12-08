@@ -100,6 +100,8 @@ window.SUPA = (() => {
       mejora: t.mejora && t.mejora.alumnos ? { media: Number(t.mejora.media), alumnos: Number(t.mejora.alumnos) } : null,
       idiomas: lista(t.languages).length ? lista(t.languages).map(limpio) : ['Español'],
       corta: limpio(t.headline), bio: limpio(t.description),
+      // Años dando clase, tal como los puso el profe en su perfil (null si no los puso)
+      experiencia: t.experience == null || t.experience === '' ? null : Math.max(0, Math.round(Number(t.experience)) || 0),
       resenas: (Array.isArray(t.resenas) ? t.resenas : []).map(r => ({ autor: limpio(r.autor || 'Familia'), estrellas: Number(r.estrellas) || 0, texto: limpio(r.texto), creada: r.creada })),
       libre: lista(t.availability).filter(x => /^[LMXJVS]\d{2}$/.test(x))
     };

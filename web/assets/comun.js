@@ -263,7 +263,7 @@
       <div class="tp-cuerpo">
         <h3 class="tp-nombre"><a class="enlace-tarjeta" href="profe.html?id=${p.id}">${p.nombre}</a></h3>
         ${asigTxt ? `<p class="tp-que">${esc(asigTxt)}${nivTxt ? `<span> · ${esc(nivTxt)}</span>` : ''}</p>` : ''}
-        <p class="tp-estudios">${p.estudios}</p>
+        <p class="tp-estudios">${p.estudios}${p.experiencia ? ` · ${p.experiencia} ${p.experiencia === 1 ? 'año' : 'años'} dando clase` : ''}</p>
         <p class="tp-frase">${p.corta}</p>
         <ul class="tp-datos">${datos}</ul>
         ${sellos ? `<p class="tp-sellos">${sellos}</p>` : ''}

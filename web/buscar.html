@@ -525,6 +525,7 @@ D.listo.then(() => {
       ['Primera clase', p => { const pr = D.primera(p); return pr.titulo ? U.esc(pr.titulo) : 'Clase suelta a su precio'; }],
       ['Valoración', p => p.nota && p.nResenas ? `<span class="${p.nota === mNota ? 'mejor' : ''}">★ ${U.coma(p.nota)}</span> <span class="suave">(${p.nResenas} ${p.nResenas === 1 ? 'reseña' : 'reseñas'})</span>` : '<span class="suave">Nuevo, aún sin reseñas</span>'],
       ['Clases dadas', p => `<span class="${p.clases === mClases ? 'mejor' : ''}">${p.clases}</span>`],
+      ...(ps.some(p => p.experiencia) ? [['Experiencia', p => p.experiencia ? `${p.experiencia} ${p.experiencia === 1 ? 'año' : 'años'} dando clase` : '<span class="suave">No lo ha indicado</span>']] : []),
       ['Enseña', p => U.esc(p.asig.map(a => D.asig(a) && D.asig(a).nombre).filter(Boolean).join(', '))],
       ['Cursos', p => U.esc((p.niveles || []).join(', ')) || '—'],
       ['Clase', p => U.modoTxt(p.modo)],
