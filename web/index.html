@@ -34,13 +34,7 @@
 .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 main{overflow-x:clip}
 
-/* ---------- Cabecera de cada apartado ---------- */
-.sec-cab{max-width:760px}
-.entradilla{font-size:clamp(17px,1.4vw,18.5px);color:var(--tinta-2);max-width:620px;margin-top:18px;line-height:1.6}
-.sec-cab.dos{max-width:none;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px 64px;align-items:end}
-.sec-cab.dos .entradilla{margin-top:0}
-.sec-cab.dos .sec-acc{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-@media (max-width:900px){.sec-cab.dos{grid-template-columns:1fr;align-items:start}}
+/* Cabecera de cada apartado: .sec-cab y .entradilla, en estilo.css */
 /* Número de apartado en el kicker: «02 — Cómo funciona» */
 .k-num{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.02em;color:var(--tinta-2);padding:3px 8px;border:1px solid var(--linea-2);border-radius:var(--r-pil);line-height:1}
 
@@ -350,7 +344,7 @@ main{overflow-x:clip}
 .asig-c:hover .ico{transform:translateX(4px);color:var(--tinta)}
 @media (max-width:1000px){.asig-rej{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.asig-rej{grid-template-columns:1fr 1fr}}
-@media (max-width:440px){.asig-rej{grid-template-columns:1fr}}
+@media (max-width:440px){.asig-rej{gap:8px}.asig-c{gap:10px;padding:12px}.asig-c .ico{display:none}.asig-ico{width:36px;height:36px}.asig-c b{font-size:14px}.asig-c small{font-size:12px}}
 /* ClasUno Kids: Uno, la mascota, se asoma por detrás del icono «K» (y sube un poco más al pasar el ratón) */
 .asig-kids{isolation:isolate}
 .kids-ico{position:relative}
@@ -455,7 +449,7 @@ main{overflow-x:clip}
 @media (max-width:560px){.co-funciones{grid-template-columns:1fr}.co-cab{gap:10px;padding:10px 12px}.co-luces{display:none}.co-cuerpo{padding:10px;gap:10px}}
 
 /* ---------- 5. Corrector de deberes: la hoja se escanea y se corrige sola («cx-» y «cu-» en estilo.css) ---------- */
-.sec-corrector{background:radial-gradient(70% 50% at 15% 0%,color-mix(in srgb,var(--butano) 8%,transparent),transparent 70%),var(--papel-2);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+.sec-gratis{background:radial-gradient(70% 50% at 15% 0%,color-mix(in srgb,var(--butano) 8%,transparent),transparent 70%),var(--papel-2);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
 .ch-asig{display:inline-flex;gap:4px;flex-wrap:wrap;margin-top:40px;padding:4px;border-radius:var(--r-med);border:1px solid var(--linea);background:color-mix(in srgb,var(--papel) 50%,transparent)}
 .ch-asig button{border:1px solid transparent;background:transparent;color:var(--tinta-2);border-radius:var(--r-peq);padding:7px 14px;font:inherit;font-size:14px;font-weight:550;cursor:pointer;transition:background .25s,color .2s,border-color .25s,box-shadow .25s}
 .ch-asig button:hover{color:var(--tinta);background:color-mix(in srgb,var(--tinta) 5%,transparent)}
@@ -572,7 +566,7 @@ main{overflow-x:clip}
 .hechos .destacado{background:radial-gradient(90% 80% at 0% 0%,color-mix(in srgb,var(--butano) 14%,transparent),transparent 70%),linear-gradient(180deg,var(--hoja-2),var(--hoja));border-color:color-mix(in srgb,var(--butano) 25%,var(--linea))}
 .hechos .destacado b{color:var(--butano)}
 @media (max-width:900px){.hechos{grid-template-columns:1fr 1fr}}
-@media (max-width:520px){.hechos{grid-template-columns:1fr}}
+@media (max-width:520px){.hechos{gap:10px}.hechos .hoja{padding:18px 16px 20px}.hechos b{font-size:24px;margin-bottom:8px}.hechos p{font-size:14px}}
 
 /* ---------- 10. Seguridad ---------- */
 .sec-seguridad{background:var(--papel-2);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
@@ -593,24 +587,37 @@ main{overflow-x:clip}
 /* «Reducir movimiento»: estilo.css quita las transiciones de los elementos, pero no las de ::before/::after: aquí, las de esta página */
 @media (prefers-reduced-motion:reduce){.pasos-riel::after,.pasos-riel span,.personas li::before,.informe-ia .tres-i div::before,.punto-marca{transition:none!important}}
 
-/* ---------- 11. Dos puertas ---------- */
-.cta-cab{max-width:none;text-align:center;margin-bottom:44px}
-.cta-cab h2{max-width:900px;margin:0 auto}
-.cta-cab .entradilla{margin-left:auto;margin-right:auto}
-.puertas{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.puerta{position:relative;border-radius:var(--r-gran);overflow:hidden;min-height:420px;display:flex;align-items:flex-end;text-decoration:none;color:#FFFFFF;isolation:isolate;border:1px solid var(--linea-2);box-shadow:var(--sombra-alta);
-  transition:opacity .9s var(--sal),transform 1s var(--sal),filter .9s var(--sal),border-color .3s,box-shadow .4s;transition-delay:var(--retraso,0s),var(--retraso,0s),var(--retraso,0s),0s,0s}
-.puerta:hover{border-color:color-mix(in srgb,var(--butano) 45%,var(--linea-2));box-shadow:var(--sombra-alta),0 0 0 1px color-mix(in srgb,var(--butano) 25%,transparent),0 30px 80px -30px var(--brillo)}
-.puerta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s var(--sal),filter .6s}
-.puerta::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.05) 25%,rgba(0,0,0,.86));transition:opacity .5s}
-.puerta:hover img{transform:scale(1.06)}
-.puerta div{padding:34px;text-shadow:0 2px 24px rgba(0,0,0,.45)}
-.puerta h2{font-size:var(--t-bloque);color:#FFFFFF}
-.puerta p{margin:10px 0 22px;color:rgba(255,255,255,.84);max-width:400px;font-size:16px}
-.puerta .boton{background:#FFFFFF;color:#000000;box-shadow:0 10px 30px -10px color-mix(in srgb,var(--sombra-c) 50%,transparent)}
-.puerta .boton .ico{width:17px;height:17px;transition:transform .35s var(--sal)}
-.puerta:hover .boton .ico{transform:translateX(4px)}
-@media (max-width:800px){.puertas{grid-template-columns:1fr}.puerta{min-height:340px}.puerta div{padding:24px}}
+/* ---------- Qué es ClasUno: tres columnas (familias, profes y lo gratis) ---------- */
+.que-es{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:clamp(32px,4vw,48px)}
+.que-c{display:flex;flex-direction:column;gap:14px;padding:clamp(22px,2.4vw,30px)}
+.que-ico{width:44px;height:44px;border-radius:var(--r-peq);display:grid;place-items:center;background:var(--butano-claro);color:var(--butano)}
+.que-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.que-c h3{font-size:clamp(20px,1.8vw,24px);letter-spacing:-.03em}
+.que-c ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.que-c li{position:relative;padding-left:24px;color:var(--tinta-2);font-size:15.5px;line-height:1.5}
+.que-c li::before{content:"";position:absolute;left:2px;top:.5em;width:12px;height:7px;border-left:2px solid var(--butano);border-bottom:2px solid var(--butano);transform:rotate(-45deg)}
+.que-nota{font-size:14px;color:var(--tinta-2);padding:10px 12px;border-radius:var(--r-peq);background:var(--papel-2)}
+.que-acc{margin-top:auto;padding-top:6px;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.que-acc .enlace-btn{font-size:15px}
+@media (max-width:980px){.que-es{grid-template-columns:1fr}}
+/* ---------- Gratis: tres herramientas en pestañas (#corrector, #plan, #entre-clases) ---------- */
+#gratis{--ac:#FF8A6B}
+:root[data-theme="light"] #gratis{--ac:#C2410C}
+.gratis-pest{margin-top:clamp(28px,3.5vw,40px)}
+.pestana-panel{margin-top:clamp(24px,3vw,36px);--butano:var(--ac);--butano-2:color-mix(in srgb,var(--ac) 78%,#fff);--butano-claro:color-mix(in srgb,var(--ac) 15%,var(--papel));--brillo:color-mix(in srgb,var(--ac) 40%,transparent)}
+:root[data-theme="light"] .pestana-panel{--butano-2:color-mix(in srgb,var(--ac) 80%,#000);--butano-claro:color-mix(in srgb,var(--ac) 10%,#fff);--brillo:color-mix(in srgb,var(--ac) 22%,transparent)}
+.pestana-panel:focus-visible{outline-offset:8px}
+.pestana-panel:not([hidden]){animation:subePanel .5s var(--sal)}
+@keyframes subePanel{from{opacity:0;transform:translateY(12px)}}
+.gratis-tit{font-size:var(--t-bloque);font-weight:600;letter-spacing:-.045em;line-height:1.05;text-wrap:balance}
+.pestana-panel .ch-asig{margin-top:28px}
+.pestana-panel .panel-f{margin-top:28px!important}
+/* ---------- Cierre ---------- */
+.cierre{padding-top:0}
+.cierre-caja{display:flex;align-items:center;justify-content:space-between;gap:24px 40px;flex-wrap:wrap;padding:clamp(28px,4vw,48px)}
+.cierre-caja h2{font-size:var(--t-bloque)}
+.cierre-caja .suave{margin-top:10px}
+.cierre-acc{display:flex;gap:10px;flex-wrap:wrap}
 /* ---------- Estructura de la portada (7-dic-2026) ----------
    · Índice fijo (#indice, lo crea el script del final): aparece al llegar a «Cómo funciona» y marca el apartado en el que estás.
    · Cada apartado lleva su número en verde con el total («01 / 09»). Los apartados son los <section data-indice="…">.
@@ -620,7 +627,6 @@ main{overflow-x:clip}
 .k-num::after{content:" / 09";opacity:.6;font-weight:500}
 .oscura .k-num{background:#8FDDB8;color:#04130C;border-color:#8FDDB8}
 section[data-indice],#gratis{scroll-margin-top:40px}
-#asignaturas{padding-top:96px!important}
 
 /* Los 4 pasos */
 .pasos-c li{min-width:0}
@@ -651,16 +657,6 @@ section[data-indice],#gratis{scroll-margin-top:40px}
 .pasos-c li.visto .mini-res p:nth-of-type(3){animation-delay:calc(var(--retraso,0s) + 1.6s)}
 @media (max-width:1160px) and (min-width:901px){.pasos-riel{display:none}.pasos-c{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:44px}}
 
-/* Separador «Gratis para todas las familias» */
-.capitulo{position:relative;isolation:isolate;padding:clamp(72px,9vw,120px) 0 clamp(8px,2vw,24px);text-align:center}
-.capitulo::before{content:"";position:absolute;left:50%;top:0;width:min(900px,90vw);height:1px;translate:-50% 0;background:linear-gradient(90deg,transparent,var(--butano),transparent)}
-.capitulo::after{content:"";position:absolute;left:50%;top:0;z-index:-1;width:min(760px,90vw);height:300px;translate:-50% -45%;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--butano) 17%,transparent),transparent)}
-.capitulo h2{max-width:15ch;margin:20px auto 0}
-.capitulo .suave{max-width:560px;margin:16px auto 0;font-size:clamp(16px,1.3vw,18px)}
-.capitulo-ir{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:28px}
-.capitulo-ir a{display:inline-flex;align-items:center;gap:9px;padding:10px 16px 10px 10px;border:1px solid var(--linea-2);border-radius:var(--r-pil);background:color-mix(in srgb,var(--hoja) 80%,transparent);text-decoration:none;font-size:15px;font-weight:600;color:var(--tinta);box-shadow:var(--filo);transition:border-color .2s,transform .25s var(--sal)}
-.capitulo-ir a b{font-family:var(--mono);font-size:11.5px;font-weight:600;padding:3px 7px;border-radius:var(--r-pil);background:var(--butano-claro);color:var(--butano)}
-.capitulo-ir a:hover{border-color:var(--butano);transform:translateY(-2px)}
 
 /* Índice fijo de apartados */
 .indice{position:fixed;left:0;right:0;top:var(--indice-top,64px);z-index:999;background:color-mix(in srgb,var(--papel) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
@@ -679,7 +675,7 @@ section[data-indice],#gratis{scroll-margin-top:40px}
    Cada <section data-indice> tiene su color (--ac). Dentro del apartado, el verde de marca (--butano) pasa a ser ese color:
    etiqueta, palabra clave del título, botones y marcas. Arriba de cada apartado, el script del final pone .marca-sec
    (número grande, línea que crece y nombre «Asignaturas · 2 de 9»). Entre apartados, el color se funde, sin cortes. */
-#como-funciona{--ac:#3DD598}
+#como-funciona,#que-es{--ac:#3DD598}
 #asignaturas{--ac:#8DB0F5}
 #seguridad{--ac:#5EEAD4}
 #clases-online{--ac:#B79CFF}
@@ -696,8 +692,8 @@ section[data-indice],#gratis{scroll-margin-top:40px}
 :root[data-theme="light"] #corrector{--ac:#C2410C}
 :root[data-theme="light"] #plan{--ac:#0369A1}
 :root[data-theme="light"] #entre-clases{--ac:#9333EA}
-section[data-indice]:not(#resumen):not(#como-funciona){--butano:var(--ac);--butano-2:color-mix(in srgb,var(--ac) 78%,#fff);--butano-claro:color-mix(in srgb,var(--ac) 15%,var(--papel));--brillo:color-mix(in srgb,var(--ac) 40%,transparent)}
-:root[data-theme="light"] section[data-indice]:not(#resumen):not(#como-funciona){--butano-2:color-mix(in srgb,var(--ac) 80%,#000);--butano-claro:color-mix(in srgb,var(--ac) 10%,#fff);--brillo:color-mix(in srgb,var(--ac) 22%,transparent)}
+section[data-indice]:not(#resumen):not(#como-funciona):not(#que-es){--butano:var(--ac);--butano-2:color-mix(in srgb,var(--ac) 78%,#fff);--butano-claro:color-mix(in srgb,var(--ac) 15%,var(--papel));--brillo:color-mix(in srgb,var(--ac) 40%,transparent)}
+:root[data-theme="light"] section[data-indice]:not(#resumen):not(#como-funciona):not(#que-es){--butano-2:color-mix(in srgb,var(--ac) 80%,#000);--butano-claro:color-mix(in srgb,var(--ac) 10%,#fff);--brillo:color-mix(in srgb,var(--ac) 22%,transparent)}
 section[data-indice] .kicker .k-num{display:none}
 
 /* Fondo: una luz del color del apartado, que se enciende al entrar; los bordes se funden con el negro */
@@ -706,8 +702,8 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
   background:radial-gradient(55% 42% at var(--gx,82%) 16%,color-mix(in srgb,var(--ac) 15%,transparent),transparent 72%)}
 #asignaturas,#clases-online,#precios,#plan{--gx:14%}
 :root[data-theme="light"] section[data-indice]::before{opacity:.7}
-.sec-seguridad,.sec-corrector,.oscura{border-top:0!important;border-bottom:0!important}
-.sec-seguridad::after,.sec-corrector::after,.oscura::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+.sec-seguridad,.sec-gratis,.oscura{border-top:0!important;border-bottom:0!important}
+.sec-seguridad::after,.sec-gratis::after,.oscura::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(var(--papel),transparent 160px),linear-gradient(0deg,var(--papel),transparent 160px)}
 @supports (animation-timeline: view()){
   @media (prefers-reduced-motion:no-preference){
@@ -719,8 +715,8 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
 @keyframes lineaCrece{from{transform:scaleX(0)}}
 
 /* Cabecera de cada apartado: «02 ———— Asignaturas · 2 de 9» */
-.marca-sec{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;align-items:end;gap:clamp(14px,2.2vw,28px);margin-bottom:clamp(30px,4vw,52px)}
-.marca-n{font-size:clamp(64px,8.5vw,128px);font-weight:700;letter-spacing:-.07em;line-height:.78;font-variant-numeric:tabular-nums;padding-right:.04em;
+.marca-sec{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;align-items:end;gap:clamp(14px,2.2vw,28px);margin-bottom:clamp(22px,3vw,36px)}
+.marca-n{font-size:clamp(48px,5.5vw,84px);font-weight:700;letter-spacing:-.07em;line-height:.78;font-variant-numeric:tabular-nums;padding-right:.04em;
   background:linear-gradient(180deg,var(--ac) 10%,color-mix(in srgb,var(--ac) 18%,transparent) 105%);-webkit-background-clip:text;background-clip:text;color:transparent;
   transform:translateY(30%);opacity:0;transition:transform 1s var(--sal),opacity .7s}
 .marca-linea{position:relative;height:2px;margin-bottom:.55em;border-radius:2px;background:color-mix(in srgb,var(--ac) 16%,transparent);overflow:hidden}
@@ -1210,6 +1206,52 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
     </div>
   </section>
 
+  <!-- Qué es ClasUno: el problema que resuelve y qué puede hacer cada uno (familias, profes y lo gratis) -->
+  <section class="seccion" id="que-es" data-indice="Qué es ClasUno">
+    <div class="envoltura">
+      <div class="sec-cab dos">
+        <div><p class="kicker aparece">Qué es ClasUno</p>
+        <h2 data-palabras>Un sitio para encontrar profe de confianza <span class="clave">y saber cómo van las clases.</span></h2></div>
+        <div><p class="entradilla aparece" style="--retraso:.2s">ClasUno une a familias y profes particulares de la misma zona, o por videollamada. Conocemos a cada profe en persona antes de publicarlo, no hay cuotas y, al acabar cada clase, la familia recibe un resumen de lo que se ha hecho.</p></div>
+      </div>
+      <div class="que-es carrusel-movil" data-escalonado="120">
+        <article class="hoja que-c">
+          <span class="que-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>
+          <h3>Si buscas profe</h3>
+          <ul>
+            <li>Busca por asignatura, curso y barrio. Sin cuenta.</li>
+            <li>Escribe gratis al profe antes de reservar.</li>
+            <li>Primera clase a prueba, gratis o con descuento (lo elige cada profe).</li>
+            <li>En grupos de 2 a 4 alumnos, hasta la mitad de precio.</li>
+          </ul>
+          <p class="que-nota" id="puertaFamilia">Crea la cuenta de la familia y añade a cada hijo con su curso.</p>
+          <p class="que-acc"><a class="boton" href="buscar.html">Buscar profe</a><a class="enlace-btn" href="entrar.html?alta=familia">Crear cuenta de familia</a></p>
+        </article>
+        <article class="hoja que-c">
+          <span class="que-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 9 12 5l9.5 4-9.5 4z"/><path d="M6.5 11v4.5c1.5 1.4 3.5 2.1 5.5 2.1s4-.7 5.5-2.1V11M21.5 9v5"/></svg></span>
+          <h3>Si das clases</h3>
+          <ul>
+            <li>Perfil gratis y alumnos de tu barrio.</li>
+            <li>Grupos de estudio ya formados.</li>
+            <li>Cobro a las 48 horas de cada clase.</li>
+            <li>Cuanto más tiempo sigues con una familia, menos comisión pagas.</li>
+          </ul>
+          <p class="que-acc"><a class="boton sec" href="dar-clases.html">Quiero dar clases</a><a class="enlace-btn" href="alta-profe.html">Crear mi perfil</a></p>
+        </article>
+        <article class="hoja que-c">
+          <span class="que-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 4l1.8 4.7L17.5 10.5l-4.7 1.8L11 17l-1.8-4.7L4.5 10.5l4.7-1.8z"/><path d="M18 14.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg></span>
+          <h3>Gratis para todos</h3>
+          <ul>
+            <li>Corrector de deberes: haz una foto y te dice en qué paso falla.</li>
+            <li>Plan de estudio hasta el examen, día a día.</li>
+            <li>Juegos de Uno para repasar Primaria.</li>
+          </ul>
+          <p class="que-acc"><a class="boton sec" href="deberes.html">Corregir deberes</a><a class="enlace-btn" href="#gratis">Ver lo gratis</a></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <!-- 01. Cómo funciona: los 4 pasos, cada uno lleva a su apartado -->
   <section class="seccion" id="como-funciona" data-indice="Cómo funciona">
     <div class="envoltura">
@@ -1219,7 +1261,7 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
         <div><p class="entradilla aparece" style="--retraso:.2s">Así es ClasUno de principio a fin. Cada paso lleva a su apartado, por si quieres verlo con calma.</p></div>
       </div>
       <div class="pasos-riel aparece" aria-hidden="true"><span>Paso 1</span><span>Paso 2</span><span>Paso 3</span><span>Paso 4</span></div>
-      <ol class="pasos-c" data-escalonado="140">
+      <ol class="pasos-c carrusel-movil" data-escalonado="140">
         <li class="foco-raton">
           <div class="paso-vis" aria-hidden="true"><div class="mini mini-bus"><span><b>Matemáticas</b> · 3º ESO · Chamberí</span><i><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></i></div></div>
           <div class="paso-txt">
@@ -1257,17 +1299,6 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
           </div>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- 02. Asignaturas -->
-  <section class="seccion" id="asignaturas" data-indice="Asignaturas" style="padding-top:0">
-    <div class="envoltura">
-      <div class="sec-cab dos">
-        <div><p class="kicker aparece"><span class="k-num" aria-hidden="true">02</span>Asignaturas</p><h2 data-palabras>Encuentra profe para cada asignatura.</h2></div>
-        <div><p class="entradilla aparece" style="--retraso:.2s">Desde los deberes de Primaria hasta la Selectividad, la universidad o un idioma para el trabajo.</p></div>
-      </div>
-      <div class="asig-rej" id="asigRej"></div>
     </div>
   </section>
 
@@ -1355,42 +1386,36 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
       </div>
 
       <!-- Qué se puede hacer, con ejemplos -->
-      <div class="co-funciones" data-escalonado="90">
+      <div class="co-funciones carrusel-movil" data-escalonado="90">
         <article>
           <span class="co-ico"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></svg></span>
           <h3>Pizarra compartida</h3>
           <p>Lápiz, subrayador, goma, texto, flechas, círculos y varias páginas. Lo que escribe uno lo ve el otro al momento.</p>
-          <p class="co-ej"><b>Ejemplo:</b> Laura resuelve la ecuación paso a paso y Lucía rodea en rojo dónde se ha perdido.</p>
         </article>
         <article>
           <span class="co-ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="M20.5 15.5l-5-5L6 19"/></svg></span>
           <h3>La foto del ejercicio, en la pizarra</h3>
           <p>Se sube una foto del libro o de la hoja (o se pega con Ctrl+V) y los dos escriben encima.</p>
-          <p class="co-ej"><b>Ejemplo:</b> el alumno hace una foto al problema 4 de la página 87 y lo corrigen juntos sobre la imagen.</p>
         </article>
         <article>
           <span class="co-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4M9 10.5l3-3 3 3M12 7.5v6"/></svg></span>
           <h3>Compartir pantalla</h3>
           <p>Desde el ordenador, el profe o el alumno enseñan lo que tienen abierto: un PDF, un vídeo o una web.</p>
-          <p class="co-ej"><b>Ejemplo:</b> el profe abre el examen del año pasado y lo van leyendo pregunta a pregunta.</p>
         </article>
         <article>
           <span class="co-ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-2 2.5M12 3l2 2.5M21 12l-2.5-2M21 12l-2.5 2"/></svg></span>
           <h3>Ejes, recta numérica y símbolos</h3>
           <p>Con un toque aparecen unos ejes de coordenadas o una recta numérica, y hay teclas para √, π, ², ≤, ∫, α…</p>
-          <p class="co-ej"><b>Ejemplo:</b> dibujar la parábola de y = x² − 5x + 6 y ver dónde corta al eje x.</p>
         </article>
         <article>
           <span class="co-ico"><svg viewBox="0 0 24 24"><path d="M8 12.5V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V5.5a1.5 1.5 0 0 1 3 0V13c0 4.4-2.6 8-6.5 8-2.6 0-4.1-1.3-5.4-3.5L3.4 14.6a1.5 1.5 0 0 1 2.4-1.8L8 15"/></svg></span>
           <h3>Levantar la mano, chat y reacciones</h3>
           <p>Para preguntar sin cortar la explicación, pasar un enlace o mandar un 👍. Y el puntero láser para señalar.</p>
-          <p class="co-ej"><b>Ejemplo:</b> Lucía levanta la mano ✋ y Laura le da paso cuando termina el ejercicio.</p>
         </article>
         <article>
           <span class="co-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg></span>
           <h3>Cuenta atrás y apuntes</h3>
           <p>El profe pone 5 minutos para un ejercicio y suena al acabar. Al final, la pizarra se descarga como imagen para repasar.</p>
-          <p class="co-ej"><b>Ejemplo:</b> «Tienes 5 minutos para el ejercicio 6» y luego lo corrigen en la pizarra.</p>
         </article>
       </div>
 
@@ -1452,113 +1477,105 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
     </div>
   </section>
 
-  <!-- Separador: lo que es gratis para todas las familias -->
-  <section class="capitulo" id="gratis" aria-labelledby="capTit">
-    <div class="envoltura capitulo-caja aparece">
-      <p class="pildora"><span class="punto-vivo" aria-hidden="true"></span>Además, sin pagar nada</p>
-      <h2 id="capTit">Gratis para todas las familias, con profe o sin él.</h2>
-      <p class="suave">Tres herramientas para estudiar mejor entre clase y clase.</p>
-      <nav class="capitulo-ir" aria-label="Herramientas gratis">
-        <a href="#corrector"><b>07</b>Corrector de deberes</a>
-        <a href="#plan"><b>08</b>Plan de estudio</a>
-        <a href="#entre-clases"><b>09</b>Ayuda entre clases</a>
-      </nav>
-    </div>
-  </section>
-
-  <!-- 07. Corrector de deberes: una hoja de cuaderno que se corrige sola (assets/cuaderno.js + deberes.js) -->
-  <section class="seccion sec-corrector" id="corrector" data-indice="Corrector">
+  <!-- Lo gratis para todas las familias: corrector, plan y ayuda entre clases, en pestañas.
+       Cada pestaña conserva su ancla (index.html#corrector, #plan, #entre-clases): el script del final la abre al llegar -->
+  <section class="seccion sec-gratis" id="gratis" data-indice="Gratis">
     <div class="envoltura">
       <div class="sec-cab dos">
-        <div><p class="kicker aparece"><span class="k-num" aria-hidden="true">07</span>Corrector de deberes · <span class="reluce">gratis</span></p><h2 data-palabras>Haz una foto a los deberes. Te los corrige <em class="clave">como un buen profe</em>.</h2></div>
-        <div><p class="entradilla aparece" style="--retraso:.2s">Marca cada ejercicio, señala el paso exacto donde está el fallo y da una pista para que lo intente otra vez. Si aun así no sale, lo explica paso a paso.</p></div>
+        <div><p class="kicker aparece"><span class="punto-vivo" aria-hidden="true"></span>Además, sin pagar nada</p>
+        <h2 data-palabras>Gratis para todas las familias, con profe o sin él.</h2></div>
+        <div><p class="entradilla aparece" style="--retraso:.2s">Tres herramientas para estudiar mejor entre clase y clase.</p></div>
       </div>
-      <div class="ch-asig aparece" id="chAsig" role="group" aria-label="Elige una hoja de ejemplo"></div>
-      <div class="ch-mesa aparece" style="--retraso:.1s">
-        <div class="ch-hoja"><div class="ch-marco"><div class="cx-libreta" id="chLibreta"></div><span class="ch-escaneo" aria-hidden="true"></span><span class="ch-visor" aria-hidden="true"></span></div><p class="ch-ayuda" id="chAyuda">Toca un ejercicio de la hoja para ver qué le dice.</p></div>
-        <div class="ch-panel" id="chPanel" aria-live="polite"><p class="suave">Corrigiendo la hoja…</p></div>
+      <div class="conmutador gratis-pest aparece" role="tablist" aria-label="Herramientas gratis">
+        <button type="button" role="tab" id="tab-corrector" aria-controls="corrector" aria-selected="true">Corrector de deberes</button>
+        <button type="button" role="tab" id="tab-plan" aria-controls="plan" aria-selected="false" tabindex="-1">Plan de estudio</button>
+        <button type="button" role="tab" id="tab-entre-clases" aria-controls="entre-clases" aria-selected="false" tabindex="-1">Ayuda entre clases</button>
       </div>
-      <div class="ch-cta aparece">
-        <label class="boton ch-foto iman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg>Corregir mis deberes<input type="file" accept="image/*" capture="environment" id="chSubir" class="oculto"></label>
-        <a class="boton sec" href="deberes.html">Más opciones</a>
-        <span class="suave"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>Las fotos no se guardan: se corrigen y se borran.</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- 08. Plan -->
-  <section class="seccion" id="plan" data-indice="Plan de estudio">
-    <div class="envoltura">
-      <div class="sec-cab dos">
-        <div><p class="kicker aparece"><span class="k-num" aria-hidden="true">08</span>Plan de estudio · gratis</p><h2 data-palabras>Un plan hasta el examen, día a día.</h2></div>
-        <div><p class="entradilla aparece" style="--retraso:.2s">Pon la fecha y el tiempo que tiene. ClasUno reparte las clases con el profe, los ratos de estudio con una tarea concreta, un simulacro y el repaso de la víspera. Y lo pasas a tu calendario.</p></div>
-      </div>
-      <div class="hoja panel-f aparece" style="margin-top:44px">
-        <div class="controles-plan">
-          <label class="campo"><span>Asignatura</span><select class="entrada" id="pAsig"></select></label>
-          <label class="campo"><span>Fecha del examen</span><input class="entrada" type="date" id="pFecha"></label>
-          <label class="campo"><span>Estudio a la semana: <b id="pHorasTxt">4 h</b></span><input type="range" id="pHoras" min="2" max="10" value="4" style="margin-top:14px"></label>
-          <label class="campo"><span>Clases con el profe</span><select class="entrada" id="pClases"><option value="0">Sin clases</option><option value="1" selected>1 a la semana</option><option value="2">2 a la semana</option></select></label>
+      <div class="pestana-panel" id="corrector" role="tabpanel" aria-labelledby="tab-corrector" tabindex="0">
+        <div class="sec-cab dos">
+          <div><p class="kicker">Corrector de deberes · <span class="reluce">gratis</span></p><h3 class="gratis-tit">Haz una foto a los deberes. Te los corrige <em class="clave">como un buen profe</em>.</h3></div>
+          <div><p class="entradilla">Marca cada ejercicio, señala el paso exacto donde está el fallo y da una pista para que lo intente otra vez. Si aun así no sale, lo explica paso a paso.</p></div>
         </div>
-        <div class="temas" id="pTemas"></div>
-        <div class="plan-demo">
-          <div class="pl-cal" id="pCal"></div>
-          <div class="plan-dia" id="pDia" aria-live="polite"></div>
+        <div class="ch-asig aparece" id="chAsig" role="group" aria-label="Elige una hoja de ejemplo"></div>
+        <div class="ch-mesa aparece" style="--retraso:.1s">
+          <div class="ch-hoja"><div class="ch-marco"><div class="cx-libreta" id="chLibreta"></div><span class="ch-escaneo" aria-hidden="true"></span><span class="ch-visor" aria-hidden="true"></span></div><p class="ch-ayuda" id="chAyuda">Toca un ejercicio de la hoja para ver qué le dice.</p></div>
+          <div class="ch-panel" id="chPanel" aria-live="polite"><p class="suave">Corrigiendo la hoja…</p></div>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px">
-          <p class="suave" style="font-size:14px" id="pResumen"></p>
-          <button class="boton sec peq" type="button" id="pIcs">Añadir a mi calendario</button>
+        <div class="ch-cta aparece">
+          <label class="boton ch-foto iman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg>Corregir mis deberes<input type="file" accept="image/*" capture="environment" id="chSubir" class="oculto"></label>
+          <a class="boton sec" href="deberes.html">Más opciones</a>
+          <span class="suave"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>Las fotos no se guardan: se corrigen y se borran.</span>
         </div>
-        <p class="plan-cuenta" id="planCuenta">Con la <a href="entrar.html?alta=familia">cuenta de la familia</a> (gratis) apuntas sus exámenes, el plan se va marcando día a día y en tu panel ves «Hoy toca…». Y si tiene profe, sus clases entran solas en el plan.</p>
       </div>
-    </div>
-  </section>
-
-  <!-- 09. Tutor entre clases -->
-  <section class="seccion" id="entre-clases" data-indice="Entre clases">
-    <div class="envoltura">
-      <div class="sec-cab dos">
-        <div><p class="kicker aparece"><span class="k-num" aria-hidden="true">09</span>Ayuda entre clases <span class="etiqueta" style="margin-left:4px">Próximamente</span></p><h2 data-palabras>Le ayuda con los deberes sin hacérselos.</h2></div>
-        <div><p class="entradilla aparece" style="--retraso:.2s">Pregunta, da pistas y espera a que el alumno piense. Usa los apuntes de su profe, y el profe ve en qué se ha atascado antes de la siguiente clase.</p></div>
-      </div>
-      <div class="funcion" data-escalonado="160">
-        <div class="hoja panel-f">
-          <div class="chat-t" id="chatT"></div>
-          <div class="respuestas" id="respT"></div>
+      <div class="pestana-panel" id="plan" role="tabpanel" aria-labelledby="tab-plan" tabindex="0" hidden>
+        <div class="sec-cab dos">
+          <div><p class="kicker">Plan de estudio · gratis</p><h3 class="gratis-tit">Un plan hasta el examen, día a día.</h3></div>
+          <div><p class="entradilla">Pon la fecha y el tiempo que tiene. ClasUno reparte las clases con el profe, los ratos de estudio con una tarea concreta, un simulacro y el repaso de la víspera. Y lo pasas a tu calendario.</p></div>
         </div>
-        <div style="display:grid;gap:16px;align-content:start">
-          <div class="vista-familia">
-            <p class="numero-f"><span class="punto-vivo" aria-hidden="true"></span>Lo que ve la familia</p>
-            <div class="fila-vf"><span>Tiempo practicando hoy</span><b id="vfTiempo">0 min</b></div>
-            <div class="fila-vf"><span>Tema</span><b>Ecuaciones de primer grado</b></div>
-            <div class="fila-vf"><span>Pistas que ha necesitado</span><b id="vfPistas">0</b></div>
-            <div class="fila-vf"><span>¿Lo ha resuelto solo?</span><b id="vfSolo">—</b></div>
+        <div class="hoja panel-f aparece" style="margin-top:44px">
+          <div class="controles-plan">
+            <label class="campo"><span>Asignatura</span><select class="entrada" id="pAsig"></select></label>
+            <label class="campo"><span>Fecha del examen</span><input class="entrada" type="date" id="pFecha"></label>
+            <label class="campo"><span>Estudio a la semana: <b id="pHorasTxt">4 h</b></span><input type="range" id="pHoras" min="2" max="10" value="4" style="margin-top:14px"></label>
+            <label class="campo"><span>Clases con el profe</span><select class="entrada" id="pClases"><option value="0">Sin clases</option><option value="1" selected>1 a la semana</option><option value="2">2 a la semana</option></select></label>
           </div>
-          <div class="vista-familia profe">
-            <p class="numero-f">Lo que ve Laura, su profe</p>
-            <p id="vfProfe" style="font-size:15px">Todavía nada. Cuando practique, Laura verá dónde se ha atascado.</p>
+          <div class="temas" id="pTemas"></div>
+          <div class="plan-demo">
+            <div class="pl-cal" id="pCal"></div>
+            <div class="plan-dia" id="pDia" aria-live="polite"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px">
+            <p class="suave" style="font-size:14px" id="pResumen"></p>
+            <button class="boton sec peq" type="button" id="pIcs">Añadir a mi calendario</button>
+          </div>
+          <p class="plan-cuenta" id="planCuenta">Con la <a href="entrar.html?alta=familia">cuenta de la familia</a> (gratis) apuntas sus exámenes, el plan se va marcando día a día y en tu panel ves «Hoy toca…». Y si tiene profe, sus clases entran solas en el plan.</p>
+        </div>
+      </div>
+      <div class="pestana-panel" id="entre-clases" role="tabpanel" aria-labelledby="tab-entre-clases" tabindex="0" hidden>
+        <div class="sec-cab dos">
+          <div><p class="kicker">Ayuda entre clases <span class="etiqueta" style="margin-left:4px">Próximamente</span></p><h3 class="gratis-tit">Le ayuda con los deberes sin hacérselos.</h3></div>
+          <div><p class="entradilla">Pregunta, da pistas y espera a que el alumno piense. Usa los apuntes de su profe, y el profe ve en qué se ha atascado antes de la siguiente clase.</p></div>
+        </div>
+        <div class="funcion" data-escalonado="160">
+          <div class="hoja panel-f">
+            <div class="chat-t" id="chatT"></div>
+            <div class="respuestas" id="respT"></div>
+          </div>
+          <div style="display:grid;gap:16px;align-content:start">
+            <div class="vista-familia">
+              <p class="numero-f"><span class="punto-vivo" aria-hidden="true"></span>Lo que ve la familia</p>
+              <div class="fila-vf"><span>Tiempo practicando hoy</span><b id="vfTiempo">0 min</b></div>
+              <div class="fila-vf"><span>Tema</span><b>Ecuaciones de primer grado</b></div>
+              <div class="fila-vf"><span>Pistas que ha necesitado</span><b id="vfPistas">0</b></div>
+              <div class="fila-vf"><span>¿Lo ha resuelto solo?</span><b id="vfSolo">—</b></div>
+            </div>
+            <div class="vista-familia profe">
+              <p class="numero-f">Lo que ve Laura, su profe</p>
+              <p id="vfProfe" style="font-size:15px">Todavía nada. Cuando practique, Laura verá dónde se ha atascado.</p>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Dos puertas -->
-  <section class="seccion">
+  <!-- 02. Asignaturas -->
+  <section class="seccion" id="asignaturas" data-indice="Asignaturas">
     <div class="envoltura">
-      <div class="sec-cab cta-cab">
-        <p class="kicker aparece">Empieza hoy</p>
-        <h2 data-palabras>¿Buscas profe o das clases?</h2>
+      <div class="sec-cab dos">
+        <div><p class="kicker aparece"><span class="k-num" aria-hidden="true">02</span>Asignaturas</p><h2 data-palabras>Encuentra profe para cada asignatura.</h2></div>
+        <div><p class="entradilla aparece" style="--retraso:.2s">Desde los deberes de Primaria hasta la Selectividad, la universidad o un idioma para el trabajo.</p></div>
       </div>
-      <div class="puertas" data-escalonado="140">
-        <a class="puerta" href="entrar.html?alta=familia">
-          <img src="https://images.unsplash.com/photo-1758687126375-e2c1683219e9?auto=format&fit=crop&w=1100&q=70" srcset="https://images.unsplash.com/photo-1758687126375-e2c1683219e9?auto=format&fit=crop&w=600&q=70 600w, https://images.unsplash.com/photo-1758687126375-e2c1683219e9?auto=format&fit=crop&w=900&q=70 900w, https://images.unsplash.com/photo-1758687126375-e2c1683219e9?auto=format&fit=crop&w=1100&q=70 1100w" sizes="(max-width: 900px) 92vw, 560px" alt="Padre e hijo estudiando juntos" loading="lazy" decoding="async">
-          <div><h2 class="sin-degradado">Busco profe</h2><p id="puertaFamilia">Crea la cuenta de la familia y añade a cada hijo con su curso.</p><span class="boton">Crear cuenta<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-        </a>
-        <a class="puerta" href="dar-clases.html">
-          <img src="https://images.unsplash.com/photo-1517971129774-8a2b38fa128e?auto=format&fit=crop&w=1100&q=70" srcset="https://images.unsplash.com/photo-1517971129774-8a2b38fa128e?auto=format&fit=crop&w=600&q=70 600w, https://images.unsplash.com/photo-1517971129774-8a2b38fa128e?auto=format&fit=crop&w=900&q=70 900w, https://images.unsplash.com/photo-1517971129774-8a2b38fa128e?auto=format&fit=crop&w=1100&q=70 1100w" sizes="(max-width: 900px) 92vw, 560px" alt="Una chica preparando apuntes" loading="lazy" decoding="async">
-          <div><h2 class="sin-degradado">Quiero dar clases</h2><p>Perfil gratis, alumnos cerca de casa y el resumen de cada clase hecho en 30 segundos.</p><span class="boton">Ver cómo funciona<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-        </a>
+      <div class="asig-rej" id="asigRej"></div>
+    </div>
+  </section>
+
+  <!-- Cierre: los tres caminos, sin repetir lo de arriba -->
+  <section class="seccion cierre">
+    <div class="envoltura">
+      <div class="hoja cierre-caja aparece" data-anim="escala">
+        <div><p class="kicker">Empieza hoy</p><h2 class="sin-degradado">¿Buscas profe o das clases?</h2><p class="suave">Buscar es gratis y no hace falta cuenta.</p></div>
+        <p class="cierre-acc"><a class="boton iman" href="buscar.html">Buscar profe</a><a class="boton sec" href="entrar.html?alta=familia">Crear cuenta de familia</a><a class="boton sec" href="dar-clases.html">Quiero dar clases</a></p>
       </div>
     </div>
   </section>
@@ -1963,8 +1980,37 @@ D.listo.then(() => {
 }).catch(e => { console.error(e); U.tostada('Algo ha fallado al cargar. Recarga la página.'); });
 </script>
 <script>
+/* ---------- Pestañas de «Gratis» (corrector, plan y ayuda entre clases) ----------
+   Se abren al pulsarlas, con las flechas del teclado o al llegar con su ancla (index.html#plan, también desde el menú de arriba). */
+(() => {
+  const tabs = [...document.querySelectorAll('.gratis-pest [role="tab"]')]; if (!tabs.length) return;
+  const ids = tabs.map(t => t.getAttribute('aria-controls'));
+  const elegir = (id, foco) => tabs.forEach(t => {
+    const on = t.getAttribute('aria-controls') === id;
+    t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    if (on && foco) t.focus();
+  });
+  tabs.forEach(t => t.addEventListener('click', () => { const id = t.getAttribute('aria-controls'); elegir(id); history.replaceState(null, '', '#' + id); }));
+  tabs[0].parentElement.addEventListener('keydown', e => {
+    const i = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+    const j = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+    if (j < 0) return; e.preventDefault(); elegir(ids[j], true); history.replaceState(null, '', '#' + ids[j]);
+  });
+  // Un enlace a #plan (o index.html#plan) abre su pestaña antes de que el navegador baje hasta ella
+  const porAncla = id => { if (!ids.includes(id)) return false; elegir(id); return true; };
+  porAncla(location.hash.slice(1));
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href*="#"]'); if (!a) return;
+    const u = new URL(a.href, location.href);
+    if (u.pathname === location.pathname && porAncla(u.hash.slice(1))) { e.preventDefault(); history.pushState(null, '', u.hash); document.getElementById('gratis').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+  addEventListener('hashchange', () => { if (porAncla(location.hash.slice(1))) document.getElementById('gratis').scrollIntoView({ block: 'start' }); });
+})();
+</script>
+<script>
 /* ---------- Índice de apartados: aparece al llegar a «Cómo funciona», marca dónde estás y lleva a cada apartado ----------
-   Sale de los <section data-indice="…"> en el orden de la página. Antes de «Corrector» va la marca «Gratis». */
+   Sale de los <section data-indice="…"> en el orden de la página. */
 (() => {
   const secs = [...document.querySelectorAll('section[data-indice]')];
   if (!secs.length) return;
@@ -1980,18 +2026,16 @@ D.listo.then(() => {
   const nav =document.createElement('nav'); nav.className = 'indice'; nav.id = 'indice'; nav.setAttribute('aria-label', 'Apartados de la página');
   const caja = document.createElement('div'); caja.className = 'envoltura'; nav.append(caja);
   secs.forEach((s, i) => {
-    if (s.id === 'corrector') { const sep = document.createElement('span'); sep.className = 'indice-sep'; sep.textContent = 'Gratis'; caja.append(sep); }
     const a = document.createElement('a'); a.href = '#' + s.id;
     const ac = getComputedStyle(s).getPropertyValue('--ac').trim(); if (ac) a.style.setProperty('--ac', ac);
     a.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b>${s.dataset.indice.replace(/[<&]/g, '')}`;
     caja.append(a);
   });
-  // Los mismos apartados, en la hoja que cierra la presentación (#explora): uno por tarjeta, con «Gratis» desde el corrector
+  // Los mismos apartados, en la hoja que cierra la presentación (#explora): uno por tarjeta
   const explora = document.querySelector('[data-apartados]');
   if (explora) {
-    let gratis = false;
     secs.forEach((s, i) => {
-      if (s.id === 'corrector') gratis = true;
+      const gratis = s.id === 'gratis';
       const a = document.createElement('a'); a.href = '#' + s.id;
       const ac = getComputedStyle(s).getPropertyValue('--ac').trim(); if (ac) a.style.setProperty('--ac', ac);
       a.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b><span></span>${gratis ? '<small>Gratis</small>' : ''}<i aria-hidden="true">→</i>`;
@@ -2021,7 +2065,8 @@ D.listo.then(() => {
   // Al entrar con un apartado en la dirección (index.html#precios): la página se sigue montando después del salto
   // (presentación, cabeceras, datos), así que al terminar de cargar se vuelve a colocar, salvo que ya se haya movido.
   if (location.hash.length > 1) {
-    const destino = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    let destino = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (destino && destino.closest('[role="tabpanel"]')) destino = document.getElementById('gratis');
     if (destino) {
       let movido = false; const marca = () => { movido = true; };
       ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, marca, { once: true, passive: true }));

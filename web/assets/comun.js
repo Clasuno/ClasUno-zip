@@ -12,9 +12,16 @@
   const ICONO_MARCA = '<img class="logo-icono" src="assets/marca/icono.svg" alt="" width="34" height="34" aria-hidden="true">';
 
   // Familias y visitantes ven lo de buscar profe; con una cuenta de profe, la cabecera lleva a lo suyo
+  // «Herramientas» es un menú desplegable con lo que es gratis para todas las familias (con cuenta o sin ella)
+  const ICO_NAV = d => `<svg class="ico-menu" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const HERRAMIENTAS = [
+    ['deberes.html', 'Corregir deberes', 'Haz una foto: te dice en qué paso falla y te da una pista.', ICO_NAV('<path d="M11 4l1.8 4.7L17.5 10.5l-4.7 1.8L11 17l-1.8-4.7L4.5 10.5l4.7-1.8z"/><path d="M18 14.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/>')],
+    ['index.html#plan', 'Plan de estudio', 'Pon la fecha del examen y te lo reparte día a día.', ICO_NAV('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')],
+    ['juegos.html', 'Juegos de Uno', 'Para repasar de 1º a 6º de Primaria. Sin cuenta.', ICO_NAV('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r=".9" fill="currentColor"/><circle cx="18" cy="13.8" r=".9" fill="currentColor"/>')]
+  ];
   const NAV = [
-    ['buscar.html', 'Buscar profesor'], ['grupos.html', 'Grupos de estudio'], ['kids.html', 'ClasUno Kids'], ['como-se-paga.html', 'Cómo se paga'],
-    ['ayuda.html', 'Ayuda']
+    ['buscar.html', 'Buscar profesor'], ['grupos.html', 'Grupos de estudio'], ['kids.html', 'ClasUno Kids'],
+    ['#herramientas', 'Herramientas', null, null, HERRAMIENTAS], ['como-se-paga.html', 'Cómo se paga'], ['ayuda.html', 'Ayuda']
   ];
   // Profe: su panel de inicio, su calendario y los mensajes (con icono); el perfil va en el botón de la derecha, con su foto
   const ICONO_MSJ = '<svg class="icono-nav" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M8.5 8.5h7M8.5 11.5h4.5"/></svg>';
@@ -40,7 +47,12 @@
     return h === pagina || (h === 'grupos.html' && pagina === 'grupo.html') || (h === 'kids.html' && pagina === 'juegos.html');
   };
   // «ClasUno Kids» lleva a Uno, la mascota, asomándose por encima de la palabra (se dibuja con assets/uno.js en ponerUnoNav)
-  const enlacesNav = () => (esProfe() ? NAV_PROFE : sesion() ? NAV_FAMILIA : NAV).map(([h, t, ic, grupo]) => {
+  const enlacesNav = () => (esProfe() ? NAV_PROFE : sesion() ? NAV_FAMILIA : NAV).map(([h, t, ic, grupo, menu]) => {
+    if (menu) {
+      const id = 'menu-' + h.slice(1), dentro = menu.some(([m]) => m === pagina);
+      return `<div class="nav-enlace nav-grupo"><button type="button" class="nav-abre" aria-expanded="false" aria-controls="${id}"${dentro ? ' data-actual' : ''}>${t}<svg class="nav-flecha" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-menu" id="${id}"><p class="nav-menu-tit">Gratis para todas las familias</p>${menu.map(([m, mt, md, mi]) => `<a href="${m}"${m === pagina ? ' aria-current="page"' : ''}><span class="ico-menu-caja">${mi}</span><span><b>${mt}</b><small>${md}</small></span></a>`).join('')}</div></div>`;
+    }
     const kids = h === 'kids.html';
     return `<a class="nav-enlace${ic ? ' con-icono' : ''}${kids ? ' nav-kids' : ''}" href="${h}"${actualNav(h, grupo) ? ' aria-current="page"' : ''}>${ic || ''}${t}${kids ? '<span class="uno-nav" aria-hidden="true"></span>' : ''}</a>`;
   }).join('');
@@ -71,6 +83,15 @@
   const principal = document.querySelector('main');
   if (principal) { const s = document.createElement('a'); s.className = 'saltar'; s.href = '#'; s.textContent = 'Saltar al contenido'; s.onclick = e => { e.preventDefault(); if (!principal.hasAttribute('tabindex')) principal.tabIndex = -1; principal.focus(); }; document.body.prepend(s); }
   const menu = cab.querySelector('.menu-btn'), nav = cab.querySelector('.nav');
+  // Menús desplegables de la cabecera: se abren al pasar el ratón o al pulsar; se cierran al pulsar fuera o con Esc
+  const cerrarMenus = (salvo) => cab.querySelectorAll('.nav-grupo.abierto').forEach(g => { if (g !== salvo) { g.classList.remove('abierto'); g.querySelector('.nav-abre').setAttribute('aria-expanded', 'false'); } });
+  cab.addEventListener('click', e => {
+    const b = e.target.closest('.nav-abre'); if (!b) return;
+    const g = b.parentElement, abrir = !g.classList.contains('abierto');
+    cerrarMenus(g); g.classList.toggle('abierto', abrir); b.setAttribute('aria-expanded', abrir);
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.nav-grupo')) cerrarMenus(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && cab.querySelector('.nav-grupo.abierto')) { const b = cab.querySelector('.nav-grupo.abierto .nav-abre'); cerrarMenus(); b && b.focus(); } });
   menu.onclick = () => { const a = nav.classList.toggle('abierto'); menu.setAttribute('aria-expanded', a); menu.textContent = a ? 'Cerrar' : 'Menú'; };
   cab.querySelector('.tema-btn').onclick = () => {
     const oscuro = getComputedStyle(document.documentElement).colorScheme === 'dark';
@@ -85,9 +106,10 @@
     <div class="cols">
       <div class="pila"><a class="logo" href="index.html" aria-label="ClasUno, inicio">${ICONO_MARCA}${LOGO}</a>
         <p class="suave">Clases particulares en tu barrio. Profes comprobados en persona, sin cuotas y con la primera clase a prueba, gratis o con descuento (según el profe).</p></div>
-      <div><h4>Familias</h4><ul><li><a href="buscar.html">Buscar profe</a></li><li><a href="deberes.html">Corregir deberes</a></li><li><a href="panel.html#profes">Mi panel</a></li><li><a href="grupos.html">Grupos de estudio</a></li><li><a href="kids.html">ClasUno Kids (Primaria)</a></li><li><a href="juegos.html">Juegos de Uno</a></li><li><a href="como-se-paga.html">Cómo se paga</a></li><li><a href="entrar.html?alta=familia">Crear cuenta</a></li></ul></div>
+      <div><h4>Familias</h4><ul><li><a href="buscar.html">Buscar profe</a></li><li><a href="grupos.html">Grupos de estudio</a></li><li><a href="kids.html">ClasUno Kids (Primaria)</a></li><li><a href="como-se-paga.html">Cómo se paga</a></li><li><a href="entrar.html?alta=familia">Crear cuenta</a></li><li><a href="panel.html#profes">Mi panel</a></li></ul></div>
+      <div><h4>Gratis</h4><ul><li><a href="deberes.html">Corregir deberes</a></li><li><a href="index.html#plan">Plan de estudio</a></li><li><a href="juegos.html">Juegos de Uno</a></li></ul></div>
       <div><h4>Profes</h4><ul><li><a href="dar-clases.html">Dar clases</a></li><li><a href="kids.html#jovenes">Dar clases Kids</a></li><li><a href="alta-profe.html">Crear perfil</a></li><li><a href="panel.html?rol=profe">Panel de profe</a></li></ul></div>
-      <div><h4>Ayuda</h4><ul><li><a href="lanzamiento.html">Lanzamiento</a></li><li><a href="ayuda.html">Preguntas frecuentes</a></li><li><a href="ayuda.html#seguridad">Seguridad</a></li><li><a href="legal.html">Aviso legal y privacidad</a></li><li><a href="legal.html#cookies">Cookies</a></li></ul></div>
+      <div><h4>Ayuda</h4><ul><li><a href="ayuda.html">Preguntas frecuentes</a></li><li><a href="ayuda.html#seguridad">Seguridad</a></li><li><a href="lanzamiento.html">Lanzamiento</a></li><li><a href="legal.html">Aviso legal y privacidad</a></li><li><a href="legal.html#cookies">Cookies</a></li></ul></div>
     </div>
     <div class="base"><span>© 2026 · Madrid</span><span class="mono"></span></div></div>`;
   document.body.append(pie);
@@ -387,13 +409,19 @@
     familia: [['panel.html#inicio', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['panel.html#mensajes', 'Mensajes', 'mensajes'], ['panel.html#calendario', 'Calendario', 'calendario'], ['#mas', 'Más', 'mas']],
     profe: [['panel.html#inicio', 'Inicio', 'inicio'], ['panel.html#mensajes', 'Mensajes', 'mensajes'], ['panel.html#calendario', 'Calendario', 'calendario'], ['panel.html#solicitudes', 'Solicitudes', 'solicitudes'], ['#mas', 'Más', 'mas']]
   };
+  // La hoja «Más», por grupos: cada texto suelto es el título del grupo que le sigue
   const MAS = {
-    visita: [['entrar.html', 'Entrar', 'entrar'], ['entrar.html?alta=familia', 'Crear cuenta de familia', 'persona'], ['dar-clases.html', 'Quiero dar clases', 'clases'], ['kids.html', 'ClasUno Kids', 'persona'], ['como-se-paga.html', 'Cómo se paga', 'pagos'], ['ayuda.html', 'Ayuda', 'ayuda']],
-    familia: [['panel.html#corrector', 'Deberes', 'ia'], ['panel.html#plan', 'Plan de estudio', 'calendario'], ['panel.html#profes', 'Mis profes', 'persona'], ['panel.html#grupos', 'Mis grupos', 'grupos'], ['grupos.html', 'Buscar grupos de estudio', 'buscar'], ['panel.html#informes', 'Informes de clase', 'informes'],
-      ['panel.html#asistente', 'Seguimiento', 'seguimiento'], ['panel.html#pagos', 'Pagos y bonos', 'pagos'], ['panel.html#cupones', 'Cupones', 'regalo'], ['panel.html#ajustes', 'Ajustes', 'ajustes'], ['ayuda.html', 'Ayuda', 'ayuda']],
-    profe: [['panel.html#perfil', 'Mi perfil', 'persona'], ['panel.html#preparar', 'Preparar clase', 'preparar'], ['panel.html#informe', 'Escribir informe', 'escribir'], ['panel.html#estadisticas', 'Estadísticas', 'informes'], ['panel.html#alumnos', 'Mis alumnos', 'grupos'],
-      ['panel.html#ingresos', 'Ingresos', 'ingresos'], ['panel.html#ajustes', 'Ajustes', 'ajustes'], ['ayuda.html', 'Ayuda', 'ayuda']]
+    visita: ['Tu cuenta', ['entrar.html', 'Entrar', 'entrar'], ['entrar.html?alta=familia', 'Crear cuenta de familia', 'persona'],
+      'Familias', ['kids.html', 'ClasUno Kids', 'persona'], ['como-se-paga.html', 'Cómo se paga', 'pagos'], ['index.html#plan', 'Plan de estudio · gratis', 'calendario'], ['juegos.html', 'Juegos de Uno · gratis', 'clases'],
+      'Profes', ['dar-clases.html', 'Quiero dar clases', 'clases'],
+      'Ayuda', ['ayuda.html', 'Ayuda', 'ayuda']],
+    familia: ['Tus clases', ['panel.html#profes', 'Mis profes', 'persona'], ['panel.html#grupos', 'Mis grupos', 'grupos'], ['panel.html#informes', 'Informes de clase', 'informes'], ['panel.html#asistente', 'Seguimiento', 'seguimiento'],
+      'Gratis', ['panel.html#corrector', 'Deberes', 'ia'], ['panel.html#plan', 'Plan de estudio', 'calendario'], ['grupos.html', 'Buscar grupos de estudio', 'buscar'],
+      'Tu cuenta', ['panel.html#pagos', 'Pagos y bonos', 'pagos'], ['panel.html#cupones', 'Cupones', 'regalo'], ['panel.html#ajustes', 'Ajustes', 'ajustes'], ['ayuda.html', 'Ayuda', 'ayuda']],
+    profe: ['Tus clases', ['panel.html#preparar', 'Preparar clase', 'preparar'], ['panel.html#informe', 'Escribir informe', 'escribir'], ['panel.html#alumnos', 'Mis alumnos', 'grupos'], ['panel.html#estadisticas', 'Estadísticas', 'informes'],
+      'Tu cuenta', ['panel.html#perfil', 'Mi perfil', 'persona'], ['panel.html#ingresos', 'Ingresos', 'ingresos'], ['panel.html#ajustes', 'Ajustes', 'ajustes'], ['ayuda.html', 'Ayuda', 'ayuda']]
   };
+  const enlacesMas = t => MAS[t].filter(Array.isArray);
   const tipoCuenta = () => { const s = sesion(); return !s ? 'visita' : s.rol === 'profe' ? 'profe' : 'familia'; };
   // ¿Es esta la sección en la que estás? (el panel sin «#» es su Inicio)
   const esActual = h => {
@@ -422,7 +450,7 @@
     const t = tipoCuenta(), s = sesion();
     document.documentElement.dataset.cuenta = t; // el panel quita su menú lateral en el móvil: la barra y «Más» ya llevan a todo
     const items = BARRA[t];
-    const masActivo = !items.some(([h]) => h !== '#mas' && esActual(h)) && MAS[t].some(([h]) => esActual(h));
+    const masActivo = !items.some(([h]) => h !== '#mas' && esActual(h)) && enlacesMas(t).some(([h]) => esActual(h));
     barra.innerHTML = `<div class="barra-app-caja">${items.map(([h, txt, ic]) => {
       const activo = h === '#mas' ? masActivo : esActual(h);
       const n = ic === 'mensajes' ? avisos.mensajes : ic === 'solicitudes' ? avisos.solicitudes : 0;
@@ -444,7 +472,10 @@
       <div class="hoja-app-caja" role="dialog" aria-modal="true" aria-label="Más secciones">
         <div class="hoja-app-cab"><span class="asa" aria-hidden="true"></span><b>Más</b><button type="button" class="cerrar-app" data-cerrar aria-label="Cerrar">${ico(ICO.cerrar)}</button></div>
         ${cuenta}
-        <div class="lista-app">${MAS[t].map(([h, txt, ic]) => `<a href="${h}"${esActual(h) ? ' aria-current="page"' : ''}><span class="ico-fila">${ico(ICO[ic])}</span><span>${txt}</span>${ico(ICO.flecha, 'ico-app chev')}</a>`).join('')}
+        ${MAS[t].map(x => typeof x === 'string'
+          ? `${x === MAS[t][0] ? '' : '</div>'}<p class="lista-app-tit">${x}</p><div class="lista-app">`
+          : `<a href="${x[0]}"${esActual(x[0]) ? ' aria-current="page"' : ''}><span class="ico-fila">${ico(ICO[x[2]])}</span><span>${x[1]}</span>${ico(ICO.flecha, 'ico-app chev')}</a>`).join('')}</div>
+        <p class="lista-app-tit">Esta pantalla</p><div class="lista-app">
           <button type="button" data-tema><span class="ico-fila">${ico(ICO.tema)}</span><span>Tema claro u oscuro</span></button>
           ${window.ClasApp && ClasApp.puedeInstalar() ? `<button type="button" data-instalar-app><span class="ico-fila instalar">${ico(ICO.instalar)}</span><span>Instalar la app<small>Con su icono, a pantalla completa</small></span></button>` : ''}</div>
       </div>`;

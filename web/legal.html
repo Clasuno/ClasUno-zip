@@ -20,16 +20,6 @@
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
 /* ---------- Cabecera negra ---------- */
-.cab-legal{position:relative;overflow:hidden;isolation:isolate;padding:clamp(64px,9vw,128px) 0 clamp(40px,5vw,64px);border-bottom:1px solid var(--linea)}
-.halo-caja{position:absolute;left:-10%;top:-30%;width:min(1000px,150vw);height:120%;z-index:-1;pointer-events:none}
-.rejilla{position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:.5;
-  background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);background-size:56px 56px;
-  -webkit-mask-image:radial-gradient(ellipse 60% 80% at 15% 0%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse 60% 80% at 15% 0%,#000 10%,transparent 75%)}
-.cab-legal h1{font-size:var(--t-cabecera);letter-spacing:-.058em;line-height:.96;margin-top:22px}
-.punto-h1{display:inline-block;width:.15em;height:.15em;border-radius:50%;background:var(--tomate);margin-left:.05em;box-shadow:0 0 30px color-mix(in srgb,var(--tomate) 60%,transparent)}
-.partido .punto-h1{transform:scale(0);transition:transform .8s var(--rebote) .6s}
-.partido.palabras-ver .punto-h1{transform:scale(1)}
-.cab-legal .entra{margin-top:20px;font-size:clamp(17px,1.8vw,19px);max-width:620px}
 /* ---------- Texto largo, fácil de leer ---------- */
 .legal{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(32px,5vw,72px);padding:clamp(40px,6vw,72px) 0 90px;align-items:start}
 .indice{position:sticky;top:92px;display:grid;gap:2px;border-left:1px solid var(--linea)}
@@ -63,7 +53,7 @@
 </head>
 <body>
 <main>
-  <section class="cab-legal">
+  <section class="cab-pagina cab-legal">
     <div class="rejilla" aria-hidden="true"></div>
     <div class="halo-caja halo" aria-hidden="true"></div>
     <div class="envoltura">

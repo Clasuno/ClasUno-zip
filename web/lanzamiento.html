@@ -20,15 +20,7 @@
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
 /* ---------- Cabecera negra: halo que respira, rejilla que se apaga, titular enorme y el punto de color ---------- */
-.lz-hero{position:relative;overflow:hidden;isolation:isolate;text-align:center;padding:clamp(72px,11vw,148px) 0 clamp(64px,8vw,112px);border-bottom:1px solid var(--linea)}
-.halo-caja{position:absolute;left:50%;top:-12%;width:min(1200px,170vw);height:85%;transform:translateX(-50%);z-index:-1;pointer-events:none}
-.rejilla{position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:.6;
-  background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);background-size:56px 56px;background-position:center -1px;
-  -webkit-mask-image:radial-gradient(ellipse 70% 62% at 50% 0%,#000 15%,transparent 78%);mask-image:radial-gradient(ellipse 70% 62% at 50% 0%,#000 15%,transparent 78%)}
-.lz-hero h1{font-size:var(--t-cabecera);letter-spacing:-.058em;line-height:.96;max-width:12.5ch;margin:24px auto 0}
-.punto-h1{display:inline-block;width:.15em;height:.15em;border-radius:50%;background:var(--tomate);margin-left:.05em;vertical-align:baseline;box-shadow:0 0 30px color-mix(in srgb,var(--tomate) 60%,transparent)}
-.partido .punto-h1{transform:scale(0);transition:transform .8s var(--rebote) .9s}
-.partido.palabras-ver .punto-h1{transform:scale(1)}
+.lz-hero h1{max-width:12.5ch}
 .lz-hero .lz-sub{margin:26px auto 0;max-width:620px;font-size:clamp(17px,1.9vw,20px)}
 .lz-hero .lz-cuenta{justify-content:center;margin-top:46px}
 .lz-hero .lz-ctas{justify-content:center;margin-top:38px}
@@ -106,7 +98,7 @@
 </head>
 <body>
 <main class="lz-pagina">
-  <section class="lz-hero">
+  <section class="cab-pagina centrada lz-hero">
     <div class="rejilla" aria-hidden="true"></div>
     <div class="halo-caja halo" aria-hidden="true"></div>
     <div class="envoltura">

@@ -20,17 +20,10 @@
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
 /* ---------- Cabecera negra con el recibo que se mueve ---------- */
-.cab-wrap{position:relative;overflow:hidden;isolation:isolate;border-bottom:1px solid var(--linea)}
-.halo-caja{position:absolute;left:-15%;top:-25%;width:min(1100px,150vw);height:110%;z-index:-1;pointer-events:none}
-.rejilla{position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:.5;
-  background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);background-size:56px 56px;
-  -webkit-mask-image:radial-gradient(ellipse 60% 70% at 20% 0%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse 60% 70% at 20% 0%,#000 10%,transparent 75%)}
+.cab-wrap{padding:0}
 .cab-pago{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:clamp(32px,5vw,72px);align-items:center;padding:clamp(56px,8vw,112px) 0 clamp(56px,8vw,104px)}
-.cab-pago h1{font-size:var(--t-cabecera);letter-spacing:-.058em;line-height:.96;margin-top:22px;max-width:11ch}
-.punto-h1{display:inline-block;width:.15em;height:.15em;border-radius:50%;background:var(--tomate);margin-left:.05em;box-shadow:0 0 30px color-mix(in srgb,var(--tomate) 60%,transparent)}
-.partido .punto-h1{transform:scale(0);transition:transform .8s var(--rebote) .8s}
-.partido.palabras-ver .punto-h1{transform:scale(1)}
-.cab-pago .entra{font-size:clamp(17px,1.8vw,19px);margin-top:22px;max-width:560px}
+.cab-pago h1{max-width:11ch}
+.cab-pago .entra{max-width:560px}
 /* Mandos */
 .mandos{margin-top:32px;max-width:520px;padding:22px 22px 20px}
 .mandos label.campo>span{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14.5px;color:var(--tinta-2);font-weight:500}
@@ -140,7 +133,7 @@
 </head>
 <body>
 <main>
-  <div class="cab-wrap">
+  <div class="cab-pagina cab-wrap">
     <div class="rejilla" aria-hidden="true"></div>
     <div class="halo-caja halo" aria-hidden="true"></div>
     <section class="envoltura cab-pago">

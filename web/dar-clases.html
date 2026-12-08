@@ -20,18 +20,12 @@
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
 /* ---------- Cabecera negra: foto que se funde en el negro, halo y avisos de cobro que van llegando ---------- */
-.cab-profes{position:relative;overflow:hidden;isolation:isolate;padding:clamp(64px,9vw,128px) 0 clamp(72px,9vw,120px);border-bottom:1px solid var(--linea)}
 .cab-profes .cab-foto{position:absolute;right:0;top:0;width:62%;height:100%;object-fit:cover;z-index:-2;opacity:.42;filter:grayscale(.5) contrast(1.05);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);mask-image:linear-gradient(90deg,transparent,#000 55%)}
 :root[data-theme="light"] .cab-profes .cab-foto{opacity:.2;filter:grayscale(1)}
-.halo-caja{position:absolute;left:-10%;top:-20%;width:min(1000px,140vw);height:100%;z-index:-1;pointer-events:none}
 .cab-profes .envoltura{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:48px;align-items:center}
-.cab-profes h1{font-size:var(--t-cabecera);letter-spacing:-.058em;line-height:.96;margin-top:22px;max-width:11ch}
-.punto-h1{display:inline-block;width:.15em;height:.15em;border-radius:50%;background:var(--tomate);margin-left:.05em;box-shadow:0 0 30px color-mix(in srgb,var(--tomate) 60%,transparent)}
-.partido .punto-h1{transform:scale(0);transition:transform .8s var(--rebote) .8s}
-.partido.palabras-ver .punto-h1{transform:scale(1)}
-.cab-profes .entra{font-size:clamp(17px,1.8vw,20px);margin-top:24px;max-width:560px;color:var(--tinta-2)}
-.cab-profes .ctas{margin-top:34px;display:flex;gap:12px;flex-wrap:wrap}
+.cab-profes h1{max-width:11ch}
+.cab-profes .entra{max-width:560px}
 /* Avisos de cobro: entran uno detrás de otro y el último late */
 .cobros{position:relative;display:grid;gap:12px;justify-items:end}
 .cobro{display:flex;align-items:center;gap:12px;width:min(360px,100%);padding:14px 16px;border-radius:var(--r);border:1px solid var(--linea-2);
@@ -160,7 +154,7 @@
 </head>
 <body>
 <main>
-  <section class="cab-profes">
+  <section class="cab-pagina cab-profes">
     <img class="cab-foto" src="https://images.unsplash.com/photo-1758525861725-e0fcc0c1301c?auto=format&fit=crop&w=1800&q=70" srcset="https://images.unsplash.com/photo-1758525861725-e0fcc0c1301c?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1758525861725-e0fcc0c1301c?auto=format&fit=crop&w=1200&q=70 1200w, https://images.unsplash.com/photo-1758525861725-e0fcc0c1301c?auto=format&fit=crop&w=1800&q=70 1800w" sizes="100vw" alt="" aria-hidden="true">
     <div class="halo-caja halo" aria-hidden="true"></div>
     <div class="envoltura">
