@@ -3,6 +3,10 @@
   const D = window.D;
   const pagina = location.pathname.split('/').pop() || 'index.html';
 
+  // Transiciones entre páginas: si el navegador corta una (por ejemplo, al redirigir a «Entrar»), no es un error
+  addEventListener('pagereveal', e => { const vt = e.viewTransition; if (vt) { vt.ready.catch(() => {}); vt.finished.catch(() => {}); } });
+  addEventListener('pageswap', e => { const vt = e.viewTransition; if (vt) vt.finished.catch(() => {}); });
+
   // Tema guardado
   try { const t = localStorage.getItem('tema'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 

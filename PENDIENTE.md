@@ -25,6 +25,9 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ## Lo que falta, por orden
 
+### Rediseño v5 (8-dic-2026)
+- [ ] Probar «Mi panel» con las cuentas de prueba de verdad (familia y profe): el menú lateral nuevo por grupos se ha probado en el panel de ejemplo (`panel.html?probar=0` en local), no con sesión real.
+
 ### 1. Antes de mañana, miércoles 2 de diciembre, a las 12:00
 - [x] **Netlify** (comprobado el 2-dic-2026: clasuno.com ya enseña la web completa, no la página «soon»). Antes: clasuno.com enseñaba todavía la página «soon». En app.netlify.com → sitio **clasuno** → *Site configuration* → *Build & deploy* → *Build settings*, poner **Base directory** vacío y **Publish directory** `web`. Guardar y, en *Deploys*, pulsar **Trigger deploy**. Sin esto los profes no pueden darse de alta.
   - Si lo subís a mano con el zip (en *Deploys*, arrastrando `clasuno-web.zip`), funciona, pero los cambios siguientes no se publican solos: habría que subir otro zip cada vez. Por eso conviene dejar puesta la carpeta `web`.

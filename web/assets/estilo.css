@@ -745,16 +745,16 @@ dialog[open]{animation:abre .5s var(--sal)}
 .tostada.ver{transform:translate(-50%,0)}
 
 /* ---------- Apariciones ---------- (ver también «Movimiento» al final) */
-.aparece{opacity:0;transform:translateY(28px);filter:blur(8px);transition:opacity .9s var(--sal),transform 1s var(--sal),filter .9s var(--sal);transition-delay:var(--retraso,0s)}
+.aparece{opacity:0;transform:translateY(16px);filter:blur(4px);transition:opacity var(--dur-3) var(--sal),transform .7s var(--sal),filter var(--dur-3) var(--sal);transition-delay:var(--retraso,0s)}
 .aparece.visto{opacity:1;transform:none;filter:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.aparece{opacity:1;transform:none;filter:none}}
 
 /* ---------- Transiciones entre páginas ---------- */
 @view-transition{navigation:auto}
 ::view-transition-old(root){animation:.3s var(--suave) both sale}
-::view-transition-new(root){animation:.6s var(--sal) both entra}
-@keyframes sale{to{opacity:0;transform:scale(.985);filter:blur(4px)}}
-@keyframes entra{from{opacity:0;transform:translateY(18px);filter:blur(6px)}}
+::view-transition-new(root){animation:.4s var(--sal) both entra}
+@keyframes sale{to{opacity:0;transform:scale(.99)}}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}}
 
 /* ---------- Corrector de deberes (portada y deberes.html) ---------- */
 .corr-foto{position:relative;border-radius:var(--r);overflow:hidden;background:var(--papel-2);line-height:0}
@@ -996,8 +996,6 @@ button.uno:focus-visible{outline:3px solid var(--k-cielo);outline-offset:6px;bor
 .lanza-pasos{margin:18px 0 0;padding-left:20px;line-height:1.6;display:grid;gap:8px}
 @media (max-width:520px){.lanza-2{grid-template-columns:1fr}.dlg-lanza h2{font-size:26px}}
 
-.lz-hero{padding:clamp(56px,8vw,104px) 0 clamp(40px,6vw,64px);border-bottom:1px solid var(--linea)}
-.lz-hero h1{font-size:var(--t-pagina);max-width:900px}
 .lz-sub{font-size:clamp(17px,2vw,20px);max-width:640px;margin-top:20px;color:var(--tinta-2)}
 .lz-cuenta{display:flex;gap:10px;margin-top:32px;flex-wrap:wrap}
 .lz-cuenta div{background:var(--hoja);border:1px solid var(--linea);border-radius:var(--r-peq);min-width:80px;padding:12px 14px;text-align:center}
@@ -1164,10 +1162,10 @@ body::after{content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;o
   background:linear-gradient(90deg,var(--butano),var(--butano-2));box-shadow:0 0 12px var(--brillo);pointer-events:none}
 
 /* Variantes de aparición */
-.aparece[data-anim="escala"]{transform:scale(.92)}
-.aparece[data-anim="izq"]{transform:translateX(-40px)}
-.aparece[data-anim="der"]{transform:translateX(40px)}
-.aparece[data-anim="desenfoque"]{transform:none;filter:blur(18px)}
+.aparece[data-anim="escala"]{transform:scale(.96)}
+.aparece[data-anim="izq"]{transform:translateX(-24px)}
+.aparece[data-anim="der"]{transform:translateX(24px)}
+.aparece[data-anim="desenfoque"]{transform:none;filter:blur(10px)}
 .aparece.visto[data-anim]{transform:none;filter:none}
 
 /* Palabras que suben */
@@ -1178,7 +1176,7 @@ body::after{content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;o
 :root [data-palabras].partido .clave .palabra>span{background:none;-webkit-text-fill-color:var(--butano)}
 .palabra{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
 .palabra>span{display:inline-block;transform:translateY(108%) rotate(4deg);transform-origin:0 100%;opacity:0;
-  transition:transform 1s var(--sal),opacity .6s;transition-delay:calc(var(--i,0) * 70ms + var(--retraso,0s))}
+  transition:transform .75s var(--sal),opacity .45s;transition-delay:calc(var(--i,0) * 45ms + var(--retraso,0s))}
 .palabras-ver .palabra>span{transform:none;opacity:1}
 
 /* Descifrar */
