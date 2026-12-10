@@ -141,6 +141,40 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
 .previa-marco.cambio::after{animation:previaBrilla .9s var(--sal)}
 @keyframes previaBrilla{20%{opacity:.8}100%{opacity:0}}
 .vista-previa .tarjeta-profe{pointer-events:none;transform:translateZ(30px)}
+/* Ficha de la vista previa (solo en el alta): portada con los colores de las asignaturas, foto con aro, asignaturas en su color y la escalera de cursos */
+.vista-previa .fp{--c1:var(--butano);--c2:var(--butano);position:relative;overflow:hidden;padding:0;pointer-events:none;transform:translateZ(30px);border-radius:var(--r)}
+.fp-portada{height:86px;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--c1) 55%,transparent),transparent 62%),radial-gradient(110% 150% at 100% 10%,color-mix(in srgb,var(--c2) 50%,transparent),transparent 60%),linear-gradient(180deg,color-mix(in srgb,var(--c1) 14%,var(--papel-2)),var(--hoja));
+  -webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}
+.fp-dentro{position:relative;padding:0 22px 22px;margin-top:-50px}
+.fp-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.fp-foto{flex:none;width:92px;height:92px;padding:3px;border-radius:50%;background:conic-gradient(from 200deg,var(--c1),var(--c2),var(--butano),var(--c1));box-shadow:0 14px 30px -14px color-mix(in srgb,var(--c1) 70%,transparent),0 0 0 1px color-mix(in srgb,var(--tinta) 6%,transparent)}
+.fp-cara{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;border:3px solid var(--hoja);background:var(--c1);background-size:cover;background-position:center;color:#fff;font-weight:650;font-size:28px;letter-spacing:-.02em;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.fp-precio{text-align:right;padding-bottom:4px}
+.fp-precio b{display:block;font-size:30px;font-weight:650;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.fp-precio small{display:block;margin-top:4px;font-size:12.5px;color:var(--tinta-2)}
+.fp-precio .etiqueta{margin-top:8px}
+.fp-nombre{margin-top:14px;font-size:22px;line-height:1.15;letter-spacing:-.025em;overflow-wrap:anywhere}
+.fp-estudios{display:flex;gap:7px;align-items:flex-start;margin-top:6px;font-size:14px;line-height:1.4;color:var(--tinta-2)}
+.fp-estudios svg{flex:none;width:16px;height:16px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fp-frase{margin-top:12px;font-size:15.5px;line-height:1.5}
+.fp-frase.vacia{color:var(--tinta-2);font-style:italic}
+.fp-etq{margin:18px 0 8px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-2)}
+.fp-asig{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.fp-asig li{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 10px;border-radius:var(--r-pil);font-size:13.5px;font-weight:600;
+  background:color-mix(in srgb,var(--c) 14%,var(--hoja));border:1px solid color-mix(in srgb,var(--c) 38%,transparent);color:color-mix(in srgb,var(--c) 45%,var(--tinta))}
+.fp-asig li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.fp-asig li.falta,.fp-cursos.vacios li{--c:var(--tinta-2);font-weight:500;border-style:dashed;background:none}
+.fp-cursos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
+.fp-cursos li{display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:6px 4px;border-radius:10px;font-size:13px;font-weight:600;text-align:center;line-height:1.15;
+  border:1px solid var(--linea);color:color-mix(in srgb,var(--tinta-2) 70%,transparent);background:color-mix(in srgb,var(--papel-2) 50%,transparent)}
+.fp-cursos li.si{border-color:var(--butano);background:var(--butano);color:var(--butano-t);box-shadow:0 8px 18px -12px var(--brillo)}
+.fp-cursos li.si svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.fp-cursos li:not(.si){text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--tinta-2) 40%,transparent)}
+.fp-cursos.vacios li{text-decoration:none}
+.fp-nota-cursos{margin-top:7px;font-size:12.5px;color:var(--tinta-2)}
+.fp-datos{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--linea);font-size:13.5px;color:var(--tinta-2)}
+.fp-datos li{display:inline-flex;align-items:center;gap:6px}
+.fp-sellos{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .previa-nota{font-size:13px;margin-top:14px;color:var(--tinta-2)}
 /* Hecho: un sello que se dibuja, confeti y la lista de lo siguiente */
 .hecho{position:relative;text-align:center;padding:clamp(40px,7vw,70px) clamp(20px,4vw,40px);overflow:hidden;animation:entraPaso .7s var(--sal) both}
@@ -453,14 +487,41 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
   for (let i = 1; vs.length < 10; i++) { const d = new Date(d0); d.setDate(d0.getDate() + i); if (d.getDay() === 0 || d.getDay() === 6) continue; ['10:00', '18:30'].forEach(h => vs.push(d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + h)); }
   $('#videollamada').innerHTML = vs.map(v => `<label class="casilla"><input type="radio" name="video" value="${v}"><span>${v}</span></label>`).join('');
 
-  // Vista previa en vivo
+  // Vista previa en vivo: la ficha con lo que se lleva escrito (mismos datos que la tarjeta del buscador, más visual)
+  const CHECK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.3 5 8.6l4.5-5"/></svg>';
+  const BIRRETE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.3V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.7"/><path d="M22 9.5V15"/></svg>';
+  function fichaPrevia(p) {
+    const asigs = est.asig.map(a => D.asig(a)).filter(Boolean);
+    const c1 = asigs[0] ? asigs[0].c : 'var(--butano)', c2 = asigs[1] ? asigs[1].c : c1;
+    const z = p.zona ? D.zona(p.zona) : null;
+    const prim = D.primera ? D.primera(p) : null;
+    const sellos = [prim && prim.etiqueta ? `<span class="etiqueta ok">${prim.etiqueta}</span>` : '',
+      est.niveles.includes('Primaria') ? '<span class="etiqueta kids">Kids · Primaria</span>' : '',
+      p.grupos ? '<span class="etiqueta naranja">Grupos de estudio</span>' : ''].filter(Boolean).join('');
+    const cara = est.foto ? `<span class="fp-cara" style="background-image:url(${est.foto})"></span>` : `<span class="fp-cara">${U.esc(U.iniciales(p.nombre))}</span>`;
+    return `<article class="hoja fp" style="--c1:${c1};--c2:${c2}">
+      <div class="fp-portada" aria-hidden="true"></div>
+      <div class="fp-dentro">
+        <div class="fp-cab"><span class="fp-foto">${cara}</span>
+          <div class="fp-precio"><b>${p.precio} €</b><small>la hora</small><span class="etiqueta naranja">Nuevo</span></div></div>
+        <h3 class="fp-nombre">${U.esc(p.nombre)}</h3>
+        <p class="fp-estudios">${BIRRETE}<span>${U.esc(p.estudios)}</span></p>
+        <p class="fp-frase${form.corta.value.trim() ? '' : ' vacia'}">${U.esc(p.corta)}</p>
+        <p class="fp-etq">Asignaturas</p>
+        <ul class="fp-asig">${asigs.length ? asigs.map(a => `<li style="--c:${a.c}">${U.esc(a.nombre)}</li>`).join('') : '<li class="falta">Elige tus asignaturas</li>'}</ul>
+        <p class="fp-etq">Cursos</p>
+        <ol class="fp-cursos${est.niveles.length ? '' : ' vacios'}">${D.NIVELES.map(n => `<li class="${est.niveles.includes(n) ? 'si' : ''}">${est.niveles.includes(n) ? CHECK : ''}${n}</li>`).join('')}</ol>
+        ${est.niveles.length ? '' : '<p class="fp-nota-cursos">Marca tus cursos y se encienden aquí.</p>'}
+        <ul class="fp-datos">${z ? `<li>${U.icono('pin')} ${U.esc(D.lugar(p.zona))}</li>` : ''}<li>${U.icono(p.modo === 'online' ? 'portatil' : 'persona')} ${U.modoTxt(p.modo)}</li></ul>
+        ${sellos ? `<p class="fp-sellos">${sellos}</p>` : ''}
+      </div>
+    </article>`;
+  }
   function previa() {
     const nombre = [form.nombre.value.trim() || 'Tu nombre', form.apellidos.value.trim()].join(' ').trim();
     const p = { id: 'yo', nombre, estudios: tit.value.trim() || 'Tu titulación', corta: form.corta.value.trim() || 'Tu frase de presentación aparecerá aquí.',
       asig: est.asig.length ? est.asig : ['mat'], niveles: est.niveles, modo: est.modo, zona: est.modo === 'online' ? null : est.zona, precio: +form.precio.value, nota: 5, clases: 0, grupos: form.grupos.checked, verificado: false, primera: est.primera, primeraPct: est.primeraPct };
-    let html = U.tarjetaProfe(p, '', '', { sinKm: true }).replace(/<button class="fav"[\s\S]*?<\/button>/, '').replace(/<p class="acciones-tarjeta">[\s\S]*?<\/p>/, '');
-    if (est.foto) html = html.replace(/<span class="cara "[^>]*>[^<]*<\/span>/, `<span class="cara" style="background:url(${est.foto}) center/cover"></span>`);
-    $('#previa').innerHTML = html;
+    $('#previa').innerHTML = fichaPrevia(p);
     // Un destello breve en el marco: se ve que la ficha ha cambiado
     const mc = $('#previaMarco'); mc.classList.remove('cambio'); void mc.offsetWidth; mc.classList.add('cambio');
   }
