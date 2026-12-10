@@ -166,7 +166,8 @@
   };
 
   const iniciales = n => n.split(' ').map(s => s[0]).join('').slice(0, 2);
-  const cara = (p, tam = '') => `<span class="cara ${tam}" style="background:${p.avatar ? `url(${p.avatar}) center/cover` : D.asig(p.asig[0]).c}">${p.avatar ? '' : iniciales(p.nombre)}${p.verificado ? '<span class="v" title="Comprobado en persona"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" stroke="#fff" stroke-width="2" fill="none"/></svg></span>' : ''}</span>`;
+  const colorProfe = p => { const a = p.asig && p.asig[0] && D.asig(p.asig[0]); return a ? a.c : 'var(--butano)'; };
+  const cara = (p, tam = '') => `<span class="cara ${tam}" style="background:${p.avatar ? `url(${p.avatar}) center/cover` : colorProfe(p)}">${p.avatar ? '' : iniciales(p.nombre)}${p.verificado ? '<span class="v" title="Comprobado en persona"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" stroke="#fff" stroke-width="2" fill="none"/></svg></span>' : ''}</span>`;
   const estrellas = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
   const coma = n => String(n).replace('.', ',');
   const modoTxt = m => ({ presencial: 'En persona', online: 'Online', ambas: 'En persona y online' })[m];
@@ -235,16 +236,22 @@
   // Los km son siempre desde la familia («a ~2 km de ti»). Si no sabemos dónde está, no se ponen (el buscador le ofrece dar su ubicación).
   // sinKm: para la vista previa del propio profe («Así te verán las familias»), donde los km no tienen sentido.
   // comparar: añade el botón «Comparar» (solo en el buscador).
-  const tarjetaProfe = (p, zonaRef, ciudadCtx, { sinKm = false, comparar = false } = {}) => {
+  // Los cursos, en una escalera de Primaria a Adultos: los que da, marcados; en poco ancho, con el nombre corto
+  const CURSO_CORTO = { Primaria: 'Prim.', Bachillerato: 'Bach.', Universidad: 'Univ.' };
+  const escaleraCursos = niveles => {
+    const si = (niveles || []).filter(Boolean), txt = si.length > 1 ? si.slice(0, -1).join(', ') + ' y ' + si[si.length - 1] : si.join('');
+    return `<ol class="tp-cursos" aria-label="${si.length ? 'Cursos: ' + esc(txt) : 'Aún sin cursos'}">${D.NIVELES.map(n => `<li class="${si.includes(n) ? 'si' : ''}" aria-hidden="true">${si.includes(n) ? '<svg viewBox="0 0 12 12"><path d="M2.5 6.3 5 8.6l4.5-5"/></svg>' : ''}<span class="l">${n}</span>${CURSO_CORTO[n] ? `<span class="c">${CURSO_CORTO[n]}</span>` : ''}</li>`).join('')}</ol>`;
+  };
+  // compacta: cara, nombre y precio arriba y lo demás a todo el ancho (como en el móvil), para columnas estrechas como las vistas previas
+  const tarjetaProfe = (p, zonaRef, ciudadCtx, { sinKm = false, comparar = false, compacta = false } = {}) => {
     const z = p.zona ? D.zona(p.zona) : null;
     const ref = sinKm ? null : refKm(zonaRef), dist = z && ref ? kmDeTi(ref, p.zona) : '';
     // De otra ciudad (buscando en esta): para esta familia solo puede ser online
     const fuera = z && ciudadCtx && z.ciudad !== ciudadCtx;
     const lugar = fuera ? `Online, desde ${D.ciudad(z.ciudad).nombre}` : z ? `${D.lugar(p.zona, ciudadCtx || ciudadDeRef(ref))}${dist ? ` · ${dist}` : ''}` : 'Online';
     const fav = favs().includes(p.id);
-    // Para comparar de un vistazo: qué enseña, a qué cursos y qué días tiene hueco
-    const asigTxt = (p.asig || []).map(a => D.asig(a) && D.asig(a).nombre).filter(Boolean).join(' · ');
-    const nivs = (p.niveles || []).filter(Boolean), nivTxt = nivs.length > 1 ? nivs.slice(0, -1).join(', ') + ' y ' + nivs[nivs.length - 1] : nivs.join('');
+    // Para comparar de un vistazo: qué enseña (píldoras con su color), a qué cursos (escalera) y qué días tiene hueco
+    const asigs = (p.asig || []).map(a => D.asig(a)).filter(Boolean);
     const DN = { L: 'lun', M: 'mar', X: 'mié', J: 'jue', V: 'vie', S: 'sáb', D: 'dom' };
     const dias = Object.keys(DN).filter(d => (p.libre || []).some(x => x[0] === d));
     // Sellos (lo que destaca) en color; los datos prácticos, en una línea discreta con iconos
@@ -258,12 +265,13 @@
       `<li>${icono(p.modo === 'online' ? 'portatil' : 'persona')} ${modoTxt(p.modo)}</li>`,
       p.completo ? `<li>${icono('calendario')} Sin huecos ahora</li>` : dias.length ? `<li title="Días con huecos libres en su horario">${icono('calendario')} Huecos: ${dias.map(d => DN[d]).join(' · ')}</li>` : '',
       p.responde ? `<li title="Lo que suele tardar en contestar">${icono('mensajes')} Responde en ${p.responde}</li>` : ''].filter(Boolean).join('');
-    return `<article class="hoja tarjeta-profe" data-id="${p.id}">
-      ${cara(p)}
+    return `<article class="hoja tarjeta-profe${compacta ? ' compacta' : ''}" data-id="${p.id}">
+      <span class="tp-foto" style="--c1:${colorProfe(p)}">${cara(p)}</span>
       <div class="tp-cuerpo">
         <h3 class="tp-nombre"><a class="enlace-tarjeta" href="profe.html?id=${p.id}">${p.nombre}</a></h3>
-        ${asigTxt ? `<p class="tp-que">${esc(asigTxt)}${nivTxt ? `<span> · ${esc(nivTxt)}</span>` : ''}</p>` : ''}
         <p class="tp-estudios">${p.estudios}${p.experiencia ? ` · ${p.experiencia} ${p.experiencia === 1 ? 'año' : 'años'} dando clase` : ''}</p>
+        ${asigs.length ? `<ul class="tp-asig" aria-label="Asignaturas">${asigs.map(a => `<li style="--c:${a.c}">${esc(a.nombre)}</li>`).join('')}</ul>` : ''}
+        ${escaleraCursos(p.niveles)}
         <p class="tp-frase">${p.corta}</p>
         <ul class="tp-datos">${datos}</ul>
         ${sellos ? `<p class="tp-sellos">${sellos}</p>` : ''}

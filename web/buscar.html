@@ -91,8 +91,8 @@ main{overflow-x:clip}
 .lista .tarjeta-profe{border-radius:var(--r-gran)}
 .lista .tarjeta-profe.entra{animation:tarjetaEntra .7s var(--sal) both;animation-delay:var(--d,0ms)}
 @keyframes tarjetaEntra{from{opacity:0;transform:translateY(22px) scale(.98);filter:blur(6px)}}
-.lista .tarjeta-profe .cara{transition:transform .4s var(--rebote),box-shadow .3s}
-.lista .tarjeta-profe:hover .cara,.lista .tarjeta-profe.foco .cara{transform:scale(1.06);box-shadow:0 0 0 3px var(--papel),0 0 0 5px color-mix(in srgb,var(--butano) 70%,transparent)}
+.lista .tarjeta-profe .tp-foto{transition:transform .4s var(--rebote)}
+.lista .tarjeta-profe:hover .tp-foto,.lista .tarjeta-profe.foco .tp-foto{transform:scale(1.06)}
 /* Filo verde a la izquierda cuando la tarjeta está resaltada (también al pasar por su chincheta) */
 .lista .tarjeta-profe::after{content:"";position:absolute;left:-1px;top:20px;bottom:20px;width:3px;border-radius:0 3px 3px 0;background:var(--butano);box-shadow:0 0 14px var(--brillo);transform:scaleY(0);transition:transform .45s var(--sal);pointer-events:none;z-index:2}
 .lista .tarjeta-profe:hover::after,.lista .tarjeta-profe.foco::after{transform:scaleY(1)}

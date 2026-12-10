@@ -2202,13 +2202,13 @@ D.listo.then(async () => {
     PF0 = clavePF();
   }
   const previaPF = () => ({ id: MI_PERFIL.id, nombre: `${PF.nombrePila} ${PF.apellidos}`.trim() || 'Tu nombre', avatar: PF.foto || PF.avatar,
-    estudios: [PF.titulacion, PF.centro].filter(Boolean).join(' · ') || 'Tu titulación', corta: PF.corta || 'Tu frase de presentación', asig: PF.asig.length ? PF.asig : ['mat'],
+    estudios: [PF.titulacion, PF.centro].filter(Boolean).join(' · ') || 'Tu titulación', corta: PF.corta || 'Tu frase de presentación', asig: PF.asig,
     modo: PF.modo, zona: PF.modo === 'online' ? null : PF.zona || null, precio: +PF.precio, nota: MI_PERFIL.nota, clases: MI_PERFIL.clases, grupos: PF.grupos, primera: PF.primera, primeraPct: PF.primeraPct,
     verificado: MI_PERFIL.verificado, certificado: MI_PERFIL.certificado, idiomas: PF.idiomas, niveles: PF.niveles, libre: PF.libre, real: true,
     experiencia: PF.experiencia === '' || PF.experiencia == null ? null : Math.max(0, Math.round(+PF.experiencia) || 0) });
   function pintarPrevia() {
     const el = $('#previaPerfil'); if (!el) return;
-    el.innerHTML = U.tarjetaProfe(previaPF(), '', '', { sinKm: true }).replace(/<p class="acciones-tarjeta">[\s\S]*?<\/p>/, '').replace(/<a [^>]*class="enlace-tarjeta"[^>]*>([\s\S]*?)<\/a>/, '<span>$1</span>');
+    el.innerHTML = U.tarjetaProfe(previaPF(), '', '', { sinKm: true, compacta: true }).replace(/<p class="acciones-tarjeta">[\s\S]*?<\/p>/, '').replace(/<a [^>]*class="enlace-tarjeta"[^>]*>([\s\S]*?)<\/a>/, '<span>$1</span>');
     const c = $('#pfCambios'); if (c) { const hay = clavePF() !== PF0; c.textContent = hay ? 'Tienes cambios sin guardar' : 'Sin cambios'; c.classList.toggle('hay', hay); }
   }
   function validarPF() {
