@@ -18,7 +18,7 @@
   --halo:color-mix(in srgb,#0B6B4C 16%,transparent);color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--fondo);color:var(--tinta);font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;
-  display:grid;grid-template-columns:auto minmax(260px,400px);gap:72px;align-items:center;justify-content:center;padding:28px 24px}
+  display:grid;grid-template-columns:auto minmax(min(260px,100%),400px);gap:72px;align-items:center;justify-content:center;padding:28px 24px}
 /* Halo que respira detrás del teléfono, como la maqueta «soon» */
 body::before{content:"";position:fixed;left:50%;top:50%;width:min(1100px,140vw);height:min(1100px,140vw);transform:translate(-50%,-50%);z-index:-1;pointer-events:none;
   background:radial-gradient(closest-side,var(--halo),transparent 70%);filter:blur(20px);animation:respira 9s ease-in-out infinite alternate}

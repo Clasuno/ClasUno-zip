@@ -204,6 +204,8 @@ body.clase .entrada:focus{outline:2px solid var(--butano);outline-offset:1px}
   .ctl{min-width:58px;font-size:10.5px}
   .ctl .ico-c{width:44px;height:44px;border-radius:14px}
   .ctl.salir .ico-c{width:54px}
+  /* Si los controles no caben, la barra se desliza, pero «Salir» se queda siempre a la vista a la derecha */
+  .ctl.salir{position:sticky;right:0;z-index:1;flex:none;margin-left:auto;padding-left:14px;background:linear-gradient(90deg,transparent,var(--fondo) 12px)}
   .pop{position:fixed;left:50%;bottom:96px}
   .reacciones{right:12px}
 }

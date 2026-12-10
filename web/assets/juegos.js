@@ -165,7 +165,7 @@
         <p class="suave">Juegos para repasar Mates, Lengua, Inglés y Ciencias de 1º a 6º de Primaria. Gratis y sin cuenta.</p>
         <label class="jg-nombre"><span>¿Cómo te llamas? <small>(si quieres)</small></span><input class="entrada" id="nombre" maxlength="20" autocomplete="off" value="${esc(EST.nombre)}" placeholder="Tu nombre"></label>
         <p class="jg-pregunta">¿En qué curso estás?</p>
-        <div class="jg-cursos">${[1, 2, 3, 4, 5, 6].map(c => `<button type="button" class="jg-curso" data-c="${c}" style="--c:${['var(--k-coral)', 'var(--k-sol)', 'var(--k-menta)', 'var(--k-cielo)', 'var(--k-lila)', 'var(--k-coral)'][c - 1]}" aria-pressed="${EST.curso === c}"><b>${c}º</b><small>Primaria</small></button>`).join('')}</div>
+        <div class="jg-cursos">${[1, 2, 3, 4, 5, 6].map(c => `<button type="button" class="jg-curso" data-c="${c}" aria-label="${c}º de Primaria" style="--c:${['var(--k-coral)', 'var(--k-sol)', 'var(--k-menta)', 'var(--k-cielo)', 'var(--k-lila)', 'var(--k-coral)'][c - 1]}" aria-pressed="${EST.curso === c}"><b>${c}º</b><small>Primaria</small></button>`).join('')}</div>
       </div>`, barraCon('', '') );
     decir(EST.curso ? `¡Hola otra vez${nombre()}! ¿Seguimos en ${EST.curso}º o cambias de curso?` : '¡Hola! Soy Uno. Dime en qué curso estás y jugamos.', { animo: 'salta' });
     $('#nombre').oninput = e => { EST.nombre = e.target.value.trim().slice(0, 20); guardar(); };

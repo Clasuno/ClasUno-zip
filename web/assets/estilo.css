@@ -251,7 +251,7 @@ html.con-hoja{overflow:hidden}
 
 /* ---------- Botones y controles ---------- */
 /* Botones: píldora. El principal en verde con un brillo que lo recorre al pasar el ratón; el secundario, cristal oscuro con filo de luz */
-.boton{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;background:var(--butano);color:var(--butano-t);
+.boton{position:relative;isolation:isolate;overflow:hidden;min-width:min-content;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;background:var(--butano);color:var(--butano-t);
   font-weight:600;font-size:15.5px;letter-spacing:-.012em;line-height:1.25;padding:12px 22px;border-radius:var(--r-pil);text-decoration:none;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 1px color-mix(in srgb,var(--butano) 60%,transparent),0 8px 24px -10px var(--brillo);
   transition:background .2s,border-color .2s,box-shadow .3s var(--sal),color .2s,transform .25s var(--sal)}
@@ -1223,7 +1223,7 @@ button.uno:focus-visible{outline:3px solid var(--k-cielo);outline-offset:6px;bor
 .lz-lista li.si>span{color:var(--tinta-2)}
 .lz-lista li button,.lz-lista li a{font-weight:650}
 .lz-lista .lz-pie{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
-.sello-fundador{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;border-radius:var(--r-pil);padding:3px 10px;background:var(--tomate-claro);color:var(--tomate)}
+.sello-fundador{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap;font-size:12.5px;font-weight:650;border-radius:var(--r-pil);padding:3px 10px;background:var(--tomate-claro);color:var(--tomate)}
 .aviso-lz{padding:14px 18px;margin-bottom:14px;font-size:14.5px;line-height:1.5;border-color:color-mix(in srgb,var(--butano) 35%,var(--linea));background:color-mix(in srgb,var(--butano-claro) 50%,var(--hoja))}
 .lz-portada{margin-top:10px;margin-bottom:10px}
 .lz-portada-caja{padding:clamp(24px,4vw,44px);display:grid;gap:28px;background:var(--hoja)}

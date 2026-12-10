@@ -100,7 +100,7 @@ main{overflow-x:clip}
 .lista .tarjeta-profe.destello{animation:destello 1.3s var(--sal)}
 @keyframes destello{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--butano) 70%,transparent),var(--sombra-alta)}100%{box-shadow:0 0 0 14px transparent,var(--sombra)}}
 .pegado{position:sticky;top:calc(64px + var(--alto-barra,76px) + 16px);align-self:start}
-#mapa.mapa-caja{aspect-ratio:auto;height:clamp(420px,calc(100vh - 64px - var(--alto-barra,76px) - 84px),860px);border-radius:var(--r-gran)}
+#mapa.mapa-caja{aspect-ratio:auto;height:clamp(420px,calc(100vh - 64px - var(--alto-barra,76px) - 84px),860px);height:clamp(420px,calc(100svh - 64px - var(--alto-barra,76px) - 84px),860px);border-radius:var(--r-gran)}
 .km-ti{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--tinta-2);padding:12px 14px;margin-bottom:14px;border:1px dashed var(--linea-2);border-radius:var(--r-peq)}
 .km-ti svg.ico-txt{color:var(--butano);margin-top:.15em}
 .km-ti .enlace-btn{font-size:14px}

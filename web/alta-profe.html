@@ -311,6 +311,8 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
 <script>
 (() => {
   const D = window.D, $ = s => document.querySelector(s), form = $('#form');
+  // Los avisos de error salen debajo del formulario: en el móvil, si quedan tapados por la barra de «Siguiente», se lleva la vista hasta ellos
+  const avisar = t => { const e = $('#error'); e.textContent = t; if (t) requestAnimationFrame(() => { const r = e.getBoundingClientRect(); if (r.bottom > innerHeight - 190 || r.top < 80) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); };
   // Medición: empieza a rellenar el alta (una vez por visita)
   form.addEventListener('input', () => window.medirUnaVez && medirUnaVez('alta_profe_inicio'), { once: true });
   // Las altas de profes abren a una hora concreta (LANZA.ALTA_PROFES); antes, cuenta atrás y qué tener preparado
@@ -371,8 +373,8 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
   // Foto
   $('#foto').onchange = e => {
     const f = e.target.files[0]; if (!f) return;
-    if (!/^image\//.test(f.type)) { $('#error').textContent = 'Elige una imagen (JPG, PNG o similar).'; return; }
-    if (f.size > 15 * 1024 * 1024) { $('#error').textContent = 'La foto pesa demasiado (más de 15 MB).'; return; }
+    if (!/^image\//.test(f.type)) { avisar('Elige una imagen (JPG, PNG o similar).'); return; }
+    if (f.size > 15 * 1024 * 1024) { avisar('La foto pesa demasiado (más de 15 MB).'); return; }
     // Se reduce a 640 px de lado y en JPG: pesa poco, sube rápido y cabe en el borrador si hay que confirmar el correo
     const img = new Image(), url = URL.createObjectURL(f);
     img.onload = () => {
@@ -382,7 +384,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       est.foto = c0.toDataURL('image/jpeg', .85); $('#error').textContent = '';
       const c = $('#fotoCirculo'); c.style.backgroundImage = `url(${est.foto})`; c.classList.add('con'); previa(); if (paso === 2) $('#sigue').textContent = 'Siguiente →';
     };
-    img.onerror = () => { URL.revokeObjectURL(url); $('#error').textContent = 'No hemos podido abrir esa foto. Prueba con otra.'; };
+    img.onerror = () => { URL.revokeObjectURL(url); avisar('No hemos podido abrir esa foto. Prueba con otra.'); };
     img.src = url;
   };
   $('#fotoCirculo').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#foto').click(); } };
@@ -498,9 +500,9 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
   }
   $('#sigue').onclick = async () => {
     const err = valida(paso);
-    if (err) { $('#error').textContent = err; document.querySelector('.paso-alta.ver').animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], { duration: 260 }); return; }
+    if (err) { avisar(err); document.querySelector('.paso-alta.ver').animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], { duration: 260 }); return; }
     if (paso < TOTAL) return ir(paso + 1);
-    if (!window.SUPA) { $('#error').textContent = 'No hay conexión con el servidor. Inténtalo en un rato.'; return; }
+    if (!window.SUPA) { avisar('No hay conexión con el servidor. Inténtalo en un rato.'); return; }
     const borrador = { titulacion: tit.value.trim(), centro: form.centro.value.trim(), corta: form.corta.value.trim(), bio: form.bio.value.trim(),
       modo: est.modo, zona: est.zona, precio: +form.precio.value, grupos: form.grupos.checked, primera: est.primera, primeraPct: est.primeraPct, libre: est.libre, asig: est.asig, niveles: est.niveles, foto: est.foto,
       cert: form.cert.value, video: form.video.value };
@@ -513,7 +515,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       if (r.session) await SUPA.guardarPerfilProfe(borrador);
       else { confirmar = true; try { localStorage.setItem('borradorProfe', JSON.stringify(borrador)); } catch (x) {} }
     } catch (x) {
-      $('#error').textContent = x.message; btn.disabled = false; btn.textContent = 'Crear mi perfil';
+      avisar(x.message); btn.disabled = false; btn.textContent = 'Crear mi perfil';
       // Si el correo ya tiene cuenta, un enlace para entrar y seguir aquí
       if (/^Ya existe una cuenta/.test(x.message)) $('#error').insertAdjacentHTML('beforeend', ' <a href="entrar.html?volver=alta-profe.html">Entrar con ese correo</a>');
       return;
@@ -592,7 +594,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
   // Al enviar, si la contraseña está vacía (por ejemplo, tras recuperar un borrador), se vuelve al paso 1 a escribirla
   form.addEventListener('click', e => {
     if (e.target.closest('#sigue') && paso === TOTAL && window.SUPA && !SUPA.usuario() && form.clave.value.length < 8) {
-      e.stopImmediatePropagation(); ir(1); $('#error').textContent = 'Escribe tu contraseña (por seguridad no la guardamos en el borrador).'; form.clave.focus();
+      e.stopImmediatePropagation(); ir(1); avisar('Escribe tu contraseña (por seguridad no la guardamos en el borrador).'); form.clave.focus();
     }
   }, true);
 })();

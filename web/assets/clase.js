@@ -66,7 +66,8 @@
   document.body.style.setProperty('--ico-mic-off', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'>${P.micOff}</svg>`)}")`);
 
   // ---------- Pantallas ----------
-  const ver = id => ['cargando', 'aviso', 'espera', 'sala', 'fin'].forEach(x => { $('#' + x).hidden = x !== id; });
+  // Cada pantalla empieza arriba: la sala ocupa justo el alto de la pantalla y no se puede desplazar, así que si se entraba con la página bajada (en el móvil, para llegar al botón) se quedaban ocultas la cabecera y las herramientas
+  const ver = id => { ['cargando', 'aviso', 'espera', 'sala', 'fin'].forEach(x => { $('#' + x).hidden = x !== id; }); scrollTo(0, 0); };
   function aviso(tit, txt, botones) {
     $('#avisoTit').textContent = tit; $('#avisoTxt').innerHTML = txt;
     $('#avisoBotones').innerHTML = botones || '<a class="boton" href="panel.html">Ir a mi panel</a>';

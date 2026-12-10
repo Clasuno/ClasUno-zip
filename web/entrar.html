@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
 /* ---------- Entrar / crear cuenta: una tarjeta negra centrada con halo, como la maqueta «soon» ---------- */
-.acceso{position:relative;isolation:isolate;min-height:calc(100vh - 64px);display:grid;justify-items:center;align-content:start;padding:clamp(30px,7vh,80px) 16px 90px;overflow-x:clip}
+.acceso{position:relative;isolation:isolate;min-height:calc(100vh - 64px);min-height:calc(100svh - 64px);display:grid;justify-items:center;align-content:start;padding:clamp(30px,7vh,80px) 16px 90px;overflow-x:clip}
 /* Rejilla de puntos muy tenue que se apaga hacia los bordes */
 .acceso::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.55;
   background-image:radial-gradient(color-mix(in srgb,var(--tinta) 14%,transparent) 1px,transparent 1.5px);background-size:26px 26px;
@@ -251,7 +251,8 @@
     $('#borradorBorrar').onclick = () => { borrarB(); location.href = 'entrar.html?alta=1' + (U.param('volver') ? '&volver=' + encodeURIComponent(U.param('volver')) : ''); };
   })();
 
-  const err = (f, t) => { f.querySelector('.error').textContent = t; return false; };
+  // El aviso sale junto al botón; en el móvil, si queda fuera de la vista (o tapado por la barra de abajo), se lleva la vista hasta él
+  const err = (f, t) => { const e = f.querySelector('.error'); e.textContent = t; if (t) requestAnimationFrame(() => { const r = e.getBoundingClientRect(); if (r.bottom > innerHeight - 110 || r.top < 80) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); return false; };
   const ocupado = (f, on, txt) => { const b = f.querySelector('button.boton:not([type=button])'); b.disabled = on; if (txt) b.textContent = txt; };
   fE.onsubmit = async e => {
     e.preventDefault(); err(fE, '');

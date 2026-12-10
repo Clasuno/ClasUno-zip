@@ -59,7 +59,7 @@ main{overflow-x:clip}
 .cab-tablon{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:22px}
 .cab-tablon .filtros-g{display:flex;gap:10px;flex-wrap:wrap}
 .cab-tablon .filtros-g .entrada{border-radius:var(--r-pil);padding:10px 38px 10px 16px;font-size:15px}
-.tablon{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px}
+.tablon{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:18px}
 .grupo{padding:22px;position:relative;transition:transform .35s var(--sal),border-color .25s,box-shadow .35s var(--sal);border-radius:var(--r-gran)}
 .tablon .grupo:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--butano) 30%,var(--linea-2));box-shadow:var(--sombra-alta)}
 .grupo.entra{animation:grupoEntra .7s var(--sal) both;animation-delay:var(--d,0ms)}
