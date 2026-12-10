@@ -21,7 +21,7 @@
 <style>
 /* ---------- Alta de profe: 7 pasos con la ficha en vivo al lado ---------- */
 .alta{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:clamp(28px,4vw,56px);padding:clamp(28px,5vw,56px) 0 90px;align-items:start}
-.alta>div{overflow-x:clip;min-width:0}
+.alta>div{overflow-x:clip;min-width:0;padding-inline:24px;margin-inline:-24px} /* el margen de 24px deja ver entero el brillo del paso 1 (y del 7) sin mover nada */
 .alta-tit{font-size:var(--t-app);letter-spacing:-.055em;line-height:1;margin:2px 0 14px}
 /* Recorrido: una línea que se va llenando de luz y una parada por paso */
 .recorrido{--fin:30px;position:relative;display:flex;align-items:flex-start;margin:22px 0 30px;padding-bottom:22px}
