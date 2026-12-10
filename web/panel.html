@@ -73,13 +73,13 @@
 .vista.recien>:nth-child(4),.vista.recien .ini-profe>:nth-child(4){--n:3}.vista.recien>:nth-child(5){--n:4}.vista.recien>:nth-child(6){--n:5}.vista.recien>:nth-child(7){--n:6}
 .vista.recien>:nth-child(8){--n:7}.vista.recien>:nth-child(9){--n:8}.vista.recien>:nth-child(n+10){--n:9}
 /* Listas y rejillas dentro: sus tarjetas, en cascada */
-.vista.recien :is(.hoy-lista,.ex-lista,.accesos,.est-tiles,.progreso,.consejos,.profes-p,.grupos-p,.ajustes-p,.perfil-form,.semana,.ini-lista,.agenda,.fila-profes,.ini-lado,.tendencias,.estructura)>*{animation:entraBloque .6s var(--sal) both;animation-delay:calc(var(--n,0) * 55ms + var(--m,0) * 45ms + 80ms)}
-.vista.recien :is(.hoy-lista,.ex-lista,.accesos,.est-tiles,.progreso,.consejos,.profes-p,.grupos-p,.ajustes-p,.perfil-form,.semana,.ini-lista,.agenda,.fila-profes,.ini-lado,.tendencias,.estructura)>:nth-child(2){--m:1}
-.vista.recien :is(.hoy-lista,.ex-lista,.accesos,.est-tiles,.progreso,.consejos,.profes-p,.grupos-p,.ajustes-p,.perfil-form,.semana,.ini-lista,.agenda,.fila-profes,.ini-lado,.tendencias,.estructura)>:nth-child(3){--m:2}
-.vista.recien :is(.hoy-lista,.ex-lista,.accesos,.est-tiles,.progreso,.consejos,.profes-p,.grupos-p,.ajustes-p,.perfil-form,.semana,.ini-lista,.agenda,.fila-profes,.ini-lado,.tendencias,.estructura)>:nth-child(4){--m:3}
-.vista.recien :is(.hoy-lista,.ex-lista,.accesos,.est-tiles,.progreso,.consejos,.profes-p,.grupos-p,.ajustes-p,.perfil-form,.semana,.ini-lista,.agenda,.fila-profes,.ini-lado,.tendencias,.estructura)>:nth-child(5){--m:4}
-.vista.recien :is(.hoy-lista,.ex-lista,.accesos,.est-tiles,.progreso,.consejos,.profes-p,.grupos-p,.ajustes-p,.perfil-form,.semana,.ini-lista,.agenda,.fila-profes,.ini-lado,.tendencias,.estructura)>:nth-child(6){--m:5}
-.vista.recien :is(.hoy-lista,.ex-lista,.accesos,.est-tiles,.progreso,.consejos,.profes-p,.grupos-p,.ajustes-p,.perfil-form,.semana,.ini-lista,.agenda,.fila-profes,.ini-lado,.tendencias,.estructura)>:nth-child(n+7){--m:6}
+.vista.recien :is(.hoy-lista,.ex-lista,.accesos,.est-tiles,.progreso,.consejos,.profes-p,.grupos-p,.ajustes-p,.perfil-form,.semana,.ini-lista,.agenda,.fila-profes,.ini-lado,.ini-tareas,.tendencias,.estructura)>*{animation:entraBloque .6s var(--sal) both;animation-delay:calc(var(--n,0) * 55ms + var(--m,0) * 45ms + 80ms)}
+.vista.recien :is(.hoy-lista,.ex-lista,.accesos,.est-tiles,.progreso,.consejos,.profes-p,.grupos-p,.ajustes-p,.perfil-form,.semana,.ini-lista,.agenda,.fila-profes,.ini-lado,.ini-tareas,.tendencias,.estructura)>:nth-child(2){--m:1}
+.vista.recien :is(.hoy-lista,.ex-lista,.accesos,.est-tiles,.progreso,.consejos,.profes-p,.grupos-p,.ajustes-p,.perfil-form,.semana,.ini-lista,.agenda,.fila-profes,.ini-lado,.ini-tareas,.tendencias,.estructura)>:nth-child(3){--m:2}
+.vista.recien :is(.hoy-lista,.ex-lista,.accesos,.est-tiles,.progreso,.consejos,.profes-p,.grupos-p,.ajustes-p,.perfil-form,.semana,.ini-lista,.agenda,.fila-profes,.ini-lado,.ini-tareas,.tendencias,.estructura)>:nth-child(4){--m:3}
+.vista.recien :is(.hoy-lista,.ex-lista,.accesos,.est-tiles,.progreso,.consejos,.profes-p,.grupos-p,.ajustes-p,.perfil-form,.semana,.ini-lista,.agenda,.fila-profes,.ini-lado,.ini-tareas,.tendencias,.estructura)>:nth-child(5){--m:4}
+.vista.recien :is(.hoy-lista,.ex-lista,.accesos,.est-tiles,.progreso,.consejos,.profes-p,.grupos-p,.ajustes-p,.perfil-form,.semana,.ini-lista,.agenda,.fila-profes,.ini-lado,.ini-tareas,.tendencias,.estructura)>:nth-child(6){--m:5}
+.vista.recien :is(.hoy-lista,.ex-lista,.accesos,.est-tiles,.progreso,.consejos,.profes-p,.grupos-p,.ajustes-p,.perfil-form,.semana,.ini-lista,.agenda,.fila-profes,.ini-lado,.ini-tareas,.tendencias,.estructura)>:nth-child(n+7){--m:6}
 /* Cambio de sección (transición de vista): solo se funde el contenido; la cabecera y el menú se quedan quietos */
 #vista{view-transition-name:vista}
 html.vt-panel::view-transition-old(root),html.vt-panel::view-transition-new(root){animation-duration:.2s;animation-name:none}
@@ -479,7 +479,7 @@ button.hoy-c:active{transform:scale(.985)}
 .acceso>span{font-size:14px;color:var(--tinta-2)}
 .cab-seccion{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:38px 0 14px}
 .cab-seccion h2{font-size:var(--t-seccion);letter-spacing:-.035em}
-.enlace-sec{border:0;background:transparent;color:var(--butano);font-weight:600;font-size:14.5px;padding:4px 0;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.enlace-sec{border:0;background:transparent;color:var(--butano);font-weight:600;font-size:14.5px;padding:4px 0;display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;flex:none}
 .cab-seccion .enlace-sec[data-ir]::after,.ini-tit .ag-accion[data-ir]::after{content:"→";display:inline-block;transition:transform .3s var(--sal)}
 .enlace-sec:hover{color:var(--butano-2)}
 .enlace-sec:hover::after,.ag-accion:hover::after{transform:translateX(4px)}
@@ -622,9 +622,11 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
 .pl-envoltura{container-type:inline-size}
 @container (min-width:1180px){.pl-cuerpo{grid-template-columns:minmax(0,1fr) 360px}.pl-detalle{position:sticky;top:90px}}
 .pl-hoy{flex-wrap:wrap}
+/* El texto se queda al lado del icono y los botones van debajo, alineados con el texto */
+.pl-hoy>span:not(.pl-hoy-acc){flex:1 1 150px}
 .pl-hoy.hecha b{text-decoration:line-through;opacity:.6}
 .pl-hoy.hecha .ico-hoy{color:var(--ok)}
-.pl-hoy-acc{margin-left:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pl-hoy>.pl-hoy-acc{flex:1 1 100%;margin-left:62px;display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
 /* «Hecho»: la casilla salta y suelta un anillo (solo en la que acabas de pulsar: la que tiene el foco) */
 .pl-check{position:relative}
 .pl-check:active{transform:scale(.95)}
@@ -640,7 +642,6 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
   .pl-cuenta{min-width:0}.pl-cuenta b{font-size:46px}
   .pl-cal{padding:12px}
   .pl-detalle{padding:18px 16px 6px}
-  .pl-hoy-acc{margin-left:62px}
 }
 
 /* ---------- Inicio del profe: la agenda del día ---------- */
@@ -722,7 +723,9 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
 .ag-ahora::before{content:"";position:absolute;left:-5px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--tomate);animation:late-rojo 2s ease-out infinite}
 .ag-ahora span{position:absolute;left:-58px;top:-9px;width:46px;text-align:right;font-size:12px;font-weight:650;color:var(--tomate);font-variant-numeric:tabular-nums}
 .ini-vacio{font-size:15px;color:var(--tinta-2)}
-.ini-lado{display:grid;gap:30px;align-content:start}
+.ini-lado,.ini-tareas{display:grid;gap:30px;align-content:start}
+.ini-princ{display:grid;gap:40px;align-content:start;min-width:0}
+.ini-cols.una{grid-template-columns:minmax(0,1fr)}
 /* Enlace propio y cartel con QR del profe (assets/difundir.js) */
 .df-tarjeta{padding:20px 22px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--butano) 35%,var(--linea));background:color-mix(in srgb,var(--butano-claro) 40%,var(--hoja))}
 .df-tarjeta h2{font-size:18px}
@@ -746,7 +749,9 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
 .ini-datos dt{color:var(--tinta-2)}
 .ini-datos dd{margin:0;font-weight:650;font-size:22px;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--tinta)}
 .ini-perfil{font-size:14.5px;color:var(--tinta-2)}
-@container vista (max-width:760px){.ini-cols{grid-template-columns:1fr;gap:34px}}
+@container vista (max-width:760px){.ini-cols{grid-template-columns:1fr;gap:34px}
+  /* En una sola columna se mantiene el orden de siempre: agenda, preparar la apertura y luego lo del día a día */
+  .ini-princ{display:contents}.ini-agenda{order:1}.ini-lado{order:2}.ini-tareas{order:3}}
 
 /* ---------- Mi perfil (profe) ---------- */
 .estado-perfil{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;padding:3px 10px;border-radius:var(--r-pil);background:var(--papel-2);white-space:nowrap}
@@ -949,7 +954,7 @@ D.listo.then(async () => {
   let PIZARRAS = [{ clase_id: 'demo-p1', teacher_id: 'laura', familia_id: 'demo', alumno: 'Lucas', n_paginas: 2, actualizada: dia(-3), demo: true },
     { clase_id: 'demo-p2', teacher_id: 'laura', familia_id: 'demo', alumno: 'Lucas', n_paginas: 1, actualizada: dia(-10), demo: true }];
   let INVITADOS = [{ nombre: 'Ana', creada: dia(-12), primera_clase: dia(-3) }, { nombre: 'Javier', creada: dia(-50), primera_clase: dia(-40) }, { nombre: 'Lucía', creada: dia(-2), primera_clase: null }];
-  const STATS = { mes: '1.184 €', semana: 9, nota: '★ 4,9', ingresos: [612, 780, 905, 1010, 1102, 1184], proximoPago: '184,30 € a tu cuenta ···· 0817' };
+  const STATS = { mes: '1.184 €', nota: '★ 4,9', ingresos: [612, 780, 905, 1010, 1102, 1184], proximoPago: '184,30 € a tu cuenta ···· 0817' };
 
   // ---------- Datos de verdad, si has entrado con una cuenta ----------
   let REAL = false, CLASES = [], yo = null, quitarEscucha = null;
@@ -988,8 +993,6 @@ D.listo.then(async () => {
       const hechas = CLASES.filter(c => c.teacher_id === yo && c.estado === 'hecha');
       STATS.ingresos = Array.from({ length: 6 }, (_, i) => { const m = new Date(hoy); m.setMonth(hoy.getMonth() - 5 + i); return Math.round(hechas.filter(c => { const d = new Date(c.empieza); return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); }).reduce((a, c) => a + c.precio * (1 - c.comision / 100), 0)); });
       STATS.mes = STATS.ingresos[5].toLocaleString('es-ES') + ' €';
-      const sem = new Date(hoy); sem.setDate(hoy.getDate() + 7);
-      STATS.semana = CLASES.filter(c => c.teacher_id === yo && c.estado === 'aceptada' && new Date(c.empieza) >= hoy && new Date(c.empieza) < sem).length;
       const yoProfe = D.profe(yo); STATS.nota = yoProfe && yoProfe.nota ? '★ ' + U.coma(yoProfe.nota) : 'Nuevo';
       STATS.proximoPago = 'cuando esté activada la pasarela de pago';
       [EXAMENES, NOTAS, HUECOS] = await Promise.all([SUPA.misExamenes(), SUPA.misNotas(), rol === 'familia' ? SUPA.misAvisos() : []]);
@@ -1321,6 +1324,12 @@ D.listo.then(async () => {
       <span class="sol-botones"><button type="button" class="sol-si" data-sol-acepta="${i}" aria-label="Aceptar">Aceptar</button><button type="button" class="sol-no" data-sol-rechaza="${i}" aria-label="Rechazar">✕</button></span></li>`).join('');
     const infPend = informesPendientes();
     const estadoPerfil = MI_PERFIL ? ({ approved: 'publicada', pending: 'pendiente de revisión', paused: 'en pausa', rejected: 'sin aprobar' })[MI_PERFIL.estado] || MI_PERFIL.estado : null;
+    // Clases de esta semana (de lunes a domingo): se cuentan igual que los puntos de la tira de días
+    const lunHoy = deIso(hoyF); lunHoy.setDate(lunHoy.getDate() - (lunHoy.getDay() + 6) % 7);
+    const domHoy = new Date(lunHoy); domHoy.setDate(lunHoy.getDate() + 6);
+    const clasesSemana = eventos(lunHoy, domHoy).filter(e => e.estado !== 'cancelada').length;
+    // Columna de al lado: lo de preparar la apertura y conseguir familias. Lo del día a día va debajo de la agenda, para que no quede un hueco cuando hoy no hay clases
+    const lado = checklistProfe() + (MI_PERFIL && MI_PERFIL.estado === 'approved' && window.DIFUNDIR ? DIFUNDIR.tarjeta(MI_PERFIL) : '');
 
     return `<div class="ini-profe">${cabApp()}
       <header class="ini-cab"><p>${may(fmt(ahora, { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>${saludo}, ${nombre}</h1><p class="ini-frase" id="iniFrase">${fraseDelDia(ahora)}</p></header>
@@ -1329,15 +1338,14 @@ D.listo.then(async () => {
         <div class="sem-dias">${chips}</div>
         <button type="button" class="sem-flecha" data-ini-sem="1" aria-label="Semana siguiente">›</button>
       </div>
-      <div class="ini-cols">
+      <div class="ini-cols${lado.trim() ? '' : ' una'}">
+        <div class="ini-princ">
         <section class="ini-agenda" aria-label="Clases del día">
           <div class="ini-tit"><h2>${titDia}</h2>${esHoy ? `<button type="button" class="ag-accion" data-ir="calendario">Ver el mes</button>` : `<button type="button" class="ag-accion" data-ini-dia="${hoyF}">Volver a hoy</button>`}</div>
           ${delDia.length ? `<ol class="agenda">${filas}</ol>` : `<p class="ini-vacio">${vacio}</p>`}
           ${!mismaSemana ? '' : ''}
         </section>
-        <aside class="ini-lado">
-          ${checklistProfe()}
-          ${MI_PERFIL && MI_PERFIL.estado === 'approved' && window.DIFUNDIR ? DIFUNDIR.tarjeta(MI_PERFIL) : ''}
+        <div class="ini-tareas">
           <section><div class="ini-tit"><h2>Por responder</h2>${SOLICITUDES.length > 4 ? `<button type="button" class="ag-accion" data-ir="solicitudes">Ver todas</button>` : ''}</div>
             ${SOLICITUDES.length ? `<ul class="ini-lista sol">${pend}</ul>` : '<p class="ini-vacio">Nada pendiente. Las nuevas solicitudes te llegarán aquí.</p>'}</section>
           ${infPend.length ? `<section><div class="ini-tit"><h2>Informes por escribir</h2></div>
@@ -1345,9 +1353,11 @@ D.listo.then(async () => {
               <button type="button" class="boton peq" data-informe-de="${e.id}">${U.icono('micro')} Contarlo</button></li>`).join('')}</ul>
             <p class="ini-vacio" style="margin-top:8px">Cuéntalo en voz alta en 20 segundos y lo convertimos en el informe para la familia.</p></section>` : ''}
           <section><div class="ini-tit"><h2>Este mes</h2><button type="button" class="ag-accion" data-ir="ingresos">Ingresos</button></div>
-            <dl class="ini-datos"><div><dt>Te llegan</dt><dd>${STATS.mes}</dd></div><div><dt>Clases esta semana</dt><dd>${numero(STATS.semana)}</dd></div><div><dt>Alumnos</dt><dd>${numero(ALUMNOS.length)}</dd></div><div><dt>Valoración</dt><dd>${STATS.nota === 'Nuevo' ? 'sin reseñas' : STATS.nota}</dd></div></dl></section>
+            <dl class="ini-datos"><div><dt>Te llegan</dt><dd>${STATS.mes}</dd></div><div><dt>Clases esta semana</dt><dd>${numero(clasesSemana)}</dd></div><div><dt>Alumnos</dt><dd>${numero(ALUMNOS.length)}</dd></div><div><dt>Valoración</dt><dd>${STATS.nota === 'Nuevo' ? 'sin reseñas' : STATS.nota}</dd></div></dl></section>
           ${estadoPerfil ? `<p class="ini-perfil">Tu ficha está <b>${estadoPerfil}</b>. <button type="button" class="ag-accion" data-ir="perfil">Editarla</button></p>` : ''}
-        </aside>
+        </div>
+        </div>
+        ${lado.trim() ? `<aside class="ini-lado">${lado}</aside>` : ''}
       </div></div>`;
   }
   // Lo que le falta al profe para salir bien el primer día (antes de abrir) o para tener la ficha al 100 % (después)
