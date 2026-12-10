@@ -306,6 +306,50 @@ button.hoy-c:active{transform:scale(.985)}
 .dictado textarea{min-height:96px;resize:vertical}
 #nivelInf button[aria-pressed="true"]{background:var(--butano);color:var(--butano-t);border-color:transparent;animation:salta .4s var(--rebote) both}
 .prep-examen{margin-top:14px;padding:12px 14px;border-radius:var(--r-peq);background:var(--butano-claro);border:1px solid color-mix(in srgb,var(--butano) 25%,transparent);font-size:16px}
+/* Preparar clase: gestor de alumnos (lista a la izquierda, ficha a la derecha; en el móvil la lista es una tira) */
+.ges-resumen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.ges-resumen div{padding:14px 16px;border-radius:var(--r-med);background:var(--hoja);border:1px solid var(--linea);min-width:0}
+.ges-resumen b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.ges-resumen span{display:block;font-size:13px;color:var(--tinta-2);line-height:1.3;margin-top:2px}
+.gestor{container-type:inline-size;margin-bottom:18px}
+.ges{display:grid;gap:12px}
+.ges-lista{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:-2px}
+.ges-lista::-webkit-scrollbar{display:none}
+.ges-alum{display:flex;gap:12px;align-items:flex-start;text-align:left;flex:none;width:244px;padding:12px 14px;border-radius:var(--r-med);border:1px solid var(--linea);background:var(--hoja);color:inherit;font:inherit;cursor:pointer;transition:border-color .2s,background-color .2s}
+.ges-alum:hover{border-color:var(--linea-2)}
+.ges-alum[aria-pressed="true"]{border-color:color-mix(in srgb,var(--butano) 60%,var(--linea-2));background:color-mix(in srgb,var(--butano) 7%,var(--hoja));box-shadow:inset 3px 0 0 var(--butano)}
+.ges-alum-txt{display:grid;gap:1px;min-width:0}
+.ges-alum-txt b{font-size:15px;font-weight:650}
+.ges-alum-txt small{font-size:13px;color:var(--tinta-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ges-sig{display:flex;align-items:center;gap:5px;margin-top:3px;color:var(--tinta)!important}
+.ges-sig svg{width:13px;height:13px;flex:none;opacity:.7}
+.ges-marcas{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.ges-marca{font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:var(--r-pil);border:1px solid var(--linea-2);color:var(--tinta-2);white-space:nowrap}
+.ges-marca.ex{color:var(--aviso);border-color:color-mix(in srgb,var(--aviso) 45%,transparent)}
+.ges-marca.inf{color:var(--tomate);border-color:color-mix(in srgb,var(--tomate) 45%,transparent)}
+.ges-cara{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--papel-2);border:1px solid var(--linea-2);font-weight:650;font-size:14px;color:var(--tinta)}
+.ges-cara.g{width:58px;height:58px;font-size:20px}
+.ges-ficha{container-type:inline-size;padding:24px;min-width:0}
+.ges-cab{display:flex;gap:14px;align-items:center}
+.ges-cab h2{font-size:26px;letter-spacing:-.02em;line-height:1.15}
+.ges-botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ges-bloque{margin-top:20px;padding-top:18px;border-top:1px solid var(--linea);min-width:0}
+.ges-bloque h3{font-size:var(--t-tarjeta);margin-bottom:10px}
+.ges-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ges-chip{font:inherit;font-size:13px;font-weight:600;padding:5px 12px;border-radius:var(--r-pil);border:1px solid var(--linea-2);background:transparent;color:var(--tinta-2);cursor:pointer}
+.ges-chip[aria-pressed="true"]{border-color:var(--butano);background:color-mix(in srgb,var(--butano) 12%,var(--hoja));color:var(--tinta)}
+.ges-cuando{font-size:18px;letter-spacing:-.01em}
+.ges-ia{font-size:16px;margin-top:16px;line-height:1.5}
+.ges-sub{font-size:15px;margin-top:18px}
+.ges-2{display:grid;gap:0 28px}
+.ges-hist{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.ges-hist li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:var(--r-peq);background:var(--papel-2);border:1px solid var(--linea);font-size:14px}
+.ges-infs li{display:block}
+.ges-infs p{font-size:13.5px;color:var(--tinta-2);margin-top:3px}
+.ges-ok{color:var(--ok);font-size:13px;font-weight:600}
+@container (min-width:760px){.ges{grid-template-columns:268px minmax(0,1fr);align-items:start}.ges-lista{flex-direction:column;overflow:visible;position:sticky;top:84px}.ges-alum{width:auto}}
+@container (min-width:520px){.ges-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:560px){.ges-resumen{gap:6px}.ges-resumen div{padding:10px 12px}.ges-resumen b{font-size:22px}.ges-resumen span{font-size:12px}.ges-ficha{padding:18px}.ges-cab h2{font-size:22px}}
 
 /* ---------- Exámenes y notas ---------- */
 .cab-botones{display:flex;gap:16px}
@@ -1582,14 +1626,11 @@ D.listo.then(async () => {
       estadisticas: vistaEstadisticas,
       solicitudes: () => `<h1>Solicitudes</h1>${vistaSolicitudes()}`,
       perfil: vistaPerfilProfe,
-      preparar: () => `<h1>Preparar la próxima clase</h1>
-        ${REAL ? preparaReal() : `<div class="hoja" style="padding:24px;margin-bottom:18px"><p style="font-size:14px;font-weight:600;color:var(--butano)"><span class="punto-ia"></span>Lucas · 4º ESO · ${fmt((PROXIMAS[0] || { d: dia(2) }).d, { weekday: 'long', day: 'numeric' })} a las 18:00</p>
-          <p style="font-size:18px;margin-top:10px;letter-spacing:-.01em">Desde la última clase ha practicado 3 veces en ClasUno (34 min). Se ha atascado 4 veces con el mismo paso: <b>cambiar el signo al pasar un término al otro lado</b>. La fórmula de segundo grado ya la domina.</p>
-          <h3 style="margin-top:22px;font-size:var(--t-tarjeta)">Propuesta para 60 minutos</h3>
-          <div class="estructura"><div><span>10'</span>Repaso de signos con 4 ejercicios rápidos (abajo).</div><div><span>25'</span>Problemas con enunciado, lo que pusiste en el último informe.</div><div><span>15'</span>Dos problemas él solo; tú solo miras.</div><div><span>10'</span>Resumen y deberes para el jueves.</div></div></div>`}
+      preparar: () => `<h1>Preparar clase</h1><p class="suave" style="margin:-10px 0 20px">Tus alumnos, cuándo es cada clase, su ficha y lo que toca en la siguiente.</p>
+        ${gestorAlumnos()}
         <div class="hoja" style="padding:24px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h3>Ejercicios de ecuaciones, para practicar</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="conSol"> Con soluciones</label><button class="boton sec peq" type="button" id="otrosEj">Otros ejercicios</button>
-            ${REAL ? '<button class="boton peq" type="button" id="copiarEj">Copiar para mandarlos</button>' : `<button class="boton peq" type="button" onclick="U.tostada('Ejercicios enviados a Lucas y a su familia')">Enviar a Lucas</button>`}</div></div>
+            ${REAL ? '<button class="boton peq" type="button" id="copiarEj">Copiar para mandarlos</button>' : `<button class="boton peq" type="button" id="enviarEj" data-nombre="${U.esc(prepAlum ? prepAlum.nombre : 'tu alumno')}">Enviar a ${U.esc(prepAlum ? prepAlum.nombre : 'tu alumno')}</button>`}</div></div>
           <div class="ejercicios" id="ejercicios"></div></div>`,
       mensajes: vistaChat,
       informe: () => { const lista = REAL ? clasesParaInforme() : [], sel = lista.find(c => c.id === infSel) || lista.find(c => !tieneInforme(c.id)) || lista[0];
@@ -2091,32 +2132,118 @@ D.listo.then(async () => {
   }
 
   // ---------- Preparar clase (profe con cuenta): sus clases de verdad y lo que dicen sus informes ----------
-  let claseSel = null;
-  const clasesPorDelante = () => CLASES.filter(c => c.teacher_id === yo && ['aceptada', 'pedida'].includes(c.estado) && new Date(c.empieza) >= new Date(hoy.getTime() - 3 * 3600e3))
-    .sort((a, b) => new Date(a.empieza) - new Date(b.empieza));
-  function preparaReal() {
-    const lista = clasesPorDelante();
-    if (!lista.length) return `<div class="hoja" style="padding:24px;margin-bottom:18px"><b>Aún no tienes clases por delante</b>
-      <p class="suave" style="margin-top:6px">Cuando aceptes una solicitud, aquí podrás elegir cada clase y ver lo que le cuesta al alumno según tus informes, con una propuesta para organizar la hora. Mientras, puedes generar ejercicios aquí abajo.</p>
-      <p style="margin-top:12px"><button class="boton sec peq" type="button" data-ir="solicitudes">Ver solicitudes</button></p></div>`;
-    const c = lista.find(x => x.id === claseSel) || lista[0], d = new Date(c.empieza), quien = c.alumno || 'tu alumno';
-    // Lo último que escribiste sobre esa familia
-    const inf = INFORMES.filter(i => i.familia === c.familia_id && (!c.alumno || !i.alumno || i.alumno === c.alumno)).sort((a, b) => b.d - a.d)[0];
-    const min = c.minutos || 60, t = p => Math.max(5, Math.round(min * p / 5) * 5);
-    const estructura = inf
-      ? [[t(.17), `Repaso rápido de lo que le cuesta: ${U.esc(inf.cuesta.replace(/\.$/, '').toLowerCase())}.`], [t(.42), `Lo que dejaste para hoy: ${U.esc(inf.luego.replace(/\.$/, '').toLowerCase())}.`], [t(.25), `Que lo haga ${U.esc(quien)} solo; tú solo miras y corriges al final.`], [t(.16), 'Resumen, deberes y apuntar el informe de la clase.']]
-      : [[t(.17), `Conocer a ${U.esc(quien)}: qué le cuesta, qué examen tiene cerca y cómo estudia.`], [t(.33), 'Un par de ejercicios de su temario para ver el nivel de verdad.'], [t(.34), 'Empezar por lo que más le cueste, con ejemplos sencillos.'], [t(.16), 'Resumen y qué haréis en la siguiente clase.']];
-    return `<div class="hoja" style="padding:24px;margin-bottom:18px">
-        <label class="campo"><span>¿Qué clase vas a preparar?</span><select class="entrada" id="prepClase">${lista.map(x => { const dx = new Date(x.empieza);
-          return `<option value="${x.id}" ${x === c ? 'selected' : ''}>${fmt(dx, { weekday: 'long', day: 'numeric', month: 'short' })} · ${hora(dx)} · ${U.esc(x.alumno || 'Alumno')} · ${TIPO_TXT[x.tipo]}${x.estado === 'pedida' ? ' (sin aceptar)' : ''}</option>`; }).join('')}</select></label>
-        <p style="font-size:14px;font-weight:600;color:var(--butano);margin-top:18px"><span class="punto-ia"></span>${U.esc(quien)} · ${may(fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }))} a las ${hora(d)} · ${min} min${c.estado === 'pedida' ? ' · aún sin aceptar' : ''}</p>
-        ${inf ? `<p style="font-size:18px;margin-top:10px;letter-spacing:-.01em">En tu último informe (${fmt(inf.d, { day: 'numeric', month: 'long' })}, «${U.esc(inf.tema)}») apuntaste que le cuesta <b>${U.esc(inf.cuesta.replace(/\.$/, '').toLowerCase())}</b> y que tocaba <b>${U.esc(inf.luego.replace(/\.$/, '').toLowerCase())}</b>.</p>`
-          : `<p style="font-size:18px;margin-top:10px;letter-spacing:-.01em">Es vuestra primera clase: todavía no hay informes de ${U.esc(quien)}. Dedica el principio a ver su nivel.</p>`}
-        ${(() => { const ex = EXAMENES.filter(x => x.familia_id === c.familia_id && (!c.alumno || !x.alumno || x.alumno === c.alumno) && diasHasta(x.fecha) >= 0).sort((a, b) => a.fecha < b.fecha ? -1 : 1)[0];
-          return ex ? `<p class="prep-examen">${U.icono('calendario')} Tiene examen de <b>${U.esc(asigNom(ex.asignatura))}</b> el ${fmt(deIso(ex.fecha), { weekday: 'long', day: 'numeric' })} (${cuandoExamen(ex.fecha)})${ex.tema ? `: ${U.esc(ex.tema)}` : ''}. Merece la pena dedicarle parte de la clase.</p>` : ''; })()}
-        <h3 style="margin-top:22px;font-size:var(--t-tarjeta)">Propuesta para ${min} minutos</h3>
-        <div class="estructura">${estructura.map(([m, txt]) => `<div><span>${m}'</span>${txt}</div>`).join('')}</div>
-        <p style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">${CONV[c.familia_id] ? `<button class="boton sec peq" type="button" data-chat="${c.familia_id}">Escribir a la familia</button>` : ''}<button class="boton sec peq" type="button" data-ir="informe">Escribir el informe después</button></p></div>`;
+  // ---------- Preparar clase: gestor de alumnos (quiénes son, cuándo es cada clase, su ficha y lo que toca) ----------
+  let claseSel = null, alumSel = null, prepAlum = null;
+  // Maqueta: lo que sabría ClasUno de cada alumno de ejemplo
+  const DEMO_FICHA = {
+    Lucas: { familia: 'Familia García', curso: '4º ESO', zona: 'chamberi', hechas: 14, conInformes: true },
+    Iker: { familia: 'Rosa T.', curso: '2º ESO', zona: 'chamberi', hechas: 0 },
+    Nora: { familia: 'Familia Pérez', curso: '1º Bachillerato', hechas: 4 },
+    Pablo: { familia: 'Familia Ruiz', curso: '2º Bachillerato', zona: 'retiro', hechas: 27 }
+  };
+  const sigT = a => a.proximas[0] ? a.proximas[0].d.getTime() : 9e15;
+  // Un alumno = una familia + el nombre del alumno de sus clases
+  function misAlumnos() {
+    const ahora = Date.now(), todas = clasesDelProfe(), m = new Map();
+    todas.forEach(e => { const k = (e.fam || '') + '|' + e.alumno; if (!m.has(k)) m.set(k, { k, fam: e.fam, nombre: e.alumno, clases: [] }); m.get(k).clases.push(e); });
+    return [...m.values()].map(a => {
+      const f = a.fam && FAMILIAS[a.fam], dm = (!REAL && DEMO_FICHA[a.nombre]) || {};
+      const h = f && (f.hijos || []).find(x => x && x.nombre === a.nombre);
+      const deEl = x => REAL ? x.familia_id === a.fam && (!x.alumno || x.alumno === a.nombre) : x.alumno === a.nombre;
+      a.clases.sort((x, y) => x.d - y.d);
+      a.proximas = a.clases.filter(e => e.estado !== 'hecha' && finEv(e) > ahora - 3 * 3600e3);
+      a.pasadas = a.clases.filter(e => !a.proximas.includes(e)).reverse();
+      a.curso = (h && h.curso) || dm.curso || '';
+      a.adulto = !!(f && f.tipo === 'alumno');
+      a.familia = f ? nombreFam(a.fam) : dm.familia || '';
+      a.zona = (f && f.zona) || dm.zona || '';
+      a.avatar = a.adulto ? f.avatar : null;
+      a.hechas = dm.hechas != null ? dm.hechas : a.clases.filter(e => e.estado === 'hecha').length;
+      a.hechasFam = REAL ? todas.filter(e => e.fam === a.fam && e.estado === 'hecha').length : a.hechas; // la comisión va por familia
+      a.informes = (REAL ? INFORMES.filter(i => i.familia === a.fam && (!i.alumno || i.alumno === a.nombre)) : dm.conInformes ? INFORMES.filter(i => i.profe === 'laura') : []).slice().sort((x, y) => y.d - x.d);
+      a.examenes = EXAMENES.filter(x => deEl(x) && diasHasta(x.fecha) >= 0).sort((x, y) => x.fecha < y.fecha ? -1 : 1);
+      a.notas = NOTAS.filter(deEl).sort((x, y) => x.fecha < y.fecha ? 1 : -1);
+      a.sinInforme = a.pasadas.filter(e => e.estado === 'hecha' && !tieneInforme(e.id));
+      return a;
+    }).sort((x, y) => sigT(x) - sigT(y) || x.nombre.localeCompare(y.nombre, 'es'));
+  }
+  const caraAlum = (a, tam = '') => a.avatar ? `<span class="ges-cara ${tam}" style="background:url(${a.avatar}) center/cover" aria-hidden="true"></span>`
+    : `<span class="ges-cara ${tam}" aria-hidden="true">${U.esc(String(a.nombre || '?').trim().split(/\s+/).map(s => s[0]).join('').slice(0, 2).toUpperCase())}</span>`;
+  const cuandoCorto = e => `${may(fmt(e.d, { weekday: 'short', day: 'numeric' }).replace('.', ''))} · ${hora(e.d)}`;
+  const enMinus = s => U.esc(String(s || '').replace(/\.$/, '').toLowerCase());
+
+  // Propuesta para la clase elegida, con lo que dicen tus informes y sus exámenes
+  function propuestaClase(a, c) {
+    const inf = a.informes[0], quien = U.esc(a.nombre), min = c.minutos || 60, t = p => Math.max(5, Math.round(min * p / 5) * 5), ex = a.examenes[0];
+    const est = inf
+      ? [[t(.17), `Repaso rápido de lo que le cuesta: ${enMinus(inf.cuesta)}.`], [t(.42), `Lo que dejaste para hoy: ${enMinus(inf.luego)}.`], [t(.25), `Que lo haga ${quien} solo; tú solo miras y corriges al final.`], [t(.16), 'Resumen, deberes y apuntar el informe de la clase.']]
+      : [[t(.17), `Conocer a ${quien}: qué le cuesta, qué examen tiene cerca y cómo estudia.`], [t(.33), 'Un par de ejercicios de su temario para ver el nivel de verdad.'], [t(.34), 'Empezar por lo que más le cueste, con ejemplos sencillos.'], [t(.16), 'Resumen y qué haréis en la siguiente clase.']];
+    return `<p class="ges-ia"><span class="punto-ia"></span>${inf ? `En tu último informe (${fmt(inf.d, { day: 'numeric', month: 'long' })}, «${U.esc(inf.tema)}») apuntaste que le cuesta <b>${enMinus(inf.cuesta)}</b> y que tocaba <b>${enMinus(inf.luego)}</b>.`
+        : a.hechas ? `Todavía no hay informes de ${quien}. Empieza la clase repasando dónde lo dejasteis.` : `Es vuestra primera clase: todavía no hay informes de ${quien}. Dedica el principio a ver su nivel.`}</p>
+      ${ex ? `<p class="prep-examen">${U.icono('calendario')} Tiene examen de <b>${U.esc(asigNom(ex.asignatura))}</b> el ${fmt(deIso(ex.fecha), { weekday: 'long', day: 'numeric' })} (${cuandoExamen(ex.fecha)})${ex.tema ? `: ${U.esc(ex.tema)}` : ''}. Merece la pena dedicarle parte de la clase.</p>` : ''}
+      <h4 class="ges-sub">Propuesta para ${min} minutos</h4>
+      <div class="estructura">${est.map(([m, txt]) => `<div><span>${m}'</span>${txt}</div>`).join('')}</div>`;
+  }
+
+  function gestorAlumnos() {
+    const lista = misAlumnos();
+    prepAlum = null;
+    if (!lista.length) return cajaVacia('calendario', 'Aún no tienes alumnos', 'Cuando aceptes una solicitud, aquí tendrás a cada alumno con sus clases, su ficha y una propuesta para preparar la siguiente. Mientras, puedes generar ejercicios aquí abajo.', '<button class="boton sec" type="button" data-ir="solicitudes">Ver solicitudes</button>', 'izq');
+    const a = (claseSel && lista.find(x => x.clases.some(e => String(e.id) === String(claseSel)))) || lista.find(x => x.k === alumSel) || lista[0];
+    alumSel = a.k; prepAlum = a;
+    const c = a.proximas.find(e => String(e.id) === String(claseSel)) || a.proximas[0] || null;
+    // Resumen de arriba
+    const sem = Date.now() + 7 * 864e5;
+    const enSemana = lista.reduce((n, x) => n + x.proximas.filter(e => e.d.getTime() < sem && e.estado !== 'sinAceptar').length, 0);
+    const faltan = lista.reduce((n, x) => n + x.sinInforme.length, 0);
+    const cifra = (n, uno, varios) => `<div><b>${n}</b><span>${n === 1 ? uno : varios}</span></div>`;
+    const resumen = `<div class="ges-resumen">${cifra(lista.length, 'alumno', 'alumnos')}${cifra(enSemana, 'clase en 7 días', 'clases en 7 días')}${cifra(faltan, 'informe por escribir', 'informes por escribir')}</div>`;
+    // Lista de alumnos
+    const fila = x => {
+      const s = x.proximas[0], ex = x.examenes[0];
+      const marcas = (s && s.estado === 'sinAceptar' ? '<span class="ges-marca">Sin aceptar</span>' : '')
+        + (ex && diasHasta(ex.fecha) <= 14 ? `<span class="ges-marca ex">Examen ${cuandoExamen(ex.fecha)}</span>` : '')
+        + (x.sinInforme.length ? '<span class="ges-marca inf">Falta informe</span>' : '');
+      return `<button type="button" class="ges-alum" data-alum="${U.esc(x.k)}" aria-pressed="${x === a}">${caraAlum(x)}<span class="ges-alum-txt"><b>${U.esc(x.nombre)}</b>
+        <small>${U.esc([x.curso, x.familia].filter(Boolean).join(' · ') || 'Alumno')}</small>
+        <small class="ges-sig">${s ? `${U.icono('calendario')} ${cuandoCorto(s)}` : 'Sin clases por delante'}</small>${marcas ? `<span class="ges-marcas">${marcas}</span>` : ''}</span></button>`;
+    };
+    // Ficha del alumno elegido
+    const z = a.zona && D.zona(a.zona), pct = D.comision(a.hechasFam + 1), sig = a.hechasFam < 5 ? 5 : a.hechasFam < 20 ? 20 : null;
+    const datos = [
+      a.curso ? ['Curso', U.esc(a.curso)] : null,
+      a.familia ? [a.adulto ? 'Cuenta' : 'Familia', U.esc(a.familia)] : null,
+      z ? ['Zona', U.esc(z.nombre)] : null,
+      ['Contigo', `${a.hechas} ${a.hechas === 1 ? 'clase hecha' : 'clases hechas'} · ${a.informes.length} ${a.informes.length === 1 ? 'informe' : 'informes'}`],
+      ['Comisión', `${pct} %${sig ? ` · baja en ${sig - a.hechasFam} ${sig - a.hechasFam === 1 ? 'clase' : 'clases'} más` : ' · ya es la más baja'}`]
+    ].filter(Boolean);
+    const botones = (a.fam ? `<button class="boton peq" type="button" data-escribir-fam="${a.fam}">Escribir a la familia</button><button class="boton sec peq" type="button" data-perfil-fam="${a.fam}">Ver perfil completo</button>`
+      : '<button class="boton peq" type="button" data-ir="mensajes">Escribir a la familia</button>') + '<button class="boton sec peq" type="button" data-ir="calendario">Ver calendario</button>';
+    const proxima = c ? `${a.proximas.length > 1 ? `<div class="ges-chips" role="group" aria-label="Elegir la clase">${a.proximas.slice(0, 8).map(e => `<button type="button" class="ges-chip" data-prep-clase="${e.id}" aria-pressed="${e === c}">${cuandoCorto(e)}</button>`).join('')}</div>` : ''}
+        <p class="ges-cuando"><b>${may(fmt(c.d, { weekday: 'long', day: 'numeric', month: 'long' }))}</b>, de ${hora(c.d)} a ${horaFin(c)}</p>
+        <p class="suave" style="font-size:14px;margin-top:2px">${U.esc(c.tipoNombre || 'Clase')} · ${c.minutos || 60} min${c.lugar ? ' · ' + (c.lugar === 'Online' ? 'online' : U.esc(c.lugar.toLowerCase())) : ''}${c.estado === 'sinAceptar' ? ' <span class="estado-ev">sin aceptar</span>' : ''}</p>
+        ${botonSala(c) || c.estado === 'sinAceptar' ? `<p class="ges-botones">${botonSala(c)}${c.estado === 'sinAceptar' ? '<button class="boton sec peq" type="button" data-ir="solicitudes">Ver la solicitud</button>' : ''}</p>` : ''}
+        ${propuestaClase(a, c)}`
+      : `<p class="suave">No tenéis ninguna clase por delante.${a.fam ? ' Escribe a la familia para proponer la siguiente.' : ''}</p>`;
+    const anteriores = a.pasadas.length ? `<ul class="ges-hist">${a.pasadas.slice(0, 6).map(e => `<li><span><b>${may(fmt(e.d, { weekday: 'short', day: 'numeric', month: 'short' }).replace('.', ''))}</b> · ${hora(e.d)}<small class="suave"> · ${U.esc(e.tipoNombre || 'Clase')}</small></span>
+        ${e.estado === 'hecha' ? (tieneInforme(e.id) ? '<span class="ges-ok">✓ Informe enviado</span>' : `<button class="enlace-sec" type="button" data-informe-de="${e.id}">Escribir el informe</button>`) : '<span class="estado-ev">por confirmar</span>'}</li>`).join('')}</ul>`
+      : `<p class="suave" style="font-size:14px">${a.hechas ? 'No hay clases recientes que mostrar.' : 'Aún no habéis dado ninguna clase.'}</p>`;
+    const informes = a.informes.length ? `<ul class="ges-hist ges-infs">${a.informes.slice(0, 3).map(i => `<li><span><b>${U.esc(i.tema)}</b><small class="suave"> · ${fmt(i.d, { day: 'numeric', month: 'short' })}</small></span>
+        <p>Le cuesta: ${U.esc(i.cuesta)}</p><p>Después: ${U.esc(i.luego)}</p></li>`).join('')}</ul>`
+      : '<p class="suave" style="font-size:14px">Cuando escribas el primer informe, aquí verás cómo avanza.</p>';
+    const exNotas = a.examenes.length || a.notas.length ? `<section class="ges-bloque"><h3>Exámenes y notas</h3><ul class="ges-hist">${a.examenes.slice(0, 3).map(x => `<li><span><b>${U.esc(asigNom(x.asignatura))}</b>${x.tema ? ' · ' + U.esc(x.tema) : ''}</span><span class="ges-marca ex">Examen ${cuandoExamen(x.fecha)}</span></li>`).join('')}
+        ${a.notas.slice(0, 3).map(n => `<li><span><b>${notaTxt(n.nota)}</b> en ${U.esc(asigNom(n.asignatura))}${n.antes ? '<small class="suave"> · antes de empezar</small>' : ''}</span><span class="suave" style="font-size:13px">${fmt(deIso(n.fecha), { day: 'numeric', month: 'short' })}</span></li>`).join('')}</ul>
+        <p class="suave" style="font-size:13px;margin-top:8px">Los apunta la familia desde su panel.</p></section>` : '';
+    return `${resumen}<div class="gestor" id="gestor"><div class="ges">
+      <div class="ges-lista" role="group" aria-label="Tus alumnos">${lista.map(fila).join('')}</div>
+      <article class="hoja ges-ficha" aria-label="Ficha de ${U.esc(a.nombre)}">
+        <header class="ges-cab">${caraAlum(a, 'g')}<div><p class="kicker">${a.adulto ? 'Alumno adulto' : 'Alumno'}</p><h2>${U.esc(a.nombre)}</h2>${a.curso || z ? `<p class="suave" style="font-size:14px">${U.esc([a.curso, z && z.nombre].filter(Boolean).join(' · '))}</p>` : ''}</div></header>
+        <p class="ges-botones">${botones}</p>
+        <dl class="ag-datos">${datos.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+        <section class="ges-bloque"><h3>Próxima clase</h3>${proxima}</section>
+        <div class="ges-2"><section class="ges-bloque"><h3>Clases anteriores</h3>${anteriores}</section><section class="ges-bloque"><h3>Informes</h3>${informes}</section></div>
+        ${exNotas}
+      </article></div></div>`;
   }
 
   // ---------- Estadísticas del profe ----------
@@ -2788,7 +2915,14 @@ D.listo.then(async () => {
     },
     preparar: () => {
       generarEjercicios(); $('#otrosEj').onclick = generarEjercicios; $('#conSol').onchange = generarEjercicios;
-      const pc = $('#prepClase'); if (pc) pc.onchange = () => { claseSel = pc.value; ir('preparar', true); };
+      const g = $('#gestor'); if (g) g.onclick = e => {
+        const b = e.target.closest('[data-alum]'); if (b) { alumSel = b.dataset.alum; claseSel = null; return ir('preparar', true); }
+        const ch = e.target.closest('[data-prep-clase]'); if (ch) { claseSel = ch.dataset.prepClase; return ir('preparar', true); }
+      };
+      // En el móvil la lista de alumnos es una tira que se desliza: se deja a la vista el elegido
+      const gl = document.querySelector('.ges-lista'), gs = gl && gl.querySelector('[aria-pressed="true"]');
+      if (gs && gl.scrollWidth > gl.clientWidth + 4) gl.scrollLeft = gs.offsetLeft - gl.offsetLeft - 8;
+      const ee = $('#enviarEj'); if (ee) ee.onclick = () => U.tostada(`Ejercicios enviados a ${ee.dataset.nombre} y a su familia`);
       const ce = $('#copiarEj'); if (ce) ce.onclick = async () => {
         const txt = 'Ejercicios para practicar:\n' + [...document.querySelectorAll('#ejercicios .ejercicio')].map((e, i) => `${i + 1}. ${e.firstChild.textContent.trim()}${e.querySelector('small') ? '   (' + e.querySelector('small').textContent + ')' : ''}`).join('\n');
         try { await navigator.clipboard.writeText(txt); U.tostada('Ejercicios copiados: pégalos en el chat con la familia'); } catch (x) { prompt('Copia los ejercicios:', txt); }

@@ -17,7 +17,7 @@ Lo futurista está en lo que hace, no en la decoración: nada de brillos, degrad
   4. **Nota de voz → resumen**: el profe habla 30 s y la familia recibe el resumen en su idioma (es, en, ro, fr, zh).
   5. **Ayuda entre clases**: un tutor que da pistas sin hacer los deberes; la familia y el profe ven en qué se ha atascado.
 - `buscar.html`: barra para escribir con tus palabras, que rellena los filtros (también con `?q=`).
-- `panel.html`, familia: pestaña **Asistente** (preguntas sobre cómo va, qué le cuesta, próxima clase, gasto del mes, plan para un examen), aviso cuando un fallo se repite y **resumen del mes** en Informes. Profe: **Preparar clase** (lo que ha practicado el alumno, propuesta de 60 min y ejercicios generados al momento con soluciones), **informe dictado por voz** y **respuestas sugeridas** en solicitudes y chat.
+- `panel.html`, familia: pestaña **Asistente** (preguntas sobre cómo va, qué le cuesta, próxima clase, gasto del mes, plan para un examen), aviso cuando un fallo se repite y **resumen del mes** en Informes. Profe: **Preparar clase**, un gestor de sus alumnos (resumen arriba; lista de alumnos con su próxima clase y avisos de examen, solicitud sin aceptar o informe pendiente; ficha de cada uno con curso, familia, zona, clases hechas, comisión, próxima clase con propuesta según el último informe y sus exámenes, clases anteriores con su informe, últimos informes, exámenes y notas) y debajo ejercicios generados al momento con soluciones, **informe dictado por voz** y **respuestas sugeridas** en solicitudes y chat.
 - Todo está simulado en el navegador (`assets/ia.js`, reglas). En la versión real lo haría la API de Claude con los mismos datos.
 
 ## Modelo de negocio
