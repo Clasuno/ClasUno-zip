@@ -728,6 +728,9 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
 .casillas-ed{display:flex;flex-wrap:wrap;gap:8px 18px}
 .casilla-ed{display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer}
 .casilla-ed input{accent-color:var(--butano);width:17px;height:17px}
+.casilla-ed:has(input:disabled){cursor:not-allowed;opacity:.45;text-decoration:line-through;text-decoration-thickness:1px}
+.casilla-ed.fuera:has(input:checked){color:var(--tomate)}
+.nota-niveles-pf{margin:-6px 0 14px;font-size:13.5px;line-height:1.45}
 .aviso-pf{margin-top:12px;font-size:13.5px;padding:10px 12px}
 .horario-ed{display:grid;grid-template-columns:44px repeat(6,1fr);gap:5px;max-width:520px}
 .horario-ed .d,.horario-ed .h{font-size:12px;font-weight:600;color:var(--tinta-2);display:grid;place-items:center}
@@ -2213,9 +2216,9 @@ D.listo.then(async () => {
     if (!PF.titulacion.trim()) return 'Indica tu titulación.';
     if (!PF.asig.length) return 'Elige al menos una asignatura.';
     if (!PF.niveles.length) return 'Elige al menos un curso.';
-    // Con el título de la ESO, Bachillerato o Grado Medio solo se dan clases Kids (Primaria), igual que en el alta
-    const tituloBasico = /^\s*(graduado en (la )?e\.?s\.?o|(t[ií]tulo de (la )?)?e\.?s\.?o\b|educaci[oó]n secundaria|bachillerato|(ciclo de )?grado medio|t[eé]cnico en )/i.test(PF.titulacion) && !/universitari|superior|grado en/i.test(PF.titulacion);
-    if (tituloBasico && PF.niveles.some(x => x !== 'Primaria')) return 'Con el título de la ESO, Bachillerato o Grado Medio puedes dar clases Kids (Primaria). Para ESO o más hace falta un Grado Superior, una carrera o estar estudiándola.';
+    // Ningún curso por encima de los estudios, igual que en el alta (D.nivelesPorTitulo)
+    const lim = D.nivelesPorTitulo(PF.titulacion);
+    if (lim && PF.niveles.some(x => !lim.niveles.includes(x))) return 'Quita los cursos marcados en rojo: ' + lim.motivo.charAt(0).toLowerCase() + lim.motivo.slice(1);
     if (!PF.corta.trim()) return 'Escribe tu frase de presentación.';
     if (PF.bio.trim().length < 120) return 'Cuéntales algo más sobre ti (mínimo 120 caracteres).';
     if (PF.modo !== 'online' && !PF.zona) return 'Elige tu barrio, o marca solo «Online».';
@@ -2250,6 +2253,7 @@ D.listo.then(async () => {
         <section class="hoja sec-pf"><h3>Qué enseñas</h3>
           <p class="etq-pf">Asignaturas</p><div class="chips-ed">${D.ASIG.map(a => `<button type="button" class="chip-ed" data-pf-asig="${a.id}" aria-pressed="${PF.asig.includes(a.id)}" style="--c:${a.c}">${a.nombre}</button>`).join('')}</div>
           <p class="etq-pf">Cursos</p><div class="casillas-ed">${casillas(D.NIVELES, PF.niveles, 'data-pf-nivel')}</div>
+          <p class="suave nota-niveles-pf" id="pfNotaNiveles" aria-live="polite" hidden></p>
           <label class="eleccion kids" style="margin-top:14px"><input type="checkbox" data-pf-kids ${marca(PF.niveles.includes('Primaria'))}><span><b>Dar también clases ClasUno Kids</b> <span class="etiqueta kids">Kids</span><br><span class="suave" style="font-size:13.5px">Niños de 1º a 6º de Primaria. Puedes darlas además de tus cursos de siempre. Al marcarlo se marca «Primaria».</span></span></label></section>
 
         <section class="hoja sec-pf"><h3>Cómo te presentas</h3>
@@ -2283,6 +2287,10 @@ D.listo.then(async () => {
     </div>`;
   }
   function textosPF() {
+    // Cursos por encima de los estudios: no se pueden marcar (los que ya estaban marcados salen en rojo hasta que se quiten; no se desmarcan solos)
+    const lim = D.nivelesPorTitulo(PF.titulacion), fp = $('#fPerfil');
+    if (fp) fp.querySelectorAll('[data-pf-nivel]').forEach(x => { const no = !!lim && !lim.niveles.includes(x.value); x.disabled = no && !x.checked; x.closest('.casilla-ed').classList.toggle('fuera', no); x.closest('.casilla-ed').title = no ? 'Por encima de tus estudios' : ''; });
+    const nn = $('#pfNotaNiveles'); if (nn) { nn.hidden = !lim; nn.textContent = lim ? lim.motivo : ''; }
     const n = PF.bio.trim().length, b = $('#pfBio'); if (b) b.textContent = `${n} caracteres${n < 120 ? ' (mínimo 120)' : ' ✓'}`;
     const c = $('#pfCorta'); if (c) c.textContent = PF.corta.length + '/120';
     const p = $('#pfPrecio'); if (p) p.textContent = PF.precio + ' €';

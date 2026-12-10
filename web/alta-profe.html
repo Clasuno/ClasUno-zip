@@ -96,6 +96,9 @@
 .casilla span:hover{border-color:color-mix(in srgb,var(--tinta) 30%,var(--linea-2))}
 .casilla input:checked+span{background:var(--butano);border-color:var(--butano);color:var(--butano-t);box-shadow:0 8px 22px -12px var(--brillo);transform:scale(1.04)}
 .casilla input:focus-visible+span{outline:2px solid var(--butano);outline-offset:2px}
+.casilla input:disabled+span{cursor:not-allowed;opacity:.4;text-decoration:line-through;text-decoration-thickness:1px}
+.casilla input:disabled+span:hover{border-color:var(--linea-2)}
+.nota-niveles{margin-top:10px;font-size:13.5px;line-height:1.45}
 .placas .placa-calle{transition:background .25s,border-color .25s,color .25s,transform .3s var(--rebote)}
 .placas .placa-calle[aria-pressed="true"]{transform:scale(1.04)}
 /* En persona / Online / Las dos: una píldora que se desliza */
@@ -236,6 +239,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
         <div class="placas" id="asigs"></div>
         <p class="etq-sec">Cursos</p>
         <div class="casillas" id="niveles"></div>
+        <p class="suave nota-niveles" id="notaNiveles" aria-live="polite" hidden></p>
         <div class="campos">
           <label class="campo ancho"><span>Frase de presentación <span class="opcional">opcional</span> <span class="suave" id="cCorta">0/120</span></span><input class="entrada" name="corta" maxlength="120" placeholder="p. ej. Matemáticas de ESO con ejercicios graduados y mucha paciencia."></label>
           <label class="campo ancho"><span>Sobre ti <span class="opcional">puedes escribirlo luego</span> <span class="suave" id="cBio"></span></span><textarea class="entrada" name="bio" placeholder="Cómo das las clases, tu experiencia, qué tipo de alumno te funciona mejor…"></textarea></label>
@@ -351,8 +355,18 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
   // ClasUno Kids = dar clases de Primaria: la casilla Kids y el curso «Primaria» van siempre juntos
   const primaria = () => $('#niveles').querySelector('input[value="Primaria"]');
   $('#kids').onchange = () => { primaria().checked = $('#kids').checked; $('#niveles').onchange(); };
-  // Con el título de la ESO, Bachillerato o Grado Medio se dan clases Kids (Primaria); para ESO o más hace falta un estudio superior
-  const tituloBasico = t => /^\s*(graduado en (la )?e\.?s\.?o|(t[ií]tulo de (la )?)?e\.?s\.?o\b|educaci[oó]n secundaria|bachillerato|(ciclo de )?grado medio|t[eé]cnico en )/i.test(t) && !/universitari|superior|grado en/i.test(t);
+  // Cursos según los estudios (D.nivelesPorTitulo): los que quedan por encima de la titulación, o de lo que aún se está cursando, no se pueden marcar
+  const limiteNiveles = () => D.nivelesPorTitulo($('#titInput').value, form.cursando.checked);
+  function aplicarNiveles() {
+    const lim = limiteNiveles(), nota = $('#notaNiveles');
+    $('#niveles').querySelectorAll('input').forEach(x => {
+      const no = !!lim && !lim.niveles.includes(x.value);
+      x.disabled = no; if (no) x.checked = false;
+      x.closest('.casilla').title = no ? 'Por encima de tus estudios' : '';
+    });
+    nota.hidden = !lim; nota.textContent = lim ? lim.motivo : '';
+    $('#niveles').onchange();
+  }
 
   // Foto
   $('#foto').onchange = e => {
@@ -381,9 +395,10 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     const res = q ? D.TITULACIONES.filter(t => normal(t).includes(q)).slice(0, 8) : [];
     lista.innerHTML = res.map(t => `<button type="button" role="option">${t}</button>`).join('') || (q ? `<button type="button">Usar «${U.esc(tit.value.trim())}»</button>` : '');
     lista.classList.toggle('ver', !!q);
-    previa();
+    aplicarNiveles(); previa();
   };
-  lista.onclick = e => { const b = e.target.closest('button'); if (!b) return; tit.value = b.textContent.replace(/^Usar «|»$/g, ''); lista.classList.remove('ver'); previa(); };
+  lista.onclick = e => { const b = e.target.closest('button'); if (!b) return; tit.value = b.textContent.replace(/^Usar «|»$/g, ''); lista.classList.remove('ver'); aplicarNiveles(); previa(); };
+  form.cursando.onchange = () => aplicarNiveles();
   tit.onblur = () => setTimeout(() => lista.classList.remove('ver'), 150);
 
   // Contadores de texto
@@ -464,7 +479,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     if (n === 2 && est.foto && !form.cara.checked) return 'Confirma que en la foto se te ve la cara.';
     if (n === 3 && !v('titulacion')) return 'Indica tu titulación.';
     if (n === 4) { if (!est.asig.length) return 'Elige al menos una asignatura.'; if (!est.niveles.length) return 'Elige al menos un curso.';
-      if (tituloBasico(v('titulacion')) && est.niveles.some(x => x !== 'Primaria')) return 'Con el título de la ESO, Bachillerato o Grado Medio puedes dar clases Kids (Primaria). Para ESO o más hace falta un Grado Superior, una carrera o estar estudiándola: deja marcado solo «Primaria».'; }
+      const lim = limiteNiveles(); if (lim && est.niveles.some(x => !lim.niveles.includes(x))) return lim.motivo; }
     if (n === 5 && est.modo !== 'online' && !est.zona) return 'Si das clases en persona, elige tu ciudad y tu zona.';
     if (n === 7 && !form.terminos.checked) return 'Acepta los términos para continuar.';
     return '';
@@ -472,6 +487,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
 
   function ir(n) {
     form.dataset.dir = n < paso ? 'atras' : 'adelante'; paso = n;
+    if (n === 4) aplicarNiveles();
     document.querySelectorAll('.paso-alta').forEach(s => s.classList.toggle('ver', +s.dataset.paso === n));
     document.querySelectorAll('.parada-r').forEach((s, i) => { s.classList.toggle('hecha', i + 1 < n); s.classList.toggle('actual', i + 1 === n); });
     $('#avance').style.width = `calc((100% - var(--fin, 30px)) * ${(n - 1) / (TOTAL - 1)})`;
@@ -567,7 +583,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     if (e.libre && e.libre.length) { $('#semana').querySelectorAll('.hueco').forEach(h => h.setAttribute('aria-pressed', e.libre.includes(h.dataset.h))); est.libre = e.libre.filter(h => $('#semana').querySelector(`[data-h="${h}"]`)); }
     if (e.foto) { est.foto = e.foto; const c = $('#fotoCirculo'); c.style.backgroundImage = `url(${e.foto})`; c.classList.add('con'); }
     if (e.primera) { est.primera = e.primera; if (e.primeraPct != null) est.primeraPct = e.primeraPct; }
-    form.corta.oninput(); form.bio.oninput(); precioTxt(); pintarPrimera(); previa();
+    aplicarNiveles(); form.corta.oninput(); form.bio.oninput(); precioTxt(); pintarPrimera(); previa();
     if (b.paso > 1 && b.paso <= TOTAL) ir(b.paso);
     // Aviso con la opción de empezar de cero
     form.insertAdjacentHTML('afterbegin', `<p class="borrador-aviso" id="borradorAviso">${U.icono('prueba')} Hemos recuperado lo que habías rellenado en este navegador.${SUPA.usuario && SUPA.usuario() ? '' : ' La contraseña no se guarda: la vuelves a escribir en el paso 1.'} <button type="button" class="enlace-btn" id="borradorBorrar">Empezar de cero</button></p>`);

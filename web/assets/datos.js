@@ -365,6 +365,27 @@ window.D = (() => {
     'DELF/DALF de francés', 'Estudiante de grado (indica cuál en «centro»)'
   ];
 
+  // Cursos que puede dar un profe según sus estudios: nunca por encima de lo que tiene (alta y Mi perfil).
+  //   · ESO, Bachillerato, Grado Medio o «Técnico en…»: solo Primaria (ClasUno Kids).
+  //   · Grado Superior (Técnico Superior): hasta FP y Adultos; si aún lo está cursando, solo Primaria.
+  //   · Carrera: todo; si aún la está cursando, todo menos Universidad.  · Máster o doctorado: todo.
+  //   · Lo demás (certificados de idiomas, texto libre que no se reconoce): sin límite; se comprueba en la videollamada.
+  // Devuelve { niveles, motivo } con los cursos permitidos, o null si no hay límite.
+  const nivelesPorTitulo = (titulo, cursando) => {
+    const t = String(titulo || '').trim(); if (!t) return null;
+    const enCurso = !!cursando || /estudiante|cursando/i.test(t);
+    const basico = /^\s*(graduado en (la )?e\.?s\.?o|(t[ií]tulo de (la )?)?e\.?s\.?o\b|educaci[oó]n secundaria|bachillerato|(ciclo de )?grado medio|t[eé]cnico en )/i.test(t) && !/universitari|superior|grado en/i.test(t);
+    const sin = (...fuera) => NIVELES.filter(n => !fuera.includes(n));
+    if (/m[aá]ster|doctor/i.test(t)) return null;
+    if (/grado en|t[ií]tulo superior|licenciad|licenciatura|ingenier|diplomad|diplomatura|arquitect|universi|carrera|estudiante de grado/i.test(t))
+      return enCurso ? { niveles: sin('Universidad'), motivo: 'Mientras estudias la carrera puedes dar clase hasta Bachillerato y FP, y a adultos. Universidad, cuando la termines.' } : null;
+    if (/t[eé]cnico superior|grado superior/i.test(t))
+      return enCurso ? { niveles: ['Primaria'], motivo: 'Mientras estudias el Grado Superior puedes dar clases de Primaria (ClasUno Kids). Al terminarlo podrás dar también ESO, Bachillerato, FP y Adultos.' }
+        : { niveles: sin('Universidad'), motivo: 'Con un Grado Superior puedes dar clase hasta Bachillerato y FP, y a adultos. Universidad queda por encima de tus estudios.' };
+    if (basico) return { niveles: ['Primaria'], motivo: 'Con el título de la ESO, Bachillerato o Grado Medio puedes dar clases de Primaria (ClasUno Kids). Para ESO o más hace falta un Grado Superior o una carrera (terminada o en curso).' };
+    return null;
+  };
+
   // Primera clase con cada familia nueva: la elige cada profe (alta y Mi perfil → «Tu primera clase»). Por defecto, a prueba.
   // Siempre de 60 minutos y una sola vez por profe y familia. En la base de datos: supabase/14-primera-clase.sql
   const PCT_PRIMERA = [10, 20, 25, 30, 50];
@@ -400,6 +421,6 @@ window.D = (() => {
     ['¿Cuánto es exactamente la comisión?', '15 % en las 5 primeras clases con el mismo profe, 10 % de la 6.ª a la 20.ª y 5 % a partir de la 21.ª. Sale del precio que pone el profe: la familia no paga nada de más. Los profes fundadores tienen el 5 % desde la primera clase hasta el 30 de junio de 2027.']
   ];
 
-  return { listo: Promise.resolve(), ASIG, NIVELES, ZONAS, zona, CIUDADES, ciudad, ciudadDe, zonasDe, lugar, zonaCercana, kmEntre, distancia, km, PROFES, profe, ranking, mesRanking, GRUPOS, TRAMOS, comision, CUPON_INVITAR, precioGrupo, PRIMERA, PCT_PRIMERA, primera, TITULACIONES, FAQ, DIAS, HORAS,
+  return { listo: Promise.resolve(), ASIG, NIVELES, ZONAS, zona, CIUDADES, ciudad, ciudadDe, zonasDe, lugar, zonaCercana, kmEntre, distancia, km, PROFES, profe, ranking, mesRanking, GRUPOS, TRAMOS, comision, CUPON_INVITAR, precioGrupo, nivelesPorTitulo, PRIMERA, PCT_PRIMERA, primera, TITULACIONES, FAQ, DIAS, HORAS,
     asig: id => ASIG.find(a => a.id === id) };
 })();
