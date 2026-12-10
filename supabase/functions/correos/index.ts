@@ -122,7 +122,7 @@ export const CORREOS: Record<string, (para: Persona, d: Datos) => { asunto: stri
   mensaje: (_para, d) => ({
     asunto: `${nombrePila(d.de)} te ha escrito`,
     html: plantilla({ preencabezado: String(d.texto || "").slice(0, 110), titulo: `Mensaje de ${d.de}`,
-      cuerpo: caja(esc(String(d.texto || "")).slice(0, 600).replace(/\n/g, "<br>") + (String(d.texto || "").length > 600 ? "…" : ""), C.papel) +
+      cuerpo: caja(esc(String(d.texto || "").slice(0, 600)).replace(/\n/g, "<br>") + (String(d.texto || "").length > 600 ? "…" : ""), C.papel) +
         p(`Contesta desde ClasUno: así queda todo en un sitio y, si hay cualquier problema, podemos ayudaros.`) + boton("Contestar", `${WEB}/panel.html#mensajes`),
       pie: `Si os escribís mucho, como mucho te avisamos una vez cada media hora. ${pieAvisos}` }),
   }),

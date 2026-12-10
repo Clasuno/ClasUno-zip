@@ -988,10 +988,11 @@ D.listo.then(async () => {
       const porAlumno = {}; CLASES.filter(c => c.teacher_id === yo && c.estado === 'hecha').forEach(c => { const k = c.alumno || 'Alumno'; porAlumno[k] = (porAlumno[k] || 0) + 1; });
       ALUMNOS = Object.entries(porAlumno).map(([n, c]) => ['Familia · ' + n, c]);
       const vivas = CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado));
-      PAGOS = vivas.map(c => [Math.round((new Date(c.empieza) - hoy) / 864e5), `${tipoClase(c)} · ${persona(c.teacher_id).nombre}`, +c.precio]);
-      GASTOS = vivas.filter(c => new Date(c.empieza).getMonth() === hoy.getMonth()).map(c => [`${tipoClase(c)} · ${persona(c.teacher_id).nombre.split(' ')[0]}`, +c.precio]);
+      const aPagar = c => Math.max(0, +c.precio - (+c.descuento || 0)); // lo que paga la familia: el precio menos el cupón, si lo usó
+      PAGOS = vivas.map(c => [Math.round((new Date(c.empieza) - hoy) / 864e5), `${tipoClase(c)} · ${persona(c.teacher_id).nombre}`, aPagar(c)]);
+      GASTOS = vivas.filter(c => { const d = new Date(c.empieza); return d.getMonth() === hoy.getMonth() && d.getFullYear() === hoy.getFullYear(); }).map(c => [`${tipoClase(c)} · ${persona(c.teacher_id).nombre.split(' ')[0]}`, aPagar(c)]);
       const hechas = CLASES.filter(c => c.teacher_id === yo && c.estado === 'hecha');
-      STATS.ingresos = Array.from({ length: 6 }, (_, i) => { const m = new Date(hoy); m.setMonth(hoy.getMonth() - 5 + i); return Math.round(hechas.filter(c => { const d = new Date(c.empieza); return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); }).reduce((a, c) => a + c.precio * (1 - c.comision / 100), 0)); });
+      STATS.ingresos = Array.from({ length: 6 }, (_, i) => { const m = new Date(hoy.getFullYear(), hoy.getMonth() - 5 + i, 1); return Math.round(hechas.filter(c => { const d = new Date(c.empieza); return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); }).reduce((a, c) => a + c.precio * (1 - c.comision / 100), 0)); });
       STATS.mes = STATS.ingresos[5].toLocaleString('es-ES') + ' €';
       const yoProfe = D.profe(yo); STATS.nota = yoProfe && yoProfe.nota ? '★ ' + U.coma(yoProfe.nota) : 'Nuevo';
       STATS.proximoPago = 'cuando esté activada la pasarela de pago';
@@ -1127,7 +1128,7 @@ D.listo.then(async () => {
     if ((g.ocupadas || 0) + 1 < 2) return []; // solo está esta familia: sin clases de grupo hasta que entre otra (grupo.html)
     const out = [], dn = DIA_N[g.dia], ses = g.sesiones || [], hayP = !!(profeGrupo(g) || g.profeInfo);
     // Sin profe las clases aún no han empezado: se enseñan desde hoy como «previstas»
-    const inicio = hayP && g.creado ? deIso(g.creado) : deIso(isoD(hoy));
+    const inicio = hayP && g.creado ? deIso(isoD(new Date(g.creado))) /* el día de Madrid, no el de UTC */ : deIso(isoD(hoy));
     const base = { tipo: 'grupo', grupo: g, titulo: `${D.asig(g.asig).nombre} · grupo de ${g.curso}`, profe: g.profe, lugar: (D.zona(g.zona) || {}).nombre || '' };
     if (dn != null) {
       const d = new Date(Math.max(desde, inicio)); d.setHours(0, 0, 0, 0);
@@ -1395,13 +1396,20 @@ D.listo.then(async () => {
   }
   // La hora de «ahora» y la frase del día se actualizan solas
   setInterval(() => { if (!document.hidden) repintarInicio(); }, 60e3);
+  // Recibe la posición en la lista o la propia solicitud. Una solicitud que ya se está guardando no se responde dos veces
+  // (doble toque), y al terminar se quita buscándola, no por su posición, por si la lista ha cambiado mientras tanto
+  const solEnCurso = new Set();
   async function responderSolicitudIni(i, ok) {
-    const r = SOLICITUDES[i]; if (!r) return;
-    if (REAL && r.id) {
-      try { await SUPA.cambiarClase(r.id, ok ? 'aceptada' : 'rechazada'); } catch (x) { return U.tostada(x.message); }
-      const c = CLASES.find(x => x.id === r.id); if (c) c.estado = ok ? 'aceptada' : 'rechazada';
-    }
-    SOLICITUDES.splice(i, 1); menu(); repintarInicio();
+    const r = typeof i === 'object' ? i : SOLICITUDES[i]; if (!r || solEnCurso.has(r)) return;
+    solEnCurso.add(r);
+    try {
+      if (REAL && r.id) {
+        try { await SUPA.cambiarClase(r.id, ok ? 'aceptada' : 'rechazada'); } catch (x) { return U.tostada(x.message); }
+        const c = CLASES.find(x => x.id === r.id); if (c) c.estado = ok ? 'aceptada' : 'rechazada';
+      }
+    } finally { solEnCurso.delete(r); }
+    const j = SOLICITUDES.indexOf(r); if (j < 0) return;
+    SOLICITUDES.splice(j, 1); menu(); repintarInicio();
     U.tostada(ok ? `Aceptada: ${r.alumno.split(' · ')[0]}, ${r.cuando}. Ya está en tu agenda.` : 'Solicitud rechazada');
   }
   async function cambiarClaseIni(id, ok) {
@@ -1487,7 +1495,9 @@ D.listo.then(async () => {
     }
     return (demoPz[k] = c.toDataURL('image/jpeg', .8));
   }
-  const miniPizarra = p => p.demo ? dibujoDemo(p.clase_id === 'demo-p1' ? 0 : 1, 360) : p.miniatura;
+  // Solo se pintan imágenes de verdad (data:image/…): lo que llega de la base de datos no se mete tal cual en la página
+  const imgSegura = s => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s || '') ? s : '';
+  const miniPizarra = p => p.demo ? dibujoDemo(p.clase_id === 'demo-p1' ? 0 : 1, 360) : imgSegura(p.miniatura);
   const bloquePizarras = (lista, profe) => `<div class="pz-galeria">${lista.slice(0, 12).map(p => { const pr = D.profe(p.teacher_id), mini = miniPizarra(p);
     return `<button type="button" class="pz-tarjeta" data-ver-pizarra="${U.esc(p.clase_id)}">${mini ? `<img src="${mini}" alt="" loading="lazy">` : '<span class="pz-sin"></span>'}
       <b>${may(fmt(new Date(p.actualizada), { weekday: 'long', day: 'numeric', month: 'long' }))}</b>
@@ -1497,7 +1507,7 @@ D.listo.then(async () => {
     const p = PIZARRAS.find(x => x.clase_id === id); if (!p) return;
     let imgs;
     if (p.demo) imgs = p.clase_id === 'demo-p1' ? [dibujoDemo(0, 1200), dibujoDemo(1, 1200)] : [dibujoDemo(1, 1200)];
-    else { try { imgs = await SUPA.imagenesPizarra(id); } catch (x) { return U.tostada(x.message); } }
+    else { try { imgs = (await SUPA.imagenesPizarra(id)).map(imgSegura).filter(Boolean); } catch (x) { return U.tostada(x.message); } }
     if (!imgs.length) return U.tostada('Esta pizarra está vacía');
     if (!dlgPz) { dlgPz = document.createElement('dialog'); dlgPz.className = 'dlg-pz'; document.body.appendChild(dlgPz);
       dlgPz.addEventListener('click', e => { if (e.target === dlgPz || e.target.closest('[data-cerrar-dlg]')) dlgPz.close(); }); }
@@ -1507,7 +1517,7 @@ D.listo.then(async () => {
         <p class="kicker" style="margin-bottom:4px">Pizarra de la clase</p><h2 style="font-size:var(--t-tarjeta)">${may(fmt(fecha, { weekday: 'long', day: 'numeric', month: 'long' }))}${pr && rol !== 'profe' ? ' · con ' + U.esc(pr.nombre.split(' ')[0]) : p.alumno ? ' · ' + U.esc(p.alumno) : ''}</h2>
         <img class="pz-grande" src="${imgs[n]}" alt="Página ${n + 1} de la pizarra">
         <div class="pz-pie"><button class="boton sec peq" type="button" data-pz-ir="-1" ${n ? '' : 'disabled'}>‹ Anterior</button><span class="suave">Página ${n + 1} de ${imgs.length}</span><button class="boton sec peq" type="button" data-pz-ir="1" ${n < imgs.length - 1 ? '' : 'disabled'}>Siguiente ›</button>
-          <a class="boton peq" href="${imgs[n]}" download="pizarra-clasuno-${fecha.toISOString().slice(0, 10)}-pagina-${n + 1}.jpg">Descargar</a></div>`;
+          <a class="boton peq" href="${imgs[n]}" download="pizarra-clasuno-${isoD(fecha)}-pagina-${n + 1}.jpg">Descargar</a></div>`;
       dlgPz.querySelectorAll('[data-pz-ir]').forEach(b => b.onclick = () => { n += +b.dataset.pzIr; pintarPz(); });
     };
     pintarPz(); if (!dlgPz.open) dlgPz.showModal();
@@ -1582,17 +1592,13 @@ D.listo.then(async () => {
     ? `<span data-contar="${n}"${suf ? ` data-sufijo="${U.esc(suf)}"` : ''}${dec ? ` data-decimales="${dec}"` : ''}${pre ? ` data-prefijo="${U.esc(pre)}"` : ''}>${pre}${dec ? U.coma(n) : n}${suf}</span>`
     : `${pre}${dec ? U.coma(n) : n}${suf}`;
 
-  const filaClase = c => { const p = D.profe(c.profe); return `<div class="fila-clase">
-      <div class="fecha"><span>${fmt(c.d, { weekday: 'short' })}</span><b>${c.d.getDate()}</b></div>
-      <div><b>${D.asig(p.asig[0]).nombre} con ${p.nombre}</b><p class="suave" style="font-size:14px">${c.quien} · ${c.tipo} · ${c.hora} · ${c.lugar}</p></div>
-      <div style="display:flex;gap:8px"><button class="boton sec peq" type="button" onclick="U.tostada('Hemos pedido a ${p.nombre.split(' ')[0]} otra hora')">Cambiar</button><button class="boton sec peq" type="button" data-chat="${p.id}">Escribir</button></div></div>`; };
   const chispa = arr => { const w = 120, h = 34, m = 5; const pts = arr.map((v, i) => `${(i / (arr.length - 1 || 1)) * w},${h - (v / m) * h}`).join(' ');
     return `<svg width="${w}" height="${h + 4}" viewBox="0 -2 ${w} ${h + 4}" aria-label="Evolución"><polyline points="${pts}" pathLength="1" fill="none" stroke="var(--ok)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${arr.map((v, i) => `<circle style="--i:${i}" cx="${(i / (arr.length - 1 || 1)) * w}" cy="${h - (v / m) * h}" r="3" fill="var(--ok)"/>`).join('')}</svg>`; };
   const tarjetaInforme = r => { const p = D.profe(r.profe), c = D.asig(p.asig[0]).c; return `<article class="hoja informe">
       <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
-        <div style="display:flex;gap:12px;align-items:center">${U.cara(p, 'p')}<div><b>${r.tema}</b><p class="suave" style="font-size:14px">${p.nombre} · ${fmt(r.d, { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></div>
+        <div style="display:flex;gap:12px;align-items:center">${U.cara(p, 'p')}<div><b>${U.esc(r.tema)}</b><p class="suave" style="font-size:14px">${U.esc(p.nombre)} · ${fmt(r.d, { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></div>
         <div style="text-align:right"><p class="mono suave" style="font-size:11px">Seguridad en el tema</p>${chispa(r.nivel)}</div></div>
-      <div class="tres" style="--c:${c}"><div><p>Qué ha ido bien</p><p>${r.bien}</p></div><div><p>Qué cuesta</p><p>${r.cuesta}</p></div><div><p>Qué toca después</p><p>${r.luego}</p></div></div></article>`; };
+      <div class="tres" style="--c:${c}"><div><p>Qué ha ido bien</p><p>${U.esc(r.bien)}</p></div><div><p>Qué cuesta</p><p>${U.esc(r.cuesta)}</p></div><div><p>Qué toca después</p><p>${U.esc(r.luego)}</p></div></div></article>`; };
 
   // ---------- Vistas ----------
   const VISTAS = {
@@ -1668,7 +1674,7 @@ D.listo.then(async () => {
           <p class="suave" style="font-size:13px">${c} clases juntos${sig ? ` · en ${sig - c} clase${sig - c === 1 ? '' : 's'} baja tu comisión` : ' · ya tienes la comisión más baja'}</p></div></div>`; }).join('')}`,
       ajustes: vistaAjustes,
       calendario: vistaCalendario,
-      ingresos: () => { const m = STATS.ingresos, tope = Math.max(1, ...m); const meses = Array.from({ length: 6 }, (_, i) => { const d = new Date(hoy); d.setMonth(hoy.getMonth() - 5 + i); return fmt(d, { month: 'short' }); });
+      ingresos: () => { const m = STATS.ingresos, tope = Math.max(1, ...m); const meses = Array.from({ length: 6 }, (_, i) => { const d = new Date(hoy.getFullYear(), hoy.getMonth() - 5 + i, 1); return fmt(d, { month: 'short' }); });
         const dif = m[4] > 0 ? Math.round((m[5] - m[4]) / m[4] * 100) : null;
         return `<h1>Ingresos</h1><div class="hoja" style="padding:26px"><p class="suave">Lo que te ha llegado cada mes, ya sin comisión</p>
           <p class="ing-total"><b>${numero(m[5], ' €')}</b><span>este mes</span>${dif ? `<em class="${dif < 0 ? 'baja' : ''}">${dif > 0 ? '↑ +' : '↓ −'}${Math.abs(dif)} % frente al mes pasado</em>` : ''}</p>
@@ -1700,7 +1706,8 @@ D.listo.then(async () => {
   // «Hoy»: las clases de hoy (o que no hay ninguna) y un atajo al Asistente IA
   const icoHoy = d => `<svg class="ico-hoy" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   function bloqueHoy() {
-    const deHoy = eventos(hoy, hoy).filter(e => e.estado !== 'cancelada');
+    const hoy0 = new Date(hoy); hoy0.setHours(0, 0, 0, 0); // desde las 00:00, para que salgan también las clases de hoy que ya han empezado
+    const deHoy = eventos(hoy0, hoy0).filter(e => e.estado !== 'cancelada');
     const clases = deHoy.length
       ? deHoy.map(e => { const quien = e.profe && D.profe(e.profe) ? U.esc(D.profe(e.profe).nombre.split(' ')[0]) : 'Tu profe';
         const vivo = e.hecha ? `<em class="hoy-ok">✓ Clase hecha</em>` : e.llegada ? `<em class="hoy-ok">✓ ${quien} ha llegado a las ${hora(new Date(e.llegada))}</em>` : '';
@@ -1800,7 +1807,7 @@ D.listo.then(async () => {
   const checkPlan = (ex, sId, hechas) => Plan.check(sId, hechas[sId], `data-pl-exid="${ex.id}"`);
   const accionPlan = (ex, hechas) => s => s.tipo === 'clase'
     ? (s.profe ? `<a class="boton peq" href="profe.html?id=${s.profe}">Pedir clase</a><button type="button" class="enlace-sec" data-chat="${s.profe}">Escribir</button>`
-      : `<a class="boton peq" href="buscar.html?asig=${ex.asignatura}">Buscar profe</a>`)
+      : `<a class="boton peq" href="buscar.html${D.asig(ex.asignatura) ? "?asig=" + encodeURIComponent(ex.asignatura) : ""}">Buscar profe</a>`)
     : s.tipo === 'reservada' ? `<button type="button" class="boton sec peq" data-ev-dia="${s.f}">Ver en el calendario</button>`
     : s.tipo === 'examen' ? ''
     : checkPlan(ex, s.id, hechas) + (s.tipo === 'simulacro' || s.fase === 'practicar' ? '<button type="button" class="enlace-sec" data-ir="corrector">Corregir los ejercicios</button>' : '');
@@ -1826,7 +1833,7 @@ D.listo.then(async () => {
           ${ex.tema ? `<p class="suave">${U.esc(ex.tema)}</p>` : ''}</div>
         <div class="pl-cifras">${cifra(r.clases, r.clases === 1 ? 'clase' : 'clases', 'clase')}${cifra(Plan.durTxt(r.estudioMin), `de estudio en ${r.sesiones} ${r.sesiones === 1 ? 'rato' : 'ratos'}`, 'estudio')}${cifra(simuDia ? fmt(simuDia.d, { weekday: 'short', day: 'numeric' }).replace('.', '') : '—', 'simulacro', 'simulacro')}</div>
         ${r.sesiones ? `<div class="pl-progreso"><div class="pl-segs" role="progressbar" aria-valuemin="0" aria-valuemax="${r.sesiones}" aria-valuenow="${hechasN}" aria-label="Ratos de estudio hechos">${r.ids.map(id => `<i${hechas[id] ? ' class="si"' : ''}></i>`).join('')}</div><small>${hechasN === r.sesiones ? '¡Todo hecho! Ya solo queda el examen.' : `<b>${hechasN} de ${r.sesiones}</b> ratos de estudio hechos · ${pct} %`}</small></div>` : ''}
-        <div class="pl-botones"><button class="boton peq" type="button" data-pl-ics>Añadir a mi calendario</button>${proxClase ? (p ? `<a class="boton sec peq" href="profe.html?id=${p.id}">Pedir clase a ${nomP}</a>` : `<a class="boton sec peq" href="buscar.html?asig=${ex.asignatura}">Buscar profe de ${U.esc(asigNom(ex.asignatura).toLowerCase())}</a>`) : ''}</div>
+        <div class="pl-botones"><button class="boton peq" type="button" data-pl-ics>Añadir a mi calendario</button>${proxClase ? (p ? `<a class="boton sec peq" href="profe.html?id=${p.id}">Pedir clase a ${nomP}</a>` : `<a class="boton sec peq" href="buscar.html${D.asig(ex.asignatura) ? "?asig=" + encodeURIComponent(ex.asignatura) : ""}">Buscar profe de ${U.esc(asigNom(ex.asignatura).toLowerCase())}</a>`) : ''}</div>
       </section>
       <details class="hoja pl-ajustes" id="plAjustes" ${planAjAbierto ? 'open' : ''}>
         <summary><b>Ajustar el plan</b><span class="suave">${diasTxt} · ${a.horas} h a la semana · ${a.clases ? a.clases + (a.clases === 1 ? ' clase' : ' clases') + ' a la semana' : 'sin clases'}</span></summary>
@@ -1915,7 +1922,7 @@ D.listo.then(async () => {
     const r = await Deberes.llamarIA({ modo: 'nota', imagen: { tipo: im.tipo, datos: im.datos } });
     if (r && r.sinIA) { U.tostada('Leer la nota de una foto todavía no está activado. De momento, escríbela.'); return null; }
     if (!r || !r.ok) { U.tostada((r && r.error) || 'No se ha podido leer la foto'); return null; }
-    if (r.resultado.nota == null) { U.tostada('No veo una nota clara en la foto. Escríbela a mano.'); return null; }
+    if (!r.resultado || r.resultado.nota == null) { U.tostada('No veo una nota clara en la foto. Escríbela a mano.'); return null; }
     return r.resultado;
   }
   const opcionesProfe = asig => { const ps = profesDeAsig(asig); return ps.map((p, i) => `<option value="${p.id}" ${i === 0 ? 'selected' : ''}>${U.esc(p.nombre)}</option>`).join('') + `<option value="" ${ps.length ? '' : 'selected'}>Ninguno o no está en ClasUno</option>`; };
@@ -2597,14 +2604,15 @@ D.listo.then(async () => {
       <div class="hilo" data-abierto="${abierto}"></div></div>`;
   }
   // ---------- Teléfonos y correos en el chat antes de la primera clase ----------
-  const RE_TEL = /(?:(?:\+|00)\s*34[\s.-]*|\b34[\s.-]?|(?<!\d))[6789](?:[\s.-]?\d){8}(?!\d)/g;
+  // Sin «(?<!…)» (los iPhone con iOS 16.3 o anterior no lo entienden y no cargaría el panel): el carácter de antes se captura y se devuelve al ocultar
+  const RE_TEL = /(?:(?:\+|00)\s*34[\s.-]*|\b34[\s.-]?|(^|\D))[6789](?:[\s.-]?\d){8}(?!\d)/g;
   const RE_MAIL = /[\w.+-]+\s*(?:@|\(?\barroba\b\)?)\s*[\w-]+(?:\s*(?:\.|\bpunto\b)\s*[a-z]{2,})+/gi;
   // { txt: «un teléfono», boton: «el teléfono» } o null si no hay nada
   const datoContacto = t => {
     const mail = t.search(RE_MAIL) >= 0, tel = t.search(RE_TEL) >= 0;
     return mail && tel ? { txt: 'un teléfono y un correo', boton: 'esos datos' } : mail ? { txt: 'un correo', boton: 'el correo' } : tel ? { txt: 'un teléfono', boton: 'el teléfono' } : null;
   };
-  const ocultarContacto = t => t.replace(RE_MAIL, '[correo oculto]').replace(RE_TEL, '[teléfono oculto]');
+  const ocultarContacto = t => t.replace(RE_MAIL, '[correo oculto]').replace(RE_TEL, (m, antes) => (antes || '') + '[teléfono oculto]');
   let dlgContacto = null;
   function avisoContacto(dato, con) {
     if (!dlgContacto) {
@@ -2800,7 +2808,7 @@ D.listo.then(async () => {
   }
   // Sin IA: reparte las frases por palabras clave para que el profe solo tenga que revisarlo
   function informeSinIA(txt) {
-    const frases = txt.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+|\s+(?=(?:pero|aunque|y luego|la próxima|el próximo|para la próxima)\b)/i).map(f => f.trim().replace(/^[,;]\s*/, '')).filter(f => f.length > 3);
+    const frases = txt.replace(/\s+/g, ' ').replace(/([.!?])\s+/g, '$1\u0000').replace(/\s+(?=(?:pero|aunque|y luego|la próxima|el próximo|para la próxima)\b)/gi, '\u0000').split('\u0000').map(f => f.trim().replace(/^[,;]\s*/, '')).filter(f => f.length > 3);
     const cap = f => { f = f.replace(/[.\s]*$/, '').replace(/[\s,]+(y|e|pero|aunque)$/i, ''); return f.charAt(0).toUpperCase() + f.slice(1) + '.'; };
     const bien = [], cuesta = [], luego = [];
     const deTema = /^(hoy )?(hemos (visto|dado|trabajado|repasado|empezado)|estamos con)\b/i;
@@ -2836,7 +2844,7 @@ D.listo.then(async () => {
       el.value = v;
     }
     const nb = document.querySelectorAll('#nivelInf button')[(inf.seguridad || 3) - 1]; if (nb) nb.click();
-    $('#grabSub').textContent = aviso;
+    const sub = $('#grabSub'); if (sub) sub.textContent = aviso; // si el profe ya se ha ido de la página, no hay nada que cambiar
   }
   // La clase del informe (la elegida en la lista o la de la maqueta)
   let infSel = null;
@@ -3063,7 +3071,7 @@ D.listo.then(async () => {
       return;
     }
     const iprep = e.target.closest('[data-ini-preparar]'); if (iprep) { claseSel = iprep.dataset.iniPreparar; return ir('preparar'); }
-    const sa = e.target.closest('[data-sol-acepta]'); if (sa) return responderSolicitudIni(+sa.dataset.solAcepta, true);
+    const sa = e.target.closest('[data-sol-acepta]'); if (sa) { sa.disabled = true; return responderSolicitudIni(+sa.dataset.solAcepta, true).finally(() => { if (sa.isConnected) sa.disabled = false; }); }
     const sr = e.target.closest('[data-sol-rechaza]'); if (sr) { if (!confirm('¿Rechazar esta solicitud?')) return; return responderSolicitudIni(+sr.dataset.solRechaza, false); }
     const ca = e.target.closest('[data-clase-acepta]'); if (ca) return cambiarClaseIni(ca.dataset.claseAcepta, true);
     const cr = e.target.closest('[data-clase-rechaza]'); if (cr) { if (!confirm('¿Rechazar esta clase?')) return; return cambiarClaseIni(cr.dataset.claseRechaza, false); }
@@ -3128,7 +3136,7 @@ D.listo.then(async () => {
     if (sg) {
       const fila = sg.closest('.fila-clase'); const r = SOLICITUDES[+sg.dataset.sug];
       if (fila.nextElementSibling && fila.nextElementSibling.classList.contains('sugerida')) return fila.nextElementSibling.remove();
-      const nombre = r.alumno.split(' · ')[0], fam = r.familia.split(' ')[0], cuando = r.cuando.toLowerCase().replace(/ (\d)/, ' a las $1');
+      const nombre = r.alumno.split(' · ')[0], fam = r.familia.split(' ')[0], cuando = r.cuando.toLowerCase().replace(/ (\d{1,2}:\d{2})$/, ' a las $1');
       const txt = r.tipo === 'Grupo de estudio' ? `Hola, ${fam}. ¡Bienvenidos al grupo! Nos vemos el ${cuando}. En la primera clase hago un repaso para ver el nivel de todos y a partir de ahí preparo las siguientes.`
         : r.tipo === 'Bono de 10' ? `Hola, ${fam}. Me apetece mucho dar clase a ${nombre}. El ${cuando} me va bien. En la primera vemos qué temas lleva peor y organizo el bono a partir de ahí.`
         : /^Primera a prueba/.test(r.tipo) ? `Hola, ${fam}. Me viene bien el ${cuando}. En esta primera clase a prueba veo cómo va ${nombre} y os cuento qué plan le propongo. Si no os convence, no la pagáis.`
@@ -3148,7 +3156,7 @@ D.listo.then(async () => {
         try { if (!CONV[r.fam]) CONV[r.fam] = await SUPA.abrirChatFamilia(r.fam); await SUPA.enviar(CONV[r.fam], txt); (CHATS[r.fam] = CHATS[r.fam] || []).push(['yo', txt]); }
         catch (x) { sv.disabled = false; return U.tostada(x.message); }
       } else if (r.fam) { (CHATS[r.fam] = CHATS[r.fam] || []).push(['yo', txt]); guardarChats(); }
-      await responderSolicitudIni(i, true); if (actual === 'solicitudes') ir('solicitudes', true);
+      await responderSolicitudIni(r, true); if (actual === 'solicitudes') ir('solicitudes', true);
       return;
     }
     const a = e.target.closest('[data-acepta],[data-otra]');

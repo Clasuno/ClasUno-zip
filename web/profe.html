@@ -505,7 +505,7 @@ D.listo.then(() => {
     const libres = (await SUPA.misCupones()).filter(c => !c.usado && new Date(c.caduca) > new Date()).sort((a, b) => new Date(a.caduca) - new Date(b.caduca));
     if (libres.length) { cupon = libres[0]; calc(); }
   });
-  else if (!ejemplo && (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]demo=1/.test(location.search))) cupon = { id: 'demo', importe: D.CUPON_INVITAR };
+  else if (!ejemplo && window.MAQUETA) cupon = { id: 'demo', importe: D.CUPON_INVITAR };
   $('#desglose').onchange = e => { if (e.target.id === 'usarCupon') { usarCupon = e.target.checked; calc(); } };
   function calc() {
     const h = dur / 60;
@@ -590,6 +590,8 @@ D.listo.then(() => {
       </ol>
       <p style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap"><a class="boton" href="panel.html">Ir a mi panel</a><button class="boton sec" type="button" onclick="this.closest('dialog').close()">Seguir mirando</button></p>`;
     $('#dlg').showModal();
+    // La hora ya está pedida: se quita la selección para que al cerrar no se pueda mandar otra vez la misma solicitud
+    hueco = null; document.querySelectorAll('.hueco.elegido').forEach(x => x.classList.remove('elegido')); calc();
   };
 }).catch(e => { console.error(e); U.falloCarga('#ficha'); });
 </script>

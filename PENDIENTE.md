@@ -19,11 +19,19 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] **Toda España (ciudades y zonas):** SQL Editor → pegar `supabase/15-ciudades.sql` → Run, después del 11. Mete las ~450 zonas nuevas en `public.zones`: **sin esto, un profe de fuera de los 20 barrios de Madrid de siempre no puede guardar su ficha** (ni crear un grupo). También hace que el aviso de «grupo nuevo en tu zona» funcione en cualquier ciudad.
 - [ ] **Grupos de una sola familia:** SQL Editor → pegar `supabase/16-grupo-minimo-dos.sql` → Run. Así nadie puede poner clases en un grupo donde solo hay una familia.
 - [ ] **Medición (visitas, búsquedas, altas, solicitudes…):** SQL Editor → pegar `supabase/17-medir.sql` → Run. Sin cookies ni datos personales. Las cifras salen en `admin.html` → «Medición».
+- [ ] **Volver a desplegar la función `correos`** (10-dic-2026): el texto del mensaje en el correo de aviso podía acabar en un símbolo roto («&am…»). Arreglado en `supabase/functions/correos/index.ts`; solo hay que desplegarla otra vez.
 - [ ] **Google Search Console:** dar de alta clasuno.com (registro TXT en el DNS del dominio) y enviar `https://clasuno.com/sitemap.xml`. Mejor después de conectar Netlify.
 
 ---
 
 ## Lo que falta, por orden
+
+### Revisión de errores (10-dic-2026): lo que no se arregla solo con la web
+- [ ] **Corrector de deberes: límite de uso más seguro** (Bruno). Hoy el límite por hora va por la IP que dice la propia petición (`x-forwarded-for`) y se guarda en la memoria de la función, así que alguien con un programa podría saltárselo y gastar la clave de Claude. Mejor: guardar el contador en una tabla de Supabase y pedir sesión iniciada para los modos `informe` y `nota` (`supabase/functions/corregir-deberes/index.ts`).
+- [ ] **Pizarras guardadas: comprobar también en la base de datos** que `miniatura` e `imagenes` son imágenes (`data:image/…`) en `guardar_pizarra` (`supabase/13-ranking-pizarras.sql`). La web ya no pinta nada que no lo sea; esto sería una segunda barrera (SQL nuevo, para Bruno).
+- [ ] **App: abrir los enlaces de clasuno.com dentro de la app.** `web/assets/nativo.js` ya los recoge, pero faltan los App Links de Android (`autoVerify` en `AndroidManifest.xml` y `web/.well-known/assetlinks.json` con la huella de la firma) y los Universal Links de iPhone (Associated Domains y `web/.well-known/apple-app-site-association` con el Team ID). Necesita los datos de las cuentas de Apple y Google.
+- [ ] **App: imprimir el cartel y «Descargar QR»** (`cartel.html`) no hacen nada dentro de la app. Abrirlo en el navegador del móvil o compartir la imagen con el plugin Share.
+- [ ] Probar en un iPhone antiguo (iOS 15 o 16) el panel, los deberes y el chat de grupo: se han quitado las expresiones que esos iPhone no entendían, pero no se ha podido probar en un aparato de verdad.
 
 ### Rediseño v6 (8-dic-2026)
 - [ ] Probar con sesión real (cuentas de prueba) el buscador con «Comparar» y los estados vacíos nuevos del panel (cupones, informes, pagos, mensajes, solicitudes): en local se han probado con los datos de ejemplo.

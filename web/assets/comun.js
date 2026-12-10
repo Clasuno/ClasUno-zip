@@ -3,6 +3,9 @@
   const D = window.D;
   const pagina = location.pathname.split('/').pop() || 'index.html';
 
+  // Safari 15 y anteriores no tienen form.requestSubmit() (lo usan «Enter para enviar» en varios sitios): se añade
+  if (window.HTMLFormElement && !HTMLFormElement.prototype.requestSubmit) HTMLFormElement.prototype.requestSubmit = function () { const b = document.createElement('button'); b.type = 'submit'; b.hidden = true; this.appendChild(b); b.click(); b.remove(); };
+
   // Transiciones entre páginas: si el navegador corta una (por ejemplo, al redirigir a «Entrar»), no es un error
   addEventListener('pagereveal', e => { const vt = e.viewTransition; if (vt) { vt.ready.catch(() => {}); vt.finished.catch(() => {}); } });
   addEventListener('pageswap', e => { const vt = e.viewTransition; if (vt) vt.finished.catch(() => {}); });

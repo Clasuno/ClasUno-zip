@@ -3,7 +3,7 @@
   "appName": "ClasUno",
   "webDir": "www",
   "backgroundColor": "#0B0C0E",
-  "loggingBehavior": "debug",
+  "loggingBehavior": "production",
   "server": {
     "androidScheme": "https",
     "iosScheme": "capacitor"

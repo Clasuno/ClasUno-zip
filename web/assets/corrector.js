@@ -151,7 +151,10 @@ window.Corrector = (() => {
       raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
       const parar = fases();
       const enfoque = (raiz.querySelector('input[name="enfoque"]:checked') || {}).value || 'corregir';
-      const res = await Deberes.corregir({ imagenes: fotos, texto, curso: $('curso').value, asignatura: $('asig').value, enfoque });
+      // Si algo falla por el camino, se avisa y se vuelve al principio (antes la pantalla se quedaba «corrigiendo» para siempre)
+      let res;
+      try { res = await Deberes.corregir({ imagenes: fotos, texto, curso: $('curso').value, asignatura: $('asig').value, enfoque }); }
+      catch (x) { res = { ok: false, error: 'No se ha podido corregir. Vuelve a intentarlo.' }; }
       parar(); btn.disabled = false; $('barrido').classList.remove('on');
       if (!res.ok) { volver(); $('estado').innerHTML = `<span class="cx-error">${esc(res.error)}</span>`; return; }
       mostrar(res, res.ia ? fotos.map(f => f.url) : []);

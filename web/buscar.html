@@ -285,7 +285,7 @@ body.con-comparar .cambiar-vista{bottom:88px}
 <script>
 D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s);
-  const f = { texto: '', nivel: '', zona: D.zona(U.param('zona')) ? U.param('zona') : '', precio: +U.param('precio') >= 10 && +U.param('precio') < 30 ? +U.param('precio') : 30, modo: ['online', 'presencial'].includes(U.param('modo')) ? U.param('modo') : '', asig: U.param('asig') || '', grupos: false, favs: U.param('favs') === '1', orden: ['nota', 'precio', 'clases'].includes(U.param('orden')) ? U.param('orden') : 'cerca', dias: [] };
+  const f = { texto: '', nivel: '', zona: D.zona(U.param('zona')) ? U.param('zona') : '', precio: +U.param('precio') >= 10 && +U.param('precio') < 30 ? +U.param('precio') : 30, modo: ['online', 'presencial'].includes(U.param('modo')) ? U.param('modo') : '', asig: D.asig(U.param('asig')) ? U.param('asig') : '', /* una asignatura que no existe no rompe la búsqueda */ grupos: false, favs: U.param('favs') === '1', orden: ['nota', 'precio', 'clases'].includes(U.param('orden')) ? U.param('orden') : 'cerca', dias: [] };
   const quieto = !!(window.MOV && MOV.quieto) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   D.ASIG.forEach(a => $('#asig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`));

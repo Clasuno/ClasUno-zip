@@ -4,7 +4,7 @@
    - Letra, librerías de fuera y fotos: la copia guardada al instante y se actualiza por detrás.
    - Supabase (datos, cuentas, chat) y cualquier envío (POST…) no se tocan nunca: siempre van a la red.
    Al cambiar algo importante de este archivo, sube VERSION para que los móviles tiren la caché vieja. */
-const VERSION = 'clasuno-app-62';
+const VERSION = 'clasuno-app-63';
 const BASE = VERSION + '-base', PAGINAS = VERSION + '-paginas', RECURSOS = VERSION + '-recursos', FOTOS = VERSION + '-fotos';
 
 const PRECARGA = [
@@ -46,7 +46,8 @@ async function pagina(e) {
   try {
     const pre = await e.preloadResponse;
     const r = pre || await fetch(req);
-    if (r && r.ok) { const copia = r.clone(); caches.open(PAGINAS).then(c => c.put(quitarApp(req.url), copia)); }
+    // Los enlaces de los correos (con su código de un solo uso) no se guardan en el móvil
+    if (r && r.ok && !/[?&](token_hash|token|code|type)=/.test(req.url)) { const copia = r.clone(); caches.open(PAGINAS).then(c => c.put(quitarApp(req.url), copia)); }
     return r;
   } catch (err) {
     const url = quitarApp(req.url);

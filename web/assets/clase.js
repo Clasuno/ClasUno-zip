@@ -564,11 +564,13 @@
     if (e && e.name === 'NotAllowedError') { av.hidden = false; av.textContent = 'Has bloqueado la cámara y el micro. Para activarlos, toca el candado de la barra de direcciones y permite cámara y micrófono. También puedes entrar sin ellos y usar la pizarra y el chat.'; }
     else if (!camTrack && !micTrack) { av.hidden = false; av.textContent = 'No encontramos cámara ni micrófono. Puedes entrar igualmente y usar la pizarra y el chat.'; }
     else if (!camTrack) { av.hidden = false; av.textContent = 'No encontramos cámara: entrarás solo con el micro.'; }
-    if (micTrack) medir('previa', micTrack, n => { const bars = document.querySelectorAll('#nivelPrevia i'); bars.forEach((b, i) => { b.style.height = (micOn && n > i / 6 ? 6 + i * 3.5 : 4) + 'px'; }); });
+    // Las barritas del nivel del micro (se vuelven a enganchar al cambiar de micrófono, si no se quedaban quietas)
+    const medirPrevia = () => { if (micTrack) medir('previa', micTrack, n => { const bars = document.querySelectorAll('#nivelPrevia i'); bars.forEach((b, i) => { b.style.height = (micOn && n > i / 6 ? 6 + i * 3.5 : 4) + 'px'; }); }); };
+    medirPrevia();
     $('#preMic').onclick = () => { if (!micTrack) return; micOn = !micOn; micTrack.enabled = micOn; pintarPrevia(); };
     $('#preCam').onclick = async () => { await alternarCam(); pintarPrevia(); };
     $('#selCam').onchange = async () => { await pedirMedios({ video: true, audio: false }); camOn = true; pintarPrevia(); };
-    $('#selMic').onchange = async () => { await pedirMedios({ video: false, audio: true }); pintarPrevia(); };
+    $('#selMic').onchange = async () => { await pedirMedios({ video: false, audio: true }); medirPrevia(); pintarPrevia(); };
     $('#nombre').oninput = () => { YO.nombre = $('#nombre').value.trim() || YO.nombre; $('#avPrevia').dataset.ini = iniciales(YO.nombre); };
     $('#btnEntrar').onclick = entrar;
   }
@@ -594,7 +596,8 @@
     const pagina = (n = st.pag) => { while (st.paginas.length <= n) st.paginas.push([]); return st.paginas[n]; };
     const cuantos = () => st.paginas.reduce((s, p) => s + p.length, 0);
     const puedo = () => YO.rol === 'profe' || st.libre;
-    const tocar = () => { cambio = Date.now(); };
+    // Siempre hacia delante: si el reloj del aparato va por detrás de la hora de la pizarra cargada, se guarda igual
+    const tocar = () => { cambio = Math.max(Date.now(), cambio + 1); };
     const r1 = v => Math.round(v * 10) / 10;
 
     function iniciar() {
@@ -933,7 +936,7 @@
      Se guarda sola cada 15 segundos si ha cambiado, y al salir (supabase/13-ranking-pizarras.sql). Con el profe en la sala,
      guarda el profe. Al volver a entrar a la misma clase se recupera; en una clase nueva, el profe puede retomar
      la pizarra de la clase anterior con ese alumno. La familia la ve después en su panel (Informes). */
-  let guardadoT = 0, guardando = false, avisoGuardado = false;
+  let guardadoT = 0, guardando = false, avisoGuardado = false, avisoGrande = false;
   async function guardarPizarra(forzar) {
     if (DEMO || !CLASE.fila || guardando || !PZ.cuantos() || PZ.cambio() <= guardadoT) return;
     if (!forzar && YO.rol !== 'profe' && otro) return;
@@ -944,6 +947,8 @@
       guardadoT = t;
       if (!avisoGuardado) { avisoGuardado = true; avisito(YO.rol === 'profe' ? 'La pizarra se guarda sola: en la próxima clase con este alumno podrás retomarla.' : 'La pizarra se guarda sola: después la tenéis en vuestro panel.'); }
     } catch (e) { console.warn('No se ha podido guardar la pizarra:', e.message || e); if (e.code === 'PGRST202' || e.code === '42P01') CLASE.fila = null; // aún no está el SQL 13
+      // Demasiado grande: no se reintenta cada 15 s con lo mismo (se probará otra vez cuando cambie algo) y se avisa una vez
+      if (/demasiado grande/i.test(e.message || '')) { guardadoT = t; if (!avisoGrande) { avisoGrande = true; avisito('La pizarra es demasiado grande para guardarla. Borra alguna foto o página y se guardará sola.'); } }
     }
     finally { guardando = false; }
   }

@@ -266,7 +266,8 @@
     const api = {
       idioma: cfg.idioma || g.idioma || 'es',
       progreso: (n, total) => { const p = $('#prog'); if (p) p.style.width = Math.round(n / total * 100) + '%'; },
-      decir, hablar, alSalir,
+      // Si ya ha salido del juego (por ejemplo, al mapa), Uno no sigue hablando de él
+      decir: (...a) => { if (vivo) decir(...a); }, hablar: (...a) => { if (vivo) hablar(...a); }, alSalir,
       // Empieza a contar el tiempo de una pregunta (para el bonus de rapidez)
       marca: ms => cb.marca(ms * ritmo),
       acierto: (el, opc = {}) => {
@@ -418,7 +419,7 @@
         h.innerHTML = `<button type="button" class="jg-bur" style="--c:${azar(tonos)};--d:${(2.6 + Math.random() * 1.6).toFixed(2)}s;--r:${(-Math.random() * 3).toFixed(2)}s">${it.e ? `<span class="e">${it.e}</span>` : ''}<span>${esc(it.t)}</span></button>`;
         const b = h.firstChild;
         b.onclick = () => {
-          if (fin || b.classList.contains('pop')) return;
+          if (fin || b.classList.contains('pop') || b.classList.contains('mal')) return; // un doble toque en una burbuja mala cuenta un solo fallo
           if (api.idioma === 'en') api.hablar(it.t, 'en');
           if (it.ok) {
             hechos++; $('#hechos').textContent = hechos; api.progreso(hechos, meta); SON.pop(); b.classList.add('pop');

@@ -152,7 +152,7 @@ window.Plan = (() => {
   const check = (id, h, extra = '') => `<button type="button" class="pl-check" data-pl-hecha="${id}"${extra ? ' ' + extra : ''} aria-pressed="${!!h}">${checkTxt(h)}</button>`;
   // La tarea, en pasos cortos (una frase por paso)
   const pasos = t => {
-    const p = String(t || '').split(/(?<=[.?!])\s+(?=[¿¡A-ZÁÉÍÓÚÑ])/).filter(Boolean);
+    const p = String(t || '').replace(/([.?!])\s+(?=[¿¡A-ZÁÉÍÓÚÑ])/g, '$1\u0000').split('\u0000').filter(Boolean);
     return p.length > 1 ? `<ul class="pl-pasos">${p.map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : p.length ? `<p>${esc(p[0])}</p>` : '';
   };
 

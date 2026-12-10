@@ -158,7 +158,8 @@ window.Deberes = (() => {
   // De «3x = 20 − 5 = 15 → x = 5» se queda con lo último: «x = 5»
   const finalDe = s => { const p = String(s ?? '').split(/→|=>/); return p[p.length - 1].trim(); };
   // Los números «pegados» a una letra (el 2 de m/s², el 2 de H₂O, el 10 de x¹⁰) son parte de una unidad o de una fórmula, no un resultado
-  const numeros = s => (norm(s).replace(/(\d),(\d)/g, '$1.$2').match(/(?<![a-z\d.^])-?\d+(?:\.\d+)?(?:\s*\/\s*-?\d+(?:\.\d+)?)?/g) || [])
+  // (sin «(?<!…)», que los iPhone con iOS 16.3 o anterior no entienden: el carácter de antes se captura aparte)
+  const numeros = s => [...norm(s).replace(/(\d),(\d)/g, '$1.$2').matchAll(/(^|[^a-z\d.^])(-?\d+(?:\.\d+)?(?:\s*\/\s*-?\d+(?:\.\d+)?)?)/g)].map(m => m[2])
     .map(x => x.includes('/') ? (+x.split('/')[0]) / (+x.split('/')[1]) : +x).filter(isFinite);
   // En las respuestas de texto las tildes cuentan («exámen» no es «examen»): aquí no se quitan
   const palabras = s => cifras(s).normalize('NFC').toLowerCase().replace(/[−–—]/g, '-').replace(/[^\p{L}\p{N}' ]/gu, ' ').replace(/\s+/g, ' ').trim();
@@ -360,7 +361,8 @@ window.Deberes = (() => {
       if (c.ok) { form.classList.add('resuelto'); inp.blur(); }
       return c.ok;
     };
-    cont.addEventListener('click', ev => {
+    // Con onclick/onsubmit (y no addEventListener): al corregir otra hoja se cambian, no se suman, y no se abre y cierra todo dos veces
+    cont.onclick = ev => {
       const ir = ev.target.closest('[data-ir]'); if (ir) { abrir(ir.dataset.ir); if (alElegir) alElegir(ir.dataset.ir); return; }
       const sol = ev.target.closest('[data-sol]');
       if (sol) { const p = sol.nextElementSibling; p.hidden = !p.hidden; sol.textContent = p.hidden ? 'Ver solución' : 'Ocultar solución'; return; }
@@ -385,14 +387,14 @@ window.Deberes = (() => {
       }
       if (que === 'duda') abrirChat({ resultado: r, ejercicio: e, ia: res.ia, historiales });
       if (alElegir) alElegir(e.numero);
-    });
-    cont.addEventListener('submit', ev => {
+    };
+    cont.onsubmit = ev => {
       ev.preventDefault();
       const re = ev.target.closest('.cx-reintento');
       if (re) { const a = re.closest('.cx-ej'), e = r.ejercicios.find(x => x.numero === a.dataset.ej); if (comprobarEn(re, e.solucion, '¡Ahora sí! Está bien.')) a.classList.add('arreglado'); return; }
       const pr = ev.target.closest('.cx-prac-item');
       if (pr) comprobarEn(pr, r.practica[+pr.dataset.p].solucion, '¡Bien! Es correcto.');
-    });
+    };
     return { abrir };
   }
 

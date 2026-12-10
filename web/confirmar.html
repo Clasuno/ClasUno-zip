@@ -125,6 +125,9 @@
       <p class="sub">${esc(motivo || 'El enlace ha caducado o ya se ha usado.')}</p>
       ${tipo === 'recovery'
         ? `<a class="boton grande" href="entrar.html">Pedir otro enlace</a><p class="suave" style="margin-top:12px;font-size:14px">En «Entrar», escribe tu correo y pulsa «He olvidado la contraseña».</p>`
+        // «Mandarme otro correo» solo sirve para confirmar una cuenta nueva: el cambio de correo y los demás enlaces se piden otra vez desde la cuenta
+        : tipo && tipo !== 'signup'
+        ? `<a class="boton grande" href="entrar.html">Entrar en mi cuenta</a><p class="suave" style="margin-top:12px;font-size:14px">${tipo === 'email_change' ? 'Entra con tu correo de siempre y vuelve a cambiarlo desde Ajustes: te mandaremos un enlace nuevo.' : 'Entra con tu correo y tu contraseña.'}</p>`
         : `<form id="fOtro" novalidate><label class="campo"><span>Tu correo</span><input class="entrada" type="email" name="email" autocomplete="email" required value="${esc(q.get('email') || '')}"></label>
             <button class="boton grande">Mandarme otro correo</button><p class="error" role="alert"></p></form>
            <p class="otra">¿Tienes el código de 6 cifras del correo? <button type="button" class="enlace-btn" data-codigo>Escribir el código</button></p>`}`;

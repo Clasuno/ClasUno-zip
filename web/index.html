@@ -2056,7 +2056,7 @@ D.listo.then(() => {
   // Al entrar con un apartado en la dirección (index.html#precios): la página se sigue montando después del salto
   // (presentación, cabeceras, datos), así que al terminar de cargar se vuelve a colocar, salvo que ya se haya movido.
   if (location.hash.length > 1) {
-    let destino = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    let destino = null; try { destino = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {} // un enlace con «#» mal escrito no rompe nada
     if (destino && destino.closest('[role="tabpanel"]')) destino = document.getElementById('gratis');
     if (destino) {
       let movido = false; const marca = () => { movido = true; };

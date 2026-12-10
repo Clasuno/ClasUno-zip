@@ -6,7 +6,9 @@
 window.WEB_PUBLICA = 'https://clasuno.com/';
 // Maqueta: los datos de ejemplo (profes, panel de Marta y Laura…) solo se usan como tales en local o con ?demo=1.
 // En la web publicada, si no hay profes de verdad, los de ejemplo se marcan como «ejemplo» y no se puede reservar con ellos.
-window.MAQUETA = (() => { try { const q = new URLSearchParams(location.search).get('demo'); if (q === '1') sessionStorage.setItem('demo', '1'); if (q === '0') sessionStorage.removeItem('demo'); return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || sessionStorage.getItem('demo') === '1'; } catch (e) { return false; } })();
+window.MAQUETA = (() => { try { const q = new URLSearchParams(location.search).get('demo'); if (q === '1') sessionStorage.setItem('demo', '1'); if (q === '0') sessionStorage.removeItem('demo'); // La app del móvil también se sirve desde «localhost» (Capacitor), pero es la de verdad: ahí no hay maqueta
+  const nativa = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+  return (!nativa && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) || sessionStorage.getItem('demo') === '1'; } catch (e) { return false; } })();
 window.urlWeb = (pagina = '') => {
   const nativa = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
   return (nativa ? WEB_PUBLICA : location.origin + location.pathname.replace(/[^/]*$/, '')) + pagina;
@@ -128,13 +130,14 @@ window.SUPA = (() => {
       const reales = (data || []).map(aProfe).filter(p => p.asig.length && (LANZA.probando() || !/\bprueba\b/i.test(p.nombre)));
       if (reales.length) { D.PROFES.splice(0, D.PROFES.length, ...reales); D.modo = 'real'; }
       // Grupos de verdad (si la tabla existe)
-      const g = await sb.rpc('grupos_abiertos');
+      // Con tiempo máximo, como los profes: si Supabase se queda colgado, la página no se queda esperando (y un fallo aquí no quita los profes)
+      const g = await conTiempo(sb.rpc('grupos_abiertos'), 5000).catch(e => ({ error: e }));
       if (!g.error && D.modo === 'real') {
         D.GRUPOS.splice(0, D.GRUPOS.length, ...(g.data || []).map(aGrupo).filter(Boolean));
       }
       // Ranking del barrio (si ya está supabase/13-ranking-pizarras.sql)
       if (D.modo === 'real') {
-        const rk = await sb.rpc('ranking_barrios');
+        const rk = await conTiempo(sb.rpc('ranking_barrios'), 5000).catch(e => ({ error: e }));
         if (!rk.error) (rk.data || []).forEach(x => { const p = D.profe(x.id); if (p && p.zona) p.ranking = { puesto: x.puesto, nota: Number(x.nota), n: x.n }; });
       }
     } catch (e) { D.supaError = e.message || String(e); console.info('Supabase: se usan datos de ejemplo —', D.supaError); }
