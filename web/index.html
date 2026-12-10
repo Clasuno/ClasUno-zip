@@ -958,14 +958,22 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
   .peli-pildora,.peli-desliza{display:none!important}
   .peli-num{margin-bottom:6px;font-size:13px}
   .peli .peli-txt h2{font-size:clamp(26px,7vw,40px)}
+  /* Sin desenfoque (móvil), el texto que se va se mezclaba con el que llega y, al subir, con «Saltar presentación»:
+     aquí solo se desvanece, y acaba de irse justo cuando empieza el siguiente */
+  .peli.vivo .peli-txt{transform:none;opacity:calc(1 - var(--out,0) * 2)}
   .peli-txt>p:not(.peli-num){margin-top:8px;font-size:15px;line-height:1.45}
   .peli-ir{margin-top:8px;font-size:15px}
   .peli-pista{max-width:none}
-  .peli-escenario{align-self:center;width:min(100%,calc((100svh - 400px) * 1.25));aspect-ratio:1.25}
+  /* La pantalla toma el alto que de verdad queda bajo el texto, con sitio arriba y abajo para las tarjetas flotantes */
+  .peli-escenario{align-self:center;width:auto;max-width:100%;height:clamp(220px,(100% - 64px) * .93,(100vw - 36px) / 1.25);aspect-ratio:1.25}
   .peli-pantalla{border-radius:var(--r-gran)}
-  .flota{font-size:12px;padding:7px 12px 7px 9px;border-radius:var(--r-med);top:round(nearest,var(--y),100%);
-    transform:translate(calc(var(--x) * -1),-50%) translateZ(var(--z)) translateY(calc((1 - var(--ef)) * 30px - var(--out,0) * 30px)) scale(calc(.7 + var(--ef) * .3 + sin(var(--kf) * 180deg) * .06))}
+  /* Tarjetas flotantes: posadas en el borde de arriba o de abajo, casi enteras por fuera, para no tapar el texto de la pantalla */
+  .flota{--fy:-88%;font-size:12px;padding:7px 12px 7px 9px;border-radius:var(--r-med);top:0;
+    transform:translate(calc(var(--x) * -1),var(--fy)) translateZ(var(--z)) translateY(calc((1 - var(--ef)) * 30px - var(--out,0) * 30px)) scale(calc(.7 + var(--ef) * .3 + sin(var(--kf) * 180deg) * .06))}
+  .flota[data-lado="abajo"]{--fy:-12%;top:100%}
   .flota.aviso{width:200px}
+  /* El sello, arriba a la derecha junto al nombre y en dos líneas: abajo tapaba la última comprobación */
+  .e-sello{top:clamp(16px,5cqw,38px);bottom:auto;right:4%;max-width:10.5em;padding:.45em .75em;font-size:.76em;white-space:normal;text-align:center;line-height:1.2}
   .peli-cursor{width:20px;height:20px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -1076,13 +1084,13 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
         </div>
 
         <div class="peli-escenario" aria-hidden="true">
-        <div class="flota" data-i="0" style="--x:2%;--y:96%;--z:90px"><i></i><span><b>3 profes</b> a menos de 2 km</span></div>
+        <div class="flota" data-i="0" data-lado="abajo" style="--x:2%;--y:96%;--z:90px"><i></i><span><b>3 profes</b> a menos de 2 km</span></div>
         <div class="flota" data-i="0" style="--x:6%;--y:14%;--z:110px;--d:.18"><i></i><span><b>Primera clase</b> a prueba o gratis</span></div>
         <div class="flota" data-i="1" style="--x:96%;--y:20%;--z:110px"><i></i><span><b>Certificado</b> para dar clase a menores</span></div>
-        <div class="flota" data-i="3" style="--x:40%;--y:97%;--z:100px"><i></i><span><b>Sin instalar</b> nada</span></div>
+        <div class="flota" data-i="3" data-lado="abajo" style="--x:40%;--y:97%;--z:100px"><i></i><span><b>Sin instalar</b> nada</span></div>
         <div class="flota aviso" data-i="3" style="--x:92%;--y:12%;--z:120px;--d:.3"><i class="cara">L</i><span><b>Laura</b> te ha enviado el resumen de hoy</span></div>
-        <div class="flota" data-i="5" style="--x:5%;--y:80%;--z:100px"><i></i><span><b>−50 %</b> con 4 alumnos</span></div>
-        <div class="flota" data-i="6" style="--x:95%;--y:84%;--z:100px"><i></i><span><b>Una pista,</b> no la solución</span></div>
+        <div class="flota" data-i="5" data-lado="abajo" style="--x:5%;--y:80%;--z:100px"><i></i><span><b>−50 %</b> con 4 alumnos</span></div>
+        <div class="flota" data-i="6" data-lado="abajo" style="--x:95%;--y:84%;--z:100px"><i></i><span><b>Una pista,</b> no la solución</span></div>
         <div class="flota" data-i="6" style="--x:6%;--y:14%;--z:110px;--d:.3"><i></i><span><b>Examen</b> el viernes: plan listo</span></div>
         <div class="peli-pantalla">
           <div class="peli-cab"><i></i><i></i><i></i><span class="peli-url">clasuno.com/buscar</span></div>
