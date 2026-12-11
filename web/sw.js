@@ -1,10 +1,11 @@
 /* ClasUno como app: guarda lo necesario para abrir rápido y funcionar sin conexión.
    - Páginas: primero la red (así cada cambio subido se ve al momento); sin red, la copia guardada o «sin-conexion.html».
-   - CSS, JS e iconos propios: también primero la red; sin red, la copia guardada.
+   - CSS y JS propios: también primero la red; sin red (o si tarda más de 4 s), la copia guardada. Fotos e iconos: la copia al instante.
+   - Páginas: si la red tarda más de 5 s y hay copia guardada, se enseña la copia (la red la actualiza por detrás).
    - Letra, librerías de fuera y fotos: la copia guardada al instante y se actualiza por detrás.
    - Supabase (datos, cuentas, chat) y cualquier envío (POST…) no se tocan nunca: siempre van a la red.
    Al cambiar algo importante de este archivo, sube VERSION para que los móviles tiren la caché vieja. */
-const VERSION = 'clasuno-app-63';
+const VERSION = 'clasuno-app-64';
 const BASE = VERSION + '-base', PAGINAS = VERSION + '-paginas', RECURSOS = VERSION + '-recursos', FOTOS = VERSION + '-fotos';
 
 const PRECARGA = [
@@ -41,32 +42,46 @@ async function recortar(nombre, max) {
   for (let i = 0; i < k.length - max; i++) await c.delete(k[i]);
 }
 
+// Con mala cobertura no se espera sin fin: si la red tarda más de «ms» y hay copia guardada, se usa la copia.
+// La red sigue por detrás y deja la copia al día para la próxima vez.
+function conPlazo(red, copia, ms) {
+  return new Promise((ok, no) => {
+    let hecho = false;
+    const t = setTimeout(async () => { const g = await copia().catch(() => null); if (!hecho && g) { hecho = true; ok(g); } }, ms);
+    red.then(r => { clearTimeout(t); if (!hecho) { hecho = true; ok(r); } }, err => { clearTimeout(t); if (!hecho) { hecho = true; no(err); } });
+  });
+}
+
 async function pagina(e) {
-  const req = e.request;
-  try {
+  const req = e.request, url = quitarApp(req.url);
+  const red = (async () => {
     const pre = await e.preloadResponse;
     const r = pre || await fetch(req);
     // Los enlaces de los correos (con su código de un solo uso) no se guardan en el móvil
-    if (r && r.ok && !/[?&](token_hash|token|code|type)=/.test(req.url)) { const copia = r.clone(); caches.open(PAGINAS).then(c => c.put(quitarApp(req.url), copia)); }
+    if (r && r.ok && !/[?&](token_hash|token|code|type)=/.test(req.url)) { const copia = r.clone(); e.waitUntil(caches.open(PAGINAS).then(c => c.put(url, copia))); }
     return r;
+  })();
+  e.waitUntil(red.catch(() => {}));
+  const guardada = async () => (await caches.match(url, { ignoreSearch: false })) || (await caches.match(url, { ignoreSearch: true }));
+  try {
+    return await conPlazo(red, guardada, 5000);
   } catch (err) {
-    const url = quitarApp(req.url);
-    return (await caches.match(url, { ignoreSearch: false })) || (await caches.match(url, { ignoreSearch: true }))
-      || (await caches.match('sin-conexion.html')) || new Response('Sin conexión', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    return (await guardada()) || (await caches.match('sin-conexion.html')) || new Response('Sin conexión', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   }
 }
 // «?app=1» solo marca que se abrió desde el icono: se guarda la página sin él
 function quitarApp(u) { const x = new URL(u); x.searchParams.delete('app'); x.hash = ''; return x.href; }
 
-// Lo nuestro (CSS, JS, iconos): primero la red para que nunca se mezcle una página nueva con un JS viejo
-async function propio(req) {
-  try {
-    const r = await fetch(req);
-    if (r && r.ok) { const copia = r.clone(); caches.open(RECURSOS).then(c => c.put(req, copia)); }
-    return r;
-  } catch (err) {
-    return (await caches.match(req, { ignoreSearch: true })) || Response.error();
-  }
+// Lo nuestro (CSS, JS): primero la red para que nunca se mezcle una página nueva con un JS viejo (con plazo si la red va muy lenta)
+async function propio(e) {
+  const req = e.request;
+  // Fotos e iconos propios: la copia guardada al instante (no cambian el funcionamiento) y se actualiza por detrás
+  if (/\.(png|jpe?g|webp|gif|svg|ico)$/i.test(new URL(req.url).pathname)) return recurso(req, RECURSOS);
+  const red = fetch(req).then(r => { if (r && r.ok) { const copia = r.clone(); e.waitUntil(caches.open(RECURSOS).then(c => c.put(req, copia))); } return r; });
+  e.waitUntil(red.catch(() => {}));
+  const guardada = () => caches.match(req, { ignoreSearch: true });
+  try { return await conPlazo(red, guardada, 4000); }
+  catch (err) { return (await guardada()) || Response.error(); }
 }
 
 async function recurso(req, nombre, max) {
@@ -87,7 +102,7 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') return e.respondWith(pagina(e));
   if (url.origin === location.origin) {
     if (url.pathname.endsWith('/sw.js')) return;
-    return e.respondWith(propio(req));
+    return e.respondWith(propio(e));
   }
   if (FUERA_OK.includes(url.hostname)) return e.respondWith(recurso(req, RECURSOS));
   if (FUERA_FOTOS.includes(url.hostname)) return e.respondWith(recurso(req, FOTOS, 150));

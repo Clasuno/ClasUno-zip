@@ -145,13 +145,61 @@
   };
   addEventListener('scroll', () => { if (!pendiente) { pendiente = true; raf(alScroll); } }, { passive: true });
 
+  /* ---------- Fluidez: modo ligero y animaciones que no se ven ---------- */
+  // Modo ligero (sin cristal difuminado; ver «FLUIDEZ» en estilo.css): en equipos con poca potencia, con «ahorro de datos»,
+  // o si al hacer scroll se notan tirones. Se recuerda en este aparato para que la próxima vez vaya bien desde el principio.
+  const LIGERO = 'clasuno-ligero';
+  const ponerLigero = () => { html.classList.add('ligero'); try { localStorage.setItem(LIGERO, '1'); } catch (e) {} };
+  try {
+    const c = navigator.connection;
+    if (localStorage.getItem(LIGERO) === '1' || (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4 || (c && c.saveData)) html.classList.add('ligero');
+  } catch (e) {}
+  // Mide los fotogramas durante el scroll (solo entonces, para no gastar batería): si muchos tardan demasiado, ligero
+  let midiendo = false, malas = 0;
+  const medirTirones = () => {
+    if (midiendo || html.classList.contains('ligero') || document.visibilityState !== 'visible' || performance.now() < 4000) return;
+    midiendo = true; let n = 0, lentos = 0, ant = 0;
+    const paso = t => {
+      if (ant) { n++; if (t - ant > 50) lentos++; }
+      ant = t;
+      if (n < 40 && document.visibilityState === 'visible') return raf(paso);
+      midiendo = false;
+      if (n >= 30 && lentos / n > .25) { if (++malas >= 2) ponerLigero(); } else malas = 0;
+    };
+    raf(paso);
+  };
+  addEventListener('scroll', medirTirones, { passive: true });
+
+  // Las animaciones que se repiten sin fin (halos, latidos, brillos…) se pausan cuando su bloque está fuera de la pantalla
+  // y siguen al volver. Solo se tocan las que se han pausado aquí.
+  const pausadas = new WeakSet(), vigiladas = new WeakSet();
+  const infinitas = n => (n.getAnimations ? n.getAnimations({ subtree: true }) : []).filter(a => a.effect && a.effect.getTiming && a.effect.getTiming().iterations === Infinity);
+  const ioAnim = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+    infinitas(e.target).forEach(a => {
+      if (!e.isIntersecting && a.playState === 'running') { a.pause(); pausadas.add(a); }
+      else if (e.isIntersecting && pausadas.has(a)) { pausadas.delete(a); a.play(); }
+    });
+  }), { rootMargin: '200px 0px' }) : null;
+  function vigilarAnimaciones() {
+    if (!ioAnim || !document.getAnimations) return;
+    document.getAnimations().forEach(a => {
+      if (!a.effect || !a.effect.getTiming || a.effect.getTiming().iterations !== Infinity) return;
+      const n = a.effect.target; if (!n || n === document.body || n === html || vigiladas.has(n) || getComputedStyle(n).position === 'fixed') return;
+      vigiladas.add(n); ioAnim.observe(n);
+    });
+  }
+
   /* ---------- Arranque ---------- */
   const iniciar = () => { refrescar(); ponerBarra(); alScroll(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
-  addEventListener('load', () => { ponerBarra(); refrescar(); });
-  // Contenido que se pinta tarde (panel, buscador…): se revisa solo
+  addEventListener('load', () => { ponerBarra(); refrescar(); setTimeout(vigilarAnimaciones, 600); });
+  // Contenido que se pinta tarde (panel, buscador…): se revisa solo. Los cambios de solo texto (relojes, cuentas atrás,
+  // números que cuentan) no añaden nada que animar, así que no hacen repasar toda la página
   let espera;
-  new MutationObserver(() => { clearTimeout(espera); espera = setTimeout(() => refrescar(), 120); }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(ms => {
+    if (!ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1))) return;
+    clearTimeout(espera); espera = setTimeout(() => { refrescar(); vigilarAnimaciones(); }, 120);
+  }).observe(document.documentElement, { childList: true, subtree: true });
 
   window.MOV = { refrescar, partir, contar, descifrar, quieto };
   // Compatibilidad: comun.js y las páginas llaman a observarApariciones()

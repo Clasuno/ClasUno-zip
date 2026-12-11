@@ -91,6 +91,7 @@ En el móvil, las tarjetas de «Qué es», los 4 pasos y las funciones de la cla
 - `.aparece`, `data-palabras` y `data-descifra` funcionan con `assets/movimiento.js`.
 - Desde la v5 las apariciones son más cortas (0,6–0,75 s) y con menos desplazamiento y desenfoque. El cambio entre páginas dura 0,4 s y no lleva desenfoque.
 - Con «reducir movimiento» no se anima nada.
+- Fluidez (11-dic-2026): las animaciones que se repiten sin fin se pausan solas cuando no se ven; en pantallas táctiles no hay grano de fondo y el halo está quieto; en equipos modestos (o si hay tirones al hacer scroll) `movimiento.js` pone `html.ligero`: sin cristal difuminado y barras casi opacas. Una barra nueva que flote sobre el contenido con cristal difuminado necesita su línea en «FLUIDEZ» (final de `estilo.css`). Para probar el modo ligero: `document.documentElement.classList.add('ligero')`; para quitarlo de un aparato: `localStorage.removeItem('clasuno-ligero')`.
 
 ## Buscador y ficha del profe (v6)
 - **Buscador:** los filtros puestos salen como píldoras encima de la lista y se quitan de uno en uno. **Comparar:** casilla en cada tarjeta, hasta 3 profes; una bandeja abajo (en el móvil lleva también el botón del plano) abre una tabla con sus datos de verdad: precio, primera clase, valoración, clases dadas, experiencia (si la ponen), asignaturas, cursos, modalidad, dónde, huecos, tiempo de respuesta, grupos y estudios. Se marca «mejor» solo en precio, nota y clases, y solo si hay diferencia. La elección se guarda mientras dura la pestaña.

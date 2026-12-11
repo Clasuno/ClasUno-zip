@@ -1449,3 +1449,24 @@ label.campo>.clave-caja{margin-bottom:0}
 @keyframes mapa-carga{to{background-position:-150% 0}}
 .mapa-error{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:20px;color:var(--tinta-2);font-size:14px}
 @media (prefers-reduced-motion:reduce){.mapa-caja.mapa-cargando{animation:none}}
+
+/* ==========================================================
+   FLUIDEZ (11-dic-2026) · que todo vaya suave en cualquier aparato, sin cambiar el diseño
+   - En pantallas táctiles: fuera el grano de toda la pantalla (se mezclaba con la página en cada fotograma al hacer
+     scroll y en negro casi no se ve) y el halo del fondo se queda quieto (su animación se volvía a difuminar sin parar).
+   - html.ligero (lo pone movimiento.js en equipos con poca potencia o si nota tirones): sin cristal difuminado; las
+     barras que flotan sobre el contenido se vuelven casi opacas para que se lea igual.
+   - Las animaciones que se repiten sin fin se pausan solas cuando no se ven (movimiento.js).
+   ========================================================== */
+@media (pointer:coarse){
+  body::after{display:none}
+  body::before{animation:none;transform:translateX(-50%) scale(1.06)}
+}
+html.ligero body::after{display:none}
+html.ligero body::before{animation:none;filter:none;opacity:.7}
+html.ligero *,html.ligero *::before,html.ligero *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.ligero dialog::backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--sombra-c) 74%,transparent)}
+html.ligero .cab{background:color-mix(in srgb,var(--papel) 95%,transparent)}
+html.ligero .barra-app-caja{background:color-mix(in srgb,var(--hoja) 97%,transparent)}
+html.ligero .indice,html.ligero .indice-aj,html.ligero .barra-filtros.pegada{background:color-mix(in srgb,var(--papel) 96%,transparent)}
+html.ligero .guardar-pf{background:color-mix(in srgb,var(--hoja) 97%,transparent)}
