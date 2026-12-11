@@ -131,18 +131,84 @@
       u.rate = idioma === 'en' ? .9 : .97; u.pitch = 1; speechSynthesis.speak(u); } catch (e) {}
   }
 
+  // ---------- Uno no habla: ulula como un búho ----------
+  // Lo que dice Uno (saludos, ánimos, «¡casi!»…) se escribe en el bocadillo y suena como un búho de verdad:
+  // ululatos hechos al momento con Web Audio (sin archivos): tono casi puro que sube al empezar y cae al final,
+  // un poco de soplido, un leve vibrato, el temblor del «huu-u-u» del cárabo y algo de eco de bosque.
+  // La voz de hablar() queda solo para leer el ejercicio (las preguntas y las palabras en inglés).
+  let ruido = null, eco = null, frase = null;
+  function salidaBuho() {
+    if (eco) return eco;
+    const entrada = actx.createGain(), ret = actx.createDelay(1), fb = actx.createGain(), filt = actx.createBiquadFilter(), mojado = actx.createGain();
+    ret.delayTime.value = .14; fb.gain.value = .3; filt.type = 'lowpass'; filt.frequency.value = 1300; mojado.gain.value = .2;
+    entrada.connect(actx.destination); entrada.connect(ret); ret.connect(filt); filt.connect(fb); fb.connect(ret); filt.connect(mojado); mojado.connect(actx.destination);
+    return (eco = entrada);
+  }
+  function ruidoBlanco() {
+    if (ruido) return ruido;
+    const n = actx.sampleRate * 2, b = actx.createBuffer(1, n, actx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    return (ruido = b);
+  }
+  // Un «huu»: f = tono, dur = segundos; sube/cae = cuánto sube al empezar y dónde acaba; temblor = Hz del trémolo final
+  function huu(destino, t, f, dur, { sube = 1.06, cae = .88, temblor = 0, vol = .22 } = {}) {
+    const fin = t + dur + .12, env = actx.createGain(), lp = actx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = f * 3; lp.Q.value = .5;
+    env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(vol, t + Math.min(.07, dur * .3));
+    env.gain.linearRampToValueAtTime(vol * .8, t + dur * .75); env.gain.exponentialRampToValueAtTime(.0001, fin);
+    let sal = env;
+    if (temblor) { // el «u-u-u» tembloroso del final
+      const trem = actx.createGain(), lfoT = actx.createOscillator(), prof = actx.createGain();
+      trem.gain.value = .7; lfoT.frequency.value = temblor; prof.gain.setValueAtTime(0, t); prof.gain.linearRampToValueAtTime(.3, t + dur * .6);
+      lfoT.connect(prof); prof.connect(trem.gain); trem.connect(env); sal = trem; lfoT.start(t); lfoT.stop(fin);
+    }
+    lp.connect(sal); env.connect(destino);
+    const vib = actx.createOscillator(); vib.frequency.value = 5 + Math.random() * 2; vib.start(t); vib.stop(fin);
+    [[1, 1], [2, .1], [3, .03]].forEach(([k, g]) => { // el tono y dos armónicos muy suaves
+      const o = actx.createOscillator(), og = actx.createGain(), vg = actx.createGain();
+      o.frequency.setValueAtTime(f * .9 * k, t); o.frequency.linearRampToValueAtTime(f * sube * k, t + dur * .3); o.frequency.linearRampToValueAtTime(f * cae * k, t + dur);
+      vg.gain.value = f * k * .012; vib.connect(vg); vg.connect(o.frequency);
+      og.gain.value = g; o.connect(og); og.connect(lp); o.start(t); o.stop(fin);
+    });
+    const n = actx.createBufferSource(), bp = actx.createBiquadFilter(), ng = actx.createGain(); // soplido
+    n.buffer = ruidoBlanco(); bp.type = 'bandpass'; bp.frequency.value = f * 1.5; bp.Q.value = .9; ng.gain.value = .09;
+    n.connect(bp); bp.connect(ng); ng.connect(sal); n.start(t, Math.random()); n.stop(fin);
+  }
+  function callarBuho() { if (frase && actx) try { frase.gain.setTargetAtTime(0, actx.currentTime, .03); } catch (e) {} frase = null; }
+  function ulular(texto, animo = '') {
+    if (!EST.sonido) return;
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { return; }
+    try {
+      callarBuho(); // si Uno ya estaba ululando, se corta para no amontonarse
+      frase = actx.createGain(); frase.connect(salidaBuho());
+      const limpio = paraLeer(texto || ''), pregunta = /^¿|\?\s*$/.test(limpio);
+      const largo = Math.max(1, Math.min(4, Math.round(limpio.length / 25) + 1)), f = 470 * (.96 + Math.random() * .08), r = () => .9 + Math.random() * .2;
+      let plan;
+      if (animo === 'no') plan = [[.96, .16, .1], [.84, .6, 0, { sube: 1.02, cae: .74, temblor: 8 }]]; // «hu-huuu…» que cae: «vaya»
+      else if (animo === 'salta') { // contento: ululatos cortos que van subiendo y uno final alegre
+        plan = Array.from({ length: largo }, (_, i) => [1 + i * .05, .14 * r(), .07]);
+        plan.push([1.08 + largo * .04, .34, 0, pregunta ? { sube: 1.02, cae: 1.16 } : { sube: 1.12, cae: .95 }]);
+      } else { // tranquilo: el «hu… huu-u-u» clásico del búho
+        plan = Array.from({ length: largo - 1 }, () => [1, .2 * r(), .16]);
+        plan.push([1.02, .62, 0, pregunta ? { sube: 1, cae: 1.15 } : { temblor: 11 }]);
+      }
+      let t = actx.currentTime + .03;
+      plan.forEach(([k, dur, hueco, opc]) => { huu(frase, t, f * k, dur, opc); t += dur + hueco; });
+    } catch (e) {}
+  }
+
   // ---------- Uno, el guía ----------
   const unoBtn = $('#uno'), boc = $('#bocadillo');
   UNO.vivo(unoBtn, { frases: [] });
-  let ultimo = { t: '', voz: '', idioma: 'es' };
+  let ultimo = { t: '', voz: '', animo: '' };
   function decir(t, { voz, idioma = 'es', animo = '' } = {}) {
     boc.innerHTML = t; boc.classList.remove('nuevo'); void boc.offsetWidth; boc.classList.add('nuevo');
-    ultimo = { t, voz: voz == null ? t : voz, idioma };
-    if (voz !== false) hablar(ultimo.voz, idioma);
+    ultimo = { t, voz: voz == null ? t : voz, animo };
+    if (voz !== false) ulular(ultimo.voz, animo); // Uno ulula; el texto va en el bocadillo
     if (!quieto && animo) { unoBtn.classList.remove('uno-salta', 'uno-no'); void unoBtn.offsetWidth; unoBtn.classList.add(animo === 'no' ? 'uno-no' : 'uno-salta'); }
   }
   unoBtn.addEventListener('animationend', e => { if (e.animationName === 'unoNo') unoBtn.classList.remove('uno-no'); });
-  unoBtn.addEventListener('click', () => { if (ultimo.voz) hablar(ultimo.voz, ultimo.idioma); });
+  unoBtn.addEventListener('click', () => { ulular(ultimo.voz || ultimo.t || '¡Hola!', ultimo.animo === 'no' ? '' : 'salta'); });
   const nombre = () => (EST.nombre ? ', ' + esc(EST.nombre) : '');
   const BIEN = ['¡Genial!', '¡Muy bien!', '¡Eso es!', '¡Bravo!', '¡Lo has clavado!', '¡Qué crack!', '¡Perfecto!', '¡Superbién!', '¡Correcto!'];
   const MAL = ['¡Casi! Prueba otra vez.', 'Uy, esa no. ¡Tú puedes!', 'Piénsalo un poquito más.', '¡Ánimo! Mira bien otra vez.'];
@@ -162,13 +228,13 @@
   function cambiar(html, barraHtml = '') {
     limpiar.forEach(f => { try { f(); } catch (e) {} }); limpiar = [];
     delete document.body.dataset.jugando; // jugar() lo vuelve a poner: el ✕ pregunta antes de salir de una partida
-    if (VOZ) try { speechSynthesis.cancel(); } catch (e) {}
+    callarBuho(); if (VOZ) try { speechSynthesis.cancel(); } catch (e) {}
     pantalla.innerHTML = html; barra.innerHTML = barraHtml;
     pantalla.classList.remove('entra'); void pantalla.offsetWidth; pantalla.classList.add('entra');
     pintarSonido();
   }
   const botonSonido = () => `<button type="button" class="jg-sonido" id="bSonido" aria-pressed="${EST.sonido}" title="${EST.sonido ? 'Quitar el sonido y la voz de Uno' : 'Poner el sonido y la voz de Uno'}">${EST.sonido ? '🔊' : '🔇'}<span class="oculto">Sonido</span></button>`;
-  function pintarSonido() { const b = $('#bSonido'); if (b) b.onclick = () => { EST.sonido = !EST.sonido; guardar(); if (!EST.sonido && VOZ) speechSynthesis.cancel(); b.outerHTML = botonSonido(); pintarSonido(); if (EST.sonido) decir('¡Ya te oigo! Y tú a mí.', { animo: 'salta' }); }; }
+  function pintarSonido() { const b = $('#bSonido'); if (b) b.onclick = () => { EST.sonido = !EST.sonido; guardar(); if (!EST.sonido) { callarBuho(); if (VOZ) speechSynthesis.cancel(); } b.outerHTML = botonSonido(); pintarSonido(); if (EST.sonido) decir('¡Ya te oigo! Y tú a mí.', { animo: 'salta' }); }; }
   const barraCon = (atras, txt) => `${atras ? `<button type="button" class="jg-atras" data-ir="${atras}">‹ <span>${atras === 'asignaturas' ? 'Asignaturas' : atras === 'inicio' ? 'Curso' : 'Mapa'}</span></button>` : '<span></span>'}<span class="jg-miga">${txt || ''}</span>${botonSonido()}`;
   barra.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (!b) return; SON.clic(); const d = b.dataset.ir; d === 'inicio' ? inicio() : d === 'asignaturas' ? asignaturas() : mapa(actual.asig); });
   let actual = { asig: null, i: 0 };
