@@ -195,7 +195,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - Al final: puntos, tiempo, mejor racha, monstruos vencidos o escapados («¡Revancha!») y récord de cada juego, que también sale en el camino. Código en `assets/juegos-combate.js`.
 
 **Juegos de Uno para ClasUno Kids (2-dic-2026)**
-- `juegos.html`: el niño elige curso (1º a 6º de Primaria) y asignatura (Mates, Lengua, Inglés, Ciencias). Cada asignatura tiene un camino de 5 juegos que se van abriendo: preguntas, burbujas, ordenar, parejas y cestas. Uno explica cada juego, lo lee en voz alta (en inglés, con acento inglés), anima y, si se falla, explica la respuesta. Cada juego da de 1 a 3 estrellas.
+- `juegos.html`: el niño elige curso (1º a 6º de Primaria) y asignatura (Mates, Lengua, Inglés, Ciencias). Cada asignatura tiene un camino de 5 juegos que se van abriendo: preguntas, burbujas, ordenar, parejas y cestas. Uno explica cada juego, ulula como un búho (no habla; en los juegos de Inglés se oyen las palabras con acento inglés), anima y, si se falla, explica la respuesta. Cada juego da de 1 a 3 estrellas.
 - El contenido va por curso (Mates se genera según el curso; Lengua, Inglés y Ciencias por tramos 1º-2º, 3º-4º y 5º-6º) y cambia cada vez que se juega. Está en `assets/juegos-datos.js`.
 - Gratis y sin cuenta: el progreso se guarda solo en el dispositivo. No hace falta nada en Supabase.
 - Enlaces: sección «Los juegos de Uno» en `kids.html`, pie de todas las páginas y una tarjeta en «Hoy» del panel de familia si hay un hijo en Primaria (abre ya con su curso).

@@ -104,7 +104,7 @@
     nivel: () => tono([[523, .12], [659, .12], [784, .12], [1047, .18], [784, .1], [1047, .5]]) };
   const CB = window.JUEGOS_COMBATE;
 
-  // ---------- Voz: Uno lee en voz alta (español) y dice las palabras en inglés con acento inglés ----------
+  // ---------- Voz: solo para decir las palabras en inglés con acento inglés (en español no se lee nada en voz alta) ----------
   const VOZ = 'speechSynthesis' in window;
   let voces = []; const cargarVoces = () => { voces = VOZ ? speechSynthesis.getVoices() : []; }; cargarVoces(); if (VOZ) speechSynthesis.onvoiceschanged = cargarVoces;
   // Se elige la voz más natural que tenga cada aparato (antes, la primera que hubiera, que solía ser la más robótica):
@@ -125,6 +125,7 @@
   const paraLeer = t => String(t).replace(/<[^>]+>/g, ' ').replace(/\p{Extended_Pictographic}|️|‍/gu, '').replace(/×/g, ' por ').replace(/ : /g, ' entre ').replace(/−/g, ' menos ').replace(/ \+ /g, ' más ').replace(/%/g, ' por ciento')
     .replace(/²/g, ' al cuadrado').replace(/³/g, ' al cubo').replace(/⁴/g, ' elevado a cuatro').replace(/⁵/g, ' elevado a cinco').replace(/_+/g, ' ... ').replace(/\s+/g, ' ').trim();
   function hablar(texto, idioma = 'es') {
+    if (idioma !== 'en') return; // en español Uno no lee: lo dice el bocadillo y ulula
     if (!VOZ || !EST.sonido || !texto) return;
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(idioma === 'en' ? String(texto).replace(/<[^>]+>/g, '') : paraLeer(texto)); u.lang = idioma === 'en' ? 'en-GB' : 'es-ES'; const v = vozDe(idioma); if (v) { u.voice = v; u.lang = v.lang; }
       // Sin subir el tono: al forzarlo, las voces buenas suenan a robot. Solo un pelín más despacio, para niños
@@ -135,7 +136,7 @@
   // Lo que dice Uno (saludos, ánimos, «¡casi!»…) se escribe en el bocadillo y suena como un búho de verdad:
   // ululatos hechos al momento con Web Audio (sin archivos): tono casi puro que sube al empezar y cae al final,
   // un poco de soplido, un leve vibrato, el temblor del «huu-u-u» del cárabo y algo de eco de bosque.
-  // La voz de hablar() queda solo para leer el ejercicio (las preguntas y las palabras en inglés).
+  // La voz de hablar() queda solo para pronunciar el inglés de los juegos; las preguntas en español no se leen.
   let ruido = null, eco = null, frase = null;
   function salidaBuho() {
     if (eco) return eco;
@@ -463,7 +464,7 @@
           <div class="jg-ops">${p.ops.map(o => `<button type="button" class="jg-op" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
         api.decir(n === 0 ? '¡Primera pregunta!' : n === P.length - 1 ? '¡La última!' : azar(['¡Vamos con otra!', '¿Y esta?', '¡Siguiente!', 'Mira bien…']), { voz: false });
         const leer = p.voz || (p.grande ? `${p.q} ${p.grande}` : p.q);
-        setTimeout(() => api.hablar(leer, p.idioma === 'en' ? 'en' : 'es'), 150);
+        if (p.idioma === 'en') setTimeout(() => api.hablar(leer, 'en'), 150); // solo se oye la pronunciación en inglés; en español no se lee
         // Tiempo para el bonus: más si la pregunta es larga de leer
         api.marca(Math.min(18000, 6500 + 85 * (String(p.q).replace(/<[^>]+>/g, '').length + String(p.grande || '').length)));
         el.querySelectorAll('.jg-op').forEach(b => b.onclick = async () => {
@@ -611,7 +612,7 @@
         if (api.idioma === 'en') api.hablar(it.t, 'en');
         api.marca(4500);
       };
-      cosa.onclick = () => api.hablar(I[n] && I[n].t, api.idioma === 'en' ? 'en' : 'es');
+      cosa.onclick = () => { if (api.idioma === 'en') api.hablar(I[n] && I[n].t, 'en'); };
       const elegir = async k => {
         if (ocupado || n >= I.length) return; ocupado = true;
         const it = I[n], cestas = el.querySelectorAll('.jg-cesta'), destino = cestas[it.c];
