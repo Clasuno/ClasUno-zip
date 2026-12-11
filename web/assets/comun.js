@@ -427,7 +427,8 @@
   };
   const BARRA = {
     visita: [['index.html', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['grupos.html', 'Grupos', 'grupos'], ['deberes.html', 'Deberes', 'ia'], ['#mas', 'Más', 'mas']],
-    familia: [['panel.html#inicio', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['panel.html#mensajes', 'Mensajes', 'mensajes'], ['panel.html#calendario', 'Calendario', 'calendario'], ['#mas', 'Más', 'mas']],
+    // Familia y alumno: Mensajes justo en el centro; Calendario y los grupos de estudio, en «Más»
+    familia: [['panel.html#inicio', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['panel.html#mensajes', 'Mensajes', 'mensajes'], ['panel.html#corrector', 'Deberes', 'ia'], ['#mas', 'Más', 'mas']],
     profe: [['panel.html#inicio', 'Inicio', 'inicio'], ['panel.html#mensajes', 'Mensajes', 'mensajes'], ['panel.html#calendario', 'Calendario', 'calendario'], ['panel.html#solicitudes', 'Solicitudes', 'solicitudes'], ['#mas', 'Más', 'mas']]
   };
   // La hoja «Más», por grupos: cada texto suelto es el título del grupo que le sigue
@@ -436,8 +437,8 @@
       'Familias', ['kids.html', 'ClasUno Kids', 'persona'], ['como-se-paga.html', 'Cómo se paga', 'pagos'], ['index.html#plan', 'Plan de estudio · gratis', 'calendario'], ['juegos.html', 'Juegos de Uno · gratis', 'clases'],
       'Profes', ['dar-clases.html', 'Quiero dar clases', 'clases'],
       'Ayuda', ['ayuda.html', 'Ayuda', 'ayuda']],
-    familia: ['Tus clases', ['panel.html#profes', 'Mis profes', 'persona'], ['panel.html#grupos', 'Mis grupos', 'grupos'], ['panel.html#informes', 'Informes de clase', 'informes'], ['panel.html#asistente', 'Seguimiento', 'seguimiento'],
-      'Gratis', ['panel.html#corrector', 'Deberes', 'ia'], ['panel.html#plan', 'Plan de estudio', 'calendario'], ['grupos.html', 'Buscar grupos de estudio', 'buscar'],
+    familia: ['Tus clases', ['panel.html#calendario', 'Calendario', 'calendario'], ['panel.html#profes', 'Mis profes', 'persona'], ['panel.html#grupos', 'Mis grupos de estudio', 'grupos'], ['panel.html#informes', 'Informes de clase', 'informes'], ['panel.html#asistente', 'Seguimiento', 'seguimiento'],
+      'Gratis', ['grupos.html', 'Buscar grupos de estudio', 'buscar'], ['panel.html#plan', 'Plan de estudio', 'calendario'],
       'Tu cuenta', ['panel.html#pagos', 'Pagos y bonos', 'pagos'], ['panel.html#cupones', 'Cupones', 'regalo'], ['panel.html#ajustes', 'Ajustes', 'ajustes'], ['ayuda.html', 'Ayuda', 'ayuda']],
     profe: ['Tus clases', ['panel.html#preparar', 'Preparar clase', 'preparar'], ['panel.html#informe', 'Escribir informe', 'escribir'], ['panel.html#alumnos', 'Mis alumnos', 'grupos'], ['panel.html#estadisticas', 'Estadísticas', 'informes'],
       'Tu cuenta', ['panel.html#perfil', 'Mi perfil', 'persona'], ['panel.html#ingresos', 'Ingresos', 'ingresos'], ['panel.html#ajustes', 'Ajustes', 'ajustes'], ['ayuda.html', 'Ayuda', 'ayuda']]
