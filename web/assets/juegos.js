@@ -107,12 +107,28 @@
   // ---------- Voz: Uno lee en voz alta (español) y dice las palabras en inglés con acento inglés ----------
   const VOZ = 'speechSynthesis' in window;
   let voces = []; const cargarVoces = () => { voces = VOZ ? speechSynthesis.getVoices() : []; }; cargarVoces(); if (VOZ) speechSynthesis.onvoiceschanged = cargarVoces;
-  const vozDe = idioma => { const p = idioma === 'en' ? ['en-GB', 'en-US', 'en'] : ['es-ES', 'es']; for (const x of p) { const v = voces.find(v => v.lang && v.lang.replace('_', '-').startsWith(x)); if (v) return v; } return null; };
+  // Se elige la voz más natural que tenga cada aparato (antes, la primera que hubiera, que solía ser la más robótica):
+  // las «Natural», «Neural», «Online», «Premium», «Mejorada», «Siri»… (Edge, Safari, Android) y las de Google (Chrome)
+  // van primero; dentro de cada calidad, la de España (o la británica para el inglés).
+  const puntosVoz = (v, idioma) => {
+    const lang = (v.lang || '').replace('_', '-').toLowerCase(), n = v.name || '';
+    const base = idioma === 'en' ? 'en' : 'es', propio = idioma === 'en' ? 'en-gb' : 'es-es';
+    if (!lang.startsWith(base)) return -1;
+    let p = lang === propio ? 20 : idioma === 'en' && lang === 'en-us' ? 10 : 5;
+    if (/natural|neural|online|premium|enhanced|mejorad|siri|wavenet|journey|studio/i.test(n)) p += 100;
+    else if (/network/i.test(n)) p += 70; // Android: las voces «-network» son las buenas
+    else if (/^google/i.test(n)) p += 60;
+    if (/helena|laura|pablo|hazel|george|susan|espeak|compact|eloquence|grandma|grandpa|bubbles|bad news|bells|boing|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|junior|ralph|rocko|shelley/i.test(n)) p -= 30; // las robóticas o de broma
+    return Math.max(0, p); // si solo hay voces robóticas, se usa la mejor de ellas
+  };
+  const vozDe = idioma => { let mejor = null, max = -1; for (const v of voces) { const p = puntosVoz(v, idioma); if (p > max) { max = p; mejor = v; } } return max >= 0 ? mejor : null; };
   const paraLeer = t => String(t).replace(/<[^>]+>/g, ' ').replace(/\p{Extended_Pictographic}|️|‍/gu, '').replace(/×/g, ' por ').replace(/ : /g, ' entre ').replace(/−/g, ' menos ').replace(/ \+ /g, ' más ').replace(/%/g, ' por ciento')
     .replace(/²/g, ' al cuadrado').replace(/³/g, ' al cubo').replace(/⁴/g, ' elevado a cuatro').replace(/⁵/g, ' elevado a cinco').replace(/_+/g, ' ... ').replace(/\s+/g, ' ').trim();
   function hablar(texto, idioma = 'es') {
     if (!VOZ || !EST.sonido || !texto) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(idioma === 'en' ? String(texto).replace(/<[^>]+>/g, '') : paraLeer(texto)); u.lang = idioma === 'en' ? 'en-GB' : 'es-ES'; const v = vozDe(idioma); if (v) u.voice = v; u.rate = idioma === 'en' ? .9 : 1.02; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {}
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(idioma === 'en' ? String(texto).replace(/<[^>]+>/g, '') : paraLeer(texto)); u.lang = idioma === 'en' ? 'en-GB' : 'es-ES'; const v = vozDe(idioma); if (v) { u.voice = v; u.lang = v.lang; }
+      // Sin subir el tono: al forzarlo, las voces buenas suenan a robot. Solo un pelín más despacio, para niños
+      u.rate = idioma === 'en' ? .9 : .97; u.pitch = 1; speechSynthesis.speak(u); } catch (e) {}
   }
 
   // ---------- Uno, el guía ----------
