@@ -33,13 +33,39 @@ main{overflow-x:clip}
 .barra-ia:focus-within{border-color:var(--butano);box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 18%,transparent),0 14px 40px -18px var(--brillo)}
 .barra-ia input{flex:1;border:0;background:transparent;font-size:16px;outline:none;min-width:0;padding:8px 0}
 .barra-ia input::placeholder{color:var(--tinta-2)}
-.punto-ia{width:8px;height:8px;border-radius:50%;background:var(--butano);flex:none;box-shadow:0 0 0 0 var(--brillo);animation:late-punto 2.4s ease-out infinite}
+.lupa-ia{width:22px;height:22px;flex:none;color:var(--butano)}
+.barra-ia .boton svg{width:16px;height:16px;transition:transform .3s var(--sal)}
+.barra-ia .boton:hover svg,.barra-ia:focus-within .boton svg{transform:translateX(3px)}
 .fila-filtros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 /* Desplegables con la etiqueta pequeña dentro (como un buscador de viajes) */
 .campo-flot{position:relative;display:block;font-weight:600;font-size:14px}
 .campo-flot>span{position:absolute;left:16px;top:8px;z-index:2;font-size:11.5px;font-weight:600;letter-spacing:.01em;color:var(--tinta-2);pointer-events:none;margin:0!important}
 .campo-flot .entrada{padding:25px 38px 8px 15px;min-height:56px;font-weight:600;font-size:15px;border-radius:var(--r-med);background:color-mix(in srgb,var(--hoja) 88%,transparent)}
 .campo-flot:focus-within>span{color:var(--butano)}
+/* Con su icono a la izquierda, en un círculo verde */
+.campo-flot .campo-ico{position:absolute;left:10px;top:50%;width:27px;height:27px;padding:5px;margin-top:-13.5px;border-radius:50%;z-index:2;pointer-events:none;
+  background:color-mix(in srgb,var(--butano) 13%,var(--hoja));color:var(--butano);stroke-width:2;transition:transform .35s var(--rebote)}
+.campo-flot:has(.campo-ico)>span{left:44px}
+.campo-flot:has(.campo-ico) .entrada{padding-left:43px;padding-right:30px!important}
+.campo-flot:has(.campo-ico) .combo::after{right:13px}
+.campo-flot:hover .campo-ico,.campo-flot:focus-within .campo-ico{transform:scale(1.1)}
+/* ---------- Asignaturas a un toque ---------- */
+.atajos{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.atajos button{--c:var(--butano);display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:5px 12px 5px 5px;border-radius:var(--r-pil);border:1px solid var(--linea-2);
+  background:var(--hoja);color:var(--tinta);font-size:14.5px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:var(--filo);
+  transition:transform .3s var(--sal),border-color .2s,background .25s,box-shadow .3s,opacity .2s}
+.atajos .at-ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 15%,var(--hoja));color:color-mix(in srgb,var(--c) 60%,var(--tinta));transition:transform .4s var(--rebote)}
+:root:not([data-theme="dark"]) .atajos .at-ico{color:var(--c)}
+.atajos .at-ico svg{width:20px;height:20px;stroke-width:2}
+.atajos .at-n{min-width:24px;height:22px;padding:0 7px;border-radius:var(--r-pil);display:inline-grid;place-items:center;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;background:var(--papel-2);color:var(--tinta-2)}
+.atajos button:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 50%,var(--linea-2));box-shadow:var(--filo),0 12px 26px -16px color-mix(in srgb,var(--c) 80%,transparent)}
+.atajos button:hover .at-ico{transform:scale(1.08) rotate(-6deg)}
+.atajos button[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 14%,var(--hoja));border-color:color-mix(in srgb,var(--c) 70%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent)}
+.atajos button[aria-pressed="true"] .at-ico,:root:not([data-theme="dark"]) .atajos button[aria-pressed="true"] .at-ico{background:var(--c);color:#fff}
+.atajos button[aria-pressed="true"] .at-n{background:var(--c);color:#fff}
+.atajos button.cero:not([aria-pressed="true"]){opacity:.55}
+.selector button svg.ico-txt{width:16px;height:16px;flex:none;stroke-width:2;vertical-align:-3px}
+.mas-filtros-btn svg.ico-txt{width:17px;height:17px;stroke-width:2}
 /* Pegada arriba al bajar: cristal oscuro y un filo */
 @media (min-width:861px){
   .barra-filtros{position:sticky;top:64px}
@@ -142,9 +168,16 @@ main{overflow-x:clip}
 .cambiar-vista:hover{transform:translateX(-50%) translateY(-1px)!important}
 @media (max-width:1080px){.cambiar-vista{bottom:calc(100px + env(safe-area-inset-bottom))}}
 @media (max-width:1100px){.panel-mas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panel-mas .interruptores{flex-direction:row;flex-wrap:wrap;gap:12px 22px}}
-@media (max-width:1000px){.fila-busca{grid-template-columns:1fr}}
+@media (max-width:1000px){.fila-busca{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){
-  .fila-filtros{grid-template-columns:1fr 1fr}
+  .fila-filtros{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  /* En el móvil, el icono más pequeño para que quepa el texto; las asignaturas, en una fila que se desliza con el dedo */
+  .campo-flot:has(.campo-ico)>span{left:42px}
+  .campo-flot .campo-ico{left:9px}
+  .campo-flot:has(.campo-ico) .entrada{padding-left:41px}
+  .atajos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:4px calc(-1 * 18px) 2px;padding:4px 18px 8px;scroll-snap-type:x proximity;scroll-padding:0 18px}
+  .atajos::-webkit-scrollbar{display:none}
+  .atajos button{scroll-snap-align:start;min-height:44px;font-size:14px}
   .panel-mas{grid-template-columns:1fr;padding:14px;display:none}
   .panel-mas.abierto{display:grid;animation:entendido .45s var(--sal)}
   .panel-mas .interruptores{flex-direction:column}
@@ -221,9 +254,9 @@ body.con-comparar .cambiar-vista{bottom:88px}
     <div class="envoltura">
       <div class="fila-busca">
         <form class="barra-ia" id="fIA">
-          <span class="punto-ia" aria-hidden="true"></span>
+          <svg class="lupa-ia" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
           <input id="textoIA" type="search" autocomplete="off" placeholder="¿Qué buscas? Por ejemplo: «mates, 3º ESO, Chamberí»" aria-label="Escribe qué buscas con tus palabras">
-          <button class="boton peq">Buscar</button>
+          <button class="boton peq">Buscar <svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         </form>
         <div class="fila-filtros">
           <label class="campo campo-flot"><span>Asignatura</span><select class="entrada" id="asig"><option value="">Todas</option></select></label>
@@ -236,8 +269,10 @@ body.con-comparar .cambiar-vista{bottom:88px}
   </section>
 
   <section class="envoltura mas-opciones">
+    <!-- Asignaturas a un toque: cada una con su icono y cuántos profes salen con los demás filtros -->
+    <div class="atajos" id="atajos" role="group" aria-label="Asignaturas a un toque"></div>
     <p class="entendido-ia" id="entendidoIA" hidden></p>
-    <button class="boton sec peq mas-filtros-btn" type="button" id="verMas" aria-expanded="false" aria-controls="panelMas">Más filtros <span class="n" id="nMas" hidden></span><i class="flecha" aria-hidden="true"></i></button>
+    <button class="boton sec peq mas-filtros-btn" type="button" id="verMas" aria-expanded="false" aria-controls="panelMas"><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg> Más filtros <span class="n" id="nMas" hidden></span><i class="flecha" aria-hidden="true"></i></button>
     <div class="panel-mas" id="panelMas">
       <label class="campo precio-campo"><span>Hasta <b id="precioTxt">cualquier precio</b> la hora</span><input type="range" id="precio" min="10" max="30" value="30"></label>
       <div class="campo"><span style="display:block;margin-bottom:8px;font-weight:600;font-size:14px">Clase</span>
@@ -283,6 +318,9 @@ body.con-comparar .cambiar-vista{bottom:88px}
 <script src="assets/mapa.js"></script>
 <script src="assets/ia.js"></script>
 <script>
+// Iconos: uno en cada desplegable y en «En persona» / «Online» (se ponen ya, antes de cargar los profes, para que nada salte)
+[['asig', 'libro'], ['nivel', 'clases'], ['ciudad', 'ciudad'], ['zona', 'pin']].forEach(([id, n]) => document.getElementById(id).insertAdjacentHTML('beforebegin', U.icono(n, 'ico-txt campo-ico')));
+document.querySelectorAll('#modo [data-m]').forEach(b => { const n = { presencial: 'persona', online: 'portatil' }[b.dataset.m]; if (n) b.insertAdjacentHTML('afterbegin', U.icono(n) + ' '); });
 D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s);
   const f = { texto: '', nivel: '', zona: D.zona(U.param('zona')) ? U.param('zona') : '', precio: +U.param('precio') >= 10 && +U.param('precio') < 30 ? +U.param('precio') : 30, modo: ['online', 'presencial'].includes(U.param('modo')) ? U.param('modo') : '', asig: D.asig(U.param('asig')) ? U.param('asig') : '', /* una asignatura que no existe no rompe la búsqueda */ grupos: false, favs: U.param('favs') === '1', orden: ['nota', 'precio', 'clases'].includes(U.param('orden')) ? U.param('orden') : 'cerca', dias: [] };
@@ -353,6 +391,25 @@ D.listo.then(() => {
     if (lejos(p) && f.modo === 'presencial') return false;
     return true;
   };
+
+  // Asignaturas a un toque: al pulsar una se busca solo esa (otra vez, se quita). El número: cuántos profes salen con los demás filtros.
+  $('#atajos').innerHTML = D.ASIG.map(a => `<button type="button" data-asig="${a.id}" aria-pressed="false" style="--c:${U.esc(a.c)}"><span class="at-ico">${U.iconoAsig(a.id)}</span><span class="at-txt">${U.esc(a.nombre)}</span><small class="at-n"></small></button>`).join('');
+  let asigAntes = null;
+  function atajos() {
+    const elegida = f.asig, caja = $('#atajos');
+    caja.querySelectorAll('[data-asig]').forEach(b => {
+      f.asig = b.dataset.asig; const n = D.PROFES.filter(cumple).length;
+      b.querySelector('.at-n').textContent = n; b.classList.toggle('cero', !n);
+      b.setAttribute('aria-pressed', elegida === b.dataset.asig);
+      b.setAttribute('aria-label', `${D.asig(b.dataset.asig).nombre}: ${n} ${n === 1 ? 'profe' : 'profes'}`);
+    });
+    f.asig = elegida;
+    // En el móvil la fila se desliza: la elegida, a la vista
+    const b = elegida && caja.querySelector(`[data-asig="${elegida}"]`);
+    if (b && elegida !== asigAntes && caja.scrollWidth > caja.clientWidth) caja.scrollTo({ left: caja.scrollLeft + b.getBoundingClientRect().left - caja.getBoundingClientRect().left - (caja.clientWidth - b.offsetWidth) / 2, behavior: quieto || asigAntes == null ? 'auto' : 'smooth' });
+    asigAntes = elegida;
+  }
+  $('#atajos').onclick = e => { const b = e.target.closest('[data-asig]'); if (!b) return; f.asig = f.asig === b.dataset.asig ? '' : b.dataset.asig; $('#asig').value = f.asig; pintar(); };
 
   // Título con el número de profes: el número corre del anterior al nuevo
   let nAntes = null, tNum = 0, tFin = 0;
@@ -476,7 +533,7 @@ D.listo.then(() => {
     // También el curso, el precio y el orden: al volver de un perfil o al compartir el enlace, sale igual
     if (f.nivel) qs.set('nivel', f.nivel); if (f.precio < 30) qs.set('precio', f.precio); if (f.orden !== 'cerca') qs.set('orden', f.orden);
     history.replaceState(null, '', 'buscar.html' + (qs.toString() ? '?' + qs : ''));
-    resumenFiltros();
+    resumenFiltros(); atajos();
     // Filtros puestos, encima de la lista: se quitan de uno en uno (sin resultados, ya salen dentro del aviso)
     $('#filtrosPuestos').innerHTML = res.length ? chips.map(([k, t]) => `<button type="button" data-quitar="${k}" aria-label="Quitar el filtro ${U.esc(t)}">${U.esc(t)} <span aria-hidden="true">×</span></button>`).join('') : '';
     document.querySelectorAll('#lista [data-comparar]').forEach(c => { c.checked = comp.includes(c.dataset.comparar); });

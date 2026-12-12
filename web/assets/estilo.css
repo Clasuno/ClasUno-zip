@@ -637,6 +637,20 @@ input[type=range]{width:100%;accent-color:var(--butano)}
 .tp-comparar input{width:18px;height:18px;accent-color:var(--butano);margin:0;cursor:pointer}
 .tp-comparar:has(input:checked){color:var(--tinta)}
 .tarjeta-profe:has(.tp-comparar input:checked){border-color:color-mix(in srgb,var(--butano) 55%,var(--linea-2))}
+/* Más visual: cada asignatura con su icono y su color; los datos en etiquetas con icono; la nota en una píldora dorada */
+.tp-asig li:has(svg){gap:6px;padding:4px 11px 4px 8px;border-color:color-mix(in srgb,var(--c) 32%,var(--linea-2));background:color-mix(in srgb,var(--c) 11%,var(--hoja))}
+.tp-asig li:has(svg)::before{display:none}
+.tp-asig svg.ico-txt{width:16px;height:16px;flex:none;color:color-mix(in srgb,var(--c) 60%,var(--tinta));stroke-width:2}
+:root:not([data-theme="dark"]) .tp-asig svg.ico-txt{color:var(--c)}
+.tp-datos{gap:6px}
+.tp-datos li{gap:6px;padding:4px 10px 4px 5px;border-radius:var(--r-pil);background:color-mix(in srgb,var(--papel-2) 70%,transparent);border:1px solid var(--linea);color:var(--tinta);font-weight:500}
+.tp-datos svg.ico-txt{width:22px;height:22px;padding:4px;border-radius:50%;background:color-mix(in srgb,var(--butano) 14%,var(--hoja));color:var(--butano);stroke-width:2}
+.tp-sellos svg.ico-txt{width:14px;height:14px;flex:none;stroke-width:2}
+.acciones-tarjeta .boton svg.ico-txt{width:16px;height:16px;flex:none;stroke-width:2}
+.acciones-tarjeta .tp-ver svg.ico-txt{transition:transform .3s var(--sal)}
+.tarjeta-profe:hover .tp-ver svg.ico-txt,.tp-ver:focus-visible svg.ico-txt{transform:translateX(3px)}
+.tp-estrella{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--r-pil);background:color-mix(in srgb,var(--sol) 26%,var(--hoja));color:var(--tinta);font-variant-numeric:tabular-nums}
+.tp-estrella .estrellas{letter-spacing:0}
 /* En el móvil (y en las vistas previas, con .compacta): cara, nombre, estudios y precio arriba; lo demás, a todo el ancho */
 .tarjeta-profe.compacta{grid-template-columns:54px minmax(0,1fr) auto;gap:0 12px;padding:16px}
 .tarjeta-profe.compacta .tp-foto{width:54px;height:54px;grid-row:1 / span 2;align-self:center}

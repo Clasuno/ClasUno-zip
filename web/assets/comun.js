@@ -260,9 +260,9 @@
     // Sellos (lo que destaca) en color; los datos prácticos, en una línea discreta con iconos
     const sellos = [
       p.ranking && z && zonaRef === p.zona ? `<span class="etiqueta top" title="Entre los 3 mejor valorados de ${z.nombre} en las reseñas de los últimos 30 días">Nº ${p.ranking.puesto} en ${z.nombre} este mes</span>` : '',
-      window.D && D.primera && D.primera(p).etiqueta ? `<span class="etiqueta ok">${D.primera(p).etiqueta}</span>` : '',
+      window.D && D.primera && D.primera(p).etiqueta ? `<span class="etiqueta ok">${icono('regalo')} ${D.primera(p).etiqueta}</span>` : '',
       (p.niveles || []).includes('Primaria') ? '<span class="etiqueta kids">Kids · Primaria</span>' : '',
-      p.grupos ? '<span class="etiqueta naranja">Grupos de estudio</span>' : ''].filter(Boolean).join('');
+      p.grupos ? `<span class="etiqueta naranja">${icono('grupos')} Grupos de estudio</span>` : ''].filter(Boolean).join('');
     const datos = [
       z ? `<li>${icono('pin')} ${lugar}</li>` : '',
       `<li>${icono(p.modo === 'online' ? 'portatil' : 'persona')} ${modoTxt(p.modo)}</li>`,
@@ -273,19 +273,19 @@
       <div class="tp-cuerpo">
         <h3 class="tp-nombre"><a class="enlace-tarjeta" href="profe.html?id=${p.id}">${p.nombre}</a></h3>
         <p class="tp-estudios">${p.estudios}${p.experiencia ? ` · ${p.experiencia} ${p.experiencia === 1 ? 'año' : 'años'} dando clase` : ''}</p>
-        ${asigs.length ? `<ul class="tp-asig" aria-label="Asignaturas">${asigs.map(a => `<li style="--c:${a.c}">${esc(a.nombre)}</li>`).join('')}</ul>` : ''}
+        ${asigs.length ? `<ul class="tp-asig" aria-label="Asignaturas">${asigs.map(a => `<li style="--c:${a.c}">${iconoAsig(a.id)}${esc(a.nombre)}</li>`).join('')}</ul>` : ''}
         ${escaleraCursos(p.niveles)}
         <p class="tp-frase">${p.corta}</p>
         <ul class="tp-datos">${datos}</ul>
         ${sellos ? `<p class="tp-sellos">${sellos}</p>` : ''}
         <p class="acciones-tarjeta">
-          <a class="boton peq" href="profe.html?id=${p.id}">Ver perfil</a>
-          <a class="boton sec peq" href="panel.html?chat=${p.id}">Escribir a ${p.nombre.split(' ')[0]}</a>
+          <a class="boton peq tp-ver" href="profe.html?id=${p.id}">Ver perfil ${icono('flecha')}</a>
+          <a class="boton sec peq" href="panel.html?chat=${p.id}">${icono('mensajes')} Escribir a ${p.nombre.split(' ')[0]}</a>
           <button class="boton sec peq" type="button" data-fav="${p.id}" data-fav-txt aria-pressed="${fav}">${fav ? '♥ Guardado' : '♡ Guardar'}</button>
           ${comparar ? `<label class="tp-comparar"><input type="checkbox" data-comparar="${p.id}"> Comparar</label>` : ''}
         </p>
       </div>
-      <div class="precio">${p.precio} €<small>la hora</small><div class="tp-nota">${p.nota && p.nResenas ? `<span class="estrellas">★</span> ${coma(p.nota)} <span class="suave mono" title="${p.nResenas} ${p.nResenas === 1 ? 'reseña' : 'reseñas'}">(${p.nResenas})</span>` : '<span class="etiqueta naranja">Nuevo</span>'}</div></div>
+      <div class="precio">${p.precio} €<small>la hora</small><div class="tp-nota">${p.nota && p.nResenas ? `<span class="tp-estrella"><span class="estrellas">★</span> ${coma(p.nota)}</span> <span class="suave mono" title="${p.nResenas} ${p.nResenas === 1 ? 'reseña' : 'reseñas'}">(${p.nResenas})</span>` : '<span class="etiqueta naranja">Nuevo</span>'}</div></div>
     </article>`;
   };
   // «Tu primera clase con cada familia nueva» (alta de profe y Mi perfil): a prueba, con descuento, gratis o precio normal.
@@ -423,7 +423,23 @@
     micro: '<rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3.5"/>',
     video: '<rect x="3.5" y="6.5" width="12" height="11" rx="2"/><path d="m15.5 10.5 5-3v9l-5-3z"/>',
     ojo: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
-    ojoNo: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/>'
+    ojoNo: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/>',
+    estrella: '<path d="m12 3.8 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z"/>',
+    corazon: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
+    reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    ciudad: '<path d="M3.5 20.5h17M5.5 20.5V9l5-3v14.5M10.5 20.5V4h8v16.5"/><path d="M13.5 8h2M13.5 11.5h2M13.5 15h2M7.5 12h1M7.5 15.5h1"/>',
+    libro: '<path d="M12 6.5C10.3 5 7.8 4.5 4.5 4.5v14c3.3 0 5.8.5 7.5 2 1.7-1.5 4.2-2 7.5-2v-14c-3.3 0-5.8.5-7.5 2z"/><path d="M12 6.5v14"/>',
+    // Asignaturas (buscador y tarjetas de profe): U.icono('a-' + id)
+    'a-mat': '<rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8 8h8M8.5 12.5h2M13.5 12.5h2M8.5 16.5h2M13.5 16.5h2"/>',
+    'a-ing': '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/><path d="m8 12.5 2-6 2 6M8.7 10.5h2.6M14 6.5v6M14 9.5h2.2"/>',
+    'a-fyq': '<path d="M9.5 3.5h5M10.5 3.5v5.2L5 18.3A1.5 1.5 0 0 0 6.3 20.5h11.4a1.5 1.5 0 0 0 1.3-2.2l-5.5-9.6V3.5"/><path d="M7.5 14.5h9"/>',
+    'a-len': '<path d="M12 6.5C10.3 5 7.8 4.5 4.5 4.5v14c3.3 0 5.8.5 7.5 2 1.7-1.5 4.2-2 7.5-2v-14c-3.3 0-5.8.5-7.5 2z"/><path d="M12 6.5v14"/>',
+    'a-pro': '<path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13"/>',
+    'a-mus': '<path d="M9 18V5.5l10-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+    'a-bio': '<path d="M5 19c0-8 5-13.5 14.5-14.5C19 14 13.5 19 5.5 19z"/><path d="M5 19c3-4 6-6.5 9.5-8.5"/>',
+    'a-his': '<path d="M3.5 9.5 12 4.5l8.5 5zM4.5 20h15M6.5 10v8M10 10v8M14 10v8M17.5 10v8"/>',
+    'a-eco': '<path d="M4 20h16"/><rect x="5.5" y="12" width="3" height="6" rx=".6"/><rect x="10.5" y="8" width="3" height="10" rx=".6"/><rect x="15.5" y="4.5" width="3" height="13.5" rx=".6"/>',
+    'a-fra': '<path d="M12 3v3M9.5 6h5l1.2 6H8.3zM8.3 12 5.5 21M15.7 12l2.8 9M7 16.5h10"/>'
   };
   const BARRA = {
     // Sin cuenta, como la familia y el alumno: Mensajes en el centro (lleva a entrar y luego a tus mensajes); los grupos de estudio, en «Más»
@@ -679,6 +695,8 @@
 
   // Icono de línea dentro de un texto o un botón (mismo trazo que los de la barra de abajo)
   const icono = (n, cls = 'ico-txt') => ico(ICO[n] || '', cls);
+  // El icono de cada asignatura (si no tiene, el birrete)
+  const iconoAsig = (id, cls = 'ico-txt') => icono(ICO['a-' + id] ? 'a-' + id : 'clases', cls);
   // Botón «ver contraseña» en cada campo de contraseña (también en los que se crean después, como los de los diálogos)
   const ponerVerClave = raiz => (raiz.querySelectorAll ? raiz : document).querySelectorAll('input[type="password"]:not([data-ver])').forEach(inp => {
     inp.dataset.ver = '1';
@@ -697,7 +715,7 @@
     const n = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!n) return;
     n.innerHTML = `<div class="hoja vacio-caja" role="alert" style="margin:24px 0"><span class="vacio-ico" aria-hidden="true">${icono('mundo', '')}</span><h3>No hemos podido cargar esto</h3><p>Puede ser la conexión. Vuelve a intentarlo en un momento; si sigue igual, escríbenos a ${CORREO_GESTION}.</p><p class="acc"><button class="boton" type="button" onclick="location.reload()">Reintentar</button><a class="boton sec" href="index.html">Ir al inicio</a></p></div>`;
   };
-  window.U = { falloCarga, icono, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
+  window.U = { falloCarga, icono, iconoAsig, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
 
   // Llega alguien con el enlace para invitar de otra familia (?ref=…, lo guarda supa.js y va con el alta): bienvenida, una vez
   try {

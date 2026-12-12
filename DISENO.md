@@ -95,6 +95,7 @@ En el móvil, las tarjetas de «Qué es», los 4 pasos y las funciones de la cla
 
 ## Buscador y ficha del profe (v6)
 - **Buscador:** los filtros puestos salen como píldoras encima de la lista y se quitan de uno en uno. **Comparar:** casilla en cada tarjeta, hasta 3 profes; una bandeja abajo (en el móvil lleva también el botón del plano) abre una tabla con sus datos de verdad: precio, primera clase, valoración, clases dadas, experiencia (si la ponen), asignaturas, cursos, modalidad, dónde, huecos, tiempo de respuesta, grupos y estudios. Se marca «mejor» solo en precio, nota y clases, y solo si hay diferencia. La elección se guarda mientras dura la pestaña.
+- **Más visual (dic-2026):** iconos de línea por asignatura en `ICO` de `comun.js` (`U.iconoAsig(id)`, claves `a-mat`, `a-ing`…; si una asignatura nueva no tiene, sale el birrete). Los usan la fila «asignaturas a un toque» del buscador y las píldoras de las tarjetas.
 - **Ficha:** índice de apartados debajo de las cifras (Sobre · Comprobado · Qué enseña · Dónde · Reseñas · Pedir clase). «Volver a la búsqueda» lleva a la misma búsqueda de antes. En el móvil, retrato pequeño al lado del nombre para que el precio y «Pedir clase» se vean sin bajar.
 
 ## Lo que falta unificar (auditoría del 8-dic-2026)
