@@ -15,14 +15,14 @@
 <meta property="og:image:alt" content="ClasUno para profes: da clases a cinco minutos de casa"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
-<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
 /* ---------- Cabecera negra: foto que se funde en el negro, halo y avisos de cobro que van llegando ---------- */
 .cab-profes .cab-foto{position:absolute;right:0;top:0;width:62%;height:100%;object-fit:cover;z-index:-2;opacity:.42;filter:grayscale(.5) contrast(1.05);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);mask-image:linear-gradient(90deg,transparent,#000 55%)}
-:root[data-theme="light"] .cab-profes .cab-foto{opacity:.2;filter:grayscale(1)}
+:root:not([data-theme="dark"]) .cab-profes .cab-foto{opacity:.2;filter:grayscale(1)}
 .cab-profes .envoltura{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:48px;align-items:center}
 .cab-profes h1{max-width:11ch}
 .cab-profes .entra{max-width:560px}

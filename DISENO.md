@@ -43,7 +43,7 @@ En el móvil, las tarjetas de «Qué es», los 4 pasos y las funciones de la cla
 ## Sistema de diseño (`web/assets/estilo.css`)
 
 **Variables:**
-- **Colores:** negro por defecto, claro con `data-theme="light"`. `--butano` es el verde de marca y `--tomate` se usa solo para avisos y para el punto del logo.
+- **Colores:** claro por defecto (desde el 12-dic-2026), negro con `data-theme="dark"` (botón de la cabecera, «Más» o Ajustes; se guarda en `localStorage` «tema»). En el CSS: lo del claro va en `:root:not([data-theme="dark"])` y lo solo del negro en `:root[data-theme="dark"]`. `--butano` es el verde de marca y `--tomate` se usa solo para avisos y para el punto del logo.
 - **Títulos:** `--t-portada`, `--t-cabecera`, `--t-pagina`, `--t-app`, `--t-bloque`, `--t-seccion` y `--t-tarjeta`.
 - **Espacios:** `--e-1` … `--e-10` (4, 8, 12, 16, 24, 32, 48, 64, 96 y 128 px).
 - **Anchos:**

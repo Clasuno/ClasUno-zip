@@ -7,13 +7,13 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
-<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
 /* ==========================================================
    Mi panel (v4 «negro», 2-dic-2026): un panel tranquilo, como Linear o Vercel.
-   · Superficies: tokens de estilo.css (negro por defecto, claro con data-theme="light").
+   · Superficies: tokens de estilo.css (claro por defecto, negro con data-theme="dark").
    · Movimiento: al abrir una sección, sus bloques entran escalonados (.vista.recien, lo pone ir()),
      las cifras cuentan (data-contar), las barras y gráficas se dibujan, y cada acción da su respuesta.
    · Todo se queda quieto y visible con «reducir movimiento» (estilo.css corta animaciones y transiciones).
@@ -103,8 +103,8 @@ html.vt-panel::view-transition-group(vista){animation-duration:.32s;animation-ti
 .informe .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
 .informe .tres div{border-left:2px solid var(--c);padding:2px 0 2px 14px}
 .informe .tres p:first-child{font-size:12px;font-weight:650;color:var(--c);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
-:root:not([data-theme="light"]) .informe .tres{--c-l:color-mix(in srgb,var(--c) 60%,#fff)}
-:root:not([data-theme="light"]) .informe .tres p:first-child{color:color-mix(in srgb,var(--c) 55%,#fff)}
+:root[data-theme="dark"] .informe .tres{--c-l:color-mix(in srgb,var(--c) 60%,#fff)}
+:root[data-theme="dark"] .informe .tres p:first-child{color:color-mix(in srgb,var(--c) 55%,#fff)}
 /* Pequeña gráfica de la seguridad en el tema: se dibuja */
 .informe svg polyline{stroke-dasharray:1;animation:traza 1.4s var(--sal) .25s both}
 .informe svg circle{transform-box:fill-box;transform-origin:center;animation:puntoSale .4s var(--rebote) both;animation-delay:calc(.5s + var(--i,0) * 80ms)}
@@ -168,7 +168,7 @@ html.vt-panel::view-transition-group(vista){animation-duration:.32s;animation-ti
 .saludo-app .ava-app{width:76px;height:76px;font-size:30px;box-shadow:0 0 0 3px var(--papel)}
 .saludo-app>div{flex:1;min-width:0}
 .saludo-app b{display:block;font-size:clamp(34px,4.4vw,54px);font-family:var(--serif);font-weight:650;letter-spacing:-.055em;line-height:1.02;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:.06em}
-:root:not([data-theme="light"]) .saludo-app b{background:linear-gradient(180deg,#fff 30%,#AEB8B3 120%);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="dark"] .saludo-app b{background:linear-gradient(180deg,#fff 30%,#AEB8B3 120%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .saludo-app .fecha-app{display:flex;align-items:center;gap:8px;margin-top:6px;color:var(--tinta-2);font-size:16.5px}
 .saludo-app .fecha-app::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--butano);box-shadow:0 0 0 0 var(--brillo);animation:late-punto 2.4s ease-out infinite}
 .saludo-app .campana-app{position:relative;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:var(--tinta);flex:none;border:1px solid var(--linea);background:var(--hoja);box-shadow:var(--filo);transition:background .2s,transform .3s var(--rebote)}
@@ -232,7 +232,7 @@ button.hoy-c:active{transform:scale(.985)}
 .prog-h2{font-size:var(--t-seccion);letter-spacing:-.035em;margin:8px 0 12px}
 .progreso{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px;margin-bottom:36px}
 .prog-c{padding:20px 22px 18px;display:grid;gap:10px;--c-l:var(--c)}
-:root:not([data-theme="light"]) .prog-c{--c-l:color-mix(in srgb,var(--c) 62%,#fff)}
+:root[data-theme="dark"] .prog-c{--c-l:color-mix(in srgb,var(--c) 62%,#fff)}
 .prog-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .prog-asig{font-weight:600;font-size:16.5px;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
 .prog-asig i{width:8px;height:8px;border-radius:50%;background:var(--c-l);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--c-l) 18%,transparent)}
@@ -823,13 +823,13 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
 .seg-tema button:active{transform:scale(.97)}
 .seg-tema button[aria-pressed="true"]{border-color:var(--butano);box-shadow:0 0 0 1px var(--butano)}
 .muestra{position:relative;display:block;width:100%;height:64px;border-radius:var(--r-peq);overflow:hidden;border:1px solid var(--linea)}
-.muestra.auto{background:radial-gradient(80% 90% at 50% 0%,#12231B,#000 70%)}
-.muestra.light{background:#fff}
+.muestra.dark{background:radial-gradient(80% 90% at 50% 0%,#12231B,#000 70%)}
+.muestra.auto{background:#fff}
 .muestra::before,.muestra::after{content:"";position:absolute;left:10px;border-radius:4px}
 .muestra::before{top:12px;width:46%;height:8px}
 .muestra::after{top:28px;right:10px;height:24px;border-radius:6px}
-.muestra.auto::before{background:#F3F5F4}.muestra.auto::after{background:#141816;box-shadow:inset 0 0 0 1px #2B322F}
-.muestra.light::before{background:#07100C}.muestra.light::after{background:#F5F6F5;box-shadow:inset 0 0 0 1px #E8EAE9}
+.muestra.dark::before{background:#F3F5F4}.muestra.dark::after{background:#141816;box-shadow:inset 0 0 0 1px #2B322F}
+.muestra.auto::before{background:#07100C}.muestra.auto::after{background:#F5F6F5;box-shadow:inset 0 0 0 1px #E8EAE9}
 .acciones-aj{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linea)}
 .acciones-aj:last-child{border-bottom:0}
 .acciones-aj p{font-size:14px}
@@ -2489,7 +2489,7 @@ D.listo.then(async () => {
     const c = cuenta(), esProfe = rol === 'profe', tipo = c.tipo === 'alumno' ? 'alumno' : 'familia';
     const hijos = c.hijos && c.hijos.length ? c.hijos : [{ nombre: '', curso: '3º ESO' }];
     const av = Object.assign({}, ...AVISOS[rol].map(([k]) => ({ [k]: !['resumen', 'novedades'].includes(k) })), c.avisos || {});
-    let tema = 'auto'; try { tema = localStorage.getItem('tema') === 'light' ? 'light' : 'auto'; } catch (x) {} // negro por defecto («dark» guardado también es negro)
+    let tema = 'auto'; try { tema = localStorage.getItem('tema') === 'dark' ? 'dark' : 'auto'; } catch (x) {} // claro por defecto («light» guardado también es claro)
     const v = x => U.esc(x == null ? '' : x);
     const opcCurso = sel => CURSOS.map(x => `<option ${x === sel ? 'selected' : ''}>${x}</option>`).join('');
     const filaHijo = h => `<div class="hijo-aj"><input class="entrada" data-hijo-nombre value="${v(h.nombre)}" placeholder="Nombre" maxlength="40" aria-label="Nombre"><select class="entrada" data-hijo-curso aria-label="Curso">${CURSOS.includes(h.curso) ? '' : '<option value="">Elige el curso…</option>'}${opcCurso(h.curso)}</select><button type="button" class="boton sec peq" data-quitar-hijo>Quitar</button></div>`;
@@ -2525,8 +2525,8 @@ D.listo.then(async () => {
       ${sec('avisos', 'Avisos', `<div class="avisos-aj">${AVISOS[rol].map(([k, t]) => `<label class="interruptor-aj"><input type="checkbox" data-aviso="${k}" ${av[k] ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`,
         'Se guardan solos y te llegan al correo de tu cuenta. Los correos de tus clases (confirmada, cancelada) y de tu cuenta llegan siempre. Las novedades y ofertas solo si las marcas, y te puedes dar de baja en cada correo.')}
 
-      ${sec('aspecto', 'Apariencia', `<div class="seg-tema" role="radiogroup" aria-label="Tema">${[['auto', 'Negro (predeterminado)'], ['light', 'Claro']].map(([k, t]) => `<button type="button" data-tema="${k}" aria-pressed="${tema === k}"><span class="muestra ${k}" aria-hidden="true"></span>${t}</button>`).join('')}</div>`,
-        'ClasUno se ve en negro. Si lo prefieres, pásalo a claro: se guarda en este dispositivo.')}
+      ${sec('aspecto', 'Apariencia', `<div class="seg-tema" role="radiogroup" aria-label="Tema">${[['auto', 'Claro (predeterminado)'], ['dark', 'Negro']].map(([k, t]) => `<button type="button" data-tema="${k}" aria-pressed="${tema === k}"><span class="muestra ${k}" aria-hidden="true"></span>${t}</button>`).join('')}</div>`,
+        'ClasUno se ve en claro. Si lo prefieres, pásalo a negro: se guarda en este dispositivo.')}
 
       ${sec('datos', 'Privacidad y datos', `<div class="acciones-aj">
           <div><b>Descargar mis datos</b><p class="suave">Un archivo con tu cuenta, tus clases, informes, mensajes y grupos.</p></div><button type="button" class="boton sec peq" id="ajDescargar">Descargar</button></div>
@@ -3024,7 +3024,7 @@ D.listo.then(async () => {
         const b = e.target.closest('[data-tema]'); if (!b) return; const t = b.dataset.tema;
         try { t === 'auto' ? localStorage.removeItem('tema') : localStorage.setItem('tema', t); } catch (x) {}
         const aplicar = () => { if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; };
-        document.startViewTransition ? document.startViewTransition(aplicar) : aplicar();
+        if (document.startViewTransition) { const vt = document.startViewTransition(aplicar); vt.ready.catch(() => {}); vt.finished.catch(() => {}); } else aplicar();
         document.querySelectorAll('[data-tema]').forEach(x => x.setAttribute('aria-pressed', x === b));
       };
       $('#ajDescargar').onclick = async e => {

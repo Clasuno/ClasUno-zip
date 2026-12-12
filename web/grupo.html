@@ -14,7 +14,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
-<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
@@ -90,7 +90,7 @@
 .estado-s{font-size:12px;font-weight:600;padding:2px 8px;border-radius:var(--r-pil);display:inline-block;margin-top:4px}
 .estado-s.prevista{background:var(--butano-claro);color:var(--butano)}
 .estado-s.extra{background:color-mix(in srgb,var(--sol) 15%,transparent);color:var(--sol)}
-:root[data-theme="light"] .estado-s.extra{color:var(--aviso)}
+:root:not([data-theme="dark"]) .estado-s.extra{color:var(--aviso)}
 .estado-s.cancelada{background:color-mix(in srgb,var(--aviso) 15%,transparent);color:var(--aviso)}
 .aviso-g{margin-bottom:16px}
 /* Chat */

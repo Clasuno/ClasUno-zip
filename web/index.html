@@ -22,7 +22,7 @@
 <meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
-<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
@@ -49,7 +49,7 @@ main{overflow-x:clip}
 .pf-foco{position:absolute;inset:0;opacity:0;transition:opacity .6s;background:radial-gradient(560px circle at var(--px,30%) var(--py,20%),color-mix(in srgb,var(--butano) 8%,transparent),transparent 65%)}
 .portada.con-raton .pf-foco{opacity:1}
 @keyframes pfRespira{from{transform:scale(1);opacity:.7}to{transform:scale(1.14);opacity:1}}
-:root[data-theme="light"] .pf-halo{opacity:.8}
+:root:not([data-theme="dark"]) .pf-halo{opacity:.8}
 
 .portada-rejilla{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(36px,5.5vw,88px);align-items:center}
 .portada-txt{min-width:0}
@@ -58,7 +58,7 @@ main{overflow-x:clip}
 .portada h1{max-width:12.5ch;font-size:clamp(44px,5.3vw,78px)} /* más contenido para que el buscador quepa en la primera pantalla */
 /* Segunda mitad del titular en gris, y el punto rojo del logo que aparece al final (como en «soon») */
 .portada h1 .h1-gris{color:var(--tinta-2);-webkit-text-fill-color:var(--tinta-2)}
-:root:not([data-theme="light"]) .portada h1.partido .h1-gris .palabra>span{background:none;-webkit-text-fill-color:var(--tinta-2)}
+:root[data-theme="dark"] .portada h1.partido .h1-gris .palabra>span{background:none;-webkit-text-fill-color:var(--tinta-2)}
 .nw{white-space:nowrap}
 .punto-marca{display:inline-block;width:.17em;height:.17em;border-radius:50%;background:var(--tomate);margin-left:.05em;vertical-align:baseline;
   box-shadow:0 0 .35em color-mix(in srgb,var(--tomate) 55%,transparent);transition:transform .8s var(--rebote) 1.15s}
@@ -332,7 +332,7 @@ main{overflow-x:clip}
 .asig-c:hover{translate:0 -3px;border-color:color-mix(in srgb,var(--c) 45%,var(--linea-2));box-shadow:var(--filo),0 18px 40px -22px color-mix(in srgb,var(--c) 70%,transparent)}
 .asig-c>*{position:relative;z-index:1}
 .asig-ico{width:44px;height:44px;border-radius:var(--r-med);background:color-mix(in srgb,var(--c) 16%,var(--hoja));color:color-mix(in srgb,var(--c) 65%,var(--tinta));border:1px solid color-mix(in srgb,var(--c) 28%,transparent);display:grid;place-items:center;font-weight:700;font-size:14px;letter-spacing:-.02em;flex:none;transition:transform .4s var(--rebote),box-shadow .35s}
-:root[data-theme="light"] .asig-ico{color:var(--c)}
+:root:not([data-theme="dark"]) .asig-ico{color:var(--c)}
 .asig-c:hover .asig-ico{transform:scale(1.08) rotate(-4deg);box-shadow:0 0 22px -4px color-mix(in srgb,var(--c) 70%,transparent)}
 .asig-c b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
 .asig-c small{display:block;font-size:13px;color:var(--tinta-2)}
@@ -598,7 +598,7 @@ main{overflow-x:clip}
 #gratis{--ac:var(--ac-coral)}
 .gratis-pest{margin-top:clamp(28px,3.5vw,40px)}
 .pestana-panel{margin-top:clamp(24px,3vw,36px);--butano:var(--ac);--butano-2:color-mix(in srgb,var(--ac) 78%,#fff);--butano-claro:color-mix(in srgb,var(--ac) 15%,var(--papel));--brillo:color-mix(in srgb,var(--ac) 40%,transparent)}
-:root[data-theme="light"] .pestana-panel{--butano-2:color-mix(in srgb,var(--ac) 80%,#000);--butano-claro:color-mix(in srgb,var(--ac) 10%,#fff);--brillo:color-mix(in srgb,var(--ac) 22%,transparent)}
+:root:not([data-theme="dark"]) .pestana-panel{--butano-2:color-mix(in srgb,var(--ac) 80%,#000);--butano-claro:color-mix(in srgb,var(--ac) 10%,#fff);--brillo:color-mix(in srgb,var(--ac) 22%,transparent)}
 .pestana-panel:focus-visible{outline-offset:8px}
 .pestana-panel:not([hidden]){animation:subePanel .5s var(--sal)}
 @keyframes subePanel{from{opacity:0;transform:translateY(12px)}}
@@ -669,7 +669,7 @@ section[data-indice],#gratis{scroll-margin-top:40px}
    (número grande, línea que crece y nombre «Asignaturas · 2 de 9»). Entre apartados, el color se funde, sin cortes. */
 /* Paleta de acentos de la portada: cada sección y cada escena de la película lleva uno (más oscuro en el tema claro) */
 :root{--ac-verde:#3DD598;--ac-turquesa:#5EEAD4;--ac-oro:#F5CE52;--ac-lila:#B79CFF;--ac-menta:#8FDDB8;--ac-azul:#8DB0F5;--ac-coral:#FF8A6B;--ac-cielo:#7DD3FC;--ac-rosa:#F0ABFC}
-:root[data-theme="light"]{--ac-verde:#0B6B4C;--ac-turquesa:#0F766E;--ac-oro:#A16207;--ac-lila:#6D4BD8;--ac-menta:#15803D;--ac-azul:#2F5AA8;--ac-coral:#C2410C;--ac-cielo:#0369A1;--ac-rosa:#9333EA}
+:root:not([data-theme="dark"]){--ac-verde:#0B6B4C;--ac-turquesa:#0F766E;--ac-oro:#A16207;--ac-lila:#6D4BD8;--ac-menta:#15803D;--ac-azul:#2F5AA8;--ac-coral:#C2410C;--ac-cielo:#0369A1;--ac-rosa:#9333EA}
 #como-funciona,#que-es{--ac:var(--ac-verde)}
 #asignaturas{--ac:var(--ac-azul)}
 #seguridad{--ac:var(--ac-turquesa)}
@@ -680,7 +680,7 @@ section[data-indice],#gratis{scroll-margin-top:40px}
 #plan{--ac:var(--ac-cielo)}
 #entre-clases{--ac:var(--ac-rosa)}
 section[data-indice]:not(#resumen):not(#como-funciona):not(#que-es){--butano:var(--ac);--butano-2:color-mix(in srgb,var(--ac) 78%,#fff);--butano-claro:color-mix(in srgb,var(--ac) 15%,var(--papel));--brillo:color-mix(in srgb,var(--ac) 40%,transparent)}
-:root[data-theme="light"] section[data-indice]:not(#resumen):not(#como-funciona):not(#que-es){--butano-2:color-mix(in srgb,var(--ac) 80%,#000);--butano-claro:color-mix(in srgb,var(--ac) 10%,#fff);--brillo:color-mix(in srgb,var(--ac) 22%,transparent)}
+:root:not([data-theme="dark"]) section[data-indice]:not(#resumen):not(#como-funciona):not(#que-es){--butano-2:color-mix(in srgb,var(--ac) 80%,#000);--butano-claro:color-mix(in srgb,var(--ac) 10%,#fff);--brillo:color-mix(in srgb,var(--ac) 22%,transparent)}
 section[data-indice] .kicker .k-num{display:none}
 
 /* Fondo: una luz del color del apartado, que se enciende al entrar; los bordes se funden con el negro */
@@ -688,7 +688,7 @@ section[data-indice]{position:relative;isolation:isolate}
 section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(55% 42% at var(--gx,82%) 16%,color-mix(in srgb,var(--ac) 15%,transparent),transparent 72%)}
 #asignaturas,#clases-online,#precios,#plan{--gx:14%}
-:root[data-theme="light"] section[data-indice]::before{opacity:.7}
+:root:not([data-theme="dark"]) section[data-indice]::before{opacity:.7}
 .sec-seguridad,.sec-gratis,.oscura{border-top:0!important;border-bottom:0!important}
 .sec-seguridad::after,.sec-gratis::after,.oscura::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(var(--papel),transparent 160px),linear-gradient(0deg,var(--papel),transparent 160px)}
@@ -732,7 +732,7 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
 .peli{--n:8;--cab-h:64px;--c-t:#0B0C0E;position:relative}
 .escena[data-i="0"],.flota[data-i="0"]{--c:var(--ac-verde)}.escena[data-i="1"],.flota[data-i="1"]{--c:var(--ac-turquesa)}.escena[data-i="2"],.flota[data-i="2"]{--c:var(--ac-oro)}.escena[data-i="3"],.flota[data-i="3"]{--c:var(--ac-lila)}
 .escena[data-i="4"],.flota[data-i="4"]{--c:var(--ac-menta)}.escena[data-i="5"],.flota[data-i="5"]{--c:var(--ac-azul)}.escena[data-i="6"],.flota[data-i="6"]{--c:var(--ac-coral)}.escena[data-i="7"],.flota[data-i="7"]{--c:var(--ac-cielo)}
-[data-theme="light"] .peli{--c-t:#fff}
+:root:not([data-theme="dark"]) .peli{--c-t:#fff}
 
 /* Sin JS: lista normal */
 .peli:not(.vivo) .peli-escenario,.peli:not(.vivo) .peli-pista,.peli:not(.vivo) .peli-desliza{display:none}

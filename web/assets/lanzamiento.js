@@ -20,7 +20,7 @@
 .lz-cuenta.lz-flip{gap:10px}
 .lz-flip>div{position:relative;overflow:hidden;min-width:88px;padding:14px 12px 12px;border-radius:16px;text-align:center;
   background:linear-gradient(180deg,var(--hoja-2),var(--hoja));border:1px solid var(--linea);box-shadow:var(--filo),0 24px 40px -26px rgba(0,0,0,.9)}
-:root[data-theme="light"] .lz-flip>div{box-shadow:var(--sombra)}
+:root:not([data-theme="dark"]) .lz-flip>div{box-shadow:var(--sombra)}
 .lz-flip>div>b{position:relative;display:flex;justify-content:center;perspective:420px;font-size:clamp(36px,5vw,58px);font-weight:600;letter-spacing:-.04em;line-height:1.08;font-variant-numeric:tabular-nums;color:var(--tinta)}
 .lz-flip>div>b::after{content:"";position:absolute;left:-14px;right:-14px;top:50%;height:1px;background:color-mix(in srgb,var(--papel) 70%,transparent);box-shadow:0 1px 0 color-mix(in srgb,var(--tinta) 6%,transparent)}
 .lz-flip>div>span[aria-hidden]{display:block;margin-top:2px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-2)}

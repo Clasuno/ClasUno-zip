@@ -6,15 +6,15 @@
 <title>ClasUno en el móvil</title>
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#000000">
-<script>try { if (localStorage.getItem('tema') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
+<meta name="theme-color" content="#FFFFFF">
+<script>try { if (localStorage.getItem('tema') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml">
 <style>
 /* Vista previa de ClasUno como app en un iPhone o un Android. La app de dentro es la web real (mismas páginas, mismos datos). */
-/* Negro por defecto, como el resto de la web; claro si en la web se ha elegido el tema claro */
+/* Claro por defecto, como el resto de la web; negro si en la web se ha elegido el tema oscuro */
 :root{--fondo:#000;--fondo-2:#0B0D0C;--tinta:#F3F5F4;--tinta-2:#98A29D;--linea:#2B322F;--hoja:#0E1110;--verde:#3DD598;--verde-t:#01140B;--placa:#F3F5F4;--placa-t:#000;
   --halo:color-mix(in srgb,#3DD598 22%,transparent);--sal:cubic-bezier(.16,1,.3,1);--rebote:cubic-bezier(.34,1.56,.64,1);color-scheme:dark}
-:root[data-theme="light"]{--fondo:#F5F6F5;--fondo-2:#ECEEED;--tinta:#07100C;--tinta-2:#5B635F;--linea:#D6DAD8;--hoja:#fff;--verde:#0B6B4C;--verde-t:#fff;--placa:#07100C;--placa-t:#fff;
+:root:not([data-theme="dark"]){--fondo:#F5F6F5;--fondo-2:#ECEEED;--tinta:#07100C;--tinta-2:#5B635F;--linea:#D6DAD8;--hoja:#fff;--verde:#0B6B4C;--verde-t:#fff;--placa:#07100C;--placa-t:#fff;
   --halo:color-mix(in srgb,#0B6B4C 16%,transparent);color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--fondo);color:var(--tinta);font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;
@@ -28,7 +28,7 @@ body::before{content:"";position:fixed;left:50%;top:50%;width:min(1100px,140vw);
 @keyframes llegaMovil{from{opacity:0;transform:translateY(40px) rotate(-2deg) scale(.96);filter:blur(8px)}}
 /* Sombra en el suelo */
 .escala::after{content:"";position:absolute;left:12%;right:12%;bottom:-26px;height:40px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);filter:blur(8px);z-index:-1}
-:root[data-theme="light"] .escala::after{background:radial-gradient(closest-side,rgba(7,16,12,.25),transparent)}
+:root:not([data-theme="dark"]) .escala::after{background:radial-gradient(closest-side,rgba(7,16,12,.25),transparent)}
 .movil{--k:1;width:417px;height:876px;transform:scale(var(--k));transform-origin:0 0;position:relative;border-radius:68px;padding:12px;
   background:linear-gradient(145deg,#3A3B3F,#1B1C1F 40%,#2B2C30);box-shadow:0 0 0 1.5px #55565B inset,0 0 0 1px rgba(255,255,255,.04),0 50px 100px -30px rgba(0,0,0,.8),0 0 120px -40px var(--halo)}
 /* Reflejo de cristal que cruza la pantalla de vez en cuando */
@@ -97,7 +97,7 @@ body::before{content:"";position:fixed;left:50%;top:50%;width:min(1100px,140vw);
 .pildora i{width:7px;height:7px;border-radius:50%;background:var(--verde);animation:punto 2s ease-out infinite}
 @keyframes punto{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--verde) 50%,transparent)}70%,100%{box-shadow:0 0 0 9px transparent}}
 .mandos h1{font-size:clamp(40px,4.4vw,56px);font-weight:600;line-height:.96;letter-spacing:-.055em;margin:0 0 14px}
-:root:not([data-theme="light"]) .mandos h1{background:linear-gradient(180deg,#fff 30%,#AEB8B3 120%);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="dark"] .mandos h1{background:linear-gradient(180deg,#fff 30%,#AEB8B3 120%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .mandos h1 .punto{-webkit-text-fill-color:#FF6A4D;color:#FF6A4D}
 .mandos p{color:var(--tinta-2);font-size:16px;line-height:1.55;margin:0 0 26px}
 .grupo{margin-bottom:22px}
@@ -234,7 +234,7 @@ body::before{content:"";position:fixed;left:50%;top:50%;width:min(1100px,140vw);
     const b = e.target.closest('button'); if (!b) return;
     try { localStorage.setItem('tema', b.dataset.tema); marco.contentDocument.documentElement.dataset.theme = b.dataset.tema; } catch (x) {}
     // Esta página también cambia de tema, para ver el teléfono sobre el mismo fondo
-    if (b.dataset.tema === 'light') document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme;
+    if (b.dataset.tema === 'dark') document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
     document.querySelectorAll('#tema button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     setTimeout(colorEstado, 50);
   });

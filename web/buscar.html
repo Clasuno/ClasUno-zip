@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
-<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
@@ -45,7 +45,7 @@ main{overflow-x:clip}
   .barra-filtros{position:sticky;top:64px}
   .barra-filtros.pegada{background:color-mix(in srgb,var(--papel) 74%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
     border-bottom:1px solid var(--linea);box-shadow:0 18px 40px -28px color-mix(in srgb,var(--sombra-c) 80%,transparent)}
-  :root[data-theme="light"] .barra-filtros.pegada{box-shadow:0 18px 40px -28px rgba(13,18,16,.25)}
+  :root:not([data-theme="dark"]) .barra-filtros.pegada{box-shadow:0 18px 40px -28px rgba(13,18,16,.25)}
 }
 @media (min-width:861px) and (max-width:1080px){.barra-filtros{top:60px}}
 .centinela{height:1px;margin-bottom:-1px}

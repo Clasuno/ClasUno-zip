@@ -10,8 +10,8 @@
 .mapa-caja .leaflet-container{background:var(--papel-2);font-family:var(--f)}
 .mapa-caja .leaflet-tile{transition:opacity .5s ease!important}
 /* En negro: el gris oscuro de Esri se apaga hasta casi negro y se le da un punto verde, como la web */
-:root:not([data-theme="light"]) .mapa-caja .leaflet-tile-pane{filter:brightness(.62) contrast(1.18) saturate(.6)}
-:root:not([data-theme="light"]) .mapa-caja .leaflet-container{background:#050706}
+:root[data-theme="dark"] .mapa-caja .leaflet-tile-pane{filter:brightness(.62) contrast(1.18) saturate(.6)}
+:root[data-theme="dark"] .mapa-caja .leaflet-container{background:#050706}
 /* Un velo muy suave en los bordes: el plano se funde con la tarjeta */
 .mapa-caja::after{content:"";position:absolute;inset:0;z-index:450;pointer-events:none;border-radius:inherit;
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tinta) 6%,transparent),inset 0 0 60px -10px color-mix(in srgb,var(--papel) 70%,transparent)}
@@ -23,7 +23,7 @@
   border:1px solid color-mix(in srgb,var(--tinta) 14%,transparent);border-radius:99px;padding:3px 10px 3px 3px;font-weight:650;font-size:13px;letter-spacing:-.01em;white-space:nowrap;
   box-shadow:var(--filo),0 6px 18px -6px rgba(0,0,0,.55);transition:transform .35s var(--rebote),background .2s,color .2s,border-color .2s,box-shadow .3s;
   animation:pinCae .7s var(--sal) both;animation-delay:calc(var(--i,0) * 35ms)}
-:root[data-theme="light"] .mapa-caja .pin-cuerpo{background:color-mix(in srgb,#fff 92%,transparent);box-shadow:0 1px 2px rgba(13,18,16,.1),0 6px 16px -6px rgba(13,18,16,.3)}
+:root:not([data-theme="dark"]) .mapa-caja .pin-cuerpo{background:color-mix(in srgb,#fff 92%,transparent);box-shadow:0 1px 2px rgba(13,18,16,.1),0 6px 16px -6px rgba(13,18,16,.3)}
 .mapa-caja .pin-cuerpo i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:10px;font-weight:700;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .mapa-caja .pin:hover .pin-cuerpo,.mapa-caja .pin.foco .pin-cuerpo{background:var(--butano);color:var(--butano-t);border-color:var(--butano);transform:translate(-50%,-50%) scale(1.14);
   box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 22%,transparent),0 10px 28px -6px var(--brillo)}

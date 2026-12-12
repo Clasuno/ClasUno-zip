@@ -9,7 +9,7 @@
 .jg-luces i:nth-child(1){background:var(--k-cielo);top:-180px;left:-140px}
 .jg-luces i:nth-child(2){background:var(--k-coral);top:30%;right:-200px}
 .jg-luces i:nth-child(3){background:var(--k-sol);bottom:-260px;left:30%}
-:root[data-theme="light"] .jg-luces i{opacity:.22}
+:root:not([data-theme="dark"]) .jg-luces i{opacity:.22}
 .jg-marco{position:relative;z-index:1;display:grid;grid-template-columns:230px minmax(0,1fr);gap:34px;align-items:start}
 
 /* ---------- Uno, el guía ---------- */
@@ -35,7 +35,7 @@
 @keyframes jgEntra{from{opacity:0;transform:translateY(14px)}}
 .jg h1{font-size:clamp(30px,4.2vw,48px);letter-spacing:-.04em;line-height:1.02;margin:0 0 8px}
 .jg .kicker{color:var(--k-cielo);margin-bottom:8px}
-:root[data-theme="light"] .jg .kicker{color:#1d73b8}
+:root:not([data-theme="dark"]) .jg .kicker{color:#1d73b8}
 .jg-titulo{text-align:center;margin:6px 0 22px}
 
 /* ---------- Inicio: nombre y curso ---------- */
@@ -257,7 +257,7 @@
 .jg-hud-c small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tinta-2);line-height:1.2}
 .jg-hud-c b{font-family:var(--mono);font-size:22px;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .jg-pts b{color:var(--k-sol)}
-:root[data-theme="light"] .jg-pts b{color:#C98A00}
+:root:not([data-theme="dark"]) .jg-pts b{color:#C98A00}
 .jg-pts.sube b{animation:jgPop .3s var(--rebote)}
 .jg-combo{transition:background .25s,border-color .25s,box-shadow .25s}
 .jg-combo[data-n="2"]{border-color:var(--k-cielo);background:color-mix(in srgb,var(--k-cielo) 22%,var(--hoja))}
@@ -351,7 +351,7 @@
 .jg-marcador b{font-family:var(--mono);font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .jg-marcador .jg-m-pts{border-color:var(--k-sol);background:color-mix(in srgb,var(--k-sol) 16%,var(--hoja))}
 .jg-marcador .jg-m-pts b{font-size:28px;color:var(--k-sol)}
-:root[data-theme="light"] .jg-marcador .jg-m-pts b{color:#C98A00}
+:root:not([data-theme="dark"]) .jg-marcador .jg-m-pts b{color:#C98A00}
 .jg-marcador em{position:absolute;top:-10px;right:-6px;font-style:normal;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--k-coral);color:#fff;transform:rotate(8deg);animation:jgPop .6s var(--rebote) 1.2s both}
 .jg-vencidos{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:0 auto 6px}
 .jg-vencidos figure{margin:0;width:104px;display:flex;flex-direction:column;align-items:center;animation:jgSube .5s var(--rebote) both;animation-delay:calc(.4s + var(--n) * .15s)}

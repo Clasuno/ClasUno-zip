@@ -37,7 +37,7 @@
     sessionStorage.setItem('arrancada', '1');
     const a = document.createElement('div');
     a.className = 'arranque-app'; a.setAttribute('aria-hidden', 'true');
-    // Mismo fondo que la web (negro por defecto, blanco con el tema claro): sin salto de color al quitarla
+    // Mismo fondo que la web (blanco por defecto, negro si se ha elegido el tema oscuro): sin salto de color al quitarla
     a.style.background = 'var(--papel)'; a.style.color = 'var(--tinta)';
     a.innerHTML = `<img src="assets/marca/icono-512.png" alt="" width="96" height="96"><span>ClasUno</span>`;
     document.body.append(a);
@@ -51,7 +51,7 @@
     const c = getComputedStyle(document.body).backgroundColor;
     document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', c));
   }
-  if (html.dataset.theme) colorBarra();
+  colorBarra(); // claro por defecto; si se eligió el negro, la barra del navegador también va en negro
   new MutationObserver(() => requestAnimationFrame(colorBarra)).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
 
   // ---------- Service worker ----------

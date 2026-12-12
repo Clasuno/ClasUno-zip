@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
-<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
@@ -27,7 +27,7 @@
 .busca-ayuda:focus-within .lupa{color:var(--butano);transform:translateY(-50%) scale(1.1) rotate(-8deg)}
 .busca-ayuda input{height:64px;padding:0 64px 0 56px;font-size:18px;border-radius:var(--r-gran);border:1px solid var(--linea-2);background:color-mix(in srgb,var(--hoja) 80%,transparent);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--filo),0 24px 60px -30px color-mix(in srgb,var(--sombra-c) 90%,transparent)}
-:root[data-theme="light"] .busca-ayuda input{box-shadow:var(--sombra-alta)}
+:root:not([data-theme="dark"]) .busca-ayuda input{box-shadow:var(--sombra-alta)}
 .busca-ayuda input:focus{outline:none;border-color:color-mix(in srgb,var(--butano) 60%,var(--linea-2));box-shadow:var(--filo),0 0 0 4px color-mix(in srgb,var(--butano) 18%,transparent),0 24px 60px -24px var(--brillo)}
 .busca-ayuda input::-webkit-search-cancel-button{-webkit-appearance:none}
 .tecla{position:absolute;z-index:1;right:16px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:12.5px;color:var(--tinta-2);border:1px solid var(--linea-2);border-radius:var(--r-xs);padding:2px 8px;background:var(--papel-2);pointer-events:none;transition:opacity .2s}
