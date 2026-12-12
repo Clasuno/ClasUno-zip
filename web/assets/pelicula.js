@@ -160,7 +160,13 @@
   // Entrada y salida: la portada se aleja al bajar y, al final, la pantalla se aleja mientras sube la hoja de cierre (sin suavizar: van pegadas al scroll)
   function bordes() {
     if (portada) portada.classList.toggle('lejos', scrollY > 60); // el atajo «Ir directo a todos los apartados» solo en la primera pantalla
-    if (rejilla && !quieto) { const r = rejilla.getBoundingClientRect(); pon(portada, '--sal', r.top < 0 ? cl(-r.top / (r.height * .75)) : 0); }
+    if (rejilla && !quieto) {
+      const r = rejilla.getBoundingClientRect();
+      // En el móvil la portada (texto, buscador, cifras y foto) es más alta que la pantalla: si se apagara desde arriba,
+      // la foto ya saldría desvaída al llegar a ella. Ahí se apaga solo cuando su final (la foto) se va por arriba.
+      const alta = r.height > innerHeight * .85;
+      pon(portada, '--sal', alta ? cl((innerHeight * .35 - r.bottom) / (innerHeight * .35)) : r.top < 0 ? cl(-r.top / (r.height * .75)) : 0);
+    }
     const f = cl(1 - fin.getBoundingClientRect().top / innerHeight);
     pon(sec, '--fin', quieto ? 0 : sm(f));
   }
