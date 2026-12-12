@@ -426,7 +426,8 @@
     ojoNo: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/>'
   };
   const BARRA = {
-    visita: [['index.html', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['grupos.html', 'Grupos', 'grupos'], ['deberes.html', 'Deberes', 'ia'], ['#mas', 'Más', 'mas']],
+    // Sin cuenta, como la familia y el alumno: Mensajes en el centro (lleva a entrar y luego a tus mensajes); los grupos de estudio, en «Más»
+    visita: [['index.html', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['entrar.html?volver=panel.html%23mensajes', 'Mensajes', 'mensajes'], ['deberes.html', 'Deberes', 'ia'], ['#mas', 'Más', 'mas']],
     // Familia y alumno: Mensajes justo en el centro; Calendario y los grupos de estudio, en «Más»
     familia: [['panel.html#inicio', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['panel.html#mensajes', 'Mensajes', 'mensajes'], ['panel.html#corrector', 'Deberes', 'ia'], ['#mas', 'Más', 'mas']],
     profe: [['panel.html#inicio', 'Inicio', 'inicio'], ['panel.html#mensajes', 'Mensajes', 'mensajes'], ['panel.html#calendario', 'Calendario', 'calendario'], ['panel.html#solicitudes', 'Solicitudes', 'solicitudes'], ['#mas', 'Más', 'mas']]
@@ -434,7 +435,7 @@
   // La hoja «Más», por grupos: cada texto suelto es el título del grupo que le sigue
   const MAS = {
     visita: ['Tu cuenta', ['entrar.html', 'Entrar', 'entrar'], ['entrar.html?alta=familia', 'Crear cuenta de familia', 'persona'],
-      'Familias', ['kids.html', 'ClasUno Kids', 'persona'], ['como-se-paga.html', 'Cómo se paga', 'pagos'], ['index.html#plan', 'Plan de estudio · gratis', 'calendario'], ['juegos.html', 'Juegos de Uno · gratis', 'clases'],
+      'Familias', ['grupos.html', 'Grupos de estudio', 'grupos'], ['kids.html', 'ClasUno Kids', 'persona'], ['como-se-paga.html', 'Cómo se paga', 'pagos'], ['index.html#plan', 'Plan de estudio · gratis', 'calendario'], ['juegos.html', 'Juegos de Uno · gratis', 'clases'],
       'Profes', ['dar-clases.html', 'Quiero dar clases', 'clases'],
       'Ayuda', ['ayuda.html', 'Ayuda', 'ayuda']],
     familia: ['Tus clases', ['panel.html#calendario', 'Calendario', 'calendario'], ['panel.html#profes', 'Mis profes', 'persona'], ['panel.html#grupos', 'Mis grupos de estudio', 'grupos'], ['panel.html#informes', 'Informes de clase', 'informes'], ['panel.html#asistente', 'Seguimiento', 'seguimiento'],

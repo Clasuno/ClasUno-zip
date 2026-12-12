@@ -86,7 +86,7 @@ Lo futurista está en lo que hace, no en la decoración: nada de brillos, degrad
 **Móvil y tableta (hasta 1080 px), como una app:** `assets/comun.js` pone una barra fija abajo con iconos y quita el botón «Menú» de arriba.
 - Familia y alumno: Inicio · Buscar · Mensajes (en el centro) · Deberes · Más. Calendario y los grupos de estudio están en «Más».
 - Profe: Inicio · Mensajes · Calendario · Solicitudes (con el número de pendientes) · Más.
-- Sin cuenta: Inicio · Buscar · Grupos · Asistente · Más.
+- Sin cuenta: Inicio · Buscar · Mensajes (lleva a entrar y luego a tus mensajes) · Deberes · Más (con Grupos de estudio).
 
 «Más» abre una hoja desde abajo con el resto de secciones, tu cuenta y el tema claro/oscuro; se cierra tocando fuera, con la ✕, con Esc o arrastrándola hacia abajo. Arriba quedan el logo, la campana de avisos y tu foto (o «Entrar»). En el panel, con cuenta, desaparecen el menú lateral y el pie, y el Inicio empieza con tu foto, tu nombre, la fecha y la campana. El panel pasa el número de avisos con `U.avisos({ solicitudes, mensajes })`.
 
