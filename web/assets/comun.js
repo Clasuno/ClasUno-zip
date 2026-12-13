@@ -261,9 +261,14 @@
     const DN = { L: 'lun', M: 'mar', X: 'mié', J: 'jue', V: 'vie', S: 'sáb', D: 'dom' };
     const dias = Object.keys(DN).filter(d => (p.libre || []).some(x => x[0] === d));
     // Sellos (lo que destaca) en color; los datos prácticos, en una línea discreta con iconos
+    // La promoción de su primera clase (gratis o con descuento), bien a la vista arriba de la tarjeta, con lo que se paga.
+    // «A prueba» es lo de casi todos y «precio normal» no es promoción: esas no salen aquí (sí en su ficha).
+    const pr = window.D && D.primera ? D.primera(p) : {}, euros = n => (Number.isInteger(n) ? String(n) : n.toFixed(2)).replace('.', ',');
+    const conDto = pr.tipo === 'descuento' && p.precio ? Math.round(p.precio * pr.factor * 100) / 100 : 0;
+    const promo = pr.tipo === 'gratis' ? `<p class="tp-promo">${icono('regalo')}<span><b>Primera clase gratis</b> <span class="tp-promo-sub">Para conoceros sin pagar nada</span></span></p>`
+      : pr.tipo === 'descuento' ? `<p class="tp-promo">${icono('regalo')}<span><b>Primera clase con un ${pr.pct} % menos</b> <span class="tp-promo-sub">${conDto ? `${euros(conDto)} € en vez de <s>${p.precio} €</s>` : 'Más barata la primera vez'}</span></span></p>` : '';
     const sellos = [
       p.ranking && z && zonaRef === p.zona ? `<span class="etiqueta top" title="Entre los 3 mejor valorados de ${z.nombre} en las reseñas de los últimos 30 días">Nº ${p.ranking.puesto} en ${z.nombre} este mes</span>` : '',
-      window.D && D.primera && D.primera(p).etiqueta ? `<span class="etiqueta ok">${icono('regalo')} ${D.primera(p).etiqueta}</span>` : '',
       (p.niveles || []).includes('Primaria') ? '<span class="etiqueta kids">Kids · Primaria</span>' : '',
       p.grupos ? `<span class="etiqueta naranja">${icono('grupos')} Grupos de estudio</span>` : ''].filter(Boolean).join('');
     const datos = [
@@ -276,6 +281,7 @@
       <div class="tp-cuerpo">
         <h3 class="tp-nombre"><a class="enlace-tarjeta" href="profe.html?id=${p.id}">${p.nombre}</a></h3>
         <p class="tp-estudios">${p.estudios}${p.experiencia ? ` · ${p.experiencia} ${p.experiencia === 1 ? 'año' : 'años'} dando clase` : ''}</p>
+        ${promo}
         ${asigs.length ? `<ul class="tp-asig" aria-label="Asignaturas">${asigs.map(a => `<li style="--c:${a.c}">${iconoAsig(a.id)}${esc(a.nombre)}</li>`).join('')}</ul>` : ''}
         ${escaleraCursos(p.niveles)}
         <p class="tp-frase">${p.corta}</p>

@@ -651,6 +651,19 @@ input[type=range]{width:100%;accent-color:var(--butano)}
 .tarjeta-profe:hover .tp-ver svg.ico-txt,.tp-ver:focus-visible svg.ico-txt{transform:translateX(3px)}
 .tp-estrella{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--r-pil);background:color-mix(in srgb,var(--sol) 26%,var(--hoja));color:var(--tinta);font-variant-numeric:tabular-nums}
 .tp-estrella .estrellas{letter-spacing:0}
+/* Promoción de la primera clase (gratis o con descuento): franja dorada con el regalo, arriba de la tarjeta */
+.tp-promo{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 12px 8px 8px;border-radius:var(--r-med);overflow:hidden;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--sol) 34%,var(--hoja)),color-mix(in srgb,var(--sol) 12%,var(--hoja)));border:1px solid color-mix(in srgb,var(--sol) 70%,transparent);color:var(--tinta);font-size:14px;line-height:1.3}
+.tp-promo svg.ico-txt{width:32px;height:32px;padding:7px;flex:none;border-radius:50%;background:var(--tomate);color:#fff;stroke-width:2;box-shadow:0 6px 14px -6px color-mix(in srgb,var(--tomate) 80%,transparent)}
+.tp-promo b{font-weight:700;letter-spacing:-.01em}
+.tp-promo-sub{display:block;font-size:13px;color:var(--tinta-2)}
+.tp-promo s{opacity:.75}
+/* Un brillo que pasa de vez en cuando, para que se vea */
+.tp-promo::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,color-mix(in srgb,#fff 45%,transparent) 50%,transparent 65%);transform:translateX(-100%);animation:promoBrillo 5s var(--sal) 1.2s infinite}
+@keyframes promoBrillo{0%,70%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.tarjeta-profe:hover .tp-promo svg.ico-txt{animation:promoRegalo .6s var(--rebote)}
+@keyframes promoRegalo{40%{transform:rotate(-12deg) scale(1.12)}70%{transform:rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.tp-promo::after,.tarjeta-profe:hover .tp-promo svg.ico-txt{animation:none}}
 /* En el móvil (y en las vistas previas, con .compacta): cara, nombre, estudios y precio arriba; lo demás, a todo el ancho */
 .tarjeta-profe.compacta{grid-template-columns:54px minmax(0,1fr) auto;gap:0 12px;padding:16px}
 .tarjeta-profe.compacta .tp-foto{width:54px;height:54px;grid-row:1 / span 2;align-self:center}
