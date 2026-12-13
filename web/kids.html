@@ -71,9 +71,10 @@
 .k-clase .linea{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .k-clase .linea span{font-size:12px;font-weight:650;border-radius:var(--r-pil);padding:4px 10px;background:color-mix(in srgb,var(--c) 18%,var(--hoja));border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
 .k-clase .profe{margin-top:14px;padding-top:14px;border-top:1px solid var(--linea)}
-.k-gana{right:0;bottom:0;width:220px;background:var(--pizarra);color:var(--tiza);border-color:color-mix(in srgb,var(--tiza) 14%,transparent)}
-.k-gana p{font-size:13px;color:var(--tiza-2)}
+.k-gana{right:0;bottom:0;width:220px}
+.k-gana p{font-size:13px;color:var(--tinta-2)}
 .k-gana b{display:block;font-weight:700;font-size:44px;letter-spacing:-.05em;line-height:1.05;color:var(--k-sol);margin-top:4px;font-variant-numeric:tabular-nums}
+:root:not([data-theme="dark"]) .k-gana b{color:var(--k-menta)}
 .k-gana .barras{display:flex;align-items:flex-end;gap:5px;height:40px;margin-top:12px}
 .k-gana .barras i{flex:1;border-radius:4px 4px 2px 2px;background:var(--c);transform-origin:50% 100%}
 .js-k .k-gana .barras i{transform:scaleY(0);transition:transform .8s var(--rebote)}
@@ -112,26 +113,27 @@
 .k-ico svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .k-que h3{font-size:19px}
 .k-que p{color:var(--tinta-2);margin-top:6px;font-size:15px}
-/* Para jóvenes: bloque de pizarra con un filo de colores y confeti */
-.k-joven{position:relative;overflow:hidden;isolation:isolate;background:var(--pizarra);color:var(--tiza)}
+/* Para jóvenes: apartado con un filo de colores y una luz lila (sigue el tema claro u oscuro) */
+.k-joven{position:relative;overflow:hidden;isolation:isolate;background:var(--papel-2);color:var(--tinta)}
 .k-joven::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--k-coral),var(--k-sol),var(--k-menta),var(--k-cielo),var(--k-lila),transparent)}
 .k-joven::after{content:"";position:absolute;inset:-20% -10% auto 40%;height:80%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--k-lila) 22%,transparent),transparent);animation:respiraHalo 9s ease-in-out infinite alternate}
 .k-joven .envoltura{position:relative;z-index:1}
-.k-joven .k-titulo h2+p{color:var(--tiza-2)}
-.k-joven h2{color:var(--tiza)}
+.k-joven .k-titulo h2+p{color:var(--tinta-2)}
+.k-joven h2{color:var(--tinta)}
 .k-joven .clave{color:var(--k-sol)}
+:root:not([data-theme="dark"]) .k-joven .clave,:root:not([data-theme="dark"]) .k-joven [data-palabras].partido .clave .palabra>span{color:var(--k-coral);-webkit-text-fill-color:var(--k-coral)}
 :root[data-theme="dark"] .k-joven h2 .clave{-webkit-text-fill-color:var(--k-sol)}
 .k-joven [data-palabras].partido .clave .palabra>span{-webkit-text-fill-color:var(--k-sol)}
-:root:not([data-theme="dark"]) .k-joven [data-palabras].partido{color:var(--tiza)!important}
-.k-joven .k-logo{background:transparent;border-color:color-mix(in srgb,var(--tiza) 22%,transparent);color:var(--tiza);box-shadow:none}
+
+.k-joven .k-logo{background:transparent;border-color:color-mix(in srgb,var(--tinta) 18%,transparent);color:var(--tinta);box-shadow:none}
 .k-joven-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;margin-top:48px;align-items:start}
 .k-requisitos{display:grid;gap:12px}
-.k-req{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:var(--r);background:var(--pizarra-2);border:1px solid color-mix(in srgb,var(--tiza) 10%,transparent);
+.k-req{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:var(--r);background:var(--hoja);border:1px solid var(--linea-2);box-shadow:var(--sombra);
   transition:border-color .3s,transform .4s var(--sal),opacity .9s var(--sal),filter .9s var(--sal);transition-delay:0s,0s,var(--retraso,0s),var(--retraso,0s)}
 .k-req:hover{border-color:color-mix(in srgb,var(--c) 50%,transparent);transform:translateX(4px)}
 .k-req .ck{flex:none;width:30px;height:30px;border-radius:var(--r-peq);background:var(--c);color:var(--k-tinta);display:grid;place-items:center;font-weight:800;font-size:15px;transform:rotate(-6deg);box-shadow:0 6px 16px -6px var(--c)}
-.k-req b{display:block;color:var(--tiza);font-size:16px}
-.k-req p{color:var(--tiza-2);font-size:14.5px;margin-top:2px}
+.k-req b{display:block;color:var(--tinta);font-size:16px}
+.k-req p{color:var(--tinta-2);font-size:14.5px;margin-top:2px}
 .k-calc{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,var(--hoja-2),var(--hoja));color:var(--tinta);border:1px solid var(--linea-2);border-radius:26px;padding:28px;box-shadow:var(--filo),0 30px 60px -30px color-mix(in srgb,var(--sombra-c) 70%,transparent)}
 .k-calc::after{content:"";position:absolute;right:-25%;top:-35%;width:75%;height:75%;z-index:-1;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--k-sol) 22%,transparent),transparent)}
 .k-calc label.campo>span{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14.5px;color:var(--tinta-2);font-weight:500}

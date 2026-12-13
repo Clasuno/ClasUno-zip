@@ -583,6 +583,9 @@ input[type=range]{width:100%;accent-color:var(--butano)}
 /* ---------- Tarjetas ---------- */
 /* Tarjeta: superficie apenas más clara que el negro, filo de luz arriba y un foco que sigue al ratón (movimiento.js pone --mx/--my) */
 .hoja{position:relative;background:linear-gradient(180deg,var(--hoja-2),var(--hoja));border:1px solid var(--linea);border-radius:var(--r);box-shadow:var(--sombra)}
+/* Tarjetas que son enlace: se levantan un poco al pasar el ratón, como en la portada */
+a.hoja{transition:transform .35s var(--sal),box-shadow .35s,border-color .3s}
+@media (hover:hover){a.hoja:hover{transform:translateY(-3px);box-shadow:var(--sombra-alta);border-color:color-mix(in srgb,var(--butano) 30%,var(--linea-2))}}
 .hoja.foco-raton,.tarjeta-profe{--mx:50%;--my:-200px}
 .foco-raton::before{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:0;opacity:0;transition:opacity .4s;
   background:radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--butano) 13%,transparent),transparent 60%)}
@@ -880,11 +883,8 @@ label.interruptor input:focus-visible,.interruptor-aj input:focus-visible,button
 .esqueleto-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
 .esqueleto-tiles i{height:96px;border-radius:var(--r);width:auto!important}
 @keyframes brilloCarga{from{background-position:150% 0}to{background-position:-50% 0}}
-.seccion.tinta{background:radial-gradient(80% 60% at 50% 0%,color-mix(in srgb,var(--butano) 9%,var(--pizarra)),var(--pizarra) 70%);color:var(--tiza);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
-.seccion.tinta .suave{color:var(--tiza-2)}
-.seccion.tinta .clave{color:var(--tiza-menta)}
-.seccion.tinta .hoja{color:var(--tinta)}
-.seccion.tinta .hoja .suave{color:var(--tinta-2)}
+/* Apartado destacado: sigue el tema (ya no es un bloque negro fijo), con una luz verde suave arriba */
+.seccion.tinta{background:radial-gradient(70% 55% at 50% 0%,color-mix(in srgb,var(--butano) 10%,transparent),transparent 72%),var(--papel-2);color:var(--tinta);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
 .regla{border:0;border-top:1px solid var(--linea);margin:0}
 .foto{border-radius:var(--r);overflow:hidden;background:var(--papel-2)}
 .foto img{width:100%;height:100%;object-fit:cover}
@@ -1491,7 +1491,7 @@ body::after{content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;o
 /* Palabras que suben */
 /* Al partirlo, el degradado del titular pasa a cada palabra (si no, el texto quedaría transparente) */
 :root [data-palabras].partido{background:none!important;color:var(--tinta)!important;-webkit-text-fill-color:currentColor}
-:root .seccion.tinta [data-palabras].partido{color:var(--tiza)!important}
+
 :root[data-theme="dark"] [data-palabras].partido .palabra>span{background:linear-gradient(180deg,#fff 30%,#AEB8B3 130%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 :root [data-palabras].partido .clave .palabra>span{background:none;-webkit-text-fill-color:var(--butano)}
 .palabra{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
