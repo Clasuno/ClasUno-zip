@@ -267,25 +267,33 @@
     const conDto = pr.tipo === 'descuento' && p.precio ? Math.round(p.precio * pr.factor * 100) / 100 : 0;
     const promo = pr.tipo === 'gratis' ? `<p class="tp-promo">${icono('regalo')}<span><b>Primera clase gratis</b> <span class="tp-promo-sub">Para conoceros sin pagar nada</span></span></p>`
       : pr.tipo === 'descuento' ? `<p class="tp-promo">${icono('regalo')}<span><b>Primera clase con un ${pr.pct} % menos</b> <span class="tp-promo-sub">${conDto ? `${euros(conDto)} € en vez de <s>${p.precio} €</s>` : 'Más barata la primera vez'}</span></span></p>` : '';
+    // Logros (objetivos cumplidos): van junto al nombre como un plus, no mezclados con los datos prácticos
+    const rapido = p.respondeMin != null ? p.respondeMin < 120 : /^(1 h|menos de una hora|una o dos horas)$/.test(p.responde || '');
+    const logros = [
+      p.ranking && z && zonaRef === p.zona ? `<li class="tp-logro oro" title="Entre los 3 mejor valorados de ${z.nombre} en las reseñas de los últimos 30 días">${icono('trofeo')}<span>Nº ${p.ranking.puesto} en ${z.nombre} este mes</span></li>` : '',
+      p.responde && rapido ? `<li class="tp-logro" title="Lo que suele tardar en contestar">${icono('rayo')}<span>Responde en ${p.responde}</span></li>` : ''].filter(Boolean).join('');
     const sellos = [
-      p.ranking && z && zonaRef === p.zona ? `<span class="etiqueta top" title="Entre los 3 mejor valorados de ${z.nombre} en las reseñas de los últimos 30 días">Nº ${p.ranking.puesto} en ${z.nombre} este mes</span>` : '',
       (p.niveles || []).includes('Primaria') ? '<span class="etiqueta kids">Kids · Primaria</span>' : '',
       p.grupos ? `<span class="etiqueta naranja">${icono('grupos')} Grupos de estudio</span>` : ''].filter(Boolean).join('');
+    // Ficha práctica: dónde, cómo y cuándo, en filas con su nombre; los días, en una tira como la de los cursos
+    const fila = (ic, nom, val, extra = '') => `<div class="tp-fila"${extra}><dt>${icono(ic)}${nom}</dt><dd>${val}</dd></div>`;
+    const tiraDias = `<ol class="tp-dias" aria-label="Días con huecos: ${dias.map(d => DN[d]).join(', ')}">${Object.keys(DN).map(d => `<li class="${dias.includes(d) ? 'si' : ''}" aria-hidden="true">${d}</li>`).join('')}</ol>`;
     const datos = [
-      z ? `<li>${icono('pin')} ${lugar}</li>` : '',
-      `<li>${icono(p.modo === 'online' ? 'portatil' : 'persona')} ${modoTxt(p.modo)}</li>`,
-      p.completo ? `<li>${icono('calendario')} Sin huecos ahora</li>` : dias.length ? `<li title="Días con huecos libres en su horario">${icono('calendario')} Huecos: ${dias.map(d => DN[d]).join(' · ')}</li>` : '',
-      p.responde ? `<li title="Lo que suele tardar en contestar">${icono('mensajes')} Responde en ${p.responde}</li>` : ''].filter(Boolean).join('');
+      z ? fila('pin', 'Dónde', lugar) : '',
+      fila(p.modo === 'online' ? 'portatil' : 'persona', 'Clases', modoTxt(p.modo)),
+      p.completo ? fila('calendario', 'Huecos', 'Sin huecos ahora') : dias.length ? fila('calendario', 'Huecos', tiraDias, ' title="Días con huecos libres en su horario"') : '',
+      p.responde && !rapido ? fila('mensajes', 'Contesta', `en ${p.responde}`) : ''].filter(Boolean).join('');
     return `<article class="hoja tarjeta-profe${compacta ? ' compacta' : ''}" data-id="${p.id}">
       <span class="tp-foto" style="--c1:${colorProfe(p)}">${cara(p)}</span>
       <div class="tp-cuerpo">
         <h3 class="tp-nombre"><a class="enlace-tarjeta" href="profe.html?id=${p.id}">${p.nombre}</a></h3>
         <p class="tp-estudios">${p.estudios}${p.experiencia ? ` · ${p.experiencia} ${p.experiencia === 1 ? 'año' : 'años'} dando clase` : ''}</p>
+        ${logros ? `<ul class="tp-logros" aria-label="Logros">${logros}</ul>` : ''}
         ${promo}
         ${asigs.length ? `<ul class="tp-asig" aria-label="Asignaturas">${asigs.map(a => `<li style="--c:${a.c}">${iconoAsig(a.id)}${esc(a.nombre)}</li>`).join('')}</ul>` : ''}
         ${escaleraCursos(p.niveles)}
         <p class="tp-frase">${p.corta}</p>
-        <ul class="tp-datos">${datos}</ul>
+        <dl class="tp-ficha">${datos}</dl>
         ${sellos ? `<p class="tp-sellos">${sellos}</p>` : ''}
         <p class="acciones-tarjeta">
           <a class="boton peq tp-ver" href="profe.html?id=${p.id}">Ver perfil ${icono('flecha')}</a>
@@ -433,6 +441,8 @@
     video: '<rect x="3.5" y="6.5" width="12" height="11" rx="2"/><path d="m15.5 10.5 5-3v9l-5-3z"/>',
     ojo: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     ojoNo: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/>',
+    rayo: '<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
+    trofeo: '<path d="M7 4h10v4.5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3.5 3.5 0 0 0 3.5 3.5M17 6h3v1a3.5 3.5 0 0 1-3.5 3.5M12 13.5V17M8.5 20.5h7l-.7-3.5H9.2z"/>',
     estrella: '<path d="m12 3.8 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z"/>',
     corazon: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
     reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
