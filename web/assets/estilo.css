@@ -120,13 +120,13 @@ p{margin:0}
 .cab .envoltura{display:flex;align-items:center;gap:28px;height:64px}
 .logo{display:flex;align-items:center;gap:9px;text-decoration:none;flex:none;color:var(--tinta);border-radius:var(--r-xs)}
 .logo svg{height:20px;width:auto;margin-top:2px}
-.logo-icono{width:28px;height:28px;border-radius:var(--r-xs);flex:none}
+.logo-icono,.logo svg.logo-icono{width:28px;height:28px;margin-top:0;border-radius:var(--r-xs);flex:none;display:block}
 /* En oscuro, el cuadro negro del icono lleva un filo fino para que no se pierda en el fondo */
 :root[data-theme="dark"] .logo-icono{box-shadow:0 0 0 1px rgba(255,255,255,.16)}
 .logo .punto-logo{fill:var(--tomate)}
 
 .pie .logo svg{height:22px}
-.pie .logo-icono{width:32px;height:32px;border-radius:var(--r-xs)}
+.pie .logo-icono,.pie .logo svg.logo-icono{width:32px;height:32px;border-radius:var(--r-xs)}
 .nav{display:flex;gap:2px;flex:1;align-items:center;min-width:0}
 .nav a{text-decoration:none;font-weight:500;font-size:15px;letter-spacing:-.006em;padding:7px 11px;border-radius:var(--r-xs);color:var(--tinta-2);white-space:nowrap;transition:color .15s,background .15s}
 .nav a:not(.boton):hover{color:var(--tinta);background:var(--papel-2)}
