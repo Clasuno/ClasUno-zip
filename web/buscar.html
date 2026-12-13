@@ -64,6 +64,9 @@ main{overflow-x:clip}
 .atajos button[aria-pressed="true"] .at-ico,:root:not([data-theme="dark"]) .atajos button[aria-pressed="true"] .at-ico{background:var(--c);color:#fff}
 .atajos button[aria-pressed="true"] .at-n{background:var(--c);color:#fff}
 .atajos button.cero:not([aria-pressed="true"]){opacity:.55}
+/* «Con promoción», el primero: dorado con el regalo, como la franja de las tarjetas */
+.atajos .at-promo{--c:var(--tomate);background:linear-gradient(100deg,color-mix(in srgb,var(--sol) 34%,var(--hoja)),color-mix(in srgb,var(--sol) 12%,var(--hoja)));border-color:color-mix(in srgb,var(--sol) 70%,transparent)}
+.atajos .at-promo .at-ico,:root:not([data-theme="dark"]) .atajos .at-promo .at-ico{background:var(--tomate);color:#fff}
 .selector button svg.ico-txt{width:16px;height:16px;flex:none;stroke-width:2;vertical-align:-3px}
 .mas-filtros-btn svg.ico-txt{width:17px;height:17px;stroke-width:2}
 /* Pegada arriba al bajar: cristal oscuro y un filo */
@@ -279,6 +282,7 @@ body.con-comparar .cambiar-vista{bottom:88px}
         <div class="selector" id="modo" role="group" aria-label="Clase"><button type="button" aria-pressed="true" data-m="">Todas</button><button type="button" aria-pressed="false" data-m="presencial">En persona</button><button type="button" aria-pressed="false" data-m="online">Online</button></div>
       </div>
       <div class="interruptores">
+        <label class="interruptor"><input type="checkbox" id="soloPromo"> Con promoción en la 1ª clase</label>
         <label class="interruptor"><input type="checkbox" id="soloGrupos"> Hace grupos de estudio</label>
         <label class="interruptor"><input type="checkbox" id="soloFavs"> Solo mis guardados</label>
       </div>
@@ -323,7 +327,7 @@ body.con-comparar .cambiar-vista{bottom:88px}
 document.querySelectorAll('#modo [data-m]').forEach(b => { const n = { presencial: 'persona', online: 'portatil' }[b.dataset.m]; if (n) b.insertAdjacentHTML('afterbegin', U.icono(n) + ' '); });
 D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s);
-  const f = { texto: '', nivel: '', zona: D.zona(U.param('zona')) ? U.param('zona') : '', precio: +U.param('precio') >= 10 && +U.param('precio') < 30 ? +U.param('precio') : 30, modo: ['online', 'presencial'].includes(U.param('modo')) ? U.param('modo') : '', asig: D.asig(U.param('asig')) ? U.param('asig') : '', /* una asignatura que no existe no rompe la búsqueda */ grupos: false, favs: U.param('favs') === '1', orden: ['nota', 'precio', 'clases'].includes(U.param('orden')) ? U.param('orden') : 'cerca', dias: [] };
+  const f = { texto: '', nivel: '', zona: D.zona(U.param('zona')) ? U.param('zona') : '', precio: +U.param('precio') >= 10 && +U.param('precio') < 30 ? +U.param('precio') : 30, modo: ['online', 'presencial'].includes(U.param('modo')) ? U.param('modo') : '', asig: D.asig(U.param('asig')) ? U.param('asig') : '', /* una asignatura que no existe no rompe la búsqueda */ grupos: false, promo: U.param('promo') === '1', favs: U.param('favs') === '1', orden: ['nota', 'precio', 'clases'].includes(U.param('orden')) ? U.param('orden') : 'cerca', dias: [] };
   const quieto = !!(window.MOV && MOV.quieto) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   D.ASIG.forEach(a => $('#asig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`));
@@ -332,7 +336,7 @@ D.listo.then(() => {
   $('#zona').value = f.zona;
   const CZ = U.enlazarCiudad($('#ciudad'), $('#zona'), { vacia: c => 'Toda ' + c.nombre, ciudad: U.param('ciudad') });
   f.ciudad = CZ.ciudad();
-  $('#asig').value = f.asig; $('#soloFavs').checked = f.favs; $('#precio').value = f.precio; $('#orden').value = f.orden;
+  $('#asig').value = f.asig; $('#soloFavs').checked = f.favs; $('#soloPromo').checked = f.promo; $('#precio').value = f.precio; $('#orden').value = f.orden;
   // Desde dónde se mide «Más cerca» y los km: la zona elegida; si no, su ubicación (si está en esta ciudad) o el centro de la ciudad
   const desde = () => { if (f.zona) return f.zona; const u = U.miUbicacion(); if (u && U.ciudadDeRef(u) === f.ciudad) return u; const z = U.miZona(); return z && D.zona(z).ciudad === f.ciudad ? z : D.ciudad(f.ciudad); };
   const lejos = p => p.zona && D.zona(p.zona) && D.zona(p.zona).ciudad !== f.ciudad;
@@ -353,9 +357,9 @@ D.listo.then(() => {
   };
   // «Quitar filtros» solo se ve si hay alguno puesto
   function resumenFiltros() {
-    $('#limpiar').hidden = !(f.precio < 30 || f.modo || f.grupos || f.favs || f.asig || f.nivel || f.zona || f.texto);
+    $('#limpiar').hidden = !(f.precio < 30 || f.modo || f.grupos || f.promo || f.favs || f.asig || f.nivel || f.zona || f.texto);
     // Cuántos de los filtros plegados (en el móvil) están puestos
-    const n = (f.precio < 30) + !!f.modo + f.grupos + f.favs;
+    const n = (f.precio < 30) + !!f.modo + f.grupos + f.promo + f.favs;
     $('#nMas').hidden = !n; $('#nMas').textContent = n;
   }
   $('#verMas').onclick = () => { const a = $('#panelMas').classList.toggle('abierto'); $('#verMas').setAttribute('aria-expanded', a); };
@@ -371,6 +375,7 @@ D.listo.then(() => {
     }
   });
 
+  const conPromo = p => ['gratis', 'descuento'].includes(D.primera(p).tipo);
   const normal = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const cumple = p => {
     if (f.asig && !p.asig.includes(f.asig)) return false;
@@ -379,6 +384,8 @@ D.listo.then(() => {
     if (f.modo === 'presencial' && p.modo === 'online') return false;
     if (f.modo === 'online' && p.modo === 'presencial') return false;
     if (f.grupos && !p.grupos) return false;
+    // Con promoción: la primera clase gratis o con descuento (la que elige cada profe)
+    if (f.promo && !conPromo(p)) return false;
     if (f.favs && !U.favs().includes(p.id)) return false;
     if (f.texto) {
       const t = normal([p.nombre, p.estudios, p.corta, p.bio, p.asig.map(a => D.asig(a).nombre).join(' ')].join(' '));
@@ -393,7 +400,8 @@ D.listo.then(() => {
   };
 
   // Asignaturas a un toque: al pulsar una se busca solo esa (otra vez, se quita). El número: cuántos profes salen con los demás filtros.
-  $('#atajos').innerHTML = D.ASIG.map(a => `<button type="button" data-asig="${a.id}" aria-pressed="false" style="--c:${U.esc(a.c)}"><span class="at-ico">${U.iconoAsig(a.id)}</span><span class="at-txt">${U.esc(a.nombre)}</span><small class="at-n"></small></button>`).join('');
+  // Delante de todo, «Con promoción» (primera clase gratis o con descuento): lo mismo que la casilla de «Más filtros»
+  $('#atajos').innerHTML = `<button type="button" class="at-promo" data-promo aria-pressed="false"><span class="at-ico">${U.icono('regalo')}</span><span class="at-txt">Con promoción</span><small class="at-n"></small></button>` + D.ASIG.map(a => `<button type="button" data-asig="${a.id}" aria-pressed="false" style="--c:${U.esc(a.c)}"><span class="at-ico">${U.iconoAsig(a.id)}</span><span class="at-txt">${U.esc(a.nombre)}</span><small class="at-n"></small></button>`).join('');
   let asigAntes = null;
   function atajos() {
     const elegida = f.asig, caja = $('#atajos');
@@ -404,12 +412,18 @@ D.listo.then(() => {
       b.setAttribute('aria-label', `${D.asig(b.dataset.asig).nombre}: ${n} ${n === 1 ? 'profe' : 'profes'}`);
     });
     f.asig = elegida;
+    const bp = caja.querySelector('[data-promo]'), conP = f.promo; f.promo = true;
+    const np = D.PROFES.filter(cumple).length; f.promo = conP;
+    bp.querySelector('.at-n').textContent = np; bp.classList.toggle('cero', !np); bp.setAttribute('aria-pressed', conP);
+    bp.setAttribute('aria-label', `Con promoción en la primera clase: ${np} ${np === 1 ? 'profe' : 'profes'}`);
     // En el móvil la fila se desliza: la elegida, a la vista
     const b = elegida && caja.querySelector(`[data-asig="${elegida}"]`);
     if (b && elegida !== asigAntes && caja.scrollWidth > caja.clientWidth) caja.scrollTo({ left: caja.scrollLeft + b.getBoundingClientRect().left - caja.getBoundingClientRect().left - (caja.clientWidth - b.offsetWidth) / 2, behavior: quieto || asigAntes == null ? 'auto' : 'smooth' });
     asigAntes = elegida;
   }
-  $('#atajos').onclick = e => { const b = e.target.closest('[data-asig]'); if (!b) return; f.asig = f.asig === b.dataset.asig ? '' : b.dataset.asig; $('#asig').value = f.asig; pintar(); };
+  $('#atajos').onclick = e => {
+    if (e.target.closest('[data-promo]')) { f.promo = !f.promo; $('#soloPromo').checked = f.promo; pintar(); return; }
+    const b = e.target.closest('[data-asig]'); if (!b) return; f.asig = f.asig === b.dataset.asig ? '' : b.dataset.asig; $('#asig').value = f.asig; pintar(); };
 
   // Título con el número de profes: el número corre del anterior al nuevo
   let nAntes = null, tNum = 0, tFin = 0;
@@ -438,6 +452,7 @@ D.listo.then(() => {
     if (f.precio < 30) l.push(['precio', 'Hasta ' + f.precio + ' €']);
     if (f.modo) l.push(['modo', MODO_TXT[f.modo]]);
     if (f.grupos) l.push(['grupos', 'Hace grupos']);
+    if (f.promo) l.push(['promo', 'Con promoción']);
     if (f.favs) l.push(['favs', 'Solo guardados']);
     return l;
   }
@@ -449,6 +464,7 @@ D.listo.then(() => {
     if (k === 'precio') { f.precio = 30; $('#precio').value = 30; precioTxt(); }
     if (k === 'modo') { f.modo = ''; $('#modo').querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', i === 0)); }
     if (k === 'grupos') { f.grupos = false; $('#soloGrupos').checked = false; }
+    if (k === 'promo') { f.promo = false; $('#soloPromo').checked = false; }
     if (k === 'favs') { f.favs = false; $('#soloFavs').checked = false; }
     pintar(k === 'zona');
   }
@@ -531,7 +547,7 @@ D.listo.then(() => {
     });
     const qs = new URLSearchParams(); if (f.asig) qs.set('asig', f.asig); if (f.zona) qs.set('zona', f.zona); else qs.set('ciudad', f.ciudad); if (f.modo) qs.set('modo', f.modo);
     // También el curso, el precio y el orden: al volver de un perfil o al compartir el enlace, sale igual
-    if (f.nivel) qs.set('nivel', f.nivel); if (f.precio < 30) qs.set('precio', f.precio); if (f.orden !== 'cerca') qs.set('orden', f.orden);
+    if (f.nivel) qs.set('nivel', f.nivel); if (f.precio < 30) qs.set('precio', f.precio); if (f.orden !== 'cerca') qs.set('orden', f.orden); if (f.promo) qs.set('promo', '1');
     history.replaceState(null, '', 'buscar.html' + (qs.toString() ? '?' + qs : ''));
     resumenFiltros(); atajos();
     // Filtros puestos, encima de la lista: se quitan de uno en uno (sin resultados, ya salen dentro del aviso)
@@ -619,14 +635,15 @@ D.listo.then(() => {
   $('#precio').oninput = e => { f.precio = +e.target.value; precioTxt(); pintar(); };
   $('#orden').onchange = e => { f.orden = e.target.value; pintar(); };
   $('#soloGrupos').onchange = e => { f.grupos = e.target.checked; pintar(); };
+  $('#soloPromo').onchange = e => { f.promo = e.target.checked; pintar(); };
   $('#soloFavs').onchange = e => { f.favs = e.target.checked; pintar(); };
   if (f.modo) $('#modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === f.modo));
   $('#modo').onclick = e => { const b = e.target.closest('button'); if (!b) return; f.modo = b.dataset.m; $('#modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); pintar(); };
   $('#limpiar').onclick = () => {
-    Object.assign(f, { texto: '', nivel: '', zona: '', precio: 30, modo: '', asig: '', grupos: false, favs: false });
+    Object.assign(f, { texto: '', nivel: '', zona: '', precio: 30, modo: '', asig: '', grupos: false, promo: false, favs: false });
     $('#textoIA').value = ''; $('#entendidoIA').hidden = true;
     $('#asig').value = ''; $('#nivel').value = ''; $('#zona').value = ''; $('#precio').value = 30; precioTxt();
-    $('#soloGrupos').checked = false; $('#soloFavs').checked = false;
+    $('#soloGrupos').checked = false; $('#soloPromo').checked = false; $('#soloFavs').checked = false;
     $('#modo').querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', i === 0));
     pintar(true);
   };
