@@ -1491,7 +1491,7 @@ body::after{content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;o
 /* Palabras que suben */
 /* Al partirlo, el degradado del titular pasa a cada palabra (si no, el texto quedaría transparente) */
 :root [data-palabras].partido{background:none!important;color:var(--tinta)!important;-webkit-text-fill-color:currentColor}
-:root .seccion.tinta [data-palabras].partido,:root .oscura [data-palabras].partido{color:var(--tiza)!important}
+:root .seccion.tinta [data-palabras].partido{color:var(--tiza)!important}
 :root[data-theme="dark"] [data-palabras].partido .palabra>span{background:linear-gradient(180deg,#fff 30%,#AEB8B3 130%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 :root [data-palabras].partido .clave .palabra>span{background:none;-webkit-text-fill-color:var(--butano)}
 .palabra{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}

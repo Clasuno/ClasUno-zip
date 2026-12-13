@@ -494,30 +494,64 @@ main{overflow-x:clip}
 .js-anim #pCal.vista .pl-dia{animation:aparecePlan .55s both var(--sal);animation-delay:calc(var(--n,0) * 22ms)}
 @keyframes aparecePlan{from{opacity:0;transform:translateY(14px) scale(.96)}}
 
-/* ---------- 7. Resumen de voz: la sección más oscura, con un brillo verde ---------- */
-.oscura{position:relative;background:radial-gradient(60% 70% at 85% 10%,rgba(61,213,152,.13),transparent 70%),radial-gradient(50% 50% at 0% 100%,rgba(61,213,152,.06),transparent 70%),var(--pizarra);color:var(--tiza);isolation:isolate;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
-.oscura .suave,.oscura .entradilla{color:var(--tiza-2)}
-.oscura .kicker,.oscura .clave,.oscura .numero-f{color:var(--tiza-menta)}
-.oscura .k-num{color:var(--tiza-2);border-color:rgba(241,243,242,.18)}
-.oscura [data-palabras].partido{color:var(--tiza)!important}
-.oscura .hoja{color:var(--tinta)}
-.oscura .hoja .numero-f{color:var(--butano)}
-.tarjeta-osc{position:relative;background:linear-gradient(180deg,rgba(241,243,242,.05),rgba(241,243,242,.02));border:1px solid rgba(241,243,242,.1);border-radius:var(--r);padding:26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
-.reproductor{display:flex;gap:16px;align-items:center;margin-top:18px}
-.play{position:relative;width:56px;height:56px;border-radius:50%;border:0;background:var(--tiza);color:var(--pizarra);font-size:17px;flex:none;transition:transform .3s var(--rebote),box-shadow .3s;box-shadow:0 0 0 0 rgba(143,221,184,.5),0 10px 30px -10px rgba(143,221,184,.5)}
+/* ---------- 7. Resumen de voz: a la izquierda, la nota de voz del profe; a la derecha, el iPhone de la familia donde llega el resumen ---------- */
+.voz-rej{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(32px,5vw,72px);align-items:center;margin-top:clamp(36px,4vw,52px)}
+.voz-tarjeta{padding:clamp(22px,2.4vw,30px)}
+.voz-quien{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.voz-quien .ip-ava{font-size:12px;width:44px;height:44px}
+.voz-quien b{display:block;font-size:16px;letter-spacing:-.01em}
+.voz-quien small{display:flex;align-items:center;gap:6px;color:var(--tinta-2);font-size:13.5px}
+.voz-quien small::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--tomate);animation:late-punto 1.8s ease-out infinite}
+.reproductor{display:flex;gap:16px;align-items:center;margin-top:18px;padding:12px 16px 12px 12px;border-radius:var(--r-pil);background:var(--papel-2);border:1px solid var(--linea)}
+.play{position:relative;width:52px;height:52px;border-radius:50%;border:0;background:var(--tinta);color:var(--papel);font-size:16px;flex:none;transition:transform .3s var(--rebote),background .3s}
 .play:hover{transform:scale(1.07)}
 .play:active{transform:scale(.94)}
 .play:not(.sonando){animation:llamaPlay 2.6s ease-out 1s infinite}
-.play.sonando{background:var(--tiza-menta);animation:sonandoPlay 1.2s ease-out infinite}
-@keyframes llamaPlay{0%{box-shadow:0 0 0 0 rgba(241,243,242,.35)}70%,100%{box-shadow:0 0 0 16px rgba(241,243,242,0)}}
-@keyframes sonandoPlay{0%{box-shadow:0 0 0 0 rgba(143,221,184,.55)}100%{box-shadow:0 0 0 18px rgba(143,221,184,0)}}
-.ondas{flex:1;display:flex;align-items:center;gap:3px;height:48px}
-.ondas i{flex:1;background:rgba(241,243,242,.18);border-radius:var(--r-peq);transition:background .2s,box-shadow .2s}
-.ondas i.on{background:var(--tiza-menta);box-shadow:0 0 8px rgba(143,221,184,.45)}
+.play.sonando{background:var(--butano);color:var(--butano-t);animation:sonandoPlay 1.2s ease-out infinite}
+:root:not([data-theme="dark"]) .play.sonando{color:#fff}
+@keyframes llamaPlay{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--tinta) 30%,transparent)}70%,100%{box-shadow:0 0 0 14px transparent}}
+@keyframes sonandoPlay{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--butano) 55%,transparent)}100%{box-shadow:0 0 0 16px transparent}}
+.voz-dura{font-family:var(--mono);font-size:13px;color:var(--tinta-2)}
+.ondas{flex:1;display:flex;align-items:center;gap:3px;height:42px}
+.ondas i{flex:1;background:color-mix(in srgb,var(--tinta) 16%,transparent);border-radius:var(--r-peq);transition:background .2s}
+.ondas i.on{background:var(--butano)}
 .js-anim .ondas:not(.vista) i{animation-play-state:paused}
 .js-anim .ondas i{animation:ola .8s var(--sal) both;animation-delay:calc(var(--n,0) * 12ms)}
 @keyframes ola{from{transform:scaleY(.06)}}
-.transcripcion{margin-top:20px;font-size:16.5px;line-height:1.6;color:var(--tiza);min-height:100px}
+.transcripcion{margin-top:18px;font-size:16.5px;line-height:1.6;color:var(--tinta);min-height:104px}
+/* Tres pasos, como en las páginas de Apple: número grande y una línea */
+.voz-pasos{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:vp}
+.voz-pasos li{counter-increment:vp;padding-top:14px;border-top:1px solid var(--linea-2);font-size:14px;line-height:1.45;color:var(--tinta-2)}
+.voz-pasos li::before{content:"0" counter(vp);display:block;font-family:var(--mono);font-size:12px;color:var(--butano);margin-bottom:6px}
+.voz-pasos b{display:block;color:var(--tinta);font-size:15px;margin-bottom:2px}
+/* El iPhone de la familia: se levanta al bajar; al acabar la nota, baja el aviso y se escribe el resumen */
+.voz-movil{position:relative;isolation:isolate;display:grid;justify-items:center;gap:18px}
+.voz-movil::before{content:"";position:absolute;inset:4% 6% 14%;border-radius:50%;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--butano) 26%,transparent),transparent 80%);filter:blur(30px)}
+.voz-movil .iphone{--w:clamp(250px,23vw,300px)}
+.ip-notif{position:absolute;left:.8em;right:.8em;top:4.2em;z-index:8;display:flex;gap:.8em;align-items:center;padding:.9em 1em;border-radius:1.8em;font-size:1em;
+  background:color-mix(in srgb,var(--hoja) 82%,transparent);-webkit-backdrop-filter:blur(1.4em) saturate(1.6);backdrop-filter:blur(1.4em) saturate(1.6);border:.1em solid var(--linea-2);box-shadow:0 1em 2.4em -1em rgba(0,0,0,.4);
+  transform:translateY(-160%);opacity:0}
+.ip-notif .logo-icono{width:3em!important;height:3em!important;border-radius:.8em}
+.ip-notif b{display:flex;justify-content:space-between;font-size:1.1em}.ip-notif b span{font-weight:400;color:var(--tinta-2);font-size:.85em}
+.ip-notif small{display:block;font-size:1.05em;color:var(--tinta-2);line-height:1.3}
+.voz-movil:has(#informeIA:not(.vacio)) .ip-notif{animation:notifLlega 4.2s var(--sal) forwards}
+@keyframes notifLlega{0%{transform:translateY(-160%);opacity:0}12%,80%{transform:none;opacity:1}100%{transform:translateY(-160%);opacity:0}}
+.ip-pantalla .informe-ia{display:flex;flex-direction:column;gap:.3em}
+.ip-pantalla .informe-ia .ip-pre{margin:0}
+.ip-pantalla .informe-ia.vacio{opacity:.35;filter:saturate(0)}
+.ip-espera{display:none;font-size:1.1em;color:var(--tinta-2);text-align:center;padding:.6em;border-radius:1em;border:.1em dashed var(--linea-2)}
+.ip-pantalla:has(.informe-ia.vacio) .ip-espera{display:block}
+.ip-pantalla .tres-i{display:grid;gap:.8em;margin-top:.9em}
+.ip-pantalla .informe-ia .tres-i div{border:.1em solid var(--linea-2);border-radius:1.3em;padding:.85em 1em .9em 1.3em;background:var(--hoja);overflow:hidden;--c:var(--butano)}
+.ip-pantalla .informe-ia .tres-i div:nth-child(2){--c:var(--tomate)}.ip-pantalla .informe-ia .tres-i div:nth-child(3){--c:var(--boli)}
+.ip-pantalla .informe-ia .tres-i div::before{left:0;width:.35em;background:var(--c)}
+.ip-pantalla .informe-ia .tres-i p{margin:0;font-size:1.1em;line-height:1.35}
+.ip-pantalla .informe-ia .tres-i p:first-child{font-size:.95em;color:var(--c);font-weight:700;margin-bottom:.25em}
+.ip-pantalla #infTema{font-size:2em}
+.voz-idiomas{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-size:13.5px;color:var(--tinta-2)}
+.voz-idiomas .idiomas{margin:0}
+@media (max-width:960px){.voz-rej{grid-template-columns:1fr}.voz-pasos{grid-template-columns:1fr}}
+@media (max-width:560px){.ondas{gap:2px}.ondas i:nth-child(even){display:none}.reproductor{gap:12px}} /* en el móvil no caben 56 barras: se queda una de cada dos */
 .idiomas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
 .idiomas button{border:1px solid var(--linea-2);background:transparent;border-radius:var(--r-pil);padding:5px 12px;font-size:13px;transition:background .2s,color .2s,border-color .2s}
 .idiomas button:hover{border-color:var(--tinta-2)}
@@ -624,7 +658,6 @@ main{overflow-x:clip}
    · Separador «Gratis» (#gratis) antes de las herramientas gratuitas. */
 .k-num{background:var(--butano);color:var(--butano-t);border-color:var(--butano);font-weight:600;padding:4px 9px}
 .k-num::after{content:" / 09";opacity:.6;font-weight:500}
-.oscura .k-num{background:var(--tiza-menta);color:#04130C;border-color:var(--tiza-menta)}
 section[data-indice],#gratis{scroll-margin-top:40px}
 
 /* Los 4 pasos */
@@ -680,13 +713,13 @@ section[data-indice],#gratis{scroll-margin-top:40px}
 #asignaturas{--ac:var(--ac-azul)}
 #seguridad{--ac:var(--ac-turquesa)}
 #clases-online{--ac:var(--ac-lila)}
-#resumen{--ac:var(--tiza-menta)}
+#resumen{--ac:var(--ac-menta)}
 #precios{--ac:var(--ac-oro)}
 #corrector{--ac:var(--ac-coral)}
 #plan{--ac:var(--ac-cielo)}
 #entre-clases{--ac:var(--ac-rosa)}
-section[data-indice]:not(#resumen):not(#como-funciona):not(#que-es){--butano:var(--ac);--butano-2:color-mix(in srgb,var(--ac) 78%,#fff);--butano-claro:color-mix(in srgb,var(--ac) 15%,var(--papel));--brillo:color-mix(in srgb,var(--ac) 40%,transparent)}
-:root:not([data-theme="dark"]) section[data-indice]:not(#resumen):not(#como-funciona):not(#que-es){--butano-2:color-mix(in srgb,var(--ac) 80%,#000);--butano-claro:color-mix(in srgb,var(--ac) 10%,#fff);--brillo:color-mix(in srgb,var(--ac) 22%,transparent)}
+section[data-indice]:not(#como-funciona):not(#que-es){--butano:var(--ac);--butano-2:color-mix(in srgb,var(--ac) 78%,#fff);--butano-claro:color-mix(in srgb,var(--ac) 15%,var(--papel));--brillo:color-mix(in srgb,var(--ac) 40%,transparent)}
+:root:not([data-theme="dark"]) section[data-indice]:not(#como-funciona):not(#que-es){--butano-2:color-mix(in srgb,var(--ac) 80%,#000);--butano-claro:color-mix(in srgb,var(--ac) 10%,#fff);--brillo:color-mix(in srgb,var(--ac) 22%,transparent)}
 section[data-indice] .kicker .k-num{display:none}
 
 /* Fondo: una luz del color del apartado, que se enciende al entrar; los bordes se funden con el negro */
@@ -695,8 +728,8 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
   background:radial-gradient(55% 42% at var(--gx,82%) 16%,color-mix(in srgb,var(--ac) 15%,transparent),transparent 72%)}
 #asignaturas,#clases-online,#precios,#plan{--gx:14%}
 :root:not([data-theme="dark"]) section[data-indice]::before{opacity:.7}
-.sec-seguridad,.sec-gratis,.oscura{border-top:0!important;border-bottom:0!important}
-.sec-seguridad::after,.sec-gratis::after,.oscura::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+.sec-seguridad,.sec-gratis{border-top:0!important;border-bottom:0!important}
+.sec-seguridad::after,.sec-gratis::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(var(--papel),transparent 160px),linear-gradient(0deg,var(--papel),transparent 160px)}
 @supports (animation-timeline: view()){
   @media (prefers-reduced-motion:no-preference){
@@ -717,7 +750,6 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
 .marca-t{display:grid;justify-items:end;gap:3px;padding-bottom:.2em;text-align:right}
 .marca-t b{font-size:clamp(16px,1.5vw,20px);font-weight:650;letter-spacing:-.02em;color:var(--tinta);white-space:nowrap}
 .marca-t small{font-family:var(--mono);font-size:12px;color:var(--ac);letter-spacing:.04em}
-.oscura .marca-t b{color:var(--tiza)}
 .marca-sec.visto .marca-n,.marca-sec:not(.aparece) .marca-n{transform:none;opacity:1}
 .marca-sec.aparece{opacity:1;transform:none;filter:none}
 @media (max-width:600px){.marca-sec{grid-template-columns:auto 1fr;row-gap:12px}.marca-linea{grid-column:1/-1;grid-row:2;margin:0}.marca-t{align-self:end}}
@@ -1449,23 +1481,39 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
   </section>
 
   <!-- 05. Nota de voz → resumen -->
-  <section class="seccion oscura" id="resumen" data-indice="Resumen">
+  <section class="seccion" id="resumen" data-indice="Resumen">
     <div class="envoltura">
       <div class="sec-cab dos">
         <div><p class="kicker aparece"><span class="k-num" aria-hidden="true">05</span>Resumen de cada clase</p><h2 data-palabras>El profe habla 30 segundos. La familia recibe el resumen al momento.</h2></div>
         <div><p class="entradilla aparece" style="--retraso:.2s">Al acabar, el profe graba una nota de voz. ClasUno la convierte en un resumen claro: qué ha ido bien, qué cuesta y qué toca después. En el idioma de la familia.</p></div>
       </div>
-      <div class="funcion" data-escalonado="160">
-        <div class="tarjeta-osc">
-          <p class="numero-f">Nota de voz de Laura · 0:28</p>
-          <div class="reproductor"><button class="play" type="button" id="play" aria-label="Reproducir">▶</button><div class="ondas" id="ondas"></div></div>
-          <p class="transcripcion" id="transcripcion">Pulsa ▶ para escucharla.</p>
+      <div class="voz-rej">
+        <div>
+          <div class="hoja voz-tarjeta aparece">
+            <div class="voz-quien"><i class="ip-ava" aria-hidden="true">LM</i><div><b>Laura, la profe de Lucas</b><small>Nota de voz al acabar la clase</small></div></div>
+            <div class="reproductor"><button class="play" type="button" id="play" aria-label="Reproducir la nota de voz">▶</button><div class="ondas" id="ondas" aria-hidden="true"></div><span class="voz-dura">0:28</span></div>
+            <p class="transcripcion" id="transcripcion" aria-live="polite">Pulsa ▶ para escucharla.</p>
+          </div>
+          <ol class="voz-pasos" data-escalonado="120">
+            <li><b>Habla 30 segundos</b>Al acabar la clase, sin escribir nada.</li>
+            <li><b>ClasUno lo resume</b>Qué ha ido bien, qué cuesta y qué toca.</li>
+            <li><b>Le llega a la familia</b>Al momento y en su idioma.</li>
+          </ol>
         </div>
-        <div class="hoja panel-f informe-ia vacio" id="informeIA">
-          <div class="idiomas" id="idiomas" hidden></div>
-          <p class="numero-f" id="infCab">Resumen para la familia</p>
-          <h3 id="infTema" style="font-size:var(--t-tarjeta)">Ecuaciones de segundo grado</h3>
-          <div class="tres-i" id="infTres"></div>
+        <div class="voz-movil" data-movil-vivo>
+          <div class="iphone"><div class="ip-pantalla"><div class="ip-estado" aria-hidden="true"><b>9:41</b><span><svg viewBox="0 0 18 12"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.7 9.1a3.3 3.3 0 0 1 4.6 0zM3.6 7a6.3 6.3 0 0 1 8.8 0l1.4-1.4a8.3 8.3 0 0 0-11.6 0zM.8 4.2a10.3 10.3 0 0 1 14.4 0L16 3.4a11.5 11.5 0 0 0-16 0z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="18" height="8" rx="1.8"/><path d="M25 4.2v3.6c.8-.3 1.3-1 1.3-1.8s-.5-1.5-1.3-1.8z" opacity=".5"/></svg></span></div><i class="ip-isla" aria-hidden="true"></i>
+            <div class="ip-notif" aria-hidden="true"><img class="logo-icono" src="assets/marca/icono-192.png" alt=""><div><b>ClasUno <span>ahora</span></b><small>Laura te ha mandado el resumen de la clase de Lucas</small></div></div>
+            <div class="ip-vista activa">
+              <div class="ip-cab"><i class="ip-ava" aria-hidden="true">LM</i><div><b>Laura Martín</b><small>Clase de Lucas · hoy</small></div></div>
+              <p class="ip-espera">Esperando la nota de voz de Laura…</p>
+              <div class="informe-ia vacio" id="informeIA" aria-live="polite">
+                <p class="ip-pre" id="infCab">Resumen para la familia</p>
+                <p class="ip-titulo" id="infTema">Ecuaciones de segundo grado</p>
+                <div class="tres-i" id="infTres"></div>
+              </div>
+            </div>
+            <div class="ip-barra" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>Inicio</span><span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Buscar</span><span class="on"><svg viewBox="0 0 24 24"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5z"/></svg>Mensajes</span><span><svg viewBox="0 0 24 24"><path d="M12 4l1.8 4.7 4.7 1.8-4.7 1.8L12 17l-1.8-4.7-4.7-1.8 4.7-1.8z"/></svg>Deberes</span><span><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg>Más</span></div><i class="ip-raya" aria-hidden="true"></i></div></div>
+          <div class="voz-idiomas"><span>Léelo en:</span><div class="idiomas" id="idiomas"></div></div>
         </div>
       </div>
     </div>
