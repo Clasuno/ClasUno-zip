@@ -83,8 +83,28 @@
     raf(paso);
   }
 
+  /* ---------- iPhone de muestra (.iphone[data-pasa]): sus pantallas (.ip-vista) pasan solas, como en la app ----------
+     Solo mientras se ve en pantalla; con «reducir movimiento» se queda en la primera. data-pasa = milisegundos por pantalla. */
+  const ioMovil = new IntersectionObserver(es => es.forEach(e => { e.target.dataset.seVe = e.isIntersecting ? '1' : ''; }), { threshold: .25 });
+  function pasarPantallas(raiz) {
+    raiz.querySelectorAll('.iphone[data-pasa]:not([data-pasando])').forEach(m => {
+      m.dataset.pasando = '';
+      const vs = [...m.querySelectorAll('.ip-vista')], pestanas = [...m.querySelectorAll('.ip-barra span')];
+      if (vs.length < 2 || quieto) return;
+      let i = Math.max(0, vs.findIndex(v => v.classList.contains('activa')));
+      ioMovil.observe(m);
+      setInterval(() => {
+        if (!m.dataset.seVe || document.hidden) return;
+        const sale = vs[i]; sale.classList.remove('activa'); sale.classList.add('sale'); setTimeout(() => sale.classList.remove('sale'), 900);
+        i = (i + 1) % vs.length; vs[i].classList.add('activa');
+        const p = +vs[i].dataset.pestana; if (p >= 0) pestanas.forEach((s, k) => s.classList.toggle('on', k === p)); // la pestaña de abajo sigue a la pantalla
+      }, +m.dataset.pasa || 4200);
+    });
+  }
+
   function refrescar(raiz = document) {
     escalonar(raiz);
+    pasarPantallas(raiz);
     raiz.querySelectorAll('[data-palabras]').forEach(el => { if (!quieto) partir(el); });
     raiz.querySelectorAll('.aparece:not(.visto),[data-palabras]:not(.palabras-ver),[data-contar]:not(html):not([data-contado]),[data-descifra]:not([data-descifrado])').forEach(n => {
       if (n.hasAttribute('data-contar')) n.dataset.contado = '1';
@@ -142,9 +162,9 @@
       const c = (r.top + r.height / 2 - innerHeight / 2) * -(+n.dataset.paralaje || .15);
       n.style.translate = `0 ${c.toFixed(1)}px`;
     });
-    // Fotos que se abren al bajar (como en la web de Apple): el marco crece desde más pequeño y redondeado
-    // y la foto se va alejando hasta su sitio. --fv va de 0 (entrando por abajo) a 1 (ya bien a la vista).
-    if (!quieto) document.querySelectorAll('[data-foto-viva]').forEach(n => {
+    // iPhone que se levanta al bajar (como en la web de Apple): llega tumbado hacia atrás y se pone de pie.
+    // --fv va de 0 (entrando por abajo) a 1 (ya bien a la vista).
+    if (!quieto) document.querySelectorAll('[data-movil-vivo]').forEach(n => {
       const r = n.getBoundingClientRect(); if (r.bottom < -100 || r.top > innerHeight + 100) return;
       const v = Math.min(1, Math.max(0, (innerHeight - r.top) / (Math.min(r.height, innerHeight) * .95)));
       n.style.setProperty('--fv', (1 - Math.pow(1 - v, 3)).toFixed(3));
