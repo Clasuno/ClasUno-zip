@@ -64,9 +64,6 @@ main{overflow-x:clip}
 .atajos button[aria-pressed="true"] .at-ico,:root:not([data-theme="dark"]) .atajos button[aria-pressed="true"] .at-ico{background:var(--c);color:#fff}
 .atajos button[aria-pressed="true"] .at-n{background:var(--c);color:#fff}
 .atajos button.cero:not([aria-pressed="true"]){opacity:.55}
-/* «Con promoción», el primero: dorado con el regalo, como la franja de las tarjetas */
-.atajos .at-promo{--c:var(--tomate);background:linear-gradient(100deg,color-mix(in srgb,var(--sol) 34%,var(--hoja)),color-mix(in srgb,var(--sol) 12%,var(--hoja)));border-color:color-mix(in srgb,var(--sol) 70%,transparent)}
-.atajos .at-promo .at-ico,:root:not([data-theme="dark"]) .atajos .at-promo .at-ico{background:var(--tomate);color:#fff}
 .selector button svg.ico-txt{width:16px;height:16px;flex:none;stroke-width:2;vertical-align:-3px}
 .mas-filtros-btn svg.ico-txt{width:17px;height:17px;stroke-width:2}
 /* Pegada arriba al bajar: cristal oscuro y un filo */
@@ -400,8 +397,7 @@ D.listo.then(() => {
   };
 
   // Asignaturas a un toque: al pulsar una se busca solo esa (otra vez, se quita). El número: cuántos profes salen con los demás filtros.
-  // Delante de todo, «Con promoción» (primera clase gratis o con descuento): lo mismo que la casilla de «Más filtros»
-  $('#atajos').innerHTML = `<button type="button" class="at-promo" data-promo aria-pressed="false"><span class="at-ico">${U.icono('regalo')}</span><span class="at-txt">Con promoción</span><small class="at-n"></small></button>` + D.ASIG.map(a => `<button type="button" data-asig="${a.id}" aria-pressed="false" style="--c:${U.esc(a.c)}"><span class="at-ico">${U.iconoAsig(a.id)}</span><span class="at-txt">${U.esc(a.nombre)}</span><small class="at-n"></small></button>`).join('');
+  $('#atajos').innerHTML = D.ASIG.map(a => `<button type="button" data-asig="${a.id}" aria-pressed="false" style="--c:${U.esc(a.c)}"><span class="at-ico">${U.iconoAsig(a.id)}</span><span class="at-txt">${U.esc(a.nombre)}</span><small class="at-n"></small></button>`).join('');
   let asigAntes = null;
   function atajos() {
     const elegida = f.asig, caja = $('#atajos');
@@ -412,17 +408,12 @@ D.listo.then(() => {
       b.setAttribute('aria-label', `${D.asig(b.dataset.asig).nombre}: ${n} ${n === 1 ? 'profe' : 'profes'}`);
     });
     f.asig = elegida;
-    const bp = caja.querySelector('[data-promo]'), conP = f.promo; f.promo = true;
-    const np = D.PROFES.filter(cumple).length; f.promo = conP;
-    bp.querySelector('.at-n').textContent = np; bp.classList.toggle('cero', !np); bp.setAttribute('aria-pressed', conP);
-    bp.setAttribute('aria-label', `Con promoción en la primera clase: ${np} ${np === 1 ? 'profe' : 'profes'}`);
     // En el móvil la fila se desliza: la elegida, a la vista
     const b = elegida && caja.querySelector(`[data-asig="${elegida}"]`);
     if (b && elegida !== asigAntes && caja.scrollWidth > caja.clientWidth) caja.scrollTo({ left: caja.scrollLeft + b.getBoundingClientRect().left - caja.getBoundingClientRect().left - (caja.clientWidth - b.offsetWidth) / 2, behavior: quieto || asigAntes == null ? 'auto' : 'smooth' });
     asigAntes = elegida;
   }
   $('#atajos').onclick = e => {
-    if (e.target.closest('[data-promo]')) { f.promo = !f.promo; $('#soloPromo').checked = f.promo; pintar(); return; }
     const b = e.target.closest('[data-asig]'); if (!b) return; f.asig = f.asig === b.dataset.asig ? '' : b.dataset.asig; $('#asig').value = f.asig; pintar(); };
 
   // Título con el número de profes: el número corre del anterior al nuevo
