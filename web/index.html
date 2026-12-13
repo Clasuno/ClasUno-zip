@@ -359,26 +359,44 @@ main{overflow-x:clip}
 .numero-f{position:relative;font-size:13.5px;font-weight:600;color:var(--butano);margin-bottom:8px;display:flex;align-items:center;gap:8px}
 @media (max-width:960px){.funcion{grid-template-columns:1fr}}
 
-/* Clases online: maqueta de la sala (siempre oscura, como la sala de verdad) */
-.co-sala{margin-top:48px;border-radius:var(--r-gran);background:#0B0E0D;border:1px solid rgba(241,243,242,.12);color:var(--tiza);overflow:hidden;box-shadow:0 40px 90px -40px color-mix(in srgb,var(--sombra-c) 70%,transparent),0 0 0 1px rgba(61,213,152,.06),inset 0 1px 0 rgba(255,255,255,.06)}
+/* Clases online: la sala dentro de un portátil dibujado. Sigue el tema (clara con el tema claro, oscura con el negro), como la sala de verdad.
+   La tapa se abre al bajar (data-movil-vivo pone --fv de 0 a 1). Colores de la sala: --s-… */
+.co-sala{--s-fondo:#0B0E0D;--s-panel:#151917;--s-tile:#1B201E;--s-linea:rgba(241,243,242,.08);--s-linea-2:rgba(241,243,242,.12);--s-suave:rgba(241,243,242,.07);--s-tinta:var(--tiza);--s-tinta-2:var(--tiza-2);--s-icono:#C9D1CD;--s-verde:var(--tiza-verde)}
+:root:not([data-theme="dark"]) .co-sala{--s-fondo:#F5F7F6;--s-panel:#FFFFFF;--s-tile:#E6ECE9;--s-linea:rgba(10,24,18,.08);--s-linea-2:rgba(10,24,18,.13);--s-suave:rgba(10,24,18,.05);--s-tinta:#0E1411;--s-tinta-2:#5C6863;--s-icono:#3A4540;--s-verde:#0B8A5F}
+.co-sala{position:relative;border-radius:clamp(6px,.8vw,10px);background:var(--s-fondo);color:var(--s-tinta);overflow:hidden;transition:background .4s,color .4s}
+/* El portátil: marco negro con cámara, y la base de aluminio. La tapa se abre al bajar */
+.portatil{position:relative;max-width:1120px;margin:56px auto 0;perspective:2400px}
+.portatil-tapa{position:relative;padding:clamp(8px,1.2vw,16px);padding-top:clamp(16px,1.8vw,26px);border-radius:clamp(14px,1.8vw,26px) clamp(14px,1.8vw,26px) 4px 4px;background:#0A0B0B;
+  box-shadow:inset 0 0 0 1.5px #2E3134,0 0 0 1.5px #A9ADB1,0 50px 100px -40px color-mix(in srgb,var(--sombra-c) 75%,transparent);transform-origin:50% 100%;
+  transform:rotateX(calc((1 - var(--fv,1)) * -62deg));transform-style:preserve-3d}
+.portatil-tapa::before{content:"";position:absolute;top:clamp(6px,.75vw,10px);left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#1E2326;box-shadow:inset 0 0 0 1.5px #2D3438}
+.portatil-tapa::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.08),transparent 35%)}
+.portatil-base{position:relative;height:clamp(10px,1.3vw,18px);margin:0 -6.5%;border-radius:2px 2px clamp(10px,1.4vw,20px) clamp(10px,1.4vw,20px);
+  background:linear-gradient(180deg,#E3E5E7,#B9BDC1 55%,#8E9296);box-shadow:0 30px 40px -24px rgba(0,0,0,.45)}
+.portatil-base::before{content:"";position:absolute;left:50%;top:0;width:15%;height:45%;transform:translateX(-50%);border-radius:0 0 10px 10px;background:linear-gradient(180deg,#A6AAAE,#C9CCCF)}
+:root[data-theme="dark"] .portatil-base{background:linear-gradient(180deg,#5B5F63,#3A3D40 55%,#2A2C2E)}
+:root[data-theme="dark"] .portatil-base::before{background:linear-gradient(180deg,#2A2C2E,#4A4D50)}
+:root[data-theme="dark"] .portatil-tapa{box-shadow:inset 0 0 0 1.5px #2E3134,0 0 0 1.5px #55595D,0 50px 120px -40px #000,0 0 120px -50px color-mix(in srgb,var(--butano) 60%,transparent)}
+@media (prefers-reduced-motion:reduce){.portatil-tapa{transform:none}}
+@media (max-width:760px){.portatil{margin-top:36px}.portatil-base{margin:0 -3%}}
 .co-sala svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.co-cab{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid rgba(241,243,242,.08);font-size:13.5px;white-space:nowrap}
+.co-cab{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--s-linea);font-size:13.5px;white-space:nowrap}
 .co-cab b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
-.co-luces{display:flex;gap:6px}.co-luces i{width:10px;height:10px;border-radius:50%;background:rgba(241,243,242,.16)}
-.co-vivo{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:var(--r-pil);background:rgba(61,213,152,.12);color:var(--tiza-verde);font-weight:600;font-size:12.5px}
-.co-vivo i{width:7px;height:7px;border-radius:50%;background:var(--tiza-verde);box-shadow:0 0 0 0 rgba(61,213,152,.6);animation:coLatido 1.8s infinite}
-.co-reloj{margin-left:auto;font-family:var(--mono);color:var(--tiza-2);font-size:12.5px}
+.co-luces{display:flex;gap:6px}.co-luces i{width:10px;height:10px;border-radius:50%;background:var(--s-linea-2)}
+.co-vivo{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:var(--r-pil);background:color-mix(in srgb,var(--s-verde) 14%,transparent);color:var(--s-verde);font-weight:600;font-size:12.5px}
+.co-vivo i{width:7px;height:7px;border-radius:50%;background:var(--s-verde);box-shadow:0 0 0 0 rgba(61,213,152,.6);animation:coLatido 1.8s infinite}
+.co-reloj{margin-left:auto;font-family:var(--mono);color:var(--s-tinta-2);font-size:12.5px}
 @keyframes coLatido{70%{box-shadow:0 0 0 8px rgba(61,213,152,0)}100%{box-shadow:0 0 0 0 rgba(61,213,152,0)}}
 .co-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;padding:14px}
-.co-pizarra{background:#151917;border:1px solid rgba(241,243,242,.08);border-radius:var(--r-med);padding:8px;display:grid;gap:8px;min-width:0}
+.co-pizarra{background:var(--s-panel);border:1px solid var(--s-linea);border-radius:var(--r-med);padding:8px;display:grid;gap:8px;min-width:0}
 .co-herr{display:flex;align-items:center;gap:4px;overflow:hidden;padding:2px}
-.co-herr span{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:var(--r-peq);color:#C9D1CD}
+.co-herr span{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:var(--r-peq);color:var(--s-icono)}
 .co-herr span svg{width:18px;height:18px}
-.co-herr span.on{background:rgba(61,213,152,.16);color:var(--tiza-verde)}
-.co-herr .sep{width:1px;height:20px;background:rgba(241,243,242,.12);margin:0 6px}
+.co-herr span.on{background:color-mix(in srgb,var(--s-verde) 16%,transparent);color:var(--s-verde)}
+.co-herr .sep{width:1px;height:20px;background:var(--s-linea-2);margin:0 6px}
 .co-herr i{width:18px;height:18px;flex:none;border-radius:50%;background:var(--c);margin:0 3px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
-.co-herr i.on{box-shadow:0 0 0 2px #151917,0 0 0 4px var(--tiza-verde)}
-.co-pag{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--tiza-2);width:auto!important;padding:0 8px}
+.co-herr i.on{box-shadow:0 0 0 2px var(--s-panel),0 0 0 4px var(--s-verde)}
+.co-pag{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--s-tinta-2);width:auto!important;padding:0 8px}
 .co-hoja{position:relative;aspect-ratio:800/470;border-radius:var(--r-peq);overflow:hidden;background-color:#fff;background-image:linear-gradient(#E9EDF3 1px,transparent 1px),linear-gradient(90deg,#E9EDF3 1px,transparent 1px);background-size:4% 6.8%;background-position:-1px -1px}
 .co-tinta{position:absolute;inset:0;width:100%;height:100%}
 .co-sala .co-tinta text{stroke:none;fill:#1F2A44;font-family:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive;font-size:42px}
@@ -395,20 +413,24 @@ main{overflow-x:clip}
 .co-cursor svg{width:26px;height:26px;fill:#FFD166;stroke:#1F2A44;stroke-width:1.5;transform:scaleX(-1)}
 .co-cursor b{font-size:11px;font-weight:600;color:#fff;background:#1F2A44;padding:2px 7px;border-radius:6px 6px 6px 0;margin-bottom:22px}
 .co-videos{display:grid;gap:10px;align-content:start;min-width:0}
-.co-tile{position:relative;margin:0;aspect-ratio:13/9;border-radius:var(--r-peq);overflow:hidden;background:#1B201E;border:2px solid transparent}
-.co-tile img{width:100%;height:100%;object-fit:cover;display:block}
-.co-tile.habla{border-color:var(--tiza-verde);box-shadow:0 0 0 4px rgba(61,213,152,.18)}
-.co-tile figcaption{position:absolute;left:8px;bottom:8px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:var(--r-pil);background:rgba(0,0,0,.6);backdrop-filter:blur(6px)}
+.co-tile{position:relative;margin:0;aspect-ratio:13/9;border-radius:var(--r-peq);overflow:hidden;background:var(--s-tile);border:2px solid transparent}
+.co-tile{display:grid;place-items:center;background:radial-gradient(80% 90% at 50% 30%,color-mix(in srgb,var(--a,#3DD598) 28%,var(--s-tile)),var(--s-tile))}
+/* Caras dibujadas (sin fotos): iniciales en un círculo de color; la de quien habla late */
+.co-cara{width:34%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:700;letter-spacing:-.02em;color:#fff;font-size:clamp(16px,1.9vw,26px);background:linear-gradient(140deg,var(--a,#3DD598),var(--b,#1E7A57));box-shadow:0 10px 24px -10px var(--a,#3DD598)}
+.co-tile.habla .co-cara{animation:coHabla 1.6s ease-out infinite}
+@keyframes coHabla{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--a) 55%,transparent),0 10px 24px -10px var(--a)}100%{box-shadow:0 0 0 18px transparent,0 10px 24px -10px var(--a)}}
+.co-tile.habla{border-color:var(--s-verde);box-shadow:0 0 0 4px color-mix(in srgb,var(--s-verde) 20%,transparent)}
+.co-tile figcaption{position:absolute;left:8px;bottom:8px;font-size:12px;font-weight:600;color:#fff;padding:3px 9px;border-radius:var(--r-pil);background:rgba(0,0,0,.6);backdrop-filter:blur(6px)}
 .co-mano{position:absolute;top:8px;right:8px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#FFD166;font-size:16px;animation:coMano 2.4s ease-in-out infinite}
 @keyframes coMano{0%,100%{transform:rotate(0)}10%{transform:rotate(-14deg)}20%{transform:rotate(10deg)}30%{transform:rotate(0)}}
-.co-chat{display:grid;gap:6px;padding:10px;border-radius:var(--r-peq);background:#151917;border:1px solid rgba(241,243,242,.08);font-size:13px}
-.co-chat p{padding:7px 10px;border-radius:10px 10px 10px 3px;background:rgba(241,243,242,.07);justify-self:start;max-width:92%}
-.co-chat p.mio{justify-self:end;border-radius:10px 10px 3px 10px;background:rgba(61,213,152,.16)}
-.co-chat small{display:block;font-size:11px;color:var(--tiza-2);font-weight:600}
+.co-chat{display:grid;gap:6px;padding:10px;border-radius:var(--r-peq);background:var(--s-panel);border:1px solid var(--s-linea);font-size:13px}
+.co-chat p{padding:7px 10px;border-radius:10px 10px 10px 3px;background:var(--s-suave);justify-self:start;max-width:92%}
+.co-chat p.mio{justify-self:end;border-radius:10px 10px 3px 10px;background:color-mix(in srgb,var(--s-verde) 16%,transparent)}
+.co-chat small{display:block;font-size:11px;color:var(--s-tinta-2);font-weight:600}
 .co-barra{display:flex;justify-content:center;gap:10px;padding:4px 14px 16px}
-.co-barra span{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--r-med);background:rgba(241,243,242,.07);color:#E4E8E6}
+.co-barra span{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--r-med);background:var(--s-suave);color:var(--s-icono)}
 .co-barra span svg{width:20px;height:20px}
-.co-barra span.on{background:var(--tiza-verde);color:#06110C}
+.co-barra span.on{background:var(--s-verde);color:#06110C}
 .co-barra span.salir{background:#E5402D;color:#fff;width:58px}
 /* Se escribe sola, en bucle (14 s) */
 .co-l,.co-trazo,.co-ejes,.co-cursor,.co-laser{animation:14s linear infinite both}
@@ -426,7 +448,7 @@ main{overflow-x:clip}
 @keyframes coParabola{0%,68%{stroke-dashoffset:1000}77%,100%{stroke-dashoffset:600}}
 @keyframes coCursor{0%,2%{opacity:0;left:6%;top:16%}3%{opacity:1;left:6%;top:16%}11%{left:44%;top:16%}15%{left:6%;top:33%}24%{left:50%;top:33%}26%{left:37%;top:21%}29%{left:41%;top:29%}31%{left:51%;top:36%}41%{left:91%;top:43%}45%{left:6%;top:52%}54%{left:46%;top:52%}56%{left:5%;top:48%}63%{left:6%;top:47%}66%{left:58%;top:94%;opacity:1}72%{left:60%;top:94%;opacity:0}100%{opacity:0}}
 @keyframes coLaser{0%,76%{opacity:0;left:70.7%;top:87.2%}78%{opacity:1;left:70.7%;top:87.2%}83%{left:70.7%;top:87.2%}86%{left:79.2%;top:87.2%}89%{opacity:1;left:79.2%;top:87.2%}91%,100%{opacity:0;left:79.2%;top:87.2%}}
-@media (prefers-reduced-motion:reduce){.co-l,.co-trazo,.co-ejes,.co-ejes .co-par,.co-cursor,.co-laser,.co-vivo i,.co-mano{animation:none!important}.co-trazo,.co-ejes .co-par{stroke-dashoffset:0}.co-flecha{stroke-dashoffset:820}.co-ejes .co-par{stroke-dashoffset:600}}
+@media (prefers-reduced-motion:reduce){.co-l,.co-trazo,.co-ejes,.co-ejes .co-par,.co-cursor,.co-laser,.co-vivo i,.co-mano,.co-cara{animation:none!important}.co-trazo,.co-ejes .co-par{stroke-dashoffset:0}.co-flecha{stroke-dashoffset:820}.co-ejes .co-par{stroke-dashoffset:600}}
 /* Funciones con ejemplo */
 .co-funciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
 .co-funciones article{background:var(--hoja);border:1px solid var(--linea);border-radius:var(--r);padding:22px;display:grid;gap:8px;align-content:start}
@@ -1378,7 +1400,8 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
       </div>
 
       <!-- Maqueta de la sala -->
-      <div class="co-sala aparece" style="--retraso:.1s" role="img" aria-label="Así es la sala de clase online: a la izquierda la pizarra con una ecuación resuelta paso a paso, a la derecha el vídeo de la profesora y de la alumna, y abajo los botones de micro, cámara, pizarra, mano y chat.">
+      <div class="portatil aparece" style="--retraso:.1s" data-movil-vivo><div class="portatil-tapa">
+      <div class="co-sala" role="img" aria-label="Así es la sala de clase online: a la izquierda la pizarra con una ecuación resuelta paso a paso, a la derecha el vídeo de la profesora y de la alumna, y abajo los botones de micro, cámara, pizarra, mano y chat.">
         <div class="co-cab" aria-hidden="true">
           <span class="co-luces"><i></i><i></i><i></i></span>
           <b>Matemáticas con Laura · 3º ESO</b>
@@ -1416,8 +1439,8 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
             </div>
           </div>
           <div class="co-videos">
-            <figure class="co-tile habla"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=520&h=360&q=70" srcset="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&h=208&q=70 300w, https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=520&h=360&q=70 520w" sizes="(max-width: 900px) 45vw, 280px" alt="" loading="lazy" decoding="async"><figcaption>Laura · profe</figcaption></figure>
-            <figure class="co-tile"><img src="https://images.unsplash.com/photo-1596495578065-6e0763fa1178?auto=format&fit=crop&w=520&h=360&q=70" srcset="https://images.unsplash.com/photo-1596495578065-6e0763fa1178?auto=format&fit=crop&w=300&h=208&q=70 300w, https://images.unsplash.com/photo-1596495578065-6e0763fa1178?auto=format&fit=crop&w=520&h=360&q=70 520w" sizes="(max-width: 900px) 45vw, 280px" alt="" loading="lazy" decoding="async"><span class="co-mano">✋</span><figcaption>Lucía</figcaption></figure>
+            <figure class="co-tile habla" style="--a:#3DD598;--b:#1E7A57"><span class="co-cara">LM</span><figcaption>Laura · profe</figcaption></figure>
+            <figure class="co-tile" style="--a:#B79CFF;--b:#6D4BD8"><span class="co-cara">LU</span><span class="co-mano">✋</span><figcaption>Lucía</figcaption></figure>
             <div class="co-chat"><p><small>Lucía</small>¿Y si da negativo?</p><p class="mio"><small>Laura</small>¡Buena pregunta! Lo vemos ahora 👇</p></div>
           </div>
         </div>
@@ -1430,7 +1453,8 @@ section[data-indice]::before{content:"";position:absolute;inset:0;z-index:-1;poi
           <span><svg viewBox="0 0 24 24"><path d="M4 6a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 6v8a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4A1 1 0 0 1 4 15.5z"/></svg></span>
           <span class="salir"><svg viewBox="0 0 24 24"><path d="M3.5 13.5c4.7-4.7 12.3-4.7 17 0l-2 2.5-3.5-1.5v-2.6a11 11 0 0 0-6 0v2.6L5.5 16z"/></svg></span>
         </div>
-      </div>
+      </div></div>
+      <div class="portatil-base" aria-hidden="true"></div></div>
 
       <!-- Qué se puede hacer, con ejemplos -->
       <div class="co-funciones carrusel-movil" data-escalonado="90">
