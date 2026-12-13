@@ -164,8 +164,15 @@ main{overflow-x:clip}
 .quitar-uno button span{color:var(--tinta-2);font-size:16px;line-height:1}
 .quitar-uno button:hover span{color:var(--tomate)}
 
-.cambiar-vista{display:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;box-shadow:0 14px 40px -10px color-mix(in srgb,var(--sombra-c) 70%,transparent)}
-.cambiar-vista:hover{transform:translateX(-50%) translateY(-1px)!important}
+/* Interruptor Lista | Mapa (solo en el móvil y la tablet, donde no caben los dos a la vez): las dos opciones a la vista y la elegida en verde */
+.cambiar-vista{display:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;padding:5px;gap:0;border-radius:99px;background:color-mix(in srgb,var(--hoja) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1.5px solid color-mix(in srgb,var(--butano) 30%,var(--linea-2));box-shadow:0 14px 40px -10px color-mix(in srgb,var(--sombra-c) 70%,transparent)}
+.cambiar-vista button{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:112px;min-height:46px;padding:0 18px;border:0;border-radius:99px;background:none;color:var(--tinta-2);font:inherit;font-size:15.5px;font-weight:650;cursor:pointer;transition:color .3s}
+.cambiar-vista button svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cambiar-vista button[aria-pressed="true"]{color:var(--butano-t)}
+.cambiar-vista button:focus-visible{outline:2px solid var(--butano);outline-offset:2px}
+.cambiar-vista .cv-marca{position:absolute;z-index:0;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:99px;background:var(--butano);box-shadow:0 6px 16px -6px var(--butano);transition:transform .4s var(--sal)}
+body.ver-mapa .cambiar-vista .cv-marca{transform:translateX(100%)}
+@media (prefers-reduced-motion:reduce){.cambiar-vista .cv-marca{transition:none}}
 @media (max-width:1080px){.cambiar-vista{bottom:calc(100px + env(safe-area-inset-bottom))}}
 @media (max-width:1100px){.panel-mas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panel-mas .interruptores{flex-direction:row;flex-wrap:wrap;gap:12px 22px}}
 @media (max-width:1000px){.fila-busca{grid-template-columns:minmax(0,1fr)}}
@@ -235,7 +242,7 @@ body.con-comparar .cambiar-vista{bottom:88px}
 }
 .bandeja-comparar .ver-plano{display:none}
 @media (max-width:1080px){.bandeja-comparar{bottom:calc(100px + env(safe-area-inset-bottom))}}
-/* En el móvil, «Ver plano» entra en la bandeja (así no se apilan dos botones flotantes) */
+/* En el móvil, «Mapa» entra en la bandeja (así no se apilan dos botones flotantes) */
 @media (max-width:860px){body.con-comparar .cambiar-vista{display:none}.bandeja-comparar .ver-plano{display:inline-flex}.bandeja-comparar #txtComparar{display:none}
   .bandeja-comparar{gap:10px;padding:6px 6px 6px 10px}.bandeja-comparar .cara{width:30px;height:30px;font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){.radar i{opacity:.5;transform:scale(.7)}.radar i:nth-child(2){transform:scale(.9)}}
@@ -302,11 +309,15 @@ body.con-comparar .cambiar-vista{bottom:88px}
       <p class="suave nota-mapa">Cada profe sale en su barrio aproximado, nunca en su dirección. Pulsa un barrio para buscar cerca. Los km son en línea recta y aproximados.</p>
     </div>
   </section>
-  <button class="boton placa cambiar-vista" type="button" id="cambiarVista">Ver plano</button>
+  <div class="cambiar-vista" id="cambiarVista" role="group" aria-label="Ver los profes en lista o en el mapa">
+    <i class="cv-marca" aria-hidden="true"></i>
+    <button type="button" data-vista="lista" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>Lista</button>
+    <button type="button" data-vista="mapa" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Mapa</button>
+  </div>
   <div class="bandeja-comparar" id="bandejaComparar" role="region" aria-label="Profes para comparar" hidden>
     <span class="caras" id="carasComparar"></span><p id="txtComparar"></p>
     <button class="enlace-btn" type="button" id="vaciarComparar">Quitar</button>
-    <button class="boton sec peq ver-plano" type="button" id="planoBandeja">Plano</button>
+    <button class="boton sec peq ver-plano" type="button" id="planoBandeja">Mapa</button>
     <button class="boton peq" type="button" id="abrirComparar">Comparar</button>
   </div>
 </main>
@@ -566,7 +577,7 @@ D.listo.then(() => {
     bandeja();
   });
   $('#vaciarComparar').onclick = () => { comp = []; bandeja(); };
-  $('#planoBandeja').onclick = () => { $('#cambiarVista').click(); $('#planoBandeja').textContent = document.body.classList.contains('ver-mapa') ? 'Lista' : 'Plano'; };
+  $('#planoBandeja').onclick = () => ponerVista(!document.body.classList.contains('ver-mapa'));
   $('#abrirComparar').onclick = () => {
     const ps = comp.map(id => D.profe(id)).filter(Boolean); if (ps.length < 2) return;
     const DN = { L: 'Lun', M: 'Mar', X: 'Mié', J: 'Jue', V: 'Vie', S: 'Sáb', D: 'Dom' };
@@ -639,8 +650,15 @@ D.listo.then(() => {
     pintar(true);
   };
   document.addEventListener('click', e => { if (e.target.closest('[data-fav]') && f.favs) setTimeout(pintar, 50); });
-  $('#cambiarVista').onclick = () => { const m = document.body.classList.toggle('ver-mapa'); $('#cambiarVista').textContent = m ? 'Ver lista' : 'Ver plano'; // Se sube hasta el principio de los resultados (el plano o la lista), no hasta arriba del todo
-    scrollTo({ top: Math.max(0, $('.zona-busqueda').getBoundingClientRect().top + scrollY - 76) }); };
+  // Lista o mapa (en el móvil): se marca la opción elegida
+  function ponerVista(mapa) {
+    document.body.classList.toggle('ver-mapa', mapa);
+    document.querySelectorAll('#cambiarVista button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.vista === 'mapa') === mapa)));
+    $('#planoBandeja').textContent = mapa ? 'Lista' : 'Mapa';
+    // Se sube hasta el principio de los resultados (el plano o la lista), no hasta arriba del todo
+    scrollTo({ top: Math.max(0, $('.zona-busqueda').getBoundingClientRect().top + scrollY - 76) });
+  }
+  document.querySelectorAll('#cambiarVista button').forEach(b => b.onclick = () => ponerVista(b.dataset.vista === 'mapa'));
   // Búsqueda escrita con tus palabras → filtros
   function aplicarIA(txt) {
     const n = IA.interpretar(txt), puesto = [];
