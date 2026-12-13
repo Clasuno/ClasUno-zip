@@ -47,18 +47,18 @@
 }
 /* Claro (botón de tema) */
 :root:not([data-theme="dark"]){
-  --papel:#FFFFFF; --papel-2:#F5F6F5; --hoja:#FFFFFF; --hoja-2:#FAFBFA; --tinta:#07100C; --tinta-2:#5B635F;
-  --linea:#E8EAE9; --linea-2:#D6DAD8;
-  --butano:#0B6B4C; --butano-2:#08573E; --butano-claro:#E8F3EE; --butano-t:#FFFFFF;
+  --papel:#EDF3EF; --papel-2:#E1EBE5; --hoja:#FFFFFF; --hoja-2:#FFFFFF; --tinta:#07100C; --tinta-2:#4F5A55;
+  --linea:#D5E1DA; --linea-2:#B9CCC1;
+  --butano:#0B6B4C; --butano-2:#08573E; --butano-claro:#D8EEE2; --butano-t:#FFFFFF;
   --tomate:#D2492F; --tomate-claro:#FBE6DF; --sol:#F2C84B; --sol-t:#9A5F0C; --boli:#2F5AA8;
   --pizarra:#050807; --pizarra-2:#0E1311; --tiza:#F1F3F2; --tiza-2:#9CA6A1; --tiza-verde:#3DD598; --tiza-menta:#8FDDB8;
   --placa:#07100C; --placa-t:#FFFFFF; --ok:#14804F; --aviso:#A86A12;
   --filo:none;
-  --sombra:0 1px 2px rgba(13,18,16,.04),0 4px 14px -6px rgba(13,18,16,.08);
-  --sombra-alta:0 2px 6px -2px rgba(13,18,16,.06),0 30px 60px -24px rgba(13,18,16,.25);
+  --sombra:0 1px 2px rgba(10,60,40,.07),0 8px 22px -10px rgba(10,60,40,.18);
+  --sombra-alta:0 2px 6px -2px rgba(10,60,40,.08),0 30px 60px -24px rgba(10,60,40,.32);
   --sombra-c:rgba(13,18,16,.32);
   --brillo:color-mix(in srgb,var(--butano) 22%,transparent);
-  --halo:radial-gradient(closest-side,#EAF4EF 0%,#F7FAF8 50%,#fff 100%);
+  --halo:radial-gradient(closest-side,#D9ECE2 0%,#E6F0EA 50%,#EDF3EF 100%);
   color-scheme:light}
 
 *{box-sizing:border-box}
@@ -655,6 +655,22 @@ a.hoja{transition:transform .35s var(--sal),box-shadow .35s,border-color .3s}
 .tp-estrella{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--r-pil);background:color-mix(in srgb,var(--sol) 26%,var(--hoja));color:var(--tinta);font-variant-numeric:tabular-nums}
 .tp-estrella .estrellas{letter-spacing:0}
 /* Promoción de la primera clase (gratis o con descuento): franja dorada con el regalo, arriba de la tarjeta */
+/* Tarjeta del profe con más color (dic-2026): marco verde, franja verde arriba, cabecera tintada,
+   precio en una pastilla verde e iconos sobre círculos de color, para que se distinga bien del fondo */
+.tarjeta-profe{border:1.5px solid color-mix(in srgb,var(--butano) 28%,var(--linea-2));background:linear-gradient(180deg,color-mix(in srgb,var(--butano) 12%,var(--hoja)) 0,var(--hoja) 130px);
+  box-shadow:inset 0 4px 0 var(--butano),0 1px 2px rgba(10,60,40,.06),0 12px 30px -16px color-mix(in srgb,var(--butano) 55%,transparent)}
+.tarjeta-profe:hover,.tarjeta-profe.foco{border-color:color-mix(in srgb,var(--butano) 60%,var(--linea-2));box-shadow:inset 0 4px 0 var(--butano),0 2px 6px -2px rgba(10,60,40,.1),0 30px 60px -24px color-mix(in srgb,var(--butano) 60%,transparent)}
+.tarjeta-profe .precio{align-self:start;padding:9px 12px 8px;border-radius:14px;background:var(--butano);color:var(--butano-t);box-shadow:0 10px 20px -12px var(--butano)}
+.tarjeta-profe .precio small{color:color-mix(in srgb,var(--butano-t) 82%,transparent)}
+.tarjeta-profe .precio .tp-nota .suave{color:color-mix(in srgb,var(--butano-t) 80%,transparent)}
+.tarjeta-profe .tp-datos li{background:var(--butano-claro);border-color:color-mix(in srgb,var(--butano) 22%,transparent)}
+.tarjeta-profe .tp-datos svg.ico-txt{background:var(--butano);color:var(--butano-t)}
+.tarjeta-profe .tp-asig li:has(svg){background:color-mix(in srgb,var(--c) 18%,var(--hoja));border-color:color-mix(in srgb,var(--c) 45%,var(--linea-2))}
+.tarjeta-profe .tp-asig svg.ico-txt{color:color-mix(in srgb,var(--c) 80%,var(--tinta))}
+.tarjeta-profe .tp-cursos li{background:var(--hoja);border-color:var(--linea-2)}
+.tarjeta-profe .tp-cursos li.si{background:color-mix(in srgb,var(--butano) 20%,var(--hoja));border-color:color-mix(in srgb,var(--butano) 55%,var(--linea-2))}
+.tarjeta-profe .tp-estrella{background:color-mix(in srgb,var(--sol) 45%,var(--hoja))}
+.tarjeta-profe .tp-foto{background:var(--butano)}
 .tp-promo{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 12px 8px 8px;border-radius:var(--r-med);overflow:hidden;
   background:linear-gradient(100deg,color-mix(in srgb,var(--sol) 34%,var(--hoja)),color-mix(in srgb,var(--sol) 12%,var(--hoja)));border:1px solid color-mix(in srgb,var(--sol) 70%,transparent);color:var(--tinta);font-size:14px;line-height:1.3}
 .tp-promo svg.ico-txt{width:32px;height:32px;padding:7px;flex:none;border-radius:50%;background:var(--tomate);color:#fff;stroke-width:2;box-shadow:0 6px 14px -6px color-mix(in srgb,var(--tomate) 80%,transparent)}
