@@ -1343,6 +1343,7 @@ button.uno:focus-visible{outline:3px solid var(--k-cielo);outline-offset:6px;bor
    · class="borde-vivo"                  → borde con una luz que gira (para destacar UNA cosa por pantalla).
    · class="cinta" > .cinta-pista        → franja que se desliza sin fin (duplica el contenido dentro de la pista).
    · data-paralaje="0.15"                → se mueve un poco más lento que el scroll.
+   · data-foto-viva (en el marco de una foto) → al bajar, el marco crece hasta su sitio y la foto se aleja (estilo Apple).
    · class="halo"                        → halo que respira detrás (como en «soon»); el elemento necesita position:relative.
    Con «reducir movimiento» del sistema, todo se queda quieto y visible.
    ========================================================== */
@@ -1368,6 +1369,11 @@ body::after{content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;o
 .aparece[data-anim="der"]{transform:translateX(24px)}
 .aparece[data-anim="desenfoque"]{transform:none;filter:blur(10px)}
 .aparece.visto[data-anim]{transform:none;filter:none}
+
+/* Fotos que se abren al bajar (data-foto-viva; movimiento.js pone --fv de 0 a 1): el marco crece desde un poco más pequeño
+   y más redondeado, y la foto de dentro se aleja hasta su sitio. Sin JS o con «reducir movimiento», quieta y en su sitio. */
+[data-foto-viva]{scale:calc(.9 + var(--fv,1) * .1);border-radius:calc(var(--r-gran) + (1 - var(--fv,1)) * 40px)!important;overflow:hidden;transform-origin:50% 60%}
+[data-foto-viva] img{scale:calc(1 + (1 - var(--fv,1)) * .22);transform-origin:50% 45%}
 
 /* Palabras que suben */
 /* Al partirlo, el degradado del titular pasa a cada palabra (si no, el texto quedaría transparente) */

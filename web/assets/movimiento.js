@@ -142,6 +142,13 @@
       const c = (r.top + r.height / 2 - innerHeight / 2) * -(+n.dataset.paralaje || .15);
       n.style.translate = `0 ${c.toFixed(1)}px`;
     });
+    // Fotos que se abren al bajar (como en la web de Apple): el marco crece desde más pequeño y redondeado
+    // y la foto se va alejando hasta su sitio. --fv va de 0 (entrando por abajo) a 1 (ya bien a la vista).
+    if (!quieto) document.querySelectorAll('[data-foto-viva]').forEach(n => {
+      const r = n.getBoundingClientRect(); if (r.bottom < -100 || r.top > innerHeight + 100) return;
+      const v = Math.min(1, Math.max(0, (innerHeight - r.top) / (Math.min(r.height, innerHeight) * .95)));
+      n.style.setProperty('--fv', (1 - Math.pow(1 - v, 3)).toFixed(3));
+    });
   };
   addEventListener('scroll', () => { if (!pendiente) { pendiente = true; raf(alScroll); } }, { passive: true });
 
