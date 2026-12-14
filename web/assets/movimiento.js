@@ -102,8 +102,12 @@
     });
   }
 
+  // Lo que se mueve con el scroll (paralaje, iPhone que se levanta): solo se recalcula lo que está cerca de la pantalla
+  const cerca = new Set();
+  const ioCerca = 'IntersectionObserver' in window ? new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? cerca.add(e.target) : cerca.delete(e.target)); if (!pendiente) { pendiente = true; raf(alScroll); } }, { rootMargin: '200px 0px' }) : null;
   function refrescar(raiz = document) {
     escalonar(raiz);
+    if (!quieto) raiz.querySelectorAll('[data-paralaje]:not([data-cerca]),[data-movil-vivo]:not([data-cerca])').forEach(n => { n.dataset.cerca = ''; if (ioCerca) ioCerca.observe(n); else cerca.add(n); });
     pasarPantallas(raiz);
     raiz.querySelectorAll('[data-palabras]').forEach(el => { if (!quieto) partir(el); });
     raiz.querySelectorAll('.aparece:not(.visto),[data-palabras]:not(.palabras-ver),[data-contar]:not(html):not([data-contado]),[data-descifra]:not([data-descifrado])').forEach(n => {
@@ -157,15 +161,17 @@
     const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
     html.classList.toggle('bajado', y > 12);
     if (barra.isConnected) barra.style.setProperty('--p', max > 0 ? (y / max).toFixed(4) : 0);
-    if (!quieto) document.querySelectorAll('[data-paralaje]').forEach(n => {
-      const r = n.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
+    if (!quieto) cerca.forEach(n => {
+      if (!n.hasAttribute('data-paralaje')) return;
+      const r = n.getBoundingClientRect();
       const c = (r.top + r.height / 2 - innerHeight / 2) * -(+n.dataset.paralaje || .15);
       n.style.translate = `0 ${c.toFixed(1)}px`;
     });
     // iPhone que se levanta al bajar (como en la web de Apple): llega tumbado hacia atrás y se pone de pie.
     // --fv va de 0 (entrando por abajo) a 1 (ya bien a la vista).
-    if (!quieto) document.querySelectorAll('[data-movil-vivo]').forEach(n => {
-      const r = n.getBoundingClientRect(); if (r.bottom < -100 || r.top > innerHeight + 100) return;
+    if (!quieto) cerca.forEach(n => {
+      if (!n.hasAttribute('data-movil-vivo')) return;
+      const r = n.getBoundingClientRect();
       const v = Math.min(1, Math.max(0, (innerHeight - r.top) / (Math.min(r.height, innerHeight) * .95)));
       n.style.setProperty('--fv', (1 - Math.pow(1 - v, 3)).toFixed(3));
     });
@@ -187,11 +193,11 @@
     if (midiendo || html.classList.contains('ligero') || document.visibilityState !== 'visible' || performance.now() < 4000) return;
     midiendo = true; let n = 0, lentos = 0, ant = 0;
     const paso = t => {
-      if (ant) { n++; if (t - ant > 50) lentos++; }
+      if (ant) { n++; if (t - ant > 34) lentos++; }
       ant = t;
       if (n < 40 && document.visibilityState === 'visible') return raf(paso);
       midiendo = false;
-      if (n >= 30 && lentos / n > .25) { if (++malas >= 2) ponerLigero(); } else malas = 0;
+      if (n >= 30 && lentos / n > .2) { if (++malas >= 2) ponerLigero(); } else malas = 0;
     };
     raf(paso);
   };

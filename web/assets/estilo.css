@@ -1641,3 +1641,10 @@ html.ligero .cab{background:color-mix(in srgb,var(--papel) 95%,transparent)}
 html.ligero .barra-app-caja{background:color-mix(in srgb,var(--hoja) 97%,transparent)}
 html.ligero .indice,html.ligero .indice-aj,html.ligero .barra-filtros.pegada{background:color-mix(in srgb,var(--papel) 96%,transparent)}
 html.ligero .guardar-pf{background:color-mix(in srgb,var(--hoja) 97%,transparent)}
+/* Fluidez (14-dic-2026)
+   - Apartados largos (.seccion): el navegador no monta ni dibuja los que quedan lejos de la pantalla y los prepara un poco
+     antes de que lleguen (content-visibility). Se ven igual; la página arranca antes y el scroll pesa menos.
+   - html.ligero, además: las apariciones sin desenfoque (solo fundido y subida) y los halos de fondo quietos. */
+.seccion{content-visibility:auto;contain-intrinsic-size:auto 900px}
+html.ligero .aparece,html.ligero .aparece[data-anim="desenfoque"]{filter:none!important}
+html.ligero .halo::before{animation:none;filter:blur(24px)}
