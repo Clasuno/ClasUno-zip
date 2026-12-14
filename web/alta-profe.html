@@ -195,7 +195,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
   <div>
     <p class="kicker">Crear perfil de profe</p>
     <h1 class="alta-tit" data-palabras>Tu ficha de profe, en <span class="clave">5 minutos</span>.</h1>
-    <p class="alta-intro"><b>Unos 5 minutos.</b> Ahora solo lo imprescindible: la foto, el «Sobre ti» y el horario los puedes completar después desde tu panel. <span class="sello-fundador">★ Si entras antes de abrir, eres profe fundador</span></p>
+    <p class="alta-intro">Ahora solo lo imprescindible: la foto, el «Sobre ti» y el horario, luego desde tu panel. <span class="sello-fundador">★ Si entras antes de abrir, eres profe fundador</span></p>
     <div class="recorrido" id="recorrido"><i class="avance" id="avance"></i></div>
     <form id="form" novalidate>
       <section class="hoja paso-alta ver" data-paso="1">
@@ -210,7 +210,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       </section>
 
       <section class="hoja paso-alta" data-paso="2">
-        <h2>Tu foto <span class="opcional">puedes subirla luego</span></h2><p class="suave">Con foto te escriben muchas más familias: que se te vea bien la cara. Si ahora no la tienes a mano, sigue sin ella.</p>
+        <h2>Tu foto <span class="opcional">puedes subirla luego</span></h2><p class="suave">Con foto te escriben muchas más familias. Si no la tienes a mano, sigue sin ella.</p>
         <div class="subir-foto">
           <label class="foto-circulo" id="fotoCirculo" tabindex="0">Pulsa para subir<br>una foto tuya<input type="file" accept="image/*" id="foto" class="oculto"></label>
           <div class="pila">
@@ -229,12 +229,12 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
           <label class="campo"><span>Centro <span class="suave">(opcional)</span></span><input class="entrada" name="centro" placeholder="p. ej. UCM"></label>
           <label class="campo" style="display:flex;gap:10px;align-items:center;margin-top:28px"><input type="checkbox" name="cursando"> <span>Todavía lo estoy cursando</span></label>
         </div>
-        <p class="caja-aviso kids aviso-kids"><span class="etiqueta kids">Kids</span> <span>Para dar clases <b>ClasUno Kids</b> a niños de Primaria solo hace falta <b>tener 18 años y el título de la ESO</b>. Si es lo que tienes, elige «Graduado en ESO» en titulación; en el paso siguiente marca Kids. <a href="kids.html#jovenes">Más información</a></span></p>
+        <p class="caja-aviso kids aviso-kids"><span class="etiqueta kids">Kids</span> <span>Para <b>ClasUno Kids</b> (Primaria) basta con <b>tener 18 años y el título de la ESO</b>. Si es tu caso, elige «Graduado en ESO» y marca Kids en el paso siguiente. <a href="kids.html#jovenes">Más información</a></span></p>
       </section>
 
       <section class="hoja paso-alta" data-paso="4">
         <h2>Qué enseñas</h2><p class="suave">Elige las asignaturas y los cursos que dominas de verdad.</p>
-        <label class="opcion eleccion centro kids op-kids" style="margin-top:20px"><input type="checkbox" id="kids"><span class="mini-uno" id="miniUno"></span><span><b>Quiero dar clases ClasUno Kids</b> <span class="etiqueta kids">Kids</span><br><span class="suave">Niños de 1º a 6º de Primaria: deberes, lectura, mates e inglés. Basta con tener 18 años y el título de la ESO. Si das clases de ESO o más, también puedes marcarlo y dar Kids a la vez. Al marcarlo, se marca «Primaria» en los cursos.</span></span></label>
+        <label class="opcion eleccion centro kids op-kids" style="margin-top:20px"><input type="checkbox" id="kids"><span class="mini-uno" id="miniUno"></span><span><b>Quiero dar clases ClasUno Kids</b> <span class="etiqueta kids">Kids</span><br><span class="suave">De 1º a 6º de Primaria: deberes, lectura, mates e inglés. Basta con 18 años y la ESO. Puedes darlo junto a ESO o más. Añade «Primaria» a tus cursos.</span></span></label>
         <p class="etq-sec">Asignaturas</p>
         <div class="placas" id="asigs"></div>
         <p class="etq-sec">Cursos</p>
@@ -247,7 +247,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       </section>
 
       <section class="hoja paso-alta" data-paso="5">
-        <h2>Dónde das clase</h2><p class="suave">Si das clases en persona, elige tu ciudad y tu zona (o márcala en el plano). Solo se verá la zona aproximada, nunca tu dirección.</p>
+        <h2>Dónde das clase</h2><p class="suave">En persona: elige tu ciudad y tu zona (o márcala en el plano). Solo se ve la zona aproximada, nunca tu dirección.</p>
         <div class="selector grande" id="modo" role="group" aria-label="Modalidad" style="margin:22px 0 18px"><button type="button" data-m="presencial" aria-pressed="false">En persona</button><button type="button" data-m="online" aria-pressed="false">Online</button><button type="button" data-m="ambas" aria-pressed="true">Las dos</button></div>
         <div id="zonaBloque">
           <div class="dos" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
@@ -270,11 +270,11 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       </section>
 
       <section class="hoja paso-alta" data-paso="7">
-        <h2>Lo último</h2><p class="suave">Antes de publicar tu ficha hacemos una videollamada de 15 minutos y revisamos tu certificado. Si ahora no sabes qué marcar, déjalo: te escribimos.</p>
+        <h2>Lo último</h2><p class="suave">Antes de publicar tu ficha: videollamada de 15 minutos y revisión de tu certificado. Si no sabes qué marcar, déjalo: te escribimos.</p>
         <p class="etq-sec">Certificado negativo de delitos de naturaleza sexual <span class="opcional">opcional ahora</span></p>
         <label class="opcion eleccion"><input type="radio" name="cert" value="tengo"> <span><b>Ya lo tengo</b><span class="suave">Al terminar el alta nos lo mandas a <b>gestion@clasuno.com</b>. Lo revisamos y borramos el correo.</span></span></label>
-        <label class="opcion eleccion"><input type="radio" name="cert" value="pedir"> <span><b>Lo pido ahora</b><span class="suave">Es gratis y se pide en la sede electrónica del Ministerio de Justicia. Suele llegar al momento.</span></span></label>
-        <p class="etq-sec" style="margin-bottom:4px">Videollamada de 15 minutos <span class="opcional">opcional ahora</span></p><p class="suave" style="font-size:14px;margin-bottom:10px">Elige cuándo te viene mejor. Te confirmamos la hora y el enlace por correo.</p>
+        <label class="opcion eleccion"><input type="radio" name="cert" value="pedir"> <span><b>Lo pido ahora</b><span class="suave">Gratis, en la sede electrónica del Ministerio de Justicia. Suele llegar al momento.</span></span></label>
+        <p class="etq-sec" style="margin-bottom:4px">Videollamada de 15 minutos <span class="opcional">opcional ahora</span></p><p class="suave" style="font-size:14px;margin-bottom:10px">Elige cuándo. Te confirmamos hora y enlace por correo.</p>
         <div class="casillas" id="videollamada"></div>
         <label style="display:flex;gap:10px;align-items:flex-start;margin-top:22px"><input type="checkbox" name="terminos" style="margin-top:5px"> <span>Acepto los <a href="legal.html#terminos">términos para profes</a> y la <a href="legal.html#privacidad">política de privacidad</a>.</span></label>
       </section>
@@ -321,14 +321,14 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     $('main.alta').outerHTML = `<main class="envoltura lz-pagina" style="padding:clamp(48px,8vw,100px) 20px 80px">
       <p class="pildora aparece" style="margin-bottom:20px"><span class="punto-vivo" aria-hidden="true"></span>Para profes</p>
       <h1 class="t-pagina" data-palabras style="max-width:900px">Las altas de profes abren el ${U.esc(LANZA.altas)}.</h1>
-      <p class="lz-sub">Los que entren antes de que abramos al público (el ${U.esc(LANZA.fecha)}) serán <b>profes fundadores</b>: la comisión más baja desde la primera clase durante los primeros meses, sello en su ficha y primeros en su barrio.</p>
+      <p class="lz-sub">Si entras antes de abrir al público (el ${U.esc(LANZA.fecha)}), eres <b>profe fundador</b>: la comisión más baja desde la primera clase los primeros meses, sello en tu ficha y primero en tu barrio.</p>
       <div class="lz-cuenta" id="cuentaAltas" aria-label="Tiempo que falta para abrir las altas"></div>
       <div class="hoja lz-camino" style="margin-top:34px;max-width:760px"><h2 style="font-size:26px">Ten esto preparado (10 minutos)</h2>
         <ol class="lz-check" style="margin-top:14px">
           <li><b>Una foto</b> en la que se te vea bien la cara.</li>
-          <li><b>Tu titulación</b> (o la carrera o el ciclo que estás estudiando) y el centro.</li>
-          <li><b>Qué das y a qué cursos</b>, tu barrio, tu precio por hora y los huecos que tienes libres.</li>
-          <li><b>El certificado negativo de delitos de naturaleza sexual</b>: gratis en la <a href="https://sede.mjusticia.gob.es/" target="_blank" rel="noopener">sede electrónica del Ministerio de Justicia</a>. Al terminar nos lo mandas a <b>gestion@clasuno.com</b> junto con tu título.</li>
+          <li><b>Tu titulación</b> (o lo que estás estudiando) y el centro.</li>
+          <li><b>Qué das y a qué cursos</b>, tu barrio, tu precio por hora y tus huecos libres.</li>
+          <li><b>El certificado negativo de delitos de naturaleza sexual</b>: gratis en la <a href="https://sede.mjusticia.gob.es/" target="_blank" rel="noopener">sede electrónica del Ministerio de Justicia</a>. Al terminar, mándalo con tu título a <b>gestion@clasuno.com</b>.</li>
         </ol>
         <p class="lz-acc-cam"><button class="boton" type="button" data-apuntarme data-tipo="profe" data-origen="alta-profe · antes de abrir">Avisadme cuando abran</button><a class="boton sec" href="lanzamiento.html#profes">Cómo funciona</a></p></div>
     </main>`;
@@ -414,7 +414,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
   const ponerZona = id => {
     est.zona = id || null;
     if (mapa) { mapa.ciudad(CZ.ciudad(), !id); mapa.zona(id || null, !!id); if (id) mapa.zoom(id, 1.7); }
-    $('#zonaTxt').innerHTML = id ? `Tu zona: <b>${U.esc(D.lugar(id))}</b>. Las familias verán un círculo aproximado como este, y a cuántos km les pillas.` : 'Elige tu zona o púlsala en el plano.';
+    $('#zonaTxt').innerHTML = id ? `Tu zona: <b>${U.esc(D.lugar(id))}</b>. Las familias ven un círculo aproximado como este y a cuántos km estás.` : 'Elige tu zona o púlsala en el plano.';
     previa();
   };
   $('#altaZona').onchange = e => ponerZona(e.target.value);
@@ -439,8 +439,8 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     // Antes de abrir, lo de profe fundador (5 % hasta el 30 de junio de 2027), como en dar-clases.html
     const cent = n => n.toFixed(2).replace('.', ',');
     $('#precioAyuda').textContent = (window.LANZA && Date.now() < LANZA.APERTURA
-      ? `Si tu ficha está publicada el día que abrimos (profe fundador), te llegan ${cent(p * .95)} € por hora hasta el 30 de junio de 2027. Después, con la comisión que baja, ${cent(p * .85)} € al principio y ${cent(p * .95)} € a partir de la clase 21 con cada familia.`
-      : `Con la comisión que baja te llegan ${cent(p * .85)} € por hora al principio y ${cent(p * .95)} € a partir de la clase 21 con cada familia.`) + `${$('#kids').checked ? ' Para las clases Kids (Primaria) te recomendamos entre 10 y 15 € la hora.' : ''}`;
+      ? `Profe fundador (ficha publicada el día que abrimos): te llegan ${cent(p * .95)} € por hora hasta el 30 de junio de 2027. Después, con la comisión que baja, ${cent(p * .85)} € al principio y ${cent(p * .95)} € desde la clase 21 con cada familia.`
+      : `Con la comisión que baja, te llegan ${cent(p * .85)} € por hora al principio y ${cent(p * .95)} € desde la clase 21 con cada familia.`) + `${$('#kids').checked ? ' Para Kids (Primaria) recomendamos entre 10 y 15 € la hora.' : ''}`;
     $('#grupoAyuda').textContent = form.grupos.checked ? `En un grupo de 3, cada familia pagaría ${(p * .58).toFixed(2).replace('.', ',')} € y tú cobrarías ${(p * .58 * 3).toFixed(2).replace('.', ',')} € por hora.` : '';
     previa();
   };
@@ -522,14 +522,14 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     }
     if (window.medir) medir('alta_profe_fin', confirmar ? 'falta confirmar el correo' : 'con sesión');
     form.hidden = true; $('#recorrido').hidden = true;
-    $('#hechoTxt').innerHTML = `Gracias, ${U.esc(form.nombre.value.trim())}. ${form.video.value.trim() ? `Te escribimos para confirmar la videollamada (te viene bien el <b>${U.esc(form.video.value)}</b>).` : 'Te escribimos para elegir juntos la hora de la videollamada.'} ${confirmar ? `Antes, confirma tu correo con el enlace que te hemos mandado a <b>${U.esc(form.correo.value.trim())}</b>: al entrar terminamos de guardar tu perfil. ¿No lo ves? Mira en spam, <a href="confirmar.html?codigo=1&email=${encodeURIComponent(form.correo.value.trim())}">escribe el código</a> o <a href="confirmar.html?email=${encodeURIComponent(form.correo.value.trim())}">pide otro</a>.` : `Te mandaremos el enlace a <b>${U.esc(form.correo.value.trim())}</b>.`} Después publicamos tu perfil en el mapa.`;
+    $('#hechoTxt').innerHTML = `Gracias, ${U.esc(form.nombre.value.trim())}. ${form.video.value.trim() ? `Te escribimos para confirmar la videollamada (el <b>${U.esc(form.video.value)}</b>).` : 'Te escribimos para fijar la hora de la videollamada.'} ${confirmar ? `Antes, confirma tu correo con el enlace que te hemos mandado a <b>${U.esc(form.correo.value.trim())}</b>: al entrar guardamos tu perfil. ¿No llega? Mira en spam, <a href="confirmar.html?codigo=1&email=${encodeURIComponent(form.correo.value.trim())}">escribe el código</a> o <a href="confirmar.html?email=${encodeURIComponent(form.correo.value.trim())}">pide otro</a>.` : `Te mandaremos el enlace a <b>${U.esc(form.correo.value.trim())}</b>.`} Después publicamos tu perfil en el mapa.`;
     // Antes de abrir: qué es ser fundador y qué hacer mientras tanto
     if (!LANZA.abierto()) $('#hechoTxt').insertAdjacentHTML('afterend', `<div class="lz-lista" style="text-align:left;max-width:560px;margin:24px auto 0"><h2>Eres profe fundador</h2>
-      <p class="suave" style="margin-top:6px">Abrimos el ${U.esc(LANZA.fecha)}. Si tu perfil está publicado ese día, tienes la comisión más baja los primeros meses, el sello «Fundador» y sales primero en tu barrio.</p>
+      <p class="suave" style="margin-top:6px">Abrimos el ${U.esc(LANZA.fecha)}. Con tu perfil publicado ese día: la comisión más baja los primeros meses, sello «Fundador» y primero en tu barrio.</p>
       <ul style="margin-top:14px"><li class="si"><span>Perfil enviado</span></li>
         <li><span><b>Manda a gestion@clasuno.com</b> el certificado negativo de delitos sexuales (gratis, en la sede electrónica del Ministerio de Justicia) y tu título o matrícula. Tu DNI lo enseñas en la videollamada.</span></li>
         <li><span>Deja tu ficha al 100 % desde <b>Mi panel</b>: un buen «Sobre ti» y al menos 4 huecos libres.</span></li>
-        <li><span>Invita a otro profe: cuantos más seamos el primer día, más familias se quedan.</span></li></ul>
+        <li><span>Invita a otro profe: más profes el primer día, más familias se quedan.</span></li></ul>
       <p class="lz-pie"><a class="boton peq" href="${U.correoVerificacion({ nombre: [form.nombre.value.trim(), form.apellidos.value.trim()].join(' ').trim(), email: form.correo.value.trim() })}">Enviar los documentos</a><button class="boton sec peq" type="button" data-compartir-lz="profe">Invitar a un profe</button></p></div>`);
     // Después de abrir (sin la lista de fundador), el paso de la verificación igualmente
     else $('#hechoTxt').insertAdjacentHTML('afterend', `<div class="lz-lista" style="text-align:left;max-width:560px;margin:24px auto 0"><h2>Siguiente paso: la verificación</h2>
@@ -586,7 +586,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     aplicarNiveles(); form.corta.oninput(); form.bio.oninput(); precioTxt(); pintarPrimera(); previa();
     if (b.paso > 1 && b.paso <= TOTAL) ir(b.paso);
     // Aviso con la opción de empezar de cero
-    form.insertAdjacentHTML('afterbegin', `<p class="borrador-aviso" id="borradorAviso">${U.icono('prueba')} Hemos recuperado lo que habías rellenado en este navegador.${SUPA.usuario && SUPA.usuario() ? '' : ' La contraseña no se guarda: la vuelves a escribir en el paso 1.'} <button type="button" class="enlace-btn" id="borradorBorrar">Empezar de cero</button></p>`);
+    form.insertAdjacentHTML('afterbegin', `<p class="borrador-aviso" id="borradorAviso">${U.icono('prueba')} Hemos recuperado lo que habías rellenado.${SUPA.usuario && SUPA.usuario() ? '' : ' La contraseña no se guarda: escríbela otra vez en el paso 1.'} <button type="button" class="enlace-btn" id="borradorBorrar">Empezar de cero</button></p>`);
     $('#borradorBorrar').onclick = () => { borrarBorrador(); location.href = 'alta-profe.html' + location.search; };
   }
   if (window.SUPA) recuperarBorrador();

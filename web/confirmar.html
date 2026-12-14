@@ -95,7 +95,7 @@
     invite: ['Acepta la invitación', 'Pulsa el botón para entrar en ClasUno.', 'Aceptar y entrar', ICO.correo],
     magiclink: ['Entra en ClasUno', 'Pulsa el botón para entrar en tu cuenta.', 'Entrar', ICO.correo],
     recovery: ['Cambia tu contraseña', 'Pulsa el botón y después escribe tu contraseña nueva.', 'Seguir', ICO.llave],
-    email_change: ['Confirma tu nuevo correo', 'Pulsa el botón para terminar de cambiar el correo de tu cuenta.', 'Confirmar el cambio', ICO.correo]
+    email_change: ['Confirma tu nuevo correo', 'Pulsa el botón para terminar el cambio de correo.', 'Confirmar el cambio', ICO.correo]
   };
   const t = TEXTOS[tipo] || TEXTOS.signup;
 
@@ -127,7 +127,7 @@
         ? `<a class="boton grande" href="entrar.html">Pedir otro enlace</a><p class="suave" style="margin-top:12px;font-size:14px">En «Entrar», escribe tu correo y pulsa «He olvidado la contraseña».</p>`
         // «Mandarme otro correo» solo sirve para confirmar una cuenta nueva: el cambio de correo y los demás enlaces se piden otra vez desde la cuenta
         : tipo && tipo !== 'signup'
-        ? `<a class="boton grande" href="entrar.html">Entrar en mi cuenta</a><p class="suave" style="margin-top:12px;font-size:14px">${tipo === 'email_change' ? 'Entra con tu correo de siempre y vuelve a cambiarlo desde Ajustes: te mandaremos un enlace nuevo.' : 'Entra con tu correo y tu contraseña.'}</p>`
+        ? `<a class="boton grande" href="entrar.html">Entrar en mi cuenta</a><p class="suave" style="margin-top:12px;font-size:14px">${tipo === 'email_change' ? 'Entra con tu correo de siempre y cámbialo otra vez en Ajustes: te llegará un enlace nuevo.' : 'Entra con tu correo y tu contraseña.'}</p>`
         : `<form id="fOtro" novalidate><label class="campo"><span>Tu correo</span><input class="entrada" type="email" name="email" autocomplete="email" required value="${esc(q.get('email') || '')}"></label>
             <button class="boton grande">Mandarme otro correo</button><p class="error" role="alert"></p></form>
            <p class="otra">¿Tienes el código de 6 cifras del correo? <button type="button" class="enlace-btn" data-codigo>Escribir el código</button></p>`}`;
@@ -135,7 +135,7 @@
       e.preventDefault(); const email = f.email.value.trim().toLowerCase(), err = f.querySelector('.error');
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = 'Escribe un correo válido.'; return; }
       const b = f.querySelector('button'); b.disabled = true; b.textContent = 'Mandando…';
-      try { await SUPA.reenviarConfirmacion(email); caja.innerHTML = `<div class="icono">${ICO.correo}</div><h1>Mira tu correo</h1><p class="sub">Te hemos mandado otro a <b>${esc(email)}</b>. Si no lo ves en un par de minutos, mira en la carpeta de spam o de promociones.</p>
+      try { await SUPA.reenviarConfirmacion(email); caja.innerHTML = `<div class="icono">${ICO.correo}</div><h1>Mira tu correo</h1><p class="sub">Te hemos mandado otro a <b>${esc(email)}</b>. ¿No llega en un par de minutos? Mira en spam o en promociones.</p>
         <p class="otra">¿Prefieres escribir el código? <button type="button" class="enlace-btn" data-codigo data-email="${esc(email)}">Escribir el código</button></p>`; }
       catch (x) { err.textContent = x.message; b.disabled = false; b.textContent = 'Mandarme otro correo'; }
     };

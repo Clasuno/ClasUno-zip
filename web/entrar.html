@@ -141,7 +141,7 @@
           <label class="eleccion"><input type="radio" name="tipo" value="alumno"><b>Soy alumno adulto</b><span class="det">Tengo 18 años o más</span></label>
           <label class="eleccion centro quien-kids"><input type="radio" name="tipo" value="kids"><span class="mini-uno" id="miniUno"></span><span><b>ClasUno <i>Kids</i></b><span class="det">Para niños de Primaria (1º a 6º), con profes jóvenes del barrio</span></span></label>
         </div>
-        <a class="quien-profe" href="alta-profe.html"><span><b>¿Das clases?</b><span class="det">El perfil de profe tiene su propia alta, también gratis</span></span><span class="flecha" aria-hidden="true">→</span></a>
+        <a class="quien-profe" href="alta-profe.html"><span><b>¿Das clases?</b><span class="det">Los profes tienen su propia alta, también gratis</span></span><span class="flecha" aria-hidden="true">→</span></a>
         <div class="campos">
           <div class="dos">
             <label class="campo"><span>Nombre</span><input class="entrada" name="nombre" autocomplete="given-name" required></label>
@@ -153,7 +153,7 @@
           <label class="campo"><span>Tu barrio <span class="opcional">opcional</span></span><select class="entrada" name="zona" id="zona"></select><p class="ayuda">Para enseñarte lo más cerca.</p></label></div>
         </div>
         <div id="bloqueAlumno" class="campos" style="margin-top:16px" hidden>
-          <label class="campo"><span>Tu curso</span><select class="entrada" name="cursoAlumno" id="cursoAlumno"></select><p class="ayuda">Se queda en tu perfil: con él te enseñamos profes de tu nivel y te preparamos los planes de estudio. Lo puedes cambiar en Ajustes.</p></label>
+          <label class="campo"><span>Tu curso</span><select class="entrada" name="cursoAlumno" id="cursoAlumno"></select><p class="ayuda">Para enseñarte profes de tu nivel y prepararte planes de estudio. Lo cambias en Ajustes.</p></label>
         </div>
         <div id="bloqueHijos" style="margin-top:24px">
           <p class="titulo-hijos" id="tituloHijos">Tus hijos <span class="suave">— los mensajes con profes llegan a tu cuenta</span></p>
@@ -306,7 +306,7 @@
       // Hecho: fuera las pestañas y un sobre que llega
       document.querySelector('.pestanas').hidden = true;
       fA.innerHTML = `<div class="exito-acceso"><div class="sobre" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" pathLength="1"/><path d="m4 7 8 6 8-6" pathLength="1"/></svg></div>
-        <h1 class="tit-acceso">Mira tu correo.</h1><p class="sub-acceso">Te hemos mandado un enlace a <b>${U.esc(v('correo'))}</b>. Púlsalo para confirmar la cuenta y entrarás directamente en tu panel.</p>
+        <h1 class="tit-acceso">Mira tu correo.</h1><p class="sub-acceso">Te hemos mandado un enlace a <b>${U.esc(v('correo'))}</b>. Púlsalo para confirmar la cuenta y entrar en tu panel.</p>
         <p class="pie-acceso">¿No lo ves? Mira en spam o en promociones.<br><a href="confirmar.html?codigo=1&email=${encodeURIComponent(v('correo'))}">Escribir el código del correo</a> · <a href="confirmar.html?email=${encodeURIComponent(v('correo'))}">Mandarme otro</a></p></div>`;
       if (!(window.MOV && MOV.quieto)) fA.animate([{ opacity: 0, transform: 'scale(.97)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 600, easing: 'cubic-bezier(.16,1,.3,1)' });
       fA.closest('.acceso').scrollIntoView({ behavior: 'smooth', block: 'start' });
