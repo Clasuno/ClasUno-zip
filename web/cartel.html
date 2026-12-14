@@ -101,7 +101,7 @@ button,a{font:inherit}
   <div class="colores" role="group" aria-label="Color"></div>
   <button type="button" class="bt sec" id="bPng">Descargar QR</button>
   <button type="button" class="bt" id="bImprimir">Imprimir</button>
-  <p class="nota">Toca los textos del cartel para cambiarlos antes de imprimir. En la ventana de imprimir, elige tamaño A4 y «sin márgenes» si te lo pregunta.</p>
+  <p class="nota">Toca los textos para cambiarlos. Al imprimir, elige A4 y «sin márgenes».</p>
 </div>
 <main class="hojas" id="hojas"></main>
 
@@ -116,7 +116,7 @@ D.listo.then(() => {
   const id = new URLSearchParams(location.search).get('id') || (window.MAQUETA ? 'laura' : '');
   const p = id && D.profe(id);
   if (!p) {
-    $('#hojas').innerHTML = `<div class="aviso"><h1>Tu ficha tiene que estar publicada</h1><p>El cartel lleva a tu ficha de ClasUno, así que solo se puede hacer cuando ya está publicada. Si acabas de publicarla, vuelve a cargar esta página en un momento.</p><p><a href="panel.html#perfil">Volver a mi panel</a></p></div>`;
+    $('#hojas').innerHTML = `<div class="aviso"><h1>Tu ficha tiene que estar publicada</h1><p>El cartel lleva a tu ficha. Si acabas de publicarla, recarga la página en un momento.</p><p><a href="panel.html#perfil">Volver a mi panel</a></p></div>`;
     return;
   }
   $('#barra').hidden = false;
@@ -156,7 +156,7 @@ D.listo.then(() => {
           <ul class="c-datos">${p.precio ? `<li>${p.precio} € la hora</li>` : ''}${valor.map(v => `<li>${esc(v)}</li>`).join('')}</ul>
           <ul class="c-puntos">${puntos.map((t, i) => `<li><span ${ed('p' + i)}>${txt('p' + i, esc(t))}</span></li>`).join('')}</ul>
         </div>
-        <div class="c-qr"><div class="marco">${F.qrSVG(enl('qr'))}</div><p ${ed('qrTxt')}>${txt('qrTxt', 'Mira mi ficha, mis horarios y qué dicen otras familias')}</p><p><small>clasuno.com</small></p></div>
+        <div class="c-qr"><div class="marco">${F.qrSVG(enl('qr'))}</div><p ${ed('qrTxt')}>${txt('qrTxt', 'Mira mi ficha, horarios y opiniones')}</p><p><small>clasuno.com</small></p></div>
       </div>
       <div class="c-pie"><span ${ed('pie')}>${txt('pie', `Escríbeme por ClasUno · ${esc(nom)}`)}</span><span>clasuno.com</span></div>
       <div class="tiras" aria-label="Tiras para arrancar">${Array.from({ length: 8 }, () => `<div class="tira">${tira}<p><b>${esc(x.asig.slice(0, 2).join(' · ') || 'Clases')}</b><br>${esc(nom)} <small>clasuno.com</small></p></div>`).join('')}</div>
@@ -196,7 +196,7 @@ D.listo.then(() => {
 
   $('#bImprimir').onclick = () => { try { localStorage.setItem('clasuno-difundio', '1'); } catch (e) {} print(); };
   $('#bPng').onclick = () => { if (!F.descargarPNG(enl('qr'), 'qr-clasuno-' + nom)) alert('No se ha podido crear el QR. Prueba otra vez con conexión.'); };
-  if (!F.qrSVG('x')) $('#hojas').insertAdjacentHTML('beforebegin', '<p class="aviso">No se ha podido cargar el generador del QR. Comprueba la conexión y vuelve a cargar la página.</p>');
+  if (!F.qrSVG('x')) $('#hojas').insertAdjacentHTML('beforebegin', '<p class="aviso">No se ha podido cargar el QR. Comprueba la conexión y recarga la página.</p>');
   pintar();
 });
 </script>
