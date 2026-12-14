@@ -115,7 +115,7 @@
   pie.innerHTML = `<div class="envoltura">
     <div class="cols">
       <div class="pila"><a class="logo" href="index.html" aria-label="ClasUno, inicio">${iconoMarca()}${LOGO}</a>
-        <p class="suave">Clases particulares en tu barrio. Profes comprobados en persona, sin cuotas y con la primera clase a prueba, gratis o con descuento (según el profe).</p></div>
+        <p class="suave">Clases particulares en tu barrio. Profes comprobados en persona y sin cuotas.</p></div>
       <div><h4>Familias</h4><ul><li><a href="buscar.html">Buscar profe</a></li><li><a href="grupos.html">Grupos de estudio</a></li><li><a href="kids.html">ClasUno Kids (Primaria)</a></li><li><a href="como-se-paga.html">Cómo se paga</a></li><li><a href="entrar.html?alta=familia">Crear cuenta</a></li><li><a href="panel.html#profes">Mi panel</a></li></ul></div>
       <div><h4>Gratis</h4><ul><li><a href="deberes.html">Corregir deberes</a></li><li><a href="index.html#plan">Plan de estudio</a></li><li><a href="juegos.html">Juegos de Uno</a></li></ul></div>
       <div><h4>Profes</h4><ul><li><a href="dar-clases.html">Dar clases</a></li><li><a href="kids.html#jovenes">Dar clases Kids</a></li><li><a href="alta-profe.html">Crear perfil</a></li><li><a href="panel.html?rol=profe">Panel de profe</a></li></ul></div>
