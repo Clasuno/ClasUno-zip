@@ -454,7 +454,7 @@ button.hoy-c:active{transform:scale(.985)}
   .convs button[aria-current="true"]::after{left:14px;right:14px;top:auto;bottom:0;width:auto;height:2px}
   .mensajes{height:400px}
   .tarjetas{grid-template-columns:1fr}
-  .fila-clase{grid-template-columns:56px 1fr;padding:14px 16px}.fila-clase>:last-child{grid-column:1/-1}
+  .fila-clase{grid-template-columns:56px 1fr;padding:14px 16px}.fila-clase>:last-child{grid-column:1/-1}.fila-ev>.fila-ev-abrir+div{grid-column:1/-1}.ag-datos div{grid-template-columns:96px minmax(0,1fr)}
   .msj{max-width:86%}
 }
 
@@ -687,6 +687,27 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
 .ag-datos dt{color:var(--tinta-2)}
 .ag-datos dd{margin:0}
 .ag-botones{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
+/* Clases del calendario que se pulsan: llevan a la clase (o se despliegan en la familia) */
+.fila-ev-abrir{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:6px 8px;margin:-6px -8px;border-radius:var(--r-peq);text-decoration:none;cursor:pointer;transition:background .2s}
+div.fila-ev-abrir{cursor:default}
+button.fila-ev-abrir:hover,a.fila-ev-abrir:hover{background:color-mix(in srgb,var(--butano) 7%,transparent)}
+.fila-ev-abrir:focus-visible{outline:2px solid var(--butano);outline-offset:2px}
+.fila-ev-abrir>b{display:block}
+.fila-ev-abrir .ag-flecha{transform:rotate(-45deg)}
+.fila-ev-abrir[data-ev-abrir] .ag-flecha{transform:rotate(45deg)}
+.fila-ev.abierta .fila-ev-abrir[data-ev-abrir] .ag-flecha{transform:rotate(225deg)}
+.fila-ev-abrir:has(>b){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+.fila-ev-abrir>p{grid-column:1}
+.fila-ev-abrir>.ag-flecha{grid-column:2;grid-row:1/span 2}
+.fila-ev-det{grid-column:1/-1}
+.fila-ev.abierta>.fila-ev-abrir+div{display:none!important}
+.fila-clase.fila-ev{grid-template-columns:64px minmax(0,1fr);row-gap:10px}
+.fila-ev>.fila-ev-abrir+div{grid-column:2}
+.fila-ev>.fecha{align-self:start}
+.fila-ev.abierta .ag-det{grid-template-rows:1fr}
+.fila-ev.abierta .ag-det>div{opacity:1;transform:none;transition-delay:.08s}
+.fila-ev-det .ag-datos{margin-top:0}
+.fila-ev:not(.abierta)>.fila-ev-det{margin-top:-10px}
 .ag-item.por-confirmar::before{background:transparent;border:1.5px solid var(--aviso);left:-5px}
 .ag-nota.hecha{color:var(--tinta-2)}
 /* Solicitudes en el inicio */
@@ -1436,10 +1457,40 @@ D.listo.then(async () => {
     : e.tipo === 'grupo'
     ? `<a class="boton ${sec ? 'sec' : ''} peq" href="grupo.html?id=${encodeURIComponent(e.grupo.id)}">Abrir el grupo</a>`
     : `<button class="boton ${sec ? 'sec' : ''} peq" type="button" data-chat="${e.profe}">Escribir a ${U.esc(D.profe(e.profe).nombre.split(' ')[0])}</button>`;
-  const filaEvento = e => `<div class="fila-clase ${e.estado === 'cancelada' ? 'tachada' : ''}">
+  // Cada clase del calendario se puede pulsar y lleva a ella: la del profe, a su agenda con la clase abierta;
+  // la de un grupo, al calendario del grupo; la de la familia se despliega aquí mismo con sus datos
+  let calAbierta = null; // clase desplegada en el calendario de la familia
+  const claveEv = e => e.tipo === 'grupo' ? `g:${e.grupo.id}:${e.f}` : String(e.id);
+  function detalleClaseFam(e) {
+    const p = D.profe(e.profe), nom = p ? p.nombre.split(' ')[0] : 'tu profe';
+    const inf = INFORMES.filter(i => i.profe === e.profe).sort((a, b) => b.d - a.d)[0];
+    const estado = e.estado === 'pedida' ? 'Esperando respuesta del profe. No se cobra hasta que acepta.'
+      : e.hecha ? 'Clase hecha' + (e.llegada ? ` (${U.esc(nom)} llegó a las ${hora(new Date(e.llegada))})` : '') + '.'
+      : e.llegada ? `${U.esc(nom)} ha llegado a las ${hora(new Date(e.llegada))}.` : e.d < new Date() ? '' : 'Confirmada. Cancelar es gratis hasta 24 h antes.';
+    const datos = [
+      p ? ['Profe', `<a href="profe.html?id=${encodeURIComponent(e.profe)}">${U.esc(p.nombre)}</a>`] : null,
+      ['Cuándo', `${may(fmt(e.d, { weekday: 'long', day: 'numeric', month: 'long' }))} · ${U.esc(cuandoEv(e))}`],
+      e.tipoTxt ? ['Clase', U.esc(e.tipoTxt)] : null,
+      ['Dónde', e.lugar === 'Online' ? 'Online, por videollamada (la sala se abre 15 min antes)' : `En persona${e.lugar ? ', por ' + U.esc(e.lugar) : ''}. El sitio exacto, por mensaje.`],
+      estado ? ['Estado', estado] : null,
+      inf ? ['Último informe', `${U.esc(inf.tema)}: le cuesta ${U.esc(String(inf.cuesta || '').replace(/\.$/, '').toLowerCase())}`] : null
+    ].filter(Boolean);
+    return `<dl class="ag-datos">${datos.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      <p class="ag-botones">${botonSala(e)}<button type="button" class="boton peq" data-chat="${e.profe}">Escribir a ${U.esc(nom)}</button>${INFORMES.some(i => i.profe === e.profe) ? '<button type="button" class="boton sec peq" data-ir="informes">Ver informes</button>' : ''}</p>`;
+  }
+  const filaEvento = e => {
+    const k = claveEv(e), info = `<b>${U.esc(e.titulo)}</b><p class="suave" style="font-size:14px">${fmt(e.d, { day: 'numeric', month: 'long' })} · ${U.esc(cuandoEv(e))} · ${e.tipo === 'grupo' ? 'Grupo de estudio' : U.esc(e.tipoTxt)}${e.lugar ? ' · ' + U.esc(e.lugar) : ''}${ESTADO_EV[e.estado] ? ` <span class="estado-ev ${e.estado}">${ESTADO_EV[e.estado]}</span>` : ''}</p>`;
+    const flecha = '<i class="ag-flecha" aria-hidden="true"></i>';
+    const desplegable = !e.vistaProfe && e.tipo !== 'grupo' && e.estado !== 'cancelada', abierta = desplegable && calAbierta === k;
+    const abrir = e.estado === 'cancelada' ? `<div class="fila-ev-abrir">${info}</div>`
+      : e.vistaProfe ? `<button type="button" class="fila-ev-abrir" data-ev-agenda="${U.esc(k)}" data-ev-f="${e.f}" title="Ver la clase en tu agenda">${info}${flecha}</button>`
+      : e.tipo === 'grupo' ? `<a class="fila-ev-abrir" href="grupo.html?id=${encodeURIComponent(e.grupo.id)}#calendario" title="Ver en el calendario del grupo">${info}${flecha}</a>`
+      : `<button type="button" class="fila-ev-abrir" data-ev-abrir="${U.esc(k)}" aria-expanded="${abierta}">${info}${flecha}</button>`;
+    return `<div class="fila-clase fila-ev ${e.estado === 'cancelada' ? 'tachada' : ''} ${abierta ? 'abierta' : ''}">
       <div class="fecha"><span>${fmt(e.d, { weekday: 'short' })}</span><b>${e.d.getDate()}</b></div>
-      <div><b>${U.esc(e.titulo)}</b><p class="suave" style="font-size:14px">${fmt(e.d, { day: 'numeric', month: 'long' })} · ${U.esc(cuandoEv(e))} · ${e.tipo === 'grupo' ? 'Grupo de estudio' : U.esc(e.tipoTxt)}${e.lugar ? ' · ' + U.esc(e.lugar) : ''}${ESTADO_EV[e.estado] ? ` <span class="estado-ev ${e.estado}">${ESTADO_EV[e.estado]}</span>` : ''}</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">${accionEv(e)}</div></div>`;
+      ${abrir}
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${accionEv(e)}</div>${desplegable ? `<div class="ag-det fila-ev-det"><div>${detalleClaseFam(e)}</div></div>` : ''}</div>`;
+  };
 
   // Los profes con los que tienes algo: clases, grupos, informes o conversación
   const MIS_PROFES = [...new Set([...SUELTAS.map(e => e.profe), ...MIS_GRUPOS.map(g => g.profe), ...INFORMES.map(i => i.profe), ...Object.keys(CHATS)])].filter(id => id && D.profe(id));
@@ -1711,7 +1762,7 @@ D.listo.then(async () => {
     const clases = deHoy.length
       ? deHoy.map(e => { const quien = e.profe && D.profe(e.profe) ? U.esc(D.profe(e.profe).nombre.split(' ')[0]) : 'Tu profe';
         const vivo = e.hecha ? `<em class="hoy-ok">✓ Clase hecha</em>` : e.llegada ? `<em class="hoy-ok">✓ ${quien} ha llegado a las ${hora(new Date(e.llegada))}</em>` : '';
-        return `<button type="button" class="hoy-c" data-ev-dia="${e.f}">${icoHoy('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')}<span><b>${U.esc(e.titulo)}</b><small>Hoy a las ${U.esc(cuandoEv(e))}${e.lugar ? ' · ' + U.esc(e.lugar) : ''}${ESTADO_EV[e.estado] ? ' · ' + ESTADO_EV[e.estado] : ''}</small>${vivo}</span></button>`; }).join('')
+        return `<button type="button" class="hoy-c" data-ev-dia="${e.f}" data-ev-clave="${U.esc(claveEv(e))}">${icoHoy('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')}<span><b>${U.esc(e.titulo)}</b><small>Hoy a las ${U.esc(cuandoEv(e))}${e.lugar ? ' · ' + U.esc(e.lugar) : ''}${ESTADO_EV[e.estado] ? ' · ' + ESTADO_EV[e.estado] : ''}</small>${vivo}</span></button>`; }).join('')
       : `<div class="hoy-c">${icoHoy('<path d="M3 15c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2M3 19c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2"/><circle cx="12" cy="8" r="3"/>')}<span><b>No tienes clases hoy</b></span></div>`;
     const quien = !esAlumno && s.hijos && s.hijos.length ? `los deberes de ${U.esc(hijo.nombre)}` : 'tus deberes';
     return `<h2 class="hoy-tit">Hoy</h2><div class="hoy-lista">${clases}${tarjetasPlanHoy()}${tarjetaFaltaCurso()}
@@ -2053,7 +2104,7 @@ D.listo.then(async () => {
       .map(([v, n, t]) => `<button type="button" class="hoja acceso" data-ir="${v}"><b>${numero(n)}</b><span>${t}</span></button>`).join('');
     const semana = `<div class="semana">${dias.map(d => { const f = isoD(d), ev = evSem.filter(e => e.f === f);
       return `<div class="dia-sem ${f === isoD(hoy) ? 'hoy' : ''}"><p><span>${f === isoD(hoy) ? 'hoy' : fmt(d, { weekday: 'short' })}</span> <b>${d.getDate()}</b></p>${ev.length
-        ? ev.map(e => `<button type="button" class="ev ${e.tipo} ${e.estado}" data-ev-dia="${f}" title="${U.esc(e.titulo)}"><b>${U.esc(cuandoEv(e))}</b>${U.esc(e.tipo === 'grupo' ? D.asig(e.grupo.asig).nombre + ' · grupo' : D.asig(D.profe(e.profe).asig[0]).nombre)}</button>`).join('')
+        ? ev.map(e => `<button type="button" class="ev ${e.tipo} ${e.estado}" data-ev-dia="${f}" data-ev-clave="${U.esc(claveEv(e))}" title="${U.esc(e.titulo)}"><b>${U.esc(cuandoEv(e))}</b>${U.esc(e.tipo === 'grupo' ? D.asig(e.grupo.asig).nombre + ' · grupo' : D.asig(D.profe(e.profe).asig[0]).nombre)}</button>`).join('')
         : '<span class="libre">Libre</span>'}</div>`; }).join('')}</div>`;
     const profes = MIS_PROFES.length
       ? `<div class="fila-profes">${MIS_PROFES.map(id => { const p = D.profe(id); return `<button type="button" class="hoja chip-profe" data-chat="${id}">${U.cara(p, 'p')}<span><b>${U.esc(p.nombre)}</b><small>${D.asig(p.asig[0]).nombre} · escribir</small></span></button>`; }).join('')}
@@ -3086,7 +3137,21 @@ D.listo.then(async () => {
     // Calendario
     const cm = e.target.closest('[data-cmes]'); if (cm) { calMes.setMonth(calMes.getMonth() + Number(cm.dataset.cmes)); return ir('calendario', true); }
     const cd = e.target.closest('[data-cdia]'); if (cd) { calDia = cd.dataset.cdia; return ir('calendario', true); }
-    const ed = e.target.closest('[data-ev-dia]'); if (ed) { calDia = ed.dataset.evDia; calMes = deIso(calDia); calMes.setDate(1); return ir('calendario'); }
+    const ed = e.target.closest('[data-ev-dia]'); if (ed) { calDia = ed.dataset.evDia; calMes = deIso(calDia); calMes.setDate(1); calAbierta = ed.dataset.evClave || null; return ir('calendario'); }
+    // Pulsar una clase del calendario: la de la familia se despliega; la del profe se abre en su agenda
+    const ea = e.target.closest('[data-ev-abrir]');
+    if (ea) {
+      const k = ea.dataset.evAbrir, abrir = calAbierta !== k;
+      document.querySelectorAll('.fila-ev.abierta').forEach(x => { x.classList.remove('abierta'); const b = x.querySelector('[data-ev-abrir]'); if (b) b.setAttribute('aria-expanded', 'false'); });
+      calAbierta = abrir ? k : null;
+      document.querySelectorAll(`[data-ev-abrir="${CSS.escape(k)}"]`).forEach(b => { if (abrir) { b.closest('.fila-ev').classList.add('abierta'); b.setAttribute('aria-expanded', 'true'); } });
+      return;
+    }
+    const eag = e.target.closest('[data-ev-agenda]');
+    if (eag) {
+      iniDia = eag.dataset.evF; iniAbierta = eag.dataset.evAgenda; ir('inicio');
+      return setTimeout(() => { const li = document.querySelector('.ag-item.abierta'); if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 450);
+    }
     // Exámenes y notas
     if (e.target.closest('[data-nuevo-examen]')) return formExamen();
     if (e.target.closest('[data-nueva-nota]')) return formNota(null);
