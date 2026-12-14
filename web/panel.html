@@ -1178,7 +1178,7 @@ D.listo.then(async () => {
     if (!deHoy.length) {
       const sig = proximosEv(1)[0];
       return sig ? `Hoy no tienes clases. La siguiente es el ${fmt(sig.d, { weekday: 'long', day: 'numeric' })} a las ${cuandoEv(sig)}, con ${U.esc(sig.alumno || 'tu alumno')}.`
-        : 'Hoy no tienes clases. Cuando aceptes una solicitud, tu día aparecerá aquí.';
+        : 'Hoy no tienes clases. Cuando aceptes una solicitud, saldrá aquí.';
     }
     const n = deHoy.length, cuantas = `${may(EN_LETRA[n] || String(n))} ${n === 1 ? 'clase' : 'clases'} hoy.`;
     const enCurso = deHoy.find(e => e.d <= ahora && finEv(e) > ahora.getTime()), sig = deHoy.find(e => e.d > ahora);
@@ -1352,7 +1352,7 @@ D.listo.then(async () => {
           ${infPend.length ? `<section><div class="ini-tit"><h2>Informes por escribir</h2></div>
             <ul class="ini-lista inf-pend">${infPend.slice(0, 4).map(e => `<li><span><b>¿Qué tal con ${U.esc(e.alumno)}?</b><small>${cuandoRel(e.d)} · ${U.esc(e.tipoNombre || 'Clase')}</small></span>
               <button type="button" class="boton peq" data-informe-de="${e.id}">${U.icono('micro')} Contarlo</button></li>`).join('')}</ul>
-            <p class="ini-vacio" style="margin-top:8px">Cuéntalo en voz alta en 20 segundos y lo convertimos en el informe para la familia.</p></section>` : ''}
+            <p class="ini-vacio" style="margin-top:8px">Cuéntalo en voz alta (20 segundos) y lo convertimos en el informe.</p></section>` : ''}
           <section><div class="ini-tit"><h2>Este mes</h2><button type="button" class="ag-accion" data-ir="ingresos">Ingresos</button></div>
             <dl class="ini-datos"><div><dt>Te llegan</dt><dd>${STATS.mes}</dd></div><div><dt>Clases esta semana</dt><dd>${numero(clasesSemana)}</dd></div><div><dt>Alumnos</dt><dd>${numero(ALUMNOS.length)}</dd></div><div><dt>Valoración</dt><dd>${STATS.nota === 'Nuevo' ? 'sin reseñas' : STATS.nota}</dd></div></dl></section>
           ${estadoPerfil ? `<p class="ini-perfil">Tu ficha está <b>${estadoPerfil}</b>. <button type="button" class="ag-accion" data-ir="perfil">Editarla</button></p>` : ''}
@@ -1385,7 +1385,7 @@ D.listo.then(async () => {
       <div class="ini-tit"><h2>${antes ? `Lista para el ${U.esc(LANZA.fechaCorta)}` : 'Tu ficha al 100 %'}</h2>${antes ? '<span class="sello-fundador">★ Fundador</span>' : ''}</div>
       <div class="lz-progreso" role="progressbar" aria-valuemin="0" aria-valuemax="${items.length}" aria-valuenow="${hechos}"><i style="width:${Math.round(hechos / items.length * 100)}%"></i></div>
       <ul>${items.map(([ok, txt, accion]) => `<li class="${ok ? 'si' : ''}"><span>${txt}${!ok && accion === 'perfil' ? ' · <button type="button" class="ag-accion" data-ir="perfil">Completar</button>' : ''}${!ok && accion === 'invitar' ? ' · <button type="button" class="ag-accion" data-compartir-lz="profe">Invitar</button>' : ''}${!ok && accion === 'correo' ? `  · <a class="ag-accion" href="${U.esc(U.correoVerificacion({ nombre: [m.nombrePila, m.apellidos].filter(Boolean).join(' '), email: REAL && SUPA.correo ? SUPA.correo() : '' }))}">Enviar</a>` : ''}</span></li>`).join('')}</ul>
-      ${antes ? `<p class="suave" style="font-size:13px;margin-top:12px">Si tu ficha está publicada el ${U.esc(LANZA.fecha)}, eres profe fundador: la comisión más baja los primeros meses y primero en tu barrio. <a href="lanzamiento.html#profes">Más</a></p>` : ''}
+      ${antes ? `<p class="suave" style="font-size:13px;margin-top:12px">Con tu ficha publicada el ${U.esc(LANZA.fecha)} eres profe fundador: comisión más baja los primeros meses y primero en tu barrio. <a href="lanzamiento.html#profes">Más</a></p>` : ''}
     </section>`;
   }
   // Vuelve a pintar el inicio sin la animación de entrada (al cambiar de día, cada minuto…)
@@ -1460,7 +1460,7 @@ D.listo.then(async () => {
       <div class="hoja cupon-invitar" style="padding:24px;margin-bottom:18px">
         <p class="kicker" style="margin-bottom:8px">Invita a otra familia</p>
         <h2 style="font-size:var(--t-tarjeta);margin:0">Tu próxima clase, ${euros(D.CUPON_INVITAR)} más barata</h2>
-        <p class="suave" style="margin-top:8px">Pásale tu enlace a una familia que busque profe. Cuando se apunte con él y haga su primera clase, a ti te llega aquí un cupón de ${euros(D.CUPON_INVITAR)} para tu próxima clase. Sin límite: un cupón por cada familia que invites.</p>
+        <p class="suave" style="margin-top:8px">Pásale tu enlace a una familia que busque profe. Cuando se apunte con él y haga su primera clase, te llega aquí un cupón de ${euros(D.CUPON_INVITAR)}. Sin límite: uno por cada familia.</p>
         <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center">
           <input class="entrada" id="invEnlace" readonly value="${U.esc(enlaceInvitar())}" aria-label="Tu enlace para invitar" style="flex:1 1 240px;min-width:0" onclick="this.select()">
           <button class="boton peq" type="button" data-invitar="copiar">Copiar enlace</button>
@@ -1468,7 +1468,7 @@ D.listo.then(async () => {
           ${navigator.share ? '<button class="boton sec peq" type="button" data-invitar="compartir">Compartir</button>' : ''}</div>
         <p class="suave" style="font-size:13px;margin-top:12px">El cupón es para quien invita. Se descuenta solo al reservar y, si esa clase se cancela, vuelve a tu lista.</p></div>
       <h3 style="margin:26px 0 10px">Tus cupones</h3>
-      ${CUPONES.length ? `<div class="hoja">${[...libres, ...otros].map(filaCupon).join('')}</div>` : cajaVacia('regalo', 'Todavía no tienes cupones', 'Pasa tu enlace de arriba a una familia: el primer cupón llega cuando haga su primera clase.', '', 'izq')}
+      ${CUPONES.length ? `<div class="hoja">${[...libres, ...otros].map(filaCupon).join('')}</div>` : cajaVacia('regalo', 'Todavía no tienes cupones', 'Pasa tu enlace a una familia: el cupón llega cuando haga su primera clase.', '', 'izq')}
       <h3 style="margin:26px 0 10px">Familias que has invitado${INVITADOS.length ? ` · ${hechas} de ${INVITADOS.length} ya han empezado` : ''}</h3>
       <div class="hoja">${INVITADOS.length ? INVITADOS.map(i => `<div class="fila-clase" style="grid-template-columns:1fr auto"><div><b>${U.esc(i.nombre)}</b><p class="suave" style="font-size:14px">Se apuntó el ${fmt(new Date(i.creada), { day: 'numeric', month: 'long' })}${i.primera_clase ? ` · primera clase el ${fmt(new Date(i.primera_clase), { day: 'numeric', month: 'long' })}` : ''}</p></div>${i.primera_clase ? `<span class="estado-ev extra">Cupón de ${euros(D.CUPON_INVITAR)}</span>` : '<span class="estado-ev sinAceptar">Falta su primera clase</span>'}</div>`).join('') : '<p class="suave" style="padding:22px">Aún no se ha apuntado nadie con tu enlace.</p>'}</div>`; };
 
@@ -1603,7 +1603,7 @@ D.listo.then(async () => {
   // ---------- Vistas ----------
   const VISTAS = {
     familia: {
-      inicio: () => `${U.param('nuevo') ? `<div class="hoja bienvenida"><div><b style="font-size:22px">¡Cuenta creada, ${U.esc(s.nombre)}!</b><p>Ya puedes escribir a profes. Cada uno elige cómo es su primera clase: a prueba, gratis o con descuento. Lo ves en su ficha.</p></div><a class="boton sec" href="buscar.html${s.zona ? '?zona=' + s.zona : ''}">Buscar profe</a></div>` : ''}
+      inicio: () => `${U.param('nuevo') ? `<div class="hoja bienvenida"><div><b style="font-size:22px">¡Cuenta creada, ${U.esc(s.nombre)}!</b><p>Ya puedes escribir a profes. En su ficha ves cómo es su primera clase: a prueba, gratis o con descuento.</p></div><a class="boton sec" href="buscar.html${s.zona ? '?zona=' + s.zona : ''}">Buscar profe</a></div>` : ''}
         ${vistaInicioFamilia()}`,
       calendario: vistaCalendario,
       plan: vistaPlan,
@@ -1618,12 +1618,12 @@ D.listo.then(async () => {
         ${NOTAS.length ? `<div class="hoja lista-notas">${NOTAS.slice().sort((a, b) => a.fecha < b.fecha ? 1 : -1).map(n => `<div class="fila-nota"><b class="nota-chip">${notaTxt(n.nota)}</b>
           <span><b>${U.esc(asigNom(n.asignatura))}${quienEx(n)}</b><small>${fmt(deIso(n.fecha), { day: 'numeric', month: 'long', year: 'numeric' })}${n.antes ? ' · antes de empezar las clases' : ''}${n.teacher_id && D.profe(n.teacher_id) ? ' · con ' + U.esc(D.profe(n.teacher_id).nombre.split(' ')[0]) : ''}</small></span>
           <button type="button" class="ex-borrar" data-borrar-nota="${n.id}" aria-label="Borrar esta nota">✕</button></div>`).join('')}</div>`
-          : '<p class="suave" style="margin-bottom:28px">Apunta las notas de sus exámenes (también la de antes de empezar) y verás en la gráfica cómo suben.</p>'}
-        ${PIZARRAS.length ? `<div class="cab-seccion"><h2>Lo trabajado en la pizarra</h2></div><p class="suave" style="margin:-6px 0 14px">Las pizarras de las clases online se guardan solas. Pulsa una para verla en grande o descargarla.</p>${bloquePizarras(PIZARRAS)}` : ''}
+          : '<p class="suave" style="margin-bottom:28px">Apunta sus notas de examen (también la de antes de empezar) y verás cómo suben.</p>'}
+        ${PIZARRAS.length ? `<div class="cab-seccion"><h2>Lo trabajado en la pizarra</h2></div><p class="suave" style="margin:-6px 0 14px">Se guardan solas en cada clase online. Pulsa una para verla en grande o descargarla.</p>${bloquePizarras(PIZARRAS)}` : ''}
         ${INFORMES.length ? '<h2 class="prog-h2">Todos los informes</h2>' : ''}
-        ${INFORMES.length ? INFORMES.map(tarjetaInforme).join('') : cajaVacia('informes', 'Todavía no hay informes', 'El profe lo escribe al acabar cada clase. Con ellos verás aquí cómo avanza en cada asignatura.', '<button class="boton sec" type="button" data-ir="calendario">Ver el calendario</button>')}`,
+        ${INFORMES.length ? INFORMES.map(tarjetaInforme).join('') : cajaVacia('informes', 'Todavía no hay informes', 'El profe escribe uno al acabar cada clase. Aquí verás cómo avanza.', '<button class="boton sec" type="button" data-ir="calendario">Ver el calendario</button>')}`,
       // Asistente IA: el corrector de deberes (assets/corrector.js), con el curso del hijo ya elegido
-      corrector: () => `<h1>Corregir deberes</h1><p class="suave" style="margin:-10px 0 22px;font-size:18px;max-width:680px">Haz una foto a los deberes o escribe el ejercicio: te dice qué está bien, en qué paso falla cada uno y te da la solución explicada. Si te queda una duda, pregúntale.</p>
+      corrector: () => `<h1>Corregir deberes</h1><p class="suave" style="margin:-10px 0 22px;font-size:18px;max-width:680px">Haz una foto a los deberes o escribe el ejercicio. Te dice qué está bien, dónde falla y la solución explicada. ¿Dudas? Pregúntale.</p>
         <div id="corrPanel" aria-label="Corrector de deberes"></div>`,
       asistente: () => `<h1>Seguimiento</h1><p class="suave" style="margin:-10px 0 20px">Pregunta lo que quieras sobre las clases de ${U.esc(hijo.nombre)}. Responde con lo que han escrito sus profes.</p>
         <div class="hoja asis"><div class="asis-msjs" id="asisMsjs"></div>
@@ -1633,8 +1633,8 @@ D.listo.then(async () => {
       pagos: () => `<h1>Pagos y bonos</h1>
         <div class="hoja" style="padding:24px;margin-bottom:18px" ${REAL ? 'hidden' : ''}><div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center"><div><b style="font-size:20px">Bono de 10 clases · Laura Méndez</b><p class="suave">Quedan 6 clases · comprado el ${fmt(dia(-30), { day: 'numeric', month: 'long' })}</p></div><a class="boton peq" href="profe.html?id=laura">Renovar</a></div>
           <div class="tramo-barra" style="height:18px"><i style="width:40%;background:var(--tinta)"></i><i style="width:60%;background:var(--ok)"></i></div>
-          <p class="suave" style="font-size:13px">Llevas 14 clases con Laura: nuestra comisión ya ha bajado, así que a ella le llega más de lo que pagas. A partir de la 21, baja otra vez.</p></div>
-        ${PAGOS.length ? '' : cajaVacia('pagos', 'Aún no hay pagos', 'Cuando reserves una clase, aquí verás cada pago y lo que queda de tus bonos. No se cobra nada hasta que el profe acepta.', '<a class="boton sec" href="como-se-paga.html">Cómo se paga</a>')}<div class="hoja" ${PAGOS.length ? '' : 'hidden'}>${PAGOS.map(([d, t, e]) => `<div class="fila-clase" style="grid-template-columns:1fr auto"><div><b>${t}</b><p class="suave" style="font-size:14px">${fmt(dia(d), { day: 'numeric', month: 'long' })} · ${REAL ? 'pendiente de pago' : 'tarjeta ···· 4242'}</p></div><b>${e.toFixed(2).replace('.', ',')} €</b></div>`).join('')}</div>`,
+          <p class="suave" style="font-size:13px">Llevas 14 clases con Laura: nuestra comisión ya ha bajado y a ella le llega más de lo que pagas. Desde la clase 21, baja otra vez.</p></div>
+        ${PAGOS.length ? '' : cajaVacia('pagos', 'Aún no hay pagos', 'Aquí verás cada pago y lo que queda de tus bonos. No se cobra nada hasta que el profe acepta.', '<a class="boton sec" href="como-se-paga.html">Cómo se paga</a>')}<div class="hoja" ${PAGOS.length ? '' : 'hidden'}>${PAGOS.map(([d, t, e]) => `<div class="fila-clase" style="grid-template-columns:1fr auto"><div><b>${t}</b><p class="suave" style="font-size:14px">${fmt(dia(d), { day: 'numeric', month: 'long' })} · ${REAL ? 'pendiente de pago' : 'tarjeta ···· 4242'}</p></div><b>${e.toFixed(2).replace('.', ',')} €</b></div>`).join('')}</div>`,
       cupones: vistaCupones,
       ajustes: vistaAjustes
     },
@@ -1669,7 +1669,7 @@ D.listo.then(async () => {
         <div style="display:flex;gap:8px;margin-top:8px" id="nivelInf">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="boton sec peq" aria-pressed="false">${n}</button>`).join('')}</div>
         <button class="boton" style="margin-top:22px">Enviar a la familia</button></form>`; },
       alumnos: () => `<h1>Mis alumnos</h1><p class="suave" style="margin:-10px 0 22px">Cuantas más clases con la misma familia, menos comisión pagas.</p>
-        ${ALUMNOS.length ? '' : '<p class="suave">Cuando des tus primeras clases, aquí verás a cada familia y cuánto baja tu comisión con ella.</p>'}${ALUMNOS.map(([n, c]) => { const pct = D.comision(c + 1); const sig = c < 5 ? 5 : c < 20 ? 20 : null; return `<div class="hoja" style="padding:20px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>${n}</b><span class="etiqueta ${pct === 5 ? 'ok' : 'naranja'}">Comisión actual ${pct} %</span></div>
+        ${ALUMNOS.length ? '' : '<p class="suave">Cuando des tus primeras clases, verás aquí a cada familia y cuánto baja tu comisión.</p>'}${ALUMNOS.map(([n, c]) => { const pct = D.comision(c + 1); const sig = c < 5 ? 5 : c < 20 ? 20 : null; return `<div class="hoja" style="padding:20px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>${n}</b><span class="etiqueta ${pct === 5 ? 'ok' : 'naranja'}">Comisión actual ${pct} %</span></div>
           <div class="tramo"><div class="tramo-barra"><i style="width:${Math.min(c, 5) / 25 * 100}%;background:var(--butano)"></i><i style="width:${Math.max(0, Math.min(c, 20) - 5) / 25 * 100}%;background:var(--aviso)"></i><i style="width:${Math.max(0, Math.min(c, 25) - 20) / 25 * 100}%;background:var(--ok)"></i></div>
           <p class="suave" style="font-size:13px">${c} clases juntos${sig ? ` · en ${sig - c} clase${sig - c === 1 ? '' : 's'} baja tu comisión` : ' · ya tienes la comisión más baja'}</p></div></div>`; }).join('')}`,
       ajustes: vistaAjustes,
@@ -1679,7 +1679,7 @@ D.listo.then(async () => {
         return `<h1>Ingresos</h1><div class="hoja" style="padding:26px"><p class="suave">Lo que te ha llegado cada mes, ya sin comisión</p>
           <p class="ing-total"><b>${numero(m[5], ' €')}</b><span>este mes</span>${dif ? `<em class="${dif < 0 ? 'baja' : ''}">${dif > 0 ? '↑ +' : '↓ −'}${Math.abs(dif)} % frente al mes pasado</em>` : ''}</p>
           <div class="ingresos">${m.map((v, i) => `<div><b>${numero(v, ' €')}</b><i data-h="${(v / tope * 78).toFixed(1)}" style="height:0"></i><span>${meses[i]}</span></div>`).join('')}</div>
-          ${REAL ? '<hr class="regla" style="margin:20px 0"><p class="suave">Los cobros se activan con la apertura. Cuando estén activos verás aquí cada transferencia (48 horas después de cada clase).</p>' : `<hr class="regla" style="margin:20px 0"><p>Próximo pago: <b>${fmt(dia(2), { weekday: 'long', day: 'numeric', month: 'long' })}</b> · ${STATS.proximoPago}</p>`}</div>`; }
+          ${REAL ? '<hr class="regla" style="margin:20px 0"><p class="suave">Los cobros se activan con la apertura. Entonces verás aquí cada transferencia (48 horas después de cada clase).</p>' : `<hr class="regla" style="margin:20px 0"><p>Próximo pago: <b>${fmt(dia(2), { weekday: 'long', day: 'numeric', month: 'long' })}</b> · ${STATS.proximoPago}</p>`}</div>`; }
     }
   };
   // ---------- Panel de la familia: lo principal ----------
@@ -1756,7 +1756,7 @@ D.listo.then(async () => {
       <div class="nota-rapida"><input class="entrada" type="text" inputmode="decimal" maxlength="5" placeholder="Nota" aria-label="Nota sobre 10" data-nota-de="${x.id}"><button type="button" class="boton peq" data-guardar-nota-ex="${x.id}">Guardar</button>
         <button type="button" class="boton sec peq" data-foto-nota-ex="${x.id}" title="Leer la nota de una foto del examen" aria-label="Leer la nota de una foto del examen">${U.icono('camara')}</button><button type="button" class="enlace-sec" data-sin-nota="${x.id}">Aún no la sabemos</button></div></article>`).join('');
     const vacio = !prox.length && !sinNota.length
-      ? cajaVacia('calendario', 'Sin exámenes apuntados', 'Apunta sus exámenes: te avisamos con tiempo, sus profes los ven al preparar la clase y ClasUno te prepara un plan de repaso.', '<button class="boton sec peq" type="button" data-nuevo-examen>+ Examen</button>', 'izq ex-vacio') : '';
+      ? cajaVacia('calendario', 'Sin exámenes apuntados', 'Apúntalos: te avisamos a tiempo, sus profes los ven y te hacemos un plan de repaso.', '<button class="boton sec peq" type="button" data-nuevo-examen>+ Examen</button>', 'izq ex-vacio') : '';
     return `<div class="cab-seccion"><h2>Exámenes</h2><span class="cab-botones"><button type="button" class="enlace-sec" data-nueva-nota>+ Nota</button><button type="button" class="enlace-sec" data-nuevo-examen>+ Examen</button></span></div>
       <div class="ex-lista">${tarjetasNota}${tarjetasEx}${vacio}</div>`;
   }
@@ -1813,7 +1813,7 @@ D.listo.then(async () => {
     : checkPlan(ex, s.id, hechas) + (s.tipo === 'simulacro' || s.fase === 'practicar' ? '<button type="button" class="enlace-sec" data-ir="corrector">Corregir los ejercicios</button>' : '');
   function vistaPlan() {
     const futuros = examenesFuturos(), tuSu = esAlumno ? 'tu' : 'su';
-    const intro = `<h1>Plan de estudio</h1><p class="suave pl-intro">ClasUno reparte el tiempo hasta cada examen: clases con ${tuSu} profe en los huecos que tiene libres, ratos de estudio con una tarea concreta, un simulacro y el repaso de la víspera.</p>`;
+    const intro = `<h1>Plan de estudio</h1><p class="suave pl-intro">Repartimos el tiempo hasta cada examen: clases con ${tuSu} profe, ratos de estudio con una tarea concreta, un simulacro y repaso la víspera.</p>`;
     if (!futuros.length) return `${intro}${cajaVacia('calendario', 'Apunta un examen y te hacemos el plan', `Con la fecha, la asignatura y lo que ${esAlumno ? 'te' : 'le'} cuesta, el plan sale solo, día a día. Lo puedes pasar a tu calendario.`, '<button class="boton" type="button" data-nuevo-examen>+ Apuntar un examen</button>', 'izq pl-vacio')}`;
     const ex = futuros.find(x => x.id === planEx) || futuros[0]; planEx = ex.id;
     const pl = planDe(ex), a = ajPlan(ex), hechas = a.hechas || {}, r = pl.resumen, n = r.dias;
@@ -1904,7 +1904,7 @@ D.listo.then(async () => {
   }
   const conEspera = async (btn, fn) => { const t = btn.textContent; btn.disabled = true; btn.textContent = 'Guardando…'; try { await fn(); return true; } catch (x) { U.tostada(x.message); return false; } finally { btn.disabled = false; btn.textContent = t; } };
   function formExamen() {
-    const d = abrirDialogo(`<h2>Apuntar un examen</h2><p class="suave">Sus profes lo verán al preparar la clase, y ClasUno te puede preparar un plan de repaso hasta ese día.</p>
+    const d = abrirDialogo(`<h2>Apuntar un examen</h2><p class="suave">Sus profes lo verán y te podemos hacer un plan de repaso hasta ese día.</p>
       <form class="form-en" id="fExamen">${campoAlumno()}<label class="campo"><span>Asignatura</span><select class="entrada" name="asig">${opcionesAsig()}</select></label>
         <label class="campo"><span>Fecha</span><input class="entrada" type="date" name="fecha" min="${hoyIsoTxt()}" required></label>
         <label class="campo"><span>Tema <small class="suave">(opcional)</small></span><input class="entrada" name="tema" maxlength="120" placeholder="Por ejemplo: ecuaciones de segundo grado"></label>
@@ -1934,7 +1934,7 @@ D.listo.then(async () => {
         <p><button type="button" class="boton sec peq" id="fotoNota">${U.icono('camara')} Leer la nota de una foto</button><input type="file" accept="image/*" capture="environment" id="fotoNotaIn" hidden></p>
         <label class="check-en"><input type="checkbox" name="antes"> Es una nota de antes de empezar las clases (el punto de partida)</label>
         <label class="campo"><span>¿Con qué profe da esta asignatura?</span><select class="entrada" name="profe">${opcionesProfe(ex ? ex.asignatura : (D.ASIG[0] || {}).id)}</select>
-          <small class="suave">Si eliges profe, la nota cuenta, sin tu nombre, para la mejora media de sus alumnos que sale en su ficha.</small></label>
+          <small class="suave">Si eliges profe, la nota cuenta (sin tu nombre) en la mejora media que sale en su ficha.</small></label>
         <p class="dlg-botones"><button class="boton">Guardar nota</button></p></form>`);
     const f = d.querySelector('#fNota');
     f.profe.innerHTML = opcionesProfe(f.asig.value);
@@ -2021,7 +2021,7 @@ D.listo.then(async () => {
     }).join('')}</div>`;
   }
   const titProgreso = () => esAlumno || !(s.hijos && s.hijos.length) ? 'Cómo vas' : s.hijos.length > 1 ? 'Cómo van tus hijos' : 'Cómo va ' + U.esc(hijo.nombre);
-  const notaProgreso = () => `<p class="prog-nota">La seguridad en cada tema, de 1 a 5, que apunta ${!esAlumno && s.hijos && s.hijos.length ? 'su' : 'tu'} profe en el informe de cada clase.</p>`;
+  const notaProgreso = () => `<p class="prog-nota">Seguridad en cada tema (de 1 a 5), según ${!esAlumno && s.hijos && s.hijos.length ? 'su' : 'tu'} profe en cada informe.</p>`;
   // Globo con la fecha, el nivel y el tema al pasar el dedo o el ratón por un punto
   const verPunto = g => {
     const caja = g.closest('.prog-graf'), tip = caja && caja.querySelector('.prog-tip'); if (!tip) return;
@@ -2073,7 +2073,7 @@ D.listo.then(async () => {
           <li><span><b>Pásaselo a otra familia</b> de su clase: en grupo de estudio sale hasta la mitad · <button type="button" class="ag-accion" data-compartir-lz="familia">Invitar</button></span></li></ul>
       </section>` : '';
     return `${cabApp()}<h1>Hola, ${U.esc(s.nombre)}.</h1>${antes}${bloqueHoy()}${bloqueExamenes()}
-      <div class="hoja aviso-ia" ${REAL ? 'hidden' : ''}><div><b><span class="punto-ia"></span>${U.esc(hijo.nombre)} repite el mismo fallo en dos clases seguidas</b><p>Los signos al despejar en Matemáticas. Su profe ya lo sabe y empezará por ahí en la próxima clase. Mientras, 10 minutos de práctica con el corrector le vendrían bien.</p></div>
+      <div class="hoja aviso-ia" ${REAL ? 'hidden' : ''}><div><b><span class="punto-ia"></span>${U.esc(hijo.nombre)} repite el mismo fallo en dos clases seguidas</b><p>Los signos al despejar en Matemáticas. Su profe ya lo sabe y empezará por ahí. Mientras, 10 minutos con el corrector le vendrían bien.</p></div>
         <button class="boton peq" type="button" data-pregunta="¿Qué le cuesta más a ${U.esc(hijo.nombre)}?">Ver detalles</button></div>
       <div class="inicio-f">${hero}<div class="accesos">${accesos}</div></div>
       ${cabSeccion('Los próximos 7 días', 'calendario', 'Ver calendario')}${semana}
@@ -2096,7 +2096,7 @@ D.listo.then(async () => {
   }
 
   function vistaMisGrupos() {
-    return `<h1>Mis grupos</h1><p class="suave" style="margin:-10px 0 22px">Dentro de cada grupo tienes su calendario, el chat con las otras familias y el profe, y los ajustes.</p>
+    return `<h1>Mis grupos</h1><p class="suave" style="margin:-10px 0 22px">Cada grupo tiene su calendario, su chat con las familias y el profe, y sus ajustes.</p>
       ${MIS_GRUPOS.length ? `<div class="grupos-p">${MIS_GRUPOS.map(tarjetaGrupo).join('')}</div>` : ''}
       <div class="hoja" style="padding:24px;margin-top:${MIS_GRUPOS.length ? 18 : 0}px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap">
         <div><b>${MIS_GRUPOS.length ? '¿Otro grupo?' : 'Aún no estás en ningún grupo'}</b><p class="suave">Entre 2 y 4 alumnos de tu zona y tu curso: cada familia paga hasta la mitad.</p></div>
@@ -2137,7 +2137,7 @@ D.listo.then(async () => {
     const filasPlan = planDelDia.map(y => `<div class="fila-clase fila-plan ${y.tipo}"><span class="pl-barra"></span>
         <div><b>${U.esc(y.titulo)}</b><p class="suave" style="font-size:14px">${[y.hora ? 'a las ' + y.hora : '', y.min ? Plan.durTxt(y.min) : '', y.tema, 'plan de ' + asigNom(y.ex.asignatura).toLowerCase()].filter(Boolean).map(U.esc).join(' · ')}</p></div>
         <div><button type="button" class="boton sec peq" data-abrir-plan="${y.ex.id}" data-pl-f="${calDia}">Ver en el plan</button></div></div>`).join('');
-    return `<h1>Calendario</h1><p class="suave" style="margin:-10px 0 22px">${esP ? 'Tus clases con cada familia: las aceptadas, las que tienes por aceptar y las que ya has dado.' : 'Todas tus clases juntas, las de cada profe y las de tus grupos, con tus exámenes y lo que toca estudiar cada día según tu plan.'}</p>
+    return `<h1>Calendario</h1><p class="suave" style="margin:-10px 0 22px">${esP ? 'Tus clases: aceptadas, por aceptar y ya dadas.' : 'Tus clases con cada profe y con tus grupos, tus exámenes y lo que toca estudiar cada día.'}</p>
       <div class="cal-p">
         <div class="hoja cal-mes"><div class="cal-cab"><button type="button" data-cmes="-1" aria-label="Mes anterior">‹</button><h3>${may(fmt(m, { month: 'long', year: 'numeric' }))}</h3><button type="button" data-cmes="1" aria-label="Mes siguiente">›</button></div>
           <div class="cal-sem">${['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map(x => `<span>${x}</span>`).join('')}</div>
@@ -2206,7 +2206,7 @@ D.listo.then(async () => {
   function gestorAlumnos() {
     const lista = misAlumnos();
     prepAlum = null;
-    if (!lista.length) return cajaVacia('calendario', 'Aún no tienes alumnos', 'Cuando aceptes una solicitud, aquí tendrás a cada alumno con sus clases, su ficha y una propuesta para preparar la siguiente. Mientras, puedes generar ejercicios aquí abajo.', '<button class="boton sec" type="button" data-ir="solicitudes">Ver solicitudes</button>', 'izq');
+    if (!lista.length) return cajaVacia('calendario', 'Aún no tienes alumnos', 'Cuando aceptes una solicitud, aquí tendrás a cada alumno con sus clases, su ficha e ideas para la siguiente. Mientras, genera ejercicios aquí abajo.', '<button class="boton sec" type="button" data-ir="solicitudes">Ver solicitudes</button>', 'izq');
     const a = (claseSel && lista.find(x => x.clases.some(e => String(e.id) === String(claseSel)))) || lista.find(x => x.k === alumSel) || lista[0];
     alumSel = a.k; prepAlum = a;
     const c = a.proximas.find(e => String(e.id) === String(claseSel)) || a.proximas[0] || null;
@@ -2273,7 +2273,7 @@ D.listo.then(async () => {
     const mio = D.profe(REAL ? yo : 'laura'), rk = mio && mio.ranking, zn = mio && mio.zona && D.zona(mio.zona);
     const cajaRanking = zn ? `<div class="hoja" style="padding:18px 22px;margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
       ${rk ? `<span class="etiqueta top" style="font-size:14px">Nº ${rk.puesto} de ${U.esc(zn.nombre)} · ${D.mesRanking()}</span><p style="flex:1;min-width:220px">Estás entre los profes mejor valorados de ${U.esc(zn.nombre)} este mes (${U.coma(rk.nota)} ★ en ${rk.n} reseñas). Las familias lo ven en tu ficha y en el buscador.</p>`
-        : `<p style="flex:1;min-width:220px"><b>Ranking de ${U.esc(zn.nombre)}.</b> <span class="suave">Cada mes, los 3 profes mejor valorados del barrio llevan un sello en su ficha y salen arriba en el buscador. Cuenta con las reseñas de los últimos 30 días (al menos 3). Pide a tus familias que te valoren después de clase.</span></p>`}</div>` : '';
+        : `<p style="flex:1;min-width:220px"><b>Ranking de ${U.esc(zn.nombre)}.</b> <span class="suave">Cada mes, los 3 profes mejor valorados del barrio llevan un sello y salen arriba en el buscador. Cuentan las reseñas de los últimos 30 días (mínimo 3). Pide a tus familias que te valoren.</span></p>`}</div>` : '';
     return `<h1>Estadísticas</h1><p class="suave" style="margin:-10px 0 22px">Cómo te encuentran las familias (últimos 30 días) y qué puedes mejorar en tu ficha.</p>${cajaRanking}
       <div id="estCaja">${EST || !REAL ? htmlEstadisticas(EST || DEMO_EST) : '<div class="hoja" style="padding:24px" aria-busy="true"><p class="oculto">Cargando tus datos…</p><div class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div></div><div class="esqueleto esqueleto-tiles" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'}</div>`;
   }
@@ -2296,20 +2296,20 @@ D.listo.then(async () => {
       ['Tardas en contestar', tardaTxt(st.responde_min), st.responde_min == null ? 'sale cuando hayas contestado 3 mensajes' : 'lo normal, últimos 90 días']];
     const conv = st.visitas_30 >= 20 ? `<p class="est-conv">De cada 100 familias que ven tu ficha, <b>${Math.round(st.escriben_30 / st.visitas_30 * 100)}</b> te escriben.</p>` : '';
     const consejos = [
-      [!!(pf.avatar), 'Pon una foto tuya', 'De cara, con buena luz y sonriendo. Las familias quieren saber quién va a dar clase a sus hijos.', 'perfil'],
+      [!!(pf.avatar), 'Pon una foto tuya', 'De cara, con buena luz y sonriendo. Las familias quieren ver quién dará clase a sus hijos.', 'perfil'],
       [(pf.bio || '').length >= 300, 'Cuenta más sobre ti', `Tienes ${(pf.bio || '').length} caracteres en «Sobre ti». Explica cómo das clase, con qué cursos tienes experiencia y algún resultado.`, 'perfil'],
-      [(pf.libre || []).length >= 8, 'Marca más huecos libres', `Tienes ${(pf.libre || []).length} huecos a la semana. Con más opciones es más fácil que una familia encuentre su hora.`, 'perfil'],
-      [st.responde_min != null && st.responde_min <= 180, 'Contesta rápido', st.responde_min == null ? 'Tu tiempo de respuesta sale en tu ficha cuando hayas contestado 3 mensajes. Intenta responder en menos de 2 o 3 horas.' : `Ahora tardas unas ${tardaTxt(st.responde_min)}. Muchas familias escriben a varios profes a la vez y se quedan con el que antes contesta.`, 'mensajes'],
+      [(pf.libre || []).length >= 8, 'Marca más huecos libres', `Tienes ${(pf.libre || []).length} huecos a la semana. Con más, es más fácil que una familia encuentre su hora.`, 'perfil'],
+      [st.responde_min != null && st.responde_min <= 180, 'Contesta rápido', st.responde_min == null ? 'Tu tiempo de respuesta sale en tu ficha tras contestar 3 mensajes. Intenta responder en menos de 2 o 3 horas.' : `Ahora tardas unas ${tardaTxt(st.responde_min)}. Muchas familias escriben a varios profes y se quedan con el primero que contesta.`, 'mensajes'],
       [!!pf.certificado, 'Envíanos el certificado de delitos sexuales', 'Es obligatorio para dar clase a menores. Cuando lo revisemos, tu ficha dirá «Certificado para menores».', null],
       [!!pf.grupos, 'Activa los grupos de estudio', 'Con 3 o 4 alumnos cada familia paga menos y tú cobras más por hora.', 'perfil'],
-      [(yoP.nResenas || 0) >= 3, 'Consigue tus primeras reseñas', 'Al acabar cada clase, las familias ven en su panel la opción de valorarte. Recuérdaselo en persona: ayuda mucho.', null],
-      [!pend, 'Escribe los informes', pend ? `Tienes ${pend} ${pend === 1 ? 'informe' : 'informes'} sin escribir. Es lo que más valoran los padres, y con la voz se hace en un minuto.` : 'Los tienes al día.', 'informe']
+      [(yoP.nResenas || 0) >= 3, 'Consigue tus primeras reseñas', 'Tras cada clase, las familias pueden valorarte desde su panel. Recuérdaselo: ayuda mucho.', null],
+      [!pend, 'Escribe los informes', pend ? `Tienes ${pend} ${pend === 1 ? 'informe' : 'informes'} sin escribir. Es lo que más valoran los padres, y con la voz es un minuto.` : 'Los tienes al día.', 'informe']
     ];
     const porHacer = consejos.filter(c => !c[0]), hechos = consejos.filter(c => c[0]);
     const mej = st.mejora && st.mejora.alumnos ? st.mejora : null;
     return `<section class="hoja est-completo"><div><b>Horario completo</b><p class="suave">${st.completo
         ? `Tu ficha dice «Horario completo» y las familias pueden pedir que les avisemos cuando tengas hueco. ${st.esperando ? `Ahora esperan <b>${st.esperando}</b>: al quitarlo, les avisamos.` : 'Aún no lo ha pedido ninguna.'}`
-        : 'Si ya no te caben más alumnos, márcalo: en vez de irse, las familias podrán pedir que les avisemos cuando tengas hueco.'}</p></div>
+        : '¿No te caben más alumnos? Márcalo: en vez de irse, las familias podrán pedir aviso cuando tengas hueco.'}</p></div>
         <button type="button" class="interruptor" role="switch" aria-checked="${!!st.completo}" aria-label="Horario completo" id="swCompleto"><span></span></button></section>
       <div class="est-tiles">${tiles.map(([k, v, s2]) => `<div class="hoja est-tile cifra"><span>${k}</span><b>${numero(v)}</b><small>${s2}</small></div>`).join('')}</div>
       ${conv}
@@ -2399,7 +2399,7 @@ D.listo.then(async () => {
           <p class="etq-pf">Asignaturas</p><div class="chips-ed">${D.ASIG.map(a => `<button type="button" class="chip-ed" data-pf-asig="${a.id}" aria-pressed="${PF.asig.includes(a.id)}" style="--c:${a.c}">${a.nombre}</button>`).join('')}</div>
           <p class="etq-pf">Cursos</p><div class="casillas-ed">${casillas(D.NIVELES, PF.niveles, 'data-pf-nivel')}</div>
           <p class="suave nota-niveles-pf" id="pfNotaNiveles" aria-live="polite" hidden></p>
-          <label class="eleccion kids" style="margin-top:14px"><input type="checkbox" data-pf-kids ${marca(PF.niveles.includes('Primaria'))}><span><b>Dar también clases ClasUno Kids</b> <span class="etiqueta kids">Kids</span><br><span class="suave" style="font-size:13.5px">Niños de 1º a 6º de Primaria. Puedes darlas además de tus cursos de siempre. Al marcarlo se marca «Primaria».</span></span></label></section>
+          <label class="eleccion kids" style="margin-top:14px"><input type="checkbox" data-pf-kids ${marca(PF.niveles.includes('Primaria'))}><span><b>Dar también clases ClasUno Kids</b> <span class="etiqueta kids">Kids</span><br><span class="suave" style="font-size:13.5px">Niños de 1º a 6º de Primaria, además de tus cursos de siempre (se marca «Primaria»).</span></span></label></section>
 
         <section class="hoja sec-pf"><h3>Cómo te presentas</h3>
           <label class="campo"><span>Frase de presentación <span class="suave" id="pfCorta">${PF.corta.length}/120</span></span><input class="entrada" name="corta" value="${v(PF.corta)}" maxlength="120"></label>
@@ -2502,11 +2502,11 @@ D.listo.then(async () => {
           <label class="campo"><span>Nombre</span><input class="entrada" name="nombre" value="${v(c.first_name)}" maxlength="60" autocomplete="given-name" required></label>
           <label class="campo"><span>Apellidos</span><input class="entrada" name="apellidos" value="${v(c.last_name)}" maxlength="80" autocomplete="family-name"></label>
           ${esProfe ? '' : `<label class="campo"><span>Tu ciudad</span><select class="entrada" data-ciudad data-vacia="Sin barrio"></select></label><label class="campo"><span>Tu barrio <span class="opcional">opcional</span></span><select class="entrada" name="zona" data-valor="${v(c.zona || '')}"><option value="">Sin barrio</option></select><p class="ayuda">Para enseñarte profes y grupos cerca, y a cuántos km están.</p></label>`}
-          <p class="ancho"><button class="boton">Guardar</button></p></form>`, esProfe ? 'Tu nombre sale en tu ficha de profe. El resto de tu perfil público se cambia en «Mi perfil».' : 'Los profes ven tu nombre y la inicial de tu apellido, nunca tu correo.')}
+          <p class="ancho"><button class="boton">Guardar</button></p></form>`, esProfe ? 'Tu nombre sale en tu ficha. El resto se cambia en «Mi perfil».' : 'Los profes ven tu nombre y la inicial de tu apellido, nunca tu correo.')}
 
       ${esProfe ? sec('perfil', 'Perfil y cobros', `<p>Tu perfil está ${MI_PERFIL ? `<b>${(ESTADO_PERFIL[MI_PERFIL.estado] || { t: MI_PERFIL.estado }).t.toLowerCase()}</b>` : 'sin crear'}. Ahí cambias foto, asignaturas, precio, horario y puedes ponerlo en pausa.</p>
           <p style="margin-top:12px"><button class="boton sec peq" type="button" data-ir="perfil">Ir a Mi perfil</button></p>
-          <hr class="regla" style="margin:18px 0"><p><b>Cobros</b></p><p class="suave" style="margin-top:4px">Los pagos todavía no están activados. Cuando lo estén, conectarás aquí tu cuenta bancaria a través de la pasarela de pago, en su propia página segura. ClasUno nunca te pedirá el número de cuenta por correo ni por chat.</p>`)
+          <hr class="regla" style="margin:18px 0"><p><b>Cobros</b></p><p class="suave" style="margin-top:4px">Los pagos aún no están activados. Cuando lo estén, conectarás aquí tu cuenta bancaria en la página segura de la pasarela de pago. ClasUno nunca te pedirá el número de cuenta por correo ni por chat.</p>`)
       : sec('alumnos', 'Quién da clase', `<form id="ajAlumnos">
           <div class="seg-aj" role="radiogroup">${[['familia', 'Soy madre, padre o tutor'], ['alumno', 'Soy alumno adulto']].map(([k, t]) => `<label class="eleccion"><input type="radio" name="tipo" value="${k}" ${tipo === k ? 'checked' : ''}><b>${t}</b></label>`).join('')}</div>
           <div id="ajHijos" ${tipo === 'alumno' ? 'hidden' : ''}><p class="etq-aj">Tus hijos</p><div id="listaHijos">${hijos.map(filaHijo).join('')}</div>
@@ -2523,10 +2523,10 @@ D.listo.then(async () => {
         : '<p class="suave">En la maqueta no hay cuenta de verdad. Con tu cuenta, aquí cambias el correo y la contraseña.</p>')}
 
       ${sec('avisos', 'Avisos', `<div class="avisos-aj">${AVISOS[rol].map(([k, t]) => `<label class="interruptor-aj"><input type="checkbox" data-aviso="${k}" ${av[k] ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`,
-        'Se guardan solos y te llegan al correo de tu cuenta. Los correos de tus clases (confirmada, cancelada) y de tu cuenta llegan siempre. Las novedades y ofertas solo si las marcas, y te puedes dar de baja en cada correo.')}
+        'Se guardan solos y llegan a tu correo. Los de tus clases (confirmada, cancelada) y de tu cuenta llegan siempre. Las novedades y ofertas, solo si las marcas; puedes darte de baja en cada correo.')}
 
       ${sec('aspecto', 'Apariencia', `<div class="seg-tema" role="radiogroup" aria-label="Tema">${[['auto', 'Claro (predeterminado)'], ['dark', 'Negro']].map(([k, t]) => `<button type="button" data-tema="${k}" aria-pressed="${tema === k}"><span class="muestra ${k}" aria-hidden="true"></span>${t}</button>`).join('')}</div>`,
-        'ClasUno se ve en claro. Si lo prefieres, pásalo a negro: se guarda en este dispositivo.')}
+        'Si lo prefieres, pásalo a negro. Se guarda en este dispositivo.')}
 
       ${sec('datos', 'Privacidad y datos', `<div class="acciones-aj">
           <div><b>Descargar mis datos</b><p class="suave">Un archivo con tu cuenta, tus clases, informes, mensajes y grupos.</p></div><button type="button" class="boton sec peq" id="ajDescargar">Descargar</button></div>
@@ -2596,8 +2596,8 @@ D.listo.then(async () => {
     if (pedido && D.profe(pedido) && !CHATS[pedido]) { CHATS[pedido] = []; ids.unshift(pedido); }
     const abierto = (pedido && CHATS[pedido]) ? pedido : ids[0];
     if (!abierto) return rol === 'profe'
-      ? `<h1>Mensajes</h1>${cajaVacia('mensajes', 'Aún no tienes conversaciones', 'Cuando una familia te escriba desde tu ficha o te pida una clase, la conversación aparecerá aquí.', '<button class="boton sec" type="button" data-ir="perfil">Revisar mi perfil</button>')}`
-      : `<h1>Mensajes</h1>${cajaVacia('mensajes', 'Aún no tienes conversaciones', 'Escribe a un profe desde su ficha para preguntarle lo que necesites. Los chats de tus grupos de estudio están dentro de cada grupo.', `<a class="boton" href="buscar.html">Buscar profe</a>${MIS_GRUPOS.length ? '<button class="boton sec" type="button" data-ir="grupos">Chats de mis grupos</button>' : ''}`)}`;
+      ? `<h1>Mensajes</h1>${cajaVacia('mensajes', 'Aún no tienes conversaciones', 'Cuando una familia te escriba o te pida clase, la verás aquí.', '<button class="boton sec" type="button" data-ir="perfil">Revisar mi perfil</button>')}`
+      : `<h1>Mensajes</h1>${cajaVacia('mensajes', 'Aún no tienes conversaciones', 'Escribe a un profe desde su ficha. Los chats de tus grupos están dentro de cada grupo.', `<a class="boton" href="buscar.html">Buscar profe</a>${MIS_GRUPOS.length ? '<button class="boton sec" type="button" data-ir="grupos">Chats de mis grupos</button>' : ''}`)}`;
     const deGrupos = rol === 'familia' && MIS_GRUPOS.length ? `<p class="chats-grupo"><span class="suave">Chats de tus grupos:</span> ${MIS_GRUPOS.map(g => `<a class="boton sec peq" href="grupo.html?id=${encodeURIComponent(g.id)}#chat">${D.asig(g.asig).nombre} · ${U.esc(g.curso)}</a>`).join('')}</p>` : '';
     return `<h1>Mensajes</h1>${deGrupos}<div class="hoja chat">
       <div class="convs">${ids.map(id => { const p = persona(id), u = CHATS[id][CHATS[id].length - 1]; return `<button type="button" data-conv="${id}" aria-current="${id === abierto}">${U.cara(p, 'p')}<span><b>${rol === 'profe' ? U.esc(nombreFam(id)) : p.nombre}</b><small>${u ? U.esc(u[1]) : 'Nueva conversación'}</small></span></button>`; }).join('')}</div>
@@ -2709,10 +2709,10 @@ D.listo.then(async () => {
       const asigTxt = D.ASIG.find(a => t.includes(IA.normal(a.nombre)) || (a.id === 'mat' && /mates/.test(t)));
       const ex = futuros.find(y => (!asigTxt || y.asignatura === asigTxt.id) && (!m || deIso(y.fecha).getDate() === +m[1])) || (!asigTxt && !m ? futuros[0] : null);
       // Sin examen apuntado no hay fecha: se pide primero
-      if (!ex) return { txt: `Para hacerte el plan necesito el examen: apunta la asignatura y la fecha y te lo reparto día a día, con clases, ratos de estudio y un simulacro.`,
+      if (!ex) return { txt: `Para el plan necesito el examen: apunta la asignatura y la fecha y te lo reparto día a día.`,
         extra: '<p style="margin-top:10px"><button type="button" class="boton peq" data-nuevo-examen>+ Apuntar un examen</button></p>' };
       const asig = ex.asignatura;
-      if (diasHasta(ex.fecha) === 0) return { txt: `El examen de ${asigNom(asig).toLowerCase()} es hoy. Ya no toca estudiar más: un repaso ligero de los resúmenes, desayunar bien y confiar en lo trabajado. ¡Mucho ánimo!` };
+      if (diasHasta(ex.fecha) === 0) return { txt: `El examen de ${asigNom(asig).toLowerCase()} es hoy. Ya no toca estudiar: repaso ligero, buen desayuno y confianza. ¡Mucho ánimo!` };
       const pl = planDe(ex), r = pl.resumen;
       const porQue = informesDe(asig).length ? `con lo que han visto ${esAlumno ? 'tus' : 'sus'} profes y lo que más ${esAlumno ? 'te' : 'le'} cuesta` : `con los temas de ${U.esc(alumnoDeEx(ex).curso || 'su curso')}`;
       const prox = pl.dias.filter(x => x.ses.length).slice(0, 4);
@@ -2732,7 +2732,7 @@ D.listo.then(async () => {
       const c = ev[0];
       return { txt: `La próxima es el ${DIAS_L(c.d)}${c.hora && c.hora !== 'Por decidir' ? ' a las ' + c.hora : ''}: ${c.titulo}${c.lugar ? ', ' + (c.lugar === 'Online' ? 'online' : 'en ' + c.lugar) : ''}.${ev[1] ? ` Después, el ${fmt(ev[1].d, { weekday: 'long' })}${ev[1].hora && ev[1].hora !== 'Por decidir' ? ' a las ' + ev[1].hora : ''}.` : ''}` };
     }
-    if (!INFORMES.length) return { txt: 'Todavía no hay informes de clases, así que no puedo contarte cómo va. En cuanto el profe escriba el primero, te lo resumo aquí.' };
+    if (!INFORMES.length) return { txt: 'Aún no hay informes, así que no puedo contarte cómo va. Cuando el profe escriba el primero, te lo resumo.' };
     if (/cuesta|dificil|falla|problema/.test(t)) {
       const porAsig = {}; INFORMES.forEach(r => { const a = asigDe(r); (porAsig[a] = porAsig[a] || []).push(r.cuesta.replace(/\.$/, '').toLowerCase()); });
       return { txt: 'Lo que más se repite en los informes: ' + Object.entries(porAsig).map(([a, l]) => `en ${a}, ${l[0]}${l.length > 1 && l[1] !== l[0] ? ' (antes: ' + l[1] + ')' : ''}`).join('; ') + '.' };
@@ -2885,7 +2885,7 @@ D.listo.then(async () => {
       $('#fAsis').onsubmit = e => { e.preventDefault(); const i = e.target.querySelector('input'); const q = i.value.trim(); if (q) { i.value = ''; preguntar(q); } };
       if (preguntaPendiente) { const q = preguntaPendiente; preguntaPendiente = null; preguntar(q); }
     },
-    informes: () => IA.escribir($('#resMes'), `Buen mes para ${hijo.nombre}. Siete clases sin faltar a ninguna, y en las dos asignaturas ha ganado seguridad. Lo único que se repite es el signo al despejar en Matemáticas: Laura ya lo está trabajando.`, 8),
+    informes: () => IA.escribir($('#resMes'), `Buen mes para ${hijo.nombre}: siete clases sin faltar y más seguridad en las dos asignaturas. Solo se repite el signo al despejar en Matemáticas, y Laura ya lo está trabajando.`, 8),
     perfil: () => {
       const f = $('#fPerfil'); if (!f) return;
       pintarPrevia(); textosPF();
