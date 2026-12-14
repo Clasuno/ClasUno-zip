@@ -11,7 +11,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] **Lo primero: Netlify no se actualiza solo** (comprobado el 5-dic-2026 y otra vez el 13-dic-2026). clasuno.com sigue con una versión vieja: sale en negro (ahora la web es clara por defecto), la barra de abajo del móvil aún lleva «Grupos» en vez de «Mensajes» y no tiene nada de lo hecho desde entonces (buscador con iconos, Uno ululando, el icono de la cabecera arreglado…). En app.netlify.com → sitio **clasuno** → *Site configuration* → *Build & deploy* → *Link repository*: el repositorio de GitHub, rama `main`, **Publish directory** `web`, sin comando. Después, *Deploys* → **Trigger deploy**. Así cada push se publica solo (también la función `netlify/edge-functions/ficha-profe.js`).
 - [ ] Supabase → SQL Editor: daros acceso de admin (`is_admin`) a los dos (apartado 1).
 - [ ] Supabase → Authentication → URL Configuration: Site URL y Redirect URLs de clasuno.com (apartado 1).
-- [ ] Corrector de deberes: `ANTHROPIC_API_KEY` en *Secrets* y volver a desplegar `corregir-deberes` (apartado 2).
+- [ ] Corrector de deberes: `ANTHROPIC_API_KEY` en *Secrets* y volver a desplegar `corregir-deberes` (apartado 2). Ojo: desde el 14-dic-2026 la función tiene un modo nuevo, `practica` («Dame otro parecido»): hay que pegar otra vez `supabase/functions/corregir-deberes/index.ts` entero y desplegar.
 - [ ] Correos con Brevo: SMTP en Supabase, plantillas, `supabase/11-correos.sql` y función `correos` (apartado 2).
 - [ ] Invitar familias y cupones: SQL Editor → pegar `supabase/12-invitaciones-cupones.sql` → Run (apartado 2).
 - [ ] Ranking del barrio y pizarras guardadas: SQL Editor → pegar `supabase/13-ranking-pizarras.sql` → Run (apartado 2).
@@ -232,6 +232,14 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - Cada ejercicio: pista, «Inténtalo otra vez» (te dice si tu nueva respuesta está bien), paso a paso y un chat de dudas al lado.
 - Práctica que se comprueba al momento y resumen para la familia.
 - Instrucciones de la IA mucho más precisas (resuelve antes de juzgar, guía por asignatura, «Solo pistas» sin dar la solución) y batería de 45 pruebas.
+
+**Corrector de deberes: para usarlo cada día (14-dic-2026)**
+- **Tu progreso:** cada corrección se guarda en el propio móvil (nunca las fotos): ejercicios corregidos, % bien a la primera y si mejora, días seguidos, el fallo que más se repite y la lista de correcciones para volver a abrirlas. Botón para borrarlo todo.
+- **Repaso de fallos:** lo que falla (y la práctica que falla) vuelve al día siguiente; si sale bien a la primera, a los 3 días, luego a los 7, y después queda dominado. Aviso arriba del corrector: «Tienes N para repasar hoy».
+- **Dame otro parecido / Dame 3 más:** ejercicios nuevos del mismo tipo, con pista y pasos (modo `practica` de la función: falta desplegarlo). En los ejemplos avisa de que solo funciona con tus deberes.
+- **Fotos:** avisa si sale oscura, movida o muy lejos (se puede corregir igual), botón para girarla, y se mandan a 1568 px (lo que lee Claude sin reducirla otra vez). Si la conexión se cuelga, a los 150 s avisa y las fotos se quedan puestas.
+- **Escúchalo** (lee la explicación en voz alta), **preguntar hablando** en el chat, **imprimir la hoja de práctica** (con huecos y las soluciones en otra página), **guardar la corrección en PDF** y **Compartir**.
+- «Inténtalo otra vez» acepta también el resultado cuando la solución trae la cuenta delante («a = (0 − 10) / 2 = −5 m/s²» → vale «−5 m/s²»).
 
 **Asistente de la portada**
 - Responde como en una conversación: enseña lo que ha entendido en etiquetas que se quitan y pregunta lo que falta (asignatura, curso, barrio).

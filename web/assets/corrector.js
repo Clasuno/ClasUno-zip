@@ -1,9 +1,11 @@
 /* Corrector de deberes: la pantalla entera, reutilizable.
    La usan deberes.html y la pestaña «Corregir deberes» del panel del alumno.
-   Necesita antes assets/deberes.js (window.Deberes), assets/cuaderno.js (window.Cuaderno) y, si está, assets/ejemplos/deberes-ejemplos.js.
+   Necesita antes assets/deberes.js (window.Deberes), assets/cuaderno.js (window.Cuaderno) y, si están, assets/ejemplos/deberes-ejemplos.js
+   y assets/repaso.js (window.Repaso: historial, progreso y repaso de los fallos, guardados solo en este dispositivo).
 
-   Tres momentos: 1) subir la foto o escribir el ejercicio (o probar un ejemplo), 2) corrigiendo, 3) la hoja corregida a la izquierda
-   (la libreta con boli rojo o tu foto con recuadros) y la explicación de cada ejercicio a la derecha.
+   Cuatro pantallas: 1) subir la foto o escribir el ejercicio (o probar un ejemplo), 2) corrigiendo, 3) la hoja corregida a la izquierda
+   (la libreta con boli rojo o tu foto con recuadros) y la explicación de cada ejercicio a la derecha,
+   4) el repaso de los fallos (uno a uno, como fichas, con repaso espaciado).
 
    Corrector.montar(raiz, { curso, desdePortada, ejemplo, compacto })
      · curso: curso que se elige de entrada (p. ej. el del hijo)
@@ -13,7 +15,8 @@
 window.Corrector = (() => {
   const CURSOS = ['1º Primaria', '2º Primaria', '3º Primaria', '4º Primaria', '5º Primaria', '6º Primaria', '1º ESO', '2º ESO', '3º ESO', '4º ESO', '1º Bachillerato', '2º Bachillerato', 'FP', 'Universidad'];
   const ICO_CAMARA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg>';
-  const ICO_FOTOS = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="m4 16 4.5-4.5 4 4 2.5-2.5 5 5"/><circle cx="15.5" cy="9" r="1.6"/></svg>';
+  const ICO_GIRAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg>';
+  const ICO_FOTOS ='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="m4 16 4.5-4.5 4 4 2.5-2.5 5 5"/><circle cx="15.5" cy="9" r="1.6"/></svg>';
   // Solo el movimiento que añade este archivo: la barra de las fases y la entrada en cascada de la corrección
   // (el resto del estilo del corrector está en estilo.css → .cx-*)
   if (!document.getElementById('cx-mov')) document.head.insertAdjacentHTML('beforeend', `<style id="cx-mov">
@@ -36,6 +39,7 @@ window.Corrector = (() => {
     raiz.innerHTML = `
       <div class="cx-inicio" data-c="inicio">
         <form class="cx-subir" data-c="form" novalidate>
+          <button type="button" class="cx-repasar-aviso" data-c="repAviso" data-repasar hidden></button>
           <div class="cx-zona" data-c="zona">
             <div class="cx-zona-icono" aria-hidden="true">${ICO_CAMARA}</div>
             <p class="cx-zona-tit">Haz una foto a los deberes</p>
@@ -45,6 +49,7 @@ window.Corrector = (() => {
               <label class="boton sec">${ICO_FOTOS}Elegir de la galería<input type="file" accept="image/*" multiple data-c="archivos" class="oculto"></label>
             </div>
             <div class="cx-minis" data-c="minis"></div>
+            <p class="cx-foto-avisos" data-c="fotoAvisos" role="status"></p>
           </div>
           <details class="cx-escrito" data-c="escritoCaja"><summary>¿Sin foto? Escríbelo</summary>
             <textarea class="entrada" data-c="texto" maxlength="4000" placeholder="El ejercicio y lo que has hecho. Ej.: Resuelve 3x − 7 = 2x + 5. Mi respuesta: 3x − 2x = 5 − 7, x = −2"></textarea></details>
@@ -58,9 +63,10 @@ window.Corrector = (() => {
           </div>
           <button class="boton cx-ir-btn" data-c="corregir">Corregir</button>
           <p class="cx-estado-txt" data-c="estado" role="status"></p>
-          <p class="cx-privado">Las fotos no se guardan: se corrigen y se borran.</p>
+          <p class="cx-privado">Las fotos no se guardan: se corrigen y se borran.${window.Repaso ? ' La corrección se queda solo en este dispositivo, para tu repaso.' : ''}</p>
         </form>
         <aside class="cx-lado">
+          <div class="cx-mio" data-c="mio"></div>
           <div class="cx-ejemplos">
             <p class="cx-lado-tit">¿Lo pruebas antes con una hoja de ejemplo?</p>
             <div class="cx-ej-chips">${EJ.map(h => `<button type="button" data-ejemplo="${esc(h.id)}"><b>${esc(h.etiqueta || h.asignatura)}</b><small>${esc(h.titulo || '')}</small></button>`).join('')}</div>
@@ -92,7 +98,8 @@ window.Corrector = (() => {
           <p class="cx-hoja-ayuda" data-c="ayuda" hidden>Toca un ejercicio de la hoja para ver su explicación.</p>
         </div>
         <div class="cx-explica" data-c="correccion"></div>
-      </div>`;
+      </div>
+      <div class="cx-repaso" data-c="repaso" hidden></div>`;
     const $ = k => raiz.querySelector(`[data-c="${k}"]`);
     let fotos = [], ultimo = null, imagenes = [], vista = 0, marcas = {}, libreta = null, panel = null, modoHoja = 'libreta', hojaActual = null;
 
@@ -105,13 +112,24 @@ window.Corrector = (() => {
       pintarMinis();
     }
     function pintarMinis() {
-      $('minis').innerHTML = fotos.map((f, i) => `<div class="cx-mini"><img src="${f.url}" alt="Foto ${i + 1}"><button type="button" data-quitar="${i}" aria-label="Quitar la foto ${i + 1}">×</button></div>`).join('');
+      $('minis').innerHTML = fotos.map((f, i) => { const av = (f.avisos || [])[0];
+        return `<div class="cx-mini${av ? ' con-aviso' : ''}"><img src="${f.url}" alt="Foto ${i + 1}">
+          <button type="button" data-quitar="${i}" aria-label="Quitar la foto ${i + 1}">×</button>
+          <button type="button" class="cx-mini-girar" data-girar="${i}" aria-label="Girar la foto ${i + 1}" title="Girar">${ICO_GIRAR}</button>
+          ${av ? `<span class="cx-mini-aviso">${esc(av.corto)}</span>` : ''}</div>`; }).join('');
+      // Fotos oscuras, movidas o lejanas: se dice por qué y cómo repetirla (se puede corregir igual)
+      const avisos = fotos.flatMap((f, i) => (f.avisos || []).map(a => `${fotos.length > 1 ? 'La foto ' + (i + 1) : 'La foto'} ${a.txt}.`));
+      $('fotoAvisos').innerHTML = avisos.length ? `${avisos.map(esc).join(' ')} <span>Si la repites, se leerá mejor; si no, se corrige igual.</span>` : '';
       $('zona').classList.toggle('con-fotos', fotos.length > 0);
       $('corregir').textContent = fotos.length ? `Corregir ${fotos.length > 1 ? 'las ' + fotos.length + ' fotos' : 'la foto'}` : 'Corregir';
     }
     $('camara').onchange = e => { anadir(e.target.files); e.target.value = ''; };
     $('archivos').onchange = e => { anadir(e.target.files); e.target.value = ''; };
-    $('minis').onclick = e => { const b = e.target.closest('[data-quitar]'); if (b) { fotos.splice(+b.dataset.quitar, 1); pintarMinis(); } };
+    $('minis').onclick = async e => {
+      const b = e.target.closest('[data-quitar]'); if (b) { fotos.splice(+b.dataset.quitar, 1); pintarMinis(); return; }
+      const g = e.target.closest('[data-girar]');
+      if (g && !g.disabled) { g.disabled = true; const i = +g.dataset.girar; try { fotos[i] = await Deberes.girarFoto(fotos[i]); } catch (x) {} pintarMinis(); }
+    };
     const zona = $('zona');
     ['dragenter', 'dragover'].forEach(t => zona.addEventListener(t, e => { e.preventDefault(); zona.classList.add('encima'); }));
     ['dragleave', 'drop'].forEach(t => zona.addEventListener(t, e => { e.preventDefault(); zona.classList.remove('encima'); }));
@@ -136,7 +154,7 @@ window.Corrector = (() => {
       const b = setInterval(() => { f.querySelector('[data-t]').textContent = Math.round((Date.now() - t0) / 1000) + ' s'; }, 1000);
       return () => { clearInterval(a); clearInterval(b); f.hidden = true; };
     }
-    const enTrabajo = () => { $('inicio').hidden = true; $('trabajo').hidden = false; };
+    const enTrabajo = () => { $('inicio').hidden = true; $('repaso').hidden = true; $('trabajo').hidden = false; };
 
     // ---------- Corregir lo suyo ----------
     $('form').onsubmit = async e => {
@@ -156,7 +174,8 @@ window.Corrector = (() => {
       try { res = await Deberes.corregir({ imagenes: fotos, texto, curso: $('curso').value, asignatura: $('asig').value, enfoque }); }
       catch (x) { res = { ok: false, error: 'No se ha podido corregir. Vuelve a intentarlo.' }; }
       parar(); btn.disabled = false; $('barrido').classList.remove('on');
-      if (!res.ok) { volver(); $('estado').innerHTML = `<span class="cx-error">${esc(res.error)}</span>`; return; }
+      // Si falla, las fotos se quedan puestas para volver a intentarlo sin repetirlas
+      if (!res.ok) { volver(true); $('estado').innerHTML = `<span class="cx-error">${esc(res.error)}</span>`; return; }
       mostrar(res, res.ia ? fotos.map(f => f.url) : []);
     };
     // ---------- Probar un ejemplo ----------
@@ -171,13 +190,147 @@ window.Corrector = (() => {
     }
     raiz.querySelector('.cx-ej-chips').onclick = e => { const b = e.target.closest('[data-ejemplo]'); if (b) probarEjemplo(b.dataset.ejemplo); };
 
-    function volver() {
-      fotos = []; pintarMinis(); $('texto').value = ''; $('estado').textContent = '';
-      $('trabajo').hidden = true; $('inicio').hidden = false; $('correccion').innerHTML = '';
+    function volver(conservarFotos) {
+      if (Deberes.callar) Deberes.callar();
+      if (conservarFotos !== true) { fotos = []; $('texto').value = ''; }
+      pintarMinis(); $('estado').textContent = '';
+      $('trabajo').hidden = true; $('repaso').hidden = true; $('inicio').hidden = false; $('correccion').innerHTML = '';
+      idActual = null; pintarMio();
       try { sessionStorage.removeItem('correccion'); } catch (e) {}
       raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-    $('otra').onclick = volver;
+    $('otra').onclick = () => volver();
+
+    // ---------- Tu progreso y tus correcciones (assets/repaso.js: solo en este dispositivo) ----------
+    let idActual = null, verTodas = false;
+    const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    function fechaCorta(t) {
+      const d = new Date(t), hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+      const dias = Math.round((hoy - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+      return dias === 0 ? 'hoy' : dias === 1 ? 'ayer' : `${d.getDate()} ${MESES[d.getMonth()]}`;
+    }
+    function pintarMio() {
+      const caja = $('mio'), av = $('repAviso');
+      if (!window.Repaso) { caja.hidden = true; av.hidden = true; return; }
+      const s = Repaso.resumen(), l = Repaso.lista();
+      av.hidden = !s.pendientes;
+      if (s.pendientes) av.innerHTML = `<span class="cx-rep-num">${s.pendientes}</span><span><b>${s.pendientes === 1 ? 'Tienes 1 ejercicio' : `Tienes ${s.pendientes} ejercicios`} para repasar hoy</b><small>Los que fallaste. Son un par de minutos.</small></span><span class="cx-rep-ir" aria-hidden="true">→</span>`;
+      if (!l.length) {
+        caja.innerHTML = `<div class="cx-mio-vacio"><p class="cx-lado-tit">Tu progreso, aquí</p><p>Cada hoja que corrijas se guarda en este dispositivo. Verás cómo mejoras, y lo que falles te volverá a salir días después hasta que te salga solo.</p></div>`;
+        return;
+      }
+      const n = (x, uno, varios) => `${x} ${x === 1 ? uno : varios}`;
+      caja.innerHTML = `
+        <p class="cx-lado-tit">Tu progreso <small>· últimos 30 días</small></p>
+        <div class="cx-stats">
+          <div><b>${s.ejercicios}</b><span>ejercicios corregidos</span></div>
+          <div><b>${s.pct === null ? '–' : s.pct + '<small>%</small>'}</b><span>bien a la primera${s.cambio ? ` <em class="${s.cambio > 0 ? 'sube' : 'baja'}">${s.cambio > 0 ? '↑' : '↓'} ${Math.abs(s.cambio)}</em>` : ''}</span></div>
+          <div><b>${s.racha}</b><span>${s.racha === 1 ? 'día seguido' : 'días seguidos'}</span></div>
+        </div>
+        ${s.fallo ? `<p class="cx-mio-fallo">Lo que más se repite: <b>${esc(s.fallo.tipo)}</b></p>` : ''}
+        <button type="button" class="boton${s.pendientes ? '' : ' sec'} cx-mio-rep" data-repasar ${s.pendientes ? '' : 'disabled'}>${s.pendientes ? `Repasar mis fallos · ${s.pendientes}` : s.enRepaso ? (s.manana ? `Nada para hoy · ${s.manana} mañana` : 'Nada para hoy: vuelven en unos días') : 'Sin fallos por repasar'}</button>
+        ${s.dominados ? `<p class="cx-mio-dom">✓ ${n(s.dominados, 'ejercicio dominado', 'ejercicios dominados')} en el repaso</p>` : ''}
+        <p class="cx-lado-tit cx-mio-t2">Tus correcciones</p>
+        <ul class="cx-hist">${l.slice(0, verTodas ? l.length : 4).map(c => `<li><button type="button" data-hist="${esc(c.id)}">
+          <span class="cx-hist-n${c.bien === c.n ? ' todo' : ''}">${c.bien}/${c.n}</span>
+          <span><b>${esc(c.asignatura || 'Deberes')}${c.tema ? ' · ' + esc(c.tema) : ''}</b><small>${fechaCorta(c.t)}${c.curso ? ' · ' + esc(c.curso) : ''}${c.enfoque === 'pistas' ? ' · Solo pistas' : ''}</small></span></button></li>`).join('')}</ul>
+        ${l.length > 4 ? `<button type="button" class="enlace-btn" data-hist-todas>${verTodas ? 'Ver menos' : `Ver las ${l.length}`}</button>` : ''}
+        <button type="button" class="enlace-btn cx-mio-borrar" data-borrar-todo>Borrar lo guardado en este dispositivo</button>`;
+    }
+    // Lo que falla en la práctica va también al repaso
+    $('correccion').addEventListener('cx-intento', ev => {
+      const d = ev.detail || {}, r = ultimo && ultimo.resultado;
+      if (!window.Repaso || !idActual || !r || d.tipo !== 'practica' || d.ok || !d.item) return;
+      const p = d.item, h = [...p.enunciado].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7).toString(36);
+      if (Repaso.anadir({ id: `${idActual}:p${h}`, de: idActual, origen: 'practica', enunciado: p.enunciado, solucion: p.solucion, pista: p.pista, pasos: p.pasos,
+        tipo: (r.tipos_error[0] || {}).tipo || '', asignatura: r.asignatura, curso: r.curso, tema: r.tema })) U.tostada('Apuntado: te saldrá en el repaso de mañana');
+    });
+
+    // ---------- Repaso de los fallos: uno a uno, como fichas ----------
+    let ses = null;
+    function empezarRepaso() {
+      const items = Repaso.pendientes().slice(0, 10);
+      if (!items.length) { pintarMio(); return; }
+      if (Deberes.callar) Deberes.callar();
+      ses = { items, i: 0, bien: 0, dominados: 0 };
+      $('inicio').hidden = true; $('trabajo').hidden = true; $('repaso').hidden = false;
+      pintarRepaso(); raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function pintarRepaso() {
+      const R = $('repaso'), it = ses.items[ses.i], total = ses.items.length;
+      if (!it) {
+        const vuelven = total - ses.dominados;
+        R.innerHTML = `<div class="cx-rep-fin">
+          <div class="cx-rep-fin-ico" aria-hidden="true">✓</div>
+          <h3>Repaso hecho</h3>
+          <p class="cx-rep-fin-txt">${ses.bien} de ${total} bien a la primera.${ses.dominados ? ` ${ses.dominados === 1 ? 'Uno ya lo dominas' : ses.dominados + ' ya los dominas'}: salen del repaso.` : ''}</p>
+          <p class="suave">${vuelven ? 'Los que han costado vuelven mañana; los que han salido bien, dentro de unos días.' : '¡Todo dominado!'}</p>
+          <button type="button" class="boton" data-rep="salir">Volver</button></div>`;
+        return;
+      }
+      ses.ayuda = false; ses.fallos = 0; ses.hecho = false;
+      R.innerHTML = `
+        <div class="cx-rep-cab"><div><p class="cx-rep-t">Repaso de tus fallos</p><p class="cx-rep-cuenta">${ses.i + 1} de ${total}</p></div><button type="button" class="boton sec peq" data-rep="salir">Salir</button></div>
+        <div class="cx-rep-barra" aria-hidden="true"><i style="--p:${(ses.i / total).toFixed(3)}"></i></div>
+        <form class="cx-rep-tarjeta" data-rep-form>
+          <p class="cx-meta"><span class="cx-chip">${esc(it.asignatura || 'Deberes')}</span>${it.tema ? esc(it.tema) : ''}</p>
+          <p class="cx-rep-origen">${it.origen === 'practica' ? 'Un ejercicio de práctica que fallaste' : `Lo fallaste ${fechaCorta(it.t) === 'hoy' || fechaCorta(it.t) === 'ayer' ? fechaCorta(it.t) : 'el ' + fechaCorta(it.t)}`}${it.tipo ? ' · ' + esc(it.tipo) : ''}</p>
+          <p class="cx-rep-enun">${esc(it.enunciado)}</p>
+          <label class="oculto" for="rep-resp">Tu respuesta</label>
+          <div class="cx-fila-resp"><input class="entrada" id="rep-resp" autocomplete="off" placeholder="Tu resultado" maxlength="200"><button class="boton">Comprobar</button></div>
+          <p class="cx-feedback" role="status"></p>
+          <div class="cx-acciones">
+            ${it.pista ? `<button type="button" class="cx-btn" data-rep="pista" aria-expanded="false">Pista</button>` : ''}
+            <button type="button" class="cx-btn" data-rep="sol" aria-expanded="false">Ver cómo se hace</button>
+          </div>
+          ${it.pista ? `<div class="cx-pista" hidden><b>Pista</b><p>${esc(it.pista)}</p></div>` : ''}
+          <div class="cx-pasos" hidden>${(it.pasos || []).length ? `<ol>${it.pasos.map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : ''}<p class="cx-sol">Solución: <b>${esc(it.solucion)}</b></p></div>
+          <div class="cx-rep-sig" hidden><button type="button" class="boton" data-rep="siguiente">${ses.i + 1 < total ? 'Siguiente' : 'Terminar'}</button></div>
+        </form>`;
+      const bar = R.querySelector('.cx-rep-barra i'); requestAnimationFrame(() => bar.style.setProperty('--p', ((ses.i + .35) / total).toFixed(3)));
+      setTimeout(() => { const i = R.querySelector('#rep-resp'); if (i && innerWidth > 700) i.focus({ preventScroll: true }); }, 50);
+    }
+    function apuntar(bien) {
+      if (ses.hecho) return null; ses.hecho = true;
+      const it = ses.items[ses.i], out = Repaso.responder(it.id, bien);
+      if (bien) ses.bien++; if (out && out.dominado) ses.dominados++;
+      $('repaso').querySelector('.cx-rep-sig').hidden = false;
+      return out;
+    }
+    $('repaso').addEventListener('submit', ev => {
+      ev.preventDefault(); if (!ses) return;
+      const R = $('repaso'), it = ses.items[ses.i], inp = R.querySelector('#rep-resp'), fb = R.querySelector('.cx-feedback');
+      const c = Deberes.comprobar(inp.value, it.solucion);
+      if (!c) { fb.className = 'cx-feedback'; fb.textContent = 'Escribe tu respuesta.'; inp.focus(); return; }
+      if (!c.ok) {
+        ses.fallos++; fb.className = 'cx-feedback no';
+        fb.textContent = ses.fallos >= 2 ? 'Todavía no. Mira cómo se hace: mañana te vuelve a salir.' : `Todavía no. ${it.pista ? 'Prueba otra vez o mira la pista.' : 'Prueba otra vez.'}`;
+        return;
+      }
+      // Bien «de verdad» solo si sale a la primera y sin pista ni solución; si ya vio cómo se hace, no se vuelve a apuntar
+      const limpio = !ses.ayuda && !ses.fallos && !ses.hecho, out = ses.hecho ? null : apuntar(limpio);
+      R.querySelector('form').classList.add('resuelto'); inp.blur();
+      fb.className = 'cx-feedback si';
+      fb.textContent = (c.aviso ? c.aviso + ' ' : '¡Bien! ') + (!limpio ? 'Como te ha costado, mañana te vuelve a salir.' : out && out.dominado ? 'Este ya lo dominas: sale del repaso.' : out ? `Vuelve dentro de ${out.vuelve} días para asegurarlo.` : '');
+      R.querySelector('[data-rep="siguiente"]').focus({ preventScroll: true });
+    });
+    $('repaso').addEventListener('click', ev => {
+      const b = ev.target.closest('[data-rep]'); if (!b || !ses) return;
+      const R = $('repaso'), que = b.dataset.rep;
+      if (que === 'salir') { ses = null; volver(true); return; }
+      if (que === 'pista') { ses.ayuda = true; const x = R.querySelector('.cx-pista'); x.hidden = !x.hidden; b.setAttribute('aria-expanded', !x.hidden); }
+      if (que === 'sol') { ses.ayuda = true; const x = R.querySelector('.cx-pasos'); x.hidden = false; b.setAttribute('aria-expanded', 'true'); apuntar(false); }
+      if (que === 'siguiente') { apuntar(false); ses.i++; pintarRepaso(); R.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+    // Botones de la pantalla de inicio: repasar, abrir una corrección guardada, ver todas, borrar
+    raiz.querySelector('[data-c="inicio"]').addEventListener('click', ev => {
+      if (ev.target.closest('[data-repasar]')) { empezarRepaso(); return; }
+      const h = ev.target.closest('[data-hist]');
+      if (h) { const res = Repaso.correccion(h.dataset.hist); if (res) { mostrar(res, []); raiz.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else pintarMio(); return; }
+      if (ev.target.closest('[data-hist-todas]')) { verTodas = !verTodas; pintarMio(); return; }
+      if (ev.target.closest('[data-borrar-todo]') && confirm('¿Borrar de este dispositivo tus correcciones, tu progreso y el repaso? No se puede deshacer.')) { Repaso.borrarTodo(); pintarMio(); U.tostada('Borrado'); }
+    });
+    pintarMio();
 
     // ---------- La hoja: libreta (en limpio) o la foto con recuadros ----------
     function verLibreta() { modoHoja = 'libreta'; $('libreta').hidden = false; $('foto').hidden = true; pintarVistas(); }
@@ -204,6 +357,8 @@ window.Corrector = (() => {
     // ---------- La corrección ----------
     async function mostrar(res, urls) {
       ultimo = res; imagenes = (urls || []).filter(Boolean); vista = 0;
+      // Las correcciones de verdad se guardan en este dispositivo (sin las fotos) para el progreso y el repaso
+      idActual = res.idHistorial || (window.Repaso ? Repaso.guardar(res) : null);
       enTrabajo();
       const r = res.resultado;
       // Las líneas de la libreta: las del ejemplo o, si es suyo, su enunciado y su respuesta
