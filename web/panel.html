@@ -2645,7 +2645,9 @@ D.listo.then(async () => {
   }
   function vistaChat() {
     const ids = Object.keys(CHATS); const pedido = chatPedido;
-    if (pedido && D.profe(pedido) && !CHATS[pedido]) { CHATS[pedido] = []; ids.unshift(pedido); }
+    // Con cuenta de profe no se abre chat con otro profe (solo con familias)
+    if (pedido && rol === 'profe' && !CHATS[pedido] && D.profe(pedido)) { chatPedido = null; U.tostada('Con una cuenta de profe no se puede escribir a otros profes'); }
+    else if (pedido && D.profe(pedido) && !CHATS[pedido]) { CHATS[pedido] = []; ids.unshift(pedido); }
     const abierto = (pedido && CHATS[pedido]) ? pedido : ids[0];
     if (!abierto) return rol === 'profe'
       ? `<h1>Mensajes</h1>${cajaVacia('mensajes', 'Aún no tienes conversaciones', 'Cuando una familia te escriba o te pida clase, la verás aquí.', '<button class="boton sec" type="button" data-ir="perfil">Revisar mi perfil</button>')}`

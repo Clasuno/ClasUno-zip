@@ -344,6 +344,16 @@
     w.focus();
   });
 
+  // Los chats son entre familias y profes: con cuenta de profe no se escribe a otro profe.
+  // Los botones «Escribir a…» (panel.html?chat=…) se ocultan con CSS (html[data-cuenta="profe"]); esto cubre cualquier enlace que quede.
+  // La base de datos tampoco lo deja (supabase/18-profes-no-se-escriben.sql).
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href*="chat="]');
+    if (!a || tipoCuenta() !== 'profe') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    tostada('Con una cuenta de profe no se puede escribir a otros profes');
+  }, true);
+
   // Delegación: botones de favorito en cualquier página
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-fav]'); if (!b) return;

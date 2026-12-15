@@ -1064,6 +1064,8 @@ dialog[open]{animation:abre .5s var(--sal)}
 .tostada{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);background:var(--tinta);color:var(--papel);padding:12px 18px;border-radius:var(--r-peq);font-size:15px;box-shadow:var(--sombra-alta);font-weight:500;
   z-index:2000;transition:transform .4s cubic-bezier(.2,1.2,.4,1);max-width:calc(100vw - 32px)}
 .tostada.ver{transform:translate(-50%,0)}
+/* Con cuenta de profe no se escribe a otros profes: fuera los botones «Escribir a…» (ver comun.js y supabase/18-profes-no-se-escriben.sql) */
+html[data-cuenta="profe"] a[href*="panel.html?chat="]{display:none!important}
 
 /* ---------- Apariciones ---------- (ver también «Movimiento» al final) */
 .aparece{opacity:0;transform:translateY(16px);filter:blur(4px);transition:opacity var(--dur-3) var(--sal),transform .7s var(--sal),filter var(--dur-3) var(--sal);transition-delay:var(--retraso,0s)}

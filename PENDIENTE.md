@@ -19,6 +19,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] **Toda España (ciudades y zonas):** SQL Editor → pegar `supabase/15-ciudades.sql` → Run, después del 11. Mete las ~450 zonas nuevas en `public.zones`: **sin esto, un profe de fuera de los 20 barrios de Madrid de siempre no puede guardar su ficha** (ni crear un grupo). También hace que el aviso de «grupo nuevo en tu zona» funcione en cualquier ciudad.
 - [ ] **Grupos de una sola familia:** SQL Editor → pegar `supabase/16-grupo-minimo-dos.sql` → Run. Así nadie puede poner clases en un grupo donde solo hay una familia.
 - [ ] **Medición (visitas, búsquedas, altas, solicitudes…):** SQL Editor → pegar `supabase/17-medir.sql` → Run. Sin cookies ni datos personales. Las cifras salen en `admin.html` → «Medición».
+- [ ] **Profes que no se escriben entre sí** (15-dic-2026): SQL Editor → pegar `supabase/18-profes-no-se-escriben.sql` → Run. La web ya quita el botón «Escribir» a las cuentas de profe; con esto la base de datos tampoco lo deja, aunque alguien se salte la web.
 - [ ] **Volver a desplegar la función `correos`** (10-dic-2026): el texto del mensaje en el correo de aviso podía acabar en un símbolo roto («&am…»). Arreglado en `supabase/functions/correos/index.ts`; solo hay que desplegarla otra vez.
 - [ ] **Google Search Console:** dar de alta clasuno.com (registro TXT en el DNS del dominio) y enviar `https://clasuno.com/sitemap.xml`. Mejor después de conectar Netlify.
 
