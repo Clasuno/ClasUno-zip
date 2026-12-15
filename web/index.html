@@ -193,9 +193,10 @@ main{overflow-x:clip}
   .portada-rejilla{grid-template-columns:1fr}
   .portada h1{max-width:none}
   .portada-media{aspect-ratio:auto;max-width:640px;width:100%;margin:6px auto 0}
-  .pm-movil{position:relative;inset:auto;padding:12px 0}
-  .portada-ficha.f1{left:14px;bottom:14px}
-  .portada-ficha.f2{right:14px;top:14px}
+  /* En móvil y tableta las fichas van debajo del iPhone, sin taparlo */
+  .portada-media{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .pm-movil{position:relative;inset:auto;padding:12px 0;flex:0 0 100%}
+  .portada-ficha.f1,.portada-ficha.f2{position:relative;left:auto;right:auto;top:auto;bottom:auto;transform:none;max-width:100%}
   .portada-ficha.f3{display:none}
 }
 @media (max-width:560px){
