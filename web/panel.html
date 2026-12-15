@@ -112,29 +112,69 @@ html.vt-panel::view-transition-group(vista){animation-duration:.32s;animation-ti
 @keyframes traza{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes puntoSale{from{transform:scale(0);opacity:0}}
 
-/* ---------- Mensajes ---------- */
-.chat{display:grid;grid-template-columns:270px 1fr;height:600px;overflow:hidden;padding:0}
-.convs{border-right:1px solid var(--linea);overflow:auto;padding:6px;display:grid;align-content:start;gap:2px}
-.convs button{position:relative;display:flex;gap:11px;width:100%;border:0;border-radius:var(--r-peq);background:transparent;padding:11px;text-align:left;align-items:center;transition:background .2s}
+/* ---------- Mensajes, como WhatsApp: lista de chats a la izquierda y la conversación a la derecha.
+   En el móvil (hasta 760 px) primero se ve la lista y, al tocar un chat, la conversación ocupa toda la pantalla (con «‹» para volver) ---------- */
+.chat{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);height:min(760px,calc(100vh - 190px));height:min(760px,calc(100dvh - 190px));min-height:480px;overflow:hidden;padding:0}
+.convs{border-right:1px solid var(--linea);overflow:auto;display:flex;flex-direction:column;background:var(--hoja);overscroll-behavior:contain}
+.convs button{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;width:100%;border:0;background:transparent;padding:11px 16px;text-align:left;transition:background .15s;color:var(--tinta)}
+.convs button .cara{grid-row:1/3;width:50px;height:50px;font-size:17px}
+.convs button+button::before{content:"";position:absolute;left:78px;right:0;top:0;border-top:1px solid var(--linea)}
 .convs button:hover{background:color-mix(in srgb,var(--tinta) 4%,transparent)}
-.convs button[aria-current="true"]{background:var(--hoja-2);box-shadow:inset 0 0 0 1px var(--linea-2)}
-.convs button[aria-current="true"]::after{content:"";position:absolute;left:0;top:14px;bottom:14px;width:2px;border-radius:2px;background:var(--butano);animation:raya .4s var(--sal) both}
-.convs b{font-size:15px;letter-spacing:-.01em}
-.convs small{display:block;color:var(--tinta-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;font-size:13px}
-.hilo{display:flex;flex-direction:column;min-width:0}
-.hilo-cab{padding:14px 18px;border-bottom:1px solid var(--linea);display:flex;gap:11px;align-items:center;background:color-mix(in srgb,var(--hoja-2) 60%,transparent)}
-.mensajes{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:8px;background-image:radial-gradient(color-mix(in srgb,var(--tinta) 7%,transparent) 1px,transparent 1px);background-size:18px 18px;scroll-behavior:smooth}
-.msj{max-width:75%;padding:10px 14px;border-radius:var(--r);border-bottom-left-radius:6px;border:1px solid var(--linea-2);background:var(--hoja-2);line-height:1.45;font-size:15.5px;transform-origin:0 100%}
-.msj.mio{align-self:flex-end;background:var(--butano);color:var(--butano-t);border-color:transparent;border-radius:var(--r);border-bottom-right-radius:6px;transform-origin:100% 100%}
-.msj:last-child{animation:msj .45s var(--rebote) both}
-.msj small{display:block;font-family:var(--mono);font-size:10px;opacity:.7;margin-top:4px}
-@keyframes msj{from{opacity:0;transform:scale(.85) translateY(10px)}}
-.escribe{display:flex;gap:8px;padding:12px;border-top:1px solid var(--linea);background:color-mix(in srgb,var(--hoja-2) 60%,transparent)}
-.escribiendo{font-size:13px;color:var(--tinta-2);padding:0 20px 8px;height:22px;display:flex;align-items:center;gap:8px}
+.convs button[aria-current="true"]{background:var(--hoja-2)}
+.conv-nom{font-weight:620;font-size:15.5px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-hora{font-size:12px;color:var(--tinta-2);white-space:nowrap}
+.conv-ult{grid-column:2/4;font-size:14px;color:var(--tinta-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-ult b{font-weight:500;color:var(--tinta-2)}
+.hilo{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--papel)}
+.hilo-cab{display:flex;gap:12px;align-items:center;padding:10px 16px;min-height:64px;border-bottom:1px solid var(--linea);background:var(--hoja)}
+.hilo-cab .cara{width:42px;height:42px;font-size:15px}
+.hilo-quien{min-width:0;flex:1}
+.hilo-quien b{display:block;font-size:16px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hilo-quien small{display:block;font-size:13px;color:var(--tinta-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hilo-volver{display:none;place-items:center;width:38px;height:38px;margin-left:-8px;border:0;border-radius:50%;background:transparent;color:var(--tinta);flex:none}
+.hilo-volver svg{width:24px;height:24px}
+.hilo-volver:active{background:color-mix(in srgb,var(--tinta) 8%,transparent)}
+.mensajes{flex:1;min-height:0;overflow:auto;padding:14px clamp(12px,5%,56px) 10px;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain;
+  background-color:color-mix(in srgb,var(--hoja-2) 55%,var(--papel));background-image:radial-gradient(color-mix(in srgb,var(--tinta) 7%,transparent) 1px,transparent 1px);background-size:18px 18px}
+.mensajes>:first-child{margin-top:auto}
+.msj{max-width:min(78%,560px);padding:7px 10px 6px 12px;border-radius:18px;background:var(--hoja);color:var(--tinta);line-height:1.4;font-size:15.5px;overflow-wrap:anywhere;white-space:pre-wrap;transform-origin:0 100%;box-shadow:0 1px 1.5px color-mix(in srgb,var(--tinta) 13%,transparent)}
+.msj.mio{align-self:flex-end;background:var(--butano);color:var(--butano-t);transform-origin:100% 100%}
+.msj.cola{border-bottom-left-radius:5px;margin-bottom:6px}
+.msj.mio.cola{border-bottom-left-radius:18px;border-bottom-right-radius:5px}
+.msj-hora{float:right;font-size:11px;line-height:1;opacity:.62;margin:9px 0 -2px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.msj:last-child{animation:msj .4s var(--rebote) both}
+@keyframes msj{from{opacity:0;transform:scale(.88) translateY(8px)}}
+.msj-dia{align-self:center;margin:8px 0;padding:4px 12px;border-radius:var(--r-pil);font-size:12.5px;font-weight:550;color:var(--tinta-2);background:var(--hoja);box-shadow:0 1px 1.5px color-mix(in srgb,var(--tinta) 10%,transparent)}
+.aviso-chat{align-self:center;max-width:440px;margin:4px 0 10px;padding:7px 12px;border-radius:12px;font-size:12.5px;line-height:1.4;text-align:center;color:color-mix(in srgb,var(--tinta) 80%,transparent);background:color-mix(in srgb,#f5c542 22%,var(--hoja))}
+.aviso-chat .ico{width:13px;height:13px;vertical-align:-2px}
+.mensajes-vacio{align-self:center;margin:auto 0;max-width:340px;text-align:center;font-size:14px;color:var(--tinta-2)}
+.escribe{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--linea);background:var(--hoja)}
+.escribe input{flex:1;min-width:0;height:44px;border-radius:var(--r-pil);padding:0 16px;font-size:16px}
+.escribe-ia,.escribe-enviar{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;border:0;padding:0;transition:transform .15s,background .2s}
+.escribe-ia{background:transparent;border:1px solid var(--linea-2)}
+.escribe-ia .punto-ia{margin:0}
+.escribe-enviar{background:var(--butano);color:var(--butano-t);box-shadow:0 6px 16px -8px var(--brillo)}
+.escribe-enviar svg{width:20px;height:20px;margin-left:2px}
+.escribe-enviar:active,.escribe-ia:active{transform:scale(.92)}
+.escribe-enviar:disabled{opacity:.55}
+.escribiendo{font-size:13px;color:var(--tinta-2);padding:0 18px;height:0;display:flex;align-items:center;gap:8px;overflow:hidden;transition:height .2s;background:color-mix(in srgb,var(--hoja-2) 55%,var(--papel))}
+.escribiendo:not(:empty){height:26px}
 /* «… está escribiendo»: tres puntitos */
 .escribiendo:not(:empty)::before{content:"";width:22px;height:6px;flex:none;background:radial-gradient(circle,currentColor 2.4px,transparent 3px) 0 50%/7.3px 6px repeat-x;animation:pt 1s steps(2) infinite}
-.aviso-chat{font-size:12.5px;color:var(--tinta-2);text-align:center;padding:8px 18px;border-bottom:1px solid var(--linea)}
 .chats-grupo{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-8px 0 16px}
+@media (max-width:760px){
+  .chat{display:block;height:auto;min-height:0}
+  .chat .hilo{display:none}
+  .convs{border-right:0}
+  /* Conversación abierta en el móvil: a pantalla completa, por encima de la cabecera y de la barra de abajo (se lleva al <body> para que nada la recorte) */
+  html.chat-abierto,html.chat-abierto body{overflow:hidden}
+  .hilo.movil-abierto{display:flex;position:fixed;left:0;right:0;top:var(--vv-top,0px);height:var(--vv-alto,100dvh);z-index:1100;animation:hiloEntra .28s var(--sal) both}
+  .hilo.movil-abierto .hilo-volver{display:grid}
+  .hilo-cab{padding:8px 12px calc(8px) 12px;padding-top:calc(8px + env(safe-area-inset-top))}
+  .escribe{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .msj{max-width:84%}
+}
+@keyframes hiloEntra{from{transform:translateX(24px);opacity:0}}
 
 /* ---------- Barras de comisión y de ingresos ---------- */
 .tramo{margin-top:12px}
@@ -449,14 +489,8 @@ button.hoy-c:active{transform:scale(.985)}
   .tarjetas{grid-template-columns:1fr 1fr}.informe .tres{grid-template-columns:1fr}
 }
 @media (max-width:700px){
-  .chat{grid-template-columns:1fr;height:auto}
-  .convs{border-right:0;border-bottom:1px solid var(--linea);display:flex;overflow-x:auto;scrollbar-width:none}
-  .convs button{min-width:210px;flex:none}
-  .convs button[aria-current="true"]::after{left:14px;right:14px;top:auto;bottom:0;width:auto;height:2px}
-  .mensajes{height:400px}
   .tarjetas{grid-template-columns:1fr}
   .fila-clase{grid-template-columns:56px 1fr;padding:14px 16px}.fila-clase>:last-child{grid-column:1/-1}.fila-ev>.fila-ev-abrir+div{grid-column:1/-1}.ag-datos div{grid-template-columns:96px minmax(0,1fr)}
-  .msj{max-width:86%}
 }
 
 /* ---------- Panel de la familia ---------- */
@@ -955,12 +989,15 @@ D.listo.then(async () => {
     { profe: 'daniel', d: dia(-4), tema: 'Present perfect vs past simple', bien: 'Mucho más suelto hablando, sin miedo.', cuesta: 'Los participios irregulares.', luego: 'Lista de 20 irregulares y una redacción corta.', nivel: [3, 3, 3, 4] },
     { profe: 'laura', d: dia(-12), tema: 'Factorización de polinomios', bien: 'Domina el factor común.', cuesta: 'La regla de Ruffini todavía.', luego: 'Ecuaciones de segundo grado.', nivel: [2, 2, 3] }
   ];
+  // Cada mensaje: [quién ('yo' o 'ella'), texto, cuándo (ISO, para la hora y el día)]
+  const haceMin = m => new Date(Date.now() - m * 60e3).toISOString();
   let CHATS = {
-    laura: [['ella', 'Hola, Marta. Hoy hemos avanzado mucho con las ecuaciones. Le he dejado 5 ejercicios para el jueves.'], ['yo', '¡Genial, gracias! ¿El martes podríais ver también problemas?'], ['ella', 'Claro, lo preparo.']],
-    daniel: [['ella', 'Te confirmo la clase del jueves a las 17:00. El enlace de la videollamada te llega una hora antes.']]
+    laura: [['ella', 'Hola, Marta. Hoy hemos avanzado mucho con las ecuaciones. Le he dejado 5 ejercicios para el jueves.', haceMin(26 * 60)], ['yo', '¡Genial, gracias! ¿El martes podríais ver también problemas?', haceMin(25 * 60)], ['ella', 'Claro, lo preparo.', haceMin(40)]],
+    daniel: [['ella', 'Te confirmo la clase del jueves a las 17:00. El enlace de la videollamada te llega una hora antes.', haceMin(2 * 24 * 60 + 90)]]
   };
   try { const g = JSON.parse(localStorage.getItem('chats') || 'null'); if (g) CHATS = g; } catch (e) {}
   const guardarChats = () => { try { localStorage.setItem('chats', JSON.stringify(CHATS)); } catch (e) {} };
+  let chatAbiertoMovil = null; // chat abierto a pantalla completa en el móvil (Mensajes)
   let SOLICITUDES = [
     { fam: 'demo-rosa', familia: 'Rosa T.', alumno: 'Iker · 2º ESO', tipo: 'Primera a prueba', cuando: 'Lunes 18:00', zona: '60 min', modalidad: 'presencial' },
     { fam: 'demo-andres', familia: 'Andrés M.', alumno: 'Nora · 1º Bachillerato', tipo: 'Bono de 10', cuando: 'Miércoles 19:00', zona: '90 min', modalidad: 'online' },
@@ -1026,7 +1063,7 @@ D.listo.then(async () => {
       for (const c of await SUPA.conversaciones()) {
         const otro = c.student_id === yo ? c.teacher_id : c.student_id;
         CONV[otro] = c.id;
-        CHATS[otro] = (await SUPA.mensajes(c.id)).map(m => [m.sender_id === yo ? 'yo' : 'ella', m.body]);
+        CHATS[otro] = (await SUPA.mensajes(c.id)).map(m => [m.sender_id === yo ? 'yo' : 'ella', m.body, m.created_at]);
       }
       // Profe: quién es cada familia (para las solicitudes, el chat y su perfil)
       if (rol === 'profe') {
@@ -1613,6 +1650,7 @@ D.listo.then(async () => {
     if (grabando) pararGrabar(false); // al salir del informe se apaga el micrófono
     actual = v;
     menu(); v = actual; // menu() corrige pestañas que ya no existen
+    if (v !== 'mensajes') { chatAbiertoMovil = null; document.documentElement.classList.remove('chat-abierto'); document.querySelectorAll('body > .hilo').forEach(x => x.remove()); } // al salir de Mensajes se cierra el chat a pantalla completa
     // Inicio, Calendario, Mensajes y Perfil del profe se ven solos, sin el menú lateral
     document.querySelector('.panel').classList.toggle('sin-lateral', soloProfe(v));
     const url = `panel.html${rol === 'profe' && !REAL ? '?rol=profe' : ''}#${v}`;
@@ -2649,15 +2687,99 @@ D.listo.then(async () => {
     // Con cuenta de profe no se abre chat con otro profe (solo con familias)
     if (pedido && rol === 'profe' && !CHATS[pedido] && D.profe(pedido)) { chatPedido = null; U.tostada('Con una cuenta de profe no se puede escribir a otros profes'); }
     else if (pedido && D.profe(pedido) && !CHATS[pedido]) { CHATS[pedido] = []; ids.unshift(pedido); }
-    const abierto = (pedido && CHATS[pedido]) ? pedido : ids[0];
+    ordenarChats(ids, pedido);
+    // En el móvil se empieza por la lista (como WhatsApp), salvo que vengas a escribir a alguien o ya tuvieras un chat abierto
+    const enLista = ids.length && chatMovil() && !(pedido && CHATS[pedido]) && !(chatAbiertoMovil && CHATS[chatAbiertoMovil]);
+    const abierto = (pedido && CHATS[pedido]) ? pedido : (chatMovil() && chatAbiertoMovil && CHATS[chatAbiertoMovil]) ? chatAbiertoMovil : ids[0];
     if (!abierto) return rol === 'profe'
       ? `<h1>Mensajes</h1>${cajaVacia('mensajes', 'Aún no tienes conversaciones', 'Cuando una familia te escriba o te pida clase, la verás aquí.', '<button class="boton sec" type="button" data-ir="perfil">Revisar mi perfil</button>')}`
       : `<h1>Mensajes</h1>${cajaVacia('mensajes', 'Aún no tienes conversaciones', 'Escribe a un profe desde su ficha. Los chats de tus grupos están dentro de cada grupo.', `<a class="boton" href="buscar.html">Buscar profe</a>${MIS_GRUPOS.length ? '<button class="boton sec" type="button" data-ir="grupos">Chats de mis grupos</button>' : ''}`)}`;
     const deGrupos = rol === 'familia' && MIS_GRUPOS.length ? `<p class="chats-grupo"><span class="suave">Chats de tus grupos:</span> ${MIS_GRUPOS.map(g => `<a class="boton sec peq" href="grupo.html?id=${encodeURIComponent(g.id)}#chat">${D.asig(g.asig).nombre} · ${U.esc(g.curso)}</a>`).join('')}</p>` : '';
     return `<h1>Mensajes</h1>${deGrupos}<div class="hoja chat">
-      <div class="convs">${ids.map(id => { const p = persona(id), u = CHATS[id][CHATS[id].length - 1]; return `<button type="button" data-conv="${id}" aria-current="${id === abierto}">${U.cara(p, 'p')}<span><b>${rol === 'profe' ? U.esc(nombreFam(id)) : p.nombre}</b><small>${u ? U.esc(u[1]) : 'Nueva conversación'}</small></span></button>`; }).join('')}</div>
-      <div class="hilo" data-abierto="${abierto}"></div></div>`;
+      <div class="convs">${filasChats(ids, enLista ? '' : abierto)}</div>
+      <div class="hilo" data-abierto="${enLista ? '' : abierto}"></div></div>`;
   }
+  // ---------- Lista de chats (como WhatsApp: foto, nombre, hora del último mensaje y lo último que se dijo) ----------
+  const chatMovil = () => matchMedia('(max-width:760px)').matches;
+  const cuandoUlt = id => { const u = CHATS[id] && CHATS[id][CHATS[id].length - 1]; return u && u[2] ? new Date(u[2]).getTime() : 0; };
+  // Lo más reciente arriba; un chat nuevo (aún sin mensajes) al que vas a escribir, el primero
+  function ordenarChats(ids, pedido) {
+    ids.sort((a, b) => cuandoUlt(b) - cuandoUlt(a));
+    if (pedido && ids.includes(pedido) && !CHATS[pedido].length) { ids.splice(ids.indexOf(pedido), 1); ids.unshift(pedido); }
+    return ids;
+  }
+  const nombreChat = id => rol === 'profe' ? nombreFam(id) : persona(id).nombre;
+  // El profe ve la cara de la familia (no la ficha de un profe); la familia, la del profe
+  const caraChat = id => rol === 'profe' ? U.cara({ id, nombre: nombreFam(id), avatar: FAMILIAS[id] && FAMILIAS[id].avatar }, 'p') : U.cara(persona(id), 'p');
+  const mismoDia = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  const ayerDe = d => new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+  const horaMsj = iso => new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  const mayus = t => t.charAt(0).toUpperCase() + t.slice(1);
+  // Hora en la lista: «18:05» si es de hoy, «Ayer», el día de la semana si es de esta semana y si no «12/11/26»
+  function horaLista(iso) {
+    if (!iso) return '';
+    const d = new Date(iso), ahora = new Date();
+    if (mismoDia(d, ahora)) return horaMsj(iso);
+    if (mismoDia(d, ayerDe(ahora))) return 'Ayer';
+    if (ahora - d < 6 * 864e5) return mayus(d.toLocaleDateString('es-ES', { weekday: 'long' }));
+    return d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: '2-digit' });
+  }
+  // Separador de día dentro de la conversación: «Hoy», «Ayer», «Lunes» o «14 de diciembre»
+  function diaMsj(iso) {
+    const d = new Date(iso), ahora = new Date();
+    if (mismoDia(d, ahora)) return 'Hoy';
+    if (mismoDia(d, ayerDe(ahora))) return 'Ayer';
+    if (ahora - d < 6 * 864e5) return mayus(d.toLocaleDateString('es-ES', { weekday: 'long' }));
+    return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', ...(d.getFullYear() !== ahora.getFullYear() ? { year: 'numeric' } : {}) });
+  }
+  function filasChats(ids, abierto) {
+    return ids.map(id => {
+      const u = CHATS[id][CHATS[id].length - 1];
+      const ult = u ? `${u[0] === 'yo' ? '<b>Tú:</b> ' : ''}${U.esc(u[1])}` : 'Nueva conversación';
+      return `<button type="button" data-conv="${id}" aria-current="${id === abierto}">${caraChat(id)}<span class="conv-nom">${U.esc(nombreChat(id))}</span><span class="conv-hora">${u && u[2] ? horaLista(u[2]) : ''}</span><span class="conv-ult">${ult}</span></button>`;
+    }).join('');
+  }
+  function pintarListaChats(abierto) {
+    const c = document.querySelector('.convs'); if (!c) return;
+    c.innerHTML = filasChats(ordenarChats(Object.keys(CHATS)), abierto);
+  }
+  // Abrir un chat: en el ordenador se pinta a la derecha; en el móvil ocupa toda la pantalla y «Atrás» vuelve a la lista
+  function abrirChat(id, conHistorial = true) {
+    if (!id || !CHATS[id]) return;
+    pintarHilo(id);
+    if (!chatMovil()) return;
+    const ch = document.querySelector('.chat'); if (!ch) return;
+    chatAbiertoMovil = id;
+    // La conversación se lleva al <body>: dentro del panel, las animaciones de entrada la encerrarían en su caja
+    const h = ch.querySelector('.hilo') || document.querySelector('body > .hilo');
+    document.querySelectorAll('body > .hilo').forEach(x => { if (x !== h) x.remove(); });
+    if (h) { h.classList.add('movil-abierto'); if (h.parentElement !== document.body) document.body.append(h); }
+    ch.classList.add('con-hilo');
+    document.documentElement.classList.add('chat-abierto');
+    if (conHistorial && !(history.state && history.state.chat)) history.pushState({ chat: id }, '', location.href);
+    ajustarVisor();
+    if (window.visualViewport) { visualViewport.addEventListener('resize', ajustarVisor); visualViewport.addEventListener('scroll', ajustarVisor); }
+  }
+  function cerrarChat() {
+    chatAbiertoMovil = null;
+    document.documentElement.classList.remove('chat-abierto');
+    document.documentElement.style.removeProperty('--vv-alto'); document.documentElement.style.removeProperty('--vv-top');
+    if (window.visualViewport) { visualViewport.removeEventListener('resize', ajustarVisor); visualViewport.removeEventListener('scroll', ajustarVisor); }
+    const ch = document.querySelector('.chat'), h = document.querySelector('body > .hilo');
+    if (h) { h.classList.remove('movil-abierto'); h.dataset.abierto = ''; if (ch) ch.append(h); else h.remove(); }
+    if (!ch) return;
+    ch.classList.remove('con-hilo');
+    pintarListaChats('');
+  }
+  // Con el teclado del móvil abierto, la conversación se ajusta a lo que queda de pantalla (la barra de escribir queda justo encima del teclado)
+  function ajustarVisor() {
+    const v = window.visualViewport; if (!v) return;
+    document.documentElement.style.setProperty('--vv-alto', v.height + 'px');
+    document.documentElement.style.setProperty('--vv-top', v.offsetTop + 'px');
+    const m = document.getElementById('msjs'); if (m) m.scrollTop = m.scrollHeight;
+  }
+  // «Atrás» del móvil (o del navegador) con un chat abierto: vuelve a la lista sin salir de Mensajes
+  window.addEventListener('popstate', () => { if (chatAbiertoMovil && !(history.state && history.state.chat)) cerrarChat(); });
   // ---------- Teléfonos y correos en el chat antes de la primera clase ----------
   // Sin «(?<!…)» (los iPhone con iOS 16.3 o anterior no lo entienden y no cargaría el panel): el carácter de antes se captura y se devuelve al ocultar
   const RE_TEL = /(?:(?:\+|00)\s*34[\s.-]*|\b34[\s.-]?|(^|\D))[6789](?:[\s.-]?\d){8}(?!\d)/g;
@@ -2694,22 +2816,49 @@ D.listo.then(async () => {
     dlgContacto.querySelector('[data-r="cambiar"]').focus();
     return new Promise(res => dlgContacto.addEventListener('close', () => res(dlgContacto.returnValue || 'cambiar'), { once: true }));
   }
+  // Burbujas como en WhatsApp: separador de día, hora dentro de cada mensaje y «colita» en el último de cada tanda
+  function htmlMensajes(id) {
+    const lista = CHATS[id] || [];
+    let out = yaHuboClase(id) ? '' : `<p class="aviso-chat">${U.icono('candado')} Hasta la primera clase, hablad por aquí: no compartáis teléfonos ni correos.</p>`;
+    if (!lista.length) return out + `<p class="mensajes-vacio">${rol === 'profe' ? 'Empieza la conversación: preséntate y confirma el día, la hora y si la clase es online o en persona.' : 'Empieza la conversación. Cuéntale qué necesitas y para qué curso.'}</p>`;
+    let diaAnt = '';
+    lista.forEach(([q, t, w], i) => {
+      const dia = w ? new Date(w).toDateString() : '';
+      if (dia && dia !== diaAnt) { out += `<div class="msj-dia">${diaMsj(w)}</div>`; diaAnt = dia; }
+      const sig = lista[i + 1];
+      const cola = !sig || sig[0] !== q || (dia && sig[2] && new Date(sig[2]).toDateString() !== dia);
+      out += `<div class="msj${q === 'yo' ? ' mio' : ''}${cola ? ' cola' : ''}">${U.esc(t)}${w ? `<span class="msj-hora">${horaMsj(w)}</span>` : ''}</div>`;
+    });
+    return out;
+  }
+  // Tras un mensaje nuevo: se repintan solo las burbujas y la lista (la barra de escribir no se toca y el teclado sigue abierto)
+  function refrescarHilo(id) {
+    const h = document.querySelector('.hilo');
+    if (h && h.dataset.abierto === id) {
+      const m = $('#msjs'); if (m) { m.innerHTML = htmlMensajes(id); m.scrollTop = m.scrollHeight; }
+      const e2 = $('#escribiendo'); if (e2) e2.textContent = '';
+    }
+    pintarListaChats(h ? h.dataset.abierto : '');
+  }
+  const ICO_VOLVER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+  const ICO_ENVIAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>';
   function pintarHilo(id) {
     const p = persona(id), h = document.querySelector('.hilo'); if (!h) return;
     if (REAL && CONV[id] && h.dataset.escucha !== CONV[id]) {
       if (quitarEscucha) quitarEscucha();
       h.dataset.escucha = CONV[id];
-      quitarEscucha = SUPA.escuchar(CONV[id], m => { if (m.sender_id === yo) return; CHATS[id].push(['ella', m.body]); if (document.querySelector('.hilo')?.dataset.abierto === id) pintarHilo(id); });
+      quitarEscucha = SUPA.escuchar(CONV[id], m => { if (m.sender_id === yo) return; CHATS[id].push(['ella', m.body, m.created_at || new Date().toISOString()]); refrescarHilo(id); });
     }
     h.dataset.abierto = id;
     document.querySelectorAll('.convs button').forEach(b => b.setAttribute('aria-current', b.dataset.conv === id));
-    h.innerHTML = `<div class="hilo-cab">${U.cara(p, 'p')}<div><b>${rol === 'profe' ? U.esc(nombreFam(id)) : p.nombre}</b><p class="suave" style="font-size:13px">${rol === 'profe' ? U.esc(hijosFam(id)) : p.responde ? 'Suele responder en ' + p.responde : 'Profe de ClasUno'}</p></div>${rol === 'profe' && (FAMILIAS[id] || !REAL) ? `<button class="boton sec peq" style="margin-left:auto" type="button" data-perfil-fam="${id}">Ver perfil</button>` : ''}
-      ${rol === 'familia' ? `<a class="boton peq" style="margin-left:auto" href="profe.html?id=${p.id}">Pedir clase</a>` : ''}</div>
-      ${yaHuboClase(id) ? '' : '<p class="aviso-chat">' + U.icono('candado') + ' Hasta la primera clase, hablad por aquí: no compartáis teléfonos ni correos.</p>'}
-      <div class="mensajes" id="msjs">${CHATS[id].map(([q, t]) => `<div class="msj ${q === 'yo' ? 'mio' : ''}">${U.esc(t)}</div>`).join('') || `<p class="suave" style="text-align:center;margin:auto">${rol === 'profe' ? 'Empieza la conversación: preséntate y confirma el día, la hora y si la clase es online o en persona.' : 'Empieza la conversación. Cuéntale qué necesitas y para qué curso.'}</p>`}</div>
+    const sub = rol === 'profe' ? hijosFam(id) : p.responde && p.responde !== '—' ? 'Suele responder en ' + p.responde : 'Profe de ClasUno';
+    h.innerHTML = `<div class="hilo-cab"><button type="button" class="hilo-volver" data-volver-chats aria-label="Volver a los chats">${ICO_VOLVER}</button>${caraChat(id)}<div class="hilo-quien"><b>${U.esc(nombreChat(id))}</b><small>${U.esc(sub)}</small></div>${rol === 'profe' && (FAMILIAS[id] || !REAL) ? `<button class="boton sec peq" type="button" data-perfil-fam="${id}">Ver perfil</button>` : ''}${rol === 'familia' ? `<a class="boton peq" href="profe.html?id=${p.id}">Pedir clase</a>` : ''}</div>
+      <div class="mensajes" id="msjs">${htmlMensajes(id)}</div>
       <div class="escribiendo" id="escribiendo"></div>
-      <form class="escribe" id="fMsj"><button class="boton sec peq" type="button" id="sugerir" title="Sugerir respuesta" aria-label="Sugerir respuesta"><span class="punto-ia" style="margin:0"></span></button><input class="entrada" placeholder="Escribe un mensaje…" aria-label="Mensaje" autocomplete="off"><button class="boton">Enviar</button></form>`;
+      <form class="escribe" id="fMsj"><button class="escribe-ia" type="button" id="sugerir" title="Sugerir respuesta" aria-label="Sugerir respuesta"><span class="punto-ia"></span></button><input class="entrada" placeholder="Escribe un mensaje" aria-label="Mensaje" autocomplete="off" enterkeyhint="send"><button class="escribe-enviar" aria-label="Enviar">${ICO_ENVIAR}</button></form>`;
     const m = $('#msjs'); m.scrollTop = m.scrollHeight;
+    h.querySelector('[data-volver-chats]').onclick = () => { if (history.state && history.state.chat) history.back(); else cerrarChat(); };
+    const verPf = h.querySelector('[data-perfil-fam]'); if (verPf) verPf.onclick = e => { e.stopPropagation(); abrirPerfilFamilia(id); }; // también fuera del panel (chat a pantalla completa en el móvil)
     $('#sugerir').onclick = async () => {
       const ult = [...CHATS[id]].reverse().find(x => x[0] !== 'yo');
       const d0 = p.libre[0] ? IA.DIA_TXT[p.libre[0][0]] : null;
@@ -2741,14 +2890,15 @@ D.listo.then(async () => {
         if (bEnv.disabled) return; bEnv.disabled = true;
         try { if (!CONV[id]) CONV[id] = await SUPA.abrirConversacion(id); await SUPA.enviar(CONV[id], texto); }
         catch (x) { bEnv.disabled = false; return U.tostada(x.message); }
-        CHATS[id].push(['yo', texto]); inp.value = ''; pintarHilo(id); return;
+        bEnv.disabled = false;
+        CHATS[id].push(['yo', texto, new Date().toISOString()]); inp.value = ''; inp.focus(); refrescarHilo(id); return;
       }
-      CHATS[id].push(['yo', texto]); guardarChats(); inp.value = '';
-      pintarHilo(id);
-      setTimeout(() => { const e2 = $('#escribiendo'); if (e2) e2.textContent = `${rol === 'profe' ? 'La familia' : p.nombre.split(' ')[0]} está escribiendo…`; }, 600);
+      CHATS[id].push(['yo', texto, new Date().toISOString()]); guardarChats(); inp.value = ''; inp.focus();
+      refrescarHilo(id);
+      setTimeout(() => { const e2 = $('#escribiendo'); if (e2 && document.querySelector('.hilo')?.dataset.abierto === id) e2.textContent = `${rol === 'profe' ? 'La familia' : p.nombre.split(' ')[0]} está escribiendo…`; }, 600);
       setTimeout(() => {
-        CHATS[id].push(['ella', rol === 'profe' ? '¡Perfecto, muchas gracias!' : `¡Hola! Encantada. Si te parece, empezamos con ${D.primera(p).tipo === 'normal' ? 'una primera clase' : 'una ' + D.primera(p).titulo.toLowerCase()} y vemos el nivel. Tengo hueco ${p.libre[0] ? 'el ' + ({ L: 'lunes', M: 'martes', X: 'miércoles', J: 'jueves', V: 'viernes', S: 'sábado' })[p.libre[0][0]] + ' a las ' + p.libre[0].slice(1) : 'esta semana'}.`]);
-        guardarChats(); if (document.querySelector('.hilo')?.dataset.abierto === id) pintarHilo(id);
+        CHATS[id].push(['ella', rol === 'profe' ? '¡Perfecto, muchas gracias!' : `¡Hola! Encantada. Si te parece, empezamos con ${D.primera(p).tipo === 'normal' ? 'una primera clase' : 'una ' + D.primera(p).titulo.toLowerCase()} y vemos el nivel. Tengo hueco ${p.libre[0] ? 'el ' + ({ L: 'lunes', M: 'martes', X: 'miércoles', J: 'jueves', V: 'viernes', S: 'sábado' })[p.libre[0][0]] + ' a las ' + p.libre[0].slice(1) : 'esta semana'}.`, new Date().toISOString()]);
+        guardarChats(); refrescarHilo(id);
       }, 2000);
     };
   }
@@ -3002,7 +3152,7 @@ D.listo.then(async () => {
         try { await navigator.clipboard.writeText(txt); U.tostada('Ejercicios copiados: pégalos en el chat con la familia'); } catch (x) { prompt('Copia los ejercicios:', txt); }
       };
     },
-    mensajes: () => { if (!document.querySelector('.hilo')) return; pintarHilo(document.querySelector('.hilo').dataset.abierto); document.querySelector('.convs').onclick = e => { const b = e.target.closest('[data-conv]'); if (b) pintarHilo(b.dataset.conv); }; },
+    mensajes: () => { const h = document.querySelector('.hilo'); if (!h) return; if (h.dataset.abierto) abrirChat(h.dataset.abierto, !chatAbiertoMovil); document.querySelector('.convs').onclick = e => { const b = e.target.closest('[data-conv]'); if (b) abrirChat(b.dataset.conv); }; },
     ingresos: () => setTimeout(() => document.querySelectorAll('.ingresos i').forEach(i => i.style.height = i.dataset.h + '%'), 60),
     informe: () => {
       if ($('#grabar')) $('#grabar').onclick = grabarInforme;
@@ -3222,9 +3372,9 @@ D.listo.then(async () => {
       if (!r) return;
       sv.disabled = true;
       if (REAL && r.fam) {
-        try { if (!CONV[r.fam]) CONV[r.fam] = await SUPA.abrirChatFamilia(r.fam); await SUPA.enviar(CONV[r.fam], txt); (CHATS[r.fam] = CHATS[r.fam] || []).push(['yo', txt]); }
+        try { if (!CONV[r.fam]) CONV[r.fam] = await SUPA.abrirChatFamilia(r.fam); await SUPA.enviar(CONV[r.fam], txt); (CHATS[r.fam] = CHATS[r.fam] || []).push(['yo', txt, new Date().toISOString()]); }
         catch (x) { sv.disabled = false; return U.tostada(x.message); }
-      } else if (r.fam) { (CHATS[r.fam] = CHATS[r.fam] || []).push(['yo', txt]); guardarChats(); }
+      } else if (r.fam) { (CHATS[r.fam] = CHATS[r.fam] || []).push(['yo', txt, new Date().toISOString()]); guardarChats(); }
       await responderSolicitudIni(r, true); if (actual === 'solicitudes') ir('solicitudes', true);
       return;
     }
