@@ -2459,7 +2459,7 @@ D.listo.then(async () => {
 
         <section class="hoja sec-pf"><h3>Dónde das clase</h3>
           <div class="selector" role="group" aria-label="Modalidad">${[['presencial', 'En persona'], ['online', 'Online'], ['ambas', 'Las dos']].map(([k, t]) => `<button type="button" data-pf-modo="${k}" aria-pressed="${PF.modo === k}">${t}</button>`).join('')}</div>
-          <div id="pfZonaCampo" style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px" ${PF.modo === 'online' ? 'hidden' : ''}><label class="campo"><span>Tu ciudad</span><select class="entrada" data-ciudad data-vacia="Elige tu barrio…"></select></label><label class="campo"><span>Tu barrio <span class="suave">(las familias solo ven la zona aproximada y a cuántos km les pillas)</span></span><select class="entrada" name="zona" data-valor="${v(PF.zona || '')}"><option value="">Elige tu barrio…</option></select></label></div></section>
+          <div id="pfZonaCampo" style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px" ${PF.modo === 'online' ? 'hidden' : ''}><label class="campo"><span>Tu ciudad</span><select class="entrada" data-ciudad data-vacia="Elige tu barrio…"></select></label><label class="campo"><span>Tu barrio</span><select class="entrada" name="zona" data-valor="${v(PF.zona || '')}"><option value="">Elige tu barrio…</option></select><p class="ayuda">Las familias solo ven la zona aproximada y a cuántos km les pillas.</p></label></div></section>
 
         <section class="hoja sec-pf"><h3>Precio, primera clase y grupos</h3>
           <label class="campo"><span>Precio por hora: <b id="pfPrecio">${PF.precio} €</b></span><input type="range" name="precio" min="10" max="60" value="${v(PF.precio)}"></label>
