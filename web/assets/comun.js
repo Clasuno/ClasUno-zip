@@ -44,9 +44,9 @@
     ['panel.html#inicio', 'Inicio', ICONO_INICIO], ['panel.html#calendario', 'Calendario', ICONO_CAL], ['panel.html#mensajes', 'Mensajes', ICONO_MSJ],
     ['panel.html#solicitudes', 'Mi panel', ICONO_PANEL, SECCIONES_PANEL_PROFE]
   ];
-  // Alumno o familia con la sesión iniciada: el Asistente IA (corrector) entra en la cabecera; «Cómo se paga» queda en el pie
+  // Alumno o familia con la sesión iniciada (mismo orden que la barra del móvil: Inicio, Buscar, Mensajes, Deberes): el Asistente IA (corrector) entra en la cabecera; «Cómo se paga» queda en el pie
   const NAV_FAMILIA = [
-    ['panel.html#inicio', 'Inicio', ICONO_INICIO], ['buscar.html', 'Buscar profesor'], ['grupos.html', 'Grupos de estudio'], ['panel.html#corrector', 'Corregir deberes'], ['ayuda.html', 'Ayuda']
+    ['panel.html#inicio', 'Inicio', ICONO_INICIO], ['buscar.html', 'Buscar profesor'], ['panel.html#mensajes', 'Mensajes'], ['grupos.html', 'Grupos de estudio'], ['panel.html#corrector', 'Corregir deberes'], ['ayuda.html', 'Ayuda']
   ];
   const esProfe = () => { const s = sesion(); return !!(s && s.rol === 'profe'); };
   const actualNav = (h, grupo) => {

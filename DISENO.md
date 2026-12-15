@@ -8,7 +8,7 @@ Este documento recoge cómo está organizada la web y las piezas comunes del dis
 - **Sin cuenta:** Buscar profesor · Grupos de estudio · ClasUno Kids · **Herramientas ▾** · Cómo se paga · Ayuda. A la derecha, el tema, «Dar clases» y «Entrar».
   - El menú **Herramientas** reúne lo que es gratis para todas las familias: Corregir deberes (`deberes.html`), Plan de estudio (`index.html#plan`) y Juegos de Uno (`juegos.html`). Se abre al pasar el ratón o al pulsar, y se cierra con Esc o pulsando fuera.
   - Para añadir un menú desplegable, en `NAV` se pone una entrada con lista: `['#id', 'Título', null, null, [[enlace, título, descripción, icono], …]]`.
-- **Familia con la sesión iniciada:** Inicio · Buscar profesor · Grupos de estudio · Corregir deberes · Ayuda.
+- **Familia con la sesión iniciada:** Inicio · Buscar profesor · Mensajes · Grupos de estudio · Corregir deberes · Ayuda (mismo orden que la barra del móvil: Inicio, Buscar, Mensajes, Deberes).
 - **Profe con la sesión iniciada:** Inicio · Calendario · Mensajes · Mi panel.
 
 **Móvil y tableta** (hasta 1080 px): barra de abajo con 5 iconos y la hoja **«Más»**, ordenada por grupos con título:
