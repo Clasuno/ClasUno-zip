@@ -299,6 +299,9 @@ D.listo.then(async () => {
   cursoDelPerfil(); if (window.SUPA && SUPA.sesionLista) SUPA.sesionLista.then(cursoDelPerfil).catch(() => {});
   D.ASIG.forEach(a => { $('#fAsig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`); $('#pAsig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`); });
   const esReal = () => D.modo === 'real' && !!window.SUPA;
+  // Los grupos son para familias y alumnos: con cuenta de profe no se entra ni se crea ninguno (la base de datos tampoco lo deja: supabase/20-profes-sin-grupos-de-alumno.sql)
+  const cuentaProfe = () => !!(U.sesion() && U.sesion().rol === 'profe');
+  const NO_PROFE = 'Con cuenta de profe no puedes apuntarte ni crear grupos: son para familias y alumnos';
 
   // Grupos en los que estás. Con base de datos lo dice el propio grupo («dentro»); sin ella, este navegador.
   let unidos = []; try { unidos = JSON.parse(localStorage.getItem('grupos') || '[]'); } catch (e) {}
@@ -447,6 +450,7 @@ D.listo.then(async () => {
         <div class="escalera" aria-label="Precio por alumno según cuántos seáis">${escalera}</div>
         <p class="baja">${baja}</p>
         ${yo ? `<a class="boton" style="width:100%;margin-top:14px" href="grupo.html?id=${encodeURIComponent(g.id)}">Abrir el grupo · calendario y chat</a>`
+          : cuentaProfe() ? `<button class="boton sec" style="width:100%;margin-top:14px" type="button" disabled title="${NO_PROFE}">Solo para familias y alumnos</button>`
           : `<button class="boton" style="width:100%;margin-top:14px" data-g="${esc(g.id)}" ${completo ? 'disabled' : ''}>${completo ? 'Completo' : `Unirme · ${apr}${eur(precio(b, Math.max(2, ocup + 1)))}/h`}</button>`}
         ${puedeInvitar ? `<div class="invitar"><button class="boton peq wa" type="button" data-wa="${esc(g.id)}">${ICONO_WA} Invitar por WhatsApp</button><button class="boton sec peq" type="button" data-copiar="${esc(g.id)}" title="Copiar enlace de invitación">🔗</button></div>` : ''}
       </article>`;
@@ -480,6 +484,7 @@ D.listo.then(async () => {
     const btn = e.target.closest('button[data-g]'); if (!btn) return;
     const g = D.GRUPOS.find(x => x.id === btn.dataset.g); if (!g) return;
     const salir = estoy(g);
+    if (!salir && cuentaProfe()) return U.tostada(NO_PROFE);
     // Antes de abrir (o con grupos de ejemplo en la web publicada) no se entra en grupos: se apunta a la lista
     if (!salir && cerradoGrupos()) { U.tostada(D.ejemplo ? 'Es un grupo de ejemplo' : `Los grupos se abren el ${LANZA.fechaCorta}`); return LANZA.apuntarme({ asig: g.asig, zona: g.zona, origen: 'grupos · unirme' }); }
     if (g.real && window.SUPA) {
@@ -520,6 +525,7 @@ D.listo.then(async () => {
     c.innerHTML = `Con ${n} alumnos, cada familia paga un <b>${Math.round((1 - FACTOR[n]) * 100)} % menos</b> que en clase individual.`;
     if (antes && antes !== c.textContent && !quieto) { c.classList.remove('cambia'); void c.offsetWidth; c.classList.add('cambia'); }
     $('#btnCrear').textContent = priv ? 'Crear grupo privado' : 'Crear grupo público';
+    if (cuentaProfe()) { $('#btnCrear').textContent = 'Solo las familias y los alumnos crean grupos'; $('#btnCrear').disabled = true; }
   }
   fG.onchange = calcCrear;
   // Si alguien empezó a crear un grupo sin haber entrado en su cuenta, se le deja el formulario como lo tenía
@@ -553,6 +559,7 @@ D.listo.then(async () => {
     e.preventDefault();
     const fd = new FormData(fG), z = D.zona(fd.get('zona')), a = D.asig(fd.get('asig'));
     const datos = { asig: a.id, curso: String(fd.get('curso') || '').trim(), zona: z.id, dia: fd.get('dia'), hora: fd.get('hora'), plazas: Number(fd.get('plazas')), privado: fd.get('privado') === '1' };
+    if (cuentaProfe()) return U.tostada(NO_PROFE);
     if (!datos.curso) return U.tostada('Escribe el curso');
     if (cerradoGrupos()) { U.tostada(`Podrás crear grupos desde el ${LANZA.fechaCorta}`); return LANZA.apuntarme({ asig: datos.asig, zona: datos.zona, origen: 'grupos · crear' }); }
     const btn = $('#btnCrear');

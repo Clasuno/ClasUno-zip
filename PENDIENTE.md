@@ -21,6 +21,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] **Medición (visitas, búsquedas, altas, solicitudes…):** SQL Editor → pegar `supabase/17-medir.sql` → Run. Sin cookies ni datos personales. Las cifras salen en `admin.html` → «Medición».
 - [ ] **Profes que no se escriben entre sí** (15-dic-2026): SQL Editor → pegar `supabase/18-profes-no-se-escriben.sql` → Run. La web ya quita el botón «Escribir» a las cuentas de profe; con esto la base de datos tampoco lo deja, aunque alguien se salte la web.
 - [ ] **Profes que no se piden clases entre sí** (16-dic-2026): SQL Editor → pegar `supabase/19-profes-no-se-piden-clases.sql` → Run. La web ya quita «Pedir clase» a las cuentas de profe; con esto la base de datos tampoco lo deja.
+- [ ] **Profes sin grupos de alumno** (16-dic-2026): SQL Editor → pegar `supabase/20-profes-sin-grupos-de-alumno.sql` → Run. La web ya no deja a las cuentas de profe unirse ni crear grupos; con esto la base de datos tampoco.
 - [ ] **Volver a desplegar la función `correos`** (10-dic-2026): el texto del mensaje en el correo de aviso podía acabar en un símbolo roto («&am…»). Arreglado en `supabase/functions/correos/index.ts`; solo hay que desplegarla otra vez.
 - [ ] **Google Search Console:** dar de alta clasuno.com (registro TXT en el DNS del dominio) y enviar `https://clasuno.com/sitemap.xml`. Mejor después de conectar Netlify.
 
