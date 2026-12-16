@@ -150,6 +150,8 @@ main{overflow-x:clip}
 .reserva.lista #pedir{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 4px color-mix(in srgb,var(--butano) 20%,transparent),0 14px 40px -10px var(--brillo)}
 .completo-caja{padding:18px;border-radius:var(--r-med);background:var(--papel-2);border:1px solid var(--linea);margin:14px 0 4px}
 .avisame-ok{font-weight:600;color:var(--ok);animation:entraTxt .5s var(--sal)}
+/* Con cuenta de profe, en lugar de «Pedir clase» (no se piden clases entre profes) */
+.nota-profe-cuenta{margin:4px 0 2px;padding:12px 14px;border-radius:var(--r-peq);background:var(--hoja-2);border:1px solid var(--linea);font-size:14px;line-height:1.45;color:var(--tinta-2)}
 @keyframes entraTxt{from{opacity:0;transform:translateY(6px)}}
 .enlace-quitar{border:0;background:none;padding:6px 0 0;color:var(--tinta-2);font-size:14px;text-decoration:underline;cursor:pointer}
 /* Diálogo de solicitud enviada: el visto se dibuja y los pasos entran uno a uno */
@@ -216,6 +218,9 @@ D.listo.then(() => {
   // Antes de abrir (o con los profes de ejemplo en la web publicada) no se reserva: se apunta a la lista
   const ejemplo = !p.real && D.ejemplo;
   const cerrado = ejemplo || (!LANZA.puedeReservar() && !(U.sesion() && U.sesion().rol === 'profe'));
+  // Con cuenta de profe no se piden clases a otros profes (tampoco lo deja la base de datos: supabase/19-profes-no-se-piden-clases.sql)
+  const cuentaProfe = !!(U.sesion() && U.sesion().rol === 'profe'), suFicha = cuentaProfe && U.sesion().id === p.id;
+  const notaProfe = suFicha ? 'Esta es tu ficha: así la ven las familias. Las clases te las piden ellas desde su cuenta.' : 'Tienes cuenta de profe: no puedes pedir clases a otros profes. Las clases las piden las familias desde su cuenta.';
   document.title = p.nombre + ' · clases de ' + p.asig.map(a => D.asig(a).nombre).join(' y ');
   const z = p.zona && D.zona(p.zona);
   if (window.medir) medir('ver_perfil', p.real ? p.id : 'ejemplo');
@@ -277,12 +282,12 @@ D.listo.then(() => {
         <div class="hoja caja-precio aparece" data-anim="der">
           <div class="cifra-precio"><b data-contar="${p.precio}" data-sufijo=" €" data-duracion="1100">${p.precio} €</b><span>la hora</span></div>
           ${pr.titulo ? `<p class="primera-caja"><span aria-hidden="true">${U.icono(pr.tipo === 'prueba' ? 'prueba' : 'regalo', 'ico-txt ico-primera')}</span><span>${pr.titulo}<small>${pr.tipo === 'prueba' ? 'Si no encaja y avisas en 24 h, no la pagas' : 'Con familias nuevas · 60 min'}</small></span></p>` : ''}
-          <a class="boton iman" href="#pedir-clase">${cerrado ? 'Ver cuándo reservar' : p.completo ? 'Ver disponibilidad' : 'Pedir clase'}</a>
+          ${cuentaProfe ? `<p class="nota-profe-cuenta">${notaProfe}</p>` : `<a class="boton iman" href="#pedir-clase">${cerrado ? 'Ver cuándo reservar' : p.completo ? 'Ver disponibilidad' : 'Pedir clase'}</a>`}
           <div class="acciones">
             <button class="boton sec fav-g" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="Guardar en favoritos">${fav ? '♥' : '♡'}</button>
             <a class="boton sec" href="panel.html?chat=${p.id}">Escribir a ${nom}</a>
           </div>
-          <small>No se cobra nada hasta que ${nom} acepta.</small>
+          ${cuentaProfe ? '' : `<small>No se cobra nada hasta que ${nom} acepta.</small>`}
           ${ejemplo ? '' : `<button type="button" class="compartir-ficha" id="compartirFicha">${U.icono('mensajes', 'ico-txt')}Pasar la ficha a otra familia</button>`}
         </div>
       </div>
@@ -331,12 +336,13 @@ D.listo.then(() => {
 
     <aside class="hoja reserva aparece" id="pedir-clase" aria-label="Reservar" data-anim="escala">
       <h2 class="sin-degradado">Pedir clase</h2>
-      ${p.completo ? `<div class="completo-caja" id="completoCaja">
+      ${cuentaProfe ? `<p class="nota-profe-cuenta">${notaProfe}</p>` : ''}
+      ${p.completo && !cuentaProfe ? `<div class="completo-caja" id="completoCaja">
         <p><b>Ahora mismo ${U.esc(nom)} tiene el horario completo.</b></p>
         <p class="suave" style="margin-top:6px">Te avisamos en tu panel en cuanto tenga hueco.</p>
         <div id="avisameZona" style="margin-top:14px"><button class="boton" type="button" id="avisame" style="width:100%">Avísame cuando tenga hueco</button></div>
         <p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><a class="boton sec peq" href="panel.html?chat=${p.id}">Escribirle igualmente</a><a class="boton sec peq" href="buscar.html?asig=${p.asig[0]}${p.zona ? '&zona=' + p.zona : ''}">Ver profes parecidos</a></p></div>` : ''}
-      <div id="formReserva" ${p.completo ? 'hidden' : ''}>
+      <div id="formReserva" ${p.completo || cuentaProfe ? 'hidden' : ''}>
       <ol class="pasos-res" id="pasosRes" aria-hidden="true"><li data-paso="1" class="hecho">Tipo de clase</li><li data-paso="2" class="hecho">Cómo y cuánto</li><li data-paso="3" class="ahora">Hueco</li></ol>
       <p class="paso-t hecho"><i>1</i>Tipo de clase</p>
       <div class="tipos" id="tipos">
@@ -380,7 +386,7 @@ D.listo.then(() => {
   const pideMovil = document.createElement('div');
   pideMovil.className = 'pide-movil'; pideMovil.setAttribute('aria-hidden', 'true');
   pideMovil.innerHTML = `<span class="pm-precio"><b>${p.precio} €</b><small>la hora</small></span><a class="boton" href="#pedir-clase" tabindex="-1">${cerrado ? 'Ver cuándo reservar' : p.completo ? 'Ver disponibilidad' : 'Pedir clase'}</a>`;
-  document.body.append(pideMovil);
+  if (!cuentaProfe) document.body.append(pideMovil); // con cuenta de profe no se piden clases
   if ('IntersectionObserver' in window) {
     const vistos = new Set();
     const io = new IntersectionObserver(es => {
@@ -421,7 +427,7 @@ D.listo.then(() => {
   }
 
   // «Avísame cuando tenga hueco»
-  if (p.completo) {
+  if (p.completo && !cuentaProfe) {
     const zona = $('#avisameZona');
     const pintar = apuntado => {
       zona.innerHTML = apuntado
