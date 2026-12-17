@@ -2800,8 +2800,7 @@ D.listo.then(async () => {
   window.addEventListener('popstate', () => { if (chatAbiertoMovil && !(history.state && history.state.chat)) cerrarChat(); });
   // ---------- Teléfonos y correos en el chat antes de la primera clase ----------
   // Sin «(?<!…)» (los iPhone con iOS 16.3 o anterior no lo entienden y no cargaría el panel): el carácter de antes se captura y se devuelve al ocultar
-  const RE_TEL = /(?:(?:\+|00)\s*34[\s.-]*|\b34[\s.-]?|(^|\D))[6789](?:[\s.-]?\d){8}(?!\d)/g;
-  const RE_MAIL = /[\w.+-]+\s*(?:@|\(?\barroba\b\)?)\s*[\w-]+(?:\s*(?:\.|\bpunto\b)\s*[a-z]{2,})+/gi;
+  const { RE_TEL, RE_MAIL } = U; // en comun.js
   // { txt: «un teléfono», boton: «el teléfono» } o null si no hay nada
   const datoContacto = t => {
     const mail = t.search(RE_MAIL) >= 0, tel = t.search(RE_TEL) >= 0;

@@ -114,7 +114,9 @@
 .escribe-g textarea{flex:1;resize:none;min-height:46px;max-height:140px;border-radius:var(--r-gran);padding:12px 16px}
 .escribe-g .boton{min-height:46px}
 .escribe-g.enviando .boton{opacity:.6;pointer-events:none}
-.aviso-chat{font-size:12px;color:var(--tinta-2);text-align:center;padding:0 18px 10px}
+.aviso-chat{display:flex;gap:8px;align-items:flex-start;margin:0 14px 10px;padding:9px 13px;border-radius:12px;font-size:12.5px;line-height:1.45;color:var(--tinta-2);background:var(--hoja);border:1px solid var(--linea)}
+.aviso-chat b{color:var(--tinta)}
+.aviso-chat .ico-txt{flex:none;width:14px;height:14px;margin-top:2px}
 /* Ajustes */
 .ajustes{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
 .ajustes .hoja{padding:24px;border-radius:var(--r-gran)}
@@ -391,7 +393,7 @@ window.PanelGrupo = (() => {
     return `<div class="vista-g"><div class="hoja chat-g">
       <div class="chat-cab"><b><span class="punto-vivo" aria-hidden="true"></span>Chat del grupo</b><small>${quien} ${quien === 1 ? 'persona' : 'personas'}: ${hayProfe() ? 'las familias y ' + esc(nombreProfe().split(' ')[0]) : 'las familias; el profe entrará cuando lo haya'}</small></div>
       <div class="mensajes-g" id="mensajes" aria-live="polite">${htmlMensajes()}</div>
-      <p class="aviso-chat">${U.icono('candado')} Por seguridad, ni teléfonos ni direcciones aquí hasta la primera clase.</p>
+      <p class="aviso-chat">${U.icono('candado')}<span><b>No se pueden compartir contactos por el chat.</b> Ni teléfonos, ni correos, ni redes sociales: todo se habla aquí, dentro de ClasUno.</span></p>
       <form class="escribe-g" id="fChat"><textarea class="entrada" name="texto" rows="1" maxlength="2000" placeholder="Escribe al grupo…" aria-label="Mensaje" required></textarea><button class="boton">Enviar</button></form>
     </div></div>`;
   }
@@ -614,6 +616,8 @@ window.PanelGrupo = (() => {
     if (e.target.id === 'fAjustes') { e.preventDefault(); return guardarAjustes(e.target); }
     if (e.target.id === 'fChat') {
       e.preventDefault();
+      // Por el chat no se comparten contactos: si el mensaje lleva un teléfono o un correo, no se envía y se queda escrito para quitarlo
+      if (e.target.texto.value.search(U.RE_TEL) >= 0 || e.target.texto.value.search(U.RE_MAIL) >= 0) { U.tostada('Por el chat no se comparten contactos: quita el teléfono o el correo'); return e.target.texto.focus(); }
       const ta = e.target.texto, t = ta.value; ta.value = '';
       e.target.classList.add('enviando');
       try { await enviarMensaje(t); } catch (x) { ta.value = t; U.tostada(x.message); }
