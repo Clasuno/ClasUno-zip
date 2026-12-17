@@ -287,11 +287,14 @@ window.SUPA = (() => {
   }
 
   // ---------- Clases, informes y grupos ----------
-  async function pedirClase({ teacherId, tipo, empieza, minutos, alumno, modalidad, cuponId }) {
+  async function pedirClase({ teacherId, tipo, empieza, minutos, alumno, modalidad, lugar, cuponId }) {
     const fila = { teacher_id: teacherId, familia_id: usuario.id, tipo, empieza, minutos, alumno };
     if (modalidad) fila.modalidad = modalidad;
+    if (lugar) fila.lugar = String(lugar).slice(0, 200); // dónde sería la clase (supabase/21-donde-es-la-clase.sql)
     if (cuponId) fila.cupon_id = cuponId; // la base de datos comprueba el cupón y apunta el descuento (supabase/12-invitaciones-cupones.sql)
-    const { data, error } = await sb.from('clases').insert(fila).select().single();
+    let { data, error } = await sb.from('clases').insert(fila).select().single();
+    // Sin el SQL 21 todavía no existe la columna «lugar»: se pide igual (el sitio va en el mensaje del chat)
+    if (error && fila.lugar && /lugar/i.test(error.message || '')) { delete fila.lugar; ({ data, error } = await sb.from('clases').insert(fila).select().single()); }
     if (error) throw new Error(errorBonito(error));
     return data;
   }

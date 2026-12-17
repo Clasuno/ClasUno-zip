@@ -142,6 +142,17 @@ html.vt-panel::view-transition-group(vista){animation-duration:.32s;animation-ti
 .msj.cola{border-bottom-left-radius:5px;margin-bottom:6px}
 .msj.mio.cola{border-bottom-left-radius:18px;border-bottom-right-radius:5px}
 .msj-hora{float:right;font-size:11px;line-height:1;opacity:.62;margin:9px 0 -2px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Solicitud de clase dentro del chat (la manda la familia al pedir clase): una tarjeta con el día, la hora, la modalidad y dónde */
+.msj.msj-sol{white-space:normal;width:min(340px,84%);padding:12px 14px 8px}
+.sol-tit{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.85}
+.sol-tit .ico-txt{width:16px;height:16px}
+.sol-tipo{display:block;font-size:16.5px;font-weight:700;margin:4px 0 8px}
+.sol-datos{display:grid;gap:5px;font-size:14px}
+.sol-datos>span{display:grid;grid-template-columns:82px 1fr;gap:8px}
+.sol-datos i{font-style:normal;opacity:.7}
+.sol-datos b{font-weight:600;overflow-wrap:anywhere}
+.sol-ver{margin-top:12px;width:100%}
+.sol-pie{display:block;margin-top:10px;font-size:12.5px;opacity:.75}
 .msj:last-child{animation:msj .4s var(--rebote) both}
 @keyframes msj{from{opacity:0;transform:scale(.88) translateY(8px)}}
 .msj-dia{align-self:center;margin:8px 0;padding:4px 12px;border-radius:var(--r-pil);font-size:12.5px;font-weight:550;color:var(--tinta-2);background:var(--hoja);box-shadow:0 1px 1.5px color-mix(in srgb,var(--tinta) 10%,transparent)}
@@ -894,6 +905,8 @@ button.fila-ev-abrir:hover,a.fila-ev-abrir:hover{background:color-mix(in srgb,va
 /* ---------- Solicitudes ---------- */
 .modo-sol{display:inline-block;font-size:12px;font-weight:650;padding:1px 9px;border-radius:var(--r-pil);margin-left:4px;white-space:nowrap;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
 .modo-sol.online{background:color-mix(in srgb,var(--boli) 16%,transparent);color:var(--boli)}
+.sol-lugar{display:flex;gap:6px;align-items:flex-start;font-size:14px;margin-top:4px;color:var(--tinta)}
+.sol-lugar .ico-txt{flex:none;margin-top:2px}
 .acciones-sol{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
 .acciones-sol .enlace-sec{font-size:14px}
 .lista-fam{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:14.5px}
@@ -997,11 +1010,13 @@ D.listo.then(async () => {
   };
   try { const g = JSON.parse(localStorage.getItem('chats') || 'null'); if (g) CHATS = g; } catch (e) {}
   const guardarChats = () => { try { localStorage.setItem('chats', JSON.stringify(CHATS)); } catch (e) {} };
+  // Solicitud recién pedida desde la ficha de un profe (en la maqueta): pasa al chat con ese profe. Con cuenta real ya está en la base de datos
+  try { const s = JSON.parse(sessionStorage.getItem('solicitudChat') || 'null'); sessionStorage.removeItem('solicitudChat'); if (s && s.id && s.texto) { (CHATS[s.id] = CHATS[s.id] || []).push(['yo', s.texto, s.t]); guardarChats(); } } catch (e) {}
   let chatAbiertoMovil = null; // chat abierto a pantalla completa en el móvil (Mensajes)
   let SOLICITUDES = [
-    { fam: 'demo-rosa', familia: 'Rosa T.', alumno: 'Iker · 2º ESO', tipo: 'Primera a prueba', cuando: 'Lunes 18:00', zona: '60 min', modalidad: 'presencial' },
-    { fam: 'demo-andres', familia: 'Andrés M.', alumno: 'Nora · 1º Bachillerato', tipo: 'Bono de 10', cuando: 'Miércoles 19:00', zona: '90 min', modalidad: 'online' },
-    { fam: 'demo-lucia', familia: 'Lucía R.', alumno: 'Plaza en grupo 4º ESO', tipo: 'Grupo de estudio', cuando: 'Martes 18:00', zona: '60 min', modalidad: 'presencial' }
+    { fam: 'demo-rosa', familia: 'Rosa T.', alumno: 'Iker · 2º ESO', tipo: 'Primera a prueba', cuando: 'Lunes 18:00', zona: '60 min', modalidad: 'presencial', lugar: 'En casa del alumno: calle Ponzano, Chamberí' },
+    { fam: 'demo-andres', familia: 'Andrés M.', alumno: 'Nora · 1º Bachillerato', tipo: 'Bono de 10', cuando: 'Miércoles 19:00', zona: '90 min', modalidad: 'online', lugar: 'Online, por videollamada en ClasUno' },
+    { fam: 'demo-lucia', familia: 'Lucía R.', alumno: 'Plaza en grupo 4º ESO', tipo: 'Grupo de estudio', cuando: 'Martes 18:00', zona: '60 min', modalidad: 'presencial', lugar: 'Otro sitio: Biblioteca Eugenio Trías, Retiro' }
   ];
   let ALUMNOS = [['Familia García · Lucas', 14], ['Familia Pérez · Nora', 4], ['Familia Ruiz · Pablo', 27], ['Familia Soto · Alba', 8]];
   let PAGOS = [[-5, 'Grupo de estudio · Laura', 11.6], [-4, 'Clase suelta · Daniel', 15], [-30, 'Bono 10 clases · Laura', 171], [-34, 'Primera a prueba · Daniel', 15]];
@@ -1041,10 +1056,10 @@ D.listo.then(async () => {
       CLASES = await SUPA.misClases();
       PROXIMAS = CLASES.filter(c => c.familia_id === yo && new Date(c.empieza) >= hoy && ['pedida', 'aceptada'].includes(c.estado)).map(c => {
         const p = persona(c.teacher_id), d = new Date(c.empieza);
-        return { profe: c.teacher_id, quien: c.alumno || hijo.nombre, d, hora: hora(d), tipo: `${tipoClase(c)} · ${c.minutos} min${c.estado === 'pedida' ? ' · esperando respuesta' : ''}`, lugar: p.zona ? D.zona(p.zona).nombre : 'Online' };
+        return { profe: c.teacher_id, quien: c.alumno || hijo.nombre, d, hora: hora(d), tipo: `${tipoClase(c)} · ${c.minutos} min${c.estado === 'pedida' ? ' · esperando respuesta' : ''}`, lugar: c.lugar || (p.zona ? D.zona(p.zona).nombre : 'Online') };
       }).filter(c => D.profe(c.profe));
       INFORMES = (await SUPA.misInformes()).map(i => ({ clase: i.clase_id, profe: i.teacher_id, familia: i.familia_id, alumno: i.alumno, d: new Date(i.creado), tema: i.tema, bien: i.bien, cuesta: i.cuesta, luego: i.luego, nivel: [i.seguridad || 3] })).filter(i => rol === 'profe' || D.profe(i.profe));
-      SOLICITUDES = CLASES.filter(c => c.teacher_id === yo && c.estado === 'pedida').map(c => { const d = new Date(c.empieza); return { id: c.id, fam: c.familia_id, familia: 'Familia', alumno: c.alumno || 'Alumno', tipo: tipoClase(c), cuando: `${fmt(d, { weekday: 'long', day: 'numeric' })} ${hora(d)}`, zona: c.minutos + ' min', modalidad: c.modalidad }; });
+      SOLICITUDES = CLASES.filter(c => c.teacher_id === yo && c.estado === 'pedida').map(c => { const d = new Date(c.empieza); return { id: c.id, fam: c.familia_id, familia: 'Familia', alumno: c.alumno || 'Alumno', tipo: tipoClase(c), cuando: `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })} ${hora(d)}`, zona: c.minutos + ' min', modalidad: c.modalidad, lugar: c.lugar || '' }; });
       const porAlumno = {}; CLASES.filter(c => c.teacher_id === yo && c.estado === 'hecha').forEach(c => { const k = c.alumno || 'Alumno'; porAlumno[k] = (porAlumno[k] || 0) + 1; });
       ALUMNOS = Object.entries(porAlumno).map(([n, c]) => ['Familia · ' + n, c]);
       const vivas = CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado));
@@ -1215,7 +1230,7 @@ D.listo.then(async () => {
       const d = new Date(c.empieza);
       return { id: c.id, d, f: isoD(d), hora: hora(d), tipo: 'clase', vistaProfe: true, fam: c.familia_id, titulo: `${c.alumno || 'Alumno'} · ${tipoClase(c)}`, tipoTxt: `${c.minutos} min`,
         alumno: c.alumno || 'Alumno', tipoNombre: tipoClase(c), minutos: c.minutos || 60, precio: +c.precio || 0,
-        lugar: c.modalidad === 'online' ? 'Online' : c.modalidad === 'presencial' ? 'En persona' : '', estado: c.estado === 'pedida' ? 'sinAceptar' : c.estado === 'hecha' ? 'hecha' : 'clase',
+        lugar: c.lugar || (c.modalidad === 'online' ? 'Online' : c.modalidad === 'presencial' ? 'En persona' : ''), estado: c.estado === 'pedida' ? 'sinAceptar' : c.estado === 'hecha' ? 'hecha' : 'clase',
         llegada: c.llegada, terminada: c.terminada, cerradaSola: c.cerrada_sola };
     });
     // Maqueta
@@ -1631,6 +1646,7 @@ D.listo.then(async () => {
   // Título del menú lateral del profe
   if (REAL && rol === 'profe') $('#menu').insertAdjacentHTML('beforebegin', '<p class="tit-lateral">Mi panel</p>');
   let chatPedido = U.param('chat');
+  if (U.param('solicitud')) setTimeout(() => U.tostada('Solicitud enviada: le llega al profe en sus Solicitudes y aquí tenéis el chat'), 700);
   let actual = location.hash.slice(1) || (chatPedido ? 'mensajes' : 'inicio');
 
   function menu() {
@@ -2679,6 +2695,7 @@ D.listo.then(async () => {
     if (!SOLICITUDES.length) return `<div id="solicitudes">${cajaVacia('solicitudes', 'No tienes solicitudes pendientes', 'Cuando una familia te pida una clase, te llegará aquí para aceptarla o proponer otra hora.', '<button class="boton sec" type="button" data-ir="perfil">Revisar mi perfil</button>', 'izq')}</div>`;
     return `<div class="hoja" id="solicitudes">${SOLICITUDES.slice(0, corta ? 2 : 9).map((r, i) => `<div class="fila-clase" style="grid-template-columns:1fr auto" data-i="${i}">
       <div><b>${U.esc(r.familia)} · ${U.esc(r.alumno)}</b><p class="suave" style="font-size:14px">${r.tipo} · ${r.cuando} · ${r.zona}${r.modalidad ? ` <span class="modo-sol ${r.modalidad}">${r.modalidad === 'online' ? U.icono('portatil') + ' Online' : U.icono('pin') + ' En persona'}</span>` : ''}</p>
+        ${r.lugar ? `<p class="sol-lugar">${U.icono(r.modalidad === 'online' ? 'portatil' : 'pin')}<span>${U.esc(r.lugar)}</span></p>` : ''}
         ${r.fam ? `<p class="acciones-sol"><button class="enlace-sec" type="button" data-perfil-fam="${r.fam}">Ver perfil del alumno</button><button class="enlace-sec" type="button" data-escribir-fam="${r.fam}">Escribir a la familia</button></p>` : ''}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="boton peq" type="button" data-acepta>Aceptar</button><button class="boton sec peq" type="button" data-otra>Proponer otra hora</button><button class="boton sec peq" type="button" data-sug="${i}"><span class="punto-ia"></span>Respuesta sugerida</button></div></div>`).join('')}</div>`;
   }
@@ -2827,10 +2844,21 @@ D.listo.then(async () => {
       if (dia && dia !== diaAnt) { out += `<div class="msj-dia">${diaMsj(w)}</div>`; diaAnt = dia; }
       const sig = lista[i + 1];
       const cola = !sig || sig[0] !== q || (dia && sig[2] && new Date(sig[2]).toDateString() !== dia);
-      out += `<div class="msj${q === 'yo' ? ' mio' : ''}${cola ? ' cola' : ''}">${U.esc(t)}${w ? `<span class="msj-hora">${horaMsj(w)}</span>` : ''}</div>`;
+      const sol = esSolicitud(t);
+      out += `<div class="msj${q === 'yo' ? ' mio' : ''}${cola ? ' cola' : ''}${sol ? ' msj-sol' : ''}">${sol ? tarjetaSolicitud(t) : U.esc(t)}${w ? `<span class="msj-hora">${horaMsj(w)}</span>` : ''}</div>`;
     });
     return out;
   }
+  // La solicitud de clase que se manda desde la ficha del profe llega al chat como tarjeta: día, hora, modalidad y dónde
+  const esSolicitud = t => /^Solicitud de clase\n/.test(t || '');
+  function tarjetaSolicitud(t) {
+    const [, tipo, ...resto] = t.split('\n');
+    const filas = resto.map(l => { const i = l.indexOf(': '); return i > 0 ? [l.slice(0, i), l.slice(i + 2)] : ['', l]; });
+    return `<span class="sol-tit">${U.icono('calendario')}Solicitud de clase</span><span class="sol-tipo">${U.esc(tipo || '')}</span>
+      <span class="sol-datos">${filas.map(([k, v]) => `<span><i>${U.esc(k)}</i><b>${U.esc(k === 'Día' ? v.replace(/^./, c => c.toUpperCase()) : v)}</b></span>`).join('')}</span>${rol === 'profe' ? '<button class="boton peq sol-ver" type="button" data-ver-solicitudes>Responder en Solicitudes</button>' : '<span class="sol-pie">Enviada al profe. Te avisamos cuando responda.</span>'}`;
+  }
+  // Desde la tarjeta del chat a Solicitudes (el chat puede estar fuera de #vista en el móvil, por eso va en document)
+  document.addEventListener('click', e => { if (e.target.closest('[data-ver-solicitudes]')) { if (chatAbiertoMovil) cerrarChat(); ir('solicitudes'); } });
   // Tras un mensaje nuevo: se repintan solo las burbujas y la lista (la barra de escribir no se toca y el teclado sigue abierto)
   function refrescarHilo(id) {
     const h = document.querySelector('.hilo');
