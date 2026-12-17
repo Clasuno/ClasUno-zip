@@ -320,6 +320,10 @@ window.SUPA = (() => {
   async function misPizarras() { try { const { data, error } = await sb.from('pizarras').select('clase_id, teacher_id, familia_id, alumno, miniatura, n_paginas, actualizada').order('actualizada', { ascending: false }).limit(60); return error ? [] : data || []; } catch (e) { return []; } }
   async function imagenesPizarra(claseId) { const { data, error } = await sb.from('pizarras').select('imagenes').eq('clase_id', claseId).maybeSingle(); if (error) throw error; return (data && data.imagenes) || []; }
   const cambiarClase = async (id, estado) => { const { error } = await sb.from('clases').update({ estado }).eq('id', id); if (error) throw new Error(errorBonito(error)); };
+  // Cambio propuesto por el profe a una solicitud (supabase/22-cambio-de-clase-propuesto.sql): el profe lo manda y la familia lo acepta o no
+  const sinSql22 = e => /proponer_cambio_clase|responder_propuesta_clase|propuesta_/i.test(e.message || '') ? 'Falta preparar la base de datos para los cambios de hora (supabase/22-cambio-de-clase-propuesto.sql)' : errorBonito(e);
+  async function proponerCambio(id, { empieza, modalidad, lugar, nota }) { const { error } = await sb.rpc('proponer_cambio_clase', { p_clase: id, p_empieza: empieza, p_modalidad: modalidad || null, p_lugar: lugar || null, p_nota: nota || null }); if (error) throw new Error(sinSql22(error)); }
+  async function responderPropuesta(id, acepta) { const { error } = await sb.rpc('responder_propuesta_clase', { p_clase: id, p_acepta: !!acepta }); if (error) throw new Error(sinSql22(error)); }
   const misInformes = async () => (await sb.from('informes').select('*').order('creado', { ascending: false })).data || [];
   async function enviarInforme(inf) { const { error } = await sb.from('informes').insert({ ...inf, teacher_id: usuario.id }); if (error) throw new Error(errorBonito(error)); }
   async function unirseGrupo(id, alumno) { const { error } = await sb.from('grupo_miembros').insert({ grupo_id: id, familia_id: usuario.id, alumno }); if (error) throw new Error(errorBonito(error)); }
@@ -551,7 +555,7 @@ window.SUPA = (() => {
   unirseConCodigo = guardia(unirseConCodigo); proponerGrupo = guardia(proponerGrupo); abrirConversacion = guardia(abrirConversacion);
 
   return { sb, sesionLista, usuario: () => usuario, rol: rolActual, registrar, entrar, salir, recuperar, guardarPerfilProfe, miPerfilProfe, cambiarNombre, estadoPerfilProfe, sincronizarFavs, fav,
-    pedirClase, misClases, codigoInvitar, enlaceInvitar, misCupones, misInvitaciones, guardarPizarra, pizarraDe, ultimaPizarra, misPizarras, imagenesPizarra, cambiarClase, misInformes, enviarInforme, unirseGrupo, salirGrupo, proponerGrupo, crearGrupo, grupoPorCodigo, unirseConCodigo,
+    pedirClase, misClases, proponerCambio, responderPropuesta, codigoInvitar, enlaceInvitar, misCupones, misInvitaciones, guardarPizarra, pizarraDe, ultimaPizarra, misPizarras, imagenesPizarra, cambiarClase, misInformes, enviarInforme, unirseGrupo, salirGrupo, proponerGrupo, crearGrupo, grupoPorCodigo, unirseConCodigo,
     grupoDetalle, mensajesGrupo, enviarGrupo, escucharGrupo, ajustarGrupo, nuevoEnlaceGrupo, borrarGrupo, marcarSesion, quitarSesion,
     perfilAlumno, abrirChatFamilia, misResenas, resenar, guardarAjustes,
     cerrarClases, marcarLlegada, marcarHecha, misExamenes, guardarExamen, borrarExamen, misNotas, guardarNota, borrarNota,

@@ -952,6 +952,28 @@ button.fila-ev-abrir:hover,a.fila-ev-abrir:hover{background:color-mix(in srgb,va
 .ejercicio small{display:block;font-size:13px;color:var(--ok);margin-top:6px}
 .sugerida{margin:0 20px 16px;padding:14px 16px;border-radius:var(--r-med);background:var(--butano-claro);border:1px solid color-mix(in srgb,var(--butano) 25%,transparent);font-size:15px;animation:entraBloque .4s var(--sal) both}
 .sugerida p{margin-bottom:10px}
+/* Proponer otra hora (profe) y responder al cambio (familia) */
+.form-cambio{margin:0 20px 16px;padding:16px;border-radius:var(--r-med);background:var(--papel);border:1px solid color-mix(in srgb,var(--butano) 35%,transparent);display:grid;gap:12px;animation:entraBloque .4s var(--sal) both}
+.form-cambio .fc-tit{display:flex;align-items:center;gap:8px;font-size:15.5px}
+.form-cambio .fc-tit .ico-txt{color:var(--butano)}
+.form-cambio .fc-sub{font-size:13px;color:var(--tinta-2);margin-top:-6px}
+.form-cambio label{display:grid;gap:5px;font-size:13px;font-weight:600}
+.form-cambio input,.form-cambio select,.form-cambio textarea{font:inherit;font-size:15px;font-weight:400;padding:10px 12px;border-radius:12px;border:1px solid var(--linea);background:var(--hoja);color:var(--tinta);width:100%;min-width:0}
+.form-cambio textarea{resize:vertical}
+.fc-fila{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.fc-modo{display:flex;gap:6px}
+.fc-modo button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;border-radius:12px;border:1px solid var(--linea);background:var(--hoja);color:var(--tinta-2);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.fc-modo button[aria-pressed="true"]{border-color:var(--butano);background:var(--butano-claro);color:var(--tinta)}
+.fc-botones{display:flex;gap:8px;flex-wrap:wrap}
+.prop-hecha{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:9px 12px;border-radius:12px;font-size:13.5px;line-height:1.45;background:var(--butano-claro);border:1px solid color-mix(in srgb,var(--butano) 25%,transparent)}
+.prop-hecha .ico-txt{flex:none;margin-top:2px;color:var(--butano)}
+.prop-fam{padding:18px 20px;margin-bottom:16px;border:1px solid color-mix(in srgb,var(--butano) 40%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 10%,transparent)}
+.prop-fam .kicker{display:flex;align-items:center;gap:6px}
+.prop-fam h2{margin:4px 0 2px;font-size:clamp(20px,3vw,24px);letter-spacing:-.02em}
+.prop-antes{font-size:13.5px;color:var(--tinta-2);margin-top:6px}
+.prop-nota{margin-top:8px;padding:8px 12px;border-left:3px solid var(--butano);background:var(--papel);border-radius:0 10px 10px 0;font-size:14px}
+.sol-botones-f{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+@media (max-width:560px){.form-cambio{margin:0 12px 14px;padding:14px}.fc-fila{grid-template-columns:1fr 1fr}}
 @media (max-width:700px){.aviso-ia{grid-template-columns:1fr}.burbuja{max-width:92%}}
 </style>
 </head>
@@ -1019,6 +1041,11 @@ D.listo.then(async () => {
     { fam: 'demo-andres', familia: 'Andrés M.', alumno: 'Nora · 1º Bachillerato', tipo: 'Bono de 10', cuando: 'Miércoles 19:00', zona: '90 min', modalidad: 'online', lugar: 'Online, por videollamada en ClasUno' },
     { fam: 'demo-lucia', familia: 'Lucía R.', alumno: 'Plaza en grupo 4º ESO', tipo: 'Grupo de estudio', cuando: 'Martes 18:00', zona: '60 min', modalidad: 'presencial', lugar: 'Otro sitio: Biblioteca Eugenio Trías, Retiro' }
   ];
+  // Profe: solicitudes que tiene que responder (las que tienen un cambio propuesto esperan a la familia)
+  const porResponder = () => SOLICITUDES.filter(r => !r.propuesta).length;
+  // Familia: cambios que le propone un profe a una clase que pidió (supabase/22-cambio-de-clase-propuesto.sql). En la maqueta, uno de ejemplo.
+  const horaDia = (n, h) => { const d = dia(n); d.setHours(h, 0, 0, 0); return d; };
+  let PROPUESTAS = [{ id: 'demo-prop', profe: 'laura', alumno: hijo.nombre, tipo: 'Clase suelta', minutos: 60, antes: horaDia(1, 18), d: horaDia(4, 19), modalidad: 'presencial', lugar: 'En casa del alumno', nota: 'A esa hora no llego a tiempo. ¿Os viene bien este otro día a las 19:00?' }];
   let ALUMNOS = [['Familia García · Lucas', 14], ['Familia Pérez · Nora', 4], ['Familia Ruiz · Pablo', 27], ['Familia Soto · Alba', 8]];
   let PAGOS = [[-5, 'Grupo de estudio · Laura', 11.6], [-4, 'Clase suelta · Daniel', 15], [-30, 'Bono 10 clases · Laura', 171], [-34, 'Primera a prueba · Daniel', 15]];
   let GASTOS = [['Grupo de estudio · Laura', 11.6], ['Clase suelta · Daniel', 15]];
@@ -1051,16 +1078,18 @@ D.listo.then(async () => {
   const persona = id => D.profe(id) || { id, nombre: FAMILIAS[id] ? nombreFam(id) : 'Familia', avatar: FAMILIAS[id] ? FAMILIAS[id].avatar : null, asig: ['mat'], libre: [], responde: '—', precio: 0 };
   const hora = d => d.toTimeString().slice(0, 5);
   if (window.SUPA && (await SUPA.sesionLista) && SUPA.usuario()) {
-    REAL = true; rol = SUPA.rol(); yo = SUPA.usuario().id;
+    REAL = true; rol = SUPA.rol(); yo = SUPA.usuario().id; PROPUESTAS = [];
     try {
       await SUPA.cerrarClases(); // las clases aceptadas que acabaron hace más de 6 horas pasan a «hecha»
       CLASES = await SUPA.misClases();
       PROXIMAS = CLASES.filter(c => c.familia_id === yo && new Date(c.empieza) >= hoy && ['pedida', 'aceptada'].includes(c.estado)).map(c => {
         const p = persona(c.teacher_id), d = new Date(c.empieza);
-        return { profe: c.teacher_id, quien: c.alumno || hijo.nombre, d, hora: hora(d), tipo: `${tipoClase(c)} · ${c.minutos} min${c.estado === 'pedida' ? ' · esperando respuesta' : ''}`, lugar: c.lugar || (p.zona ? D.zona(p.zona).nombre : 'Online') };
+        return { profe: c.teacher_id, quien: c.alumno || hijo.nombre, d, hora: hora(d), tipo: `${tipoClase(c)} · ${c.minutos} min${c.estado === 'pedida' ? (c.propuesta_en ? ' · el profe propone otra hora' : ' · esperando respuesta') : ''}`, lugar: c.lugar || (p.zona ? D.zona(p.zona).nombre : 'Online') };
       }).filter(c => D.profe(c.profe));
       INFORMES = (await SUPA.misInformes()).map(i => ({ clase: i.clase_id, profe: i.teacher_id, familia: i.familia_id, alumno: i.alumno, d: new Date(i.creado), tema: i.tema, bien: i.bien, cuesta: i.cuesta, luego: i.luego, nivel: [i.seguridad || 3] })).filter(i => rol === 'profe' || D.profe(i.profe));
-      SOLICITUDES = CLASES.filter(c => c.teacher_id === yo && c.estado === 'pedida').map(c => { const d = new Date(c.empieza); return { id: c.id, fam: c.familia_id, familia: 'Familia', alumno: c.alumno || 'Alumno', tipo: tipoClase(c), cuando: `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })} ${hora(d)}`, zona: c.minutos + ' min', modalidad: c.modalidad, lugar: c.lugar || '' }; });
+      SOLICITUDES = CLASES.filter(c => c.teacher_id === yo && c.estado === 'pedida').map(c => { const d = new Date(c.empieza); return { id: c.id, fam: c.familia_id, familia: 'Familia', alumno: c.alumno || 'Alumno', tipo: tipoClase(c), cuando: `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })} ${hora(d)}`, zona: c.minutos + ' min', modalidad: c.modalidad, lugar: c.lugar || '', d, minutos: c.minutos,
+        propuesta: c.propuesta_en ? { d: new Date(c.propuesta_empieza), modalidad: c.propuesta_modalidad || c.modalidad, lugar: c.propuesta_lugar || '', nota: c.propuesta_nota || '' } : null }; });
+      PROPUESTAS = CLASES.filter(c => c.familia_id === yo && c.estado === 'pedida' && c.propuesta_en).map(c => ({ id: c.id, profe: c.teacher_id, alumno: c.alumno || hijo.nombre, tipo: tipoClase(c), minutos: c.minutos, antes: new Date(c.empieza), d: new Date(c.propuesta_empieza), modalidad: c.propuesta_modalidad || c.modalidad, lugar: c.propuesta_lugar || '', nota: c.propuesta_nota || '' })).filter(r => D.profe(r.profe));
       const porAlumno = {}; CLASES.filter(c => c.teacher_id === yo && c.estado === 'hecha').forEach(c => { const k = c.alumno || 'Alumno'; porAlumno[k] = (porAlumno[k] || 0) + 1; });
       ALUMNOS = Object.entries(porAlumno).map(([n, c]) => ['Familia · ' + n, c]);
       const vivas = CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado));
@@ -1219,7 +1248,7 @@ D.listo.then(async () => {
   }
   // Clases sueltas, a prueba y de bono
   const SUELTAS = (REAL
-    ? CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado)).map(c => { const d = new Date(c.empieza); return { id: c.id, d, hora: hora(d), profe: c.teacher_id, tipoTxt: `${tipoClase(c)} · ${c.minutos} min`, minutos: c.minutos, estado: c.estado === 'pedida' ? 'pedida' : 'clase', lugar: c.modalidad === 'online' ? 'Online' : undefined, llegada: c.llegada, hecha: c.estado === 'hecha' }; })
+    ? CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado)).map(c => { const d = new Date(c.empieza); return { id: c.id, d, hora: hora(d), profe: c.teacher_id, tipoTxt: `${tipoClase(c)} · ${c.minutos} min`, minutos: c.minutos, estado: c.estado === 'pedida' ? (c.propuesta_en ? 'propuestaFam' : 'pedida') : 'clase', lugar: c.modalidad === 'online' ? 'Online' : undefined, llegada: c.llegada, hecha: c.estado === 'hecha' }; })
     : PROXIMAS.map(c => ({ id: c.id, d: conHora(c.d, c.hora), hora: c.hora, profe: c.profe, tipoTxt: c.tipo, estado: 'clase', lugar: c.lugar })))
     .filter(c => D.profe(c.profe))
     .map(c => { const p = D.profe(c.profe); return { ...c, tipo: 'clase', f: isoD(c.d), titulo: `${D.asig(p.asig[0]).nombre} con ${p.nombre}`, lugar: c.lugar || (p.zona ? D.zona(p.zona).nombre : 'Online') }; });
@@ -1228,10 +1257,11 @@ D.listo.then(async () => {
   // Profe: sus clases con cada familia (pendientes de aceptar, aceptadas y hechas)
   function clasesDelProfe() {
     if (REAL) return CLASES.filter(c => c.teacher_id === yo && ['pedida', 'aceptada', 'hecha'].includes(c.estado)).map(c => {
-      const d = new Date(c.empieza);
+      // Si el profe ha propuesto otra hora, sale en la hora propuesta, esperando a la familia
+      const prop = c.estado === 'pedida' && c.propuesta_en, d = new Date(prop ? c.propuesta_empieza : c.empieza);
       return { id: c.id, d, f: isoD(d), hora: hora(d), tipo: 'clase', vistaProfe: true, fam: c.familia_id, titulo: `${c.alumno || 'Alumno'} · ${tipoClase(c)}`, tipoTxt: `${c.minutos} min`,
         alumno: c.alumno || 'Alumno', tipoNombre: tipoClase(c), minutos: c.minutos || 60, precio: +c.precio || 0,
-        lugar: c.lugar || (c.modalidad === 'online' ? 'Online' : c.modalidad === 'presencial' ? 'En persona' : ''), estado: c.estado === 'pedida' ? 'sinAceptar' : c.estado === 'hecha' ? 'hecha' : 'clase',
+        lugar: c.lugar || (c.modalidad === 'online' ? 'Online' : c.modalidad === 'presencial' ? 'En persona' : ''), estado: prop ? 'propuesta' : c.estado === 'pedida' ? 'sinAceptar' : c.estado === 'hecha' ? 'hecha' : 'clase',
         llegada: c.llegada, terminada: c.terminada, cerradaSola: c.cerrada_sola };
     });
     // Maqueta
@@ -1343,6 +1373,7 @@ D.listo.then(async () => {
     const sinInforme = !tieneInforme(e.id), escribir = e.fam ? b('Escribir a la familia', `data-escribir-fam="${e.fam}"`) : '';
     let aviso = '', acciones;
     if (e.estado === 'sinAceptar') acciones = b('Aceptar', `data-clase-acepta="${e.id}"`, true) + b('Rechazar', `data-clase-rechaza="${e.id}"`);
+    else if (e.estado === 'propuesta') { aviso = '<p class="ag-estado">Has propuesto esta hora a la familia. Esperando a que la acepte.</p>'; acciones = escribir; }
     else if (e.estado === 'hecha') {
       aviso = `<p class="ag-estado ok">✓ Clase hecha${e.terminada ? ` a las ${hora(new Date(e.terminada))}` : ''}${e.cerradaSola ? ' (se marcó sola al pasar 6 horas)' : ''}.${sinInforme ? ' Falta el informe para la familia.' : ''}</p>`;
       acciones = (sinInforme ? b(U.icono('micro') + ' Escribir el informe', `data-informe-de="${e.id}"`, true) : '') + escribir;
@@ -1386,9 +1417,9 @@ D.listo.then(async () => {
       if (esHoy && !raya && e.d > ahora) { raya = true; if (delDia[0].d < ahora) pre = `<li class="ag-ahora" aria-label="Ahora"><span>${hora(ahora)}</span></li>`; }
       const pasada = finEv(e) <= ahora.getTime(), ya = esHoy && e.d <= ahora && !pasada, k = String(e.id), abierta = iniAbierta === k;
       const detalle = [e.tipoNombre, `${e.minutos || 60} min`, e.lugar ? e.lugar.toLowerCase() : ''].filter(Boolean).join(' · ');
-      const nota = e.estado === 'sinAceptar' ? '<span class="ag-nota">por confirmar</span>' : e.estado === 'hecha' ? '<span class="ag-nota hecha">hecha</span>'
+      const nota = e.estado === 'sinAceptar' ? '<span class="ag-nota">por confirmar</span>' : e.estado === 'propuesta' ? '<span class="ag-nota">esperando a la familia</span>' : e.estado === 'hecha' ? '<span class="ag-nota hecha">hecha</span>'
         : e.llegada ? '<span class="ag-nota ya">en clase</span>' : ya ? '<span class="ag-nota ya">ahora</span>' : pasada ? '<span class="ag-nota">¿se hizo?</span>' : '';
-      return `${pre}<li class="ag-item ${pasada ? 'pasada' : ''} ${ya ? 'ya' : ''} ${e.estado === 'sinAceptar' ? 'por-confirmar' : ''} ${abierta ? 'abierta' : ''}">
+      return `${pre}<li class="ag-item ${pasada ? 'pasada' : ''} ${ya ? 'ya' : ''} ${['sinAceptar', 'propuesta'].includes(e.estado) ? 'por-confirmar' : ''} ${abierta ? 'abierta' : ''}">
         <time>${U.esc(cuandoEv(e))}<small>${horaFin(e)}</small></time>
         <button type="button" class="ag-fila" data-ini-clase="${k}" aria-expanded="${abierta}"><span><b>${U.esc(e.alumno)}</b> ${nota}<small>${U.esc(detalle)}</small></span><i class="ag-flecha" aria-hidden="true"></i></button>
         <div class="ag-det"><div>${detalleClase(e, pasada)}</div></div></li>`;
@@ -1397,7 +1428,7 @@ D.listo.then(async () => {
     const vacio = esHoy ? 'Hoy no tienes nada en la agenda.' : iniDia < hoyF ? 'Ese día no tuviste clases.' : 'Ese día no tienes clases.';
 
     // Por responder: se acepta o se rechaza aquí mismo
-    const pend = SOLICITUDES.slice(0, 4).map((r, i) => `<li><span><b>${U.esc(r.alumno.split(' · ')[0])}</b> ${U.esc(r.tipo.toLowerCase())}<small>${U.esc(r.cuando)}${r.modalidad ? (r.modalidad === 'online' ? ' · online' : ' · en persona') : ''}</small></span>
+    const pend = SOLICITUDES.map((r, i) => [r, i]).filter(([r]) => !r.propuesta).slice(0, 4).map(([r, i]) => `<li><span><b>${U.esc(r.alumno.split(' · ')[0])}</b> ${U.esc(r.tipo.toLowerCase())}<small>${U.esc(r.cuando)}${r.modalidad ? (r.modalidad === 'online' ? ' · online' : ' · en persona') : ''}</small></span>
       <span class="sol-botones"><button type="button" class="sol-si" data-sol-acepta="${i}" aria-label="Aceptar">Aceptar</button><button type="button" class="sol-no" data-sol-rechaza="${i}" aria-label="Rechazar">✕</button></span></li>`).join('');
     const infPend = informesPendientes();
     const estadoPerfil = MI_PERFIL ? ({ approved: 'publicada', pending: 'pendiente de revisión', paused: 'en pausa', rejected: 'sin aprobar' })[MI_PERFIL.estado] || MI_PERFIL.estado : null;
@@ -1423,8 +1454,8 @@ D.listo.then(async () => {
           ${!mismaSemana ? '' : ''}
         </section>
         <div class="ini-tareas">
-          <section><div class="ini-tit"><h2>Por responder</h2>${SOLICITUDES.length > 4 ? `<button type="button" class="ag-accion" data-ir="solicitudes">Ver todas</button>` : ''}</div>
-            ${SOLICITUDES.length ? `<ul class="ini-lista sol">${pend}</ul>` : '<p class="ini-vacio">Nada pendiente. Las nuevas solicitudes te llegarán aquí.</p>'}</section>
+          <section><div class="ini-tit"><h2>Por responder</h2>${porResponder() > 4 ? `<button type="button" class="ag-accion" data-ir="solicitudes">Ver todas</button>` : ''}</div>
+            ${porResponder() ? `<ul class="ini-lista sol">${pend}</ul>` : '<p class="ini-vacio">Nada pendiente. Las nuevas solicitudes te llegarán aquí.</p>'}</section>
           ${infPend.length ? `<section><div class="ini-tit"><h2>Informes por escribir</h2></div>
             <ul class="ini-lista inf-pend">${infPend.slice(0, 4).map(e => `<li><span><b>¿Qué tal con ${U.esc(e.alumno)}?</b><small>${cuandoRel(e.d)} · ${U.esc(e.tipoNombre || 'Clase')}</small></span>
               <button type="button" class="boton peq" data-informe-de="${e.id}">${U.icono('micro')} Contarlo</button></li>`).join('')}</ul>
@@ -1504,11 +1535,11 @@ D.listo.then(async () => {
     const ya = new Date(hoy.getTime() - 3600e3);
     return eventos(desde, hasta).filter(e => e.estado !== 'cancelada' && e.d >= ya).slice(0, n);
   }
-  const ESTADO_EV = { clase: '', prevista: 'pendiente de profe', extra: 'clase extra', cancelada: 'cancelada', pedida: 'esperando respuesta del profe', sinAceptar: 'sin aceptar', hecha: 'hecha' };
+  const ESTADO_EV = { clase: '', prevista: 'pendiente de profe', extra: 'clase extra', cancelada: 'cancelada', pedida: 'esperando respuesta del profe', propuestaFam: 'el profe propone otra hora', sinAceptar: 'sin aceptar', propuesta: 'cambio propuesto, esperando a la familia', hecha: 'hecha' };
   const cuandoEv = e => (e.hora && e.hora !== 'Por decidir' ? e.hora : 'hora por decidir');
   const accionEv = (e, sec = true) => botonSala(e, false) + accionEvBase(e, sec);
   const accionEvBase = (e, sec) => e.vistaProfe
-    ? (e.estado === 'sinAceptar' ? `<button class="boton ${sec ? 'sec' : ''} peq" type="button" data-ir="solicitudes">Ver solicitud</button>` : e.fam ? `<button class="boton ${sec ? 'sec' : ''} peq" type="button" data-escribir-fam="${e.fam}">Escribir</button>` : `<button class="boton ${sec ? 'sec' : ''} peq" type="button" data-ir="mensajes">Escribir</button>`)
+    ? (['sinAceptar', 'propuesta'].includes(e.estado) ? `<button class="boton ${sec ? 'sec' : ''} peq" type="button" data-ir="solicitudes">Ver solicitud</button>` : e.fam ? `<button class="boton ${sec ? 'sec' : ''} peq" type="button" data-escribir-fam="${e.fam}">Escribir</button>` : `<button class="boton ${sec ? 'sec' : ''} peq" type="button" data-ir="mensajes">Escribir</button>`)
     : e.tipo === 'grupo'
     ? `<a class="boton ${sec ? 'sec' : ''} peq" href="grupo.html?id=${encodeURIComponent(e.grupo.id)}">Abrir el grupo</a>`
     : `<button class="boton ${sec ? 'sec' : ''} peq" type="button" data-chat="${e.profe}">Escribir a ${U.esc(D.profe(e.profe).nombre.split(' ')[0])}</button>`;
@@ -1638,8 +1669,8 @@ D.listo.then(async () => {
     // Con cuenta de profe, Inicio, Calendario, Mensajes y Perfil van en la cabecera y se ven solos;
     // el menú lateral («Mi panel») tiene el resto. En la maqueta se deja todo en el lateral.
     profe: REAL
-      ? [['solicitudes', 'Solicitudes', SOLICITUDES.length], ['preparar', 'Preparar clase'], ['informe', 'Escribir informe'], ['estadisticas', 'Estadísticas'], ['alumnos', 'Mis alumnos'], ['ingresos', 'Ingresos'], ['ajustes', 'Ajustes']]
-      : [['inicio', 'Inicio'], 'Tus clases', ['calendario', 'Calendario'], ['solicitudes', 'Solicitudes', SOLICITUDES.length], ['mensajes', 'Mensajes'], ['preparar', 'Preparar clase'], ['informe', 'Escribir informe'], ['alumnos', 'Mis alumnos'],
+      ? [['solicitudes', 'Solicitudes', porResponder()], ['preparar', 'Preparar clase'], ['informe', 'Escribir informe'], ['estadisticas', 'Estadísticas'], ['alumnos', 'Mis alumnos'], ['ingresos', 'Ingresos'], ['ajustes', 'Ajustes']]
+      : [['inicio', 'Inicio'], 'Tus clases', ['calendario', 'Calendario'], ['solicitudes', 'Solicitudes', porResponder()], ['mensajes', 'Mensajes'], ['preparar', 'Preparar clase'], ['informe', 'Escribir informe'], ['alumnos', 'Mis alumnos'],
         'Tu cuenta', ['perfil', 'Mi perfil'], ['estadisticas', 'Estadísticas'], ['ingresos', 'Ingresos'], ['ajustes', 'Ajustes']]
   };
   const SOLO_PROFE = ['inicio', 'calendario', 'mensajes', 'perfil'];
@@ -1654,8 +1685,8 @@ D.listo.then(async () => {
     $('#rol').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === rol));
     if (actual === 'favoritos') actual = 'profes'; // la antigua pestaña «Profes guardados» está ahora dentro de «Mis profes»
     if (!MENUS[rol].some(m => Array.isArray(m) && m[0] === actual) && !soloProfe(actual)) actual = 'inicio';
-    if (U.avisos) U.avisos({ solicitudes: rol === 'profe' ? SOLICITUDES.length : 0 }); // número en la barra de abajo del móvil
-    const numMenu = (id, n) => id === 'informe' && rol === 'profe' ? informesPendientes().length : n; // informes por escribir, siempre al día
+    if (U.avisos) U.avisos({ solicitudes: rol === 'profe' ? porResponder() : 0 }); // número en la barra de abajo del móvil
+    const numMenu = (id, n) => id === 'informe' && rol === 'profe' ? informesPendientes().length : id === 'solicitudes' && rol === 'profe' ? porResponder() : n; // informes por escribir y solicitudes por responder, siempre al día
     $('#menu').innerHTML = MENUS[rol].map(m => typeof m === 'string' ? `<p class="tit-menu">${m}</p>`
       : (([id, t, n]) => `<button type="button" data-v="${id}" aria-current="${id === actual}">${t}${n ? `<span class="num">${n}</span>` : ''}</button>`)([m[0], m[1], numMenu(m[0], m[2])])).join('');
   }
@@ -1804,7 +1835,7 @@ D.listo.then(async () => {
     const ava = s.avatar && /^https:\/\//.test(s.avatar)
       ? `<span class="ava-app foto" style="background-image:url('${U.esc(s.avatar)}')"></span>`
       : `<span class="ava-app">${U.esc(nombre.trim().charAt(0).toUpperCase() || '?')}</span>`;
-    const n = profe ? SOLICITUDES.length : 0;
+    const n = profe ? porResponder() : 0;
     return `<div class="saludo-app">
       <a class="cuenta-app" href="#${profe ? 'perfil' : 'ajustes'}" aria-label="${profe ? 'Mi perfil' : 'Mi cuenta'}">${ava}</a>
       <div><b${animar ? ' data-descifra' : ''}>${U.esc(nombre)}</b><span class="fecha-app">${fmt(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>
@@ -2180,7 +2211,7 @@ D.listo.then(async () => {
           <li><span><b>Guarda con ♡</b> los profes que te gusten para reservar rápido el primer día · <a href="buscar.html">Buscar profe</a></span></li>
           <li><span><b>Pásaselo a otra familia</b> de su clase: en grupo de estudio sale hasta la mitad · <button type="button" class="ag-accion" data-compartir-lz="familia">Invitar</button></span></li></ul>
       </section>` : '';
-    return `${cabApp()}<h1>Hola, ${U.esc(s.nombre)}.</h1>${antes}${bloqueHoy()}${bloqueExamenes()}
+    return `${cabApp()}<h1>Hola, ${U.esc(s.nombre)}.</h1>${bloquePropuestas()}${antes}${bloqueHoy()}${bloqueExamenes()}
       <div class="hoja aviso-ia" ${REAL ? 'hidden' : ''}><div><b><span class="punto-ia"></span>${U.esc(hijo.nombre)} repite el mismo fallo en dos clases seguidas</b><p>Los signos al despejar en Matemáticas. Su profe ya lo sabe y empezará por ahí. Mientras, 10 minutos con el corrector le vendrían bien.</p></div>
         <button class="boton peq" type="button" data-pregunta="¿Qué le cuesta más a ${U.esc(hijo.nombre)}?">Ver detalles</button></div>
       <div class="inicio-f">${hero}<div class="accesos">${accesos}</div></div>
@@ -2697,8 +2728,58 @@ D.listo.then(async () => {
     return `<div class="hoja" id="solicitudes">${SOLICITUDES.slice(0, corta ? 2 : 9).map((r, i) => `<div class="fila-clase" style="grid-template-columns:1fr auto" data-i="${i}">
       <div><b>${U.esc(r.familia)} · ${U.esc(r.alumno)}</b><p class="suave" style="font-size:14px">${r.tipo} · ${r.cuando} · ${r.zona}${r.modalidad ? ` <span class="modo-sol ${r.modalidad}">${r.modalidad === 'online' ? U.icono('portatil') + ' Online' : U.icono('pin') + ' En persona'}</span>` : ''}</p>
         ${r.lugar ? `<p class="sol-lugar">${U.icono(r.modalidad === 'online' ? 'portatil' : 'pin')}<span>${U.esc(r.lugar)}</span></p>` : ''}
+        ${r.propuesta ? `<div class="prop-hecha">${U.icono('reloj')}<span><b>Has propuesto otra hora:</b> ${U.esc(cuandoProp(r.propuesta.d))} · ${r.propuesta.modalidad === 'online' ? 'online' : 'en persona'}${r.propuesta.modalidad !== 'online' && r.propuesta.lugar ? ' · ' + U.esc(r.propuesta.lugar) : ''}.<br>Esperando a que la familia la acepte.</span></div>` : ''}
         ${r.fam ? `<p class="acciones-sol"><button class="enlace-sec" type="button" data-perfil-fam="${r.fam}">Ver perfil del alumno</button><button class="enlace-sec" type="button" data-escribir-fam="${r.fam}">Escribir a la familia</button></p>` : ''}</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="boton peq" type="button" data-acepta>Aceptar</button><button class="boton sec peq" type="button" data-otra>Proponer otra hora</button><button class="boton sec peq" type="button" data-sug="${i}"><span class="punto-ia"></span>Respuesta sugerida</button></div></div>`).join('')}</div>`;
+      ${r.propuesta ? '' : `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="boton peq" type="button" data-acepta>Aceptar</button><button class="boton sec peq" type="button" data-otra>Proponer otra hora</button><button class="boton sec peq" type="button" data-sug="${i}"><span class="punto-ia"></span>Respuesta sugerida</button></div>`}</div>`).join('')}</div>`;
+  }
+  // «miércoles 6 de enero a las 17:00»
+  const cuandoProp = d => `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })} a las ${hora(d)}`;
+  // Profe: «Proponer otra hora» abre debajo de la solicitud un formulario con el día, la hora, en persona u online, dónde y un mensaje
+  const MODO_PROFE = () => (MI_PERFIL && MI_PERFIL.modo) || 'ambas';
+  function formCambio(r, i) {
+    const base = r.d ? new Date(r.d) : (() => { const x = dia(1); const m = /(\d{1,2}):(\d{2})$/.exec(r.cuando || ''); x.setHours(m ? +m[1] : 18, 0, 0, 0); return x; })();
+    const hoyIso = isoD(hoy), max = isoD(dia(90)), fechaIni = isoD(base < new Date() ? dia(1) : base);
+    const horas = []; for (let h = 8; h <= 21; h++) for (const m of [0, 30]) horas.push(`${String(h).padStart(2, '0')}:${m ? '30' : '00'}`);
+    const horaIni = hora(base), modo = MODO_PROFE(), mod = modo === 'ambas' ? (r.modalidad || 'presencial') : modo;
+    return `<form class="form-cambio" data-cambio="${i}" novalidate>
+      <p class="fc-tit">${U.icono('calendario')}<b>Propón otra hora a ${U.esc(r.familia.split(' ')[0])}</b></p>
+      <p class="fc-sub">Le llega a la familia en su panel y en el chat. Si la acepta, la clase queda confirmada con lo nuevo.</p>
+      <div class="fc-fila"><label>Día<input type="date" name="dia" min="${hoyIso}" max="${max}" value="${fechaIni}" required></label>
+        <label>Hora<select name="hora">${horas.map(h => `<option ${h === horaIni ? 'selected' : ''}>${h}</option>`).join('')}</select></label></div>
+      ${modo === 'ambas' ? `<div class="fc-modo" role="group" aria-label="Cómo sería la clase"><button type="button" data-fc-modo="presencial" aria-pressed="${mod === 'presencial'}">${U.icono('pin')} En persona</button><button type="button" data-fc-modo="online" aria-pressed="${mod === 'online'}">${U.icono('portatil')} Online</button></div>` : ''}
+      <input type="hidden" name="modalidad" value="${mod}">
+      <label class="fc-donde" ${mod === 'online' ? 'hidden' : ''}>Dónde<input name="lugar" maxlength="140" value="${U.esc(r.modalidad === 'online' ? '' : r.lugar || '')}" placeholder="En casa del alumno, en mi casa, una biblioteca…"></label>
+      <label><span>Mensaje para la familia <span class="suave" style="font-weight:400">(opcional)</span></span><textarea name="nota" rows="2" maxlength="300" placeholder="Por ejemplo: el martes no llego, ¿os viene bien el miércoles?"></textarea></label>
+      <p class="fc-botones"><button class="boton peq" type="submit">Enviar a la familia</button><button class="boton sec peq" type="button" data-fc-cerrar>Cancelar</button></p>
+    </form>`;
+  }
+  // Mensaje del chat con el cambio (sale como tarjeta, igual que la solicitud)
+  const esCambio = t => /^Cambio de clase propuesto\n/.test(t || '');
+  async function enviarCambio(form) {
+    const r = SOLICITUDES[+form.dataset.cambio]; if (!r || form.dataset.enviando) return;
+    const v = n => (form.elements[n].value || '').trim();
+    const [hh, mm] = v('hora').split(':').map(Number), d = new Date(v('dia') + 'T00:00:00');
+    if (!v('dia') || isNaN(d)) return U.tostada('Elige el día');
+    d.setHours(hh, mm, 0, 0);
+    if (d < new Date(Date.now() + 36e5)) return U.tostada('Elige un día y una hora que aún no hayan pasado');
+    const modalidad = v('modalidad'), lugar = modalidad === 'online' ? '' : v('lugar'), nota = v('nota');
+    if (modalidad !== 'online' && lugar.length < 3) { form.elements.lugar.focus(); return U.tostada('Escribe dónde sería la clase'); }
+    if (r.d && +d === +new Date(r.d) && modalidad === r.modalidad && lugar === (r.lugar || '')) return U.tostada('Es la misma hora que te pidieron: cambia el día, la hora o el sitio');
+    const lugarTxt = modalidad === 'online' ? 'Online, por videollamada en ClasUno' : lugar;
+    const msj = ['Cambio de clase propuesto', `${r.tipo} · ${r.zona}`, `Antes: ${r.cuando}`, `Día: ${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}`, `Hora: ${hora(d)}`,
+      `Modalidad: ${modalidad === 'online' ? 'Online' : 'En persona'}`, `Dónde: ${lugarTxt}`, nota ? `Mensaje: ${nota}` : ''].filter(Boolean).join('\n');
+    form.dataset.enviando = '1'; form.querySelector('[type=submit]').disabled = true;
+    try {
+      if (REAL && r.id) {
+        await SUPA.proponerCambio(r.id, { empieza: d.toISOString(), modalidad, lugar: lugarTxt, nota });
+        const c = CLASES.find(x => x.id === r.id); if (c) Object.assign(c, { propuesta_empieza: d.toISOString(), propuesta_modalidad: modalidad, propuesta_lugar: lugarTxt, propuesta_nota: nota, propuesta_en: new Date().toISOString() });
+        try { if (!CONV[r.fam]) CONV[r.fam] = await SUPA.abrirChatFamilia(r.fam); await SUPA.enviar(CONV[r.fam], msj); } catch (x) { console.warn(x); }
+      }
+      if (r.fam) { (CHATS[r.fam] = CHATS[r.fam] || []).push(['yo', msj, new Date().toISOString()]); if (!REAL) guardarChats(); }
+    } catch (x) { delete form.dataset.enviando; form.querySelector('[type=submit]').disabled = false; return U.tostada(x.message); }
+    r.propuesta = { d, modalidad, lugar: lugarTxt, nota };
+    menu(); if (actual === 'solicitudes') ir('solicitudes', true); else repintarInicio();
+    U.tostada(`Propuesta enviada: ${cuandoProp(d)}. Te avisamos cuando la familia responda.`);
   }
   function vistaChat() {
     const ids = Object.keys(CHATS); const pedido = chatPedido;
@@ -2753,7 +2834,9 @@ D.listo.then(async () => {
   function filasChats(ids, abierto) {
     return ids.map(id => {
       const u = CHATS[id][CHATS[id].length - 1];
-      const ult = u ? `${u[0] === 'yo' ? '<b>Tú:</b> ' : ''}${U.esc(u[1])}` : 'Nueva conversación';
+      // Las tarjetas (solicitud y cambio de hora) salen resumidas en la lista
+      const resumen = t => esSolicitud(t) ? 'Solicitud de clase' : esCambio(t) ? 'Otra hora propuesta' : t;
+      const ult = u ? `${u[0] === 'yo' ? '<b>Tú:</b> ' : ''}${U.esc(resumen(u[1]))}` : 'Nueva conversación';
       return `<button type="button" data-conv="${id}" aria-current="${id === abierto}">${caraChat(id)}<span class="conv-nom">${U.esc(nombreChat(id))}</span><span class="conv-hora">${u && u[2] ? horaLista(u[2]) : ''}</span><span class="conv-ult">${ult}</span></button>`;
     }).join('');
   }
@@ -2838,27 +2921,81 @@ D.listo.then(async () => {
     // Siempre arriba del chat: por aquí no se comparten contactos (si un mensaje lleva un teléfono o un correo, se avisa al enviarlo)
     let out = `<p class="aviso-chat">${U.icono('candado')}<span><b>No se pueden compartir contactos por el chat.</b> Ni teléfonos, ni correos, ni redes sociales: todo se habla aquí, dentro de ClasUno.</span></p>`;
     if (!lista.length) return out + `<p class="mensajes-vacio">${rol === 'profe' ? 'Empieza la conversación: preséntate y confirma el día, la hora y si la clase es online o en persona.' : 'Empieza la conversación. Cuéntale qué necesitas y para qué curso.'}</p>`;
+    // La familia responde al cambio desde la última tarjeta de cambio del chat, si sigue pendiente
+    let ultCambio = -1; lista.forEach((m, k) => { if (esCambio(m[1])) ultCambio = k; });
+    const pend = rol !== 'profe' && PROPUESTAS.find(r => r.profe === id);
     let diaAnt = '';
     lista.forEach(([q, t, w], i) => {
       const dia = w ? new Date(w).toDateString() : '';
       if (dia && dia !== diaAnt) { out += `<div class="msj-dia">${diaMsj(w)}</div>`; diaAnt = dia; }
       const sig = lista[i + 1];
       const cola = !sig || sig[0] !== q || (dia && sig[2] && new Date(sig[2]).toDateString() !== dia);
-      const sol = esSolicitud(t);
-      out += `<div class="msj${q === 'yo' ? ' mio' : ''}${cola ? ' cola' : ''}${sol ? ' msj-sol' : ''}">${sol ? tarjetaSolicitud(t) : U.esc(t)}${w ? `<span class="msj-hora">${horaMsj(w)}</span>` : ''}</div>`;
+      const sol = esSolicitud(t) || esCambio(t);
+      out += `<div class="msj${q === 'yo' ? ' mio' : ''}${cola ? ' cola' : ''}${sol ? ' msj-sol' : ''}">${sol ? tarjetaSolicitud(t, i === ultCambio ? pend : null) : U.esc(t)}${w ? `<span class="msj-hora">${horaMsj(w)}</span>` : ''}</div>`;
     });
     return out;
   }
   // La solicitud de clase que se manda desde la ficha del profe llega al chat como tarjeta: día, hora, modalidad y dónde
   const esSolicitud = t => /^Solicitud de clase\n/.test(t || '');
-  function tarjetaSolicitud(t) {
-    const [, tipo, ...resto] = t.split('\n');
+  // El cambio que propone el profe llega igual, como «Cambio de clase propuesto»; la familia lo acepta o no desde la tarjeta (pend: el cambio pendiente)
+  function tarjetaSolicitud(t, pend) {
+    const [, tipo, ...resto] = t.split('\n'), cambio = esCambio(t);
     const filas = resto.map(l => { const i = l.indexOf(': '); return i > 0 ? [l.slice(0, i), l.slice(i + 2)] : ['', l]; });
-    return `<span class="sol-tit">${U.icono('calendario')}Solicitud de clase</span><span class="sol-tipo">${U.esc(tipo || '')}</span>
-      <span class="sol-datos">${filas.map(([k, v]) => `<span><i>${U.esc(k)}</i><b>${U.esc(k === 'Día' ? v.replace(/^./, c => c.toUpperCase()) : v)}</b></span>`).join('')}</span>${rol === 'profe' ? '<button class="boton peq sol-ver" type="button" data-ver-solicitudes>Responder en Solicitudes</button>' : '<span class="sol-pie">Enviada al profe. Te avisamos cuando responda.</span>'}`;
+    const pie = cambio
+      ? (rol === 'profe' ? '<span class="sol-pie">Enviado a la familia. Te avisamos cuando responda.</span>'
+        : pend ? `<span class="sol-botones-f"><button class="boton peq" type="button" data-prop-acepta="${U.esc(pend.id)}">Aceptar el cambio</button><button class="boton sec peq" type="button" data-prop-rechaza="${U.esc(pend.id)}">No me viene bien</button></span>`
+        : '<span class="sol-pie">Ya respondido.</span>')
+      : rol === 'profe' ? '<button class="boton peq sol-ver" type="button" data-ver-solicitudes>Responder en Solicitudes</button>' : '<span class="sol-pie">Enviada al profe. Te avisamos cuando responda.</span>';
+    return `<span class="sol-tit">${U.icono(cambio ? 'reloj' : 'calendario')}${cambio ? (rol === 'profe' ? 'Has propuesto otra hora' : 'El profe propone otra hora') : 'Solicitud de clase'}</span><span class="sol-tipo">${U.esc(tipo || '')}</span>
+      <span class="sol-datos">${filas.map(([k, v]) => `<span><i>${U.esc(k)}</i><b>${U.esc(k === 'Día' ? v.replace(/^./, c => c.toUpperCase()) : v)}</b></span>`).join('')}</span>${pie}`;
   }
   // Desde la tarjeta del chat a Solicitudes (el chat puede estar fuera de #vista en el móvil, por eso va en document)
   document.addEventListener('click', e => { if (e.target.closest('[data-ver-solicitudes]')) { if (chatAbiertoMovil) cerrarChat(); ir('solicitudes'); } });
+
+  // ---------- Familia: el cambio de hora que propone el profe (en Inicio y en la tarjeta del chat) ----------
+  function bloquePropuestas() {
+    if (rol === 'profe' || !PROPUESTAS.length) return '';
+    return PROPUESTAS.map(r => { const p = D.profe(r.profe), nom = p.nombre.split(' ')[0];
+      return `<div class="hoja prop-fam" data-prop="${U.esc(r.id)}">
+        <p class="kicker">${U.icono('reloj')} ${U.esc(nom)} te propone otra hora</p>
+        <h2>${U.esc(may(cuandoProp(r.d)))}</h2>
+        <p class="suave">${U.esc(r.tipo)} · ${r.minutos} min${r.alumno ? ' · ' + U.esc(r.alumno) : ''} · ${r.modalidad === 'online' ? 'online' : 'en persona' + (r.lugar ? ': ' + U.esc(r.lugar) : '')}</p>
+        <p class="prop-antes">Habías pedido: <s>${U.esc(cuandoProp(r.antes))}</s></p>
+        ${r.nota ? `<p class="prop-nota">«${U.esc(r.nota)}»</p>` : ''}
+        <p class="acciones-hero"><button class="boton peq" type="button" data-prop-acepta="${U.esc(r.id)}">Aceptar el cambio</button><button class="boton sec peq" type="button" data-prop-rechaza="${U.esc(r.id)}">No me viene bien</button><button class="boton sec peq" type="button" data-chat="${U.esc(r.profe)}">Escribir a ${U.esc(nom)}</button></p>
+      </div>`; }).join('');
+  }
+  const propEnCurso = new Set();
+  async function responderCambio(id, ok) {
+    const r = PROPUESTAS.find(x => String(x.id) === String(id)); if (!r || propEnCurso.has(id)) return;
+    const nom = D.profe(r.profe).nombre.split(' ')[0];
+    if (!ok && !confirm(`¿No te viene bien? La solicitud a ${nom} se cancelará. Podéis hablar otra hora por el chat o pedir una clase nueva.`)) return;
+    propEnCurso.add(id);
+    const txt = ok ? `He aceptado el cambio: nos vemos el ${cuandoProp(r.d)}.` : `Esa hora no me viene bien, así que cancelo esta solicitud. Hablamos por aquí otra hora.`;
+    try {
+      if (REAL) {
+        await SUPA.responderPropuesta(id, ok);
+        const c = CLASES.find(x => x.id === id);
+        if (c) Object.assign(c, ok ? { estado: 'aceptada', empieza: r.d.toISOString(), modalidad: r.modalidad, lugar: r.modalidad === 'online' ? 'Online, por videollamada en ClasUno' : r.lugar || c.lugar, propuesta_en: null } : { estado: 'cancelada' });
+        try { if (CONV[r.profe]) await SUPA.enviar(CONV[r.profe], txt); } catch (x) { console.warn(x); }
+      }
+    } catch (x) { return U.tostada(x.message); } finally { propEnCurso.delete(id); }
+    (CHATS[r.profe] = CHATS[r.profe] || []).push(['yo', txt, new Date().toISOString()]); if (!REAL) guardarChats();
+    PROPUESTAS.splice(PROPUESTAS.indexOf(r), 1);
+    // El calendario: aceptada, pasa a la hora nueva; si no, se quita
+    const ev = SUELTAS.find(x => String(x.id) === String(id)), p = D.profe(r.profe), lugarEv = r.modalidad === 'online' ? 'Online' : r.lugar || (p.zona ? D.zona(p.zona).nombre : 'En persona');
+    if (ok && ev) Object.assign(ev, { d: r.d, f: isoD(r.d), hora: hora(r.d), estado: 'clase', lugar: lugarEv });
+    else if (ok) SUELTAS.push({ id, profe: r.profe, d: r.d, f: isoD(r.d), hora: hora(r.d), tipo: 'clase', tipoTxt: `${r.tipo} · ${r.minutos} min`, minutos: r.minutos, estado: 'clase', titulo: `${D.asig(p.asig[0]).nombre} con ${p.nombre}`, lugar: lugarEv });
+    else if (ev) SUELTAS.splice(SUELTAS.indexOf(ev), 1);
+    U.tostada(ok ? `Clase confirmada con ${nom}: ${cuandoProp(r.d)}` : `Solicitud cancelada. Puedes escribir a ${nom} por el chat.`);
+    if (document.querySelector('.hilo')) refrescarHilo(r.profe);
+    if (actual === 'inicio') ir('inicio', true);
+  }
+  // Va en document: la tarjeta del chat puede estar fuera de #vista en el móvil
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-prop-acepta],[data-prop-rechaza]'); if (!a) return;
+    responderCambio(a.dataset.propAcepta || a.dataset.propRechaza, a.hasAttribute('data-prop-acepta'));
+  });
   // Tras un mensaje nuevo: se repintan solo las burbujas y la lista (la barra de escribir no se toca y el teclado sigue abierto)
   function refrescarHilo(id) {
     const h = document.querySelector('.hilo');
@@ -3379,6 +3516,10 @@ D.listo.then(async () => {
     const vf = e.target.closest('[data-valora-listo]'); if (vf) return cerrarValora(vf.closest('[data-valora]'));
     const v = e.target.closest('[data-ir]'); if (v) return ir(v.dataset.ir);
     const pq = e.target.closest('[data-pregunta]'); if (pq) { preguntaPendiente = pq.dataset.pregunta; return ir('asistente'); }
+    // Formulario «Proponer otra hora»: en persona u online, y cerrarlo
+    const fm = e.target.closest('[data-fc-modo]');
+    if (fm) { const f = fm.closest('.form-cambio'), m = fm.dataset.fcModo; f.elements.modalidad.value = m; f.querySelectorAll('[data-fc-modo]').forEach(x => x.setAttribute('aria-pressed', x === fm)); f.querySelector('.fc-donde').hidden = m === 'online'; return; }
+    const fx = e.target.closest('[data-fc-cerrar]'); if (fx) return fx.closest('.form-cambio').remove();
     const sg = e.target.closest('[data-sug]');
     if (sg) {
       const fila = sg.closest('.fila-clase'); const r = SOLICITUDES[+sg.dataset.sug];
@@ -3410,7 +3551,16 @@ D.listo.then(async () => {
     if (a) {
       const fila = a.closest('.fila-clase'), i = +fila.dataset.i, r0 = SOLICITUDES[i];
       if (!r0) return;
-      if (a.hasAttribute('data-otra')) { if (r0.fam) { U.tostada('Escríbele a la familia la hora que te viene bien'); return escribirFamilia(r0.fam); } return; }
+      if (a.hasAttribute('data-otra')) {
+        const sig = fila.nextElementSibling;
+        if (sig && sig.matches('.form-cambio')) return sig.remove();
+        document.querySelectorAll('#solicitudes .form-cambio').forEach(x => x.remove());
+        fila.insertAdjacentHTML('afterend', formCambio(r0, i));
+        const f = fila.nextElementSibling;
+        f.onsubmit = ev => { ev.preventDefault(); enviarCambio(f); };
+        f.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+        return;
+      }
       a.disabled = true;
       await responderSolicitudIni(i, true); if (actual === 'solicitudes') ir('solicitudes', true);
     }
