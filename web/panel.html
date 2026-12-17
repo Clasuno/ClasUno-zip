@@ -156,8 +156,9 @@ html.vt-panel::view-transition-group(vista){animation-duration:.32s;animation-ti
 .msj:last-child{animation:msj .4s var(--rebote) both}
 @keyframes msj{from{opacity:0;transform:scale(.88) translateY(8px)}}
 .msj-dia{align-self:center;margin:8px 0;padding:4px 12px;border-radius:var(--r-pil);font-size:12.5px;font-weight:550;color:var(--tinta-2);background:var(--hoja);box-shadow:0 1px 1.5px color-mix(in srgb,var(--tinta) 10%,transparent)}
-.aviso-chat{align-self:center;max-width:440px;margin:4px 0 10px;padding:7px 12px;border-radius:12px;font-size:12.5px;line-height:1.4;text-align:center;color:color-mix(in srgb,var(--tinta) 80%,transparent);background:color-mix(in srgb,#f5c542 22%,var(--hoja))}
-.aviso-chat .ico{width:13px;height:13px;vertical-align:-2px}
+.aviso-chat{align-self:center;display:flex;gap:8px;align-items:flex-start;max-width:440px;margin:4px 0 10px;padding:9px 13px;border-radius:12px;font-size:12.5px;line-height:1.45;text-align:left;color:var(--tinta-2);background:var(--hoja);border:1px solid var(--linea)}
+.aviso-chat b{color:var(--tinta)}
+.aviso-chat .ico-txt{flex:none;width:14px;height:14px;margin-top:2px}
 .mensajes-vacio{align-self:center;margin:auto 0;max-width:340px;text-align:center;font-size:14px;color:var(--tinta-2)}
 .escribe{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--linea);background:var(--hoja)}
 .escribe input{flex:1;min-width:0;height:44px;border-radius:var(--r-pil);padding:0 16px;font-size:16px}
@@ -2820,13 +2821,12 @@ D.listo.then(async () => {
     }
     dlgContacto.innerHTML = `<div class="dlg-cuerpo">
       <span class="ico-contacto" aria-hidden="true">${U.icono('mensajes', 'ico-app')}</span>
-      <h2>Mejor seguid por aquí hasta la primera clase</h2>
-      <p>Tu mensaje lleva ${dato.txt}. Hasta que ${U.esc(con)} y tú hayáis tenido la primera clase, os pedimos hablar por el chat de ClasUno.</p>
+      <h2>Por el chat no se comparten contactos</h2>
+      <p>Tu mensaje lleva ${dato.txt}. Con ${U.esc(con)} se habla siempre por el chat de ClasUno: no se pueden compartir teléfonos, correos ni redes sociales.</p>
       <ul class="por-que">${rol === 'profe'
         ? '<li><b>La clase se cobra por la web:</b> si la familia no se presenta, la cobras igual.</li>'
         : '<li><b>La clase queda pagada con garantía:</b> si la primera no encaja, te devolvemos el dinero.</li>'}
-        <li><b>Si hay cualquier problema, podemos ayudaros</b> porque vemos la conversación.</li>
-        <li><b>Después de la primera clase</b> podréis compartir lo que queráis.</li></ul>
+        <li><b>Si hay cualquier problema, podemos ayudaros</b> porque vemos la conversación.</li></ul>
       <p class="dlg-botones"><button class="boton" type="button" data-r="cambiar">Cambiar el mensaje</button><button class="boton sec" type="button" data-r="ocultar">Enviar sin ${dato.boton}</button></p></div>`;
     dlgContacto.returnValue = '';
     dlgContacto.showModal();
@@ -2836,7 +2836,8 @@ D.listo.then(async () => {
   // Burbujas como en WhatsApp: separador de día, hora dentro de cada mensaje y «colita» en el último de cada tanda
   function htmlMensajes(id) {
     const lista = CHATS[id] || [];
-    let out = yaHuboClase(id) ? '' : `<p class="aviso-chat">${U.icono('candado')} Hasta la primera clase, hablad por aquí: no compartáis teléfonos ni correos.</p>`;
+    // Siempre arriba del chat: por aquí no se comparten contactos (si un mensaje lleva un teléfono o un correo, se avisa al enviarlo)
+    let out = `<p class="aviso-chat">${U.icono('candado')}<span><b>No se pueden compartir contactos por el chat.</b> Ni teléfonos, ni correos, ni redes sociales: todo se habla aquí, dentro de ClasUno.</span></p>`;
     if (!lista.length) return out + `<p class="mensajes-vacio">${rol === 'profe' ? 'Empieza la conversación: preséntate y confirma el día, la hora y si la clase es online o en persona.' : 'Empieza la conversación. Cuéntale qué necesitas y para qué curso.'}</p>`;
     let diaAnt = '';
     lista.forEach(([q, t, w], i) => {
@@ -2905,9 +2906,9 @@ D.listo.then(async () => {
     };
     $('#fMsj').onsubmit = async e => {
       e.preventDefault(); const inp = e.target.querySelector('input'); const t = inp.value.trim(); if (!t) return;
-      // Antes de la primera clase: aviso amable si el mensaje lleva un teléfono o un correo
+      // Por el chat no se comparten contactos: si el mensaje lleva un teléfono o un correo, se avisa y se puede mandar sin ellos
       let texto = t;
-      const dato = yaHuboClase(id) ? null : datoContacto(t);
+      const dato = datoContacto(t);
       if (dato) {
         const r = await avisoContacto(dato, rol === 'profe' ? nombreFam(id) : p.nombre.split(' ')[0]);
         if (r !== 'ocultar') { inp.focus(); return; }
