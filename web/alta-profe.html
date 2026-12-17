@@ -188,6 +188,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
   .navegacion{padding:6px;gap:8px}.navegacion #pasoTxt{display:none}.navegacion .boton{white-space:nowrap;padding:11px 16px;font-size:15px}.navegacion #sigue{min-width:0;flex:1}}
 @media (prefers-reduced-motion:reduce){.sello-ok svg path{stroke-dashoffset:0}.confeti{display:none}}
 .borrador-aviso{margin:0 0 16px}
+.alta>.alta-otra-cuenta{grid-column:1/-1;max-width:680px;width:100%;margin:clamp(20px,5vw,60px) auto;padding:0;overflow:visible}
 </style>
 </head>
 <body>
@@ -502,6 +503,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     const err = valida(paso);
     if (err) { avisar(err); document.querySelector('.paso-alta.ver').animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], { duration: 260 }); return; }
     if (paso < TOTAL) return ir(paso + 1);
+    if (U.sesion() && U.sesion().rol !== 'profe') { avisar('Ya tienes la sesión abierta con otra cuenta: cierra sesión antes de crear la de profe.'); return; }
     if (!window.SUPA) { avisar('No hay conexión con el servidor. Inténtalo en un rato.'); return; }
     const borrador = { titulacion: tit.value.trim(), centro: form.centro.value.trim(), corta: form.corta.value.trim(), bio: form.bio.value.trim(),
       modo: est.modo, zona: est.zona, precio: +form.precio.value, grupos: form.grupos.checked, primera: est.primera, primeraPct: est.primeraPct, libre: est.libre, asig: est.asig, niveles: est.niveles, foto: est.foto,
@@ -597,6 +599,22 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       e.stopImmediatePropagation(); ir(1); avisar('Escribe tu contraseña (por seguridad no la guardamos en el borrador).'); form.clave.focus();
     }
   }, true);
+
+  // Con la sesión abierta (de familia o de profe) no se crea otra cuenta: primero hay que cerrar sesión.
+  // Solo sigue aquí el profe cuya cuenta ya existe y aún no tiene ficha (por ejemplo, tras confirmar el correo a medio alta)
+  const tapar = texto => {
+    const m = $("main.alta"); if (!m || m.querySelector(".otra-cuenta")) return;
+    [...m.children].forEach(x => { x.hidden = true; });
+    m.insertAdjacentHTML("afterbegin", `<div class="alta-otra-cuenta">${U.cajaOtraCuenta(texto)}</div>`);
+  };
+  const revisarSesion = async () => {
+    const s = U.sesion(); if (!s) return;
+    if (s.rol !== "profe") return tapar("Las fichas de profe van en una cuenta aparte, con otro correo: cierra sesión y vuelve aquí para crearla.");
+    let ficha = true; // con una sesión de prueba (sin Supabase) se trata como profe que ya tiene ficha
+    if (window.SUPA && SUPA.usuario()) { try { ficha = !!(await SUPA.miPerfilProfe()); } catch (x) { ficha = false; } }
+    if (ficha) tapar("Tu ficha de profe ya existe y se cambia desde tu panel. Para crear otra cuenta, primero cierra sesión en esta.");
+  };
+  if (window.SUPA) SUPA.sesionLista.then(revisarSesion); else revisarSesion();
 })();
 </script>
 </body>

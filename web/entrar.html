@@ -183,10 +183,17 @@
   const fE = $('#fEntrar'), fA = $('#fAlta');
   UNO.vivo($('#miniUno'));
   const CZ = U.enlazarCiudad($('#ciudad'), $('#zona'), { vacia: 'Elige…' });
+  // Con la sesión abierta (de familia o de profe) no se crea otra cuenta: en «Crear cuenta» sale un aviso para cerrar sesión primero
+  fA.insertAdjacentHTML('afterend', '<div id="yaDentro" hidden></div>');
+  let pestanaActual = 'entrar';
   const pestana = t => {
+    pestanaActual = t;
     document.querySelectorAll('.pestanas button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
-    fE.hidden = t !== 'entrar'; fA.hidden = t !== 'alta';
+    const dentro = !!U.sesion(), y = $('#yaDentro');
+    fE.hidden = t !== 'entrar'; fA.hidden = t !== 'alta' || dentro;
+    y.hidden = t !== 'alta' || !dentro; y.innerHTML = y.hidden ? '' : U.cajaOtraCuenta('Para crear otra cuenta, primero cierra sesión en esta.');
   };
+  if (window.SUPA) SUPA.sesionLista.then(() => pestana(pestanaActual));
   document.querySelector('.pestanas').onclick = e => { const b = e.target.closest('button'); if (b) pestana(b.dataset.t); };
   if (U.param('alta')) pestana('alta');
   // Si venía de pedir clase o de un grupo, se le dice que vuelve justo allí
@@ -291,6 +298,7 @@
       if (sinCurso) return err(fA, `Elige el curso de ${sinCurso.nombre}.`);
     }
     if (!fA.terminos.checked) return err(fA, 'Acepta los términos y la política de privacidad.');
+    if (U.sesion()) return err(fA, 'Ya tienes la sesión abierta: cierra sesión antes de crear otra cuenta.');
     if (!window.SUPA) return err(fA, 'No hay conexión con el servidor. Inténtalo en un rato.');
     ocupado(fA, true, 'Creando cuenta…');
     try {

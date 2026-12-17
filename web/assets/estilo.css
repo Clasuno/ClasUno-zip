@@ -1736,3 +1736,10 @@ html.ligero .guardar-pf{background:color-mix(in srgb,var(--hoja) 97%,transparent
 .seccion{content-visibility:auto;contain-intrinsic-size:auto 900px}
 html.ligero .aparece,html.ligero .aparece[data-anim="desenfoque"]{filter:none!important}
 html.ligero .halo::before{animation:none;filter:blur(24px)}
+
+/* ---------- Ya tienes la sesión abierta (U.cajaOtraCuenta, en entrar.html y alta-profe.html): no se crea otra cuenta sin cerrar sesión ---------- */
+.otra-cuenta{margin:18px 0 4px;padding:20px 22px;border-radius:var(--r-med);border:1px solid var(--linea);background:var(--hoja-2);color:var(--tinta);text-align:left}
+.otra-cuenta h2{font-size:21px;margin:0 0 8px}
+.otra-cuenta p{margin:0;font-size:15px;line-height:1.5;color:var(--tinta-2)}
+.otra-cuenta p b{color:var(--tinta)}
+.otra-cuenta-botones{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px!important}

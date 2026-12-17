@@ -744,7 +744,21 @@
     const n = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!n) return;
     n.innerHTML = `<div class="hoja vacio-caja" role="alert" style="margin:24px 0"><span class="vacio-ico" aria-hidden="true">${icono('mundo', '')}</span><h3>No hemos podido cargar esto</h3><p>Puede ser la conexión. Vuelve a intentarlo en un momento; si sigue igual, escríbenos a ${CORREO_GESTION}.</p><p class="acc"><button class="boton" type="button" onclick="location.reload()">Reintentar</button><a class="boton sec" href="index.html">Ir al inicio</a></p></div>`;
   };
-  window.U = { falloCarga, icono, iconoAsig, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), avisos: ponerAvisos };
+  // Con una sesión abierta (de familia o de profe) no se crea otra cuenta: primero hay que cerrar sesión (entrar.html y alta-profe.html)
+  function cajaOtraCuenta(texto) {
+    const s = sesion() || {}, cuenta = tipoCuenta() === "profe" ? "de profe" : "de familia";
+    return `<div class="otra-cuenta" role="status"><h2>Ya tienes la sesión abierta</h2>
+      <p>Estás dentro como <b>${esc(((s.nombre || "") + " " + (s.apellidos || "")).trim() || s.email || "tu cuenta")}</b> (cuenta ${cuenta}). ${texto || "Para crear otra cuenta, primero cierra sesión en esta."}</p>
+      <p class="otra-cuenta-botones"><button class="boton" type="button" data-cerrar-sesion>Cerrar sesión</button><a class="boton sec" href="panel.html">Ir a mi panel</a></p></div>`;
+  }
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-cerrar-sesion]"); if (!b) return;
+    b.disabled = true; b.textContent = "Cerrando sesión…";
+    try { if (window.SUPA && SUPA.salir) await SUPA.salir(); } catch (x) {}
+    try { localStorage.removeItem("sesion"); } catch (x) {}
+    location.reload();
+  });
+  window.U = { falloCarga, icono, iconoAsig, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), cajaOtraCuenta, avisos: ponerAvisos };
 
   // Llega alguien con el enlace para invitar de otra familia (?ref=…, lo guarda supa.js y va con el alta): bienvenida, una vez
   try {
