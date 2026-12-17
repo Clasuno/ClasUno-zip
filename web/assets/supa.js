@@ -377,6 +377,16 @@ window.SUPA = (() => {
     const { data, error } = await q.select().single(); if (error) throw error8(error); return data;
   }
   async function borrarExamen(id) { const { error } = await sb.from('examenes').delete().eq('id', id); if (error) throw error8(error); }
+  // Marcadores propios del calendario: entregas, deberes, otros (supabase/23-marcadores-calendario.sql)
+  const FALTA_23 = 'Falta preparar la base de datos para los marcadores del calendario (supabase/23-marcadores-calendario.sql)';
+  const error23 = e => new Error(/42P01|42703|PGRST20[25]|does not exist|could not find/i.test(((e && e.message) || '') + ' ' + ((e && e.code) || '')) ? FALTA_23 : errorBonito(e));
+  const misMarcadores = () => lista8(sb.from('marcadores').select('*').order('fecha'));
+  async function guardarMarcador(x) {
+    const fila = { tipo: x.tipo, titulo: x.titulo, fecha: x.fecha, hora: x.hora || null, alumno: x.alumno || null, asignatura: x.asignatura || null };
+    const { data, error } = await sb.from('marcadores').insert(fila).select().single(); if (error) throw error23(error); return data;
+  }
+  async function marcadorHecho(id, hecho) { const { error } = await sb.from('marcadores').update({ hecho: !!hecho }).eq('id', id); if (error) throw error23(error); }
+  async function borrarMarcador(id) { const { error } = await sb.from('marcadores').delete().eq('id', id); if (error) throw error23(error); }
   const misNotas = () => lista8(sb.from('notas').select('*').order('fecha'));
   async function guardarNota(n) {
     const fila = { alumno: n.alumno || null, asignatura: n.asignatura, nota: n.nota, fecha: n.fecha, antes: !!n.antes, examen_id: n.examen_id || null, teacher_id: n.teacher_id || null };
@@ -556,6 +566,7 @@ window.SUPA = (() => {
 
   return { sb, sesionLista, usuario: () => usuario, rol: rolActual, registrar, entrar, salir, recuperar, guardarPerfilProfe, miPerfilProfe, cambiarNombre, estadoPerfilProfe, sincronizarFavs, fav,
     pedirClase, misClases, proponerCambio, responderPropuesta, codigoInvitar, enlaceInvitar, misCupones, misInvitaciones, guardarPizarra, pizarraDe, ultimaPizarra, misPizarras, imagenesPizarra, cambiarClase, misInformes, enviarInforme, unirseGrupo, salirGrupo, proponerGrupo, crearGrupo, grupoPorCodigo, unirseConCodigo,
+    misMarcadores, guardarMarcador, marcadorHecho, borrarMarcador,
     grupoDetalle, mensajesGrupo, enviarGrupo, escucharGrupo, ajustarGrupo, nuevoEnlaceGrupo, borrarGrupo, marcarSesion, quitarSesion,
     perfilAlumno, abrirChatFamilia, misResenas, resenar, guardarAjustes,
     cerrarClases, marcarLlegada, marcarHecha, misExamenes, guardarExamen, borrarExamen, misNotas, guardarNota, borrarNota,
