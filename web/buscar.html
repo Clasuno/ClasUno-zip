@@ -430,7 +430,9 @@ D.listo.then(() => {
   // Título con el número de profes: el número corre del anterior al nuevo
   let nAntes = null, tNum = 0, tFin = 0;
   function ponerTitulo(n) {
-    const resto = ` profe${n === 1 ? '' : 's'}${f.zona ? ' cerca de ' + D.lugar(f.zona) : f.modo === 'online' ? ' online' : ' en ' + D.ciudad(f.ciudad).nombre + ' y online'}`;
+    // «En persona» no dice «y online»: salen solo los que van en persona (también los que además dan online)
+    const ciudad = D.ciudad(f.ciudad).nombre;
+    const resto = ` profe${n === 1 ? '' : 's'}${f.zona ? ' cerca de ' + D.lugar(f.zona) : f.modo === 'online' ? ' online' : f.modo === 'presencial' ? ' en persona en ' + ciudad : ' en ' + ciudad + ' y online'}`;
     const t = $('#titulo'), desde = nAntes;
     const escribir = v => { t.innerHTML = `<span class="num-res">${v}</span>${U.esc(resto)}`; };
     nAntes = n; cancelAnimationFrame(tNum); clearTimeout(tFin);
