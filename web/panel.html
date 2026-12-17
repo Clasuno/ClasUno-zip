@@ -173,7 +173,21 @@ html.vt-panel::view-transition-group(vista){animation-duration:.32s;animation-ti
 .escribiendo:not(:empty){height:26px}
 /* «… está escribiendo»: tres puntitos */
 .escribiendo:not(:empty)::before{content:"";width:22px;height:6px;flex:none;background:radial-gradient(circle,currentColor 2.4px,transparent 3px) 0 50%/7.3px 6px repeat-x;animation:pt 1s steps(2) infinite}
-.chats-grupo{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-8px 0 16px}
+/* Chats de los grupos de estudio dentro de la lista de Mensajes */
+.convs-tit{display:flex;align-items:center;gap:6px;padding:12px 16px 4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--tinta-2)}
+.convs-tit .ico-txt{width:14px;height:14px}
+.convs .conv-grupo{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;padding:11px 16px;color:var(--tinta);text-decoration:none;transition:background .15s}
+.convs .conv-grupo:hover{background:color-mix(in srgb,var(--tinta) 4%,transparent)}
+.convs .conv-grupo+.conv-grupo::before{content:"";position:absolute;left:78px;right:0;top:0;border-top:1px solid var(--linea)}
+.cara-grupo{grid-row:1/3;width:50px;height:50px;border-radius:16px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--hoja));border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.cara-grupo .ico-txt{width:24px;height:24px}
+.conv-grupo.con-num .conv-ult{padding-right:30px;color:var(--tinta)}
+.num-chat{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--butano);color:var(--butano-t);font-size:11px;font-weight:700;margin-left:2px}
+.conv-num{position:absolute;right:16px;bottom:13px;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--butano);color:var(--butano-t);font-size:12px;font-weight:700;display:grid;place-items:center}
+.convs-vacio{padding:14px 16px;font-size:14px;color:var(--tinta-2)}
+.hilo-vacio{display:grid;place-items:center;text-align:center;color:var(--tinta-2);font-size:15px}
+.hilo-vacio p{display:grid;justify-items:center;gap:10px}
+.hilo-vacio .ico-txt{width:34px;height:34px;opacity:.6}
 @media (max-width:760px){
   .chat{display:block;height:auto;min-height:0}
   .chat .hilo{display:none}
@@ -1221,6 +1235,12 @@ D.listo.then(async () => {
     MIS_GRUPOS = [...locales, ...D.GRUPOS.filter(g => unidos.includes(g.id) && !locales.some(l => l.id === g.id))]
       .map(g => Object.assign({}, g, leerLS('grupoAjustes:' + g.id, {}), { sesiones: leerLS('grupoSesiones:' + g.id, []), creado: g.creado || leerLS('grupoCreado:' + g.id, null) }));
   }
+  // Los chats de tus grupos, para tenerlos en Mensajes con su último mensaje y los no leídos (el chat entero está en grupo.html#chat)
+  const CHAT_GRUPOS = {};
+  if (REAL) await Promise.all(MIS_GRUPOS.map(async g => { try { CHAT_GRUPOS[g.id] = await SUPA.mensajesGrupo(g.id); } catch (e) { CHAT_GRUPOS[g.id] = []; } }));
+  else MIS_GRUPOS.forEach(g => { CHAT_GRUPOS[g.id] = leerLS('grupoChat:' + g.id, []); });
+  const yoGrupo = () => REAL ? yo : 'yo';
+  const noLeidosGrupo = g => { const visto = leerLS('grupoVisto:' + g.id, ''); return (CHAT_GRUPOS[g.id] || []).filter(m => m.autor_id !== yoGrupo() && m.creado > visto).length; };
 
   // ---------- Calendario: clases sueltas + clases de tus grupos ----------
   const DIA_N = { Domingo: 0, Lunes: 1, Martes: 2, 'Miércoles': 3, Jueves: 4, Viernes: 5, 'Sábado': 6 };
@@ -2231,7 +2251,7 @@ D.listo.then(async () => {
       <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><p style="color:${a.c};font-weight:600;font-size:14px">${a.nombre}</p><h3>${U.esc(g.curso)}</h3></div><span class="etiqueta-p ${g.privado ? 'priv' : ''}">${g.privado ? U.icono('candado') + ' Privado' : 'Público'}</span></div>
       <p class="suave" style="font-size:14px;margin-top:6px">${U.icono('pin')} ${z ? z.nombre : ''} · ${U.esc(!g.dia || g.dia === 'Por decidir' ? 'día por decidir' : g.dia + (g.hora && g.hora !== 'Por decidir' ? ' ' + g.hora : ''))} · ${n} de ${g.plazas} alumnos</p>
       <p style="font-size:14px;margin-top:8px">${n < 2 ? '<span class="suave">Solo estás tú: las clases de grupo empiezan cuando entre otra familia</span>' : `${nombreProfeGrupo(g) ? 'Con ' + U.esc(nombreProfeGrupo(g)) : '<span class="suave">Profe por asignar</span>'}`}${sig ? ` · próxima: <b>${fmt(sig.d, { weekday: 'long', day: 'numeric' })}</b>` : ''}</p>
-      <p style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><a class="boton peq" href="${url}">Abrir el grupo</a><a class="boton sec peq" href="${url}#chat">Chat</a><a class="boton sec peq" href="${url}#calendario">Calendario</a></p></article>`;
+      <p style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><a class="boton peq" href="${url}">Abrir el grupo</a><a class="boton sec peq" href="${url}#chat">${U.icono('mensajes')} Chat${noLeidosGrupo(g) ? ` <span class="num-chat">${noLeidosGrupo(g)}</span>` : ''}</a><a class="boton sec peq" href="${url}#calendario">Calendario</a></p></article>`;
   }
 
   function vistaMisGrupos() {
@@ -2790,13 +2810,27 @@ D.listo.then(async () => {
     // En el móvil se empieza por la lista (como WhatsApp), salvo que vengas a escribir a alguien o ya tuvieras un chat abierto
     const enLista = ids.length && chatMovil() && !(pedido && CHATS[pedido]) && !(chatAbiertoMovil && CHATS[chatAbiertoMovil]);
     const abierto = (pedido && CHATS[pedido]) ? pedido : (chatMovil() && chatAbiertoMovil && CHATS[chatAbiertoMovil]) ? chatAbiertoMovil : ids[0];
+    // Familia sin chats con profes pero con grupos: la lista con sus grupos
+    if (!abierto && rol !== 'profe' && MIS_GRUPOS.length) return `<h1>Mensajes</h1><div class="hoja chat">
+      <div class="convs">${filasGrupos(false)}<p class="convs-vacio">Para hablar con un profe, escríbele desde su ficha. <a href="buscar.html">Buscar profe</a></p></div>
+      <div class="hilo hilo-vacio" data-abierto=""><p>${U.icono('grupos')}Elige el chat de uno de tus grupos</p></div></div>`;
     if (!abierto) return rol === 'profe'
       ? `<h1>Mensajes</h1>${cajaVacia('mensajes', 'Aún no tienes conversaciones', 'Cuando una familia te escriba o te pida clase, la verás aquí.', '<button class="boton sec" type="button" data-ir="perfil">Revisar mi perfil</button>')}`
       : `<h1>Mensajes</h1>${cajaVacia('mensajes', 'Aún no tienes conversaciones', 'Escribe a un profe desde su ficha. Los chats de tus grupos están dentro de cada grupo.', `<a class="boton" href="buscar.html">Buscar profe</a>${MIS_GRUPOS.length ? '<button class="boton sec" type="button" data-ir="grupos">Chats de mis grupos</button>' : ''}`)}`;
-    const deGrupos = rol === 'familia' && MIS_GRUPOS.length ? `<p class="chats-grupo"><span class="suave">Chats de tus grupos:</span> ${MIS_GRUPOS.map(g => `<a class="boton sec peq" href="grupo.html?id=${encodeURIComponent(g.id)}#chat">${D.asig(g.asig).nombre} · ${U.esc(g.curso)}</a>`).join('')}</p>` : '';
-    return `<h1>Mensajes</h1>${deGrupos}<div class="hoja chat">
-      <div class="convs">${filasChats(ids, enLista ? '' : abierto)}</div>
+    return `<h1>Mensajes</h1><div class="hoja chat">
+      <div class="convs">${filasGrupos(ids.length > 0)}${filasChats(ids, enLista ? '' : abierto)}</div>
       <div class="hilo" data-abierto="${enLista ? '' : abierto}"></div></div>`;
+  }
+  // ---------- Chats de los grupos de estudio, arriba de la lista de Mensajes (como los grupos de WhatsApp): llevan al chat del grupo ----------
+  function filasGrupos(hayChats) {
+    if (rol === 'profe' || !MIS_GRUPOS.length) return '';
+    const filas = MIS_GRUPOS.map(g => {
+      const a = D.asig(g.asig), l = CHAT_GRUPOS[g.id] || [], u = l[l.length - 1], n = noLeidosGrupo(g), p = u && D.profe(u.autor_id);
+      const quien = !u ? '' : u.autor_id === yoGrupo() ? 'Tú' : p ? p.nombre.split(' ')[0] : '';
+      const ult = u ? `${quien ? `<b>${U.esc(quien)}:</b> ` : ''}${U.esc(u.texto)}` : 'Chat del grupo: escribe a todos';
+      return `<a class="conv-grupo${n ? ' con-num' : ''}" href="grupo.html?id=${encodeURIComponent(g.id)}#chat" aria-label="Chat del grupo de ${U.esc(a.nombre)}, ${U.esc(g.curso)}${n ? `, ${n} sin leer` : ''}"><span class="cara-grupo" style="--c:${U.esc(a.c)}">${U.iconoAsig(g.asig)}</span><span class="conv-nom">${U.esc(a.nombre)} · ${U.esc(g.curso)}</span><span class="conv-hora">${u && u.creado ? horaLista(u.creado) : ''}</span><span class="conv-ult">${ult}</span>${n ? `<span class="conv-num">${n}</span>` : ''}</a>`;
+    }).join('');
+    return `<p class="convs-tit">${U.icono('grupos')}Grupos de estudio</p>${filas}${hayChats ? `<p class="convs-tit">${U.icono('mensajes')}Profes</p>` : ''}`;
   }
   // ---------- Lista de chats (como WhatsApp: foto, nombre, hora del último mensaje y lo último que se dijo) ----------
   const chatMovil = () => matchMedia('(max-width:760px)').matches;
@@ -2842,7 +2876,8 @@ D.listo.then(async () => {
   }
   function pintarListaChats(abierto) {
     const c = document.querySelector('.convs'); if (!c) return;
-    c.innerHTML = filasChats(ordenarChats(Object.keys(CHATS)), abierto);
+    const ids = ordenarChats(Object.keys(CHATS));
+    c.innerHTML = filasGrupos(ids.length > 0) + filasChats(ids, abierto);
   }
   // Abrir un chat: en el ordenador se pinta a la derecha; en el móvil ocupa toda la pantalla y «Atrás» vuelve a la lista
   function abrirChat(id, conHistorial = true) {

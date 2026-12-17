@@ -94,6 +94,8 @@ main{overflow-x:clip}
 .grupo.baja-ya .escalon.actual{animation:escalonSube .8s var(--rebote)}
 @keyframes escalonSube{0%{transform:scaleY(.6)}60%{transform:scaleY(1.08)}}
 .invitar{display:flex;gap:8px;margin-top:10px}
+.botones-dentro{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.botones-dentro .boton{display:flex;align-items:center;justify-content:center;gap:6px;padding-inline:10px}
 .invitar .wa{flex:1}
 .grupo.invitado{border-color:color-mix(in srgb,var(--butano) 50%,var(--linea-2))}
 .aviso-invitado{display:flex;gap:12px;align-items:center;padding:14px 18px;margin-bottom:18px;font-size:15px;animation:entraTxt .6s var(--sal)}
@@ -449,7 +451,7 @@ D.listo.then(async () => {
         <div class="precio-grupo"><div><span class="cifra-g">${apr}${eur(ahora)}</span><small>${ocup >= 2 ? 'la hora por alumno, ahora' : 'la hora por alumno, con 2'}</small></div><s title="Clase individual">${eur(b)}</s></div>
         <div class="escalera" aria-label="Precio por alumno según cuántos seáis">${escalera}</div>
         <p class="baja">${baja}</p>
-        ${yo ? `<a class="boton" style="width:100%;margin-top:14px" href="grupo.html?id=${encodeURIComponent(g.id)}">Abrir el grupo · calendario y chat</a>`
+        ${yo ? `<p class="botones-dentro"><a class="boton" href="grupo.html?id=${encodeURIComponent(g.id)}">Abrir el grupo</a><a class="boton sec" href="grupo.html?id=${encodeURIComponent(g.id)}#chat" aria-label="Chat del grupo">${U.icono('mensajes')} Chat</a></p>`
           : cuentaProfe() ? `<button class="boton sec" style="width:100%;margin-top:14px" type="button" disabled title="${NO_PROFE}">Solo para familias y alumnos</button>`
           : `<button class="boton" style="width:100%;margin-top:14px" data-g="${esc(g.id)}" ${completo ? 'disabled' : ''}>${completo ? 'Completo' : `Unirme · ${apr}${eur(precio(b, Math.max(2, ocup + 1)))}/h`}</button>`}
         ${puedeInvitar ? `<div class="invitar"><button class="boton peq wa" type="button" data-wa="${esc(g.id)}">${ICONO_WA} Invitar por WhatsApp</button><button class="boton sec peq" type="button" data-copiar="${esc(g.id)}" title="Copiar enlace de invitación">🔗</button></div>` : ''}
