@@ -25,7 +25,7 @@
   // «Herramientas» es un menú desplegable con lo que es gratis para todas las familias (con cuenta o sin ella)
   const ICO_NAV = d => `<svg class="ico-menu" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const HERRAMIENTAS = [
-    ['deberes.html', 'Corregir deberes', 'Haz una foto: te dice en qué paso falla y te da una pista.', ICO_NAV('<path d="M11 4l1.8 4.7L17.5 10.5l-4.7 1.8L11 17l-1.8-4.7L4.5 10.5l4.7-1.8z"/><path d="M18 14.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/>')],
+    ['deberes.html', 'Corregir deberes', 'Haz una foto: te dice en qué paso falla y te da una pista.', ICO_NAV('<path d="M3.5 12.5l3 3 5.5-6.5"/><path d="M12.5 20.5l.7-3 6.4-6.4a1.7 1.7 0 0 1 2.4 2.4l-6.4 6.4z"/>')],
     ['index.html#plan', 'Plan de estudio', 'Pon la fecha del examen y te lo reparte día a día.', ICO_NAV('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')],
     ['juegos.html', 'Juegos de Uno', 'Para repasar de 1º a 6º de Primaria. Sin cuenta.', ICO_NAV('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r=".9" fill="currentColor"/><circle cx="18" cy="13.8" r=".9" fill="currentColor"/>')]
   ];
@@ -116,7 +116,7 @@
   pie.innerHTML = `<div class="envoltura">
     <div class="cols">
       <div class="pila"><a class="logo" href="index.html" aria-label="ClasUno, inicio">${iconoMarca()}${LOGO}</a>
-        <p class="suave">Clases particulares en tu barrio. Profes comprobados en persona y sin cuotas.</p></div>
+        <p class="suave">Clases particulares en tu barrio. Profes comprobados uno a uno por videollamada. Sin cuotas.</p></div>
       <div><h4>Familias</h4><ul><li><a href="buscar.html">Buscar profe</a></li><li><a href="grupos.html">Grupos de estudio</a></li><li><a href="kids.html">ClasUno Kids (Primaria)</a></li><li><a href="como-se-paga.html">Cómo se paga</a></li><li><a href="entrar.html?alta=familia">Crear cuenta</a></li><li><a href="panel.html#profes">Mi panel</a></li></ul></div>
       <div><h4>Gratis</h4><ul><li><a href="deberes.html">Corregir deberes</a></li><li><a href="index.html#plan">Plan de estudio</a></li><li><a href="juegos.html">Juegos de Uno</a></li></ul></div>
       <div><h4>Profes</h4><ul><li><a href="dar-clases.html">Dar clases</a></li><li><a href="kids.html#jovenes">Dar clases Kids</a></li><li><a href="alta-profe.html">Crear perfil</a></li><li><a href="panel.html?rol=profe">Panel de profe</a></li></ul></div>
@@ -422,7 +422,7 @@
     calendario: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
     mas: '<circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/>',
     grupos: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.9 14.4c2.3-.3 4.2 1.3 4.6 4.6"/>',
-    ia: '<path d="M11 4l1.8 4.7L17.5 10.5l-4.7 1.8L11 17l-1.8-4.7L4.5 10.5l4.7-1.8z"/><path d="M18 14.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/>',
+    ia: '<path d="M3.5 12.5l3 3 5.5-6.5"/><path d="M12.5 20.5l.7-3 6.4-6.4a1.7 1.7 0 0 1 2.4 2.4l-6.4 6.4z"/>',
     persona: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>',
     informes: '<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/><path d="M14 3.5V8h4M9.5 12.5h5M9.5 16h5"/>',
     seguimiento: '<path d="M4 19.5h16"/><path d="M5.5 15.5l4-4.5 3.5 3 5.5-6.5"/>',

@@ -94,10 +94,12 @@
       let i = Math.max(0, vs.findIndex(v => v.classList.contains('activa')));
       ioMovil.observe(m);
       setInterval(() => {
-        if (!m.dataset.seVe || document.hidden) return;
+        // Quieto si no se ve, si la pestaña está escondida o mientras el ratón está encima (para poder leerlo)
+        if (!m.dataset.seVe || document.hidden || m.matches(':hover')) return;
         const sale = vs[i]; sale.classList.remove('activa'); sale.classList.add('sale'); setTimeout(() => sale.classList.remove('sale'), 900);
         i = (i + 1) % vs.length; vs[i].classList.add('activa');
         const p = +vs[i].dataset.pestana; if (p >= 0) pestanas.forEach((s, k) => s.classList.toggle('on', k === p)); // la pestaña de abajo sigue a la pantalla
+        m.dispatchEvent(new CustomEvent('pantalla', { detail: i })); // para quien enseñe en qué pantalla va (puntos de la portada)
       }, +m.dataset.pasa || 4200);
     });
   }

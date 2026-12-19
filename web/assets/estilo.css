@@ -150,6 +150,8 @@ p{margin:0}
 .ico-menu{width:20px;height:20px}
 .nav .boton{margin-left:6px;color:var(--butano-t)}
 .cab .boton.peq{border-radius:var(--r-pil);padding:8px 16px;font-size:14.5px;font-weight:600}
+/* En el móvil, «Entrar» y los selectores de pestañas con zona de toque de 44 px (19-dic-2026) */
+@media (max-width:760px){.cab .boton.peq{min-height:44px;display:inline-flex;align-items:center}.selector>button{min-height:44px}}
 .cab .boton.sec{background:transparent;border-color:var(--linea-2);box-shadow:none}
 .cab .boton.sec:hover{background:var(--papel-2);border-color:var(--linea-2)}
 .nav .boton.sec{color:var(--tinta)}
@@ -1491,7 +1493,7 @@ body::after{content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;o
 .iphone{--w:280px;position:relative;width:var(--w);aspect-ratio:71.6/147.6;font-size:calc(var(--w) / 28);padding:.72em;border-radius:4.6em;flex:none;
   background:linear-gradient(140deg,#6E7075,#2B2C30 22%,#17181B 55%,#3B3D42 85%,#76787D);
   box-shadow:inset 0 0 0 .1em #8D9095,inset 0 0 0 .32em #1A1B1E,0 3em 6em -2em rgba(8,20,14,.5),0 1.2em 2.4em -1.2em rgba(8,20,14,.35);transform-style:preserve-3d}
-:root[data-theme="dark"] .iphone{box-shadow:inset 0 0 0 .1em #8D9095,inset 0 0 0 .32em #1A1B1E,0 3em 7em -2em #000,0 0 9em -3em color-mix(in srgb,var(--butano) 55%,transparent)}
+:root[data-theme="dark"] .iphone{box-shadow:inset 0 0 0 .1em #8D9095,inset 0 0 0 .32em #1A1B1E,0 3em 7em -2em #000}
 .iphone::before,.iphone::after{content:"";position:absolute;width:.32em;border-radius:.2em;background:linear-gradient(90deg,#55575C,#2A2B2F)}
 .iphone::before{left:-.22em;top:20%;height:6.4%;box-shadow:0 3.4em 0 #3A3C40}
 .iphone::after{right:-.22em;top:27%;height:10%}
@@ -1595,7 +1597,7 @@ body::after{content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;o
 .ip-barra svg{width:1.9em;height:1.9em}
 .ip-barra .on{color:var(--butano);font-weight:600}
 /* Llegada (al cargar) y levantarse (al bajar), como los iPhone de la web de Apple */
-.ip-llega{animation:ipLlega 1.8s var(--sal) .2s backwards}
+.ip-llega{animation:ipLlega .8s var(--sal) backwards}
 @keyframes ipLlega{from{opacity:0;transform:perspective(1800px) translateY(5em) rotateX(32deg) scale(.9)}}
 [data-movil-vivo] .iphone{transform:perspective(1800px) translateY(calc((1 - var(--fv,1)) * 5em)) rotateX(calc((1 - var(--fv,1)) * 34deg)) scale(calc(.86 + var(--fv,1) * .14));transform-origin:50% 100%}
 @media (prefers-reduced-motion:reduce){.ip-vista.activa>*,.ip-llega,.ip-barras i,.ip-onda i{animation:none!important}.ip-vista{transition:none}}

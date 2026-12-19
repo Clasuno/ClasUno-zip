@@ -144,7 +144,7 @@
           <div class="lanza-asig">${D.ASIG.map(a => `<button type="button" class="placa-calle" style="--c:${a.c}" data-a="${a.id}" aria-pressed="${asigSel.has(a.id)}">${esc(a.nombre)}</button>`).join('')}</div></details>
         <label class="lz-acepto"><input type="checkbox" name="acepto" required><span class="lz-casilla" aria-hidden="true"></span><span>Acepto que ClasUno me escriba para avisarme. <a href="legal.html#privacidad" target="_blank">Privacidad</a> · me puedo borrar cuando quiera.</span></label>
         <p class="error" role="alert"></p>
-        <button class="boton lz-enviar" type="submit">${esProfe ? 'Avisadme' : 'Apuntarme'}</button>
+        <button class="boton lz-enviar" type="submit">${esProfe ? 'Avísame' : 'Apuntarme'}</button>
       </form>`;
     const f = dlg.querySelector('form'), err = f.querySelector('.error');
     dlg.querySelector('.dlg-cerrar').onclick = () => dlg.close();
@@ -281,13 +281,15 @@
     } else {
       const apuntado = leer('clasuno-apuntado');
       msg = `<b>Abrimos ${fechaLz}</b><span class="lz-largo"> · ${L.altasAbiertas() ? 'los profes ya se están dando de alta' : `altas de profes ${altasTxt}`}</span>`;
-      acciones = `<a class="lz-boton" href="alta-profe.html">Soy profe ${flecha}</a>${apuntado ? '<a class="lz-boton lz-sec" href="lanzamiento.html">✓ En la lista</a>' : '<button class="lz-boton lz-sec" type="button" data-apuntarme data-elegir data-origen="franja">Avisadme</button>'}`;
+      acciones = `<a class="lz-boton" href="alta-profe.html">Soy profe ${flecha}</a>${apuntado ? '<a class="lz-boton lz-sec" href="lanzamiento.html">✓ En la lista</a>' : '<button class="lz-boton lz-sec" type="button" data-apuntarme data-elegir data-origen="franja">Avísame</button>'}`;
     }
     if (!franja) {
       franja = document.createElement('div'); franja.className = 'franja-lz'; franja.setAttribute('role', 'region'); franja.setAttribute('aria-label', 'Lanzamiento');
       const cab = document.querySelector('.cab'); cab ? cab.before(franja) : document.body.prepend(franja);
     }
-    franja.innerHTML = `<div class="envoltura"><a class="lz-txt" href="lanzamiento.html"><span class="punto-vivo" aria-hidden="true"></span><span class="lz-pill">Lanzamiento</span><span class="lz-msg">${msg}</span>${dias > 1 ? `<span class="lz-dias">${dias} días</span>` : ''}</a>
+    // Días enteros que faltan (hacia abajo), igual que la cuenta atrás de la portada («17 días 17 h» → 17 días)
+    const diasEnteros = Math.max(0, Math.floor((L.APERTURA - Date.now()) / 864e5));
+    franja.innerHTML = `<div class="envoltura"><a class="lz-txt" href="lanzamiento.html"><span class="punto-vivo" aria-hidden="true"></span><span class="lz-pill">Lanzamiento</span><span class="lz-msg">${msg}</span>${diasEnteros > 1 ? `<span class="lz-dias">${diasEnteros} días</span>` : ''}</a>
       <span class="lz-acc">${acciones}</span><button class="lz-cerrar" type="button" aria-label="Ocultar el aviso">×</button></div>`;
     franja.querySelector('.lz-cerrar').onclick = () => { try { sessionStorage.setItem('franja-fuera', '1'); } catch (e) {} franja.remove(); franja = null; };
   }
