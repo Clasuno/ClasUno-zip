@@ -683,6 +683,84 @@ main p,main li{text-wrap:pretty}
 .pp-fund span{font-size:14px;color:var(--tinta-2);line-height:1.45}
 .pp-duda{margin:14px 0 0;font-size:14px}
 .pp-duda a{color:var(--butano);font-weight:600}
+/* ===== Color por apartados (19-dic-2026). La portada se veía vacía: cada apartado lleva su color de la marca
+   (verde, amarillo de rotulador, azul boli y coral), las palabras clave van subrayadas con rotulador y hay menos hueco.
+   Solo colores que ya existen en estilo.css; el tema negro tiene sus propias versiones oscuras. ===== */
+:root{
+  --b-verde:#0B6B4C; --b-noche:#062A1D; --b-sol:#FFF1C4; --b-boli:#E2EBFB; --b-coral:#FCE4DA; --b-menta:#D8EEE2;
+  --rotu:#F7D54A; --rotu-t:#07100C;
+}
+:root[data-theme="dark"]{
+  --b-verde:#0B3B2A; --b-noche:#03170F; --b-sol:#1C1806; --b-boli:#0B1426; --b-coral:#221009; --b-menta:#0C2A1E;
+  --rotu:rgba(245,206,82,.32); --rotu-t:#F3F5F4;
+}
+main{--sec-pad:clamp(56px,6.5vw,96px)}
+/* Rotulador detrás de las palabras clave de cada título */
+main :is(h1,h2) .clave,main .portada h1 .h1-gris{font-style:normal;color:var(--butano);background:linear-gradient(transparent 60%,var(--rotu) 60%,var(--rotu) 94%,transparent 94%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .05em;margin:0 -.05em}
+main .portada h1 .h1-gris,main .portada h1.partido .h1-gris .palabra>span{color:var(--butano);-webkit-text-fill-color:var(--butano)}
+.entradilla{color:var(--tinta)}
+
+/* Apartados oscuros (verde y noche): texto claro; lo que va en tarjeta blanca vuelve a sus colores */
+.franja-confianza,#clases-online,#para-profes,.cierre-caja{--tinta:#FFFFFF;--tinta-2:rgba(255,255,255,.8);--linea:rgba(255,255,255,.16);--linea-2:rgba(255,255,255,.3);--butano-claro:rgba(255,255,255,.12);color:var(--tinta)}
+:root:not([data-theme="dark"]) :is(#clases-online,#para-profes) :is(.hoja,.portatil,.boton){--tinta:#07100C;--tinta-2:#4F5A55;--linea:#D5E1DA;--linea-2:#B9CCC1;--butano-claro:#D8EEE2;color:var(--tinta)}
+:is(#clases-online,.cierre-caja) h2 .clave{color:var(--rotu);-webkit-text-fill-color:var(--rotu);background:none}
+:root[data-theme="dark"] :is(#clases-online,.cierre-caja) h2 .clave{color:#F5CE52;-webkit-text-fill-color:#F5CE52}
+:is(#clases-online,.cierre-caja) h2 .clave .palabra>span{-webkit-text-fill-color:currentColor!important}
+
+/* Garantías: franja verde de lado a lado, iconos en amarillo */
+.franja-confianza{background:var(--b-verde);padding:0}
+.franja-confianza .envoltura{border:0;padding-top:clamp(26px,3vw,36px);padding-bottom:clamp(26px,3vw,36px)}
+.franja-confianza .c-ico{background:#F7D54A;color:#07100C}
+.franja-confianza b{color:#fff}
+
+/* Arriba: el iPhone sobre un bloque verde con un sol amarillo; los tres puntos, en tarjetas de color */
+.pm-movil{isolation:isolate}
+.pm-movil::before{content:"";position:absolute;z-index:-1;inset:7% 2% 3%;border-radius:40px;background:var(--b-verde)}
+.pm-movil::after{content:"";position:absolute;z-index:-1;width:clamp(70px,8vw,120px);aspect-ratio:1;border-radius:50%;background:#F7D54A;top:3%;right:-1%}
+.portada-puntos{border-top:0;padding-top:0;gap:12px}
+.portada-puntos a{padding:14px 16px;border-radius:18px;background:var(--b-menta);transition:transform .25s var(--sal)}
+.portada-puntos li:nth-child(2) a{background:var(--b-sol)}
+.portada-puntos li:nth-child(3) a{background:var(--b-coral)}
+.portada-puntos a:hover{transform:translateY(-2px)}
+
+/* Cómo funciona: cada paso con su color arriba */
+.pasos-c li:nth-child(1) .paso-vis{background:var(--b-menta)}
+.pasos-c li:nth-child(2) .paso-vis{background:var(--b-boli)}
+.pasos-c li:nth-child(3) .paso-vis{background:var(--b-sol)}
+.pasos-c li:nth-child(4) .paso-vis{background:var(--b-coral)}
+
+/* Clases online: apartado oscuro, el portátil resalta */
+#clases-online{background:var(--b-noche)}
+#clases-online .co-notas li{color:rgba(255,255,255,.85)}
+#clases-online .boton.sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+#clases-online .co-cta .suave{color:rgba(255,255,255,.75)}
+.portatil-tapa{box-shadow:inset 0 0 0 1.5px #2E3134,0 0 0 1.5px #55595D,0 50px 120px -40px #000}
+
+/* Resumen: amarillo; Comprobados: azul; Gratis: coral */
+#resumen{background:var(--b-sol)}
+#resumen h2 .clave{background:linear-gradient(transparent 60%,var(--b-menta) 60%,var(--b-menta) 94%,transparent 94%)}
+:root[data-theme="dark"] #resumen h2 .clave{background:linear-gradient(transparent 60%,rgba(61,213,152,.3) 60%,rgba(61,213,152,.3) 94%,transparent 94%)}
+.sec-seguridad{background:var(--b-boli);border:0}
+.personas li.visto::before{background:var(--boli);color:#fff}
+.sec-gratis{background:var(--b-coral);border:0}
+.sec-gratis .conmutador{background:color-mix(in srgb,var(--hoja) 70%,transparent);border-color:transparent}
+
+/* Precios: las tres claves en tarjetas de color y las cifras del ejemplo en verde */
+.precio-claves li{padding:20px 22px;border:0;border-radius:var(--r-gran);background:var(--b-menta)}
+.precio-claves li:nth-child(2){background:var(--b-sol)}
+.precio-claves li:nth-child(3){background:var(--b-boli)}
+.precio-claves span{color:var(--tinta)}
+.ep-filas b{color:var(--butano);font-size:clamp(26px,2.4vw,32px)}
+
+/* Para profes: banda verde alrededor de la tarjeta */
+#para-profes{background:var(--b-verde)}
+
+/* Cierre: tarjeta verde con botones blancos */
+:root main .cierre .cierre-caja{background:var(--b-verde);border:0;color:#fff}
+.cierre-caja .boton:not(.sec){background:#fff;color:#0B6B4C;border-color:#fff}
+.cierre-caja .enlace-btn{color:#fff}
+.cierre-caja h3{color:#F7D54A}
+:root[data-theme="dark"] .cierre-caja h3{color:#F5CE52}
 </style>
 </head>
 <body data-sin-franja>
@@ -802,7 +880,7 @@ main p,main li{text-wrap:pretty}
   <section class="seccion" id="como-funciona" data-indice="Cómo funciona">
     <div class="envoltura">
       <div class="sec-cab">
-        <h2 data-palabras>De «suspende mates» a la primera clase, en cuatro pasos.</h2>
+        <h2 data-palabras>De «suspende mates» a la <em class="clave">primera clase,</em> en cuatro pasos.</h2>
       </div>
       <ol class="pasos-c carrusel-movil" data-escalonado="140">
         <li class="foco-raton">
@@ -925,7 +1003,7 @@ main p,main li{text-wrap:pretty}
   <section class="seccion" id="resumen" data-indice="Resumen">
     <div class="envoltura">
       <div class="sec-cab dos">
-        <div><h2 data-palabras>El profe habla 30 segundos. La familia recibe el resumen al momento.</h2></div>
+        <div><h2 data-palabras>El profe habla 30 segundos. La familia recibe <em class="clave">el resumen al momento.</em></h2></div>
         <div><p class="entradilla aparece" style="--retraso:.2s">Su nota de voz se convierte en un resumen claro, en el idioma de la familia.</p></div>
       </div>
       <div class="voz-rej">
@@ -964,7 +1042,7 @@ main p,main li{text-wrap:pretty}
   <section class="seccion" id="precios" data-indice="Precios">
     <div class="envoltura">
       <div class="sec-cab dos">
-        <div><h2 data-palabras>Sin cuotas. Solo pagas las clases.</h2></div>
+        <div><h2 data-palabras>Sin cuotas. <em class="clave">Solo pagas las clases.</em></h2></div>
         <div><p class="entradilla aparece" style="--retraso:.2s">Cada profe pone su precio por hora y eso es lo que pagas, sin gastos de gestión.</p><p class="sec-acc aparece" style="--retraso:.3s"><a class="boton sec" href="como-se-paga.html">Ver cómo se paga</a></p></div>
       </div>
       <ul class="precio-claves" data-escalonado="110">
@@ -985,7 +1063,7 @@ main p,main li{text-wrap:pretty}
     <div class="envoltura">
       <!-- Sin iPhone: la lista es la prueba (antes repetía lo mismo en un móvil dibujado) -->
       <div class="personas">
-        <h2 data-palabras>Hablamos con cada profe antes de publicarlo.</h2>
+        <h2 data-palabras>Hablamos con <em class="clave">cada profe</em> antes de publicarlo.</h2>
         <div>
           <ul data-escalonado="140">
             <li>Videollamada con cada profe y títulos comprobados.</li>
@@ -1003,7 +1081,7 @@ main p,main li{text-wrap:pretty}
   <section class="seccion para-profes" id="para-profes" data-indice="Para profes" aria-labelledby="ppTit">
     <div class="envoltura">
       <div class="hoja pp-caja">
-        <div class="pp-cab"><h2 id="ppTit">¿Das clases? Te llega casi todo.</h2>
+        <div class="pp-cab"><h2 id="ppTit">¿Das clases? <em class="clave">Te llega casi todo.</em></h2>
           <p class="suave">Sin cuotas ni pagar por contactos. Solo una comisión, que baja cuantas más clases das con la misma familia.</p>
           <p class="pp-acc"><a class="boton" href="alta-profe.html">Date de alta</a><a class="boton sec" href="dar-clases.html">Más para profes</a></p>
           <p class="suave pp-duda">¿Dudas? Escríbenos a <a href="mailto:gestion@clasuno.com">gestion@clasuno.com</a></p></div>
@@ -1032,7 +1110,7 @@ main p,main li{text-wrap:pretty}
   <section class="seccion sec-gratis" id="gratis" data-indice="Gratis">
     <div class="envoltura">
       <div class="sec-cab dos">
-        <div><h2 data-palabras>Gratis para todas las familias, con profe o sin él.</h2></div>
+        <div><h2 data-palabras><em class="clave">Gratis</em> para todas las familias, con profe o sin él.</h2></div>
         <div><p class="entradilla aparece" style="--retraso:.2s">Dos herramientas para estudiar mejor entre clase y clase.</p></div>
       </div>
       <div class="conmutador gratis-pest aparece" role="tablist" aria-label="Herramientas gratis">
@@ -1086,7 +1164,7 @@ main p,main li{text-wrap:pretty}
   <section class="seccion cierre" aria-labelledby="cierreTit">
     <div class="envoltura">
       <div class="hoja cierre-caja aparece" data-anim="escala">
-        <h2 class="sin-degradado" id="cierreTit">Un profe de confianza y, después de cada clase, sabes cómo va.</h2>
+        <h2 class="sin-degradado" id="cierreTit">Un profe de confianza y, después de cada clase, <em class="clave">sabes cómo va.</em></h2>
         <div class="cierre-dos">
           <div><h3>Para familias</h3><p class="suave" id="cierreFam">Buscar es gratis y no hace falta cuenta.</p>
             <p class="cierre-acc" id="cierreFamAcc"><a class="boton" href="buscar.html">Buscar profe</a><a class="enlace-btn" href="entrar.html?alta=familia">Crear cuenta</a></p></div>
