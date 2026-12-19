@@ -5,10 +5,10 @@ Este documento recoge cómo está organizada la web y las piezas comunes del dis
 ## Navegación
 
 **Cabecera** (la pinta `web/assets/comun.js`; en el ordenador, desde 1081 px):
-- **Sin cuenta:** Buscar profesor · Grupos de estudio · ClasUno Kids · **Herramientas ▾** · Cómo se paga · Ayuda. A la derecha, el tema, «Dar clases» y «Entrar».
+- **Sin cuenta:** Buscar profe · Grupos de estudio · ClasUno Kids · **Herramientas ▾** · Cómo se paga · Ayuda. A la derecha, el tema, «Dar clases» y «Entrar».
   - El menú **Herramientas** reúne lo que es gratis para todas las familias: Corregir deberes (`deberes.html`), Plan de estudio (`index.html#plan`) y Juegos de Uno (`juegos.html`). Se abre al pasar el ratón o al pulsar, y se cierra con Esc o pulsando fuera.
   - Para añadir un menú desplegable, en `NAV` se pone una entrada con lista: `['#id', 'Título', null, null, [[enlace, título, descripción, icono], …]]`.
-- **Familia con la sesión iniciada:** Inicio · Buscar profesor · Mensajes · Grupos de estudio · Corregir deberes · Ayuda (mismo orden que la barra del móvil: Inicio, Buscar, Mensajes, Deberes).
+- **Familia con la sesión iniciada:** Inicio · Buscar profe · Mensajes · Grupos de estudio · Corregir deberes · Ayuda (mismo orden que la barra del móvil: Inicio, Buscar, Mensajes, Deberes).
 - **Profe con la sesión iniciada:** Inicio · Calendario · Mensajes · Mi panel.
 
 **Móvil y tableta** (hasta 1080 px): barra de abajo con 5 iconos y la hoja **«Más»**, ordenada por grupos con título:
@@ -24,21 +24,23 @@ En `MAS` (comun.js), cada texto suelto es el título del grupo que le sigue.
 
 ## Portada (`index.html`)
 
-1. **Portada:** el buscador.
-2. **«Así funciona ClasUno»:** la película que avanza con el scroll.
-3. La franja de garantías y el aviso del lanzamiento.
-4. Los apartados, cada uno con su color (`--ac`) y su número en el índice fijo de arriba:
-   - **Qué es ClasUno:** el problema que resuelve, en tres columnas (si buscas profe · si das clases · gratis para todos).
+Revisada con `/impeccable critique` el 19-dic-2026 (informe en `.impeccable/critique/`). Orden:
+
+1. **Portada:** el buscador (Asignatura, Ciudad y Barrio; el curso y lo demás, ya en `buscar.html`), con la fecha de apertura y «Avísame» debajo hasta que abrimos, la línea «¿Das clases? Date de alta» y tres puntos que llevan a su apartado (0 € de cuota · Resumen de cada clase · Corrector y plan gratis). A la derecha, el iPhone con la app, una sola ficha a su lado y «Pantallas de ejemplo».
+2. La franja de garantías (cuatro, quietas, en rejilla) y el aviso del lanzamiento.
+3. Los apartados, todos en el verde de marca, con su nombre en el índice fijo de arriba (sin números):
    - **Cómo funciona:** 4 pasos.
    - **Comprobados.**
-   - **Clase online.**
+   - **Clases online.**
    - **Resumen.**
    - **Precios.**
-   - **Gratis:** pestañas con el Corrector, el Plan de estudio y la Ayuda entre clases. Cada pestaña conserva su ancla (`#corrector`, `#plan`, `#entre-clases`) y se abre sola al llegar con ella.
-   - **Asignaturas.**
-5. **Cierre:** una caja con los tres caminos (buscar profe, crear cuenta de familia y dar clases).
+   - **Para profes** (`#para-profes`, fuera del índice): precio, comisión 15 → 5 %, fundador (solo hasta abrir), todo incluido y el alta.
+   - **Gratis:** pestañas con el Corrector y el Plan de estudio (`#corrector`, `#plan`). La Ayuda entre clases es una línea «Pronto» (`#entre-clases`) hasta que exista de verdad.
+4. **Cierre:** una caja con los tres caminos (buscar profe, crear cuenta de familia y dar clases); hasta abrir dice desde cuándo se reserva.
 
-En el móvil, las tarjetas de «Qué es», los 4 pasos y las funciones de la clase online van en fila y se pasan con el dedo. Altura de la página: de 18.500 a 15.700 px en el ordenador y de 20.600 a 16.900 px en el móvil.
+Reglas de la portada: sin etiquetas ni números encima de los títulos, sin halos, brillos ni luces que siguen al ratón, sin textos en degradado, sin cintas que se mueven solas y sin puntos que laten. Los botones son siempre verdes. El asistente («Con tus palabras») no enseña profes hasta saber la asignatura, no da porcentajes de encaje y, hasta abrir, cambia «Escribirle» por «Avísame». Los arreglos de la revisión y lo que quedó fuera están en `LEEME.md` → «Portada revisada».
+
+En el móvil, los 4 pasos y las funciones de la clase online van en fila y se pasan con el dedo.
 
 ## Sistema de diseño (`web/assets/estilo.css`)
 
@@ -57,7 +59,7 @@ En el móvil, las tarjetas de «Qué es», los 4 pasos y las funciones de la cla
 - **Letra del texto** (no títulos): `--txt-xs` 12,5 · `--txt-s` 13,5 · `--txt` 15 · `--txt-m` 16 · `--txt-l` 18 px. Hoy hay unos 130 tamaños distintos sueltos por las páginas; lo nuevo se escribe con estas variables y lo viejo se va pasando poco a poco.
 - **`--corazon`:** el rojo de «♥ Guardado».
 - **Pizarra** (fondos que son oscuros también en el tema claro: el resumen de voz, la maqueta de la clase online, `.seccion.tinta`): `--pizarra`, `--pizarra-2`, `--tiza`, `--tiza-2`, y sus dos verdes `--tiza-verde` y `--tiza-menta`.
-- **Acentos de la portada** (solo en `index.html`): `--ac-verde`, `--ac-turquesa`, `--ac-oro`, `--ac-lila`, `--ac-menta`, `--ac-azul`, `--ac-coral`, `--ac-cielo`, `--ac-rosa`, con su versión más oscura en el tema claro. Cada sección y cada escena de la película toma uno en `--ac` / `--c`.
+- **Acentos de la portada:** quitados el 19-dic-2026; todos los apartados van en el verde de marca (`--butano`).
 
 **Piezas comunes:**
 

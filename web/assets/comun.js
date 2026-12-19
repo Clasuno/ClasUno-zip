@@ -30,7 +30,7 @@
     ['juegos.html', 'Juegos de Uno', 'Para repasar de 1º a 6º de Primaria. Sin cuenta.', ICO_NAV('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r=".9" fill="currentColor"/><circle cx="18" cy="13.8" r=".9" fill="currentColor"/>')]
   ];
   const NAV = [
-    ['buscar.html', 'Buscar profesor'], ['grupos.html', 'Grupos de estudio'], ['kids.html', 'ClasUno Kids'],
+    ['buscar.html', 'Buscar profe'], ['grupos.html', 'Grupos de estudio'], ['kids.html', 'ClasUno Kids'],
     ['#herramientas', 'Herramientas', null, null, HERRAMIENTAS], ['como-se-paga.html', 'Cómo se paga'], ['ayuda.html', 'Ayuda']
   ];
   // Profe: su panel de inicio, su calendario y los mensajes (con icono); el perfil va en el botón de la derecha, con su foto
@@ -46,7 +46,7 @@
   ];
   // Alumno o familia con la sesión iniciada (mismo orden que la barra del móvil: Inicio, Buscar, Mensajes, Deberes): el Asistente IA (corrector) entra en la cabecera; «Cómo se paga» queda en el pie
   const NAV_FAMILIA = [
-    ['panel.html#inicio', 'Inicio', ICONO_INICIO], ['buscar.html', 'Buscar profesor'], ['panel.html#mensajes', 'Mensajes'], ['grupos.html', 'Grupos de estudio'], ['panel.html#corrector', 'Corregir deberes'], ['ayuda.html', 'Ayuda']
+    ['panel.html#inicio', 'Inicio', ICONO_INICIO], ['buscar.html', 'Buscar profe'], ['panel.html#mensajes', 'Mensajes'], ['grupos.html', 'Grupos de estudio'], ['panel.html#corrector', 'Corregir deberes'], ['ayuda.html', 'Ayuda']
   ];
   const esProfe = () => { const s = sesion(); return !!(s && s.rol === 'profe'); };
   const actualNav = (h, grupo) => {
