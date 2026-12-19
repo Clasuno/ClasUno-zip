@@ -123,6 +123,15 @@ main{overflow-x:clip}
 .paso-t.hecho i{background:var(--butano);border-color:var(--butano);color:var(--butano-t)}
 .paso-t .suave{font-weight:400}
 .tipos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* Asignatura de la clase (si el profe da varias): una por solicitud, cada una con su color */
+.asig-res{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.asig-res button{--c:var(--butano);display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 4px;border-radius:var(--r-pil);border:1px solid var(--linea-2);background:var(--hoja);color:var(--tinta);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s,transform .25s var(--sal)}
+.asig-res button:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--c) 50%,var(--linea-2))}
+.asig-res .ar-ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,var(--hoja));color:var(--c)}
+.asig-res .ar-ico svg{width:18px;height:18px}
+.asig-res button[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 12%,var(--hoja));border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
+.asig-res button[aria-pressed="true"] .ar-ico{background:var(--c);color:#fff}
+.ar-nota{font-size:12.5px;margin:0 0 12px}
 /* Selectores de duración y modalidad: la elegida va en una píldora que se desliza */
 /* Huecos de la semana */
 .semana{display:grid;grid-template-columns:34px repeat(6,1fr);gap:4px;font-size:12px;margin-top:6px;padding:8px;border-radius:var(--r-med);transition:box-shadow .4s}
@@ -241,6 +250,8 @@ D.listo.then(() => {
   const cerrado = ejemplo || (!LANZA.puedeReservar() && !(U.sesion() && U.sesion().rol === 'profe'));
   // Con cuenta de profe no se piden clases a otros profes (tampoco lo deja la base de datos: supabase/19-profes-no-se-piden-clases.sql)
   const cuentaProfe = !!(U.sesion() && U.sesion().rol === 'profe'), suFicha = cuentaProfe && U.sesion().id === p.id;
+  // Asignatura de la clase que se pide: la que venía del buscador (?asig=mat o la primera de varias), si la da; si no, su primera
+  const asigIni = (U.param('asig') || '').split(',').find(a => p.asig.includes(a)) || p.asig[0];
   const notaProfe = suFicha ? 'Esta es tu ficha: así la ven las familias. Las clases te las piden ellas desde su cuenta.' : 'Tienes cuenta de profe: no puedes pedir clases a otros profes. Las clases las piden las familias desde su cuenta.';
   document.title = p.nombre + ' · clases de ' + p.asig.map(a => D.asig(a).nombre).join(' y ');
   const z = p.zona && D.zona(p.zona);
@@ -365,7 +376,10 @@ D.listo.then(() => {
         <p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><a class="boton sec peq" href="panel.html?chat=${p.id}">Escribirle igualmente</a><a class="boton sec peq" href="buscar.html?asig=${p.asig[0]}${p.zona ? '&zona=' + p.zona : ''}">Ver profes parecidos</a></p></div>` : ''}
       <div id="formReserva" ${p.completo || cuentaProfe ? 'hidden' : ''}>
       <ol class="pasos-res" id="pasosRes" aria-hidden="true"><li data-paso="1" class="hecho">Tipo de clase</li><li data-paso="2" class="hecho">Cómo y cuánto</li><li data-paso="3" class="ahora">Hueco</li></ol>
-      <p class="paso-t hecho"><i>1</i>Tipo de clase</p>
+      ${p.asig.length > 1 ? `<p class="paso-t hecho"><i>1</i>Asignatura y tipo de clase</p>
+      <div class="asig-res" id="asigRes" role="group" aria-label="Asignatura de esta clase">${p.asig.map(a => `<button type="button" data-a="${a}" aria-pressed="${a === asigIni}" style="--c:${U.esc(D.asig(a).c)}"><span class="ar-ico" aria-hidden="true">${U.iconoAsig(a)}</span>${U.esc(D.asig(a).nombre)}</button>`).join('')}</div>
+      <p class="suave ar-nota">¿Necesitáis más de una? Pide cada asignatura aparte, cada una en su día: en tu calendario sale cada clase con su asignatura y su color.</p>`
+      : `<p class="paso-t hecho"><i>1</i>Tipo de clase</p>`}
       <div class="tipos" id="tipos">
         ${pr.tipo === 'normal' ? '' : `<button class="tipo eleccion peq" type="button" aria-pressed="true" data-t="prueba"><b>${{ prueba: 'Primera a prueba', descuento: `1ª clase −${pr.pct} %`, gratis: '1ª clase gratis' }[pr.tipo]}</b><small>${{ prueba: '60 min · si no encaja, no pagas', descuento: `60 min · ${precioPrimera()} € en vez de ${p.precio} €`, gratis: '60 min · no se paga' }[pr.tipo]}</small></button>`}
         <button class="tipo eleccion peq" type="button" aria-pressed="${pr.tipo === 'normal'}" data-t="suelta"><b>Clase suelta</b><small>${p.precio} € la hora</small></button>
@@ -528,7 +542,11 @@ D.listo.then(() => {
   }
 
   // Reserva
-  let tipo = pr.tipo === 'normal' ? 'suelta' : 'prueba', dur = 60, hueco = null, modalidad = p.modo === 'online' ? 'online' : 'presencial';
+  let tipo = pr.tipo === 'normal' ? 'suelta' : 'prueba', dur = 60, hueco = null, modalidad = p.modo === 'online' ? 'online' : 'presencial', asigRes = asigIni;
+  if ($('#asigRes')) $('#asigRes').onclick = e => {
+    const b = e.target.closest('[data-a]'); if (!b) return; asigRes = b.dataset.a;
+    $('#asigRes').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); calc();
+  };
   const MODO_TXT = { presencial: 'en persona', online: 'online' };
   if ($('#modoSel')) $('#modoSel').onclick = e => {
     const b = e.target.closest('[data-m]'); if (!b) return; modalidad = b.dataset.m;
@@ -628,7 +646,7 @@ D.listo.then(() => {
     btn.textContent = hueco ? `Pedir para el ${DIAS_L[hueco[0]]} ${fechaHueco(hueco).getDate()} a las ${hueco.slice(1)}:00 · ${MODO_TXT[modalidad]}` : 'Elige un hueco';
     // El día exacto, la hora y dónde, tal como le llegará al profe
     const ce = $('#cuandoElegido'); ce.hidden = !hueco;
-    if (hueco) ce.innerHTML = `${U.icono('calendario')} <span><b>${U.esc(diaLargo(fechaHueco(hueco)).replace(/^./, c => c.toUpperCase()))}</b>, a las ${hueco.slice(1)}:00 · ${modalidad === 'online' ? 'online' : faltaSitio() ? 'en persona: escribe dónde' : U.esc(lugarTxt())}</span>`;
+    if (hueco) ce.innerHTML = `${U.icono('calendario')} <span>${p.asig.length > 1 ? `<b>${U.esc(D.asig(asigRes).nombre)}</b> · ` : ''}<b>${U.esc(diaLargo(fechaHueco(hueco)).replace(/^./, c => c.toUpperCase()))}</b>, a las ${hueco.slice(1)}:00 · ${modalidad === 'online' ? 'online' : faltaSitio() ? 'en persona: escribe dónde' : U.esc(lugarTxt())}</span>`;
     // Pasos: el del hueco se enciende cuando se elige uno, y el botón se ilumina
     const ph = $('#pasosRes [data-paso="3"]'); ph.classList.toggle('hecho', !!hueco); ph.classList.toggle('ahora', !hueco);
     $('#pasoHueco').classList.toggle('hecho', !!hueco);
@@ -641,6 +659,7 @@ D.listo.then(() => {
     const r = JSON.parse(localStorage.getItem('reservaPendiente') || 'null');
     localStorage.removeItem('reservaPendiente');
     if (r && r.id === p.id && Date.now() - r.t < 2 * 864e5) {
+      const ba = r.asig && $(`#asigRes [data-a="${r.asig}"]`); if (ba) ba.click();
       const bt = $(`#tipos .tipo[data-t="${r.tipo}"]`); if (bt) bt.click();
       const bd = $(`#durSel button[data-d="${r.dur}"]`); if (bd && !bd.disabled) bd.click();
       const bm = $('#modoSel') && $(`#modoSel [data-m="${r.modalidad}"]`); if (bm) bm.click();
@@ -680,15 +699,16 @@ D.listo.then(() => {
     const hijo = (hijos.find(h => p.niveles.includes(U.nivelDeCurso(h.curso))) || hijos[0]) || null, alumno = hijo ? hijo.nombre : null;
     const TIPO = { prueba: pr.titulo || 'Primera clase', suelta: 'Clase suelta', bono: 'Bono de 10 clases', grupo: 'Plaza en grupo de estudio' }[tipo];
     // El mensaje del chat. La primera línea, «Solicitud de clase», hace que el panel lo enseñe como tarjeta
-    const mensaje = ['Solicitud de clase', `${TIPO} · ${minutos} min`, `Día: ${diaLargo(fecha)}`, `Hora: ${hueco.slice(1)}:00`,
+    const asignatura = D.asig(asigRes).nombre;
+    const mensaje = ['Solicitud de clase', `${TIPO} · ${minutos} min`, `Asignatura: ${asignatura}`, `Día: ${diaLargo(fecha)}`, `Hora: ${hueco.slice(1)}:00`,
       `Modalidad: ${modalidad === 'online' ? 'Online' : 'En persona'}`, `Dónde: ${lugar}`,
       hijo ? `Alumno: ${hijo.nombre}${hijo.curso ? ' · ' + hijo.curso : ''}` : '', nota ? `Mensaje: ${nota}` : ''].filter(Boolean).join('\n');
     if (p.real && window.SUPA) {
       const u = SUPA.usuario();
-      if (!u) { try { localStorage.setItem('reservaPendiente', JSON.stringify({ id: p.id, tipo, dur, hueco, modalidad, sitio, sitioTxt: sitioEscrito(), nota: $('#notaSol').value, t: Date.now() })); } catch (e) {} location.href = 'entrar.html?alta=familia&volver=' + encodeURIComponent(location.pathname.split('/').pop() + location.search); return; }
+      if (!u) { try { localStorage.setItem('reservaPendiente', JSON.stringify({ id: p.id, asig: asigRes, tipo, dur, hueco, modalidad, sitio, sitioTxt: sitioEscrito(), nota: $('#notaSol').value, t: Date.now() })); } catch (e) {} location.href = 'entrar.html?alta=familia&volver=' + encodeURIComponent(location.pathname.split('/').pop() + location.search); return; }
       if (SUPA.rol() === 'profe') return U.tostada('Las clases las piden las familias desde su cuenta');
       const btn = $('#pedir'); btn.disabled = true; btn.textContent = 'Enviando…';
-      try { await SUPA.pedirClase({ teacherId: p.id, tipo, empieza: fecha.toISOString(), minutos, alumno, modalidad, lugar, cuponId: cuponVale() ? cupon.id : undefined }); }
+      try { await SUPA.pedirClase({ teacherId: p.id, tipo, empieza: fecha.toISOString(), minutos, alumno, modalidad, lugar, asignatura, cuponId: cuponVale() ? cupon.id : undefined }); }
       catch (x) { if (/cup[oó]n/i.test(x.message)) cupon = null; U.tostada(x.message); btn.disabled = false; calc(); return; }
       if (window.medir) medir('solicitud', tipo);
       // Por el chat con el profe. Si esto fallara, la solicitud ya está guardada y le llega igual en Solicitudes

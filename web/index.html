@@ -731,29 +731,8 @@ main .sec-cab.dos .sec-acc{margin-top:8px}
 main .voz-rej{align-items:start;margin-top:clamp(28px,3vw,40px)}
 /* En el móvil, el icono de cada clave de Precios va al lado del título (menos alto) */
 @media (max-width:760px){.precio-claves li{grid-template-columns:40px minmax(0,1fr);column-gap:14px;padding:20px}.precio-claves .pc-ico{grid-row:1/span 2;width:40px;height:40px;margin:0}}
-/* ===== Más divertida, sin cambiar la portada (19-dic-2026): trazos a mano en algunos títulos (como un profe que corrige),
-   notas escritas a mano con flecha (letra Caveat, la de la libreta del corrector), dos etiquetas que flotan junto al iPhone
-   y los iconos se mueven un poco al pasar el ratón. Con «reducir movimiento», todo quieto y ya dibujado. ===== */
-/* Trazos a mano: subrayado y círculo que se dibujan al ver el título */
-.h1-gris,.subraya,.rodea{position:relative}
-.subraya,.rodea{white-space:nowrap}
-.trazo,.trazo-circulo{position:absolute;overflow:visible;pointer-events:none;z-index:-1;max-width:none}
-h1,h2{isolation:isolate}
-.trazo{left:-1%;width:102%;bottom:-.16em;height:.3em}
-.trazo-circulo{left:-9%;top:-16%;width:118%;height:132%}
-:is(.trazo,.trazo-circulo) path{fill:none;stroke:var(--butano);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:2400;stroke-dashoffset:2400;transition:stroke-dashoffset 1.6s var(--suave) .6s}
-.rodea.rojo .trazo-circulo path{stroke:var(--tomate)}
-.palabras-ver :is(.trazo,.trazo-circulo) path{stroke-dashoffset:0}
-.portada h1 .trazo path{animation:trazoDibuja 1.1s var(--suave) 1s forwards}
-@keyframes trazoDibuja{to{stroke-dashoffset:0}}
-/* Notas a mano con flecha */
-.nota-mano{position:absolute;z-index:6;margin:0;display:flex;align-items:flex-end;gap:2px;font-family:'Caveat',cursive;font-size:24px;font-weight:600;line-height:1;color:var(--butano);white-space:nowrap;pointer-events:none;opacity:0;animation:notaEntra .6s var(--sal) 1.6s forwards}
-.nota-mano svg{width:46px;height:32px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@keyframes notaEntra{from{opacity:0;transform:translateY(6px) rotate(var(--giro,-4deg))}to{opacity:1;transform:rotate(var(--giro,-4deg))}}
-.nm-busca{--giro:-3deg;right:14px;top:-34px;flex-direction:row-reverse}
-.nm-busca svg{transform:scaleX(-1) translateY(10px)}
-.nm-movil{--giro:-6deg;left:-12%;top:2%;flex-direction:column;align-items:flex-start}
-.nm-movil svg{margin-left:46px}
+/* ===== Más viva, sin cambiar la portada (19-dic-2026): dos etiquetas que flotan junto al iPhone y los iconos se mueven un poco al pasar el ratón.
+   Nada de trazos ni letras a mano (al equipo le restan seriedad). Con «reducir movimiento», todo quieto. ===== */
 /* Dos etiquetas junto al iPhone, que flotan despacio */
 .pm-chip{position:absolute;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 14px 10px 10px;border-radius:16px;background:var(--hoja);border:1px solid var(--linea);box-shadow:var(--sombra-alta);animation:chipFlota 6s ease-in-out infinite}
 .pm-chip b{display:block;font-size:14px;font-weight:650;letter-spacing:-.01em;line-height:1.2}
@@ -763,18 +742,22 @@ h1,h2{isolation:isolate}
 .pm-chip.c1{left:-3%;top:34%}
 .pm-chip.c2{right:-5%;bottom:20%;animation-delay:-3s}
 @keyframes chipFlota{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-@media (max-width:980px){.nm-movil{display:none}}
 @media (max-width:700px){.pm-chip{display:none}}
-@media (max-width:560px){.nm-busca{font-size:21px;top:-30px;right:6px}}
 /* Al pasar el ratón: los iconos se mueven un poco */
 @keyframes menea{0%,100%{transform:rotate(0)}30%{transform:rotate(-12deg)}65%{transform:rotate(9deg)}}
 :is(.portada-puntos a,.precio-claves li,.confianza li,.co-notas li):hover svg{animation:menea .55s var(--sal)}
 .precio-claves li{transition:transform .35s var(--sal),box-shadow .35s}
 .precio-claves li:hover{transform:translateY(-4px);box-shadow:var(--sombra-alta)}
 @media (prefers-reduced-motion:reduce){
-  :is(.trazo,.trazo-circulo) path{stroke-dashoffset:0;transition:none;animation:none!important}
-  .nota-mano{opacity:1;animation:none;transform:rotate(var(--giro,-4deg))}
   .pm-chip,:is(.portada-puntos a,.precio-claves li,.confianza li,.co-notas li):hover svg{animation:none}
+}
+/* Títulos en dos tonos (como «cerca de casa» arriba) y la idea clave de cada entradilla en negro */
+:root main h2 .h-gris,:root main h2 .h-gris .palabra>span{color:var(--tinta-2);-webkit-text-fill-color:var(--tinta-2);background:none}
+main .entradilla b{color:var(--tinta);font-weight:600}
+/* Tarjetas con un brillo suave que sigue al ratón */
+:is(.pasos-c li,.precio-claves li,.confianza li,.pp-lista li){--mx:50%;--my:0%}
+@media (hover:hover){
+  :is(.pasos-c li,.precio-claves li){background-image:radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--butano) 9%,transparent),transparent 60%)}
 }
 </style>
 </head>
@@ -785,10 +768,9 @@ h1,h2{isolation:isolate}
     <div class="envoltura portada-rejilla">
       <div class="portada-txt">
         <p class="portada-pildora">Clases particulares en toda España</p>
-        <h1>Profes particulares de confianza, <span class="h1-gris">cerca de <span class="nw">casa<i class="punto-marca" aria-hidden="true"></i></span><svg class="trazo" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 16C50 9 110 5 170 8s100 8 127 3"/></svg></span></h1>
+        <h1>Profes particulares de confianza, <span class="h1-gris">cerca de <span class="nw">casa<i class="punto-marca" aria-hidden="true"></i></span></span></h1>
         <p class="portada-sub">De Primaria a la universidad. <b>Hablamos con cada profe por videollamada</b> antes de publicarlo.</p>
         <div class="buscador">
-          <p class="nota-mano nm-busca" aria-hidden="true">Buscar es gratis y sin cuenta<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M56 5C40 4 22 12 12 30"/><path d="M8 20l4 11 11-3"/></svg></p>
           <div class="bus-pestanas selector" role="tablist" aria-label="Cómo quieres buscar">
             <button type="button" role="tab" id="tabCampos" aria-selected="true" aria-controls="fBus"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Por asignatura</button>
             <button type="button" role="tab" id="tabIA" aria-selected="false" aria-controls="fIA"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/></svg>Con tus palabras</button>
@@ -834,7 +816,6 @@ h1,h2{isolation:isolate}
         </ul>
       </div>
       <div class="portada-media">
-        <p class="nota-mano nm-movil" aria-hidden="true">Así se ve la app<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M4 8c16-2 34 6 44 24"/><path d="M37 29l11 4 3-11"/></svg></p>
         <div class="pm-movil"><div class="pm-chip c1" aria-hidden="true"><span class="pm-chip-ico"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg></span><span><b>Resumen listo</b><small>De una nota de 0:28</small></span></div><div class="pm-chip c2" aria-hidden="true"><span class="pm-chip-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M3.5 12.5l3 3 5.5-6.5"/><path d="M12.5 20.5l.7-3 6.4-6.4a1.7 1.7 0 0 1 2.4 2.4l-6.4 6.4z"/></svg></span><span><b>2 de 3 bien</b><small>Deberes de Lucas</small></span></div><div class="iphone ip-llega" data-pasa="4200" role="img" aria-label="Ejemplo de la app de ClasUno en un iPhone: buscar profe cerca de casa, ver su ficha con precio, primera clase y huecos, recibir el resumen de cada clase y ver los deberes corregidos con una pista"><div class="ip-pantalla"><div class="ip-estado"><b>9:41</b><span><svg viewBox="0 0 18 12"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.7 9.1a3.3 3.3 0 0 1 4.6 0zM3.6 7a6.3 6.3 0 0 1 8.8 0l1.4-1.4a8.3 8.3 0 0 0-11.6 0zM.8 4.2a10.3 10.3 0 0 1 14.4 0L16 3.4a11.5 11.5 0 0 0-16 0z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="18" height="8" rx="1.8"/><path d="M25 4.2v3.6c.8-.3 1.3-1 1.3-1.8s-.5-1.5-1.3-1.8z" opacity=".5"/></svg></span></div><i class="ip-isla"></i>
           <div class="ip-vista activa" data-pestana="1"><p class="ip-pre">Hola, Marta</p><p class="ip-titulo">Profes cerca de casa</p>
             <div class="ip-busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span><b>Matemáticas</b> · 3º ESO · Chamberí</span></div>
@@ -897,7 +878,7 @@ h1,h2{isolation:isolate}
   <section class="seccion" id="como-funciona" data-indice="Cómo funciona">
     <div class="envoltura">
       <div class="sec-cab">
-        <h2 data-palabras>De <span class="rodea rojo">«suspende mates»<svg class="trazo-circulo" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path d="M156 9C112-2 38 4 13 25-9 44 18 72 84 75c68 3 112-17 108-41C188 11 146 3 92 7"/></svg></span> a la primera clase, en cuatro pasos.</h2>
+        <h2 data-palabras>De «suspende mates» a la primera clase, <span class="h-gris">en cuatro pasos.</span></h2>
       </div>
       <ol class="pasos-c carrusel-movil" data-escalonado="140">
         <li class="foco-raton">
@@ -941,7 +922,7 @@ h1,h2{isolation:isolate}
     <div class="envoltura">
       <div class="sec-cab dos">
         <div><h2 data-palabras>Clases online con vídeo <em class="clave">y pizarra,</em> como en clase.</h2></div>
-        <div><p class="entradilla aparece" style="--retraso:.2s">Profe y alumno se ven y se oyen desde ClasUno, sin Zoom. Y escriben a la vez en la misma pizarra.</p></div>
+        <div><p class="entradilla aparece" style="--retraso:.2s">Profe y alumno <b>se ven y se oyen desde ClasUno</b>, sin Zoom. Y <b>escriben a la vez en la misma pizarra</b>.</p></div>
       </div>
 
       <!-- Maqueta de la sala -->
@@ -1020,8 +1001,8 @@ h1,h2{isolation:isolate}
   <section class="seccion" id="resumen" data-indice="Resumen">
     <div class="envoltura">
       <div class="sec-cab dos">
-        <div><h2 data-palabras>El profe habla <span class="subraya">30 segundos.<svg class="trazo" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 16C50 9 110 5 170 8s100 8 127 3"/></svg></span> La familia recibe el resumen al momento.</h2></div>
-        <div><p class="entradilla aparece" style="--retraso:.2s">Su nota de voz se convierte en un resumen claro, en el idioma de la familia.</p></div>
+        <div><h2 data-palabras>El profe habla 30 segundos. <span class="h-gris">La familia recibe el resumen al momento.</span></h2></div>
+        <div><p class="entradilla aparece" style="--retraso:.2s">Su nota de voz se convierte en <b>un resumen claro</b>, <b>en el idioma de la familia</b>.</p></div>
       </div>
       <div class="voz-rej">
         <div>
@@ -1059,8 +1040,8 @@ h1,h2{isolation:isolate}
   <section class="seccion" id="precios" data-indice="Precios">
     <div class="envoltura">
       <div class="sec-cab dos">
-        <div><h2 data-palabras>Sin cuotas. Solo pagas las clases.</h2></div>
-        <div><p class="entradilla aparece" style="--retraso:.2s">Cada profe pone su precio por hora y eso es lo que pagas, sin gastos de gestión.</p><p class="sec-acc aparece" style="--retraso:.3s"><a class="boton sec" href="como-se-paga.html">Ver cómo se paga</a></p></div>
+        <div><h2 data-palabras>Sin cuotas. <span class="h-gris">Solo pagas las clases.</span></h2></div>
+        <div><p class="entradilla aparece" style="--retraso:.2s">Cada profe pone su precio por hora y <b>eso es lo que pagas</b>, sin gastos de gestión.</p><p class="sec-acc aparece" style="--retraso:.3s"><a class="boton sec" href="como-se-paga.html">Ver cómo se paga</a></p></div>
       </div>
       <ul class="precio-claves" data-escalonado="110">
         <li><span class="pc-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span><b>0 € por buscar y escribir</b><span id="precioGratis">Y el corrector de deberes y el plan de estudio, gratis.</span></li>
@@ -1080,7 +1061,7 @@ h1,h2{isolation:isolate}
     <div class="envoltura">
       <!-- Sin iPhone: la lista es la prueba (antes repetía lo mismo en un móvil dibujado) -->
       <div class="personas">
-        <h2 data-palabras>Hablamos con cada profe antes de publicarlo.</h2>
+        <h2 data-palabras>Hablamos con cada profe <span class="h-gris">antes de publicarlo.</span></h2>
         <div>
           <ul data-escalonado="140">
             <li>Videollamada con cada profe y títulos comprobados.</li>
@@ -1098,7 +1079,7 @@ h1,h2{isolation:isolate}
   <section class="seccion para-profes" id="para-profes" data-indice="Para profes" aria-labelledby="ppTit">
     <div class="envoltura">
       <div class="hoja pp-caja">
-        <div class="pp-cab"><h2 id="ppTit">¿Das clases? Te llega casi todo.</h2>
+        <div class="pp-cab"><h2 id="ppTit">¿Das clases? <span class="h-gris">Te llega casi todo.</span></h2>
           <p class="suave">Sin cuotas ni pagar por contactos. Solo una comisión, que baja cuantas más clases das con la misma familia.</p>
           <p class="pp-acc"><a class="boton" href="alta-profe.html">Date de alta</a><a class="boton sec" href="dar-clases.html">Más para profes</a></p>
           <p class="suave pp-duda">¿Dudas? Escríbenos a <a href="mailto:gestion@clasuno.com">gestion@clasuno.com</a></p></div>
@@ -1127,8 +1108,8 @@ h1,h2{isolation:isolate}
   <section class="seccion sec-gratis" id="gratis" data-indice="Gratis">
     <div class="envoltura">
       <div class="sec-cab dos">
-        <div><h2 data-palabras><span class="rodea">Gratis<svg class="trazo-circulo" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path d="M156 9C112-2 38 4 13 25-9 44 18 72 84 75c68 3 112-17 108-41C188 11 146 3 92 7"/></svg></span> para todas las familias, con profe o sin él.</h2></div>
-        <div><p class="entradilla aparece" style="--retraso:.2s">Dos herramientas para estudiar mejor entre clase y clase.</p></div>
+        <div><h2 data-palabras>Gratis para todas las familias, <span class="h-gris">con profe o sin él.</span></h2></div>
+        <div><p class="entradilla aparece" style="--retraso:.2s"><b>Dos herramientas</b> para estudiar mejor entre clase y clase.</p></div>
       </div>
       <div class="conmutador gratis-pest aparece" role="tablist" aria-label="Herramientas gratis">
         <button type="button" role="tab" id="tab-corrector" aria-controls="corrector" aria-selected="true">Corrector de deberes</button>
@@ -1137,7 +1118,7 @@ h1,h2{isolation:isolate}
       <div class="pestana-panel" id="corrector" role="tabpanel" aria-labelledby="tab-corrector" tabindex="0">
         <div class="sec-cab dos">
           <div><h3 class="gratis-tit">Haz una foto a los deberes. Te los corrige <em class="clave">como un buen profe</em>.</h3></div>
-          <div><p class="entradilla">Señala el paso exacto del fallo y da una pista para intentarlo otra vez. Si no sale, lo explica paso a paso.</p></div>
+          <div><p class="entradilla">Señala <b>el paso exacto del fallo</b> y da una pista para intentarlo otra vez. Si no sale, lo explica paso a paso.</p></div>
         </div>
         <div class="ch-asig aparece" id="chAsig" role="group" aria-label="Elige una hoja de ejemplo"></div>
         <div class="ch-mesa aparece" style="--retraso:.1s">
@@ -1153,7 +1134,7 @@ h1,h2{isolation:isolate}
       <div class="pestana-panel" id="plan" role="tabpanel" aria-labelledby="tab-plan" tabindex="0" hidden>
         <div class="sec-cab dos">
           <div><h3 class="gratis-tit">Un plan hasta el examen, día a día.</h3></div>
-          <div><p class="entradilla">Pon la fecha y el tiempo que tiene. ClasUno reparte clases, ratos de estudio, un simulacro y el repaso final. Y lo pasas a tu calendario.</p></div>
+          <div><p class="entradilla">Pon la fecha y el tiempo que tiene. ClasUno reparte <b>clases, ratos de estudio, un simulacro y el repaso final</b>. Y lo pasas a tu calendario.</p></div>
         </div>
         <div class="hoja panel-f aparece" style="margin-top:44px">
           <div class="controles-plan">
@@ -1181,7 +1162,7 @@ h1,h2{isolation:isolate}
   <section class="seccion cierre" aria-labelledby="cierreTit">
     <div class="envoltura">
       <div class="hoja cierre-caja aparece" data-anim="escala">
-        <h2 class="sin-degradado" id="cierreTit">Un profe de confianza y, después de cada clase, sabes cómo va.</h2>
+        <h2 class="sin-degradado" id="cierreTit">Un profe de confianza y, <span class="h-gris">después de cada clase, sabes cómo va.</span></h2>
         <div class="cierre-dos">
           <div><h3>Para familias</h3><p class="suave" id="cierreFam">Buscar es gratis y no hace falta cuenta.</p>
             <p class="cierre-acc" id="cierreFamAcc"><a class="boton" href="buscar.html">Buscar profe</a><a class="enlace-btn" href="entrar.html?alta=familia">Crear cuenta</a></p></div>
@@ -1648,6 +1629,17 @@ if (window.SUPA && SUPA.usuario && SUPA.usuario()) document.getElementById('plan
 // Con céntimos, como la escalera de grupos.html: 70 %, 58 % y 50 % del precio por alumno
 document.getElementById('epFilas').innerHTML = [['Clase individual', 1, ''], ['Grupo de 2', .7, 'por alumno y hora'], ['Grupo de 3', .58, 'por alumno y hora'], ['Grupo de 4', .5, 'por alumno y hora']]
   .map(([t, f, x]) => `<div><span>${t}</span><b>${(18 * f).toLocaleString('es-ES', { minimumFractionDigits: 18 * f % 1 ? 2 : 0, maximumFractionDigits: 2 })} €</b><small>${x || 'la hora'}</small></div>`).join('');
+</script>
+<script>
+/* Brillo suave que sigue al ratón en las tarjetas de los pasos y de Precios (solo con ratón) */
+(() => {
+  if (!matchMedia('(hover:hover)').matches) return;
+  document.querySelectorAll('.pasos-c li,.precio-claves li').forEach(c => c.addEventListener('pointermove', e => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }));
+})();
 </script>
 </body>
 </html>

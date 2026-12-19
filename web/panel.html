@@ -557,6 +557,9 @@ button.hoy-c:active{transform:scale(.985)}
 .ev b{display:block;font-size:12px;color:var(--butano);font-variant-numeric:tabular-nums}
 .ev.grupo{background:color-mix(in srgb,var(--boli) 14%,transparent);box-shadow:inset 2px 0 0 var(--boli)}
 .ev.grupo b{color:var(--boli)}
+/* Cada clase con el color de su asignatura en el borde: dos clases del mismo profe de asignaturas distintas se distinguen a simple vista */
+.ev[data-asig]{background:color-mix(in srgb,var(--ac) 12%,var(--hoja));box-shadow:inset 3px 0 0 var(--ac)}
+.ev[data-asig] b{color:color-mix(in srgb,var(--ac) 78%,var(--tinta))}
 .ev.cancelada{opacity:.55;text-decoration:line-through}
 .fila-profes{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin;scroll-snap-type:x proximity}
 .chip-profe{display:flex;gap:11px;align-items:center;padding:12px 16px 12px 12px;min-width:230px;text-align:left;cursor:pointer;color:var(--tinta);text-decoration:none;flex:none;scroll-snap-align:start;transition:border-color .2s,transform .35s var(--sal)}
@@ -614,6 +617,9 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
 .puntos-c i.hecha,.leyenda-c i.hecha{background:var(--tinta-2);opacity:.6}
 .puntos-c i.plan,.leyenda-c i.plan{width:11px;height:4px;border-radius:2px;background:var(--pl-estudio);align-self:center}
 .puntos-c i.examen,.leyenda-c i.examen{background:var(--pl-examen)}
+/* Las clases con un profe, del color de su asignatura (Matemáticas el martes y, aparte, Inglés el jueves se ven distintas) */
+.puntos-c i.clase[style*="--ac"]:not(.sinAceptar):not(.cancelada):not(.hecha){background:var(--ac)}
+.puntos-c i.clase.sinAceptar[style*="--ac"]{border-color:var(--ac)}
 .leyenda-c{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--linea);font-size:13px;color:var(--tinta-2)}
 .leyenda-c i{margin-right:6px;vertical-align:middle}
 .puntos-c i.marca,.leyenda-c i.marca{border-radius:1.5px;background:var(--tinta-2)}
@@ -1060,9 +1066,15 @@ D.listo.then(async () => {
   // ---------- Datos simulados ----------
   // Las clases de los grupos de estudio no van aquí: salen del calendario de cada grupo (MIS_GRUPOS)
   let PROXIMAS = [
-    { id: 'demo-f0', profe: 'daniel', quien: hijo.nombre, d: dia(3), hora: '17:00', tipo: 'Clase suelta · 60 min', lugar: 'Online' },
-    { id: 'demo-f1', profe: 'daniel', quien: hijo.nombre, d: dia(10), hora: '17:00', tipo: 'Bono de 10 · 60 min', lugar: 'Online' }
+    { id: 'demo-f0', profe: 'daniel', quien: hijo.nombre, d: dia(3), hora: '17:00', tipo: 'Inglés · Clase suelta · 60 min', lugar: 'Online', asig: 'ing' },
+    { id: 'demo-f1', profe: 'daniel', quien: hijo.nombre, d: dia(10), hora: '17:00', tipo: 'Inglés · Bono de 10 · 60 min', lugar: 'Online', asig: 'ing' },
+    // El mismo profe, dos asignaturas distintas en días distintos: cada clase sale con la suya
+    { id: 'demo-f2', profe: 'laura', quien: hijo.nombre, d: dia(5), hora: '18:00', tipo: 'Matemáticas · Clase suelta · 60 min', lugar: 'Chamberí', asig: 'mat' },
+    { id: 'demo-f3', profe: 'laura', quien: hijo.nombre, d: dia(8), hora: '17:00', tipo: 'Física y Química · Clase suelta · 60 min', lugar: 'Chamberí', asig: 'fyq' }
   ];
+  // La asignatura de cada clase (supabase/24-asignatura-de-cada-clase.sql): se guarda por su nombre. Sin ella, la primera del profe.
+  const asigDeClase = c => { const a = c && c.asignatura && D.ASIG.find(x => x.nombre === c.asignatura); return a ? a.id : null; };
+  const asigTxt = c => c && c.asignatura ? c.asignatura + ' · ' : '';
   let INFORMES = [
     { profe: 'laura', d: dia(-5), tema: 'Ecuaciones de segundo grado', bien: 'Ya aplica la fórmula sin mirar los apuntes.', cuesta: 'Se lía con los signos al despejar.', luego: 'Problemas con enunciado y repaso de signos.', nivel: [2, 2, 3, 3, 4] },
     { profe: 'daniel', d: dia(-4), tema: 'Present perfect vs past simple', bien: 'Mucho más suelto hablando, sin miedo.', cuesta: 'Los participios irregulares.', luego: 'Lista de 20 irregulares y una redacción corta.', nivel: [3, 3, 3, 4] },
@@ -1129,12 +1141,12 @@ D.listo.then(async () => {
       CLASES = await SUPA.misClases();
       PROXIMAS = CLASES.filter(c => c.familia_id === yo && new Date(c.empieza) >= hoy && ['pedida', 'aceptada'].includes(c.estado)).map(c => {
         const p = persona(c.teacher_id), d = new Date(c.empieza);
-        return { profe: c.teacher_id, quien: c.alumno || hijo.nombre, d, hora: hora(d), tipo: `${tipoClase(c)} · ${c.minutos} min${c.estado === 'pedida' ? (c.propuesta_en ? ' · el profe propone otra hora' : ' · esperando respuesta') : ''}`, lugar: c.lugar || (p.zona ? D.zona(p.zona).nombre : 'Online') };
+        return { profe: c.teacher_id, quien: c.alumno || hijo.nombre, asig: asigDeClase(c), d, hora: hora(d), tipo: `${asigTxt(c)}${tipoClase(c)} · ${c.minutos} min${c.estado === 'pedida' ? (c.propuesta_en ? ' · el profe propone otra hora' : ' · esperando respuesta') : ''}`, lugar: c.lugar || (p.zona ? D.zona(p.zona).nombre : 'Online') };
       }).filter(c => D.profe(c.profe));
       INFORMES = (await SUPA.misInformes()).map(i => ({ clase: i.clase_id, profe: i.teacher_id, familia: i.familia_id, alumno: i.alumno, d: new Date(i.creado), tema: i.tema, bien: i.bien, cuesta: i.cuesta, luego: i.luego, nivel: [i.seguridad || 3] })).filter(i => rol === 'profe' || D.profe(i.profe));
-      SOLICITUDES = CLASES.filter(c => c.teacher_id === yo && c.estado === 'pedida').map(c => { const d = new Date(c.empieza); return { id: c.id, fam: c.familia_id, familia: 'Familia', alumno: c.alumno || 'Alumno', tipo: tipoClase(c), cuando: `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })} ${hora(d)}`, zona: c.minutos + ' min', modalidad: c.modalidad, lugar: c.lugar || '', d, minutos: c.minutos,
+      SOLICITUDES = CLASES.filter(c => c.teacher_id === yo && c.estado === 'pedida').map(c => { const d = new Date(c.empieza); return { id: c.id, fam: c.familia_id, familia: 'Familia', alumno: c.alumno || 'Alumno', tipo: asigTxt(c) + tipoClase(c), cuando: `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })} ${hora(d)}`, zona: c.minutos + ' min', modalidad: c.modalidad, lugar: c.lugar || '', d, minutos: c.minutos,
         propuesta: c.propuesta_en ? { d: new Date(c.propuesta_empieza), modalidad: c.propuesta_modalidad || c.modalidad, lugar: c.propuesta_lugar || '', nota: c.propuesta_nota || '' } : null }; });
-      PROPUESTAS = CLASES.filter(c => c.familia_id === yo && c.estado === 'pedida' && c.propuesta_en).map(c => ({ id: c.id, profe: c.teacher_id, alumno: c.alumno || hijo.nombre, tipo: tipoClase(c), minutos: c.minutos, antes: new Date(c.empieza), d: new Date(c.propuesta_empieza), modalidad: c.propuesta_modalidad || c.modalidad, lugar: c.propuesta_lugar || '', nota: c.propuesta_nota || '' })).filter(r => D.profe(r.profe));
+      PROPUESTAS = CLASES.filter(c => c.familia_id === yo && c.estado === 'pedida' && c.propuesta_en).map(c => ({ id: c.id, profe: c.teacher_id, alumno: c.alumno || hijo.nombre, tipo: asigTxt(c) + tipoClase(c), minutos: c.minutos, antes: new Date(c.empieza), d: new Date(c.propuesta_empieza), modalidad: c.propuesta_modalidad || c.modalidad, lugar: c.propuesta_lugar || '', nota: c.propuesta_nota || '' })).filter(r => D.profe(r.profe));
       const porAlumno = {}; CLASES.filter(c => c.teacher_id === yo && c.estado === 'hecha').forEach(c => { const k = c.alumno || 'Alumno'; porAlumno[k] = (porAlumno[k] || 0) + 1; });
       ALUMNOS = Object.entries(porAlumno).map(([n, c]) => ['Familia · ' + n, c]);
       const vivas = CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado));
@@ -1300,10 +1312,12 @@ D.listo.then(async () => {
   }
   // Clases sueltas, a prueba y de bono
   const SUELTAS = (REAL
-    ? CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado)).map(c => { const d = new Date(c.empieza); return { id: c.id, d, hora: hora(d), profe: c.teacher_id, tipoTxt: `${tipoClase(c)} · ${c.minutos} min`, minutos: c.minutos, estado: c.estado === 'pedida' ? (c.propuesta_en ? 'propuestaFam' : 'pedida') : 'clase', lugar: c.modalidad === 'online' ? 'Online' : undefined, llegada: c.llegada, hecha: c.estado === 'hecha' }; })
-    : PROXIMAS.map(c => ({ id: c.id, d: conHora(c.d, c.hora), hora: c.hora, profe: c.profe, tipoTxt: c.tipo, estado: 'clase', lugar: c.lugar })))
+    ? CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado)).map(c => { const d = new Date(c.empieza); return { id: c.id, d, hora: hora(d), profe: c.teacher_id, asig: asigDeClase(c), tipoTxt: `${asigTxt(c)}${tipoClase(c)} · ${c.minutos} min`, minutos: c.minutos, estado: c.estado === 'pedida' ? (c.propuesta_en ? 'propuestaFam' : 'pedida') : 'clase', lugar: c.modalidad === 'online' ? 'Online' : undefined, llegada: c.llegada, hecha: c.estado === 'hecha' }; })
+    : PROXIMAS.map(c => ({ id: c.id, d: conHora(c.d, c.hora), hora: c.hora, profe: c.profe, asig: c.asig, tipoTxt: c.tipo, estado: 'clase', lugar: c.lugar })))
     .filter(c => D.profe(c.profe))
-    .map(c => { const p = D.profe(c.profe); return { ...c, tipo: 'clase', f: isoD(c.d), titulo: `${D.asig(p.asig[0]).nombre} con ${p.nombre}`, lugar: c.lugar || (p.zona ? D.zona(p.zona).nombre : 'Online') }; });
+    .map(c => { const p = D.profe(c.profe), asig = c.asig && D.asig(c.asig) ? c.asig : p.asig[0], an = D.asig(asig).nombre + ' · ';
+      // La asignatura ya va en el título: en el detalle, sin repetirla
+      return { ...c, asig, tipoTxt: (c.tipoTxt || '').startsWith(an) ? c.tipoTxt.slice(an.length) : c.tipoTxt, tipo: 'clase', f: isoD(c.d), titulo: `${D.asig(asig).nombre} con ${p.nombre}`, lugar: c.lugar || (p.zona ? D.zona(p.zona).nombre : 'Online') }; });
   // Maqueta: lo que el profe marca en sus clases de ejemplo (llegada, hecha, cancelada) y los informes que ya ha escrito
   const DEMO_CL = {}, DEMO_INFORMADAS = new Set();
   // Profe: sus clases con cada familia (pendientes de aceptar, aceptadas y hechas)
@@ -1311,7 +1325,7 @@ D.listo.then(async () => {
     if (REAL) return CLASES.filter(c => c.teacher_id === yo && ['pedida', 'aceptada', 'hecha'].includes(c.estado)).map(c => {
       // Si el profe ha propuesto otra hora, sale en la hora propuesta, esperando a la familia
       const prop = c.estado === 'pedida' && c.propuesta_en, d = new Date(prop ? c.propuesta_empieza : c.empieza);
-      return { id: c.id, d, f: isoD(d), hora: hora(d), tipo: 'clase', vistaProfe: true, fam: c.familia_id, titulo: `${c.alumno || 'Alumno'} · ${tipoClase(c)}`, tipoTxt: `${c.minutos} min`,
+      return { id: c.id, d, f: isoD(d), hora: hora(d), tipo: 'clase', vistaProfe: true, fam: c.familia_id, asig: asigDeClase(c), titulo: `${c.alumno || 'Alumno'} · ${c.asignatura || tipoClase(c)}`, tipoTxt: `${c.asignatura ? tipoClase(c) + ' · ' : ''}${c.minutos} min`,
         alumno: c.alumno || 'Alumno', tipoNombre: tipoClase(c), minutos: c.minutos || 60, precio: +c.precio || 0,
         lugar: c.lugar || (c.modalidad === 'online' ? 'Online' : c.modalidad === 'presencial' ? 'En persona' : ''), estado: prop ? 'propuesta' : c.estado === 'pedida' ? 'sinAceptar' : c.estado === 'hecha' ? 'hecha' : 'clase',
         llegada: c.llegada, terminada: c.terminada, cerradaSola: c.cerrada_sola };
@@ -2313,7 +2327,7 @@ D.listo.then(async () => {
       .map(([v, n, t]) => `<button type="button" class="hoja acceso" data-ir="${v}"><b>${numero(n)}</b><span>${t}</span></button>`).join('');
     const semana = `<div class="semana">${dias.map(d => { const f = isoD(d), ev = evSem.filter(e => e.f === f);
       return `<div class="dia-sem ${f === isoD(hoy) ? 'hoy' : ''}"><p><span>${f === isoD(hoy) ? 'hoy' : fmt(d, { weekday: 'short' })}</span> <b>${d.getDate()}</b></p>${ev.length
-        ? ev.map(e => `<button type="button" class="ev ${e.tipo} ${e.estado}" data-ev-dia="${f}" data-ev-clave="${U.esc(claveEv(e))}" title="${U.esc(e.titulo)}"><b>${U.esc(cuandoEv(e))}</b>${U.esc(e.tipo === 'grupo' ? D.asig(e.grupo.asig).nombre + ' · grupo' : D.asig(D.profe(e.profe).asig[0]).nombre)}</button>`).join('')
+        ? ev.map(e => `<button type="button" class="ev ${e.tipo} ${e.estado}" data-ev-dia="${f}" data-ev-clave="${U.esc(claveEv(e))}" title="${U.esc(e.titulo)}"${e.asig && D.asig(e.asig) ? ` data-asig style="--ac:${U.esc(D.asig(e.asig).c)}"` : ''}><b>${U.esc(cuandoEv(e))}</b>${U.esc(e.tipo === 'grupo' ? D.asig(e.grupo.asig).nombre + ' · grupo' : D.asig(e.asig || D.profe(e.profe).asig[0]).nombre)}</button>`).join('')
         : '<span class="libre">Libre</span>'}</div>`; }).join('')}</div>`;
     const profes = MIS_PROFES.length
       ? `<div class="fila-profes">${MIS_PROFES.map(id => { const p = D.profe(id); return `<button type="button" class="hoja chip-profe" data-chat="${id}">${U.cara(p, 'p')}<span><b>${U.esc(p.nombre)}</b><small>${D.asig(p.asig[0]).nombre} · escribir</small></span></button>`; }).join('')}
@@ -2389,7 +2403,7 @@ D.listo.then(async () => {
     for (let i = 0; i < (primero.getDay() + 6) % 7; i++) celdas += '<span class="cdia fuera"></span>';
     for (let d = 1; d <= ultimo.getDate(); d++) {
       const f = isoD(new Date(m.getFullYear(), m.getMonth(), d)), es = por[f] || [], pl = plan[f] || [], exs = exPor[f] || [], mks = mPor[f] || [];
-      const puntos = es.slice(0, 3).map(e => `<i class="${e.tipo} ${e.estado}"></i>`).join('') + (exs.length ? '<i class="examen"></i>' : '') + mks.slice(0, 2).map(x => `<i class="marca ${x.tipo}${x.hecho ? ' hecha-m' : ''}"></i>`).join('') + (pl.length ? '<i class="plan"></i>' : '');
+      const puntos = es.slice(0, 3).map(e => `<i class="${e.tipo} ${e.estado}"${e.tipo === 'clase' && e.asig && D.asig(e.asig) ? ` style="--ac:${U.esc(D.asig(e.asig).c)}"` : ''}></i>`).join('') + (exs.length ? '<i class="examen"></i>' : '') + mks.slice(0, 2).map(x => `<i class="marca ${x.tipo}${x.hecho ? ' hecha-m' : ''}"></i>`).join('') + (pl.length ? '<i class="plan"></i>' : '');
       celdas += `<button type="button" class="cdia ${f === hoyF ? 'hoy' : ''} ${f === calDia ? 'sel' : ''} ${f < hoyF ? 'pasada' : ''}" data-cdia="${f}" aria-label="${fmt(deIso(f), { weekday: 'long', day: 'numeric', month: 'long' })}${es.length ? ': ' + es.length + (es.length > 1 ? ' clases' : ' clase') : ''}${exs.length ? ', examen' : ''}${pl.length ? ', plan de estudio' : ''}${mks.length ? ', ' + mks.map(x => U.esc(x.titulo)).join(', ') : ''}">${d}${puntos ? `<span class="puntos-c">${puntos}</span>` : ''}</button>`;
     }
     const delDia = calDia ? eventos(deIso(calDia), deIso(calDia)) : null, lista = proximosEv(8);
@@ -2406,7 +2420,7 @@ D.listo.then(async () => {
           <div class="cal-sem">${['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map(x => `<span>${x}</span>`).join('')}</div>
           <div class="cal-rej">${celdas}</div>
           <div class="leyenda-c">${esP ? '<span><i class="clase clase"></i>Clase</span><span><i class="clase sinAceptar"></i>Sin aceptar</span><span><i class="clase hecha"></i>Hecha</span><span><i class="marca examen"></i>Examen</span><span><i class="marca entrega"></i>Entrega</span><span><i class="marca deberes"></i>Deberes</span><span><i class="marca otro"></i>Otro</span>'
-            : '<span><i class="clase clase"></i>Clase con un profe</span><span><i class="grupo clase"></i>Grupo de estudio</span><span><i class="examen"></i>Examen</span><span><i class="plan"></i>Plan de estudio</span><span><i class="marca entrega"></i>Entrega</span><span><i class="marca deberes"></i>Deberes</span><span><i class="marca otro"></i>Otro</span><span><i class="grupo cancelada"></i>Cancelada</span>'}</div></div>
+            : '<span><i class="clase clase"></i>Clase con un profe (del color de su asignatura)</span><span><i class="grupo clase"></i>Grupo de estudio</span><span><i class="examen"></i>Examen</span><span><i class="plan"></i>Plan de estudio</span><span><i class="marca entrega"></i>Entrega</span><span><i class="marca deberes"></i>Deberes</span><span><i class="marca otro"></i>Otro</span><span><i class="grupo cancelada"></i>Cancelada</span>'}</div></div>
         <div style="min-width:0">${delDia ? `<div class="hoja" style="margin-bottom:16px"><h3 class="tit-lista tit-dia">${may(fmt(deIso(calDia), { weekday: 'long', day: 'numeric', month: 'long' }))}<button type="button" class="enlace-sec" data-nuevo-marca="${calDia}">+ Añadir</button></h3>${delDia.length ? delDia.map(filaEvento).join('') : filasPlan || filasMarcas ? '' : `<p class="suave" style="padding:10px 20px 18px">Este día no tienes nada. <button type="button" class="enlace-sec" data-nuevo-marca="${calDia}">Apuntar algo</button></p>`}${filasPlan}${filasMarcas}</div>` : ''}
           ${apuntado.length ? `<div class="hoja" style="margin-bottom:16px"><h3 class="tit-lista">Lo que tienes apuntado</h3>${apuntado.map(x => filaMarca(x, true)).join('')}</div>` : ''}
           <div class="hoja"><h3 class="tit-lista">Próximas clases</h3>${lista.length ? lista.map(filaEvento).join('') : esP ? '<p class="suave" style="padding:10px 20px 18px">No tienes clases por delante. Cuando aceptes una solicitud, saldrá aquí.</p>' : `<p class="suave" style="padding:10px 20px 18px">No tienes clases. <a href="buscar.html">Busca profe</a> o <a href="grupos.html">únete a un grupo</a>.</p>`}</div></div>

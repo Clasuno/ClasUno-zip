@@ -51,6 +51,8 @@ main{overflow-x:clip}
 .campo-flot:hover .campo-ico,.campo-flot:focus-within .campo-ico{transform:scale(1.1)}
 /* ---------- Asignaturas a un toque ---------- */
 .atajos{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.atajos-pista{margin:2px 0 6px;font-size:13.5px;color:var(--tinta-2)}
+.atajos-pista b{color:var(--tinta);font-weight:600}
 .atajos button{--c:var(--butano);display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:5px 12px 5px 5px;border-radius:var(--r-pil);border:1px solid var(--linea-2);
   background:var(--hoja);color:var(--tinta);font-size:14.5px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:var(--filo);
   transition:transform .3s var(--sal),border-color .2s,background .25s,box-shadow .3s,opacity .2s}
@@ -277,7 +279,8 @@ body.con-comparar .cambiar-vista{bottom:88px}
 
   <section class="envoltura mas-opciones">
     <!-- Asignaturas a un toque: cada una con su icono y cuántos profes salen con los demás filtros -->
-    <div class="atajos" id="atajos" role="group" aria-label="Asignaturas a un toque"></div>
+    <div class="atajos" id="atajos" role="group" aria-label="Asignaturas a un toque (puedes elegir varias)"></div>
+    <p class="atajos-pista" id="atajosPista" aria-live="polite"></p>
     <p class="entendido-ia" id="entendidoIA" hidden></p>
     <button class="boton sec peq mas-filtros-btn" type="button" id="verMas" aria-expanded="false" aria-controls="panelMas"><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg> Más filtros <span class="n" id="nMas" hidden></span><i class="flecha" aria-hidden="true"></i></button>
     <div class="panel-mas" id="panelMas">
@@ -335,7 +338,10 @@ body.con-comparar .cambiar-vista{bottom:88px}
 document.querySelectorAll('#modo [data-m]').forEach(b => { const n = { presencial: 'persona', online: 'portatil' }[b.dataset.m]; if (n) b.insertAdjacentHTML('afterbegin', U.icono(n) + ' '); });
 D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s);
-  const f = { texto: '', nivel: '', zona: D.zona(U.param('zona')) ? U.param('zona') : '', precio: +U.param('precio') >= 10 && +U.param('precio') < 30 ? +U.param('precio') : 30, modo: ['online', 'presencial'].includes(U.param('modo')) ? U.param('modo') : '', asig: D.asig(U.param('asig')) ? U.param('asig') : '', /* una asignatura que no existe no rompe la búsqueda */ grupos: false, promo: U.param('promo') === '1', favs: U.param('favs') === '1', orden: ['nota', 'precio', 'clases'].includes(U.param('orden')) ? U.param('orden') : 'cerca', dias: [] };
+  const f = { texto: '', nivel: '', zona: D.zona(U.param('zona')) ? U.param('zona') : '', precio: +U.param('precio') >= 10 && +U.param('precio') < 30 ? +U.param('precio') : 30, modo: ['online', 'presencial'].includes(U.param('modo')) ? U.param('modo') : '', asigs: [...new Set((U.param('asig') || '').split(','))].filter(a => D.asig(a)).slice(0, 4), /* varias a la vez (asig=mates,ingles); una que no existe no rompe la búsqueda */ grupos: false, promo: U.param('promo') === '1', favs: U.param('favs') === '1', orden: ['nota', 'precio', 'clases'].includes(U.param('orden')) ? U.param('orden') : 'cerca', dias: [] };
+  // f.asig: la primera asignatura elegida (o ''); al ponerla se deja solo esa. Las demás van en f.asigs y salen los profes que las dan todas.
+  Object.defineProperty(f, 'asig', { enumerable: true, get: () => f.asigs[0] || '', set: v => { f.asigs = v && D.asig(v) ? [v] : []; } });
+  const nombresAsig = l => l.map(a => D.asig(a).nombre).join(' + ');
   const quieto = !!(window.MOV && MOV.quieto) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   D.ASIG.forEach(a => $('#asig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`));
@@ -379,14 +385,14 @@ D.listo.then(() => {
     onPin: id => {
       const t = document.querySelector(`.tarjeta-profe[data-id="${id}"]`);
       if (t) { t.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'center' }); t.classList.remove('destello'); void t.offsetWidth; t.classList.add('destello'); setTimeout(() => t.classList.remove('destello'), 1400); }
-      else location.href = 'profe.html?id=' + id;
+      else location.href = 'profe.html?id=' + id + (f.asigs.length ? '&asig=' + f.asigs.join(',') : '');
     }
   });
 
   const conPromo = p => ['gratis', 'descuento'].includes(D.primera(p).tipo);
   const normal = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const cumple = p => {
-    if (f.asig && !p.asig.includes(f.asig)) return false;
+    if (f.asigs.some(a => !p.asig.includes(a))) return false; // con varias, los que dan todas
     if (f.nivel && !p.niveles.includes(f.nivel)) return false;
     if (f.precio < 30 && p.precio > f.precio) return false; // arriba del todo = sin límite
     if (f.modo === 'presencial' && p.modo === 'online') return false;
@@ -407,25 +413,40 @@ D.listo.then(() => {
     return true;
   };
 
-  // Asignaturas a un toque: al pulsar una se busca solo esa (otra vez, se quita). El número: cuántos profes salen con los demás filtros.
+  // Asignaturas a un toque: se pueden elegir varias y salen los profes que las dan todas (otra vez, se quita).
+  // El número: cuántos profes saldrían al añadirla, con los demás filtros.
   $('#atajos').innerHTML = D.ASIG.map(a => `<button type="button" data-asig="${a.id}" aria-pressed="false" style="--c:${U.esc(a.c)}"><span class="at-ico">${U.iconoAsig(a.id)}</span><span class="at-txt">${U.esc(a.nombre)}</span><small class="at-n"></small></button>`).join('');
   let asigAntes = null;
   function atajos() {
-    const elegida = f.asig, caja = $('#atajos');
+    const antes = f.asigs, elegida = antes[antes.length - 1] || '', caja = $('#atajos');
     caja.querySelectorAll('[data-asig]').forEach(b => {
-      f.asig = b.dataset.asig; const n = D.PROFES.filter(cumple).length;
+      const id = b.dataset.asig, puesta = antes.includes(id);
+      f.asigs = puesta ? antes : [...antes, id]; const n = D.PROFES.filter(cumple).length;
       b.querySelector('.at-n').textContent = n; b.classList.toggle('cero', !n);
-      b.setAttribute('aria-pressed', elegida === b.dataset.asig);
-      b.setAttribute('aria-label', `${D.asig(b.dataset.asig).nombre}: ${n} ${n === 1 ? 'profe' : 'profes'}`);
+      b.setAttribute('aria-pressed', puesta);
+      b.setAttribute('aria-label', `${D.asig(id).nombre}: ${n} ${n === 1 ? 'profe' : 'profes'}${!puesta && antes.length ? ' que también la dan' : ''}`);
     });
-    f.asig = elegida;
-    // En el móvil la fila se desliza: la elegida, a la vista
+    f.asigs = antes;
+    ponerSelectAsig();
+    $('#atajosPista').innerHTML = !antes.length ? 'Puedes elegir varias: salen los profes que las dan todas.'
+      : antes.length === 1 ? `Toca otra para ver quién da <b>${U.esc(D.asig(antes[0]).nombre)}</b> y algo más.`
+      : `Profes que dan <b>${U.esc(antes.map(a => D.asig(a).nombre).join(' y '))}</b>. Puedes reservar cada una por separado.`;
+    // En el móvil la fila se desliza: la última elegida, a la vista
     const b = elegida && caja.querySelector(`[data-asig="${elegida}"]`);
     if (b && elegida !== asigAntes && caja.scrollWidth > caja.clientWidth) caja.scrollTo({ left: caja.scrollLeft + b.getBoundingClientRect().left - caja.getBoundingClientRect().left - (caja.clientWidth - b.offsetWidth) / 2, behavior: quieto || asigAntes == null ? 'auto' : 'smooth' });
     asigAntes = elegida;
   }
   $('#atajos').onclick = e => {
-    const b = e.target.closest('[data-asig]'); if (!b) return; f.asig = f.asig === b.dataset.asig ? '' : b.dataset.asig; $('#asig').value = f.asig; pintar(); };
+    const b = e.target.closest('[data-asig]'); if (!b) return; const id = b.dataset.asig;
+    f.asigs = f.asigs.includes(id) ? f.asigs.filter(a => a !== id) : [...f.asigs, id].slice(-4); pintar(); };
+  // El desplegable «Asignatura» enseña una sola; con varias elegidas, una opción con todas («Matemáticas + Inglés»)
+  function ponerSelectAsig() {
+    const s = $('#asig'); let o = s.querySelector('option[data-varias]');
+    if (f.asigs.length > 1) {
+      if (!o) { o = document.createElement('option'); o.dataset.varias = ''; o.value = '_varias'; s.append(o); }
+      o.textContent = nombresAsig(f.asigs); s.value = '_varias';
+    } else { if (o) o.remove(); s.value = f.asig; }
+  }
 
   // Título con el número de profes: el número corre del anterior al nuevo
   let nAntes = null, tNum = 0, tFin = 0;
@@ -450,7 +471,7 @@ D.listo.then(() => {
   function puestos() {
     const l = [];
     if (f.texto) l.push(['texto', '«' + f.texto + '»']);
-    if (f.asig) l.push(['asig', D.asig(f.asig).nombre]);
+    f.asigs.forEach(a => l.push(['asig:' + a, D.asig(a).nombre]));
     if (f.nivel) l.push(['nivel', f.nivel]);
     if (f.zona) l.push(['zona', 'Cerca de ' + D.zona(f.zona).nombre]);
     if (f.precio < 30) l.push(['precio', 'Hasta ' + f.precio + ' €']);
@@ -462,7 +483,8 @@ D.listo.then(() => {
   }
   function quitarUno(k) {
     if (k === 'texto') { f.texto = ''; $('#textoIA').value = ''; $('#entendidoIA').hidden = true; }
-    if (k === 'asig') { f.asig = ''; $('#asig').value = ''; }
+    if (k === 'asig') f.asigs = [];
+    if (k.startsWith('asig:')) f.asigs = f.asigs.filter(a => a !== k.slice(5));
     if (k === 'nivel') { f.nivel = ''; $('#nivel').value = ''; }
     if (k === 'zona') { f.zona = ''; $('#zona').value = ''; }
     if (k === 'precio') { f.precio = 30; $('#precio').value = 30; precioTxt(); }
@@ -477,7 +499,7 @@ D.listo.then(() => {
   const ciudadEnUrl = !!U.param('ciudad'), metaDesc = document.querySelector('meta[name="description"]'), canon = document.querySelector('link[rel="canonical"]');
   let robots = document.querySelector('meta[name="robots"]');
   function seo(n) {
-    const a = f.asig && D.asig(f.asig) ? D.asig(f.asig).nombre : '', lugar = f.zona ? D.lugar(f.zona) : (D.ciudad(f.ciudad) || {}).nombre || 'tu ciudad';
+    const a = f.asigs.length ? f.asigs.map(x => D.asig(x).nombre).join(' y ') : '', lugar = f.zona ? D.lugar(f.zona) : (D.ciudad(f.ciudad) || {}).nombre || 'tu ciudad';
     document.title = (a ? `Profes de ${a} en ${lugar}` : `Profes particulares en ${lugar}`) + ' · ClasUno';
     metaDesc.content = `${a ? 'Clases particulares de ' + a : 'Clases particulares'} en ${lugar} y online: profes revisados por ClasUno, con su precio, sus horarios y las opiniones de otras familias. Primaria, ESO, Bachillerato y universidad.`;
     const qs = new URLSearchParams(); if (f.asig) qs.set('asig', f.asig); if (f.zona) qs.set('zona', f.zona); else if (f.asig || ciudadEnUrl) qs.set('ciudad', f.ciudad);
@@ -490,7 +512,7 @@ D.listo.then(() => {
   function medirBusqueda(n) {
     clearTimeout(tMedir);
     tMedir = setTimeout(() => {
-      const d = [f.asig || '-', f.zona || f.ciudad, f.nivel || '-', f.modo || '-'].join('|') + (f.texto ? '|texto' : '');
+      const d = [f.asigs.join('+') || '-', f.zona || f.ciudad, f.nivel || '-', f.modo || '-'].join('|') + (f.texto ? '|texto' : '');
       const k = d + (n ? '' : '|0');
       if (k === ultimaMedida || !window.medir) return; ultimaMedida = k;
       medir('busqueda', d); if (!n) medir('sin_resultados', d);
@@ -549,7 +571,7 @@ D.listo.then(() => {
         if (Math.abs(dy) > 2 && Math.abs(dy) < innerHeight * 1.5) t.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.16,1,.3,1)' });
       }
     });
-    const qs = new URLSearchParams(); if (f.asig) qs.set('asig', f.asig); if (f.zona) qs.set('zona', f.zona); else qs.set('ciudad', f.ciudad); if (f.modo) qs.set('modo', f.modo);
+    const qs = new URLSearchParams(); if (f.asigs.length) qs.set('asig', f.asigs.join(',')); if (f.zona) qs.set('zona', f.zona); else qs.set('ciudad', f.ciudad); if (f.modo) qs.set('modo', f.modo);
     // También el curso, el precio y el orden: al volver de un perfil o al compartir el enlace, sale igual
     if (f.nivel) qs.set('nivel', f.nivel); if (f.precio < 30) qs.set('precio', f.precio); if (f.orden !== 'cerca') qs.set('orden', f.orden); if (f.promo) qs.set('promo', '1');
     history.replaceState(null, '', 'buscar.html' + (qs.toString() ? '?' + qs : ''));
@@ -618,7 +640,12 @@ D.listo.then(() => {
     catch (err) { U.tostada(err.message); b.disabled = false; b.textContent = 'Usa tu ubicación'; }
   });
 
-  $('#asig').onchange = e => { f.asig = e.target.value; pintar(); };
+  $('#asig').onchange = e => { if (e.target.value !== '_varias') { f.asig = e.target.value; pintar(); } };
+  // Al abrir la ficha de un profe, lleva las asignaturas elegidas: al pedir clase ya sale marcada la primera que dé
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="profe.html?id="]');
+    if (a && f.asigs.length && !/[?&]asig=/.test(a.getAttribute('href'))) a.setAttribute('href', a.getAttribute('href') + '&asig=' + f.asigs.join(','));
+  }, true);
   // Si se borra la barra de búsqueda, se quita también lo que buscaba por nombre o tema
   $('#textoIA').oninput = e => { if (!e.target.value.trim() && (f.texto || !$('#entendidoIA').hidden)) { f.texto = ''; $('#entendidoIA').hidden = true; pintar(); } };
   $('#nivel').onchange = e => { f.nivel = e.target.value; if (/cámbialo en «Curso»/.test($('#entendidoIA').textContent)) $('#entendidoIA').hidden = true; pintar(); };
@@ -665,7 +692,7 @@ D.listo.then(() => {
   function aplicarIA(txt) {
     const n = IA.interpretar(txt), puesto = [];
     f.texto = '';
-    if (n.asig.length) { f.asig = n.asig[0]; $('#asig').value = f.asig; puesto.push(D.asig(f.asig).nombre); }
+    if (n.asig.length) { f.asigs = [...new Set(n.asig)].filter(a => D.asig(a)).slice(0, 4); ponerSelectAsig(); puesto.push(f.asigs.map(a => D.asig(a).nombre).join(' y ')); }
     if (n.nivel) { f.nivel = n.nivel; $('#nivel').value = n.nivel; puesto.push(n.curso || n.nivel); }
     if (n.zona) { CZ.poner(n.zona); f.zona = n.zona; f.ciudad = CZ.ciudad(); puesto.push('cerca de ' + D.lugar(n.zona)); }
     if (n.precioMax) { f.precio = Math.min(30, n.precioMax); $('#precio').value = f.precio; precioTxt(); puesto.push('hasta ' + n.precioMax + ' €'); }
