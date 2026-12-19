@@ -29,9 +29,10 @@
     ['index.html#plan', 'Plan de estudio', 'Pon la fecha del examen y te lo reparte día a día.', ICO_NAV('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')],
     ['juegos.html', 'Juegos de Uno', 'Para repasar de 1º a 6º de Primaria. Sin cuenta.', ICO_NAV('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r=".9" fill="currentColor"/><circle cx="18" cy="13.8" r=".9" fill="currentColor"/>')]
   ];
+  // Sin sesión: «Cómo se paga» y «Ayuda» están en el pie y en la hoja «Más» del móvil (menú corto, 19-dic-2026)
   const NAV = [
     ['buscar.html', 'Buscar profe'], ['grupos.html', 'Grupos de estudio'], ['kids.html', 'ClasUno Kids'],
-    ['#herramientas', 'Herramientas', null, null, HERRAMIENTAS], ['como-se-paga.html', 'Cómo se paga'], ['ayuda.html', 'Ayuda']
+    ['#herramientas', 'Herramientas', null, null, HERRAMIENTAS]
   ];
   // Profe: su panel de inicio, su calendario y los mensajes (con icono); el perfil va en el botón de la derecha, con su foto
   const ICONO_MSJ = '<svg class="icono-nav" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M8.5 8.5h7M8.5 11.5h4.5"/></svg>';
@@ -125,7 +126,7 @@
   document.body.append(pie);
 
   // El nombre enorme y apagado al fondo del pie (estilo.css → .pie-gigante)
-  pie.querySelector('.envoltura').insertAdjacentHTML('beforeend', '<span class="pie-gigante" aria-hidden="true">clasuno<i>.</i></span>');
+  pie.querySelector('.envoltura').insertAdjacentHTML('beforeend', '<span class="pie-gigante" aria-hidden="true">clasuno<i></i></span>');
 
   // Animaciones comunes (apariciones, palabras, cifras, foco de luz…): assets/movimiento.js.
   // Mientras carga, observarApariciones() deja ver lo que haya con .aparece para que nada se quede oculto.

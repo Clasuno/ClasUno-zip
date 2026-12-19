@@ -5,7 +5,7 @@ Este documento recoge cómo está organizada la web y las piezas comunes del dis
 ## Navegación
 
 **Cabecera** (la pinta `web/assets/comun.js`; en el ordenador, desde 1081 px):
-- **Sin cuenta:** Buscar profe · Grupos de estudio · ClasUno Kids · **Herramientas ▾** · Cómo se paga · Ayuda. A la derecha, el tema, «Dar clases» y «Entrar».
+- **Sin cuenta:** Buscar profe · Grupos de estudio · ClasUno Kids · **Herramientas ▾**. «Cómo se paga» y «Ayuda» van en el pie y en «Más» del móvil. A la derecha, el tema, «Dar clases» y «Entrar».
   - El menú **Herramientas** reúne lo que es gratis para todas las familias: Corregir deberes (`deberes.html`), Plan de estudio (`index.html#plan`) y Juegos de Uno (`juegos.html`). Se abre al pasar el ratón o al pulsar, y se cierra con Esc o pulsando fuera.
   - Para añadir un menú desplegable, en `NAV` se pone una entrada con lista: `['#id', 'Título', null, null, [[enlace, título, descripción, icono], …]]`.
 - **Familia con la sesión iniciada:** Inicio · Buscar profe · Mensajes · Grupos de estudio · Corregir deberes · Ayuda (mismo orden que la barra del móvil: Inicio, Buscar, Mensajes, Deberes).
@@ -24,21 +24,22 @@ En `MAS` (comun.js), cada texto suelto es el título del grupo que le sigue.
 
 ## Portada (`index.html`)
 
-Revisada con `/impeccable critique` el 19-dic-2026 (informe en `.impeccable/critique/`). Orden:
+Revisada con `/impeccable critique` el 19-dic-2026, dos veces (informes en `.impeccable/critique/`). Orden:
 
-1. **Portada:** el buscador (Asignatura, Ciudad y Barrio; el curso y lo demás, ya en `buscar.html`), con la fecha de apertura y «Avísame» debajo hasta que abrimos, la línea «¿Das clases? Date de alta» y tres puntos que llevan a su apartado (0 € de cuota · Resumen de cada clase · Corrector y plan gratis). A la derecha, el iPhone con la app, una sola ficha a su lado y «Pantallas de ejemplo».
-2. La franja de garantías (cuatro, quietas, en rejilla) y el aviso del lanzamiento.
-3. Los apartados, todos en el verde de marca, con su nombre en el índice fijo de arriba (sin números):
-   - **Cómo funciona:** 4 pasos.
-   - **Comprobados.**
-   - **Clases online.**
+1. **Portada:** el buscador (Asignatura, Ciudad y Barrio; el curso y lo demás, ya en `buscar.html`). Debajo, hasta que abrimos, una línea para cada público con su botón: familias sin sesión («Crea tu cuenta gratis y reserva desde el 3 de enero», `#lzFamilias`) y profes (fundador, `#lzProfesTxt`); las rellena el script con `LANZA`. Luego tres puntos que llevan a su apartado (0 € de cuota · Resumen de cada clase · Corrector y plan gratis). A la derecha, el iPhone con cuatro pantallas de ejemplo reales de la app (buscar cerca de casa, ficha con precio, primera clase y huecos, resumen de la clase, deberes corregidos con pista), sin opiniones ni cifras inventadas; en el móvil, sin la barra de pestañas dibujada.
+2. La franja de garantías (cuatro, quietas: comprobados, primera clase sin riesgo, cancelar gratis hasta 24 h y resumen) y el aviso del lanzamiento.
+3. Los apartados, con su nombre en el índice fijo de arriba (sin números; en el móvil no se muestra):
+   - **Cómo funciona:** 4 pasos con el número dentro del título; toda la tarjeta lleva a su enlace.
+   - **Clases online:** el portátil y cuatro líneas (sin tarjetas).
    - **Resumen.**
-   - **Precios.**
-   - **Para profes** (`#para-profes`, fuera del índice): precio, comisión 15 → 5 %, fundador (solo hasta abrir), todo incluido y el alta.
-   - **Gratis:** pestañas con el Corrector y el Plan de estudio (`#corrector`, `#plan`). La Ayuda entre clases es una línea «Pronto» (`#entre-clases`) hasta que exista de verdad.
-4. **Cierre:** una caja con los tres caminos (buscar profe, crear cuenta de familia y dar clases); hasta abrir dice desde cuándo se reserva.
+   - **Precios:** tres claves y el ejemplo de 18 € (sin comisión: a las familias, «el precio que ves es el que pagas»).
+   - **Comprobados** (va después de Precios).
+   - **Para profes** (`#para-profes`): cuánto le llega con 18 €/h (15,30 / 16,20 / 17,10 €), fundador (solo hasta abrir) y el alta. La comisión solo se explica aquí.
+   - **Gratis:** pestañas con el Corrector y el Plan de estudio (`#corrector`, `#plan`). El enlace antiguo `#entre-clases` abre el corrector (la Ayuda entre clases aún no existe).
+4. **Cierre:** la promesa en una frase y un camino para cada público (familias y profes); hasta abrir, a las familias les dice desde cuándo reservan.
 
-Reglas de la portada: sin etiquetas ni números encima de los títulos, sin halos, brillos ni luces que siguen al ratón, sin textos en degradado, sin cintas que se mueven solas y sin puntos que laten. Los botones son siempre verdes. El asistente («Con tus palabras») no enseña profes hasta saber la asignatura, no da porcentajes de encaje y, hasta abrir, cambia «Escribirle» por «Avísame». Los arreglos de la revisión y lo que quedó fuera están en `LEEME.md` → «Portada revisada».
+Reglas de la portada: sin etiquetas ni números encima de los títulos, sin halos, brillos ni luces que siguen al ratón, sin textos en degradado (tampoco en el tema negro ni en el «clasuno» grande del pie), sin cintas que se mueven solas, sin puntos que laten y sin rebotes. Iconos dibujados (SVG), no emojis. La primera clase se explica siempre igual: «gratis, con descuento o a prueba (si no encaja, te devolvemos el dinero)». Los botones son siempre verdes. El asistente («Con tus palabras») no enseña profes hasta saber la asignatura, no da porcentajes de encaje y, hasta abrir, cambia «Escribirle» por «Avísame». Los arreglos de la revisión y lo que quedó fuera están en `LEEME.md` → «Portada revisada».
+
 
 En el móvil, los 4 pasos y las funciones de la clase online van en fila y se pasan con el dedo.
 

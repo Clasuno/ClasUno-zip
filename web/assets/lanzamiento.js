@@ -39,7 +39,7 @@
 .franja-lz::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;opacity:.9;
   background:linear-gradient(90deg,transparent,#3DD598,transparent) no-repeat;background-size:30% 100%;animation:lzBarrido 7s var(--suave) infinite}
 @keyframes lzBarrido{from{background-position:-50% 0}to{background-position:150% 0}}
-.franja-lz .lz-txt .punto-vivo{flex:none;width:7px;height:7px;background:#3DD598;box-shadow:0 0 0 0 rgba(61,213,152,.5)}
+.franja-lz .lz-txt .punto-vivo{flex:none;width:7px;height:7px;background:#3DD598;box-shadow:none;animation:none}
 .franja-lz .lz-dias{font-family:var(--mono);font-weight:500;letter-spacing:-.02em;border:1px solid rgba(255,255,255,.1)}
 .franja-lz .envoltura>*{animation:lzFranja .7s var(--sal) both}
 .franja-lz .lz-acc{animation-delay:.12s}
