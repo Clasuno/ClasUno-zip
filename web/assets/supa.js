@@ -113,7 +113,7 @@ window.SUPA = (() => {
   function aGrupo(x) {
     if (!x || !x.id) return null;
     const g = { id: x.id, profe: x.profe || null, asig: asigDeNombre(x.asignatura) || 'mat', curso: x.curso, zona: zonaDeNombre(x.zona),
-      dia: x.dia, hora: x.hora, plazas: x.plazas, real: true,
+      dia: x.dia, hora: x.hora, cuando: x.cuando || '', plazas: x.plazas, real: true,
       // «ocupadas» son las plazas de los demás: si ya estás dentro, tu plaza se pinta aparte («tú»)
       ocupadas: Math.max(0, (Number(x.ocupadas) || 0) - (x.dentro ? 1 : 0)),
       privado: !!x.privado, mio: !!x.mio, dentro: !!x.dentro, codigo: x.codigo || null };
@@ -343,6 +343,8 @@ window.SUPA = (() => {
     if (error) throw new Error(errorBonito(error));
     return aGrupo(data);
   }
+  // Cuándo le viene bien al grupo («LXJ|tn», supabase/25-grupos-cuando-os-viene-bien.sql). Sin ese SQL, da error y la web lo manda al chat del grupo.
+  async function ponerCuandoGrupo(id, cuando) { const { error } = await sb.rpc('poner_cuando_grupo', { gid: id, p_cuando: cuando || '' }); if (error) throw new Error(errorBonito(error)); }
   async function grupoPorCodigo(c) { const { data, error } = await sb.rpc('grupo_por_codigo', { c }); return error ? null : aGrupo(data); }
   async function unirseConCodigo(c, alumno) { const { error } = await sb.rpc('unirse_con_codigo', { c, p_alumno: alumno || null }); if (error) throw new Error(errorBonito(error)); }
 
@@ -421,7 +423,7 @@ window.SUPA = (() => {
     if (error) throw new Error(errorBonito(error));
     if (!data) return null;
     const g = aGrupo(data) || { id: data.id, real: true, asig: asigDeNombre(data.asignatura) || 'mat', curso: data.curso, zona: zonaDeNombre(data.zona) || null,
-      dia: data.dia, hora: data.hora, plazas: data.plazas, ocupadas: Math.max(0, (Number(data.ocupadas) || 0) - (data.dentro ? 1 : 0)), privado: !!data.privado,
+      dia: data.dia, hora: data.hora, cuando: data.cuando || '', plazas: data.plazas, ocupadas: Math.max(0, (Number(data.ocupadas) || 0) - (data.dentro ? 1 : 0)), privado: !!data.privado,
       mio: !!data.mio, dentro: !!data.dentro, profe: null };
     return Object.assign(g, { codigo: data.codigo, creado: data.creado, gestiona: !!data.gestiona, yo: data.yo, profeInfo: data.profe_info || null,
       miembros: data.miembros || [], sesiones: data.sesiones || [] });
@@ -573,7 +575,7 @@ window.SUPA = (() => {
   return { sb, sesionLista, usuario: () => usuario, rol: rolActual, registrar, entrar, salir, recuperar, guardarPerfilProfe, miPerfilProfe, cambiarNombre, estadoPerfilProfe, sincronizarFavs, fav,
     pedirClase, misClases, proponerCambio, responderPropuesta, codigoInvitar, enlaceInvitar, misCupones, misInvitaciones, guardarPizarra, pizarraDe, ultimaPizarra, misPizarras, imagenesPizarra, cambiarClase, misInformes, enviarInforme, unirseGrupo, salirGrupo, proponerGrupo, crearGrupo, grupoPorCodigo, unirseConCodigo,
     misMarcadores, guardarMarcador, marcadorHecho, borrarMarcador,
-    grupoDetalle, mensajesGrupo, enviarGrupo, escucharGrupo, ajustarGrupo, nuevoEnlaceGrupo, borrarGrupo, marcarSesion, quitarSesion,
+    grupoDetalle, mensajesGrupo, enviarGrupo, escucharGrupo, ajustarGrupo, ponerCuandoGrupo, nuevoEnlaceGrupo, borrarGrupo, marcarSesion, quitarSesion,
     perfilAlumno, abrirChatFamilia, misResenas, resenar, guardarAjustes,
     cerrarClases, marcarLlegada, marcarHecha, misExamenes, guardarExamen, borrarExamen, misNotas, guardarNota, borrarNota,
     contarVisita, misEstadisticas, ponerCompleto, misAvisos, pedirAviso, quitarAviso, avisoVisto, FALTA_8, datosCuenta, correo, cambiarCorreo, cambiarClave, salirDeTodo, misDatos,

@@ -1755,3 +1755,30 @@ html.ligero .halo::before{animation:none;filter:blur(24px)}
   .pie li a{display:inline-flex;align-items:center;min-height:44px}
   .cab .logo,.pie .logo{min-height:44px;display:inline-flex;align-items:center}
 }
+
+/* Sin cuenta, la web es una vista previa: al ir a tratar con otras personas sale esto (comun.js → pideCuenta) */
+.dlg-cuenta{max-width:min(460px,calc(100vw - 32px))}
+.dlg-cuenta .dlg-cuerpo{padding:32px 28px 28px;text-align:center}
+.dlg-cuenta .dc-ico{width:56px;height:56px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;background:var(--butano-claro);color:var(--butano)}
+.dlg-cuenta .dc-ico svg{width:26px;height:26px}
+.dlg-cuenta h2{font-size:clamp(22px,2.4vw,27px);line-height:1.15;letter-spacing:-.025em;text-wrap:balance}
+.dlg-cuenta .suave{margin-top:10px;font-size:15px;line-height:1.5}
+.dlg-cuenta .dc-botones{display:grid;gap:10px;margin-top:22px}
+.dlg-cuenta .dc-botones .boton{width:100%;min-height:46px}
+
+/* Grupos: cuándo os viene bien (comun.js → selectorCuando). Una semana con los siete días y tres franjas; se marcan varios */
+.cuando-g{border:0;padding:0;margin:18px 0 0;min-width:0}
+.cuando-g legend{font-size:14px;font-weight:600;margin-bottom:8px;padding:0}
+.cuando-g legend .opcional{font-weight:500;color:var(--tinta-2);font-size:12.5px;margin-left:4px}
+.cg-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cg-dias button{min-height:44px;border-radius:var(--r-peq);border:1px solid var(--linea-2);background:var(--hoja);color:var(--tinta);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s,transform .2s var(--sal)}
+.cg-franjas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.cg-franjas button{min-height:52px;display:grid;gap:1px;place-content:center;border-radius:var(--r-peq);border:1px solid var(--linea-2);background:var(--hoja);color:var(--tinta);font:inherit;cursor:pointer;transition:background .2s,border-color .2s,transform .2s var(--sal)}
+.cg-franjas b{font-size:14px}.cg-franjas small{font-size:12px;color:var(--tinta-2)}
+.cg-dias button:hover,.cg-franjas button:hover{border-color:color-mix(in srgb,var(--butano) 45%,var(--linea-2))}
+.cg-dias button:active,.cg-franjas button:active{transform:scale(.96)}
+.cg-dias button[aria-pressed="true"],.cg-franjas button[aria-pressed="true"]{background:var(--butano);border-color:var(--butano);color:#fff}
+.cg-franjas button[aria-pressed="true"] small{color:color-mix(in srgb,#fff 80%,transparent)}
+.cuando-g button:disabled{opacity:.6;cursor:default}
+.cg-nota{margin-top:8px;font-size:13px;color:var(--tinta-2);line-height:1.45}
+.cg-nota b{color:var(--tinta);font-weight:600}

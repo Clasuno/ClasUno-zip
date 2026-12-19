@@ -208,7 +208,7 @@ window.PanelGrupo = (() => {
   const nombreProfe = () => (profeDe(G) || {}).nombre || (G.profeInfo || {}).nombre || '';
   const enlaceGrupo = () => urlWeb('grupos.html') +
     (G.privado && G.codigo ? '?invitacion=' + encodeURIComponent(G.codigo) : '?grupo=' + encodeURIComponent(G.id));
-  const cuando = () => (!G.dia || G.dia === 'Por decidir') ? 'Día por decidir' : G.dia + (G.hora && G.hora !== 'Por decidir' ? ' a las ' + G.hora : ' · hora por decidir');
+  const cuando = () => (!G.dia || G.dia === 'Por decidir') ? (U.cuandoGrupo(G.cuando) ? 'Les viene bien ' + U.cuandoGrupo(G.cuando) : 'Día y hora, con el profe') : G.dia + (G.hora && G.hora !== 'Por decidir' ? ' a las ' + G.hora : ' · hora por decidir');
 
   // Quién es cada autor del chat
   function etiquetaMiembro(m) { return m.alumno ? `Familia de ${m.alumno}` : (m.nombre ? m.nombre : 'Una familia'); }
@@ -242,6 +242,9 @@ window.PanelGrupo = (() => {
     const id = U.param('id');
     if (!id) return vacio('Falta el grupo', 'Abre tu grupo desde la página de Grupos de estudio.');
     real = D.modo === 'real' && !!window.SUPA;
+    // Un grupo por dentro (chat, calendario) es para quien está en él: sin cuenta, a entrar primero
+    if (window.SUPA) await SUPA.sesionLista;
+    if (U.vistaPrevia()) { location.href = 'entrar.html?volver=' + encodeURIComponent('grupo.html?id=' + id); return; }
     if (real) {
       await SUPA.sesionLista;
       if (!SUPA.usuario()) { location.href = 'entrar.html?volver=' + encodeURIComponent('grupo.html?id=' + id); return; }
@@ -351,7 +354,7 @@ window.PanelGrupo = (() => {
     const lista = proximas(6);
     const aviso = solo() ? avisoSolo()
       : !G.dia || G.dia === 'Por decidir'
-      ? `<p class="caja-aviso aviso-g">Aún no hay día fijo. ${G.gestiona ? 'Elígelo en <a href="#ajustes" data-pestana="ajustes">Ajustes</a> y saldrán aquí cada semana.' : 'Lo elige quien creó el grupo.'}</p>`
+      ? `<p class="caja-aviso aviso-g">Aún no hay día fijo: lo cerráis con el profe, según sus huecos.${U.cuandoGrupo(G.cuando) ? ` Os viene bien <b>${esc(U.cuandoGrupo(G.cuando))}</b>.` : ''} ${G.gestiona ? 'Cuando lo tengáis, ponlo en <a href="#ajustes" data-pestana="ajustes">Ajustes</a> y saldrán aquí las clases de cada semana.' : 'Lo pone quien creó el grupo.'}</p>`
       : !hayProfe() ? '<p class="caja-aviso aviso-g">Las clases empiezan cuando haya profe. Aquí ves cuándo serían.</p>' : '';
     return `<div class="vista-g">${aviso}<div class="cal-cont">
       <div class="hoja cal">
@@ -435,9 +438,10 @@ window.PanelGrupo = (() => {
         <div class="form-grid">
           <label class="campo"><span>Alumnos como mucho</span><select class="entrada" name="plazas" ${dis}>${[2, 3, 4].filter(x => x >= n).map(x => `<option value="${x}" ${x === G.plazas ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
           <span></span>
-          <label class="campo"><span>Día</span><select class="entrada" name="dia" ${dis}>${opc(DIAS, G.dia)}</select></label>
+          <label class="campo"><span>Día fijo <span class="opcional">cuando haya profe</span></span><select class="entrada" name="dia" ${dis}>${opc(DIAS, G.dia)}</select></label>
           <label class="campo"><span>Hora</span><select class="entrada" name="hora" ${dis}>${opc(HORAS, G.hora)}</select></label>
         </div>
+        ${!G.dia || G.dia === 'Por decidir' ? U.selectorCuando(G.cuando || '', 'cuando', dis) : ''}
         ${puede ? '<button class="boton" style="margin-top:18px;width:100%">Guardar cambios</button>' : ''}
       </form>
       <div style="display:grid;gap:18px">
@@ -552,9 +556,15 @@ window.PanelGrupo = (() => {
 
   async function guardarAjustes(f) {
     const a = { privado: f.privado.value === '1', plazas: Number(f.plazas.value), dia: f.dia.value, hora: f.hora.value };
-    const btn = f.querySelector('button'); btn.disabled = true;
+    if (f.cuando) a.cuando = f.cuando.value;
+    const btn = f.querySelector('button:not([type="button"])'); btn.disabled = true;
     try {
-      if (real) { await SUPA.ajustarGrupo(G.id, a); await recargarDetalle(); }
+      if (real) {
+        await SUPA.ajustarGrupo(G.id, a);
+        // Cuándo os viene bien (supabase/25). Sin ese SQL, no se guarda: se avisa y lo demás sí queda guardado
+        if (a.cuando != null && a.cuando !== (G.cuando || '')) { try { await SUPA.ponerCuandoGrupo(G.id, a.cuando); } catch (x) { U.tostada('Lo demás está guardado; lo de cuándo os viene bien, escríbelo en el chat'); } }
+        await recargarDetalle();
+      }
       else {
         Object.assign(G, a);
         const locales = leer('gruposCreados', []), i = locales.findIndex(x => x.id === G.id);

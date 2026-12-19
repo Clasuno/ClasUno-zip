@@ -526,6 +526,7 @@ D.listo.then(() => {
     })();
     zona.onclick = async e => {
       if (e.target.closest('#avisame')) {
+        if (U.vistaPrevia()) return U.pideCuenta('que te avisemos cuando tenga hueco');
         if (real) {
           if (!SUPA.usuario()) { location.href = 'entrar.html?alta=familia&volver=' + encodeURIComponent(location.pathname.split('/').pop() + location.search); return; }
           if (SUPA.rol() === 'profe') return U.tostada('Los avisos son para las familias');
@@ -705,7 +706,7 @@ D.listo.then(() => {
       hijo ? `Alumno: ${hijo.nombre}${hijo.curso ? ' · ' + hijo.curso : ''}` : '', nota ? `Mensaje: ${nota}` : ''].filter(Boolean).join('\n');
     if (p.real && window.SUPA) {
       const u = SUPA.usuario();
-      if (!u) { try { localStorage.setItem('reservaPendiente', JSON.stringify({ id: p.id, asig: asigRes, tipo, dur, hueco, modalidad, sitio, sitioTxt: sitioEscrito(), nota: $('#notaSol').value, t: Date.now() })); } catch (e) {} location.href = 'entrar.html?alta=familia&volver=' + encodeURIComponent(location.pathname.split('/').pop() + location.search); return; }
+      if (!u) { try { localStorage.setItem('reservaPendiente', JSON.stringify({ id: p.id, asig: asigRes, tipo, dur, hueco, modalidad, sitio, sitioTxt: sitioEscrito(), nota: $('#notaSol').value, t: Date.now() })); } catch (e) {} return U.pideCuenta('pedir la clase', location.pathname.split('/').pop() + location.search); }
       if (SUPA.rol() === 'profe') return U.tostada('Las clases las piden las familias desde su cuenta');
       const btn = $('#pedir'); btn.disabled = true; btn.textContent = 'Enviando…';
       try { await SUPA.pedirClase({ teacherId: p.id, tipo, empieza: fecha.toISOString(), minutos, alumno, modalidad, lugar, asignatura, cuponId: cuponVale() ? cupon.id : undefined }); }

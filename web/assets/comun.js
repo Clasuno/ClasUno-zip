@@ -345,6 +345,74 @@
     w.focus();
   });
 
+  // ---------- Grupos: cuándo os viene bien (varios días y franjas; el día fijo se pone cuando hay profe) ----------
+  // Formato corto «LXJ|tn»: días L M X J V S D, barra, franjas m (mañana) t (tarde) n (última hora). Vacío = lo decidís con el profe.
+  const DIAS_G = [['L', 'lunes', 'Lun'], ['M', 'martes', 'Mar'], ['X', 'miércoles', 'Mié'], ['J', 'jueves', 'Jue'], ['V', 'viernes', 'Vie'], ['S', 'sábado', 'Sáb'], ['D', 'domingo', 'Dom']];
+  const FRANJAS_G = [['m', 'Mañana', '9 a 14 h', 'por la mañana'], ['t', 'Tarde', '16 a 20 h', 'por la tarde'], ['n', 'Última hora', '20 a 22 h', 'a última hora']];
+  const leerCuando = c => { const [d = '', f = ''] = String(c || '').split('|'); return { d: DIAS_G.map(x => x[0]).filter(x => d.includes(x)), f: FRANJAS_G.map(x => x[0]).filter(x => f.includes(x)) }; };
+  function cuandoGrupo(c) {
+    const { d, f } = leerCuando(c); if (!d.length && !f.length) return '';
+    const y = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l[0] || '';
+    const dTxt = d.length === 7 ? 'cualquier día' : d.join('') === 'LMXJV' ? 'entre semana' : d.join('') === 'SD' ? 'el fin de semana' : y(d.map(x => DIAS_G.find(z => z[0] === x)[1]));
+    const fTxt = f.length === 3 ? '' : y(f.map(x => FRANJAS_G.find(z => z[0] === x)[3]));
+    return [dTxt, fTxt].filter(Boolean).join(', ');
+  }
+  // El selector: una fila con los siete días (como una semana del calendario) y las tres franjas. Se pueden marcar varios.
+  function selectorCuando(valor, nombre = 'cuando', dis = '') {
+    const { d, f } = leerCuando(valor);
+    return `<fieldset class="cuando-g" data-cuando-g ${dis}>
+      <legend>¿Cuándo os viene bien? <span class="opcional">opcional · puedes marcar varios</span></legend>
+      <div class="cg-dias" role="group" aria-label="Días que os vienen bien">${DIAS_G.map(([k, n, c]) => `<button type="button" data-cg-d="${k}" aria-pressed="${d.includes(k)}" aria-label="${n}" ${dis}><span aria-hidden="true">${c}</span></button>`).join('')}</div>
+      <div class="cg-franjas" role="group" aria-label="Franjas que os vienen bien">${FRANJAS_G.map(([k, n, h]) => `<button type="button" data-cg-f="${k}" aria-pressed="${f.includes(k)}" ${dis}><b>${n}</b><small>${h}</small></button>`).join('')}</div>
+      <input type="hidden" name="${nombre}" value="${esc(valor || '')}">
+      <p class="cg-nota" aria-live="polite">${notaCuando(valor)}</p></fieldset>`;
+  }
+  const notaCuando = v => cuandoGrupo(v) ? `Os viene bien <b>${esc(cuandoGrupo(v))}</b>. El día y la hora exactos, con el profe, según sus huecos.` : 'Sin marcar nada, lo decidís con el profe, según sus huecos.';
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-cg-d],[data-cg-f]'), fs = b && b.closest('[data-cuando-g]'); if (!fs || b.disabled) return;
+    b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+    const on = s => [...fs.querySelectorAll(s + '[aria-pressed="true"]')].map(x => x.dataset.cgD || x.dataset.cgF).join('');
+    const d = on('[data-cg-d]'), f = on('[data-cg-f]'), v = d || f ? d + '|' + f : '';
+    const inp = fs.querySelector('input[type="hidden"]'); inp.value = v; fs.querySelector('.cg-nota').innerHTML = notaCuando(v);
+    inp.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+
+  // ---------- Sin cuenta, la web es una vista previa ----------
+  // Se puede mirar todo (profes, grupos, precios, herramientas), pero lo que es tratar con otras personas
+  // (pedir clase, escribir a un profe, crear un grupo o unirse, pedir aviso de hueco) pide crear la cuenta antes.
+  // En la maqueta (localhost o ?demo=1) no se pide: es para enseñar la web con datos de ejemplo.
+  const conCuenta = () => !!(window.SUPA && SUPA.usuario && SUPA.usuario()) || !!(sesion() && sesion().real);
+  const vistaPrevia = () => !window.MAQUETA && !conCuenta();
+  function pideCuenta(que, volver) {
+    const vuelta = encodeURIComponent(volver || (location.pathname.split('/').pop() || 'index.html') + location.search + location.hash);
+    let d = document.getElementById('dlgCuenta');
+    if (!d) { d = document.createElement('dialog'); d.id = 'dlgCuenta'; d.className = 'dlg-cuenta'; d.setAttribute('aria-labelledby', 'dlgCuentaTit'); document.body.append(d); }
+    d.innerHTML = `<button class="dlg-cerrar" type="button" aria-label="Cerrar" data-cerrar-cuenta>×</button><div class="dlg-cuerpo">
+      <span class="dc-ico" aria-hidden="true">${icono('persona', '')}</span>
+      <h2 id="dlgCuentaTit">Para ${esc(que || 'seguir')}, crea tu cuenta.</h2>
+      <p class="suave">Es gratis y se hace en un minuto. Sin cuenta puedes ver profes, grupos y precios; para hablar con profes y otras familias, hace falta entrar.</p>
+      <p class="dc-botones"><a class="boton" href="entrar.html?alta=familia&volver=${vuelta}">Crear cuenta gratis</a><a class="boton sec" href="entrar.html?volver=${vuelta}">Ya tengo cuenta</a></p></div>`;
+    d.querySelector('[data-cerrar-cuenta]').onclick = () => d.close();
+    d.onclick = e => { if (e.target === d) d.close(); };
+    if (!d.open) d.showModal();
+    return true;
+  }
+  // Enlaces y botones que necesitan cuenta: los chats (…chat=…), los grupos por dentro (grupo.html) y lo marcado con data-con-cuenta="qué es"
+  const QUE_CUENTA = a => a.dataset.conCuenta || (/chat=/.test(a.getAttribute('href') || '') ? 'escribir a un profe' : /grupo\.html/.test(a.getAttribute('href') || '') ? 'entrar en un grupo' : 'seguir');
+  document.addEventListener('click', e => {
+    if (!vistaPrevia()) return;
+    const a = e.target.closest('[data-con-cuenta],a[href*="chat="],a[href^="grupo.html"]');
+    if (!a || a.closest('.iphone,.portatil,[aria-hidden="true"]') || a.disabled) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    pideCuenta(QUE_CUENTA(a));
+  }, true);
+  document.addEventListener('submit', e => {
+    const f = e.target.closest('form[data-con-cuenta]');
+    if (!f || !vistaPrevia()) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    pideCuenta(f.dataset.conCuenta);
+  }, true);
+
   // Los chats son entre familias y profes: con cuenta de profe no se escribe a otro profe.
   // Los botones «Escribir a…» (panel.html?chat=…) se ocultan con CSS (html[data-cuenta="profe"]); esto cubre cualquier enlace que quede.
   // La base de datos tampoco lo deja (supabase/18-profes-no-se-escriben.sql).
@@ -765,7 +833,7 @@
   // Teléfonos y correos en un mensaje (también «arroba» y «punto»): por los chats no se comparten contactos (panel.html y grupo.html)
   const RE_TEL = /(?:(?:\+|00)\s*34[\s.-]*|\b34[\s.-]?|(^|\D))[6789](?:[\s.-]?\d){8}(?!\d)/g;
   const RE_MAIL = /[\w.+-]+\s*(?:@|\(?\barroba\b\)?)\s*[\w-]+(?:\s*(?:\.|\bpunto\b)\s*[a-z]{2,})+/gi;
-  window.U = { icoCorazon, textoFav, falloCarga, icono, iconoAsig, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), cajaOtraCuenta, RE_TEL, RE_MAIL, avisos: ponerAvisos };
+  window.U = { conCuenta, vistaPrevia, pideCuenta, cuandoGrupo, selectorCuando, icoCorazon, textoFav, falloCarga, icono, iconoAsig, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), cajaOtraCuenta, RE_TEL, RE_MAIL, avisos: ponerAvisos };
 
   // Llega alguien con el enlace para invitar de otra familia (?ref=…, lo guarda supa.js y va con el alta): bienvenida, una vez
   try {
