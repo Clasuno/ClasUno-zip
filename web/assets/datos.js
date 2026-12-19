@@ -206,7 +206,7 @@ window.D = (() => {
        grupos: false, responde: '1 h', idiomas: ['Español'], ...extra });
 
   const PROFES = [
-    P('laura', 'Laura Méndez', 'Grado en Matemáticas · UAM', ['mat', 'fyq'], ['ESO', 'Bachillerato'], 'ambas', 'chamberi', 18, 4.9, 240,
+    P('laura', 'Laura Martín', 'Grado en Matemáticas · UAM', ['mat', 'fyq'], ['ESO', 'Bachillerato'], 'ambas', 'chamberi', 18, 4.9, 240,
       { grupos: true, corta: 'Matemáticas y física con ejercicios graduados y seguimiento tema a tema.',
         bio: 'Graduada en Matemáticas, llevo seis años dando refuerzo de ESO y Bachillerato. Empiezo cada tema desde lo básico, resolvemos ejercicios juntos y dejo tareas cortas para el día siguiente. También preparo la PAU (antes EBAU) con exámenes de años anteriores.',
         resenas: [['Marta G.', 5, 'Mi hijo ha pasado de suspender a sacar notable en un trimestre.'], ['Javier P.', 5, 'Puntual, clara y muy paciente.'], ['Lucía R.', 4, 'Muy buena, echo en falta más horas por la tarde.']] }),

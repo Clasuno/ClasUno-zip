@@ -53,6 +53,7 @@ main{overflow-x:clip}
 .compartir-ficha{border:0;background:transparent;color:var(--tinta-2);font:inherit;font-size:14px;padding:2px 0;display:inline-flex;align-items:center;gap:6px;cursor:pointer;justify-self:start}
 .compartir-ficha:hover{color:var(--tinta)}
 .caja-precio .fav-g{flex:none!important;width:46px;padding:0;font-size:20px}
+.caja-precio .fav-g .ico-fav{width:20px;height:20px}
 .caja-precio .fav-g[aria-pressed="true"]{color:var(--corazon);animation:latido .45s var(--rebote)}
 @keyframes latido{50%{transform:scale(1.25)}}
 .caja-precio small{color:var(--tinta-2);font-size:12.5px;line-height:1.4}
@@ -304,7 +305,7 @@ D.listo.then(() => {
           ${pr.titulo ? `<p class="primera-caja"><span aria-hidden="true">${U.icono(pr.tipo === 'prueba' ? 'prueba' : 'regalo', 'ico-txt ico-primera')}</span><span>${pr.titulo}<small>${pr.tipo === 'prueba' ? 'Si no encaja y avisas en 24 h, no la pagas' : 'Con familias nuevas · 60 min'}</small></span></p>` : ''}
           ${cuentaProfe ? `<p class="nota-profe-cuenta">${notaProfe}</p>` : `<a class="boton iman" href="#pedir-clase">${cerrado ? 'Ver cuándo reservar' : p.completo ? 'Ver disponibilidad' : 'Pedir clase'}</a>`}
           <div class="acciones">
-            <button class="boton sec fav-g" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="Guardar en favoritos">${fav ? '♥' : '♡'}</button>
+            <button class="boton sec fav-g" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="Guardar en favoritos">${U.icoCorazon(fav)}</button>
             <a class="boton sec" href="panel.html?chat=${p.id}">Escribir a ${nom}</a>
           </div>
           ${cuentaProfe ? '' : `<small>No se cobra nada hasta que ${nom} acepta.</small>`}

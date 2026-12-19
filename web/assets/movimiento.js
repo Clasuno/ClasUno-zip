@@ -93,13 +93,20 @@
       if (vs.length < 2 || quieto) return;
       let i = Math.max(0, vs.findIndex(v => v.classList.contains('activa')));
       ioMovil.observe(m);
-      setInterval(() => {
-        // Quieto si no se ve, si la pestaña está escondida o mientras el ratón está encima (para poder leerlo)
-        if (!m.dataset.seVe || document.hidden || m.matches(':hover')) return;
+      const mostrar = n => {
+        if (n === i) return;
         const sale = vs[i]; sale.classList.remove('activa'); sale.classList.add('sale'); setTimeout(() => sale.classList.remove('sale'), 900);
-        i = (i + 1) % vs.length; vs[i].classList.add('activa');
+        i = n; vs[i].classList.add('activa');
         const p = +vs[i].dataset.pestana; if (p >= 0) pestanas.forEach((s, k) => s.classList.toggle('on', k === p)); // la pestaña de abajo sigue a la pantalla
         m.dispatchEvent(new CustomEvent('pantalla', { detail: i })); // para quien enseñe en qué pantalla va (puntos de la portada)
+      };
+      // Tocarlo (o hacer clic) lo para y lo vuelve a poner en marcha; elegir una pantalla desde fuera (evento «ir») lo deja parado en ella
+      m.addEventListener('click', () => m.toggleAttribute('data-parado'));
+      m.addEventListener('ir', e => { m.setAttribute('data-parado', ''); mostrar(e.detail); });
+      setInterval(() => {
+        // Quieto si no se ve, si la pestaña está escondida, si está parado o mientras el ratón o el foco están encima (para poder leerlo)
+        if (!m.dataset.seVe || document.hidden || m.hasAttribute('data-parado') || m.matches(':hover, :focus-within')) return;
+        mostrar((i + 1) % vs.length);
       }, +m.dataset.pasa || 4200);
     });
   }

@@ -87,7 +87,7 @@
       ${enlacesNav()}
       <button class="tema-btn" type="button" aria-label="Cambiar entre tema claro y oscuro"><svg class="ico-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="ico-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
       ${darClases}
-      <a class="boton peq boton-entrar" href="${sesion() ? 'panel.html' : 'entrar.html'}">${sesion() ? 'Mi panel' : 'Entrar'}</a>
+      <a class="boton sec peq boton-entrar" href="${sesion() ? 'panel.html' : 'entrar.html'}">${sesion() ? 'Mi panel' : 'Entrar'}</a>
     </nav></div>`;
   document.body.prepend(cab);
   // Enlace «Saltar al contenido»: solo se ve al llegar con el tabulador (teclado y lectores de pantalla)
@@ -116,11 +116,11 @@
   pie.innerHTML = `<div class="envoltura">
     <div class="cols">
       <div class="pila"><a class="logo" href="index.html" aria-label="ClasUno, inicio">${iconoMarca()}${LOGO}</a>
-        <p class="suave">Clases particulares en tu barrio. Profes comprobados uno a uno por videollamada. Sin cuotas.</p></div>
+        <p class="suave">Clases particulares en tu barrio, en toda España. Profes comprobados uno a uno por videollamada. Sin cuotas.</p></div>
       <div><h4>Familias</h4><ul><li><a href="buscar.html">Buscar profe</a></li><li><a href="grupos.html">Grupos de estudio</a></li><li><a href="kids.html">ClasUno Kids (Primaria)</a></li><li><a href="como-se-paga.html">Cómo se paga</a></li><li><a href="entrar.html?alta=familia">Crear cuenta</a></li><li><a href="panel.html#profes">Mi panel</a></li></ul></div>
       <div><h4>Gratis</h4><ul><li><a href="deberes.html">Corregir deberes</a></li><li><a href="index.html#plan">Plan de estudio</a></li><li><a href="juegos.html">Juegos de Uno</a></li></ul></div>
-      <div><h4>Profes</h4><ul><li><a href="dar-clases.html">Dar clases</a></li><li><a href="kids.html#jovenes">Dar clases Kids</a></li><li><a href="alta-profe.html">Crear perfil</a></li><li><a href="panel.html?rol=profe">Panel de profe</a></li></ul></div>
-      <div><h4>Ayuda</h4><ul><li><a href="ayuda.html">Preguntas frecuentes</a></li><li><a href="ayuda.html#seguridad">Seguridad</a></li><li><a href="lanzamiento.html">Lanzamiento</a></li><li><a href="legal.html">Aviso legal y privacidad</a></li><li><a href="legal.html#cookies">Cookies</a></li></ul></div>
+      <div><h4>Profes</h4><ul><li><a href="dar-clases.html">Dar clases</a></li><li><a href="kids.html#jovenes">Dar clases Kids</a></li><li><a href="alta-profe.html">Date de alta</a></li><li><a href="panel.html?rol=profe">Panel de profe</a></li></ul></div>
+      <div><h4>Ayuda</h4><ul><li><a href="ayuda.html">Preguntas frecuentes</a></li><li><a href="ayuda.html#seguridad">Seguridad</a></li><li><a href="lanzamiento.html">Lanzamiento</a></li><li><a href="legal.html">Aviso legal y privacidad</a></li><li><a href="legal.html#cookies">Cookies</a></li><li><a href="mailto:gestion@clasuno.com">gestion@clasuno.com</a></li></ul></div>
     </div>
     <div class="base"><span>© 2026 · Madrid</span><span class="mono"></span></div></div>`;
   document.body.append(pie);
@@ -299,7 +299,7 @@
         <p class="acciones-tarjeta">
           <a class="boton peq tp-ver" href="profe.html?id=${p.id}">Ver perfil ${icono('flecha')}</a>
           <a class="boton sec peq" href="panel.html?chat=${p.id}">${icono('mensajes')} Escribir a ${p.nombre.split(' ')[0]}</a>
-          <button class="boton sec peq" type="button" data-fav="${p.id}" data-fav-txt aria-pressed="${fav}">${fav ? '♥ Guardado' : '♡ Guardar'}</button>
+          <button class="boton sec peq" type="button" data-fav="${p.id}" data-fav-txt aria-pressed="${fav}">${textoFav(fav)}</button>
           ${comparar ? `<label class="tp-comparar"><input type="checkbox" data-comparar="${p.id}"> Comparar</label>` : ''}
         </p>
       </div>
@@ -363,7 +363,7 @@
     // Todos los botones de ese profe en la página (corazón y botón «Guardar») a la vez
     document.querySelectorAll(`[data-fav="${b.dataset.fav}"]`).forEach(x => {
       x.setAttribute('aria-pressed', on);
-      x.textContent = x.hasAttribute('data-fav-txt') ? (on ? '♥ Guardado' : '♡ Guardar') : (on ? '♥' : '♡');
+      x.innerHTML = x.hasAttribute('data-fav-txt') ? textoFav(on) : icoCorazon(on);
     });
     b.animate([{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 350, easing: 'cubic-bezier(.3,1.6,.5,1)' });
     tostada(on ? 'Guardado en Mi panel › Mis profes' : 'Quitado de tus profes guardados');
@@ -530,7 +530,7 @@
     }).join('')}</div>`;
     // Arriba a la derecha: avisos y tu foto (con cuenta) o «Entrar»
     accionesApp.innerHTML = !s
-      ? `<a class="boton peq" href="entrar.html">Entrar</a>`
+      ? `<a class="boton sec peq" href="entrar.html">Entrar</a>`
       : `<a class="campana-app" href="${t === 'profe' ? 'panel.html#solicitudes' : 'panel.html#mensajes'}" aria-label="${avisos.mensajes + avisos.solicitudes ? `Avisos: ${avisos.mensajes + avisos.solicitudes} sin ver` : 'Avisos'}">${ico(ICO.campana)}${avisos.mensajes + avisos.solicitudes ? '<i class="punto-campana"></i>' : ''}</a>
          <a class="cuenta-app" href="${t === 'profe' ? 'panel.html#perfil' : 'panel.html#ajustes'}" aria-label="${t === 'profe' ? 'Mi perfil' : 'Mi cuenta'}">${avatarHtml(s, 'ava-app')}</a>`;
   }
@@ -718,6 +718,9 @@
   // Verificación de profes (mientras no haya un sistema automático): el profe manda la documentación a este correo
   // y el equipo lo marca a mano en admin.html («Certificado visto» y «Aprobar y publicar»). El DNI no se manda: se enseña en la videollamada.
   const CORREO_GESTION = 'gestion@clasuno.com';
+  // Corazón de «Guardar» dibujado (SVG), lleno si está guardado; estilo en estilo.css → .ico-fav
+  function icoCorazon(on) { return `<svg class="ico-fav${on ? ' lleno' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.6-7.5 10-7.5 10z"/></svg>`; }
+  function textoFav(on) { return `${icoCorazon(on)}${on ? 'Guardado' : 'Guardar'}`; }
   const correoVerificacion = ({ nombre = '', email = '' } = {}) => 'mailto:' + CORREO_GESTION + '?subject=' + encodeURIComponent('Verificación de profe' + (nombre ? ' · ' + nombre : '')) + '&body=' + encodeURIComponent(
     `Hola:\n\nSoy ${nombre || '(tu nombre)'} y me he dado de alta como profe en ClasUno${email ? ' con el correo ' + email : ''}.\n\nAdjunto para la verificación:\n` +
     '1. El certificado negativo de delitos de naturaleza sexual (el PDF de la sede del Ministerio de Justicia, de los últimos 12 meses).\n' +
@@ -762,7 +765,7 @@
   // Teléfonos y correos en un mensaje (también «arroba» y «punto»): por los chats no se comparten contactos (panel.html y grupo.html)
   const RE_TEL = /(?:(?:\+|00)\s*34[\s.-]*|\b34[\s.-]?|(^|\D))[6789](?:[\s.-]?\d){8}(?!\d)/g;
   const RE_MAIL = /[\w.+-]+\s*(?:@|\(?\barroba\b\)?)\s*[\w-]+(?:\s*(?:\.|\bpunto\b)\s*[a-z]{2,})+/gi;
-  window.U = { falloCarga, icono, iconoAsig, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), cajaOtraCuenta, RE_TEL, RE_MAIL, avisos: ponerAvisos };
+  window.U = { icoCorazon, textoFav, falloCarga, icono, iconoAsig, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), cajaOtraCuenta, RE_TEL, RE_MAIL, avisos: ponerAvisos };
 
   // Llega alguien con el enlace para invitar de otra familia (?ref=…, lo guarda supa.js y va con el alta): bienvenida, una vez
   try {

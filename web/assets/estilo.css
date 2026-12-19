@@ -1743,3 +1743,15 @@ html.ligero .halo::before{animation:none;filter:blur(24px)}
 .otra-cuenta p{margin:0;font-size:15px;line-height:1.5;color:var(--tinta-2)}
 .otra-cuenta p b{color:var(--tinta)}
 .otra-cuenta-botones{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px!important}
+
+/* Cuarta revisión de la portada (19-dic-2026) */
+/* Corazón de «Guardar» dibujado (comun.js → icoCorazon) */
+.ico-fav{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.ico-fav.lleno{fill:currentColor}
+/* Pie: sin palabras sueltas y, en el móvil, enlaces y logo con zona de toque de 44 px */
+.pie p{text-wrap:pretty}
+@media (max-width:760px){
+  .pie li{margin:0}
+  .pie li a{display:inline-flex;align-items:center;min-height:44px}
+  .cab .logo,.pie .logo{min-height:44px;display:inline-flex;align-items:center}
+}

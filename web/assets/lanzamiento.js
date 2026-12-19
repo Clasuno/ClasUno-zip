@@ -47,6 +47,7 @@
 .franja-lz .lz-boton:hover span{transform:translateX(3px)}
 @keyframes lzFranja{from{opacity:0;transform:translateY(-6px)}}
 .franja-lz .lz-cerrar{animation:none}
+@media (max-width:760px){.franja-lz .lz-cerrar{min-width:44px;min-height:44px;margin-block:-8px}}
 
 .dlg-lanza .lz-elegir>*,.dlg-lanza .lanza-form>*,.dlg-lanza .lanza-hecho>:not(.sello-ok){animation:lzSube .6s var(--sal) both}
 .dlg-lanza .dlg-cuerpo>:nth-child(2){animation-delay:.04s}.dlg-lanza .dlg-cuerpo>:nth-child(3){animation-delay:.08s}
@@ -262,6 +263,8 @@
   function pintarFranja() {
     if (L.abierto() || SIN_FRANJA.includes(pagina)) { if (franja) franja.remove(); return; }
     try { if (sessionStorage.getItem('franja-fuera')) return; } catch (e) {}
+    // La portada ya lo dice debajo del buscador y en la cuenta atrás: ahí no hace falta la franja (<body data-sin-franja>)
+    if (document.body.hasAttribute('data-sin-franja')) return;
     const s = ses(), dias = L.dias();
     const cuando = dias <= 1 ? (dias === 1 ? 'mañana' : 'hoy') : `en ${dias} días`;
     // Altas de profes: «mañana a las 12:00» o «el 2 de diciembre a las 12:00»
@@ -281,7 +284,7 @@
     } else {
       const apuntado = leer('clasuno-apuntado');
       msg = `<b>Abrimos ${fechaLz}</b><span class="lz-largo"> · ${L.altasAbiertas() ? 'los profes ya se están dando de alta' : `altas de profes ${altasTxt}`}</span>`;
-      acciones = `<a class="lz-boton" href="alta-profe.html">Soy profe ${flecha}</a>${apuntado ? '<a class="lz-boton lz-sec" href="lanzamiento.html">✓ En la lista</a>' : '<button class="lz-boton lz-sec" type="button" data-apuntarme data-elegir data-origen="franja">Avísame</button>'}`;
+      acciones = `<a class="lz-boton" href="alta-profe.html">Date de alta ${flecha}</a>${apuntado ? '<a class="lz-boton lz-sec" href="lanzamiento.html">✓ En la lista</a>' : '<button class="lz-boton lz-sec" type="button" data-apuntarme data-elegir data-origen="franja">Avísame</button>'}`;
     }
     if (!franja) {
       franja = document.createElement('div'); franja.className = 'franja-lz'; franja.setAttribute('role', 'region'); franja.setAttribute('aria-label', 'Lanzamiento');
