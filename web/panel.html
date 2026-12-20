@@ -964,6 +964,73 @@ button.fila-ev-abrir:hover,a.fila-ev-abrir:hover{background:color-mix(in srgb,va
 @container vista (max-width:860px){.inicio-f,.cal-p{grid-template-columns:1fr}}
 @media (max-width:760px){.semana{grid-template-columns:1fr;gap:6px}.dia-sem{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px 10px}.dia-sem p{width:64px;flex:none}.dia-sem .ev{flex:1;min-width:140px}.hero-clase{flex-direction:column;align-items:flex-start;padding:22px}}
 
+/* ---------- Inicio en el móvil, como una app (21-dic-2026) ----------
+   Sin colores nuevos: arriba la próxima clase como un widget y los cuatro accesos en fila con icono; «Hoy» y «Los próximos 7 días»
+   en una sola caja con filas separadas por una línea (como los ajustes del iPhone); los profes, en círculos que se deslizan; títulos más cortos. */
+.acceso .acc-ico{display:none}
+@media (max-width:760px){
+  .saludo-app{margin-bottom:20px}
+  .inicio-f{gap:10px;margin-bottom:18px}
+  .hero-clase{flex-direction:row;align-items:flex-start;padding:18px;gap:16px;border-radius:24px}
+  .hero-clase .fecha.grande{min-width:62px}
+  .hero-clase .fecha.grande b{font-size:30px}
+  .hero-clase h2{font-size:21px;margin:4px 0}
+  .hero-clase .suave{font-size:14.5px;line-height:1.4}
+  /* Fecha a la izquierda; los dos botones, debajo y a lo ancho */
+  .hero-clase:has(>.fecha){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr auto;align-items:start;gap:0 16px}
+  .hero-clase:has(>.fecha)>div:last-child{display:contents}
+  .hero-clase:has(>.fecha)>.fecha{grid-row:1/4}
+  .hero-clase:has(>.fecha)>div>*{grid-column:2}
+  .hero-clase:has(>.fecha) .acciones-hero{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;margin-top:14px}
+  .hero-clase .acciones-hero{margin-top:12px}
+  .hero-clase .acciones-hero .boton{justify-content:center;text-align:center}
+  .accesos{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .acceso{padding:12px 2px 11px;align-items:center;justify-content:flex-start;text-align:center;gap:3px;border-radius:20px}
+  .acceso::after{display:none}
+  .acceso .acc-ico{display:grid;place-items:center;width:42px;height:42px;margin-bottom:5px;border-radius:14px;background:var(--butano-claro);color:var(--butano);transition:transform .35s var(--rebote)}
+  .acceso .acc-ico .ico-hoy{width:22px;height:22px}
+  .acceso:active .acc-ico{transform:scale(.92)}
+  .acceso b{font-size:20px;font-family:inherit;font-weight:700;letter-spacing:-.02em}
+  .acceso>span{font-size:11px;line-height:1.2;letter-spacing:-.01em;color:var(--tinta-2);hyphens:auto}
+  .cab-seccion{margin:32px 0 10px;align-items:center}
+  .cab-seccion h2,.hoy-tit,.lz-lista .ini-tit h2{font-size:22px;letter-spacing:-.03em;line-height:1.15}
+  .hoy-tit{margin:28px 0 10px}
+  .lz-lista{margin-top:14px}
+  /* Una caja con filas: «Hoy» */
+  .hoy-lista{gap:0;margin-bottom:8px;border:1px solid var(--linea);border-radius:22px;background:var(--hoja);box-shadow:var(--sombra);overflow:hidden}
+  :root .hoy-lista>*{border:0;border-radius:0;background:transparent;box-shadow:none}
+  :root .hoy-lista>*+*{border-top:1px solid var(--linea)}
+  .hoy-lista>.hoy-c,.hoy-lista>.hoy-c.blanca{padding:13px 16px;font-size:16px;background:transparent}
+  .hoy-lista>button:active,.hoy-lista>a:active{background:var(--hoja-2)}
+  .hoy-c .ico-hoy{width:38px;height:38px;padding:8px;border-radius:11px}
+  /* Una caja con filas: «Los próximos 7 días» */
+  .semana{gap:0;border:1px solid var(--linea);border-radius:22px;background:var(--hoja);box-shadow:var(--sombra);overflow:hidden}
+  .dia-sem{border:0;border-radius:0;background:transparent;box-shadow:none;padding:9px 14px;min-height:46px}
+  .dia-sem+.dia-sem{border-top:1px solid var(--linea)}
+  .dia-sem.hoy{border-color:var(--linea);background:color-mix(in srgb,var(--butano) 7%,var(--hoja));box-shadow:none}
+  .dia-sem.hoy p b{color:var(--butano)}
+  /* Tus profes: en círculos, como los contactos */
+  .fila-profes{gap:6px;padding:4px 0 6px;scrollbar-width:none}
+  .fila-profes::-webkit-scrollbar{display:none}
+  :root .fila-profes .chip-profe{flex-direction:column;align-items:center;text-align:center;gap:7px;width:86px;min-width:86px;padding:0;border:0;background:none;box-shadow:none}
+  .fila-profes .chip-profe:hover{transform:none}
+  .fila-profes .chip-profe:active{transform:scale(.95)}
+  .fila-profes .chip-profe .cara{width:64px;height:64px;font-size:21px;box-shadow:0 0 0 2px var(--papel),0 0 0 3.5px color-mix(in srgb,var(--butano) 45%,transparent)}
+  .fila-profes .chip-profe .mas-icono{width:64px;height:64px;font-size:24px}
+  .fila-profes .chip-profe b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;font-weight:600;line-height:1.25}
+  .fila-profes .chip-profe small{font-size:11.5px;line-height:1.25}
+  /* Inicio del profe: las mismas cajas con filas y los mismos títulos */
+  .ini-tit h2{font-size:22px;letter-spacing:-.03em;line-height:1.15}
+  .ini-lista{padding:0 16px;border:1px solid var(--linea);border-radius:22px;background:var(--hoja);box-shadow:var(--sombra)}
+  .ini-lista li{padding:12px 0}
+  .ini-lista li:last-child{border-bottom:0}
+  .ini-vacio{padding:14px 16px;border:1px solid var(--linea);border-radius:22px;background:var(--hoja)}
+  .ini-lista+.ini-vacio{padding:10px 4px 0;border:0;background:none}
+  .ini-datos{gap:10px}
+  .ini-datos div{padding:14px 16px;border-radius:20px;background:var(--hoja);box-shadow:var(--sombra)}
+  .ini-datos dd{font-size:24px}
+}
+
 /* ---------- Asistente (seguimiento) ---------- */
 .punto-ia{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--butano);box-shadow:0 0 0 0 var(--brillo);margin-right:8px;vertical-align:middle;animation:late-punto 2.4s ease-out infinite}
 .aviso-ia{padding:20px 22px;margin:4px 0 22px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;border-color:color-mix(in srgb,var(--butano) 35%,var(--linea));background:linear-gradient(110deg,var(--butano-claro),var(--hoja) 70%)}
@@ -2309,6 +2376,15 @@ D.listo.then(async () => {
   document.addEventListener('focusin', e => { const g = e.target.closest?.('.prog-c .pt'); if (g) verPunto(g); });
   document.addEventListener('focusout', e => { const g = e.target.closest?.('.prog-c .pt'); if (g) quitarPunto(g); });
 
+  // Iconos de los cuatro accesos del Inicio (solo se ven en el móvil)
+  const ICO_ACCESO = {
+    calendario: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    mensajes: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/>',
+    profes: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+    grupos: '<circle cx="9" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M3 19.5a6 6 0 0 1 12 0M14.5 14.6a5 5 0 0 1 6.5 4.9"/>'
+  };
+  // Si se gira el móvil o se estrecha la ventana, el Inicio se vuelve a pintar con su orden
+  matchMedia('(max-width:760px)').addEventListener('change', () => { if (actual === 'inicio' && rol !== 'profe') ir('inicio', true); });
   function vistaInicioFamilia() {
     const prox = proximosEv(1)[0];
     const lunes = new Date(hoy); lunes.setHours(0, 0, 0, 0);
@@ -2324,7 +2400,7 @@ D.listo.then(async () => {
           <p class="acciones-hero"><a class="boton peq" href="buscar.html${s.zona ? '?zona=' + s.zona : ''}">Buscar profe</a><a class="boton sec peq" href="grupos.html">Grupos de estudio</a></p></div></div>`;
     const accesos = [['calendario', nSem, nSem === 1 ? 'clase esta semana' : 'clases esta semana'], ['mensajes', convs, convs === 1 ? 'conversación' : 'conversaciones'],
       ['profes', MIS_PROFES.length, MIS_PROFES.length === 1 ? 'profe' : 'profes'], ['grupos', MIS_GRUPOS.length, MIS_GRUPOS.length === 1 ? 'grupo de estudio' : 'grupos de estudio']]
-      .map(([v, n, t]) => `<button type="button" class="hoja acceso" data-ir="${v}"><b>${numero(n)}</b><span>${t}</span></button>`).join('');
+      .map(([v, n, t]) => `<button type="button" class="hoja acceso" data-ir="${v}"><i class="acc-ico">${icoHoy(ICO_ACCESO[v])}</i><b>${numero(n)}</b><span>${t}</span></button>`).join('');
     const semana = `<div class="semana">${dias.map(d => { const f = isoD(d), ev = evSem.filter(e => e.f === f);
       return `<div class="dia-sem ${f === isoD(hoy) ? 'hoy' : ''}"><p><span>${f === isoD(hoy) ? 'hoy' : fmt(d, { weekday: 'short' })}</span> <b>${d.getDate()}</b></p>${ev.length
         ? ev.map(e => `<button type="button" class="ev ${e.tipo} ${e.estado}" data-ev-dia="${f}" data-ev-clave="${U.esc(claveEv(e))}" title="${U.esc(e.titulo)}"${e.asig && D.asig(e.asig) ? ` data-asig style="--ac:${U.esc(D.asig(e.asig).c)}"` : ''}><b>${U.esc(cuandoEv(e))}</b>${U.esc(e.tipo === 'grupo' ? D.asig(e.grupo.asig).nombre + ' · grupo' : D.asig(e.asig || D.profe(e.profe).asig[0]).nombre)}</button>`).join('')
@@ -2346,10 +2422,12 @@ D.listo.then(async () => {
           <li><span><b>Guarda con ♡</b> los profes que te gusten para reservar rápido el primer día · <a href="buscar.html">Buscar profe</a></span></li>
           <li><span><b>Pásaselo a otra familia</b> de su clase: en grupo de estudio sale hasta la mitad · <button type="button" class="ag-accion" data-compartir-lz="familia">Invitar</button></span></li></ul>
       </section>` : '';
-    return `${cabApp()}<h1>Hola, ${U.esc(s.nombre)}.</h1>${bloquePropuestas()}${antes}${bloqueHoy()}${bloqueExamenes()}
+    // En el móvil, como en una app: arriba la próxima clase y los cuatro accesos; en el ordenador, como estaba
+    const arriba = `<div class="inicio-f">${hero}<div class="accesos">${accesos}</div></div>`, movil = matchMedia('(max-width:760px)').matches;
+    return `${cabApp()}<h1>Hola, ${U.esc(s.nombre)}.</h1>${movil ? arriba : ''}${bloquePropuestas()}${antes}${bloqueHoy()}${bloqueExamenes()}
       <div class="hoja aviso-ia" ${REAL ? 'hidden' : ''}><div><b><span class="punto-ia"></span>${U.esc(hijo.nombre)} repite el mismo fallo en dos clases seguidas</b><p>Los signos al despejar en Matemáticas. Su profe ya lo sabe y empezará por ahí. Mientras, 10 minutos con el corrector le vendrían bien.</p></div>
         <button class="boton peq" type="button" data-pregunta="¿Qué le cuesta más a ${U.esc(hijo.nombre)}?">Ver detalles</button></div>
-      <div class="inicio-f">${hero}<div class="accesos">${accesos}</div></div>
+      ${movil ? '' : arriba}
       ${cabSeccion('Los próximos 7 días', 'calendario', 'Ver calendario')}${semana}
       ${cabSeccion('Tus profes', 'profes', 'Ver todos')}${profes}
       ${cabSeccion('Tus grupos de estudio', MIS_GRUPOS.length ? 'grupos' : '', 'Ver todos')}${grupos}
