@@ -5,13 +5,13 @@ Este documento recoge cómo está organizada la web y las piezas comunes del dis
 ## Navegación
 
 **Cabecera** (la pinta `web/assets/comun.js`; en el ordenador, desde 1081 px):
-- **Sin cuenta:** Buscar profe · Grupos de estudio · ClasUno Kids · **Herramientas ▾**. «Cómo se paga» y «Ayuda» van en el pie y en «Más» del móvil. A la derecha, el tema, «Dar clases» y «Entrar».
+- **Sin cuenta:** Buscar profe · Grupos de estudio · ClasUno Kids · **Herramientas ▾** · Ayuda (la última, desde el 20-dic-2026). «Cómo se paga» va en el pie; en el móvil, «Ayuda» sigue en «Más». A la derecha, el tema, «Dar clases» y «Entrar».
   - El menú **Herramientas** reúne lo que es gratis para todas las familias: Corregir deberes (`deberes.html`), Plan de estudio (`index.html#plan`) y Juegos de Uno (`juegos.html`). Se abre al pasar el ratón o al pulsar, y se cierra con Esc o pulsando fuera.
   - Para añadir un menú desplegable, en `NAV` se pone una entrada con lista: `['#id', 'Título', null, null, [[enlace, título, descripción, icono], …]]`.
 - **Sin cuenta es una vista previa (19-dic-2026):** se ve todo, pero lo que es tratar con otras personas (pedir clase, escribir a un profe, crear un grupo o unirse, entrar en un grupo, pedir aviso de hueco) abre el diálogo «Para…, crea tu cuenta» (`U.pideCuenta`, clase `.dlg-cuenta`), con «Crear cuenta gratis» y «Ya tengo cuenta». Los enlaces a `…chat=…` y a `grupo.html` se paran solos; otro botón se marca con `data-con-cuenta="qué es"`. No en la maqueta.
 - **Grupos: cuándo os viene bien (19-dic-2026):** al crear un grupo no se fija día ni hora. Hay un selector con los siete días (como una semana del calendario) y tres franjas (mañana, tarde, última hora); se marcan varios o ninguno (`U.selectorCuando`, clase `.cuando-g`). El día fijo, en Ajustes del grupo, cuando haya profe.
 - **Familia con la sesión iniciada:** Inicio · Buscar profe · Mensajes · Grupos de estudio · Corregir deberes · Ayuda (mismo orden que la barra del móvil: Inicio, Buscar, Mensajes, Deberes).
-- **Profe con la sesión iniciada:** Inicio · Calendario · Mensajes · Mi panel.
+- **Profe con la sesión iniciada:** Inicio · Calendario · Mensajes · Mi panel · Ayuda (con icono, la última).
 
 **Móvil y tableta** (hasta 1080 px): barra de abajo con 5 iconos y la hoja **«Más»**, ordenada por grupos con título:
 - sin cuenta: Tu cuenta / Familias / Profes / Ayuda;
