@@ -36,6 +36,16 @@
 @media (prefers-reduced-motion:reduce){.deb-hero .escaner{display:none}}
 /* En el móvil, la cabecera más compacta para que el corrector (subir la foto) asome sin bajar */
 @media (max-width:640px){.deb-cab{padding:26px 0 18px}.deb-cab h1{font-size:clamp(32px,9vw,42px);margin-top:14px}.deb-cab p.entra{font-size:15.5px;margin-top:12px}.deb-sellos{gap:6px;margin-top:14px}.deb-sellos span{font-size:12px;padding:4px 10px;gap:6px}}
+/* Móvil como una app (21-dic-2026): la cámara antes; arriba, título corto y los tres sellos en una tira que se desliza */
+@media (max-width:760px){
+  .deb-hero{margin-bottom:6px}
+  .deb-cab{padding:22px 0 16px}
+  .deb-cab h1{font-size:30px;letter-spacing:-.04em;line-height:1.08}
+  .deb-cab p.entra{font-size:15.5px;line-height:1.5}
+  .deb-sellos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:16px -18px 0;padding:0 18px 2px}
+  .deb-sellos::-webkit-scrollbar{display:none}
+  .deb-sellos span{flex:none;font-size:12.5px}
+}
 </style>
 </head>
 <body>
