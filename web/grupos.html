@@ -58,7 +58,7 @@ main{overflow-x:clip}
 /* ---------- Tablón ---------- */
 .cab-tablon{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:22px}
 .cab-tablon .filtros-g{display:flex;gap:10px;flex-wrap:wrap}
-.cab-tablon .filtros-g .entrada{border-radius:var(--r-pil);padding:10px 38px 10px 16px;font-size:15px}
+.cab-tablon .filtros-g .entrada{border-radius:var(--r-bot);padding:10px 38px 10px 16px;font-size:15px}
 .tablon{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:18px}
 .grupo{padding:22px;position:relative;transition:transform .35s var(--sal),border-color .25s,box-shadow .35s var(--sal);border-radius:var(--r-gran)}
 .tablon .grupo:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--butano) 30%,var(--linea-2));box-shadow:var(--sombra-alta)}
@@ -69,6 +69,7 @@ main{overflow-x:clip}
 .grupo h3{font-size:22px;letter-spacing:-.02em}
 .asientos{display:flex;gap:6px;margin:16px 0}
 .asiento{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--linea-2);display:grid;place-items:center;font-size:13px;font-weight:600;transition:transform .3s var(--rebote)}
+.asiento svg{width:58%;height:58%;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 .asiento.ocupado{background:var(--placa);color:var(--placa-t);border-color:var(--placa)}
 .asiento.libre{border-style:dashed;color:var(--tinta-2)}
 .grupo:hover .asiento.libre{border-color:color-mix(in srgb,var(--butano) 60%,transparent);color:var(--butano)}
@@ -89,7 +90,7 @@ main{overflow-x:clip}
 .escalon b{font-size:12.5px;color:var(--tinta);font-variant-numeric:tabular-nums}
 .escalon.actual{background:var(--butano);border-color:var(--butano);color:var(--butano-t);}
 .escalon.actual b{color:var(--butano-t)}
-.escalon.fuera{opacity:.35}
+.escalon.fuera{opacity:.7;border-style:dashed;background:transparent}
 .grupo.entra .escalon{animation:creceEsc .9s var(--sal) both;animation-delay:calc(var(--d,0ms) + var(--i) * 90ms + .2s)}
 .grupo.baja-ya .escalon.actual{animation:escalonSube .8s var(--rebote)}
 @keyframes escalonSube{0%{transform:scaleY(.6)}60%{transform:scaleY(1.08)}}
@@ -99,8 +100,6 @@ main{overflow-x:clip}
 .invitar .wa{flex:1}
 .grupo.invitado{border-color:color-mix(in srgb,var(--butano) 50%,var(--linea-2))}
 .aviso-invitado{display:flex;gap:12px;align-items:center;padding:14px 18px;margin-bottom:18px;font-size:15px;animation:entraTxt .6s var(--sal)}
-.aviso-invitado>span:first-child{animation:saluda 1.6s .4s ease-in-out 2;transform-origin:70% 80%;display:inline-block}
-@keyframes saluda{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(16deg)}40%,80%{transform:rotate(-8deg)}}
 .tablon-vacio{grid-column:1/-1}
 
 /* ---------- Bloque «Invita a otra familia» con la vista previa del mensaje de WhatsApp ---------- */
@@ -120,7 +119,7 @@ main{overflow-x:clip}
 .wa-tarjeta-txt small{color:var(--tinta-2);font-size:11.5px}
 .wa-texto{white-space:pre-line;font-size:14.5px;line-height:1.4;padding:8px 6px 4px;margin:0;overflow-wrap:anywhere}
 .wa-texto a,.wa-enlace{color:#53BDEB}
-:root:not([data-theme="dark"]) .wa-texto a,:root:not([data-theme="dark"]) .wa-enlace{color:#027EB5}
+:root:not([data-theme="dark"]) .wa-texto a,:root:not([data-theme="dark"]) .wa-enlace{color:#02699A}
 .wa-ejemplo{display:table;margin:0 0 12px auto;font-size:12px;font-weight:600;padding:3px 10px;border-radius:var(--r-pil);background:var(--papel);color:var(--tinta-2);border:1px solid var(--linea)}
 .wa-ejemplo[hidden]{display:none}
 .wa-hora{display:flex;justify-content:flex-end;gap:4px;font-size:11px;color:var(--tinta-2);padding:0 6px}
@@ -154,7 +153,7 @@ main{overflow-x:clip}
 /* Diálogos: el visto se dibuja */
 @media (max-width:900px){.cab-grupos,.proponer,.invita{grid-template-columns:1fr}.reglas{grid-template-columns:1fr}.escalera-cab{height:170px}}
 @media (max-width:520px){.form-grid,.visibilidad{grid-template-columns:1fr}.tablon{grid-template-columns:1fr}.cab-tablon .filtros-g{width:100%;display:grid;grid-template-columns:1fr 1fr}.cab-tablon .filtros-g .combo,.cab-tablon .filtros-g .entrada{width:100%!important;display:block;min-width:0}}
-@media (prefers-reduced-motion:reduce){.escalera-cab .esc,.grupo.entra,.grupo.entra .escalon,.sin-profe,.aviso-invitado>span:first-child{animation:none}.pasos-crear li::after{transform:none}.ok-dibujo circle,.ok-dibujo path{stroke-dashoffset:0;animation:none}.invita .wa-burbuja{animation:none}}
+@media (prefers-reduced-motion:reduce){.escalera-cab .esc,.grupo.entra,.grupo.entra .escalon,.sin-profe{animation:none}.pasos-crear li::after{transform:none}.ok-dibujo circle,.ok-dibujo path{stroke-dashoffset:0;animation:none}.invita .wa-burbuja{animation:none}}
 .baja{margin-top:14px}
 .ok-dibujo{width:60px;height:60px;margin-bottom:14px}
 /* Móvil como una app (21-dic-2026): título corto arriba y el tablón antes */
@@ -479,7 +478,7 @@ D.listo.then(async () => {
         <p class="asig-g"><i style="background:${a.c}"></i>${a.nombre}</p>
         <h3 style="margin-top:6px">${esc(g.curso)}</h3>
         <p class="suave" style="font-size:14.5px">${U.icono('pin')} ${z.nombre}${U.kmDeTi(U.refKm(), g.zona) ? ' · ' + U.kmDeTi(U.refKm(), g.zona) : ''} · ${esc(cuando(g))}</p>
-        <div class="asientos">${Array.from({ length: g.plazas }, (_, i) => i < g.ocupadas ? '<span class="asiento ocupado">●</span>' : i === g.ocupadas && yo ? '<span class="asiento tuyo">tú</span>' : '<span class="asiento libre">+</span>').join('')}</div>
+        <div class="asientos">${Array.from({ length: g.plazas }, (_, i) => i < g.ocupadas ? '<span class="asiento ocupado"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span>' : i === g.ocupadas && yo ? '<span class="asiento tuyo">tú</span>' : '<span class="asiento libre">+</span>').join('')}</div>
         ${quien}
         <div class="precio-grupo"><div><span class="cifra-g">${apr}${eur(ahora)}</span><small>${ocup >= 2 ? 'la hora por alumno, ahora' : 'la hora por alumno, con 2'}</small></div><s title="Clase individual">${eur(b)}</s></div>
         <div class="escalera" aria-label="Precio por alumno según cuántos seáis">${escalera}</div>
@@ -487,7 +486,7 @@ D.listo.then(async () => {
         ${yo ? `<p class="botones-dentro"><a class="boton" href="grupo.html?id=${encodeURIComponent(g.id)}">Abrir el grupo</a><a class="boton sec" href="grupo.html?id=${encodeURIComponent(g.id)}#chat" aria-label="Chat del grupo">${U.icono('mensajes')} Chat</a></p>`
           : cuentaProfe() ? `<button class="boton sec" style="width:100%;margin-top:14px" type="button" disabled title="${NO_PROFE}">Solo para familias y alumnos</button>`
           : `<button class="boton" style="width:100%;margin-top:14px" data-g="${esc(g.id)}" ${completo ? 'disabled' : ''}>${completo ? 'Completo' : `Unirme · ${apr}${eur(precio(b, Math.max(2, ocup + 1)))}/h`}</button>`}
-        ${puedeInvitar ? `<div class="invitar"><button class="boton peq wa" type="button" data-wa="${esc(g.id)}">${ICONO_WA} Invitar por WhatsApp</button><button class="boton sec peq" type="button" data-copiar="${esc(g.id)}" title="Copiar enlace de invitación">🔗</button></div>` : ''}
+        ${puedeInvitar ? `<div class="invitar"><button class="boton peq wa" type="button" data-wa="${esc(g.id)}">${ICONO_WA} Invitar por WhatsApp</button><button class="boton sec peq" type="button" data-copiar="${esc(g.id)}" title="Copiar enlace de invitación" aria-label="Copiar enlace de invitación"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1.2-1.2"/></svg></button></div>` : ''}
       </article>`;
     }).join('') : `<div class="hoja vacio-caja tablon-vacio"><span class="vacio-ico" aria-hidden="true">${U.icono('grupos', '')}</span><h3>No hay grupos con esos filtros</h3><p>Prueba otro barrio o asignatura, o crea el tuyo.</p><p class="acc"><a class="boton" href="#crear">Crea uno</a></p></div>`;
     // Los grupos nuevos en pantalla entran uno detrás de otro; en los que ha entrado alguien, el precio baja
@@ -508,8 +507,8 @@ D.listo.then(async () => {
   if (gInv) {
     $('#avisoInvitado').hidden = false;
     $('#avisoInvitado').innerHTML = estoy(gInv)
-      ? `<span style="font-size:22px">👋</span><span>Ya estás en este grupo${gInv.privado ? ' privado' : ''} de <b>${D.asig(gInv.asig).nombre} de ${esc(gInv.curso)}</b>.</span>`
-      : `<span style="font-size:22px">👋</span><span>Te han invitado al grupo${gInv.privado ? ' privado' : ''} de <b>${D.asig(gInv.asig).nombre} de ${esc(gInv.curso)}</b> en ${zonaDe(gInv.zona).nombre}. Si te unes, ${profeDe(gInv) ? '' : 'unos '}${eur(precio(base(gInv), Math.min(gInv.plazas, gInv.ocupadas + 1)))} la hora, y baja también para ellos.</span>`;
+      ? `<span>Ya estás en este grupo${gInv.privado ? ' privado' : ''} de <b>${D.asig(gInv.asig).nombre} de ${esc(gInv.curso)}</b>.</span>`
+      : `<span>Te han invitado al grupo${gInv.privado ? ' privado' : ''} de <b>${D.asig(gInv.asig).nombre} de ${esc(gInv.curso)}</b> en ${zonaDe(gInv.zona).nombre}. Si te unes, ${profeDe(gInv) ? '' : 'unos '}${eur(precio(base(gInv), Math.min(gInv.plazas, gInv.ocupadas + 1)))} la hora, y baja también para ellos.</span>`;
   }
   $('#fZona').onchange = pintar; $('#fAsig').onchange = pintar;
   const cerradoGrupos = g => (D.ejemplo && !(g && g.real)) || (!LANZA.puedeReservar() && !(U.sesion() && U.sesion().rol === 'profe'));

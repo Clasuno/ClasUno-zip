@@ -12,10 +12,10 @@ if (typeof HTMLDialogElement === 'undefined' && typeof HTMLElement !== 'undefine
 }
 window.D = (() => {
   const ASIG = [
-    { id: 'mat', nombre: 'Matemáticas', c: '#E4552A' },
+    { id: 'mat', nombre: 'Matemáticas', c: '#C94A20' },
     { id: 'ing', nombre: 'Inglés', c: '#1E4C8A' },
     { id: 'fyq', nombre: 'Física y Química', c: '#7A4BC2' },
-    { id: 'len', nombre: 'Lengua', c: '#B7791F' },
+    { id: 'len', nombre: 'Lengua', c: '#94620F' },
     { id: 'pro', nombre: 'Programación', c: '#13857B' },
     { id: 'mus', nombre: 'Música', c: '#C2417A' },
     { id: 'bio', nombre: 'Biología', c: '#3F7D3A' },

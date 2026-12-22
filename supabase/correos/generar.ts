@@ -5,11 +5,11 @@
 // antivirus de algunos correos (Outlook, empresas) que «abren» los enlaces solos no gastan el enlace antes de tiempo.
 
 const LETRA = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-const C = { papel: "#F4F4F0", hoja: "#FFFFFF", tinta: "#111412", suave: "#5E6460", linea: "#E7E7E1", verde: "#17694D", verdeClaro: "#E4F2EA", rojo: "#D2492F" };
+const C = { papel: "#F4F6F4", hoja: "#FFFFFF", tinta: "#101A15", suave: "#56625C", linea: "#E4E8E5", verde: "#0B6B4C", verdeClaro: "#E2F1E9", rojo: "#BA3A21" };
 const p = (html: string) => `<p style="margin:0 0 14px;font-family:${LETRA};font-size:16px;line-height:1.6;color:${C.tinta}">${html}</p>`;
 const boton = (texto: string, url: string) => `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:24px 0 8px"><tr>
-  <td style="border-radius:12px;background:${C.verde}"><a href="${url}" style="display:inline-block;padding:15px 28px;font-family:${LETRA};font-size:16px;font-weight:600;line-height:1.2;color:#FFFFFF;text-decoration:none;border-radius:12px">${texto}</a></td></tr></table>`;
-const codigo = (intro: string) => `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0 6px"><tr><td style="background:${C.verdeClaro};border-radius:14px;padding:16px 18px;font-family:${LETRA};font-size:14px;line-height:1.5;color:${C.tinta}">
+  <td style="border-radius:10px;background:${C.verde}"><a href="${url}" style="display:inline-block;padding:15px 28px;font-family:${LETRA};font-size:16px;font-weight:600;line-height:1.2;color:#FFFFFF;text-decoration:none;border-radius:10px">${texto}</a></td></tr></table>`;
+const codigo = (intro: string) => `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0 6px"><tr><td style="background:${C.verdeClaro};border-radius:10px;padding:16px 18px;font-family:${LETRA};font-size:14px;line-height:1.5;color:${C.tinta}">
   ${intro}<br><span style="display:inline-block;margin-top:6px;font-family:Menlo,Consolas,'Courier New',monospace;font-size:26px;font-weight:700;letter-spacing:6px;color:${C.tinta}">{{ .Token }}</span></td></tr></table>`;
 const enlaceTexto = (url: string) => p(`<span style="font-size:13px;color:${C.suave}">Si el botón no funciona, copia este enlace en el navegador:<br><a href="${url}" style="color:${C.verde};word-break:break-all">${url}</a></span>`);
 const hola = `{{ if .Data.first_name }}Hola, {{ .Data.first_name }}.{{ else }}Hola.{{ end }}`;
@@ -22,7 +22,7 @@ function plantilla(preencabezado: string, titulo: string, cuerpo: string, pie: s
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:${C.papel}"><tr><td align="center" style="padding:28px 14px">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px">
     <tr><td style="padding:0 6px 18px;font-family:${LETRA};font-size:26px;font-weight:800;letter-spacing:-1px;color:${C.tinta}">clasuno<span style="color:${C.rojo}">.</span></td></tr>
-    <tr><td style="background:${C.hoja};border:1px solid ${C.linea};border-radius:20px;padding:30px 28px">
+    <tr><td style="background:${C.hoja};border:1px solid ${C.linea};border-radius:14px;padding:30px 28px">
       <h1 style="margin:0 0 16px;font-family:${LETRA};font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-.3px;color:${C.tinta}">${titulo}</h1>
       ${cuerpo}
     </td></tr>

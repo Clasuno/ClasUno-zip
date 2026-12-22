@@ -64,7 +64,7 @@
             <button type="button" class="boton sec peq" data-df="copiar">Copiar enlace</button>
             ${navigator.share ? '<button type="button" class="boton sec peq" data-df="compartir">Compartir…</button>' : ''}
           </div></div></div>
-      <p class="df-botones df-abajo"><a class="boton sec peq" href="${esc(cartelUrl(p.id))}" target="_blank" rel="noopener">🖨️ Cartel para imprimir</a>${qr ? '<button type="button" class="enlace-sec" data-df="png">Descargar el QR</button>' : ''}</p>
+      <p class="df-botones df-abajo"><a class="boton sec peq" href="${esc(cartelUrl(p.id))}" target="_blank" rel="noopener">Cartel para imprimir</a>${qr ? '<button type="button" class="enlace-sec" data-df="png">Descargar el QR</button>' : ''}</p>
     </section>`;
   }
   // Los botones de la tarjeta (se engancha una vez al contenedor; vale aunque la tarjeta se vuelva a pintar)

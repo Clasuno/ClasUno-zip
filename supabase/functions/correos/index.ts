@@ -41,7 +41,7 @@ const json = (req: Request, cuerpo: unknown, estado = 200) =>
 // ---------- Diseño común ----------
 // Letras del sistema (las de cada móvil y ordenador): nada de fuentes web, que en Outlook y Gmail salen raras o no cargan.
 const LETRA = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-const C = { papel: "#F4F4F0", hoja: "#FFFFFF", tinta: "#111412", suave: "#5E6460", linea: "#E7E7E1", verde: "#17694D", verdeClaro: "#E4F2EA", rojo: "#D2492F" };
+const C = { papel: "#F4F6F4", hoja: "#FFFFFF", tinta: "#101A15", suave: "#56625C", linea: "#E4E8E5", verde: "#0B6B4C", verdeClaro: "#E2F1E9", rojo: "#BA3A21" };
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const fechaLarga = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Madrid" });
 const hora = (iso: string) => new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
@@ -50,7 +50,7 @@ const nombrePila = (n: string) => String(n || "").trim().split(/\s+/)[0] || "";
 
 // Botón que se ve igual en todos los correos (también en Outlook): una tabla con el fondo pintado
 const boton = (texto: string, url: string) => `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:26px 0 6px"><tr>
-  <td style="border-radius:12px;background:${C.verde}"><a href="${esc(url)}" style="display:inline-block;padding:14px 26px;font-family:${LETRA};font-size:16px;font-weight:600;line-height:1.2;color:#FFFFFF;text-decoration:none;border-radius:12px">${esc(texto)}</a></td></tr></table>`;
+  <td style="border-radius:10px;background:${C.verde}"><a href="${esc(url)}" style="display:inline-block;padding:14px 26px;font-family:${LETRA};font-size:16px;font-weight:600;line-height:1.2;color:#FFFFFF;text-decoration:none;border-radius:10px">${esc(texto)}</a></td></tr></table>`;
 const caja = (html: string, fondo = C.verdeClaro) => `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0"><tr><td style="background:${fondo};border-radius:14px;padding:16px 18px;font-family:${LETRA};font-size:15px;line-height:1.55;color:${C.tinta}">${html}</td></tr></table>`;
 const fila = (k: string, v: string) => `<tr><td style="padding:6px 12px 6px 0;font-family:${LETRA};font-size:14px;color:${C.suave};white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:6px 0;font-family:${LETRA};font-size:15px;color:${C.tinta};font-weight:600">${v}</td></tr>`;
 const tabla = (filas: string) => `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:16px 0">${filas}</table>`;
@@ -64,7 +64,7 @@ function plantilla({ preencabezado, titulo, cuerpo, pie }: { preencabezado: stri
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:${C.papel}"><tr><td align="center" style="padding:28px 14px">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px">
     <tr><td style="padding:0 6px 18px;font-family:${LETRA};font-size:26px;font-weight:800;letter-spacing:-1px;color:${C.tinta}">clasuno<span style="color:${C.rojo}">.</span></td></tr>
-    <tr><td style="background:${C.hoja};border:1px solid ${C.linea};border-radius:20px;padding:30px 28px">
+    <tr><td style="background:${C.hoja};border:1px solid ${C.linea};border-radius:14px;padding:30px 28px">
       <h1 style="margin:0 0 16px;font-family:${LETRA};font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-.3px;color:${C.tinta}">${esc(titulo)}</h1>
       ${cuerpo}
     </td></tr>
@@ -115,7 +115,7 @@ export const CORREOS: Record<string, (para: Persona, d: Datos) => { asunto: stri
     asunto: `Informe de la clase de ${d.alumno || "hoy"}: ${d.tema || "qué tal ha ido"}`,
     html: plantilla({ preencabezado: d.bien ? `Bien: ${d.bien}` : "Qué ha ido bien, qué cuesta y qué toca después.", titulo: `Qué tal la clase${d.alumno ? " de " + d.alumno : ""}`,
       cuerpo: p(`<b>${esc(d.profe)}</b> ha escrito el informe de la clase${d.tema ? ` sobre <b>${esc(d.tema)}</b>` : ""}:`) +
-        caja(`<b style="color:${C.verde}">Ha ido bien</b><br>${esc(d.bien)}`) + caja(`<b style="color:${C.rojo}">Le cuesta</b><br>${esc(d.cuesta)}`, "#FBEDE8") + caja(`<b>Lo siguiente</b><br>${esc(d.luego)}`, C.papel) +
+        caja(`<b style="color:${C.verde}">Ha ido bien</b><br>${esc(d.bien)}`) + caja(`<b style="color:${C.rojo}">Le cuesta</b><br>${esc(d.cuesta)}`, "#FCEAE5") + caja(`<b>Lo siguiente</b><br>${esc(d.luego)}`, C.papel) +
         boton("Ver cómo va en el panel", `${WEB}/panel.html#informes`),
       pie: pieAvisos }),
   }),

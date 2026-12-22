@@ -172,7 +172,7 @@
   };
 
   const iniciales = n => n.split(' ').map(s => s[0]).join('').slice(0, 2);
-  const colorProfe = p => { const a = p.asig && p.asig[0] && D.asig(p.asig[0]); return a ? a.c : 'var(--butano)'; };
+  const colorProfe = p => { const a = p.asig && p.asig[0] && D.asig(p.asig[0]); return a ? a.c : '#0B6B4C'; };
   const cara = (p, tam = '') => `<span class="cara ${tam}" style="background:${p.avatar ? `url(${p.avatar}) center/cover` : colorProfe(p)}">${p.avatar ? '' : iniciales(p.nombre)}${p.verificado ? '<span class="v" title="Comprobado en persona"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" stroke="#fff" stroke-width="2" fill="none"/></svg></span>' : ''}</span>`;
   const estrellas = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
   const coma = n => String(n).replace('.', ',');

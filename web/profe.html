@@ -95,7 +95,7 @@ main{overflow-x:clip}
 .pide-movil{display:none}
 @media (max-width:1080px){
   .pide-movil{display:flex;align-items:center;justify-content:space-between;gap:14px;position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:1001;max-width:536px;margin:0 auto;
-    padding:8px 8px 8px 20px;border-radius:var(--r-pil);border:1px solid var(--linea);background:var(--hoja);
+    padding:8px 8px 8px 20px;border-radius:var(--r);border:1px solid var(--linea);background:var(--hoja);
     box-shadow:var(--sombra-alta);
     opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .3s var(--sal),transform .45s var(--sal)}
   .pide-movil.ver{opacity:1;transform:none;pointer-events:auto}
@@ -143,7 +143,7 @@ main{overflow-x:clip}
 .pre-dia-cab{display:flex;flex-direction:column;align-items:center;padding:4px 0 6px;line-height:1.1}
 .pre-dia-cab small{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--tinta-2)}
 .pre-dia-cab b{font-size:18px;font-weight:700;letter-spacing:-.02em}
-.pre-h{display:flex;align-items:center;justify-content:center;height:34px;border-radius:9px;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--tinta-2) 45%,transparent);border:1px dashed color-mix(in srgb,var(--linea) 80%,transparent);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--tinta-2) 30%,transparent)}
+.pre-h{display:flex;align-items:center;justify-content:center;height:34px;border-radius:9px;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--tinta-2) 70%,transparent);border:1px dashed color-mix(in srgb,var(--linea) 80%,transparent);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--tinta-2) 30%,transparent)}
 button.pre-h.libre{padding:0;cursor:pointer;color:var(--ok);text-decoration:none;border:1px solid color-mix(in srgb,var(--ok) 50%,transparent);background:color-mix(in srgb,var(--ok) 13%,var(--hoja));transition:transform .2s var(--rebote),background .2s,box-shadow .2s}
 button.pre-h.libre:hover{background:color-mix(in srgb,var(--ok) 24%,var(--hoja));transform:translateY(-1px)}
 button.pre-h.libre.elegido{background:var(--butano);border-color:var(--butano);color:var(--butano-t);box-shadow:0 0 0 3px color-mix(in srgb,var(--butano) 25%,transparent);animation:hueco .5s var(--rebote)}
@@ -297,7 +297,7 @@ D.listo.then(() => {
       <div class="fila">
         <div class="retrato">${U.cara(p, 'g')}</div>
         <div>
-          ${de ? `<p class="pildora" style="margin-bottom:12px"><span aria-hidden="true">👋</span>${U.esc(nom)} te ha pasado su ficha de ClasUno</p>` : ''}<p class="kicker" style="margin-bottom:10px"><span class="punto-vivo"></span>${p.asig.map(a => D.asig(a).nombre).join(' · ')}</p>${ejemplo ? '<p style="margin-bottom:10px"><span class="etiqueta naranja">Perfil de ejemplo</span></p>' : ''}
+          ${de ? `<p class="pildora" style="margin-bottom:12px">${U.esc(nom)} te ha pasado su ficha de ClasUno</p>` : ''}<p class="kicker" style="margin-bottom:10px"><span class="punto-vivo"></span>${p.asig.map(a => D.asig(a).nombre).join(' · ')}</p>${ejemplo ? '<p style="margin-bottom:10px"><span class="etiqueta naranja">Perfil de ejemplo</span></p>' : ''}
           <h1>${p.nombre}</h1>
           <p class="suave aparece" style="font-size:18px;margin-top:10px;--retraso:.25s">${p.estudios}</p>
           <p class="sellos" data-escalonado="70">

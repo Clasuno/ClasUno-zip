@@ -141,7 +141,7 @@ html.vt-panel::view-transition-group(vista){animation-duration:.32s;animation-ti
 .msj.mio{align-self:flex-end;background:var(--butano);color:var(--butano-t);transform-origin:100% 100%}
 .msj.cola{border-bottom-left-radius:5px;margin-bottom:6px}
 .msj.mio.cola{border-bottom-left-radius:18px;border-bottom-right-radius:5px}
-.msj-hora{float:right;font-size:11px;line-height:1;opacity:.62;margin:9px 0 -2px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.msj-hora{float:right;font-size:11px;line-height:1;opacity:.8;margin:9px 0 -2px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Solicitud de clase dentro del chat (la manda la familia al pedir clase): una tarjeta con el día, la hora, la modalidad y dónde */
 .msj.msj-sol{white-space:normal;width:min(340px,84%);padding:12px 14px 8px}
 .sol-tit{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;opacity:.85}
@@ -546,7 +546,7 @@ button.hoy-c:active{transform:scale(.985)}
 .dia-sem p{font-size:12.5px;color:var(--tinta-2);text-transform:capitalize}
 .dia-sem p b{font-size:18px;color:var(--tinta);letter-spacing:-.02em}
 .dia-sem.hoy p span{color:var(--butano);font-weight:650}
-.dia-sem .libre{font-size:12px;color:var(--tinta-2);opacity:.55}
+.dia-sem .libre{font-size:12px;color:var(--tinta-2);opacity:.85}
 .ev{border:0;border-radius:var(--r-peq);padding:6px 8px;text-align:left;font-size:12.5px;line-height:1.25;background:var(--butano-claro);color:var(--tinta);cursor:pointer;overflow-wrap:anywhere;box-shadow:inset 2px 0 0 var(--butano);transition:transform .25s var(--sal),filter .2s}
 .ev:hover{transform:translateY(-1px);filter:brightness(1.15)}
 .ev b{display:block;font-size:12px;color:var(--butano);font-variant-numeric:tabular-nums}
@@ -603,7 +603,7 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
 .cdia.fuera{visibility:hidden}
 .cdia.hoy{border-color:var(--linea-2);font-weight:700;color:var(--butano)}
 .cdia.sel{border-color:var(--butano);background:var(--butano-claro);box-shadow:0 0 0 3px color-mix(in srgb,var(--butano) 15%,transparent);animation:salta .35s var(--rebote)}
-.cdia.pasada{opacity:.45}
+.cdia.pasada{opacity:.65}
 .puntos-c{display:flex;gap:3px}
 .puntos-c i,.leyenda-c i{width:6px;height:6px;border-radius:50%;display:inline-block;background:var(--butano)}
 .puntos-c i.grupo,.leyenda-c i.grupo{background:var(--boli)}
@@ -751,9 +751,9 @@ dialog.dlg-pz{max-width:min(980px,calc(100vw - 24px));padding:22px}
 .dia-chip span{font-size:12px;color:var(--tinta-2);text-transform:uppercase;letter-spacing:.05em}
 .dia-chip b{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;letter-spacing:-.02em}
 .dia-chip.hoy b{color:var(--butano)}
-.dia-chip.pasado{opacity:.5}
+.dia-chip.pasado{opacity:.7}
 .dia-chip.sel{background:var(--placa);color:var(--placa-t);box-shadow:0 10px 24px -12px color-mix(in srgb,var(--sombra-c) 80%,transparent);animation:salta .35s var(--rebote)}
-.dia-chip.sel span{color:color-mix(in srgb,var(--placa-t) 60%,transparent)}
+.dia-chip.sel span{color:color-mix(in srgb,var(--placa-t) 75%,transparent)}
 .dia-chip.sel.hoy b{color:var(--placa-t)}
 .dia-chip i{display:flex;gap:3px;height:6px}
 .dia-chip em{width:5px;height:5px;border-radius:50%;background:var(--butano)}

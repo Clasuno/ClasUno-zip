@@ -12,7 +12,10 @@ Encargo: que no se note la IA y seguir el estilo de webs actuales. Referencia pr
 - **Barra de abajo del móvil:** pegada al borde, a todo el ancho, lisa y con una línea arriba; mide unos 64 px. Lo que flota encima va a `calc(76px + env(safe-area-inset-bottom))`.
 - **Quitado, y no se vuelve a poner:** halos, brillos, cristal, grano, luz que sigue al ratón, títulos que suben palabra a palabra o se descifran (`data-palabras`, `data-descifra`), botones imán, tarjetas que se inclinan, bordes animados, barra de lectura, puntos que laten, degradados de relleno, etiquetas flotantes junto al iPhone y el «clasuno» gigante del pie. También las variables `--filo`, `--brillo`, `--halo` y `--mono`.
 - **Aparte, a propósito:** Kids, Juegos de Uno y el cartel conservan sus colores y dibujos (Kids, con colores lisos, sin degradados).
-- **Nombres de clase:** `.entra` es la entradilla de `.cab-pagina`. No se usa para animaciones (las cifras de la cuenta atrás usan `.llega`).
+- **Contraste:** el texto normal, al menos 4,5:1 con su fondo; el grande, 3:1. Rojo de avisos `#BA3A21`, verde de «bien» `#0B6B40` y, en `datos.js`, Matemáticas `#C94A20` y Lengua `#94620F` (un poco más oscuros para que se lean las iniciales en blanco). Los círculos con iniciales van en `#0B6B4C` también en el negro.
+- **Iconos dibujados, no emojis**, en botones y avisos (se quedan las reacciones de la clase online, Kids y Juegos).
+- **Correos** (`supabase/correos/generar.ts` y `supabase/functions/correos`) y `soon/`: mismos colores y formas; los correos siguen con letras del sistema.
+- **Nombres de clase:** `.bloque-verde` no se puede acortar a `.bloque`: la ficha del profe ya usa `.bloque` para sus apartados. `.entra` es la entradilla de `.cab-pagina`. No se usa para animaciones (las cifras de la cuenta atrás usan `.llega`).
 
 ## Navegación
 
