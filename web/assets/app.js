@@ -9,9 +9,6 @@
   const nativa = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
   if (nativa) {
     const s = document.createElement('script'); s.src = 'assets/nativo.js'; document.body.append(s);
-    // Al abrir la app con la sesión iniciada, directa a Mi panel (solo la primera vez; luego «Inicio» sí lleva a la portada)
-    const pag = location.pathname.split('/').pop() || 'index.html';
-    if (pag === 'index.html' && !sessionStorage.getItem('arrancada') && window.U && U.sesion()) { sessionStorage.setItem('arrancada', '1'); location.replace('panel.html'); return; }
     sessionStorage.setItem('arrancada', '1');
   }
   const enApp = () => nativa || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true;
@@ -26,9 +23,33 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   if (enApp()) html.classList.add('app-instalada');
+  // El inicio de la app sin cuenta (con sesión, index.html ya ha ido a Mi panel desde su cabecera)
+  if (html.classList.contains('portada-app')) { const s = document.createElement('script'); s.src = 'assets/inicio-app.js'; document.body.append(s); }
 
   // Abierta desde el icono con la sesión iniciada: directa a Mi panel
   if (desdeIcono && pagina === 'index.html' && window.U && U.sesion()) { location.replace('panel.html?app=1' + location.hash); return; }
+
+  // ---------- Tirar hacia abajo para actualizar ----------
+  // Dentro de la app no hay botón de recargar. Solo desde arriba del todo, con el dedo y sin nada abierto encima.
+  if (enApp() && matchMedia('(pointer:coarse)').matches && !['clase.html', 'juegos.html', 'cartel.html'].includes(pagina)) {
+    let y0 = null, x0 = 0, tira = null, dy = 0;
+    const libre = t => !html.classList.contains('con-hoja') && !html.classList.contains('mapa-abierto') && !document.querySelector('dialog[open]') && !t.closest('.chat-abierto,.chat,.leaflet-container,canvas,input,textarea,select');
+    const enScroll = t => { for (let n = t; n && n !== document.body; n = n.parentElement) if (n.scrollTop > 0) return true; return false; };
+    document.addEventListener('touchstart', e => { y0 = null; dy = 0; if (scrollY > 0 || e.touches.length > 1 || !libre(e.target) || enScroll(e.target)) return; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      if (y0 === null) return;
+      dy = e.touches[0].clientY - y0;
+      if (dy < 12 || Math.abs(e.touches[0].clientX - x0) > dy || scrollY > 0) { if (tira) tira.style.transform = ''; return; }
+      if (!tira) { tira = document.createElement('div'); tira.className = 'tirar'; tira.setAttribute('aria-hidden', 'true'); tira.innerHTML = '<i></i>'; document.body.append(tira); }
+      const k = Math.min(1, dy / 110);
+      tira.style.transform = `translate(-50%,${Math.round(k * 84)}px)`; tira.firstChild.style.transform = `rotate(${k * 300}deg)`; tira.classList.toggle('listo', k >= 1);
+    }, { passive: true });
+    document.addEventListener('touchend', () => {
+      if (y0 === null || !tira) return; y0 = null;
+      if (tira.classList.contains('listo')) { tira.classList.add('gira'); setTimeout(() => location.reload(), 250); }
+      else { tira.style.transform = ''; }
+    });
+  }
   // Quita «?app=1» de la barra para que al compartir no vaya el parámetro
   if (desdeIcono) { const u = new URL(location.href); u.searchParams.delete('app'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
 

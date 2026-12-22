@@ -163,7 +163,7 @@ export const CORREOS: Record<string, (para: Persona, d: Datos) => { asunto: stri
   grupo: (_para, d) => ({
     asunto: `Nuevo grupo de ${d.asignatura} de ${d.curso} en ${d.zona}`,
     html: plantilla({ preencabezado: "En grupo, cada familia paga hasta la mitad.", titulo: "Hay un grupo de estudio nuevo en tu zona",
-      cuerpo: tabla(fila("Asignatura", esc(d.asignatura)) + fila("Curso", esc(d.curso)) + fila("Zona", esc(d.zona)) + fila("Cuándo", `${esc(d.dia)} a las ${esc(d.hora)}`) + fila("Plazas", esc(d.plazas))) +
+      cuerpo: tabla(fila("Asignatura", esc(d.asignatura)) + fila("Curso", esc(d.curso)) + fila("Zona", esc(d.zona)) + fila("Cuándo", !d.dia || d.dia === "Por decidir" ? "Por decidir entre las familias y el profe" : `${esc(d.dia)} a las ${esc(d.hora)}`) + fila("Plazas", esc(d.plazas))) +
         p("Entre 2 y 4 alumnos del mismo curso y barrio comparten profe. Cuantos más sois, menos paga cada familia.") + boton("Ver el grupo", `${WEB}/grupos.html?grupo=${encodeURIComponent(d.id)}`),
       pie: pieAvisos }),
   }),
@@ -252,7 +252,7 @@ if (Deno.env.get("CORREOS_VISTA_PREVIA") !== "1") Deno.serve(async (req) => {
       if (!CLAVE || !iguales(req.headers.get("x-clave-correos") ?? "", CLAVE)) return json(req, { ok: false, error: "No autorizado" }, 401);
       const lista = Array.isArray(body.correos) ? body.correos : [body];
       const resultados = [];
-      for (const c of lista.slice(0, 200)) {
+      for (const c of lista.slice(0, 300)) { // el mismo tope que pone el SQL (11 y 15) en «grupo nuevo en tu zona»
         try {
           if (c.correo === "contacto_lista") { await contacto(c.para.email, c.datos ?? {}, [LISTA_ESPERA]); resultados.push({ ok: true }); continue; }
           await enviar(c.correo, c.para, c.datos); resultados.push({ ok: true });

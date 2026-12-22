@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi cartel · ClasUno</title>
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link href="assets/letra/letra.css" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml">
 <!-- El cartel con QR de cada profe (cartel.html?id=…): cartel A4 con tiras recortables o 10 tarjetas por hoja. Ver assets/difundir.js -->
 <style>
@@ -106,9 +106,10 @@ button,a{font:inherit}
 <main class="hojas" id="hojas"></main>
 
 <script src="assets/datos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js?sri=1" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
+<script>/* Dentro de la app (esta página no lleva comun.js): botón atrás, barra de estado, archivos… */ if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) { document.documentElement.classList.add('app-instalada', 'app-nativa'); const s = document.createElement('script'); s.src = 'assets/nativo.js'; document.body.append(s); }</script>
+<script src="assets/libs/supabase.js"></script>
 <script src="assets/supa.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js?sri=1" integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1" crossorigin="anonymous"></script>
+<script src="assets/libs/qrcode.js"></script>
 <script src="assets/difundir.js"></script>
 <script>
 D.listo.then(() => {
@@ -194,7 +195,11 @@ D.listo.then(() => {
   function encajar() { const a = document.querySelector('.a4'); if (!a) return; const z = Math.min(1, ($('#hojas').clientWidth - 32) / 794); a.style.zoom = z < 1 ? z.toFixed(3) : ''; } // 794 px = 210 mm
   addEventListener('resize', encajar);
 
-  $('#bImprimir').onclick = () => { try { localStorage.setItem('clasuno-difundio', '1'); } catch (e) {} print(); };
+  $('#bImprimir').onclick = () => { try { localStorage.setItem('clasuno-difundio', '1'); } catch (e) {}
+    // Dentro de la app no se puede imprimir: se manda el enlace del cartel para abrirlo en un ordenador
+    if (document.documentElement.classList.contains('app-nativa')) return navigator.share({ title: 'Mi cartel de ClasUno', text: 'Abre este enlace en un ordenador para imprimir el cartel:', url: WEB_PUBLICA + 'cartel.html' + location.search }).catch(() => {});
+    print(); };
+  if (document.documentElement.classList.contains('app-nativa')) $('#bImprimir').textContent = 'Mandarme el enlace para imprimir';
   $('#bPng').onclick = () => { if (!F.descargarPNG(enl('qr'), 'qr-clasuno-' + nom)) alert('No se ha podido crear el QR. Prueba otra vez con conexión.'); };
   if (!F.qrSVG('x')) $('#hojas').insertAdjacentHTML('beforebegin', '<p class="aviso">No se ha podido cargar el QR. Comprueba la conexión y recarga la página.</p>');
   pintar();

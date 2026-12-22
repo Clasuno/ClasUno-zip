@@ -3,7 +3,7 @@
    Cada profe tiene un enlace a su ficha (profe.html?id=…&de=…) para pasarlo por WhatsApp, y un cartel
    para imprimir (cartel.html) con su QR y tiras recortables, para el portal, la facultad o el colegio.
    «de» dice por dónde ha llegado la familia (enlace, cartel o tarjeta): la ficha la saluda y la lista de espera lo apunta.
-   El QR se dibuja aquí mismo con la librería qrcode-generator (cdnjs): no se manda el enlace a ningún servicio.
+   El QR se dibuja aquí mismo con la librería qrcode-generator (assets/libs): no se manda el enlace a ningún servicio.
    Lo usan panel.html (Inicio y Mi perfil del profe) y cartel.html.
    ========================================================== */
 (() => {
@@ -31,7 +31,7 @@
     cv.width = cv.height = t * px; const g = cv.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#111';
     for (let f = 0; f < m.n; f++) for (let c = 0; c < m.n; c++) if (m.oscuro(f, c)) g.fillRect((c + q) * px, (f + q) * px, px, px);
-    cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nombre.replace(/[^\w-]+/g, '-').toLowerCase() + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }, 'image/png');
+    cv.toBlob(b => { guardarArchivo(b, nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').toLowerCase() + '.png').catch(e => window.U ? U.tostada(e.message) : alert(e.message)); }, 'image/png');
     return true;
   }
 

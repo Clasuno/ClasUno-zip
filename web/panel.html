@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi panel · ClasUno</title>
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link href="assets/letra/letra.css" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
@@ -181,7 +181,7 @@ html.vt-panel::view-transition-group(vista){animation-duration:.32s;animation-ti
 .convs .conv-grupo+.conv-grupo::before{content:"";position:absolute;left:78px;right:0;top:0;border-top:1px solid var(--linea)}
 .cara-grupo{grid-row:1/3;width:50px;height:50px;border-radius:16px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--hoja));border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
 .cara-grupo .ico-txt{width:24px;height:24px}
-.conv-grupo.con-num .conv-ult{padding-right:30px;color:var(--tinta)}
+.convs .con-num .conv-ult{padding-right:30px;color:var(--tinta)}
 .num-chat{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--butano);color:var(--butano-t);font-size:11px;font-weight:700;margin-left:2px}
 .conv-num{position:absolute;right:16px;bottom:13px;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--butano);color:var(--butano-t);font-size:12px;font-weight:700;display:grid;place-items:center}
 .convs-vacio{padding:14px 16px;font-size:14px;color:var(--tinta-2)}
@@ -1104,7 +1104,7 @@ button.fila-ev-abrir:hover,a.fila-ev-abrir:hover{background:color-mix(in srgb,va
 </main>
 
 <script src="assets/datos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js?sri=1" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
+<script src="assets/libs/supabase.js"></script>
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
 <script src="assets/ia.js"></script>
@@ -1114,7 +1114,7 @@ button.fila-ev-abrir:hover,a.fila-ev-abrir:hover{background:color-mix(in srgb,va
 <script src="assets/cuaderno.js"></script>
 <script src="assets/repaso.js"></script>
 <script src="assets/corrector.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js?sri=1" integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1" crossorigin="anonymous"></script>
+<script src="assets/libs/qrcode.js"></script>
 <script src="assets/difundir.js"></script>
 <script>
 D.listo.then(async () => {
@@ -1124,7 +1124,7 @@ D.listo.then(async () => {
   let hijo = (s.hijos && s.hijos[0]) || { nombre: s.nombre, curso: '' };
   // Cuenta del propio alumno (adulto): el «hijo» es él mismo y se le habla de tú
   let esAlumno = s.rol === 'alumno';
-  const hoy = new Date();
+  let hoy = new Date(); // se pone al día al cambiar de fecha con la app abierta (ponerAlDia)
   const dia = n => { const d = new Date(hoy); d.setDate(hoy.getDate() + n); return d; };
   const fmt = (d, o) => d.toLocaleDateString('es-ES', o);
   // Estado vacío común (estilo.css → .vacio-caja): icono, título, frase y los botones del siguiente paso
@@ -1182,7 +1182,7 @@ D.listo.then(async () => {
   const STATS = { mes: '1.184 €', nota: '★ 4,9', ingresos: [612, 780, 905, 1010, 1102, 1184], proximoPago: '184,30 € a tu cuenta ···· 0817' };
 
   // ---------- Datos de verdad, si has entrado con una cuenta ----------
-  let REAL = false, CLASES = [], yo = null, quitarEscucha = null;
+  let REAL = false, CLASES = [], yo = null, cargarDatos = null;
   // Exámenes y notas que apunta la familia, y avisos de «tiene hueco». En la maqueta, unos de ejemplo guardados en el navegador.
   const isoDia = n => { const d = dia(n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const lsLeer = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? def : v; } catch (e) { return def; } };
@@ -1191,7 +1191,7 @@ D.listo.then(async () => {
   let HUECOS = lsLeer('avisame', []).map(t => ({ teacher_id: t, avisado: null, visto: false }));
   // Marcadores propios del calendario (entregas, deberes, otros; y exámenes para los profes). En la maqueta, en el navegador.
   let MARCADORES = lsLeer('marcadores', []);
-  const CONV = {};
+  const CONV = {}; let yaCargado = false;
   // Las familias que han escrito o pedido clase al profe (nombre, hijos, zona…), para el chat y las solicitudes
   const FAMILIAS = {};
   const nombreFam = id => FAMILIAS[id] ? `${FAMILIAS[id].nombre || 'Familia'}${FAMILIAS[id].inicial ? ' ' + FAMILIAS[id].inicial + '.' : ''}` : (REAL ? 'Familia' : 'Familia García');
@@ -1203,22 +1203,29 @@ D.listo.then(async () => {
   const hora = d => d.toTimeString().slice(0, 5);
   if (window.SUPA && (await SUPA.sesionLista) && SUPA.usuario()) {
     REAL = true; rol = SUPA.rol(); yo = SUPA.usuario().id; PROPUESTAS = [];
-    try {
+    Object.assign(s, U.sesion() || {}); // la copia de la sesión puede haberse puesto al día mientras tanto
+    cargarDatos = async () => {
       await SUPA.cerrarClases(); // las clases aceptadas que acabaron hace más de 6 horas pasan a «hecha»
       CLASES = await SUPA.misClases();
+      const CONVS = await SUPA.conversaciones();
+      // Los profes en pausa no están entre los publicados, pero tus clases y chats con ellos siguen aquí
+      const sinPublicar = rol === 'profe' ? [] : [...new Set([...CLASES.map(c => c.teacher_id), ...CONVS.map(c => c.teacher_id)])].filter(id => id && !D.PROFES.some(p => p.id === id));
+      if (sinPublicar.length) { const nom = await SUPA.misProfes(); sinPublicar.forEach(id => D.sinFicha(id, { ...(nom.find(p => p.id === id) || {}), asig: [...new Set(CLASES.filter(c => c.teacher_id === id).map(asigDeClase))] })); }
       PROXIMAS = CLASES.filter(c => c.familia_id === yo && new Date(c.empieza) >= hoy && ['pedida', 'aceptada'].includes(c.estado)).map(c => {
         const p = persona(c.teacher_id), d = new Date(c.empieza);
         return { profe: c.teacher_id, quien: c.alumno || hijo.nombre, asig: asigDeClase(c), d, hora: hora(d), tipo: `${asigTxt(c)}${tipoClase(c)} · ${c.minutos} min${c.estado === 'pedida' ? (c.propuesta_en ? ' · el profe propone otra hora' : ' · esperando respuesta') : ''}`, lugar: c.lugar || (p.zona ? D.zona(p.zona).nombre : 'Online') };
-      }).filter(c => D.profe(c.profe));
-      INFORMES = (await SUPA.misInformes()).map(i => ({ clase: i.clase_id, profe: i.teacher_id, familia: i.familia_id, alumno: i.alumno, d: new Date(i.creado), tema: i.tema, bien: i.bien, cuesta: i.cuesta, luego: i.luego, nivel: [i.seguridad || 3] })).filter(i => rol === 'profe' || D.profe(i.profe));
-      SOLICITUDES = CLASES.filter(c => c.teacher_id === yo && c.estado === 'pedida').map(c => { const d = new Date(c.empieza); return { id: c.id, fam: c.familia_id, familia: 'Familia', alumno: c.alumno || 'Alumno', tipo: asigTxt(c) + tipoClase(c), cuando: `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })} ${hora(d)}`, zona: c.minutos + ' min', modalidad: c.modalidad, lugar: c.lugar || '', d, minutos: c.minutos,
+      });
+      INFORMES = (await SUPA.misInformes()).map(i => ({ clase: i.clase_id, asig: asigDeClase(CLASES.find(c => c.id === i.clase_id)), profe: i.teacher_id, familia: i.familia_id, alumno: i.alumno, d: new Date(i.creado), tema: i.tema, bien: i.bien, cuesta: i.cuesta, luego: i.luego, nivel: [i.seguridad || 3] }));
+      // Las que se pidieron para una hora que ya pasó no se pueden aceptar: no salen
+      SOLICITUDES = CLASES.filter(c => c.teacher_id === yo && c.estado === 'pedida' && new Date(c.propuesta_en ? c.propuesta_empieza : c.empieza) > hoy).map(c => { const d = new Date(c.empieza); return { id: c.id, fam: c.familia_id, familia: 'Familia', alumno: c.alumno || 'Alumno', tipoSolo: tipoClase(c), tipo: asigTxt(c) + tipoClase(c), cuando: `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })} ${hora(d)}`, zona: c.minutos + ' min', modalidad: c.modalidad, lugar: c.lugar || '', d, minutos: c.minutos,
         propuesta: c.propuesta_en ? { d: new Date(c.propuesta_empieza), modalidad: c.propuesta_modalidad || c.modalidad, lugar: c.propuesta_lugar || '', nota: c.propuesta_nota || '' } : null }; });
-      PROPUESTAS = CLASES.filter(c => c.familia_id === yo && c.estado === 'pedida' && c.propuesta_en).map(c => ({ id: c.id, profe: c.teacher_id, alumno: c.alumno || hijo.nombre, tipo: asigTxt(c) + tipoClase(c), minutos: c.minutos, antes: new Date(c.empieza), d: new Date(c.propuesta_empieza), modalidad: c.propuesta_modalidad || c.modalidad, lugar: c.propuesta_lugar || '', nota: c.propuesta_nota || '' })).filter(r => D.profe(r.profe));
+      PROPUESTAS = CLASES.filter(c => c.familia_id === yo && c.estado === 'pedida' && c.propuesta_en && new Date(c.propuesta_empieza) > hoy).map(c => ({ id: c.id, profe: c.teacher_id, alumno: c.alumno || hijo.nombre, tipo: asigTxt(c) + tipoClase(c), minutos: c.minutos, antes: new Date(c.empieza), d: new Date(c.propuesta_empieza), modalidad: c.propuesta_modalidad || c.modalidad, lugar: c.propuesta_lugar || '', nota: c.propuesta_nota || '' }));
       const porAlumno = {}; CLASES.filter(c => c.teacher_id === yo && c.estado === 'hecha').forEach(c => { const k = c.alumno || 'Alumno'; porAlumno[k] = (porAlumno[k] || 0) + 1; });
       ALUMNOS = Object.entries(porAlumno).map(([n, c]) => ['Familia · ' + n, c]);
-      const vivas = CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado));
+      const vivas = CLASES.filter(c => c.familia_id === yo && ['aceptada', 'hecha'].includes(c.estado)); // las que el profe aún no ha aceptado no se cobran
+      const dia0 = d => { d = new Date(d); d.setHours(12, 0, 0, 0); return d; }; // por días del calendario, no por horas
       const aPagar = c => Math.max(0, +c.precio - (+c.descuento || 0)); // lo que paga la familia: el precio menos el cupón, si lo usó
-      PAGOS = vivas.map(c => [Math.round((new Date(c.empieza) - hoy) / 864e5), `${tipoClase(c)} · ${persona(c.teacher_id).nombre}`, aPagar(c)]);
+      PAGOS = vivas.map(c => [Math.round((dia0(c.empieza) - dia0(hoy)) / 864e5), `${tipoClase(c)} · ${persona(c.teacher_id).nombre}`, aPagar(c)]);
       GASTOS = vivas.filter(c => { const d = new Date(c.empieza); return d.getMonth() === hoy.getMonth() && d.getFullYear() === hoy.getFullYear(); }).map(c => [`${tipoClase(c)} · ${persona(c.teacher_id).nombre.split(' ')[0]}`, aPagar(c)]);
       const hechas = CLASES.filter(c => c.teacher_id === yo && c.estado === 'hecha');
       STATS.ingresos = Array.from({ length: 6 }, (_, i) => { const m = new Date(hoy.getFullYear(), hoy.getMonth() - 5 + i, 1); return Math.round(hechas.filter(c => { const d = new Date(c.empieza); return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); }).reduce((a, c) => a + c.precio * (1 - c.comision / 100), 0)); });
@@ -1229,16 +1236,18 @@ D.listo.then(async () => {
       MARCADORES = await SUPA.misMarcadores();
       [CUPONES, INVITADOS] = rol === 'familia' ? await Promise.all([SUPA.misCupones(), SUPA.misInvitaciones()]) : [[], []];
       PIZARRAS = await SUPA.misPizarras();
-      CHATS = {};
-      for (const c of await SUPA.conversaciones()) {
+      const antes = CHATS, chats = {};
+      await Promise.all(CONVS.map(async c => {
         const otro = c.student_id === yo ? c.teacher_id : c.student_id;
         CONV[otro] = c.id;
-        CHATS[otro] = (await SUPA.mensajes(c.id)).map(m => [m.sender_id === yo ? 'yo' : 'ella', m.body, m.created_at]);
-      }
+        chats[otro] = (await SUPA.mensajes(c.id)).map(m => [m.sender_id === yo ? 'yo' : 'ella', m.body, m.created_at]);
+      }));
+      if (yaCargado) Object.keys(antes).forEach(k => { if (!chats[k] && !antes[k].length) chats[k] = []; }); // un chat recién abierto, aún sin mensajes
+      CHATS = chats; yaCargado = true;
       // Profe: quién es cada familia (para las solicitudes, el chat y su perfil)
       if (rol === 'profe') {
         const ids = [...new Set([...CLASES.filter(c => c.teacher_id === yo).map(c => c.familia_id), ...Object.keys(CONV)])];
-        (await Promise.all(ids.map(id => SUPA.perfilAlumno(id).catch(() => null)))).forEach(f => { if (f) FAMILIAS[f.id] = f; });
+        (await Promise.all(ids.filter(id => !FAMILIAS[id]).map(id => SUPA.perfilAlumno(id).catch(() => null)))).forEach(f => { if (f) FAMILIAS[f.id] = f; });
         SOLICITUDES.forEach(r => {
           if (!FAMILIAS[r.fam]) return;
           r.familia = nombreFam(r.fam);
@@ -1246,8 +1255,12 @@ D.listo.then(async () => {
           if (h && h.curso) r.alumno += ' · ' + h.curso;
         });
       }
-    } catch (e) { console.warn(e); U.tostada('No se han podido cargar tus datos: ' + e.message); }
+    };
     $('#rol').hidden = true; $('#rol').nextElementSibling.hidden = true;
+    // Si no se puede leer, se dice y se ofrece reintentar: una cuenta con clases no puede salir como vacía por un corte de red
+    try { await cargarDatos(); } catch (e) { console.warn(e); return U.falloCarga('#vista'); }
+  } else if (window.SUPA && SUPA.sinRed()) {
+    return U.falloCarga('#vista'); // sin conexión, pero la sesión sigue guardada
   } else if (D.modo === 'real' || !window.MAQUETA) {
     // Con profes de verdad (o en la web publicada), el panel es de tu cuenta: hay que entrar
     location.href = 'entrar.html?volver=' + encodeURIComponent('panel.html' + location.search + location.hash);
@@ -1378,18 +1391,19 @@ D.listo.then(async () => {
     return out;
   }
   // Clases sueltas, a prueba y de bono
-  const SUELTAS = (REAL
-    ? CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado)).map(c => { const d = new Date(c.empieza); return { id: c.id, d, hora: hora(d), profe: c.teacher_id, asig: asigDeClase(c), tipoTxt: `${asigTxt(c)}${tipoClase(c)} · ${c.minutos} min`, minutos: c.minutos, estado: c.estado === 'pedida' ? (c.propuesta_en ? 'propuestaFam' : 'pedida') : 'clase', lugar: c.modalidad === 'online' ? 'Online' : undefined, llegada: c.llegada, hecha: c.estado === 'hecha' }; })
+  const montarSueltas = () => (REAL
+    ? CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado)).map(c => { const d = new Date(c.empieza); return { id: c.id, d, hora: hora(d), profe: c.teacher_id, asig: asigDeClase(c), tipoTxt: `${asigTxt(c)}${tipoClase(c)} · ${c.minutos} min`, minutos: c.minutos, estado: c.estado === 'pedida' ? (c.propuesta_en && new Date(c.propuesta_empieza) > hoy ? 'propuestaFam' : d < hoy ? 'sinRespuesta' : 'pedida') : 'clase', lugar: c.modalidad === 'online' ? 'Online' : undefined, llegada: c.llegada, hecha: c.estado === 'hecha' }; })
     : PROXIMAS.map(c => ({ id: c.id, d: conHora(c.d, c.hora), hora: c.hora, profe: c.profe, asig: c.asig, tipoTxt: c.tipo, estado: 'clase', lugar: c.lugar })))
     .filter(c => D.profe(c.profe))
     .map(c => { const p = D.profe(c.profe), asig = c.asig && D.asig(c.asig) ? c.asig : p.asig[0], an = D.asig(asig).nombre + ' · ';
       // La asignatura ya va en el título: en el detalle, sin repetirla
       return { ...c, asig, tipoTxt: (c.tipoTxt || '').startsWith(an) ? c.tipoTxt.slice(an.length) : c.tipoTxt, tipo: 'clase', f: isoD(c.d), titulo: `${D.asig(asig).nombre} con ${p.nombre}`, lugar: c.lugar || (p.zona ? D.zona(p.zona).nombre : 'Online') }; });
+  let SUELTAS = montarSueltas();
   // Maqueta: lo que el profe marca en sus clases de ejemplo (llegada, hecha, cancelada) y los informes que ya ha escrito
   const DEMO_CL = {}, DEMO_INFORMADAS = new Set();
   // Profe: sus clases con cada familia (pendientes de aceptar, aceptadas y hechas)
   function clasesDelProfe() {
-    if (REAL) return CLASES.filter(c => c.teacher_id === yo && ['pedida', 'aceptada', 'hecha'].includes(c.estado)).map(c => {
+    if (REAL) return CLASES.filter(c => c.teacher_id === yo && (['aceptada', 'hecha'].includes(c.estado) || (c.estado === 'pedida' && new Date(c.propuesta_en ? c.propuesta_empieza : c.empieza) > hoy))).map(c => {
       // Si el profe ha propuesto otra hora, sale en la hora propuesta, esperando a la familia
       const prop = c.estado === 'pedida' && c.propuesta_en, d = new Date(prop ? c.propuesta_empieza : c.empieza);
       return { id: c.id, d, f: isoD(d), hora: hora(d), tipo: 'clase', vistaProfe: true, fam: c.familia_id, asig: asigDeClase(c), titulo: `${c.alumno || 'Alumno'} · ${c.asignatura || tipoClase(c)}`, tipoTxt: `${c.asignatura ? tipoClase(c) + ' · ' : ''}${c.minutos} min`,
@@ -1635,7 +1649,11 @@ D.listo.then(async () => {
     v.innerHTML = vistaInicioProfe();
   }
   // La hora de «ahora» y la frase del día se actualizan solas
-  setInterval(() => { if (!document.hidden) repintarInicio(); }, 60e3);
+  setInterval(() => {
+    if (document.hidden) return;
+    if (new Date().toDateString() !== hoy.toDateString()) { hoy = new Date(); iniDia = null; }
+    if (rol === 'profe') repintarInicio(); else if (actual === 'inicio' && !aMedias()) ir('inicio', true); // así sale solo «Entrar a la clase»
+  }, 60e3);
   // Recibe la posición en la lista o la propia solicitud. Una solicitud que ya se está guardando no se responde dos veces
   // (doble toque), y al terminar se quita buscándola, no por su posición, por si la lista ha cambiado mientras tanto
   const solEnCurso = new Set();
@@ -1665,10 +1683,10 @@ D.listo.then(async () => {
   }
   function proximosEv(n) {
     const desde = new Date(hoy); desde.setHours(0, 0, 0, 0); const hasta = new Date(desde); hasta.setDate(hasta.getDate() + 90);
-    const ya = new Date(hoy.getTime() - 3600e3);
-    return eventos(desde, hasta).filter(e => e.estado !== 'cancelada' && e.d >= ya).slice(0, n);
+    // Una clase en marcha sigue siendo la próxima hasta que acaba
+    return eventos(desde, hasta).filter(e => !['cancelada', 'sinRespuesta'].includes(e.estado) && !e.hecha && finEv(e) > Date.now()).slice(0, n);
   }
-  const ESTADO_EV = { clase: '', prevista: 'pendiente de profe', extra: 'clase extra', cancelada: 'cancelada', pedida: 'esperando respuesta del profe', propuestaFam: 'el profe propone otra hora', sinAceptar: 'sin aceptar', propuesta: 'cambio propuesto, esperando a la familia', hecha: 'hecha' };
+  const ESTADO_EV = { clase: '', prevista: 'pendiente de profe', extra: 'clase extra', cancelada: 'cancelada', pedida: 'esperando respuesta del profe', sinRespuesta: 'se quedó sin respuesta', propuestaFam: 'el profe propone otra hora', sinAceptar: 'sin aceptar', propuesta: 'cambio propuesto, esperando a la familia', hecha: 'hecha' };
   const cuandoEv = e => (e.hora && e.hora !== 'Por decidir' ? e.hora : 'hora por decidir');
   const accionEv = (e, sec = true) => botonSala(e, false) + accionEvBase(e, sec);
   const accionEvBase = (e, sec) => e.vistaProfe
@@ -1682,12 +1700,14 @@ D.listo.then(async () => {
   const claveEv = e => e.tipo === 'grupo' ? `g:${e.grupo.id}:${e.f}` : String(e.id);
   function detalleClaseFam(e) {
     const p = D.profe(e.profe), nom = p ? p.nombre.split(' ')[0] : 'tu profe';
-    const inf = INFORMES.filter(i => i.profe === e.profe).sort((a, b) => b.d - a.d)[0];
-    const estado = e.estado === 'pedida' ? 'Esperando respuesta del profe. No se cobra hasta que acepta.'
+    const inf = INFORMES.filter(i => i.profe === e.profe && (!i.asig || !e.asig || i.asig === e.asig)).sort((a, b) => b.d - a.d)[0];
+    // Se puede cancelar mientras no haya empezado (la base de datos avisa al profe)
+    const sePuedeCancelar = ['pedida', 'propuestaFam', 'clase'].includes(e.estado) && !e.hecha && !e.llegada && e.id && e.d > new Date();
+    const estado = e.estado === 'sinRespuesta' ? 'El profe no contestó a tiempo. No se te ha cobrado nada: puedes pedir otra hora.' : e.estado === 'pedida' ? 'Esperando respuesta del profe. No se cobra hasta que acepta.'
       : e.hecha ? 'Clase hecha' + (e.llegada ? ` (${U.esc(nom)} llegó a las ${hora(new Date(e.llegada))})` : '') + '.'
       : e.llegada ? `${U.esc(nom)} ha llegado a las ${hora(new Date(e.llegada))}.` : e.d < new Date() ? '' : 'Confirmada. Cancelar es gratis hasta 24 h antes.';
     const datos = [
-      p ? ['Profe', `<a href="profe.html?id=${encodeURIComponent(e.profe)}">${U.esc(p.nombre)}</a>`] : null,
+      p ? ['Profe', p.sinFicha ? U.esc(p.nombre) : `<a href="profe.html?id=${encodeURIComponent(e.profe)}">${U.esc(p.nombre)}</a>`] : null,
       ['Cuándo', `${may(fmt(e.d, { weekday: 'long', day: 'numeric', month: 'long' }))} · ${U.esc(cuandoEv(e))}`],
       e.tipoTxt ? ['Clase', U.esc(e.tipoTxt)] : null,
       ['Dónde', e.lugar === 'Online' ? 'Online, por videollamada (la sala se abre 15 min antes)' : `En persona${e.lugar ? ', por ' + U.esc(e.lugar) : ''}. El sitio exacto, por mensaje.`],
@@ -1695,7 +1715,17 @@ D.listo.then(async () => {
       inf ? ['Último informe', `${U.esc(inf.tema)}: le cuesta ${U.esc(String(inf.cuesta || '').replace(/\.$/, '').toLowerCase())}`] : null
     ].filter(Boolean);
     return `<dl class="ag-datos">${datos.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <p class="ag-botones">${botonSala(e)}<button type="button" class="boton peq" data-chat="${e.profe}">Escribir a ${U.esc(nom)}</button>${INFORMES.some(i => i.profe === e.profe) ? '<button type="button" class="boton sec peq" data-ir="informes">Ver informes</button>' : ''}</p>`;
+      <p class="ag-botones">${botonSala(e)}<button type="button" class="boton peq" data-chat="${e.profe}">Escribir a ${U.esc(nom)}</button>${INFORMES.some(i => i.profe === e.profe) ? '<button type="button" class="boton sec peq" data-ir="informes">Ver informes</button>' : ''}${sePuedeCancelar ? `<button type="button" class="boton sec peq" data-cancela-clase="${U.esc(e.id)}">Cancelar la clase</button>` : ''}</p>`;
+  }
+  async function cancelarClaseFam(id) {
+    const e = SUELTAS.find(x => String(x.id) === String(id)); if (!e) return;
+    const nom = (D.profe(e.profe) || { nombre: 'tu profe' }).nombre.split(' ')[0], tarde = e.estado === 'clase' && e.d - Date.now() < 864e5;
+    if (!confirm(`¿Cancelar la clase con ${nom} del ${cuandoProp(e.d)}?${tarde ? ' Faltan menos de 24 horas: se paga la mitad, para el profe.' : ''}`)) return;
+    try { if (REAL) await SUPA.cambiarClase(id, 'cancelada'); } catch (x) { return U.tostada(x.message); }
+    const c = CLASES.find(x => String(x.id) === String(id)); if (c) c.estado = 'cancelada';
+    SUELTAS = SUELTAS.filter(x => x !== e); PROPUESTAS = PROPUESTAS.filter(r => String(r.id) !== String(id));
+    if (REAL && CONV[e.profe]) { const txt = `He cancelado la clase del ${cuandoProp(e.d)}.`; try { await SUPA.enviar(CONV[e.profe], txt); CHATS[e.profe].push(['yo', txt, new Date().toISOString()]); } catch (x) { console.warn(x); } }
+    calAbierta = null; U.tostada(`Clase cancelada. ${nom} ya lo sabe.`); ir(actual, true);
   }
   const filaEvento = e => {
     const k = claveEv(e), info = `<b>${U.esc(e.titulo)}</b><p class="suave" style="font-size:14px">${fmt(e.d, { day: 'numeric', month: 'long' })} · ${U.esc(cuandoEv(e))} · ${e.tipo === 'grupo' ? 'Grupo de estudio' : U.esc(e.tipoTxt)}${e.lugar ? ' · ' + U.esc(e.lugar) : ''}${ESTADO_EV[e.estado] ? ` <span class="estado-ev ${e.estado}">${ESTADO_EV[e.estado]}</span>` : ''}</p>`;
@@ -1712,7 +1742,8 @@ D.listo.then(async () => {
   };
 
   // Los profes con los que tienes algo: clases, grupos, informes o conversación
-  const MIS_PROFES = [...new Set([...SUELTAS.map(e => e.profe), ...MIS_GRUPOS.map(g => g.profe), ...INFORMES.map(i => i.profe), ...Object.keys(CHATS)])].filter(id => id && D.profe(id));
+  const misProfes = () => [...new Set([...SUELTAS.map(e => e.profe), ...MIS_GRUPOS.map(g => g.profe), ...INFORMES.map(i => i.profe), ...Object.keys(CHATS)])].filter(id => id && D.profe(id));
+  let MIS_PROFES = misProfes();
 
   // ---------- Cupones e invitaciones (familias) ----------
   // Invitas a otra familia con tu enlace; cuando hace su primera clase, a ti te llega un cupón para tu próxima clase.
@@ -1787,7 +1818,8 @@ D.listo.then(async () => {
         <p class="kicker" style="margin-bottom:4px">Pizarra de la clase</p><h2 style="font-size:var(--t-tarjeta)">${may(fmt(fecha, { weekday: 'long', day: 'numeric', month: 'long' }))}${pr && rol !== 'profe' ? ' · con ' + U.esc(pr.nombre.split(' ')[0]) : p.alumno ? ' · ' + U.esc(p.alumno) : ''}</h2>
         <img class="pz-grande" src="${imgs[n]}" alt="Página ${n + 1} de la pizarra">
         <div class="pz-pie"><button class="boton sec peq" type="button" data-pz-ir="-1" ${n ? '' : 'disabled'}>‹ Anterior</button><span class="suave">Página ${n + 1} de ${imgs.length}</span><button class="boton sec peq" type="button" data-pz-ir="1" ${n < imgs.length - 1 ? '' : 'disabled'}>Siguiente ›</button>
-          <a class="boton peq" href="${imgs[n]}" download="pizarra-clasuno-${isoD(fecha)}-pagina-${n + 1}.jpg">Descargar</a></div>`;
+          <button class="boton peq" type="button" data-pz-baja>Descargar</button></div>`;
+      dlgPz.querySelector('[data-pz-baja]').onclick = async () => { try { await U.descargar(await (await fetch(imgs[n])).blob(), `pizarra-clasuno-${isoD(fecha)}-pagina-${n + 1}.jpg`); } catch (x) { U.tostada('No se ha podido descargar'); } };
       dlgPz.querySelectorAll('[data-pz-ir]').forEach(b => b.onclick = () => { n += +b.dataset.pzIr; pintarPz(); });
     };
     pintarPz(); if (!dlgPz.open) dlgPz.showModal();
@@ -1811,6 +1843,7 @@ D.listo.then(async () => {
   // Título del menú lateral del profe
   if (REAL && rol === 'profe') $('#menu').insertAdjacentHTML('beforebegin', '<p class="tit-lateral">Mi panel</p>');
   let chatPedido = U.param('chat');
+  const esNuevo = !!U.param('nuevo'); // recién creada: la dirección se cambia al abrir la primera sección
   if (U.param('solicitud')) setTimeout(() => U.tostada('Solicitud enviada: le llega al profe en sus Solicitudes y aquí tenéis el chat'), 700);
   let actual = location.hash.slice(1) || (chatPedido ? 'mensajes' : 'inicio');
 
@@ -1818,8 +1851,9 @@ D.listo.then(async () => {
     $('#rol').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === rol));
     if (actual === 'favoritos') actual = 'profes'; // la antigua pestaña «Profes guardados» está ahora dentro de «Mis profes»
     if (!MENUS[rol].some(m => Array.isArray(m) && m[0] === actual) && !soloProfe(actual)) actual = 'inicio';
-    if (U.avisos) U.avisos({ solicitudes: rol === 'profe' ? porResponder() : 0 }); // número en la barra de abajo del móvil
-    const numMenu = (id, n) => id === 'informe' && rol === 'profe' ? informesPendientes().length : id === 'solicitudes' && rol === 'profe' ? porResponder() : n; // informes por escribir y solicitudes por responder, siempre al día
+    if (U.avisos) U.avisos({ solicitudes: rol === 'profe' ? porResponder() : PROPUESTAS.length && REAL ? PROPUESTAS.length : 0, mensajes: REAL ? sinLeer() : 0 }); // números en la barra de abajo del móvil
+    const CUANTOS = { profes: MIS_PROFES.length, grupos: MIS_GRUPOS.length, informes: INFORMES.length, cupones: cuponesLibres().length };
+    const numMenu = (id, n) => id in CUANTOS && rol !== 'profe' ? CUANTOS[id] : id === 'mensajes' && REAL ? sinLeer() : id === 'informe' && rol === 'profe' ? informesPendientes().length : id === 'solicitudes' && rol === 'profe' ? porResponder() : n; // informes por escribir y solicitudes por responder, siempre al día
     $('#menu').innerHTML = MENUS[rol].map(m => typeof m === 'string' ? `<p class="tit-menu">${m}</p>`
       : (([id, t, n]) => `<button type="button" data-v="${id}" aria-current="${id === actual}">${t}${n ? `<span class="num">${n}</span>` : ''}</button>`)([m[0], m[1], numMenu(m[0], m[2])])).join('');
   }
@@ -1866,7 +1900,7 @@ D.listo.then(async () => {
 
   const chispa = arr => { const w = 120, h = 34, m = 5; const pts = arr.map((v, i) => `${(i / (arr.length - 1 || 1)) * w},${h - (v / m) * h}`).join(' ');
     return `<svg width="${w}" height="${h + 4}" viewBox="0 -2 ${w} ${h + 4}" aria-label="Evolución"><polyline points="${pts}" pathLength="1" fill="none" stroke="var(--ok)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${arr.map((v, i) => `<circle style="--i:${i}" cx="${(i / (arr.length - 1 || 1)) * w}" cy="${h - (v / m) * h}" r="3" fill="var(--ok)"/>`).join('')}</svg>`; };
-  const tarjetaInforme = r => { const p = D.profe(r.profe), c = D.asig(p.asig[0]).c; return `<article class="hoja informe">
+  const tarjetaInforme = r => { const p = D.profe(r.profe), c = D.asig(r.asig || p.asig[0]).c; return `<article class="hoja informe">
       <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
         <div style="display:flex;gap:12px;align-items:center">${U.cara(p, 'p')}<div><b>${U.esc(r.tema)}</b><p class="suave" style="font-size:14px">${U.esc(p.nombre)} · ${fmt(r.d, { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></div>
         <div style="text-align:right"><p class="mono suave" style="font-size:11px">Seguridad en el tema</p>${chispa(r.nivel)}</div></div>
@@ -1875,7 +1909,7 @@ D.listo.then(async () => {
   // ---------- Vistas ----------
   const VISTAS = {
     familia: {
-      inicio: () => `${U.param('nuevo') ? `<div class="hoja bienvenida"><div><b style="font-size:22px">¡Cuenta creada, ${U.esc(s.nombre)}!</b><p>Ya puedes escribir a profes. En su ficha ves cómo es su primera clase: a prueba, gratis o con descuento.</p></div><a class="boton sec" href="buscar.html${s.zona ? '?zona=' + s.zona : ''}">Buscar profe</a></div>` : ''}
+      inicio: () => `${esNuevo ? `<div class="hoja bienvenida"><div><b style="font-size:22px">¡Cuenta creada, ${U.esc(s.nombre)}!</b><p>Ya puedes escribir a profes. En su ficha ves cómo es su primera clase: a prueba, gratis o con descuento.</p></div><a class="boton sec" href="buscar.html${s.zona ? '?zona=' + s.zona : ''}">Buscar profe</a></div>` : ''}
         ${vistaInicioFamilia()}`,
       calendario: vistaCalendario,
       plan: vistaPlan,
@@ -1906,7 +1940,7 @@ D.listo.then(async () => {
         <div class="hoja" style="padding:24px;margin-bottom:18px" ${REAL ? 'hidden' : ''}><div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center"><div><b style="font-size:20px">Bono de 10 clases · Laura Martín</b><p class="suave">Quedan 6 clases · comprado el ${fmt(dia(-30), { day: 'numeric', month: 'long' })}</p></div><a class="boton peq" href="profe.html?id=laura">Renovar</a></div>
           <div class="tramo-barra" style="height:18px"><i style="width:40%;background:var(--tinta)"></i><i style="width:60%;background:var(--ok)"></i></div>
           <p class="suave" style="font-size:13px">Llevas 14 clases con Laura: nuestra comisión ya ha bajado y a ella le llega más de lo que pagas. Desde la clase 21, baja otra vez.</p></div>
-        ${PAGOS.length ? '' : cajaVacia('pagos', 'Aún no hay pagos', 'Aquí verás cada pago y lo que queda de tus bonos. No se cobra nada hasta que el profe acepta.', '<a class="boton sec" href="como-se-paga.html">Cómo se paga</a>')}<div class="hoja" ${PAGOS.length ? '' : 'hidden'}>${PAGOS.map(([d, t, e]) => `<div class="fila-clase" style="grid-template-columns:1fr auto"><div><b>${t}</b><p class="suave" style="font-size:14px">${fmt(dia(d), { day: 'numeric', month: 'long' })} · ${REAL ? 'pendiente de pago' : 'tarjeta ···· 4242'}</p></div><b>${e.toFixed(2).replace('.', ',')} €</b></div>`).join('')}</div>`,
+        ${PAGOS.length ? '' : cajaVacia('pagos', 'Aún no hay pagos', 'Aquí verás cada pago y lo que queda de tus bonos. No se cobra nada hasta que el profe acepta.', '<a class="boton sec" href="como-se-paga.html">Cómo se paga</a>')}<div class="hoja" ${PAGOS.length ? '' : 'hidden'}>${PAGOS.map(([d, t, e]) => `<div class="fila-clase" style="grid-template-columns:1fr auto"><div><b>${U.esc(t)}</b><p class="suave" style="font-size:14px">${fmt(dia(d), { day: 'numeric', month: 'long' })} · ${REAL ? 'pendiente de pago' : 'tarjeta ···· 4242'}</p></div><b>${e.toFixed(2).replace('.', ',')} €</b></div>`).join('')}</div>`,
       cupones: vistaCupones,
       ajustes: vistaAjustes
     },
@@ -1933,15 +1967,15 @@ D.listo.then(async () => {
             ${Dictado ? `<div class="ondas-p" id="ondasP">${'<i></i>'.repeat(48)}</div>` : ''}</div></div>
         <div class="dictado" id="dictadoCaja" ${Dictado ? 'hidden' : ''}><label class="campo"><span>Lo que has contado (puedes corregirlo)</span><textarea class="entrada" id="dictado" rows="4" placeholder="Por ejemplo: hoy hemos visto ecuaciones de segundo grado. Ya aplica la fórmula sin mirar, pero se lía con los signos. Para el jueves le he mandado cinco ejercicios."></textarea></label>
           <p style="margin-top:10px"><button class="boton peq" type="button" id="aInforme">Convertir en informe</button></p></div>
-        <label class="campo" style="margin-top:18px"><span>Tema</span><input class="entrada" id="infTema" required value="${REAL ? '' : 'Ecuaciones de segundo grado'}"></label>
-        <label class="campo" style="margin-top:14px"><span>Qué ha ido bien</span><textarea class="entrada" id="infBien" required style="min-height:70px"></textarea></label>
-        <label class="campo" style="margin-top:14px"><span>Qué cuesta</span><textarea class="entrada" id="infCuesta" required style="min-height:70px"></textarea></label>
-        <label class="campo" style="margin-top:14px"><span>Qué toca después</span><textarea class="entrada" id="infLuego" required style="min-height:70px"></textarea></label>
+        <label class="campo" style="margin-top:18px"><span>Tema</span><input class="entrada" id="infTema" required minlength="2" maxlength="120" value="${REAL ? '' : 'Ecuaciones de segundo grado'}"></label>
+        <label class="campo" style="margin-top:14px"><span>Qué ha ido bien</span><textarea class="entrada" id="infBien" required maxlength="1000" style="min-height:70px"></textarea></label>
+        <label class="campo" style="margin-top:14px"><span>Qué cuesta</span><textarea class="entrada" id="infCuesta" required maxlength="1000" style="min-height:70px"></textarea></label>
+        <label class="campo" style="margin-top:14px"><span>Qué toca después</span><textarea class="entrada" id="infLuego" required maxlength="1000" style="min-height:70px"></textarea></label>
         <p style="font-weight:650;margin-top:16px">¿Qué seguridad tiene en el tema?</p>
         <div style="display:flex;gap:8px;margin-top:8px" id="nivelInf">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="boton sec peq" aria-pressed="false">${n}</button>`).join('')}</div>
         <button class="boton" style="margin-top:22px">Enviar a la familia</button></form>`; },
       alumnos: () => `<h1>Mis alumnos</h1><p class="suave" style="margin:-10px 0 22px">Cuantas más clases con la misma familia, menos comisión pagas.</p>
-        ${ALUMNOS.length ? '' : '<p class="suave">Cuando des tus primeras clases, verás aquí a cada familia y cuánto baja tu comisión.</p>'}${ALUMNOS.map(([n, c]) => { const pct = D.comision(c + 1); const sig = c < 5 ? 5 : c < 20 ? 20 : null; return `<div class="hoja" style="padding:20px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>${n}</b><span class="etiqueta ${pct === 5 ? 'ok' : 'naranja'}">Comisión actual ${pct} %</span></div>
+        ${ALUMNOS.length ? '' : '<p class="suave">Cuando des tus primeras clases, verás aquí a cada familia y cuánto baja tu comisión.</p>'}${ALUMNOS.map(([n, c]) => { const pct = D.comision(c + 1); const sig = c < 5 ? 5 : c < 20 ? 20 : null; return `<div class="hoja" style="padding:20px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>${U.esc(n)}</b><span class="etiqueta ${pct === 5 ? 'ok' : 'naranja'}">Comisión actual ${pct} %</span></div>
           <div class="tramo"><div class="tramo-barra"><i style="width:${Math.min(c, 5) / 25 * 100}%;background:var(--butano)"></i><i style="width:${Math.max(0, Math.min(c, 20) - 5) / 25 * 100}%;background:var(--aviso)"></i><i style="width:${Math.max(0, Math.min(c, 25) - 20) / 25 * 100}%;background:var(--ok)"></i></div>
           <p class="suave" style="font-size:13px">${c} clases juntos${sig ? ` · en ${sig - c} clase${sig - c === 1 ? '' : 's'} baja tu comisión` : ' · ya tienes la comisión más baja'}</p></div></div>`; }).join('')}`,
       ajustes: vistaAjustes,
@@ -2047,9 +2081,11 @@ D.listo.then(async () => {
   const AJ_PLAN = { dias: ['L', 'M', 'X', 'J', 'V'], horas: 4, clases: 1, temas: null, hechas: {} };
   const ajPlan = ex => Object.assign({}, AJ_PLAN, leerLS('plan:' + ex.id, {}));
   const ponerAjPlan = (ex, cambios) => ponerLS('plan:' + ex.id, Object.assign(ajPlan(ex), cambios));
+  // El día que se hizo el plan: así no se rehace cada mañana y lo ya estudiado sigue contando
+  const inicioPlan = ex => { const a = ajPlan(ex); if (!a.inicio) { a.inicio = isoD(new Date()); ponerAjPlan(ex, { inicio: a.inicio }); } return a.inicio; };
   const alumnoDeEx = ex => (ex && ex.alumno && (s.hijos || []).find(h => h && h.nombre === ex.alumno)) || hijo;
   // Temas: el del examen, lo que más cuesta según los informes de sus profes y, si faltan, los típicos de su curso
-  const informesDe = asig => INFORMES.filter(r => { const p = D.profe(r.profe); return p && p.asig.includes(asig); }).sort((a, b) => b.d - a.d);
+  const informesDe = asig => INFORMES.filter(r => { const p = D.profe(r.profe); return r.asig ? r.asig === asig : p && p.asig.includes(asig); }).sort((a, b) => b.d - a.d);
   function temasPlan(ex) {
     const asig = ex.asignatura, al = alumnoDeEx(ex), curso = al && U.CURSOS.includes(al.curso) ? al.curso : '';
     // Sin repetir temas que dicen lo mismo con otras palabras («Factorización de polinomios» y «Polinomios y factorización»)
@@ -2064,17 +2100,17 @@ D.listo.then(async () => {
   // Lo que más cuesta según los últimos informes de esa asignatura (se usa como aviso, no como tema)
   const cuestaPlan = ex => [...new Set(informesDe(ex.asignatura).slice(0, 3).map(r => (r.cuesta || '').trim().replace(/\.$/, '')).filter(Boolean))];
   // El profe de esa asignatura: primero el que escribe informes, luego cualquiera de los tuyos
-  const profePlan = asig => { const id = [...INFORMES.map(i => i.profe), ...MIS_PROFES].find(i => D.profe(i) && D.profe(i).asig.includes(asig)); return id ? D.profe(id) : null; };
+  const profePlan = asig => { const id = [...INFORMES.map(i => i.profe), ...MIS_PROFES].find(i => D.profe(i) && !D.profe(i).sinFicha && D.profe(i).asig.includes(asig)); return id ? D.profe(id) : null; };
   // Clases ya reservadas de esa asignatura hasta el examen (sueltas y de grupo)
   function reservadasPlan(ex) {
-    const desde = new Date(hoy); desde.setHours(0, 0, 0, 0);
-    return eventos(desde, deIso(ex.fecha)).filter(e => e.estado !== 'cancelada' && !e.hecha && (e.tipo === 'grupo' ? e.grupo.asig === ex.asignatura : (D.profe(e.profe) || { asig: [] }).asig.includes(ex.asignatura)))
+    const desde = deIso(inicioPlan(ex)), hoyF = isoD(new Date());
+    return eventos(desde, deIso(ex.fecha)).filter(e => e.estado !== 'cancelada' && (!e.hecha || e.f < hoyF) && (e.tipo === 'grupo' ? e.grupo.asig === ex.asignatura : (D.profe(e.profe) || { asig: [] }).asig.includes(ex.asignatura)))
       .map(e => ({ f: e.f, hora: e.hora && e.hora !== 'Por decidir' ? e.hora : null, titulo: e.titulo, detalle: e.tipo === 'grupo' ? 'Tu grupo de estudio. Lleva las dudas que te hayan salido estudiando.' : (e.estado === 'pedida' ? 'Esperando a que el profe la acepte. ' : '') + 'Lleva apuntadas las dudas de tus ratos de estudio.' }));
   }
   function planDe(ex) {
     const a = ajPlan(ex);
     return Plan.crear({ asig: ex.asignatura, asigNombre: asigNom(ex.asignatura), examen: ex.fecha, tema: ex.tema, temas: a.temas && a.temas.length ? a.temas : temasPlan(ex), cuesta: cuestaPlan(ex),
-      dias: a.dias, horas: a.horas, clasesSemana: a.clases, profe: profePlan(ex.asignatura), reservadas: reservadasPlan(ex), hoy: new Date() });
+      dias: a.dias, horas: a.horas, clasesSemana: a.clases, profe: profePlan(ex.asignatura), reservadas: reservadasPlan(ex), hoy: new Date(), inicio: inicioPlan(ex) });
   }
   const checkPlan = (ex, sId, hechas) => Plan.check(sId, hechas[sId], `data-pl-exid="${ex.id}"`);
   const accionPlan = (ex, hechas) => s => s.tipo === 'clase'
@@ -2089,11 +2125,11 @@ D.listo.then(async () => {
     if (!futuros.length) return `${intro}${cajaVacia('calendario', 'Apunta un examen y te hacemos el plan', `Con la fecha, la asignatura y lo que ${esAlumno ? 'te' : 'le'} cuesta, el plan sale solo, día a día. Lo puedes pasar a tu calendario.`, '<button class="boton" type="button" data-nuevo-examen>+ Apuntar un examen</button>', 'izq pl-vacio')}`;
     const ex = futuros.find(x => x.id === planEx) || futuros[0]; planEx = ex.id;
     const pl = planDe(ex), a = ajPlan(ex), hechas = a.hechas || {}, r = pl.resumen, n = r.dias;
-    if (!planDia || !pl.dias.some(x => x.f === planDia)) planDia = pl.dias[0].f;
+    if (!planDia || !pl.dias.some(x => x.f === planDia)) planDia = pl.hoyF;
     const hechasN = r.ids.filter(id => hechas[id]).length, pct = r.sesiones ? Math.round(hechasN / r.sesiones * 100) : 0;
     const p = pl.profe, nomP = p ? U.esc(p.nombre.split(' ')[0]) : null;
     const simuDia = pl.dias.find(x => x.ses.some(y => y.tipo === 'simulacro'));
-    const proxClase = pl.dias.flatMap(x => x.ses).find(y => y.tipo === 'clase');
+    const proxClase = pl.dias.filter(x => x.f > pl.hoyF).flatMap(x => x.ses).find(y => y.tipo === 'clase');
     const chips = futuros.length > 1 ? `<div class="pl-exs">${futuros.map(x => `<button type="button" class="placa-calle" style="--c:${(D.asig(x.asignatura) || {}).c || 'var(--butano)'}" aria-pressed="${x === ex}" data-pl-ex="${x.id}">${U.esc(asigNom(x.asignatura))}${quienEx(x)} · ${fmt(deIso(x.fecha), { day: 'numeric', month: 'short' }).replace('.', '')}</button>`).join('')}</div>` : '';
     const cifra = (v, t, tipo) => `<div class="pl-cifra ${tipo}"><b>${Plan.ico(tipo)}${v}</b><span>${t}</span></div>`;
     const temasAhora = a.temas && a.temas.length ? a.temas : temasPlan(ex);
@@ -2220,7 +2256,7 @@ D.listo.then(async () => {
     const ajustar = () => {
       const t = TIPOS_M[f.tipo.value]; f.titulo.placeholder = t.ej;
       d.querySelector('#fmTitTxt').innerHTML = exFam() ? 'Tema <small class="suave">(opcional)</small>' : 'Qué es';
-      d.querySelector('#fmAsigOp').hidden = exFam(); f.asig.querySelector('option[value=""]').hidden = exFam();
+      d.querySelector('#fmAsigOp').hidden = exFam(); f.asig.querySelector('option[value=""]').hidden = f.asig.querySelector('option[value=""]').disabled = exFam();
       if (exFam() && !f.asig.value) { f.asig.selectedIndex = 1; f.asig.dataset.auto = 1; }
       else if (!exFam() && f.asig.dataset.auto) { f.asig.value = ''; delete f.asig.dataset.auto; }
       d.querySelector('#fmHora').hidden = exFam();
@@ -2384,7 +2420,11 @@ D.listo.then(async () => {
     grupos: '<circle cx="9" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M3 19.5a6 6 0 0 1 12 0M14.5 14.6a5 5 0 0 1 6.5 4.9"/>'
   };
   // Si se gira el móvil o se estrecha la ventana, el Inicio se vuelve a pintar con su orden
-  matchMedia('(max-width:760px)').addEventListener('change', () => { if (actual === 'inicio' && rol !== 'profe') ir('inicio', true); });
+  matchMedia('(max-width:760px)').addEventListener('change', () => {
+    if (actual === 'inicio' && rol !== 'profe') ir('inicio', true);
+    // El chat abierto a pantalla completa vive fuera del panel: se cierra y se pinta como toca en el tamaño nuevo
+    if (actual === 'mensajes') { const id = chatAbiertoMovil || (document.querySelector('.hilo') || { dataset: {} }).dataset.abierto; cerrarChat(); document.querySelectorAll('body > .hilo').forEach(x => x.remove()); if (id) chatPedido = id; ir('mensajes', true); }
+  });
   function vistaInicioFamilia() {
     const prox = proximosEv(1)[0];
     const lunes = new Date(hoy); lunes.setHours(0, 0, 0, 0);
@@ -2395,7 +2435,7 @@ D.listo.then(async () => {
           <div class="fecha grande"><span>${fmt(prox.d, { weekday: 'short' })}</span><b>${prox.d.getDate()}</b><small>${fmt(prox.d, { month: 'short' })}</small></div>
           <div style="min-width:0"><p class="kicker">Tu próxima clase · ${cuantoFalta(prox.d)}</p><h2>${U.esc(prox.titulo)}</h2>
             <p class="suave">${may(fmt(prox.d, { weekday: 'long', day: 'numeric', month: 'long' }))} · ${U.esc(cuandoEv(prox))}${prox.lugar ? ' · ' + U.esc(prox.lugar) : ''}${ESTADO_EV[prox.estado] ? ' · ' + ESTADO_EV[prox.estado] : ''}</p>
-            <p class="acciones-hero">${accionEv(prox, false)}${prox.tipo === 'grupo' ? `<a class="boton sec peq" href="grupo.html?id=${encodeURIComponent(prox.grupo.id)}#chat">Chat del grupo</a>` : `<a class="boton sec peq" href="profe.html?id=${prox.profe}">Ver ficha</a>`}</p></div></div>`
+            <p class="acciones-hero">${accionEv(prox, false)}${prox.tipo === 'grupo' ? `<a class="boton sec peq" href="grupo.html?id=${encodeURIComponent(prox.grupo.id)}#chat">Chat del grupo</a>` : (D.profe(prox.profe) || {}).sinFicha ? '' : `<a class="boton sec peq" href="profe.html?id=${prox.profe}">Ver ficha</a>`}</p></div></div>`
       : `<div class="hoja hero-clase"><div><p class="kicker">Tu próxima clase</p><h2>Aún no tienes clases</h2><p class="suave">Busca profe cerca de casa o únete a un grupo de estudio de tu zona.</p>
           <p class="acciones-hero"><a class="boton peq" href="buscar.html${s.zona ? '?zona=' + s.zona : ''}">Buscar profe</a><a class="boton sec peq" href="grupos.html">Grupos de estudio</a></p></div></div>`;
     const accesos = [['calendario', nSem, nSem === 1 ? 'clase esta semana' : 'clases esta semana'], ['mensajes', convs, convs === 1 ? 'conversación' : 'conversaciones'],
@@ -2461,7 +2501,7 @@ D.listo.then(async () => {
       const p = D.profe(id), sig = futuras.find(e => e.profe === id), nInf = INFORMES.filter(i => i.profe === id).length, gr = MIS_GRUPOS.filter(g => g.profe === id);
       return `<article class="hoja mi-profe"><div style="display:flex;gap:12px;align-items:center">${U.cara(p, 'p')}<div style="min-width:0"><b style="font-size:18px">${U.esc(p.nombre)}</b><p class="suave" style="font-size:14px">${p.asig.map(x => D.asig(x).nombre).join(', ')}</p></div></div>
         <ul class="datos-profe"><li>${sig ? `Próxima clase: <b>${fmt(sig.d, { weekday: 'long', day: 'numeric', month: 'long' })}</b> · ${U.esc(cuandoEv(sig))}` : 'Sin clases reservadas'}</li>${gr.length ? `<li>Profe de tu grupo de ${gr.map(g => U.esc(g.curso)).join(', ')}</li>` : ''}${nInf ? `<li>${nInf} ${nInf === 1 ? 'informe' : 'informes'} de clase</li>` : ''}${MIS_RESENAS[id] ? `<li>Tu valoración: <span class="estrellas" aria-label="${MIS_RESENAS[id].estrellas} de 5 estrellas">${U.estrellas(MIS_RESENAS[id].estrellas)}</span></li>` : ''}</ul>
-        <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="boton peq" type="button" data-chat="${id}">Escribir</button><a class="boton sec peq" href="profe.html?id=${id}">Pedir clase</a>${nInf ? '<button class="boton sec peq" type="button" data-ir="informes">Informes</button>' : ''}${yaHuboClase(id) ? `<button class="boton sec peq" type="button" data-valorar="${id}">${MIS_RESENAS[id] ? 'Cambiar valoración' : '★ Valorar'}</button>` : ''}</p></article>`;
+        <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="boton peq" type="button" data-chat="${id}">Escribir</button>${D.profe(id).sinFicha ? '' : `<a class="boton sec peq" href="profe.html?id=${id}">Pedir clase</a>`}${nInf ? '<button class="boton sec peq" type="button" data-ir="informes">Informes</button>' : ''}${yaHuboClase(id) ? `<button class="boton sec peq" type="button" data-valorar="${id}">${MIS_RESENAS[id] ? 'Cambiar valoración' : '★ Valorar'}</button>` : ''}</p></article>`;
     };
     return `<h1>Mis profes</h1><p class="suave" style="margin:-10px 0 22px">Los profes con los que tienes clases, grupos o conversación.</p>
       ${MIS_PROFES.length ? `<div class="profes-p">${MIS_PROFES.map(tarjeta).join('')}</div>` : cajaVacia('persona', 'Todavía no tienes profes', 'Escribe a un profe o reserva una primera clase y saldrá aquí.', '<a class="boton" href="buscar.html">Buscar profe</a>')}
@@ -2803,7 +2843,7 @@ D.listo.then(async () => {
     const antes = MI_PERFIL.estado;
     try {
       if (REAL) {
-        if (PF.nombrePila.trim() !== MI_PERFIL.nombrePila || PF.apellidos.trim() !== MI_PERFIL.apellidos) await SUPA.cambiarNombre(PF.nombrePila.trim(), PF.apellidos.trim());
+        if (PF.nombrePila.trim() !== MI_PERFIL.nombrePila || PF.apellidos.trim() !== MI_PERFIL.apellidos) await guardarCuenta({ first_name: PF.nombrePila.trim(), last_name: PF.apellidos.trim() }); // en la cuenta y en la ficha: si no, la cuenta devolvía el nombre viejo
         await SUPA.guardarPerfilProfe({ titulacion: PF.titulacion.trim(), centro: PF.centro.trim(), corta: PF.corta.trim(), bio: PF.bio.trim(), modo: PF.modo, zona: PF.modo === 'online' ? null : PF.zona,
           precio: +PF.precio, grupos: PF.grupos, primera: PF.primera, primeraPct: PF.primeraPct, libre: PF.libre, asig: PF.asig, niveles: PF.niveles, foto: PF.foto, idiomas: PF.idiomas, experiencia: PF.experiencia });
         MI_PERFIL = await SUPA.miPerfilProfe();
@@ -2835,6 +2875,7 @@ D.listo.then(async () => {
     // Lo que se ve en el resto del panel y en la cabecera
     if ('first_name' in datos) s.nombre = datos.first_name;
     if ('last_name' in datos) s.apellidos = datos.last_name;
+    if (MI_PERFIL && 'first_name' in datos) { Object.assign(MI_PERFIL, { nombrePila: datos.first_name, apellidos: datos.last_name || '', nombre: `${datos.first_name} ${datos.last_name || ''}`.trim() }); if (actual !== 'perfil') PF = null; }
     if ('hijos' in datos) { s.hijos = datos.hijos; hijo = s.hijos[0] || { nombre: s.nombre, curso: '' }; }
     if ('zona' in datos) s.zona = datos.zona;
     if ('tipo' in datos && rol !== 'profe') { s.rol = datos.tipo; esAlumno = datos.tipo === 'alumno'; }
@@ -2937,17 +2978,17 @@ D.listo.then(async () => {
   async function escribirFamilia(fam) {
     if (REAL && !CONV[fam]) { try { CONV[fam] = await SUPA.abrirChatFamilia(fam); } catch (x) { return U.tostada(x.message); } }
     if (!CHATS[fam]) CHATS[fam] = [];
-    chatPedido = fam; ir('mensajes');
+    chatPedido = fam; ir('mensajes', false, true);
   }
 
   function vistaSolicitudes(corta) {
     if (!SOLICITUDES.length) return `<div id="solicitudes">${cajaVacia('solicitudes', 'No tienes solicitudes pendientes', 'Cuando una familia te pida una clase, te llegará aquí para aceptarla o proponer otra hora.', '<button class="boton sec" type="button" data-ir="perfil">Revisar mi perfil</button>', 'izq')}</div>`;
-    return `<div class="hoja" id="solicitudes">${SOLICITUDES.slice(0, corta ? 2 : 9).map((r, i) => `<div class="fila-clase" style="grid-template-columns:1fr auto" data-i="${i}">
-      <div><b>${U.esc(r.familia)} · ${U.esc(r.alumno)}</b><p class="suave" style="font-size:14px">${r.tipo} · ${r.cuando} · ${r.zona}${r.modalidad ? ` <span class="modo-sol ${r.modalidad}">${r.modalidad === 'online' ? U.icono('portatil') + ' Online' : U.icono('pin') + ' En persona'}</span>` : ''}</p>
+    return `<div class="hoja" id="solicitudes">${(corta ? SOLICITUDES.slice(0, 2) : SOLICITUDES).map((r, i) => `<div class="fila-clase" style="grid-template-columns:1fr auto" data-i="${i}">
+      <div><b>${U.esc(r.familia)} · ${U.esc(r.alumno)}</b><p class="suave" style="font-size:14px">${U.esc(r.tipo)} · ${U.esc(r.cuando)} · ${U.esc(r.zona)}${r.modalidad ? ` <span class="modo-sol ${r.modalidad === 'online' ? 'online' : 'presencial'}">${r.modalidad === 'online' ? U.icono('portatil') + ' Online' : U.icono('pin') + ' En persona'}</span>` : ''}</p>
         ${r.lugar ? `<p class="sol-lugar">${U.icono(r.modalidad === 'online' ? 'portatil' : 'pin')}<span>${U.esc(r.lugar)}</span></p>` : ''}
         ${r.propuesta ? `<div class="prop-hecha">${U.icono('reloj')}<span><b>Has propuesto otra hora:</b> ${U.esc(cuandoProp(r.propuesta.d))} · ${r.propuesta.modalidad === 'online' ? 'online' : 'en persona'}${r.propuesta.modalidad !== 'online' && r.propuesta.lugar ? ' · ' + U.esc(r.propuesta.lugar) : ''}.<br>Esperando a que la familia la acepte.</span></div>` : ''}
         ${r.fam ? `<p class="acciones-sol"><button class="enlace-sec" type="button" data-perfil-fam="${r.fam}">Ver perfil del alumno</button><button class="enlace-sec" type="button" data-escribir-fam="${r.fam}">Escribir a la familia</button></p>` : ''}</div>
-      ${r.propuesta ? '' : `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="boton peq" type="button" data-acepta>Aceptar</button><button class="boton sec peq" type="button" data-otra>Proponer otra hora</button><button class="boton sec peq" type="button" data-sug="${i}"><span class="punto-ia"></span>Respuesta sugerida</button></div>`}</div>`).join('')}</div>`;
+      ${r.propuesta ? '' : `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="boton peq" type="button" data-acepta>Aceptar</button><button class="boton sec peq" type="button" data-otra>Proponer otra hora</button><button class="boton sec peq" type="button" data-sug="${i}"><span class="punto-ia"></span>Respuesta sugerida</button><button class="boton sec peq" type="button" data-rechaza-sol>Rechazar</button></div>`}</div>`).join('')}</div>`;
   }
   // «miércoles 6 de enero a las 17:00»
   const cuandoProp = d => `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })} a las ${hora(d)}`;
@@ -2999,9 +3040,9 @@ D.listo.then(async () => {
     U.tostada(`Propuesta enviada: ${cuandoProp(d)}. Te avisamos cuando la familia responda.`);
   }
   function vistaChat() {
-    const ids = Object.keys(CHATS); const pedido = chatPedido;
+    const ids = Object.keys(CHATS); const pedido = chatPedido; chatPedido = null; // solo esta vez: la próxima se empieza por la lista
     // Con cuenta de profe no se abre chat con otro profe (solo con familias)
-    if (pedido && rol === 'profe' && !CHATS[pedido] && D.profe(pedido)) { chatPedido = null; U.tostada('Con una cuenta de profe no se puede escribir a otros profes'); }
+    if (pedido && rol === 'profe' && !CHATS[pedido] && D.profe(pedido)) { U.tostada('Con una cuenta de profe no se puede escribir a otros profes'); }
     else if (pedido && D.profe(pedido) && !CHATS[pedido]) { CHATS[pedido] = []; ids.unshift(pedido); }
     ordenarChats(ids, pedido);
     // En el móvil se empieza por la lista (como WhatsApp), salvo que vengas a escribir a alguien o ya tuvieras un chat abierto
@@ -3038,6 +3079,16 @@ D.listo.then(async () => {
     if (pedido && ids.includes(pedido) && !CHATS[pedido].length) { ids.splice(ids.indexOf(pedido), 1); ids.unshift(pedido); }
     return ids;
   }
+  // Sin leer: lo que te han escrito después de la última vez que abriste ese chat (se guarda en este dispositivo, por cuenta)
+  const claveVisto = id => `chatVisto:${yo || ''}:${id}`;
+  function noLeidos(id) {
+    if (!REAL) return 0;
+    const l = CHATS[id] || [], visto = leerLS(claveVisto(id), null);
+    if (visto) return l.filter(m => m[0] === 'ella' && m[2] > visto).length;
+    let n = 0; for (let i = l.length - 1; i >= 0 && l[i][0] === 'ella'; i--) n++; return n; // nunca abierto aquí: lo que falta por contestar
+  }
+  function marcarLeido(id) { const l = CHATS[id] || [], u = l[l.length - 1]; if (REAL && u && !document.hidden && leerLS(claveVisto(id), '') !== u[2]) { ponerLS(claveVisto(id), u[2]); menu(); } }
+  function sinLeer() { return Object.keys(CHATS).reduce((n, id) => n + noLeidos(id), 0) + MIS_GRUPOS.reduce((n, g) => n + noLeidosGrupo(g), 0); }
   const nombreChat = id => rol === 'profe' ? nombreFam(id) : persona(id).nombre;
   // El profe ve la cara de la familia (no la ficha de un profe); la familia, la del profe
   const caraChat = id => rol === 'profe' ? U.cara({ id, nombre: nombreFam(id), avatar: FAMILIAS[id] && FAMILIAS[id].avatar }, 'p') : U.cara(persona(id), 'p');
@@ -3068,7 +3119,8 @@ D.listo.then(async () => {
       // Las tarjetas (solicitud y cambio de hora) salen resumidas en la lista
       const resumen = t => esSolicitud(t) ? 'Solicitud de clase' : esCambio(t) ? 'Otra hora propuesta' : t;
       const ult = u ? `${u[0] === 'yo' ? '<b>Tú:</b> ' : ''}${U.esc(resumen(u[1]))}` : 'Nueva conversación';
-      return `<button type="button" data-conv="${id}" aria-current="${id === abierto}">${caraChat(id)}<span class="conv-nom">${U.esc(nombreChat(id))}</span><span class="conv-hora">${u && u[2] ? horaLista(u[2]) : ''}</span><span class="conv-ult">${ult}</span></button>`;
+      const n = id === abierto ? 0 : noLeidos(id);
+      return `<button type="button" data-conv="${id}" aria-current="${id === abierto}"${n ? ` class="con-num" aria-label="${U.esc(nombreChat(id))}, ${n} sin leer"` : ''}>${caraChat(id)}<span class="conv-nom">${U.esc(nombreChat(id))}</span><span class="conv-hora">${u && u[2] ? horaLista(u[2]) : ''}</span><span class="conv-ult">${ult}</span>${n ? `<span class="conv-num">${n}</span>` : ''}</button>`;
     }).join('');
   }
   function pintarListaChats(abierto) {
@@ -3154,8 +3206,9 @@ D.listo.then(async () => {
     let out = `<p class="aviso-chat">${U.icono('candado')}<span><b>No se pueden compartir contactos por el chat.</b> Ni teléfonos, ni correos, ni redes sociales: todo se habla aquí, dentro de ClasUno.</span></p>`;
     if (!lista.length) return out + `<p class="mensajes-vacio">${rol === 'profe' ? 'Empieza la conversación: preséntate y confirma el día, la hora y si la clase es online o en persona.' : 'Empieza la conversación. Cuéntale qué necesitas y para qué curso.'}</p>`;
     // La familia responde al cambio desde la última tarjeta de cambio del chat, si sigue pendiente
-    let ultCambio = -1; lista.forEach((m, k) => { if (esCambio(m[1])) ultCambio = k; });
-    const pend = rol !== 'profe' && PROPUESTAS.find(r => r.profe === id);
+    // Cada tarjeta con su propuesta (por el día y la hora que dice): con dos pendientes del mismo profe no se puede aceptar la otra
+    const deTarjeta = t => rol !== 'profe' && PROPUESTAS.find(r => r.profe === id && t.includes(`\nDía: ${fmt(r.d, { weekday: 'long', day: 'numeric', month: 'long' })}\nHora: ${hora(r.d)}`));
+    const ultima = {}; lista.forEach((m, k) => { const r = esCambio(m[1]) && deTarjeta(m[1]); if (r) ultima[r.id] = k; });
     let diaAnt = '';
     lista.forEach(([q, t, w], i) => {
       const dia = w ? new Date(w).toDateString() : '';
@@ -3163,7 +3216,7 @@ D.listo.then(async () => {
       const sig = lista[i + 1];
       const cola = !sig || sig[0] !== q || (dia && sig[2] && new Date(sig[2]).toDateString() !== dia);
       const sol = esSolicitud(t) || esCambio(t);
-      out += `<div class="msj${q === 'yo' ? ' mio' : ''}${cola ? ' cola' : ''}${sol ? ' msj-sol' : ''}">${sol ? tarjetaSolicitud(t, i === ultCambio ? pend : null) : U.esc(t)}${w ? `<span class="msj-hora">${horaMsj(w)}</span>` : ''}</div>`;
+      out += `<div class="msj${q === 'yo' ? ' mio' : ''}${cola ? ' cola' : ''}${sol ? ' msj-sol' : ''}">${sol ? tarjetaSolicitud(t, (r => r && ultima[r.id] === i ? r : null)(esCambio(t) && deTarjeta(t))) : U.esc(t)}${w ? `<span class="msj-hora">${horaMsj(w)}</span>` : ''}</div>`;
     });
     return out;
   }
@@ -3234,6 +3287,7 @@ D.listo.then(async () => {
     if (h && h.dataset.abierto === id) {
       const m = $('#msjs'); if (m) { m.innerHTML = htmlMensajes(id); m.scrollTop = m.scrollHeight; }
       const e2 = $('#escribiendo'); if (e2) e2.textContent = '';
+      marcarLeido(id);
     }
     pintarListaChats(h ? h.dataset.abierto : '');
   }
@@ -3241,19 +3295,16 @@ D.listo.then(async () => {
   const ICO_ENVIAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>';
   function pintarHilo(id) {
     const p = persona(id), h = document.querySelector('.hilo'); if (!h) return;
-    if (REAL && CONV[id] && h.dataset.escucha !== CONV[id]) {
-      if (quitarEscucha) quitarEscucha();
-      h.dataset.escucha = CONV[id];
-      quitarEscucha = SUPA.escuchar(CONV[id], m => { if (m.sender_id === yo) return; CHATS[id].push(['ella', m.body, m.created_at || new Date().toISOString()]); refrescarHilo(id); });
-    }
     h.dataset.abierto = id;
     document.querySelectorAll('.convs button').forEach(b => b.setAttribute('aria-current', b.dataset.conv === id));
     const sub = rol === 'profe' ? hijosFam(id) : p.responde && p.responde !== '—' ? 'Suele responder en ' + p.responde : 'Profe de ClasUno';
-    h.innerHTML = `<div class="hilo-cab"><button type="button" class="hilo-volver" data-volver-chats aria-label="Volver a los chats">${ICO_VOLVER}</button>${caraChat(id)}<div class="hilo-quien"><b>${U.esc(nombreChat(id))}</b><small>${U.esc(sub)}</small></div>${rol === 'profe' && (FAMILIAS[id] || !REAL) ? `<button class="boton sec peq" type="button" data-perfil-fam="${id}">Ver perfil</button>` : ''}${rol === 'familia' ? `<a class="boton peq" href="profe.html?id=${p.id}">Pedir clase</a>` : ''}</div>
+    h.innerHTML = `<div class="hilo-cab"><button type="button" class="hilo-volver" data-volver-chats aria-label="Volver a los chats">${ICO_VOLVER}</button>${caraChat(id)}<div class="hilo-quien"><b>${U.esc(nombreChat(id))}</b><small>${U.esc(sub)}</small></div>${rol === 'profe' && (FAMILIAS[id] || !REAL) ? `<button class="boton sec peq" type="button" data-perfil-fam="${id}">Ver perfil</button>` : ''}${rol === 'familia' && !p.sinFicha ? `<a class="boton peq" href="profe.html?id=${p.id}">Pedir clase</a>` : ''}</div>
       <div class="mensajes" id="msjs">${htmlMensajes(id)}</div>
       <div class="escribiendo" id="escribiendo"></div>
       <form class="escribe" id="fMsj"><button class="escribe-ia" type="button" id="sugerir" title="Sugerir respuesta" aria-label="Sugerir respuesta"><span class="punto-ia"></span></button><input class="entrada" placeholder="Escribe un mensaje" aria-label="Mensaje" autocomplete="off" enterkeyhint="send"><button class="escribe-enviar" aria-label="Enviar">${ICO_ENVIAR}</button></form>`;
     const m = $('#msjs'); m.scrollTop = m.scrollHeight;
+    marcarLeido(id);
+    const fila = document.querySelector(`.convs [data-conv="${CSS.escape(id)}"]`); if (fila) { fila.classList.remove('con-num'); const nn = fila.querySelector('.conv-num'); if (nn) nn.remove(); }
     h.querySelector('[data-volver-chats]').onclick = () => { if (history.state && history.state.chat) history.back(); else cerrarChat(); };
     const verPf = h.querySelector('[data-perfil-fam]'); if (verPf) verPf.onclick = e => { e.stopPropagation(); abrirPerfilFamilia(id); }; // también fuera del panel (chat a pantalla completa en el móvil)
     $('#sugerir').onclick = async () => {
@@ -3519,10 +3570,9 @@ D.listo.then(async () => {
       });
       $('#pfFoto').onchange = e => {
         const archivo = e.target.files[0]; if (!archivo) return;
-        if (archivo.size > 3 * 1024 * 1024) return U.tostada('La foto pesa más de 3 MB');
-        const r = new FileReader();
-        r.onload = () => { PF.foto = r.result; const b = $('#pfCambiarFoto'); b.style.background = `url(${r.result}) center/cover`; b.textContent = ''; pintarPrevia(); U.tostada('Foto lista: pulsa «Guardar cambios»'); };
-        r.readAsDataURL(archivo);
+        // Las fotos del móvil pesan mucho: se reducen aquí (y se enderezan) antes de subirlas
+        Deberes.prepararFoto(archivo, 1200).then(({ url }) => { PF.foto = url; const b = $('#pfCambiarFoto'); b.style.background = `url(${url}) center/cover`; b.textContent = ''; pintarPrevia(); U.tostada('Foto lista: pulsa «Guardar cambios»'); })
+          .catch(() => U.tostada('No se puede abrir esa foto. Prueba con otra (JPG o PNG).'));
       };
       f.onsubmit = e => { e.preventDefault(); guardarPF($('#pfGuardar')); };
       document.querySelectorAll('[data-pf-estado]').forEach(b => b.onclick = async () => {
@@ -3570,7 +3620,7 @@ D.listo.then(async () => {
           INFORMES.unshift({ clase: c.id, profe: yo, familia: c.familia_id, alumno: c.alumno, d: new Date(), ...datos, nivel: [datos.seguridad || 3] });
         } else { const dd = $('#infDemo'); if (dd && dd.dataset.id) DEMO_INFORMADAS.add(dd.dataset.id); }
         infSel = null;
-        U.tostada('Informe enviado a la familia'); setTimeout(() => ir('inicio'), 900);
+        U.tostada('Informe enviado a la familia'); setTimeout(() => { if (actual === 'informe') ir('inicio'); }, 900);
       };
     },
     ajustes: () => {
@@ -3614,8 +3664,9 @@ D.listo.then(async () => {
       let tAvisos = null;
       document.querySelector('.avisos-aj').onchange = () => {
         clearTimeout(tAvisos);
+        // Se leen ahora: al guardar puede que ya se haya cambiado de sección
+        const avisos = Object.fromEntries([...document.querySelectorAll('[data-aviso]')].map(i => [i.dataset.aviso, i.checked]));
         tAvisos = setTimeout(async () => {
-          const avisos = Object.fromEntries([...document.querySelectorAll('[data-aviso]')].map(i => [i.dataset.aviso, i.checked]));
           const antes = !!(cuenta().avisos || {}).novedades;
           try { await guardarCuenta({ avisos }); U.tostada('Avisos guardados'); } catch (x) { return U.tostada(x.message); }
           // Novedades (publicidad): alta o baja en la lista de Brevo, solo si ha cambiado
@@ -3633,10 +3684,7 @@ D.listo.then(async () => {
         const b = e.target; b.disabled = true; b.textContent = 'Preparando…';
         try {
           const datos = REAL ? await SUPA.misDatos() : { exportado: new Date().toISOString(), maqueta: true, cuenta: cuenta(), sesion: s };
-          const url = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' }));
-          const a = document.createElement('a'); a.href = url; a.download = `mis-datos-clasuno-${isoD(hoy)}.json`; document.body.append(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 2000);
-          U.tostada('Descargado: mis-datos-clasuno.json');
+          if (await U.descargar(new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' }), `mis-datos-clasuno-${isoD(hoy)}.json`)) U.tostada('Listo: mis-datos-clasuno.json');
         } catch (x) { U.tostada('No se han podido preparar tus datos: ' + x.message); }
         b.disabled = false; b.textContent = 'Descargar';
       };
@@ -3654,7 +3702,11 @@ D.listo.then(async () => {
   if (window.DIFUNDIR) DIFUNDIR.enganchar($('#vista'), () => MI_PERFIL);
   // Delegación general
   $('#vista').addEventListener('click', async e => {
-    const c = e.target.closest('[data-chat]'); if (c) { chatPedido = c.dataset.chat; return ir('mensajes'); }
+    // Los saltos entre secciones quedan en el historial: «Atrás» vuelve a donde estabas
+    const c = e.target.closest('[data-chat]'); if (c) { chatPedido = c.dataset.chat; return ir('mensajes', false, true); }
+    const cc = e.target.closest('[data-cancela-clase]'); if (cc) return cancelarClaseFam(cc.dataset.cancelaClase);
+    const rs = e.target.closest('[data-rechaza-sol]');
+    if (rs) { const r = SOLICITUDES[+rs.closest('.fila-clase').dataset.i]; if (!r || !confirm(`¿Rechazar la solicitud de ${r.familia}?`)) return; rs.disabled = true; await responderSolicitudIni(r, false); if (rs.isConnected) rs.disabled = false; if (actual === 'solicitudes') ir('solicitudes', true); return; }
     const inv = e.target.closest('[data-invitar]');
     if (inv) {
       if (inv.dataset.invitar === 'compartir') { try { await navigator.share({ title: 'ClasUno', text: textoInvitar() }); } catch (x) { /* cancelado */ } return; }
@@ -3672,7 +3724,7 @@ D.listo.then(async () => {
       if (abrir) { li.classList.add('abierta'); icl.setAttribute('aria-expanded', 'true'); }
       return;
     }
-    const iprep = e.target.closest('[data-ini-preparar]'); if (iprep) { claseSel = iprep.dataset.iniPreparar; return ir('preparar'); }
+    const iprep = e.target.closest('[data-ini-preparar]'); if (iprep) { claseSel = iprep.dataset.iniPreparar; return ir('preparar', false, true); }
     const sa = e.target.closest('[data-sol-acepta]'); if (sa) { sa.disabled = true; return responderSolicitudIni(+sa.dataset.solAcepta, true).finally(() => { if (sa.isConnected) sa.disabled = false; }); }
     const sr = e.target.closest('[data-sol-rechaza]'); if (sr) { if (!confirm('¿Rechazar esta solicitud?')) return; return responderSolicitudIni(+sr.dataset.solRechaza, false); }
     const ca = e.target.closest('[data-clase-acepta]'); if (ca) return cambiarClaseIni(ca.dataset.claseAcepta, true);
@@ -3681,17 +3733,22 @@ D.listo.then(async () => {
     const cl = e.target.closest('[data-clase-llegue]'); if (cl) return accionClase(cl.dataset.claseLlegue, 'llegue');
     const ct = e.target.closest('[data-clase-terminar]'); if (ct) return accionClase(ct.dataset.claseTerminar, 'terminar');
     const cn = e.target.closest('[data-clase-no]'); if (cn) return accionClase(cn.dataset.claseNo, 'no');
-    const idf = e.target.closest('[data-informe-de]'); if (idf) { infSel = idf.dataset.informeDe; return ir('informe'); }
+    const idf = e.target.closest('[data-informe-de]'); if (idf) { infSel = idf.dataset.informeDe; return ir('informe', false, true); }
     // Profe: perfil de la familia y empezar el chat
     const pf = e.target.closest('[data-perfil-fam]'); if (pf) return abrirPerfilFamilia(pf.dataset.perfilFam);
-    const ef = e.target.closest('[data-escribir-fam]'); if (ef) return escribirFamilia(ef.dataset.escribirFam);
+    const ef = e.target.closest('[data-escribir-fam]'); if (ef) {
+      const sug = ef.hasAttribute('data-con-texto') && ef.closest('.sugerida').dataset.txt;
+      await escribirFamilia(ef.dataset.escribirFam);
+      if (sug) { const inp = document.querySelector('#fMsj input'); if (inp) { inp.value = sug; inp.focus(); } }
+      return;
+    }
     // Calendario
     const cm = e.target.closest('[data-cmes]'); if (cm) { calMes.setMonth(calMes.getMonth() + Number(cm.dataset.cmes)); return ir('calendario', true); }
     const cd = e.target.closest('[data-cdia]'); if (cd) { calDia = cd.dataset.cdia; return ir('calendario', true); }
     const nmk = e.target.closest('[data-nuevo-marca]'); if (nmk) return formMarcador(nmk.dataset.nuevoMarca || calDia || isoD(new Date()));
     const mkh = e.target.closest('[data-marca-hecho]'); if (mkh) return hechoMarcador(mkh.dataset.marcaHecho);
     const mkq = e.target.closest('[data-marca-quitar]'); if (mkq) return quitarMarcador(mkq.dataset.marcaQuitar);
-    const ed = e.target.closest('[data-ev-dia]'); if (ed) { calDia = ed.dataset.evDia; calMes = deIso(calDia); calMes.setDate(1); calAbierta = ed.dataset.evClave || null; return ir('calendario'); }
+    const ed = e.target.closest('[data-ev-dia]'); if (ed) { calDia = ed.dataset.evDia; calMes = deIso(calDia); calMes.setDate(1); calAbierta = ed.dataset.evClave || null; return ir('calendario', false, true); }
     // Pulsar una clase del calendario: la de la familia se despliega; la del profe se abre en su agenda
     const ea = e.target.closest('[data-ev-abrir]');
     if (ea) {
@@ -3703,7 +3760,7 @@ D.listo.then(async () => {
     }
     const eag = e.target.closest('[data-ev-agenda]');
     if (eag) {
-      iniDia = eag.dataset.evF; iniAbierta = eag.dataset.evAgenda; ir('inicio');
+      iniDia = eag.dataset.evF; iniAbierta = eag.dataset.evAgenda; ir('inicio', false, true);
       return setTimeout(() => { const li = document.querySelector('.ag-item.abierta'); if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 450);
     }
     // Exámenes y notas
@@ -3711,14 +3768,14 @@ D.listo.then(async () => {
     if (e.target.closest('[data-nueva-nota]')) return formNota(null);
     // Plan de estudio
     const pa = e.target.closest('[data-abrir-plan]');
-    if (pa) { planEx = pa.dataset.abrirPlan || null; planDia = pa.dataset.plF || null; return ir('plan'); }
+    if (pa) { planEx = pa.dataset.abrirPlan || null; planDia = pa.dataset.plF || null; return ir('plan', false, true); }
     const px = e.target.closest('[data-pl-ex]'); if (px) { planEx = px.dataset.plEx; planDia = null; return repintarPlan(); }
     const pd = e.target.closest('[data-pl-dia]'); if (pd) { planDia = pd.dataset.plDia; repintarPlan(pd.classList.contains('pl-flecha') ? `.pl-flecha[aria-label="${pd.getAttribute('aria-label')}"]` : `[data-pl-dia="${planDia}"]`);
       const det = document.getElementById('plDetalle'), cal = document.querySelector('.pl-cal');
       if (det && cal && det.offsetTop > cal.offsetTop + 20) det.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
     const ph = e.target.closest('[data-pl-hecha]'); if (ph) return marcarPlan(ph.dataset.plExid || planEx, ph.dataset.plHecha, ph);
     if (e.target.closest('[data-pl-ics]')) { const ex = EXAMENES.find(y => y.id === planEx); if (!ex) return;
-      Plan.descargarIcs(planDe(ex), { quien: variosHijos() && ex.alumno ? ex.alumno : '' }); return U.tostada('Abre el archivo descargado para pasarlo a tu calendario (Google, Apple u Outlook)'); }
+      Plan.descargarIcs(planDe(ex), { quien: variosHijos() && ex.alumno ? ex.alumno : '' }).then(ok => { if (ok) U.tostada('Abre el archivo para pasarlo a tu calendario (Google, Apple u Outlook)'); }).catch(x => U.tostada(x.message)); return; }
     const pde = e.target.closest('[data-pl-diaest]');
     if (pde) { const ex = EXAMENES.find(y => y.id === planEx); if (!ex) return; const a = ajPlan(ex), l = pde.dataset.plDiaest;
       const dias = a.dias.includes(l) ? a.dias.filter(x => x !== l) : [...a.dias, l]; if (!dias.length) return U.tostada('Deja al menos un día para estudiar');
@@ -3749,8 +3806,8 @@ D.listo.then(async () => {
     if (vl) { const c = vl.closest('[data-valora]'); ponerLS('resenaLuego', [...leerLS('resenaLuego', []), c.dataset.valora]); c.remove(); return U.tostada('Vale. Puedes valorarlo cuando quieras desde «Mis profes».'); }
     const vp = e.target.closest('[data-valora-publicar]'); if (vp) return publicarComentario(vp.closest('[data-valora]'));
     const vf = e.target.closest('[data-valora-listo]'); if (vf) return cerrarValora(vf.closest('[data-valora]'));
-    const v = e.target.closest('[data-ir]'); if (v) return ir(v.dataset.ir);
-    const pq = e.target.closest('[data-pregunta]'); if (pq) { preguntaPendiente = pq.dataset.pregunta; return ir('asistente'); }
+    const v = e.target.closest('[data-ir]'); if (v) return ir(v.dataset.ir, false, true);
+    const pq = e.target.closest('[data-pregunta]'); if (pq) { preguntaPendiente = pq.dataset.pregunta; return ir('asistente', false, true); }
     // Formulario «Proponer otra hora»: en persona u online, y cerrarlo
     const fm = e.target.closest('[data-fc-modo]');
     if (fm) { const f = fm.closest('.form-cambio'), m = fm.dataset.fcModo; f.elements.modalidad.value = m; f.querySelectorAll('[data-fc-modo]').forEach(x => x.setAttribute('aria-pressed', x === fm)); f.querySelector('.fc-donde').hidden = m === 'online'; return; }
@@ -3760,19 +3817,20 @@ D.listo.then(async () => {
       const fila = sg.closest('.fila-clase'); const r = SOLICITUDES[+sg.dataset.sug];
       if (fila.nextElementSibling && fila.nextElementSibling.classList.contains('sugerida')) return fila.nextElementSibling.remove();
       const nombre = r.alumno.split(' · ')[0], fam = r.familia.split(' ')[0], cuando = r.cuando.toLowerCase().replace(/ (\d{1,2}:\d{2})$/, ' a las $1');
-      const txt = r.tipo === 'Grupo de estudio' ? `Hola, ${fam}. ¡Bienvenidos al grupo! Nos vemos el ${cuando}. En la primera clase hago un repaso para ver el nivel de todos y a partir de ahí preparo las siguientes.`
-        : r.tipo === 'Bono de 10' ? `Hola, ${fam}. Me apetece mucho dar clase a ${nombre}. El ${cuando} me va bien. En la primera vemos qué temas lleva peor y organizo el bono a partir de ahí.`
-        : /^Primera a prueba/.test(r.tipo) ? `Hola, ${fam}. Me viene bien el ${cuando}. En esta primera clase a prueba veo cómo va ${nombre} y os cuento qué plan le propongo. Si no os convence, no la pagáis.`
-        : /^Primera/.test(r.tipo) ? `Hola, ${fam}. Me viene bien el ${cuando}. En esta primera clase veo cómo va ${nombre} y os cuento qué plan le propongo.`
+      const txt = (r.tipoSolo || r.tipo) === 'Grupo de estudio' ? `Hola, ${fam}. ¡Bienvenidos al grupo! Nos vemos el ${cuando}. En la primera clase hago un repaso para ver el nivel de todos y a partir de ahí preparo las siguientes.`
+        : (r.tipoSolo || r.tipo) === 'Bono de 10' ? `Hola, ${fam}. Me apetece mucho dar clase a ${nombre}. El ${cuando} me va bien. En la primera vemos qué temas lleva peor y organizo el bono a partir de ahí.`
+        : /^Primera a prueba/.test(r.tipoSolo || r.tipo) ? `Hola, ${fam}. Me viene bien el ${cuando}. En esta primera clase a prueba veo cómo va ${nombre} y os cuento qué plan le propongo. Si no os convence, no la pagáis.`
+        : /^Primera/.test(r.tipoSolo || r.tipo) ? `Hola, ${fam}. Me viene bien el ${cuando}. En esta primera clase veo cómo va ${nombre} y os cuento qué plan le propongo.`
         : `Hola, ${fam}. Me viene bien el ${cuando}. Nos vemos entonces: preparo la clase con lo que me habéis contado.`;
-      fila.insertAdjacentHTML('afterend', `<div class="sugerida"><p></p><button class="boton peq" type="button" data-sug-enviar="${+sg.dataset.sug}">Enviar y aceptar</button> <button class="boton sec peq" type="button" data-escribir-fam="${U.esc(r.fam || '')}">Cambiarla en el chat</button></div>`);
+      fila.insertAdjacentHTML('afterend', `<div class="sugerida"><p></p><button class="boton peq" type="button" data-sug-enviar="${+sg.dataset.sug}">Enviar y aceptar</button> <button class="boton sec peq" type="button" data-escribir-fam="${U.esc(r.fam || '')}" data-con-texto>Cambiarla en el chat</button></div>`);
+      fila.nextElementSibling.dataset.txt = txt; // entero, aunque aún se esté escribiendo en pantalla
       IA.escribir(fila.nextElementSibling.querySelector('p'), txt, 8);
       return;
     }
     // Solicitudes: «Aceptar» la acepta de verdad (y la quita de la lista); «Proponer otra hora» abre el chat con la familia sin cambiar nada
     const sv = e.target.closest('[data-sug-enviar]');
     if (sv) {
-      const i = +sv.dataset.sugEnviar, r = SOLICITUDES[i], txt = sv.closest('.sugerida').querySelector('p').textContent.trim();
+      const i = +sv.dataset.sugEnviar, r = SOLICITUDES[i], txt = sv.closest('.sugerida').dataset.txt;
       if (!r) return;
       sv.disabled = true;
       if (REAL && r.fam) {
@@ -3803,6 +3861,47 @@ D.listo.then(async () => {
   // Los enlaces de la cabecera (p. ej. «Solicitudes» → panel.html#solicitudes) cambian de sección sin recargar
   window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v && v !== actual && VISTAS[rol][v]) ir(v); });
   ir(actual, true);
+
+  // ---------- Al volver a la app ----------
+  // El sistema la deja dormida y nada llega mientras: al volver (o al recuperar la conexión) se piden otra vez clases, solicitudes y
+  // mensajes, y se repinta lo que se ve. Sin tocar nada si hay algo a medio escribir.
+  function aMedias() {
+    return !!grabando || !!document.querySelector('dialog[open], .form-cambio, .sugerida') || [...document.querySelectorAll('#vista textarea, #vista input:not([type=checkbox]):not([type=radio]):not([type=search]), .valora textarea')].some(x => x.value !== x.defaultValue);
+  }
+  const SE_REPINTAN = ['inicio', 'calendario', 'profes', 'grupos', 'informes', 'pagos', 'cupones', 'solicitudes', 'alumnos', 'ingresos'];
+  let poniendo = false, ocultoEn = 0;
+  async function ponerAlDia() {
+    if (!REAL || poniendo || navigator.onLine === false) return;
+    poniendo = true;
+    try {
+      if (new Date().toDateString() !== hoy.toDateString()) iniDia = null;
+      hoy = new Date();
+      await cargarDatos();
+      SUELTAS = montarSueltas(); MIS_PROFES = misProfes();
+      await Promise.all(MIS_GRUPOS.map(async g => { try { CHAT_GRUPOS[g.id] = await SUPA.mensajesGrupo(g.id); } catch (e) {} }));
+      menu();
+      const h = document.querySelector('.hilo');
+      if (actual === 'mensajes' && h) { if (h.dataset.abierto && CHATS[h.dataset.abierto]) refrescarHilo(h.dataset.abierto); else pintarListaChats(''); }
+      else if (actual === 'mensajes' || (SE_REPINTAN.includes(actual) && !aMedias())) { const y = scrollY; ir(actual, true); scrollTo(0, y); }
+    } catch (e) { console.info('Sin actualizar:', e.message); } finally { poniendo = false; }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { ocultoEn = Date.now(); return; }
+    if (ocultoEn && Date.now() - ocultoEn > 10e3) ponerAlDia();
+  });
+  addEventListener('online', ponerAlDia);
+  setInterval(() => { if (!document.hidden) ponerAlDia(); }, 3 * 60e3);
+  // Mensajes al momento, de cualquier conversación
+  if (REAL) SUPA.escucharMensajes(m => {
+    if (m.sender_id === yo) return;
+    const id = Object.keys(CONV).find(k => CONV[k] === m.conversation_id);
+    if (!id || !CHATS[id]) return void ponerAlDia(); // alguien que te escribe por primera vez
+    if (CHATS[id].some(x => x[2] === m.created_at && x[1] === m.body)) return;
+    CHATS[id].push(['ella', m.body, m.created_at || new Date().toISOString()]);
+    if (document.querySelector('.hilo')) refrescarHilo(id);
+    menu();
+    if (actual !== 'mensajes') U.tostada(`${nombreChat(id)}: ${m.body.length > 70 ? m.body.slice(0, 70) + '…' : m.body}`);
+  });
 }).catch(e => { console.error(e); U.falloCarga('#vista'); });
 </script>
 </body>

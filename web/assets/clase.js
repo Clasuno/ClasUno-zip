@@ -147,6 +147,9 @@
     if (FALSA) { if (video && !camTrack) camTrack = camaraFalsa(); if (audio && !micTrack) micTrack = microFalso(); return; }
     const camId = $('#selCam').value, micId = $('#selMic').value;
     const v = video ? { width: { ideal: 1280 }, height: { ideal: 720 }, ...(camId ? { deviceId: { exact: camId } } : { facingMode: 'user' }) } : false;
+    // La cámara de antes se suelta primero: muchos móviles no pueden tener abiertas dos a la vez
+    if (video && camTrack) { camTrack.stop(); camTrack = null; }
+    if (audio && micTrack) { micTrack.stop(); micTrack = null; }
     const a = audio ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(micId ? { deviceId: { exact: micId } } : {}) } : false;
     try {
       const s = await navigator.mediaDevices.getUserMedia({ video: v, audio: a });
@@ -154,7 +157,9 @@
       if (audio) { if (micTrack) micTrack.stop(); micTrack = s.getAudioTracks()[0] || null; if (micTrack) micTrack.enabled = micOn; }
       return null;
     } catch (e) {
-      if (video && audio && e.name !== 'NotAllowedError') {
+      // El aparato elegido ya no está (se ha desenchufado): el que haya
+      if ((e.name === 'OverconstrainedError' || e.name === 'NotFoundError') && ((video && camId) || (audio && micId))) { if (video) $('#selCam').value = ''; if (audio) $('#selMic').value = ''; return pedirMedios({ video, audio }); }
+      if (video && audio) {
         // Sin cámara o sin micro: se prueba con lo que haya
         const r1 = await pedirMedios({ video: false, audio: true }), r2 = await pedirMedios({ video: true, audio: false });
         return r1 && r2 ? e : null;
@@ -188,12 +193,12 @@
     b.setAttribute('aria-label', txt); b.title = txt + (redondo ? '' : k === 'mic' ? ' (M)' : ' (V)');
   }
   async function alternarMic() {
-    if (!micTrack) { const e = await pedirMedios({ video: false, audio: true }); if (e || !micTrack) return avisito('No encontramos ningún micrófono. Revisa los permisos del navegador.'); micOn = true; ponerPistas(); }
+    if (!micTrack || micTrack.readyState === 'ended') { const e = await pedirMedios({ video: false, audio: true }); if (e || !micTrack) return avisito('No encontramos ningún micrófono. Revisa los permisos del navegador.'); micOn = true; ponerPistas(); }
     else { micOn = !micOn; micTrack.enabled = micOn; }
     pintarMedios(); enviar({ op: 'medios', ...estadoMedios() });
   }
   async function alternarCam() {
-    if (camOn) { camOn = false; if (camTrack && !FALSA) { camTrack.stop(); camTrack = null; } }
+    if (camOn && camTrack && camTrack.readyState !== 'ended') { camOn = false; if (camTrack && !FALSA) { camTrack.stop(); camTrack = null; } }
     else { if (!camTrack || camTrack.readyState === 'ended') { const e = await pedirMedios({ video: true, audio: false }); if (e || !camTrack) return avisito('No encontramos ninguna cámara. Revisa los permisos del navegador.'); } camOn = true; }
     ponerPistas(); pintarMedios(); enviar({ op: 'medios', ...estadoMedios() });
   }
@@ -238,10 +243,12 @@
   let canal = null, otro = null, pc = null, dc = null, inicia = false, haciendoOferta = false, ignorarOferta = false, cola = Promise.resolve();
   let txA = null, txV = null, remoto = new MediaStream(), otroMedios = { cam: false, mic: false, pantalla: false }, conectadoUnaVez = false;
   const salida = new MediaStream();
-  const hola = t => ({ t, usuario: YO.usuario, nombre: YO.nombre, rol: YO.rol });
+  let desde = 0, intentos = 0; const pendChat = []; // desde: cuándo se entró; pendChat: lo escrito mientras no había nadie
+  const hola = t => ({ t, desde, usuario: YO.usuario, nombre: YO.nombre, rol: YO.rol });
   function senal(m) { if (canal) canal.send({ type: 'broadcast', event: 'senal', payload: { ...m, de: YO.id } }); }
 
   function conectarCanal() {
+    desde = desde || Date.now();
     canal = SUPA.sb.channel(SALA, { config: { broadcast: { self: false, ack: false } } });
     canal.on('broadcast', { event: 'senal' }, ({ payload }) => { cola = cola.then(() => recibir(payload)).catch(e => console.warn('[clase]', e)); });
     canal.on('broadcast', { event: 'dato' }, ({ payload }) => { if (payload && otro && payload.de === otro.id && (!payload.para || payload.para === YO.id)) recibirDato(payload.t); });
@@ -256,6 +263,12 @@
   async function recibir(m) {
     if (!m || (m.para && m.para !== YO.id)) return;
     if (m.t === 'hola' || m.t === 'hola2') {
+      // La misma cuenta en otro aparato (o en otra pestaña): se queda el último en entrar y el de antes se cierra
+      if (m.usuario && m.usuario === YO.usuario) {
+        if (m.de !== YO.id && (m.desde || 0) > desde) { salir(false); aviso('Sigues la clase en otro dispositivo', 'Has entrado en esta misma clase desde otro sitio, así que aquí se ha cerrado.', '<button class="boton" onclick="location.reload()">Volver a entrar aquí</button><a class="boton sec" href="panel.html">Ir a mi panel</a>'); }
+        else if (m.t === 'hola' && m.de !== YO.id) senal({ ...hola('hola2'), para: m.de });
+        return;
+      }
       if (otro && otro.id !== m.de) {
         const mismaPersona = m.usuario && m.usuario === otro.usuario;
         if (!mismaPersona && pc && pc.connectionState === 'connected') { if (m.t === 'hola') senal({ t: 'llena', para: m.de }); return; }
@@ -265,8 +278,11 @@
       otro = { id: m.de, usuario: m.usuario, nombre: (m.nombre || 'Invitado').slice(0, 40), rol: m.rol };
       pintarOtro();
       if (m.t === 'hola') senal({ ...hola('hola2'), para: m.de });
-      if (nuevo || !pc) crearPc();
-      if (nuevo) { const primera = !conectadoUnaVez; conectadoUnaVez = true; dingEntra(); avisito(`${otro.nombre} ${primera ? 'ha entrado' : 'ha vuelto'} a la clase`); sincronizar(); }
+      // Una conexión caída no vuelve sola: se hace de nuevo (si nunca ha llegado a conectar, dos intentos: será la red)
+      const caida = pc && ['failed', 'closed'].includes(pc.connectionState);
+      if (nuevo) intentos = 0;
+      if (nuevo || !pc || (caida && (videoUnaVez || intentos < 2))) { if (caida) intentos++; crearPc(); if (!nuevo) sincronizar(); }
+      if (nuevo) { const primera = !conectadoUnaVez; conectadoUnaVez = true; dingEntra(); avisito(`${otro.nombre} ${primera ? 'ha entrado' : 'ha vuelto'} a la clase`); sincronizar(); pendChat.splice(0).forEach(texto => enviar({ op: 'chat', texto })); }
       return;
     }
     if (!otro || m.de !== otro.id) { if (m.t === 'llena') salaLlena(); return; }
@@ -375,7 +391,7 @@
   }
 
   // ---------- Canal de datos: pizarra, chat, mano, reacciones ----------
-  const dcAbierto = () => !!(dc && dc.readyState === 'open');
+  const dcAbierto = () => !!(dc && dc.readyState === 'open' && pc && !['failed', 'closed'].includes(pc.connectionState));
   function abrirDc() {
     dc = pc.createDataChannel('clase', { negotiated: true, id: 0, ordered: true });
     const yoDc = dc;
@@ -486,16 +502,19 @@
     $('#salaTit').textContent = CLASE.titulo; $('#salaSub').textContent = CLASE.sub;
     document.title = CLASE.titulo + ' · ClasUno';
     if (DEMO) { const b = $('#btnInvitar'); b.hidden = false; b.innerHTML = `${ico('enlace')}<span>Invitar</span>`; $('#mInvitar').hidden = false; $('#mInvitar').innerHTML = `${ico('enlace')} Copiar el enlace para invitar`; }
-    if (!navigator.mediaDevices.getDisplayMedia || /Android|iPhone|iPad/i.test(navigator.userAgent)) $('#cPantalla').hidden = true;
+    if (sinCompartir) $('#cPantalla').hidden = true;
     pintarMedios(); pintarOtro(); pintarChatBtn(); ponerModo('pizarra'); estado('esperando');
     PZ.iniciar();
     if (CLASE.fila) { cargarGuardada(); setInterval(() => guardarPizarra(false), 15000); }
-    conectarCanal();
+    conectarCanal(); pantallaDespierta();
   }
+  // Que el móvil no apague la pantalla en mitad de la clase (se suelta solo al salir o al cambiar de app)
+  let vela = null;
+  async function pantallaDespierta() { try { if (navigator.wakeLock && !$('#sala').hidden && document.visibilityState === 'visible') vela = await navigator.wakeLock.request('screen'); } catch (e) {} }
   function salir(mostrar = true) {
     guardarPizarra(true);
     senal({ t: 'adios' });
-    cerrarPc(); otro = null;
+    cerrarPc(); otro = null; if (vela) { vela.release().catch(() => {}); vela = null; }
     if (canal) { try { SUPA.sb.removeChannel(canal); } catch (e) {} canal = null; }
     [camTrack, micTrack, pantallaTrack].forEach(t => t && t.stop()); camTrack = micTrack = pantallaTrack = null;
     pararCrono(false);
@@ -511,16 +530,20 @@
     try { window.opener.focus(); } catch (x) {}
     window.close();
   });
-  const invitarEnlace = () => `${location.origin}${location.pathname}?demo=1&sala=${SALA.replace(/^demo-/, '')}`;
+  const invitarEnlace = () => `${urlWeb('clase.html')}?demo=1&sala=${SALA.replace(/^demo-/, '')}`;
   async function copiarInvitacion() {
     const url = invitarEnlace();
     try { if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) await navigator.share({ title: 'Clase de prueba en ClasUno', url }); else { await navigator.clipboard.writeText(url); avisito('Enlace copiado. Envíaselo a quien quieras invitar.'); } }
-    catch (e) { prompt('Copia este enlace para invitar:', url); }
+    catch (e) { if (e && e.name === 'AbortError') return; prompt('Copia este enlace para invitar:', url); }
   }
   addEventListener('pagehide', () => { guardarPizarra(true); if (canal) senal({ t: 'adios' }); });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guardarPizarra(true); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') return guardarPizarra(true);
+    pantallaDespierta(); if (canal && (!pc || pc.connectionState !== 'connected')) senal(hola('hola')); // al volver a la app, a reconectar sin esperar
+  });
 
   // ---------- Controles ----------
+  const sinCompartir = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) || /Android|iPhone|iPad/i.test(navigator.userAgent);
   function montarControles() {
     $('#cPantalla').innerHTML = `<span class="ico-c">${ico('pantalla')}</span><span>Pantalla</span>`; $('#cPantalla').title = 'Compartir pantalla';
     $('#cMano').innerHTML = `<span class="ico-c">${ico('mano')}</span><span>Mano</span>`; $('#cMano').title = 'Levantar la mano';
@@ -530,7 +553,11 @@
     $('#cerrarChat').innerHTML = ico('cerrar');
     $('#popReac').innerHTML = EMOJIS.map(e => `<button type="button" data-e="${e}" aria-label="Reaccionar con ${e}">${e}</button>`).join('');
     $('#cronoOps').innerHTML = [3, 5, 10, 15].map(n => `<button type="button" data-min="${n}">${n} min</button>`).join('');
-    $('#mPantallaCompleta').innerHTML = `${ico('completa')} Pantalla completa`;
+    $('#mPantallaCompleta').innerHTML = `${ico('completa')} Pantalla completa`; $('#mPantallaCompleta').hidden = !document.documentElement.requestFullscreen;
+    // En el móvil la barra lleva lo de siempre (micro, cámara, pizarra, chat) y lo demás está en «Más»
+    $('#mReac').innerHTML = $('#popReac').innerHTML; $('#mMano').innerHTML = `${ico('mano')} Levantar o bajar la mano`; $('#mPantalla').innerHTML = `${ico('pantalla')} Compartir pantalla`;
+    $('#mMano').onclick = () => { $('#popMas').hidden = true; alternarMano(); }; $('#mPantalla').onclick = () => { $('#popMas').hidden = true; alternarPantalla(); };
+    $('#mPantalla').hidden = sinCompartir;
 
     $('#cMic').onclick = alternarMic; $('#cCam').onclick = alternarCam; $('#cPantalla').onclick = alternarPantalla;
     $('#cPizarra').onclick = () => ponerModo($('#escena').classList.contains('modo-pizarra') ? 'video' : 'pizarra');
@@ -538,14 +565,14 @@
     const pop = (btn, p) => { btn.onclick = e => { e.stopPropagation(); const abrir = p.hidden; document.querySelectorAll('.pop').forEach(x => { x.hidden = true; }); p.hidden = !abrir; btn.setAttribute('aria-expanded', abrir); }; };
     pop($('#cReac'), $('#popReac')); pop($('#cMas'), $('#popMas'));
     document.addEventListener('click', e => { if (!e.target.closest('.pop')) document.querySelectorAll('.pop').forEach(x => { x.hidden = true; }); });
-    $('#popReac').onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; volar(b.dataset.e, 'Tú'); enviar({ op: 'reac', e: b.dataset.e }); $('#popReac').hidden = true; };
+    $('#popReac').onclick = $('#mReac').onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; volar(b.dataset.e, 'Tú'); enviar({ op: 'reac', e: b.dataset.e }); $('#popReac').hidden = $('#popMas').hidden = true; };
     $('#cronoOps').onclick = e => { const b = e.target.closest('[data-min]'); if (!b) return; empezarCrono(+b.dataset.min * 60, true); $('#popMas').hidden = true; };
     $('#cronoParar').onclick = () => pararCrono(true);
     $('#mPantallaCompleta').onclick = () => { $('#popMas').hidden = true; if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); };
     $('#mInvitar').onclick = () => { $('#popMas').hidden = true; copiarInvitacion(); }; $('#btnInvitar').onclick = copiarInvitacion;
     $('#cSalir').onclick = () => salir(true);
     $('#btnVolver').onclick = () => location.reload();
-    $('#chatForm').onsubmit = e => { e.preventDefault(); const t = $('#chatTxt').value.trim(); if (!t) return; $('#chatTxt').value = ''; chatPoner(t, true); if (!otro) chatPoner('(Todavía no ha entrado nadie: lo verá si entra antes de que salgas.)', false, 'ClasUno'); enviar({ op: 'chat', texto: t }); };
+    $('#chatForm').onsubmit = e => { e.preventDefault(); const t = $('#chatTxt').value.trim(); if (!t) return; $('#chatTxt').value = ''; chatPoner(t, true); if (otro) return enviar({ op: 'chat', texto: t }); pendChat.push(t); if (pendChat.length === 1) chatPoner('Todavía no ha entrado nadie. Se lo pasamos en cuanto entre.', false, 'ClasUno'); };
     document.addEventListener('keydown', e => {
       if ($('#sala').hidden || e.target.closest('input,textarea,select,[contenteditable]')) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -558,21 +585,23 @@
     $('#esperaTit').textContent = CLASE.titulo; $('#esperaSub').textContent = CLASE.sub;
     if (CLASE.otro) $('#esperaSub').textContent += (CLASE.sub ? ' · ' : '') + `con ${CLASE.otro}`;
     ver('espera'); pintarPrevia();
+    // Las barritas del nivel del micro (se vuelven a enganchar al cambiar de micrófono, si no se quedaban quietas)
+    const medirPrevia = () => { if (micTrack) medir('previa', micTrack, n => { const bars = document.querySelectorAll('#nivelPrevia i'); bars.forEach((b, i) => { b.style.height = (micOn && n > i / 6 ? 6 + i * 3.5 : 4) + 'px'; }); }); };
+    // Los botones, antes de pedir permiso: se puede entrar sin esperar a la cámara
+    $('#preMic').onclick = async () => { await alternarMic(); medirPrevia(); };
+    $('#preCam').onclick = async () => { await alternarCam(); };
+    $('#selCam').onchange = async () => { await pedirMedios({ video: true, audio: false }); camOn = true; ponerPistas(); pintarMedios(); };
+    $('#selMic').onchange = async () => { await pedirMedios({ video: false, audio: true }); medirPrevia(); ponerPistas(); pintarMedios(); };
+    $('#nombre').oninput = () => { YO.nombre = $('#nombre').value.trim() || YO.nombre; $('#avPrevia').dataset.ini = iniciales(YO.nombre); };
+    $('#btnEntrar').onclick = entrar;
     const e = await pedirMedios({ video: true, audio: true });
-    await listarDispositivos(); pintarPrevia();
+    if ($('#sala').hidden && $('#espera').hidden) { [camTrack, micTrack].forEach(t => t && t.stop()); camTrack = micTrack = null; return; } // ya se ha ido
+    await listarDispositivos(); ponerPistas(); pintarMedios(); if (!$('#sala').hidden) enviar({ op: 'medios', ...estadoMedios() });
     const av = $('#mediosAviso');
     if (e && e.name === 'NotAllowedError') { av.hidden = false; av.textContent = 'Has bloqueado la cámara y el micro. Para activarlos, toca el candado de la barra de direcciones y permite cámara y micrófono. También puedes entrar sin ellos y usar la pizarra y el chat.'; }
     else if (!camTrack && !micTrack) { av.hidden = false; av.textContent = 'No encontramos cámara ni micrófono. Puedes entrar igualmente y usar la pizarra y el chat.'; }
     else if (!camTrack) { av.hidden = false; av.textContent = 'No encontramos cámara: entrarás solo con el micro.'; }
-    // Las barritas del nivel del micro (se vuelven a enganchar al cambiar de micrófono, si no se quedaban quietas)
-    const medirPrevia = () => { if (micTrack) medir('previa', micTrack, n => { const bars = document.querySelectorAll('#nivelPrevia i'); bars.forEach((b, i) => { b.style.height = (micOn && n > i / 6 ? 6 + i * 3.5 : 4) + 'px'; }); }); };
     medirPrevia();
-    $('#preMic').onclick = () => { if (!micTrack) return; micOn = !micOn; micTrack.enabled = micOn; pintarPrevia(); };
-    $('#preCam').onclick = async () => { await alternarCam(); pintarPrevia(); };
-    $('#selCam').onchange = async () => { await pedirMedios({ video: true, audio: false }); camOn = true; pintarPrevia(); };
-    $('#selMic').onchange = async () => { await pedirMedios({ video: false, audio: true }); medirPrevia(); pintarPrevia(); };
-    $('#nombre').oninput = () => { YO.nombre = $('#nombre').value.trim() || YO.nombre; $('#avPrevia').dataset.ini = iniciales(YO.nombre); };
-    $('#btnEntrar').onclick = entrar;
   }
 
   /* ==========================================================
@@ -589,6 +618,7 @@
     const SIMBOLOS = ['√', 'π', '²', '³', 'ⁿ', '½', '±', '×', '÷', '≠', '≈', '≤', '≥', '<', '>', '∞', '°', '∠', '△', '∥', '⊥', 'α', 'β', 'θ', 'λ', 'Δ', 'Σ', '∫', '→', '⇒', '∈', '∪', '∩', 'ƒ(x)', 'x₁', 'x₂'];
     const st = { fondo: 'cuadricula', pag: 0, paginas: [[]], libre: true };
     let cambio = 0, herr = 'lapiz', color = COLORES[0], grosor = GROSORES[0], escala = 1, dpr = 1, montada = false;
+    let recibida = false; // la otra persona ya nos ha pasado su pizarra en directo
     let actual = null, pendientes = [], flushT = 0, mios = [], rehacer = [], textoAbierto = null;
     const imgs = new Map(), laser = { yo: [], otro: [] };
     let hoja, lienzo, capa, ctx, cctx, tinta, tctx, marco;
@@ -632,7 +662,7 @@
       $('#pzSimbolos').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; if (!textoAbierto) abrirTexto(W / 2 - 100, H / 2 - 30); insertar(b.dataset.s); });
       $('#pzFoto').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) ponerImagen(f); };
 
-      hoja.addEventListener('pointerdown', abajo); hoja.addEventListener('pointermove', mueve); hoja.addEventListener('pointerup', arriba); hoja.addEventListener('pointercancel', arriba);
+      hoja.addEventListener('pointerdown', abajo); hoja.addEventListener('pointermove', mueve); hoja.addEventListener('pointerup', arriba); hoja.addEventListener('pointercancel', arriba); hoja.addEventListener('click', ponerTexto);
       hoja.addEventListener('pointerleave', () => { if (herr === 'laser' && !actual) laserPunto(null); });
       document.addEventListener('keydown', e => {
         if ($('#sala').hidden || e.target.closest('input,textarea,select')) return;
@@ -748,13 +778,17 @@
     }
 
     // ---------- Ratón, dedo o lápiz ----------
-    const capturar = e => { try { hoja.setPointerCapture(e.pointerId); } catch (x) {} };
+    // Solo cuenta el dedo que empezó el trazo; y si se usa un lápiz (Apple Pencil, S Pen), la palma y los dedos no pintan
+    let puntero = null, conLapiz = false;
+    const capturar = e => { puntero = e.pointerId; try { hoja.setPointerCapture(e.pointerId); } catch (x) {} };
     function abajo(e) {
-      if (e.button > 0) return;
+      if (e.button > 0 || e.target.closest('.pz-texto')) return;
+      if (e.pointerType === 'pen') conLapiz = true;
+      if (actual || (conLapiz && e.pointerType === 'touch' && !['laser', 'texto'].includes(herr))) return;
       const [x, y] = pos(e);
       if (herr === 'laser') { actual = { laser: true }; capturar(e); laserPunto([x, y]); return; }
       if (!puedoAvisar()) return;
-      if (herr === 'texto') { e.preventDefault(); if (textoAbierto) { cerrarTexto(true); return; } abrirTexto(x, y); return; }
+      if (herr === 'texto') { e.preventDefault(); return; } // se abre en el clic: si no, el iPhone no saca el teclado
       cerrarTexto(true);
       capturar(e);
       const id = rnd(8);
@@ -763,18 +797,24 @@
         enviar({ op: 'pz-ini', pag: st.pag, it: actual }); tocar(); pintar();
       } else actual = { id, autor: YO.id, k: herr, c: color, g: grosor, x1: x, y1: y, x2: x, y2: y, forma: true };
     }
+    function ponerTexto(e) {
+      if (herr !== 'texto' || e.target.closest('.pz-texto') || !puedo()) return;
+      if (textoAbierto) { cerrarTexto(true); return; }
+      const [x, y] = pos(e); abrirTexto(x, y);
+    }
     function mueve(e) {
+      if (actual && e.pointerId !== puntero) return;
       if (herr === 'laser' && (actual || e.pointerType === 'mouse')) { laserPunto(pos(e)); return; }
       if (!actual || actual.laser) return;
-      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; if (!evs.length) evs = [e]; // algunos navegadores (Safari) devuelven la lista vacía
       if (actual.forma) { const [x, y] = pos(evs[evs.length - 1] || e); actual.x2 = x; actual.y2 = y; if (e.shiftKey && actual.k !== 'flecha' && actual.k !== 'linea') { const d = Math.max(Math.abs(x - actual.x1), Math.abs(y - actual.y1)); actual.x2 = actual.x1 + Math.sign(x - actual.x1) * d; actual.y2 = actual.y1 + Math.sign(y - actual.y1) * d; } vistaPrevia(); return; }
       for (const ev of evs) { const [x, y] = pos(ev); const n = actual.pts.length; if (Math.hypot(x - actual.pts[n - 2], y - actual.pts[n - 1]) < 1.2) continue; actual.pts.push(x, y); pendientes.push(x, y); }
       pintar();
       const ahora = performance.now();
       if (pendientes.length && ahora - flushT > (dcAbierto() ? 40 : 160)) { flushT = ahora; enviar({ op: 'pz-mas', pag: st.pag, id: actual.id, pts: pendientes }); pendientes = []; }
     }
-    function arriba() {
-      if (!actual) return;
+    function arriba(e) {
+      if (!actual || (e && e.pointerId !== puntero)) return;
       if (actual.laser) { actual = null; return; }
       if (actual.forma) {
         delete actual.forma; cctx.setTransform(1, 0, 0, 1, 0, 0); cctx.clearRect(0, 0, capa.width, capa.height);
@@ -818,7 +858,7 @@
       t.addEventListener('input', () => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; t.style.width = 'auto'; t.style.width = Math.max(120, t.scrollWidth + 8) + 'px'; });
       t.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); cerrarTexto(true); } else if (e.key === 'Escape') cerrarTexto(false); });
       t.addEventListener('blur', () => setTimeout(() => { if (textoAbierto === t && document.activeElement !== t && !document.activeElement.closest('#pzSimbolos')) cerrarTexto(true); }, 120));
-      setTimeout(() => t.focus(), 0);
+      t.focus(); setTimeout(() => { if (textoAbierto === t) t.focus(); }, 0);
     }
     const tamTexto = () => ({ 3: 30, 6: 42, 12: 60 }[grosor] || 34);
     function colocarTexto() { const t = textoAbierto; t.style.left = (+t.dataset.x * escala) + 'px'; t.style.top = (+t.dataset.y * escala) + 'px'; t.style.fontSize = (tamTexto() * escala) + 'px'; }
@@ -832,13 +872,15 @@
     // ---------- Imágenes y plantillas ----------
     function ponerImagen(file) {
       if (!puedoAvisar()) return;
-      if (!/^image\//.test(file.type)) return avisito('Eso no es una imagen.');
-      const r = new FileReader();
+      if (!file || !/^image\//.test(file.type)) return avisito('Eso no es una imagen.');
+      const noVa = () => avisito('No hemos podido abrir esa foto. Prueba con una JPG o PNG.');
+      const r = new FileReader(); r.onerror = noVa;
       r.onload = () => {
-        const im = new Image();
+        const im = new Image(); im.onerror = noVa;
         im.onload = () => {
           const max = 1400, k = Math.min(1, max / Math.max(im.width, im.height));
-          const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+          const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(im, 0, 0, c.width, c.height); // lo transparente, en blanco
           const src = c.toDataURL('image/jpeg', .82), f = Math.min(W * .7 / c.width, H * .78 / c.height, 1.4);
           const w = r1(c.width * f), h = r1(c.height * f);
           const it = { id: rnd(8), autor: YO.id, k: 'img', x: r1((W - w) / 2), y: r1((H - h) / 2), w, h, src };
@@ -878,7 +920,7 @@
       const k = 1.5, c = document.createElement('canvas'), t = document.createElement('canvas'); c.width = t.width = W * k; c.height = t.height = H * k;
       pintarYa(c.getContext('2d'), t.getContext('2d'), c.width, c.height, k);
       const f = new Date(), nombre = `pizarra-clasuno-${f.toISOString().slice(0, 10)}-pagina-${st.pag + 1}.png`;
-      c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); avisito('Pizarra descargada: ' + nombre); }, 'image/png');
+      c.toBlob(b => guardarArchivo(b, nombre).then(ok => { if (ok) avisito('Pizarra guardada: ' + nombre); }).catch(e => avisito(e.message)), 'image/png');
     }
     function alternarPermiso() { st.libre = !st.libre; enviar({ op: 'pz-permiso', libre: st.libre }); pintarPermiso(); avisito(st.libre ? 'El alumno ya puede dibujar en la pizarra' : 'Pizarra bloqueada: solo dibujas tú'); }
 
@@ -899,7 +941,7 @@
         case 'pz-permiso': if (YO.rol !== 'profe') { const antes = st.libre; st.libre = !!m.libre; pintarPermiso(); if (antes !== st.libre && conectadoUnaVez) avisito(st.libre ? 'Ya puedes dibujar en la pizarra' : 'El profe ha bloqueado la pizarra: puedes usar el puntero láser'); } return;
         // Al conectar: quien tenga la pizarra más reciente se la pasa al otro
         case 'pz-resumen': if (cuantos() > 0 && cambio > (m.t || 0)) enviar({ op: 'pz-estado', pz: { fondo: st.fondo, pag: st.pag, paginas: st.paginas }, t: cambio }); return;
-        case 'pz-estado': st.fondo = m.pz.fondo; st.paginas = m.pz.paginas.length ? m.pz.paginas : [[]]; st.pag = Math.min(m.pz.pag || 0, st.paginas.length - 1); imgs.clear(); cambio = m.t || Date.now(); mios = mios.filter(a => (st.paginas[a.pag] || []).some(x => x.id === a.id)); rehacer = []; break;
+        case 'pz-estado': recibida = true; st.fondo = m.pz.fondo; st.paginas = m.pz.paginas.length ? m.pz.paginas : [[]]; st.pag = Math.min(m.pz.pag || 0, st.paginas.length - 1); imgs.clear(); cambio = m.t || Date.now(); mios = mios.filter(a => (st.paginas[a.pag] || []).some(x => x.id === a.id)); rehacer = []; break;
         default: return;
       }
       if (m.op !== 'pz-fin') tocar();
@@ -915,6 +957,12 @@
       mios = []; rehacer = []; cambio = t || Date.now();
       if (avisarOtro) enviar({ op: 'pz-estado', pz: { fondo: st.fondo, pag: st.pag, paginas: st.paginas }, t: cambio });
     }
+    // Junta una pizarra guardada con lo que se haya dibujado mientras llegaba: página a página, sin repetir ni perder nada
+    function juntar(pz, t, avisarOtro) {
+      const ahora = st.paginas, n = Math.max(ahora.length, pz.paginas.length);
+      const paginas = Array.from({ length: n }, (_, i) => { const a = pz.paginas[i] || [], ids = new Set(a.map(x => x.id)); return [...a, ...(ahora[i] || []).filter(x => !ids.has(x.id))]; });
+      const m = mios.slice(); cargar({ fondo: pz.fondo, paginas }, Math.max(t || 0, Date.now()), avisarOtro); mios = m; pintar();
+    }
     // Una imagen JPEG de cada página con algo (para verla en el panel). max: cuántas páginas como mucho.
     async function fotos(ancho = 1200, max = 40, calidad = .74) {
       await Promise.all(st.paginas.flat().filter(it => it.k === 'img').map(it => new Promise(ok => {
@@ -929,16 +977,17 @@
       return res;
     }
 
-    return { iniciar, ajustar, recibir, cuantos, exportar, cargar, fotos, cambio: () => cambio, libre: () => st.libre, depurar: () => ({ pag: st.pag, paginas: st.paginas.map(p => p.map(i => i.k + ":" + i.id)), mios, rehacer: rehacer.length }) };
+    return { iniciar, ajustar, recibir, cuantos, exportar, cargar, juntar, recibida: () => recibida, fotos, cambio: () => cambio, libre: () => st.libre, depurar: () => ({ pag: st.pag, paginas: st.paginas.map(p => p.map(i => i.k + ":" + i.id)), mios, rehacer: rehacer.length }) };
   })();
 
   /* ---------- Pizarra guardada (solo en clases de verdad, no en la sala de prueba) ----------
      Se guarda sola cada 15 segundos si ha cambiado, y al salir (supabase/13-ranking-pizarras.sql). Con el profe en la sala,
      guarda el profe. Al volver a entrar a la misma clase se recupera; en una clase nueva, el profe puede retomar
      la pizarra de la clase anterior con ese alumno. La familia la ve después en su panel (Informes). */
+  let cargaLista = false; // hasta saber si hay una pizarra guardada no se guarda nada: taparía la que hubiera
   let guardadoT = 0, guardando = false, avisoGuardado = false, avisoGrande = false;
   async function guardarPizarra(forzar) {
-    if (DEMO || !CLASE.fila || guardando || !PZ.cuantos() || PZ.cambio() <= guardadoT) return;
+    if (DEMO || !CLASE.fila || !cargaLista || guardando || !PZ.cuantos() || PZ.cambio() <= guardadoT) return;
     if (!forzar && YO.rol !== 'profe' && otro) return;
     guardando = true; const t = PZ.cambio();
     try {
@@ -954,10 +1003,19 @@
   }
   async function cargarGuardada(c = CLASE.fila) {
     try {
-      const propia = await SUPA.pizarraDe(c.id);
-      if (propia && propia.contenido) {
+      let propia;
+      try { propia = await SUPA.pizarraDe(c.id); }
+      catch (e) {
+        if (e.code === 'PGRST205' || e.code === '42P01') { CLASE.fila = null; return; } // aún no está el SQL 13
+        if (!$('#sala').hidden) setTimeout(() => cargarGuardada(c), 5000); // sin conexión: se vuelve a probar, y mientras no se guarda encima
+        return;
+      }
+      cargaLista = true;
+      if (propia && propia.contenido && Array.isArray(propia.contenido.paginas)) {
         // Si la otra persona ya nos ha pasado la pizarra en directo, esa manda
-        if (!PZ.cuantos()) { PZ.cargar(propia.contenido, Date.parse(propia.actualizada), !!otro); guardadoT = PZ.cambio(); }
+        if (PZ.recibida()) return;
+        if (PZ.cuantos()) return PZ.juntar(propia.contenido, Date.parse(propia.actualizada), !!otro);
+        PZ.cargar(propia.contenido, Date.parse(propia.actualizada), !!otro); guardadoT = PZ.cambio();
         return;
       }
       if (YO.rol !== 'profe') return;

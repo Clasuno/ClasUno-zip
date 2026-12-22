@@ -49,7 +49,7 @@ window.JUEGOS_DATOS = (() => {
   const cercaDe = c => (c <= 2 ? [1, -1, 2, -2, 10, -10] : c <= 4 ? [1, -1, 10, -10, 2, 5] : [1, -1, 10, -10, 0.5, -0.5, 5]);
 
   function problema(c) {
-    const n1 = nom(), n2 = nom();
+    const n1 = nom(); let n2 = nom(); while (n2 === n1) n2 = nom(); // dos niños distintos
     if (c === 1) {
       const a = rnd(3, 10), b = rnd(2, 8);
       return mezcla([[`${n1} tiene ${a} canicas y le regalan ${b}. ¿Cuántas tiene ahora?`, a + b], [`En el árbol hay ${a + b} pájaros y se van volando ${b}. ¿Cuántos quedan?`, a], [`${n1} come ${b} fresas y ${n2} come ${a}. ¿Cuántas fresas comen entre los dos?`, a + b]])[0];
@@ -170,7 +170,7 @@ window.JUEGOS_DATOS = (() => {
   const NUM_EN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
   // 5º y 6º: gramática [frase con ___, buena, malas…]
   const GRAMATICA = [['She ___ a teacher.', 'is', 'are', 'am'], ['They ___ football every Saturday.', 'play', 'plays', 'playing'], ['I ___ got a dog.', 'have', 'has', 'am'],
-    ['He ___ to school by bus.', 'goes', 'go', 'going'], ['There ___ three apples on the table.', 'are', 'is', 'am'], ['___ you swim?', 'Can', 'Do', 'Are'],
+    ['He ___ to school by bus.', 'goes', 'go', 'going'], ['There ___ three apples on the table.', 'are', 'is', 'am'], ['___ you swim?', 'Can', 'Does', 'Are'],
     ['My brother ___ like fish.', "doesn't", "don't", "isn't"], ['We ___ watching TV now.', 'are', 'is', 'am'], ['___ is your birthday?', 'When', 'Who', 'What colour'],
     ['Yesterday I ___ to the park.', 'went', 'go', 'goes'], ['An elephant is ___ than a mouse.', 'bigger', 'big', 'biggest'], ['___ are you? I am fine, thank you.', 'How', 'Where', 'Who']];
   const ORDEN_INGLES = {

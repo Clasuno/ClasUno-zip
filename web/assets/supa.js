@@ -4,6 +4,18 @@
 // Dirección pública de la web para los enlaces que salen fuera (correos, invitaciones a grupos).
 // En el navegador es la de la propia página; dentro de la app nativa (capacitor://localhost, https://localhost) es la web publicada.
 window.WEB_PUBLICA = 'https://clasuno.com/';
+// Guardar un archivo (QR, calendario, pizarra…). Dentro de la app no hay descargas: se abre la hoja del sistema (nativo.js).
+// Devuelve si se ha guardado (en la hoja del sistema se puede cancelar). En las páginas con comun.js es U.descargar.
+window.guardarArchivo = async (blob, nombre) => {
+  if (window.ClasNativo && ClasNativo.guardar) return ClasNativo.guardar(blob, nombre);
+  if (navigator.standalone === true && navigator.canShare) {
+    const f = new File([blob], nombre, { type: blob.type });
+    if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e && e.name === 'AbortError') return false; } }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  return true;
+};
 // Maqueta: los datos de ejemplo (profes, panel de Marta y Laura…) solo se usan como tales en local o con ?demo=1.
 // En la web publicada, si no hay profes de verdad, los de ejemplo se marcan como «ejemplo» y no se puede reservar con ellos.
 window.MAQUETA = (() => { try { const q = new URLSearchParams(location.search).get('demo'); if (q === '1') sessionStorage.setItem('demo', '1'); if (q === '0') sessionStorage.removeItem('demo'); // La app del móvil también se sirve desde «localhost» (Capacitor), pero es la de verdad: ahí no hay maqueta
@@ -117,6 +129,8 @@ window.SUPA = (() => {
       // «ocupadas» son las plazas de los demás: si ya estás dentro, tu plaza se pinta aparte («tú»)
       ocupadas: Math.max(0, (Number(x.ocupadas) || 0) - (x.dentro ? 1 : 0)),
       privado: !!x.privado, mio: !!x.mio, dentro: !!x.dentro, codigo: x.codigo || null };
+    // Tu propio grupo no desaparece aunque su profe esté en pausa: sale como «Tu profe»
+    if (g.profe && !D.profe(g.profe) && (g.dentro || g.mio)) D.sinFicha(g.profe);
     return g.zona && (!g.profe || D.profe(g.profe)) ? g : null;
   }
 
@@ -132,9 +146,8 @@ window.SUPA = (() => {
       // Grupos de verdad (si la tabla existe)
       // Con tiempo máximo, como los profes: si Supabase se queda colgado, la página no se queda esperando (y un fallo aquí no quita los profes)
       const g = await conTiempo(sb.rpc('grupos_abiertos'), 5000).catch(e => ({ error: e }));
-      if (!g.error && D.modo === 'real') {
-        D.GRUPOS.splice(0, D.GRUPOS.length, ...(g.data || []).map(aGrupo).filter(Boolean));
-      }
+      // Si fallan, ninguno: los de ejemplo no pueden salir mezclados con profes de verdad
+      if (D.modo === 'real') D.GRUPOS.splice(0, D.GRUPOS.length, ...(g.error ? [] : (g.data || []).map(aGrupo).filter(Boolean)));
       // Ranking del barrio (si ya está supabase/13-ranking-pizarras.sql)
       if (D.modo === 'real') {
         const rk = await conTiempo(sb.rpc('ranking_barrios'), 5000).catch(e => ({ error: e }));
@@ -181,8 +194,17 @@ window.SUPA = (() => {
     if (b) { b.textContent = usuario ? 'Mi panel' : 'Entrar'; b.href = usuario ? (rolActual() === 'profe' ? 'panel.html?rol=profe' : 'panel.html') : 'entrar.html'; }
   }
   const rolActual = () => usuario && (usuario.user_metadata || {}).role === 'teacher' ? 'profe' : 'familia';
-  const sesionLista = sb.auth.getSession().then(({ data }) => { sincronizar(data.session); return data.session; }).catch(() => null);
+  // Sin cobertura y con la sesión por renovar, Supabase responde «sin sesión» con un error de red: no es que hayas salido,
+  // así que no se borra nada y las páginas lo saben (SUPA.sinRed) para decir «sin conexión» en vez de mandarte a entrar.
+  let sinRed = false;
+  const haySesionGuardada = () => { try { const s = JSON.parse(localStorage.getItem('sesion') || 'null'); return !!(s && s.real); } catch (e) { return false; } };
+  const sesionLista = Promise.race([sb.auth.getSession(), new Promise(si => setTimeout(() => si({ data: { session: null }, error: { name: 'AuthRetryableFetchError' } }), 8000))])
+    .then(({ data, error }) => {
+      if (!data.session && haySesionGuardada() && (navigator.onLine === false || (error && error.name === 'AuthRetryableFetchError'))) { sinRed = true; return null; }
+      sincronizar(data.session); return data.session;
+    }).catch(() => null);
   sb.auth.onAuthStateChange((ev, session) => {
+    if (!session && ev !== 'SIGNED_OUT' && haySesionGuardada() && (sinRed || navigator.onLine === false)) return;
     sincronizar(session);
     if (ev === 'SIGNED_IN') terminarBorradorProfe();
     // Enlace de «He olvidado la contraseña»: se entra con sesión y se pide la nueva en Ajustes
@@ -194,6 +216,9 @@ window.SUPA = (() => {
     if (/failed to fetch|networkerror|network request failed|load failed|fetch failed/i.test(m)) return 'Sin conexión. Revisa internet y vuelve a intentarlo.';
     if (/already registered|already exists/i.test(m)) return 'Ya existe una cuenta con ese correo. Prueba a entrar.';
     if (/invalid login|invalid credentials/i.test(m)) return 'Correo o contraseña incorrectos.';
+    if (/jwt expired|jwt.*invalid|PGRST30[13]/i.test(m)) return 'Tu sesión ha caducado. Recarga la página y vuelve a entrar.';
+    if (/permission denied|row-level security/i.test(m)) return 'Tu cuenta no puede hacer esto. Si crees que es un error, escríbenos a gestion@clasuno.com.';
+    if (/duplicate key/i.test(m)) return 'Eso ya estaba guardado.';
     if (/not confirmed/i.test(m)) return 'Confirma tu correo antes de entrar: revisa tu bandeja de entrada (y la carpeta de spam).';
     if (/expired|otp_expired|invalid.*(token|otp|code)|token.*(invalid|not found)/i.test(m)) return 'El enlace o el código ha caducado o ya se ha usado. Pide uno nuevo.';
     if (/over_email_send_rate_limit|email rate limit|security purposes.*after/i.test(m)) return 'Acabamos de mandarte un correo: espera un minuto antes de pedir otro.';
@@ -212,6 +237,8 @@ window.SUPA = (() => {
       emailRedirectTo: urlWeb(rol === 'profe' ? 'panel.html?rol=profe' : 'panel.html')
     } });
     if (error) throw new Error(errorBonito(error));
+    // Con «Confirm email» activado, Supabase no avisa de que el correo ya tenía cuenta: lo dice dejando «identities» vacío
+    if (!data.session && data.user && Array.isArray(data.user.identities) && !data.user.identities.length) throw new Error('Ya existe una cuenta con ese correo. Prueba a entrar.');
     return data; // data.session es null si hay que confirmar el correo
   }
   async function entrar(email, clave) {
@@ -219,7 +246,11 @@ window.SUPA = (() => {
     if (error) throw new Error(errorBonito(error));
     return data;
   }
-  async function salir() { await sb.auth.signOut(); try { localStorage.removeItem('sesion'); } catch (e) {} }
+  // Solo en este dispositivo (en todos: salirDeTodo). Sin conexión también sale: se borra la sesión guardada aquí.
+  async function salir() {
+    let e1 = null; try { e1 = (await sb.auth.signOut({ scope: 'local' })).error; } catch (e) { e1 = e; }
+    try { if (e1) localStorage.removeItem(sb.auth.storageKey || 'sb-zlugjjcoatjdvvepilhx-auth-token'); localStorage.removeItem('sesion'); localStorage.removeItem('favs'); } catch (e) {}
+  }
   async function recuperar(email) {
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: urlWeb('entrar.html') });
     if (error) throw new Error(errorBonito(error));
@@ -233,7 +264,8 @@ window.SUPA = (() => {
     const { error } = await sb.storage.from('avatars').upload(ruta, blob, { contentType: blob.type, upsert: true });
     if (error) throw new Error('No se ha podido subir la foto: ' + error.message);
     const url = sb.storage.from('avatars').getPublicUrl(ruta).data.publicUrl;
-    await sb.from('profiles').update({ avatar_url: url }).eq('id', usuario.id);
+    const r = await sb.from('profiles').update({ avatar_url: url }).eq('id', usuario.id);
+    if (r.error) throw new Error(errorBonito(r.error));
     ponerAvatar(usuario.id, url); // la cabecera enseña ya la foto nueva
     return url;
   }
@@ -270,6 +302,8 @@ window.SUPA = (() => {
   async function terminarBorradorProfe() {
     let b; try { b = JSON.parse(localStorage.getItem('borradorProfe') || 'null'); } catch (e) {}
     if (!b || !usuario || rolActual() !== 'profe') return;
+    // El borrador es de quien lo escribió: en un ordenador compartido no puede acabar en la ficha de otro profe
+    if (b.email && b.email.trim().toLowerCase() !== (usuario.email || '').toLowerCase()) return;
     try { await guardarPerfilProfe(b); localStorage.removeItem('borradorProfe'); window.U && U.tostada('Perfil guardado. Te escribimos para la videollamada.'); }
     catch (e) { console.warn(e); }
   }
@@ -278,8 +312,16 @@ window.SUPA = (() => {
   async function sincronizarFavs() {
     if (!usuario || D.modo !== 'real') return;
     const { data } = await sb.from('favorites').select('teacher_id').eq('student_id', usuario.id);
-    if (data) try { localStorage.setItem('favs', JSON.stringify(data.map(x => x.teacher_id))); } catch (e) {}
+    if (!data) return;
+    // Los de la cuenta más los que se marcaron en este móvil antes de entrar (que ahora se guardan también en la cuenta)
+    let aqui = []; try { aqui = JSON.parse(localStorage.getItem('favs') || '[]'); } catch (e) {}
+    const cuenta = data.map(x => x.teacher_id), nuevos = aqui.filter(id => !cuenta.includes(id) && D.profe(id) && D.profe(id).real);
+    if (sessionStorage.getItem('favs-de') === usuario.id) nuevos.length = 0; // ya se juntaron: lo que falta es que se quitó en otro dispositivo
+    if (nuevos.length) await sb.from('favorites').insert(nuevos.map(teacher_id => ({ student_id: usuario.id, teacher_id })));
+    try { localStorage.setItem('favs', JSON.stringify([...cuenta, ...nuevos])); sessionStorage.setItem('favs-de', usuario.id); } catch (e) {}
+    document.dispatchEvent(new CustomEvent('favs'));
   }
+  Promise.all([sesionLista, D.listo]).then(() => rolActual() !== 'profe' && sincronizarFavs()).catch(() => {});
   async function fav(teacherId, on) {
     if (!usuario || !D.profe(teacherId) || !D.profe(teacherId).real) return;
     if (on) await sb.from('favorites').insert({ student_id: usuario.id, teacher_id: teacherId });
@@ -304,7 +346,11 @@ window.SUPA = (() => {
     if (error) throw new Error(errorBonito(error));
     return data;
   }
-  const misClases = async () => (await sb.from('clases').select('*').order('empieza')).data || [];
+  // Un fallo de red no es «no tienes nada»: se avisa a quien lo pide
+  const filas = async q => { const { data, error } = await q; if (error) throw new Error(errorBonito(error)); return data || []; };
+  const misClases = () => filas(sb.from('clases').select('*').order('empieza'));
+  // Nombre y foto de los profes con los que tienes clases o grupo aunque estén en pausa (supabase/26-arreglos-revision.sql; sin él, «Tu profe»)
+  async function misProfes() { try { const { data, error } = await sb.rpc('mis_profes'); return error ? [] : (data || []).map(p => ({ id: p.id, nombre: limpio(p.nombre || ''), avatar: fotoSegura(p.avatar) })); } catch (e) { return []; } }
   // Invitar a otras familias y cupones (supabase/12-invitaciones-cupones.sql). Sin ese SQL, listas vacías.
   const codigoInvitar = () => usuario ? String(usuario.id).slice(0, 8) : '';
   const enlaceInvitar = () => WEB_PUBLICA + '?ref=' + codigoInvitar();
@@ -316,7 +362,7 @@ window.SUPA = (() => {
     const { data, error } = await sb.rpc('guardar_pizarra', { p_clase: claseId, p_contenido: contenido, p_imagenes: imagenes, p_miniatura: miniatura });
     if (error) throw error; return data;
   }
-  async function pizarraDe(claseId) { const { data, error } = await sb.from('pizarras').select('contenido, actualizada').eq('clase_id', claseId).maybeSingle(); return error ? null : data; }
+  async function pizarraDe(claseId) { const { data, error } = await sb.from('pizarras').select('contenido, actualizada').eq('clase_id', claseId).maybeSingle(); if (error) throw error; return data; }
   // La última pizarra de otra clase del mismo profe con la misma familia y el mismo alumno, para retomarla
   async function ultimaPizarra(c) {
     const { data, error } = await sb.from('pizarras').select('clase_id, alumno, contenido, n_paginas, actualizada').eq('teacher_id', c.teacher_id).eq('familia_id', c.familia_id).neq('clase_id', c.id).order('actualizada', { ascending: false }).limit(6);
@@ -325,12 +371,18 @@ window.SUPA = (() => {
   }
   async function misPizarras() { try { const { data, error } = await sb.from('pizarras').select('clase_id, teacher_id, familia_id, alumno, miniatura, n_paginas, actualizada').order('actualizada', { ascending: false }).limit(60); return error ? [] : data || []; } catch (e) { return []; } }
   async function imagenesPizarra(claseId) { const { data, error } = await sb.from('pizarras').select('imagenes').eq('clase_id', claseId).maybeSingle(); if (error) throw error; return (data && data.imagenes) || []; }
-  const cambiarClase = async (id, estado) => { const { error } = await sb.from('clases').update({ estado }).eq('id', id); if (error) throw new Error(errorBonito(error)); };
+  // Solo si la clase sigue como se ve en pantalla: si la otra parte ya la canceló o la contestó, se dice en vez de pisarlo
+  const DESDE = { aceptada: ['pedida'], rechazada: ['pedida'], cancelada: ['pedida', 'aceptada'] };
+  const cambiarClase = async (id, estado) => {
+    const { data, error } = await sb.from('clases').update({ estado }).eq('id', id).in('estado', DESDE[estado] || ['pedida', 'aceptada']).select('id');
+    if (error) throw new Error(errorBonito(error));
+    if (!data || !data.length) throw new Error('Esa clase ha cambiado mientras tanto. Recarga para ver cómo está ahora.');
+  };
   // Cambio propuesto por el profe a una solicitud (supabase/22-cambio-de-clase-propuesto.sql): el profe lo manda y la familia lo acepta o no
   const sinSql22 = e => /proponer_cambio_clase|responder_propuesta_clase|propuesta_/i.test(e.message || '') ? 'Falta preparar la base de datos para los cambios de hora (supabase/22-cambio-de-clase-propuesto.sql)' : errorBonito(e);
   async function proponerCambio(id, { empieza, modalidad, lugar, nota }) { const { error } = await sb.rpc('proponer_cambio_clase', { p_clase: id, p_empieza: empieza, p_modalidad: modalidad || null, p_lugar: lugar || null, p_nota: nota || null }); if (error) throw new Error(sinSql22(error)); }
   async function responderPropuesta(id, acepta) { const { error } = await sb.rpc('responder_propuesta_clase', { p_clase: id, p_acepta: !!acepta }); if (error) throw new Error(sinSql22(error)); }
-  const misInformes = async () => (await sb.from('informes').select('*').order('creado', { ascending: false })).data || [];
+  const misInformes = () => filas(sb.from('informes').select('*').order('creado', { ascending: false }));
   async function enviarInforme(inf) { const { error } = await sb.from('informes').insert({ ...inf, teacher_id: usuario.id }); if (error) throw new Error(errorBonito(error)); }
   async function unirseGrupo(id, alumno) { const { error } = await sb.from('grupo_miembros').insert({ grupo_id: id, familia_id: usuario.id, alumno }); if (error) throw new Error(errorBonito(error)); }
   // Si sale quien creó el grupo, pasa a otra familia (o se borra si no queda nadie): lo hace la base de datos
@@ -345,7 +397,7 @@ window.SUPA = (() => {
   }
   // Cuándo le viene bien al grupo («LXJ|tn», supabase/25-grupos-cuando-os-viene-bien.sql). Sin ese SQL, da error y la web lo manda al chat del grupo.
   async function ponerCuandoGrupo(id, cuando) { const { error } = await sb.rpc('poner_cuando_grupo', { gid: id, p_cuando: cuando || '' }); if (error) throw new Error(errorBonito(error)); }
-  async function grupoPorCodigo(c) { const { data, error } = await sb.rpc('grupo_por_codigo', { c }); return error ? null : aGrupo(data); }
+  async function grupoPorCodigo(c) { const { data, error } = await sb.rpc('grupo_por_codigo', { c }); if (error) throw new Error(errorBonito(error)); return aGrupo(data); }
   async function unirseConCodigo(c, alumno) { const { error } = await sb.rpc('unirse_con_codigo', { c, p_alumno: alumno || null }); if (error) throw new Error(errorBonito(error)); }
 
   // ---------- Reseñas (supabase/7-resenas.sql) ----------
@@ -428,7 +480,8 @@ window.SUPA = (() => {
     return Object.assign(g, { codigo: data.codigo, creado: data.creado, gestiona: !!data.gestiona, yo: data.yo, profeInfo: data.profe_info || null,
       miembros: data.miembros || [], sesiones: data.sesiones || [] });
   }
-  const mensajesGrupo = async id => (await sb.from('grupo_mensajes').select('id, autor_id, texto, creado').eq('grupo_id', id).order('creado').limit(300)).data || [];
+  // Los 300 últimos, no los 300 primeros
+  const mensajesGrupo = async id => (await filas(sb.from('grupo_mensajes').select('id, autor_id, texto, creado').eq('grupo_id', id).order('creado', { ascending: false }).limit(300))).reverse();
   async function enviarGrupo(id, texto) {
     const { data, error } = await sb.from('grupo_mensajes').insert({ grupo_id: id, autor_id: usuario.id, texto }).select('id, autor_id, texto, creado').single();
     if (error) throw new Error(errorBonito(error));
@@ -461,8 +514,7 @@ window.SUPA = (() => {
 
   // ---------- Chat ----------
   async function conversaciones() {
-    const { data } = await sb.from('conversations').select('id, student_id, teacher_id, created_at').order('created_at', { ascending: false });
-    return data || [];
+    return filas(sb.from('conversations').select('id, student_id, teacher_id, created_at').order('created_at', { ascending: false }));
   }
   async function abrirConversacion(teacherId) {
     let { data } = await sb.from('conversations').select('id').eq('student_id', usuario.id).eq('teacher_id', teacherId).maybeSingle();
@@ -471,8 +523,13 @@ window.SUPA = (() => {
     if (r.error) throw new Error(errorBonito(r.error));
     return r.data.id;
   }
-  const mensajes = async convId => (await sb.from('messages').select('id, sender_id, body, created_at').eq('conversation_id', convId).order('created_at')).data || [];
+  const mensajes = async convId => (await filas(sb.from('messages').select('id, sender_id, body, created_at').eq('conversation_id', convId).order('created_at', { ascending: false }).limit(500))).reverse();
   async function enviar(convId, body) { const { error } = await sb.from('messages').insert({ conversation_id: convId, sender_id: usuario.id, body }); if (error) throw new Error(errorBonito(error)); }
+  // Todos los mensajes que te llegan, de cualquier conversación (las reglas RLS solo dejan pasar los tuyos)
+  function escucharMensajes(alLlegar) {
+    const canal = sb.channel('mis-mensajes').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, p => alLlegar(p.new)).subscribe();
+    return () => sb.removeChannel(canal);
+  }
   function escuchar(convId, alLlegar) {
     const canal = sb.channel('chat-' + convId).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${convId}` }, p => alLlegar(p.new)).subscribe();
     return () => sb.removeChannel(canal);
@@ -572,14 +629,14 @@ window.SUPA = (() => {
   pedirClase = guardia(pedirClase); unirseGrupo = guardia(unirseGrupo); crearGrupo = guardia(crearGrupo);
   unirseConCodigo = guardia(unirseConCodigo); proponerGrupo = guardia(proponerGrupo); abrirConversacion = guardia(abrirConversacion);
 
-  return { sb, sesionLista, usuario: () => usuario, rol: rolActual, registrar, entrar, salir, recuperar, guardarPerfilProfe, miPerfilProfe, cambiarNombre, estadoPerfilProfe, sincronizarFavs, fav,
+  return { sb, sesionLista, sinRed: () => sinRed, misProfes, usuario: () => usuario, rol: rolActual, registrar, entrar, salir, recuperar, guardarPerfilProfe, miPerfilProfe, cambiarNombre, estadoPerfilProfe, sincronizarFavs, fav,
     pedirClase, misClases, proponerCambio, responderPropuesta, codigoInvitar, enlaceInvitar, misCupones, misInvitaciones, guardarPizarra, pizarraDe, ultimaPizarra, misPizarras, imagenesPizarra, cambiarClase, misInformes, enviarInforme, unirseGrupo, salirGrupo, proponerGrupo, crearGrupo, grupoPorCodigo, unirseConCodigo,
     misMarcadores, guardarMarcador, marcadorHecho, borrarMarcador,
     grupoDetalle, mensajesGrupo, enviarGrupo, escucharGrupo, ajustarGrupo, ponerCuandoGrupo, nuevoEnlaceGrupo, borrarGrupo, marcarSesion, quitarSesion,
     perfilAlumno, abrirChatFamilia, misResenas, resenar, guardarAjustes,
     cerrarClases, marcarLlegada, marcarHecha, misExamenes, guardarExamen, borrarExamen, misNotas, guardarNota, borrarNota,
     contarVisita, misEstadisticas, ponerCompleto, misAvisos, pedirAviso, quitarAviso, avisoVisto, FALTA_8, datosCuenta, correo, cambiarCorreo, cambiarClave, salirDeTodo, misDatos,
-    conversaciones, abrirConversacion, mensajes, enviar, escuchar, soporte, nombreZonaBD, errorBonito,
+    conversaciones, abrirConversacion, mensajes, enviar, escuchar, escucharMensajes, soporte, nombreZonaBD, errorBonito,
     confirmarEnlace, confirmarCodigo, reenviarConfirmacion, preferenciaNovedades, correosPrueba, correosEstado, sincronizarListaBrevo,
     apuntarme, cifras, medir, adminMedicion, esAdmin, adminProfes, adminLista, adminEstado, adminCertificado, adminAvisados };
 })();

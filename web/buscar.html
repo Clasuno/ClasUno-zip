@@ -13,8 +13,8 @@
 <link rel="canonical" href="https://clasuno.com/buscar.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-general.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link href="assets/letra/letra.css" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
@@ -332,7 +332,7 @@ body.con-comparar .cambiar-vista{bottom:88px}
 <dialog id="dlgComparar" class="dlg-comparar" aria-labelledby="tituloComparar"><button class="dlg-cerrar" type="button" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button><div class="dlg-cuerpo" id="cuerpoComparar"></div></dialog>
 
 <script src="assets/datos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js?sri=1" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
+<script src="assets/libs/supabase.js"></script>
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
 <script src="assets/mapa.js"></script>
@@ -342,8 +342,8 @@ body.con-comparar .cambiar-vista{bottom:88px}
 [['asig', 'libro'], ['nivel', 'clases'], ['ciudad', 'ciudad'], ['zona', 'pin']].forEach(([id, n]) => document.getElementById(id).insertAdjacentHTML('beforebegin', U.icono(n, 'ico-txt campo-ico')));
 document.querySelectorAll('#modo [data-m]').forEach(b => { const n = { presencial: 'persona', online: 'portatil' }[b.dataset.m]; if (n) b.insertAdjacentHTML('afterbegin', U.icono(n) + ' '); });
 D.listo.then(() => {
-  const D = window.D, $ = s => document.querySelector(s);
-  const f = { texto: '', nivel: '', zona: D.zona(U.param('zona')) ? U.param('zona') : '', precio: +U.param('precio') >= 10 && +U.param('precio') < 30 ? +U.param('precio') : 30, modo: ['online', 'presencial'].includes(U.param('modo')) ? U.param('modo') : '', asigs: [...new Set((U.param('asig') || '').split(','))].filter(a => D.asig(a)).slice(0, 4), /* varias a la vez (asig=mates,ingles); una que no existe no rompe la búsqueda */ grupos: false, promo: U.param('promo') === '1', favs: U.param('favs') === '1', orden: ['nota', 'precio', 'clases'].includes(U.param('orden')) ? U.param('orden') : 'cerca', dias: [] };
+  const D = window.D, $ = s => document.querySelector(s), MAX_ASIG = 4;
+  const f = { texto: '', nivel: '', zona: D.zona(U.param('zona')) ? U.param('zona') : '', precio: +U.param('precio') >= 10 && +U.param('precio') < 30 ? +U.param('precio') : 30, modo: ['online', 'presencial'].includes(U.param('modo')) ? U.param('modo') : '', asigs: [...new Set((U.param('asig') || '').split(','))].filter(a => D.asig(a)).slice(0, MAX_ASIG), /* varias a la vez (asig=mates,ingles); una que no existe no rompe la búsqueda */ grupos: U.param('grupos') === '1', promo: U.param('promo') === '1', favs: U.param('favs') === '1', orden: ['nota', 'precio', 'clases'].includes(U.param('orden')) ? U.param('orden') : 'cerca', dias: [...new Set((U.param('dias') || '').toUpperCase().split(','))].filter(d => IA.DIA_TXT[d]) };
   // f.asig: la primera asignatura elegida (o ''); al ponerla se deja solo esa. Las demás van en f.asigs y salen los profes que las dan todas.
   Object.defineProperty(f, 'asig', { enumerable: true, get: () => f.asigs[0] || '', set: v => { f.asigs = v && D.asig(v) ? [v] : []; } });
   const nombresAsig = l => l.map(a => D.asig(a).nombre).join(' + ');
@@ -352,10 +352,10 @@ D.listo.then(() => {
   D.ASIG.forEach(a => $('#asig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`));
   D.NIVELES.forEach(n => $('#nivel').insertAdjacentHTML('beforeend', `<option>${n}</option>`));
   // Ciudad y zona: primero la ciudad (de la dirección, de la zona, o la última que eligió) y luego sus zonas
-  $('#zona').value = f.zona;
+  $('#zona').dataset.valor = f.zona; // enlazarCiudad la pone al llenar la lista de zonas
   const CZ = U.enlazarCiudad($('#ciudad'), $('#zona'), { vacia: c => 'Toda ' + c.nombre, ciudad: U.param('ciudad') });
   f.ciudad = CZ.ciudad();
-  $('#asig').value = f.asig; $('#soloFavs').checked = f.favs; $('#soloPromo').checked = f.promo; $('#precio').value = f.precio; $('#orden').value = f.orden;
+  $('#asig').value = f.asig; $('#soloFavs').checked = f.favs; $('#soloPromo').checked = f.promo; $('#soloGrupos').checked = f.grupos; $('#precio').value = f.precio; $('#orden').value = f.orden;
   // Desde dónde se mide «Más cerca» y los km: la zona elegida; si no, su ubicación (si está en esta ciudad) o el centro de la ciudad
   const desde = () => { if (f.zona) return f.zona; const u = U.miUbicacion(); if (u && U.ciudadDeRef(u) === f.ciudad) return u; const z = U.miZona(); return z && D.zona(z).ciudad === f.ciudad ? z : D.ciudad(f.ciudad); };
   const lejos = p => p.zona && D.zona(p.zona) && D.zona(p.zona).ciudad !== f.ciudad;
@@ -376,7 +376,7 @@ D.listo.then(() => {
   };
   // «Quitar filtros» solo se ve si hay alguno puesto
   function resumenFiltros() {
-    $('#limpiar').hidden = !(f.precio < 30 || f.modo || f.grupos || f.promo || f.favs || f.asig || f.nivel || f.zona || f.texto);
+    $('#limpiar').hidden = !(f.precio < 30 || f.modo || f.grupos || f.promo || f.favs || f.asig || f.nivel || f.zona || f.texto || f.dias.length);
     // Cuántos de los filtros plegados (en el móvil) están puestos
     const n = (f.precio < 30) + !!f.modo + f.grupos + f.promo + f.favs;
     $('#nMas').hidden = !n; $('#nMas').textContent = n;
@@ -389,6 +389,7 @@ D.listo.then(() => {
     onHover: id => document.querySelectorAll('.tarjeta-profe').forEach(t => t.classList.toggle('foco', t.dataset.id === id)),
     onPin: id => {
       const t = document.querySelector(`.tarjeta-profe[data-id="${id}"]`);
+      if (t && t.offsetParent === null) ponerVista(false); // en el móvil la lista está escondida detrás del plano
       if (t) { t.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'center' }); t.classList.remove('destello'); void t.offsetWidth; t.classList.add('destello'); setTimeout(() => t.classList.remove('destello'), 1400); }
       else location.href = 'profe.html?id=' + id + (f.asigs.length ? '&asig=' + f.asigs.join(',') : '');
     }
@@ -411,7 +412,7 @@ D.listo.then(() => {
       if (!normal(f.texto).split(/\s+/).every(w => t.includes(w))) return false;
     }
     // En persona: que no esté demasiado lejos (≈ 9 km) si se ha elegido barrio, ni en otra ciudad
-    if (f.zona && p.zona && f.modo !== 'online' && D.distancia(f.zona, p.zona) > 120 && p.modo === 'presencial') return false;
+    if (f.zona && p.zona && f.modo !== 'online' && D.distancia(f.zona, p.zona) > 120 && (p.modo === 'presencial' || f.modo === 'presencial')) return false;
     if (lejos(p) && p.modo === 'presencial') return false;
     // Buscando en persona, los que dan clase en otra ciudad no sirven aunque también den online
     if (lejos(p) && f.modo === 'presencial') return false;
@@ -443,7 +444,8 @@ D.listo.then(() => {
   }
   $('#atajos').onclick = e => {
     const b = e.target.closest('[data-asig]'); if (!b) return; const id = b.dataset.asig;
-    f.asigs = f.asigs.includes(id) ? f.asigs.filter(a => a !== id) : [...f.asigs, id].slice(-4); pintar(); };
+    if (!f.asigs.includes(id) && f.asigs.length >= MAX_ASIG) return U.tostada(`Puedes elegir hasta ${MAX_ASIG} asignaturas: quita una para añadir otra`);
+    f.asigs = f.asigs.includes(id) ? f.asigs.filter(a => a !== id) : [...f.asigs, id]; pintar(); };
   // El desplegable «Asignatura» enseña una sola; con varias elegidas, una opción con todas («Matemáticas + Inglés»)
   function ponerSelectAsig() {
     const s = $('#asig'); let o = s.querySelector('option[data-varias]');
@@ -481,6 +483,7 @@ D.listo.then(() => {
     if (f.zona) l.push(['zona', 'Cerca de ' + D.zona(f.zona).nombre]);
     if (f.precio < 30) l.push(['precio', 'Hasta ' + f.precio + ' €']);
     if (f.modo) l.push(['modo', MODO_TXT[f.modo]]);
+    if (f.dias.length) l.push(['dias', 'Primero, libres el ' + f.dias.map(d => IA.DIA_TXT[d]).join(' o ')]);
     if (f.grupos) l.push(['grupos', 'Hace grupos']);
     if (f.promo) l.push(['promo', 'Con promoción']);
     if (f.favs) l.push(['favs', 'Solo guardados']);
@@ -488,6 +491,7 @@ D.listo.then(() => {
   }
   function quitarUno(k) {
     if (k === 'texto') { f.texto = ''; $('#textoIA').value = ''; $('#entendidoIA').hidden = true; }
+    if (k === 'dias') { f.dias = []; $('#entendidoIA').hidden = true; }
     if (k === 'asig') f.asigs = [];
     if (k.startsWith('asig:')) f.asigs = f.asigs.filter(a => a !== k.slice(5));
     if (k === 'nivel') { f.nivel = ''; $('#nivel').value = ''; }
@@ -579,6 +583,9 @@ D.listo.then(() => {
     const qs = new URLSearchParams(); if (f.asigs.length) qs.set('asig', f.asigs.join(',')); if (f.zona) qs.set('zona', f.zona); else qs.set('ciudad', f.ciudad); if (f.modo) qs.set('modo', f.modo);
     // También el curso, el precio y el orden: al volver de un perfil o al compartir el enlace, sale igual
     if (f.nivel) qs.set('nivel', f.nivel); if (f.precio < 30) qs.set('precio', f.precio); if (f.orden !== 'cerca') qs.set('orden', f.orden); if (f.promo) qs.set('promo', '1');
+    if (f.grupos) qs.set('grupos', '1'); if (f.favs) qs.set('favs', '1'); if (f.texto) qs.set('q', f.texto); if (f.dias.length) qs.set('dias', f.dias.join(','));
+    // El curso del perfil se pone solo al entrar: si lo ha quitado, se apunta para que no vuelva a salir
+    if (!f.nivel && (U.cursoPerfil() || {}).nivel) qs.set('nivel', 'todos');
     history.replaceState(null, '', 'buscar.html' + (qs.toString() ? '?' + qs : ''));
     resumenFiltros(); atajos();
     // Filtros puestos, encima de la lista: se quitan de uno en uno (sin resultados, ya salen dentro del aviso)
@@ -652,7 +659,7 @@ D.listo.then(() => {
     if (a && f.asigs.length && !/[?&]asig=/.test(a.getAttribute('href'))) a.setAttribute('href', a.getAttribute('href') + '&asig=' + f.asigs.join(','));
   }, true);
   // Si se borra la barra de búsqueda, se quita también lo que buscaba por nombre o tema
-  $('#textoIA').oninput = e => { if (!e.target.value.trim() && (f.texto || !$('#entendidoIA').hidden)) { f.texto = ''; $('#entendidoIA').hidden = true; pintar(); } };
+  $('#textoIA').oninput = e => { if (!e.target.value.trim() && (f.texto || f.dias.length || !$('#entendidoIA').hidden)) { f.texto = ''; f.dias = []; $('#entendidoIA').hidden = true; pintar(); } };
   $('#nivel').onchange = e => { f.nivel = e.target.value; if (/cámbialo en «Curso»/.test($('#entendidoIA').textContent)) $('#entendidoIA').hidden = true; pintar(); };
   $('#zona').onchange = e => { f.zona = e.target.value; f.ciudad = CZ.ciudad(); if (f.zona) U.recordarZona(f.zona); pintar(true); };
   // Con la ubicación: se pone su ciudad y su zona, y los km se cuentan desde donde está
@@ -676,7 +683,7 @@ D.listo.then(() => {
   if (f.modo) $('#modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === f.modo));
   $('#modo').onclick = e => { const b = e.target.closest('button'); if (!b) return; f.modo = b.dataset.m; $('#modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); pintar(); };
   $('#limpiar').onclick = () => {
-    Object.assign(f, { texto: '', nivel: '', zona: '', precio: 30, modo: '', asig: '', grupos: false, promo: false, favs: false });
+    Object.assign(f, { texto: '', nivel: '', zona: '', precio: 30, modo: '', asig: '', grupos: false, promo: false, favs: false, dias: [] });
     $('#textoIA').value = ''; $('#entendidoIA').hidden = true;
     $('#asig').value = ''; $('#nivel').value = ''; $('#zona').value = ''; $('#precio').value = 30; precioTxt();
     $('#soloGrupos').checked = false; $('#soloPromo').checked = false; $('#soloFavs').checked = false;
@@ -684,6 +691,7 @@ D.listo.then(() => {
     pintar(true);
   };
   document.addEventListener('click', e => { if (e.target.closest('[data-fav]') && f.favs) setTimeout(pintar, 50); });
+  document.addEventListener('favs', () => { if (f.favs) pintar(); }); // los guardados de la cuenta llegan un poco después
   // Lista o mapa (en el móvil): se marca la opción elegida
   function ponerVista(mapa) {
     document.body.classList.toggle('ver-mapa', mapa);
@@ -697,10 +705,10 @@ D.listo.then(() => {
   function aplicarIA(txt) {
     const n = IA.interpretar(txt), puesto = [];
     f.texto = '';
-    if (n.asig.length) { f.asigs = [...new Set(n.asig)].filter(a => D.asig(a)).slice(0, 4); ponerSelectAsig(); puesto.push(f.asigs.map(a => D.asig(a).nombre).join(' y ')); }
+    if (n.asig.length) { f.asigs = [...new Set(n.asig)].filter(a => D.asig(a)).slice(0, MAX_ASIG); ponerSelectAsig(); puesto.push(f.asigs.map(a => D.asig(a).nombre).join(' y ')); }
     if (n.nivel) { f.nivel = n.nivel; $('#nivel').value = n.nivel; puesto.push(n.curso || n.nivel); }
     if (n.zona) { CZ.poner(n.zona); f.zona = n.zona; f.ciudad = CZ.ciudad(); puesto.push('cerca de ' + D.lugar(n.zona)); }
-    if (n.precioMax) { f.precio = Math.min(30, n.precioMax); $('#precio').value = f.precio; precioTxt(); puesto.push('hasta ' + n.precioMax + ' €'); }
+    if (n.precioMax && n.precioMax < 30) { f.precio = Math.max(10, n.precioMax); $('#precio').value = f.precio; precioTxt(); puesto.push('hasta ' + f.precio + ' €'); }
     if (n.modo) { f.modo = n.modo; $('#modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === n.modo)); puesto.push(n.modo === 'online' ? 'online' : 'en persona'); }
     if (n.grupo) { f.grupos = true; $('#soloGrupos').checked = true; puesto.push('en grupo'); }
     const e = $('#entendidoIA'); e.hidden = false;
@@ -710,6 +718,8 @@ D.listo.then(() => {
     // Si no son filtros (un nombre, un tema, «PAU»…), se busca ese texto en los perfiles
     else { f.texto = txt; e.innerHTML = `<span>Buscando «<b>${U.esc(txt)}</b>» en nombres, temas y presentaciones.</span>`; }
     f.dias = n.dias || [];
+    // Solo un día («el lunes»): no es un texto que buscar en los perfiles
+    if (!puesto.length && f.dias.length) { f.texto = ''; e.innerHTML = `<span>Primero, quien está libre el ${f.dias.map(d => IA.DIA_TXT[d]).join(' o ')}.</span>`; }
     pintar(true);
   }
   $('#fIA').onsubmit = e => { e.preventDefault(); const t = $('#textoIA').value.trim(); if (t) aplicarIA(t); };
@@ -721,8 +731,11 @@ D.listo.then(() => {
     e.innerHTML = `<span>Profes de <b>${U.esc(perfil.curso || perfil.nivel)}</b>, ${perfil.alumno ? 'tu curso' : perfil.quien ? 'el curso de ' + U.esc(perfil.quien) : 'el curso de tus hijos'}. Para otro curso, cámbialo en «Curso».</span>`;
   } else if (U.param('nivel') && D.NIVELES.includes(U.param('nivel'))) { f.nivel = U.param('nivel'); $('#nivel').value = f.nivel; }
   precioTxt(); bandeja();
-  if (U.param('q')) { $('#textoIA').value = U.param('q'); aplicarIA(U.param('q')); } else
-  pintar(!!f.zona);
+  if (U.param('q')) {
+    const q = U.param('q'); $('#textoIA').value = q;
+    // Al volver de una ficha ya vienen los demás filtros en la dirección: «q» es solo el texto que se buscaba
+    if ([...new URLSearchParams(location.search).keys()].some(k => !['q', 'demo', 'probar', 'app'].includes(k))) { f.texto = q; pintar(!!f.zona); } else aplicarIA(q);
+  } else pintar(!!f.zona);
   // Si ya dio permiso de ubicación otra vez, se coge sola (sin volver a preguntar) para poner los km desde donde está
   if (!U.miUbicacion() && navigator.permissions && navigator.geolocation) navigator.permissions.query({ name: 'geolocation' })
     .then(s => { if (s.state === 'granted') return U.usarUbicacion().then(() => pintar()); }).catch(() => {});

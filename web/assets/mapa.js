@@ -246,19 +246,19 @@ const crearMapaYa = function (caja, op = {}) {
 
 // La librería del plano (Leaflet, unos 150 KB) se carga solo cuando un plano va a verse en pantalla,
 // en vez de en cada visita. Mientras llega, lo que se le pide al plano (filtrar, zona, zoom…) se apunta y se hace después.
-// «?sri=1» y la huella (integrity) comprueban que el archivo es el original; si cambiara, no se ejecuta.
+// Va en assets/libs (Leaflet 1.9.4, el archivo original): no se pide a ningún servicio de fuera.
 const LEAFLET = {
-  js: ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js?sri=1', 'sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO'],
-  css: ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css?sri=1', 'sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb']
+  js: 'assets/libs/leaflet.js',
+  css: 'assets/libs/leaflet.css'
 };
 let cargaLeaflet = null;
 const cargarLeaflet = () => cargaLeaflet || (cargaLeaflet = new Promise((ok, mal) => {
   if (window.L && window.L.map) return ok();
   const css = document.createElement('link');
-  css.rel = 'stylesheet'; css.href = LEAFLET.css[0]; css.integrity = LEAFLET.css[1]; css.crossOrigin = 'anonymous';
+  css.rel = 'stylesheet'; css.href = LEAFLET.css;
   document.head.appendChild(css);
   const js = document.createElement('script');
-  js.src = LEAFLET.js[0]; js.integrity = LEAFLET.js[1]; js.crossOrigin = 'anonymous';
+  js.src = LEAFLET.js;
   js.onload = () => ok(); js.onerror = () => { cargaLeaflet = null; js.remove(); mal(new Error('No se ha podido cargar el plano')); };
   document.head.appendChild(js);
 }));

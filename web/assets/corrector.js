@@ -156,12 +156,16 @@ window.Corrector = (() => {
     }
     const enTrabajo = () => { $('inicio').hidden = true; $('repaso').hidden = true; $('trabajo').hidden = false; };
 
+    // Cada corrección (la suya o un ejemplo) lleva su turno: si mientras tanto se empieza otra o se vuelve atrás, la que llega tarde no se enseña
+    let turno = 0;
+    const limpiarFoto = () => { raiz.querySelectorAll('.corr-marca').forEach(m => m.remove()); };
+
     // ---------- Corregir lo suyo ----------
     $('form').onsubmit = async e => {
       e.preventDefault();
       const texto = $('texto').value.trim();
       if (!fotos.length && !texto) { U.tostada('Haz una foto o escribe el ejercicio'); return; }
-      const btn = $('corregir'); btn.disabled = true;
+      const btn = $('corregir'), mio = ++turno; btn.disabled = true; limpiarFoto();
       // Mientras corrige se ve su foto (o su texto) con el barrido
       enTrabajo(); $('correccion').innerHTML = ''; $('vistas').innerHTML = ''; $('ayuda').hidden = true;
       if (fotos.length) { verSoloFoto(fotos[0].url, true); }
@@ -174,23 +178,25 @@ window.Corrector = (() => {
       try { res = await Deberes.corregir({ imagenes: fotos, texto, curso: $('curso').value, asignatura: $('asig').value, enfoque }); }
       catch (x) { res = { ok: false, error: 'No se ha podido corregir. Vuelve a intentarlo.' }; }
       parar(); btn.disabled = false; $('barrido').classList.remove('on');
+      if (mio !== turno) return;
       // Si falla, las fotos se quedan puestas para volver a intentarlo sin repetirlas
       if (!res.ok) { volver(true); $('estado').innerHTML = `<span class="cx-error">${esc(res.error)}</span>`; return; }
       mostrar(res, res.ia ? fotos.map(f => f.url) : []);
     };
     // ---------- Probar un ejemplo ----------
     async function probarEjemplo(id) {
-      const res = Deberes.ejemplo(id);
+      const res = Deberes.ejemplo(id), mio = ++turno; limpiarFoto();
       enTrabajo(); $('correccion').innerHTML = ''; $('vistas').innerHTML = ''; $('ayuda').hidden = true;
       hojaActual = res.hoja; libreta = Cuaderno.pintar($('libreta'), hojaActual); verLibreta();
       raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
       const parar = fases(); libreta.raiz.classList.add('corrigiendo');
-      await new Promise(r => setTimeout(r, 1500)); parar();
+      await new Promise(r => setTimeout(r, 1500)); parar(); if (mio !== turno) return;
       mostrar(res, []);
     }
     raiz.querySelector('.cx-ej-chips').onclick = e => { const b = e.target.closest('[data-ejemplo]'); if (b) probarEjemplo(b.dataset.ejemplo); };
 
     function volver(conservarFotos) {
+      turno++; $('fases').hidden = true;
       if (Deberes.callar) Deberes.callar();
       if (conservarFotos !== true) { fotos = []; $('texto').value = ''; }
       pintarMinis(); $('estado').textContent = '';

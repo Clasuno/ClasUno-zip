@@ -7,7 +7,6 @@
    · Movimiento: assets/movimiento.js (lo carga comun.js en todas las páginas). Ver la sección «Movimiento» al final.
    Los nombres de las variables se mantienen (--butano = color de marca, --serif = letra de los títulos) para no tocar cada página.
    ========================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap');
 :root{
   /* Negro (tema secundario: con data-theme="dark"; el claro de abajo es el predeterminado) */
   --papel:#000000; --papel-2:#0B0D0C; --hoja:#0E1110; --hoja-2:#141816; --tinta:#F3F5F4; --tinta-2:#98A29D;
@@ -992,6 +991,7 @@ label.interruptor input:focus-visible,.interruptor-aj input:focus-visible,button
 .esqueleto{display:grid;gap:12px}
 .esqueleto i{display:block;height:14px;border-radius:var(--r-xs);background:linear-gradient(90deg,var(--hoja-2) 25%,color-mix(in srgb,var(--tinta) 9%,var(--hoja-2)) 50%,var(--hoja-2) 75%) 0 0/200% 100%;animation:brilloCarga 1.4s linear infinite}
 .esqueleto i:nth-child(1){width:40%;height:22px}.esqueleto i:nth-child(2){width:85%}.esqueleto i:nth-child(3){width:65%}
+.esq-ficha{display:grid;gap:14px;padding-top:28px}.esq-ficha .hoja{padding:24px 20px;min-height:150px;align-content:center}.esq-ficha .hoja+.hoja{min-height:240px}
 .esqueleto-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
 .esqueleto-tiles i{height:96px;border-radius:var(--r);width:auto!important}
 @keyframes brilloCarga{from{background-position:150% 0}to{background-position:-50% 0}}
@@ -1782,3 +1782,120 @@ html.ligero .halo::before{animation:none;filter:blur(24px)}
 .cuando-g button:disabled{opacity:.6;cursor:default}
 .cg-nota{margin-top:8px;font-size:13px;color:var(--tinta-2);line-height:1.45}
 .cg-nota b{color:var(--tinta);font-weight:600}
+
+/* ==========================================================
+   La app en el móvil (22-dic-2026)
+   ========================================================== */
+/* El iPhone hace zoom solo al tocar un campo con letra de menos de 16 px */
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:max(16px,1em)!important}}
+.barra-app{transition:transform .28s var(--sal),opacity .2s}
+html.con-teclado .barra-app{transform:translateY(120%);opacity:0;pointer-events:none}
+
+/* «‹ Atrás» en lugar del logo, solo abierta como app y fuera de las secciones de la barra (comun.js → pintarAtras) */
+.atras-app{display:none}
+@media (max-width:1080px){
+  .app-instalada.con-atras .atras-app{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin-left:-8px;padding:0 10px 0 2px;border:0;background:transparent;color:var(--butano);font-size:17px;font-weight:550;letter-spacing:-.015em}
+  .app-instalada.con-atras .atras-app .ico-app{width:26px;height:26px;stroke-width:2.2}
+  .app-instalada.con-atras .atras-app:active{opacity:.5}
+  .app-instalada.con-atras .cab .logo{display:none}
+  .app-instalada .franja-lz{display:none!important}
+}
+/* Lo que se toca responde al dedo */
+@media (pointer:coarse){
+  .lista-app a,.lista-app button,.lista-caja a,.hoja.acceso{transition:background .15s}
+  .lista-app a:active,.lista-app button:active,.lista-caja a:active{background:color-mix(in srgb,var(--tinta) 6%,transparent)}
+  .boton:active{transform:scale(.97)}
+}
+/* Tirar para actualizar (app.js) */
+.tirar{position:fixed;top:calc(env(safe-area-inset-top) - 48px);left:50%;z-index:1001;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--hoja);border:1px solid var(--linea);box-shadow:var(--sombra);transform:translate(-50%,0);transition:transform .25s var(--sal)}
+.tirar i{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--linea-2);border-top-color:var(--tinta-2)}
+.tirar.listo i{border-top-color:var(--butano)}
+.tirar.gira i{animation:corrGira .7s linear infinite}
+
+/* Ventanas: en el móvil suben desde abajo, a todo el ancho y con el asa para arrastrarlas (comun.js) */
+html:has(dialog[open]){overflow:hidden}
+@media (max-width:640px){
+  :root dialog:not(.cx-chat){position:fixed;inset:auto 0 0 0;margin:0;width:100%!important;max-width:100%!important;max-height:min(92vh,92dvh)!important;overflow:auto;overscroll-behavior:contain;border:0;border-radius:28px 28px 0 0;padding-bottom:env(safe-area-inset-bottom);transition:transform .3s var(--sal)}
+  :root dialog:not(.cx-chat)[open]{animation:subeHoja .42s cubic-bezier(.2,.85,.25,1)}
+  :root dialog:not(.cx-chat)::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:5px;background:var(--linea-2);z-index:2}
+  :root dialog:not(.cx-chat) .dlg-cuerpo{padding:32px 20px 22px}
+  :root dialog .dlg-cerrar{top:16px;right:14px;z-index:3}
+}
+@keyframes subeHoja{from{transform:translateY(100%)}}
+
+/* Lista en una caja con filas (inicio de la app) */
+.lista-caja{background:var(--hoja);border:1px solid var(--linea);border-radius:var(--r-gran);overflow:hidden}
+.lista-caja a{display:flex;align-items:center;gap:14px;padding:13px 16px;text-decoration:none;color:var(--tinta);font-size:17px;font-weight:550;letter-spacing:-.015em}
+.lista-caja a+a{box-shadow:inset 72px 0 0 var(--hoja),inset 0 1px 0 var(--linea)}
+.lista-caja a>span:nth-child(2){flex:1;min-width:0;line-height:1.3}
+.lista-caja small{display:block;margin-top:2px;font-size:13.5px;font-weight:450;color:var(--tinta-2);letter-spacing:0}
+
+/* ---------- Inicio de la app (assets/inicio-app.js): sin cuenta, en vez de la portada de la web ---------- */
+.inicio-app{display:none}
+.portada-app main>*{display:none!important}
+.portada-app main>.inicio-app{display:block!important}
+.portada-app .franja-panel,.portada-app .indice,.portada-app .pie,.portada-app .tarjeta-instalar{display:none!important}
+.portada-app.ver-herramienta main>.inicio-app{display:none!important}
+.portada-app.ver-herramienta main>#gratis{display:block!important;padding-top:20px}
+.inicio-app{padding-top:14px;padding-bottom:28px;max-width:620px!important}
+.inicio-app h1{font-size:34px;line-height:1.05;letter-spacing:-.045em}
+.inicio-app h2{font-size:22px;line-height:1.15;letter-spacing:-.03em;margin:30px 0 12px}
+.ia-busca{position:relative;margin-top:18px}
+.ia-busca .ico-app{position:absolute;left:16px;top:50%;width:22px;height:22px;margin-top:-11px;color:var(--tinta-2);pointer-events:none}
+.ia-busca input{width:100%;height:54px;padding:0 16px 0 48px;border:1px solid var(--linea);border-radius:18px;background:var(--hoja);font-size:17px;box-shadow:var(--sombra);-webkit-appearance:none;appearance:none}
+.ia-busca input::placeholder{color:var(--tinta-2);opacity:1}
+.ia-busca input:focus{outline:2px solid var(--butano);outline-offset:0}
+.ia-asigs{display:flex;gap:6px;margin:20px -18px 0;padding:0 14px 4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 18px}
+.ia-asigs::-webkit-scrollbar{display:none}
+.ia-asigs a{flex:none;width:80px;display:grid;justify-items:center;gap:8px;text-align:center;text-decoration:none;font-size:12.5px;font-weight:550;line-height:1.2;color:var(--tinta);scroll-snap-align:start}
+.ia-asigs i{width:62px;height:62px;border-radius:21px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--hoja));transition:transform .2s var(--sal)}
+:root[data-theme="dark"] .ia-asigs i{color:color-mix(in srgb,var(--c) 55%,#fff);background:color-mix(in srgb,var(--c) 30%,var(--hoja))}
+.ia-asigs a:active i{transform:scale(.92)}
+.ia-asigs svg{width:28px;height:28px}
+.ia-dos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.ia-dos .hoja{display:flex;flex-direction:column;align-items:flex-start;min-height:158px;padding:16px;border-radius:var(--r-gran);text-decoration:none;color:var(--tinta);transition:transform .2s var(--sal)}
+.ia-dos .hoja:active{transform:scale(.97)}
+.ia-dos .ico-fila{background:var(--butano-claro);color:var(--butano);margin-bottom:auto}
+.ia-dos b{margin-top:22px;font-size:17px;line-height:1.2;letter-spacing:-.02em}
+.ia-dos small{margin-top:4px;font-size:13.5px;line-height:1.35;color:var(--tinta-2)}
+.ia-cuenta{margin-top:12px;padding:20px;border-radius:var(--r-gran)}
+.ia-cuenta b{display:block;font-size:20px;letter-spacing:-.025em;line-height:1.2}
+.ia-cuenta p{margin-top:6px;font-size:15px;line-height:1.45;color:var(--tinta-2)}
+.ia-cuenta div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.ia-cuenta .boton{min-height:48px;padding-inline:10px}
+
+/* ---------- Bienvenida: la primera vez que se abre la app ---------- */
+.bienvenida{position:fixed;inset:0;z-index:2500;display:flex;flex-direction:column;background:var(--papel);padding:env(safe-area-inset-top) 0 calc(18px + env(safe-area-inset-bottom));transition:opacity .35s,transform .45s var(--sal)}
+.bienvenida.fuera{opacity:0;transform:scale(1.03);pointer-events:none}
+.bv-saltar{align-self:flex-end;min-height:44px;margin:8px 10px 0;padding:0 14px;border:0;background:transparent;font-size:16px;font-weight:550;color:var(--tinta-2)}
+.bv-pista{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}
+.bv-pista::-webkit-scrollbar{display:none}
+.bv-pista section{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;padding:0 28px;text-align:center}
+.bv-dibujo{flex:1;min-height:0;display:grid;align-content:center;justify-items:center;gap:12px}
+.bv-pista h2{font-size:32px;line-height:1.06;letter-spacing:-.045em}
+.bv-pista p{margin:12px auto 0;max-width:330px;font-size:17px;line-height:1.45;color:var(--tinta-2)}
+.bv-hoja{width:min(290px,100%);background:var(--hoja);border:1px solid var(--linea);border-radius:var(--r-gran);box-shadow:var(--sombra-alta);text-align:left}
+.bv-profe{display:flex;align-items:center;gap:14px;padding:16px}
+.bv-profe+.bv-profe{transform:scale(.93);opacity:.75}
+.bv-profe i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:20px;font-weight:650;color:#fff}
+.bv-profe span{flex:1;display:grid;line-height:1.3}
+.bv-profe b{font-size:17px}.bv-profe small{font-size:14px;color:var(--tinta-2)}
+.bv-profe em{font-style:normal;font-size:19px;font-weight:650;letter-spacing:-.03em}
+.bv-ej{padding:26px 24px;display:grid;gap:12px;font-size:25px;font-weight:550;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bv-ej .mal{color:var(--tomate)}
+.bv-ej small{display:flex;align-items:center;gap:8px;margin-top:8px;padding:12px 14px;border-radius:var(--r-med);background:var(--butano-claro);font-size:14.5px;letter-spacing:0;line-height:1.35}
+.bv-ej small svg{width:20px;height:20px;flex:none;color:var(--butano)}
+.bv-inf{padding:22px 24px}
+.bv-inf b{font-size:18px}
+.bv-inf div{display:flex;align-items:flex-end;gap:12px;height:130px;margin:16px 0 14px}
+.bv-inf i{flex:1;border-radius:10px 10px 4px 4px;background:color-mix(in srgb,var(--butano) 26%,var(--hoja))}
+.bv-inf i:last-child{background:var(--butano)}
+.bv-inf small{font-size:14px;color:var(--tinta-2)}
+.bv-pie{display:grid;gap:16px;padding:26px 24px 0;text-align:center}
+.bv-puntos{display:flex;justify-content:center;gap:7px}
+.bv-puntos i{width:7px;height:7px;border-radius:7px;background:var(--linea-2);transition:width .3s var(--sal),background .3s}
+.bv-puntos .on{width:22px;background:var(--tinta)}
+.bv-sigue{width:100%;max-width:420px;min-height:54px;margin:0 auto;font-size:17px}
+.bv-entrar{font-size:15.5px;color:var(--tinta-2)}
+.bv-entrar a{display:inline-block;padding:8px 4px;color:var(--butano);font-weight:600;text-decoration:none}
+@media (max-height:640px){.bv-pista h2{font-size:27px}.bv-pista p{font-size:15.5px}.bv-inf div{height:84px}.bv-profe+.bv-profe{display:none}}

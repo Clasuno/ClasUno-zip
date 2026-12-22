@@ -13,8 +13,8 @@
 <link rel="canonical" href="https://clasuno.com/grupos.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-grupos.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Grupos de estudio de ClasUno: con 4 alumnos cada familia paga la mitad"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link href="assets/letra/letra.css" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
@@ -295,7 +295,7 @@ main{overflow-x:clip}
 <dialog id="dlg"><button class="dlg-cerrar" type="button" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button><div class="dlg-cuerpo" id="dlgCuerpo"></div></dialog>
 
 <script src="assets/datos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js?sri=1" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
+<script src="assets/libs/supabase.js"></script>
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
 <script>
@@ -405,14 +405,15 @@ D.listo.then(async () => {
   let invitado = U.param('grupo');
   const codigoInv = U.param('invitacion');
   if (codigoInv) {
-    let g = D.GRUPOS.find(x => x.codigo === codigoInv);
-    if (!g && esReal()) {
-      g = await SUPA.grupoPorCodigo(codigoInv);
+    let g = D.GRUPOS.find(x => x.codigo === codigoInv), falloInv = false;
+    if (!g && window.SUPA && !window.MAQUETA) {
+      try { g = await SUPA.grupoPorCodigo(codigoInv); }
+      catch (x) { console.warn(x); falloInv = true; }
       if (g && !D.GRUPOS.some(x => x.id === g.id)) D.GRUPOS.unshift(g);
       g = g && D.GRUPOS.find(x => x.id === g.id);
     }
     invitado = g ? g.id : null;
-    if (!g) U.tostada('Este enlace de invitación no es válido o el grupo ya no existe');
+    if (!g) U.tostada(falloInv ? 'No hemos podido abrir la invitación. Comprueba la conexión y recarga la página.' : 'Este enlace de invitación no es válido o el grupo ya no existe');
   }
 
   // Cuando entra alguien en un grupo, su precio por alumno baja: la cifra corre hacia abajo y sale una etiqueta con lo que se ahorra
@@ -491,7 +492,7 @@ D.listo.then(async () => {
       : `<span style="font-size:22px">👋</span><span>Te han invitado al grupo${gInv.privado ? ' privado' : ''} de <b>${D.asig(gInv.asig).nombre} de ${esc(gInv.curso)}</b> en ${zonaDe(gInv.zona).nombre}. Si te unes, ${profeDe(gInv) ? '' : 'unos '}${eur(precio(base(gInv), Math.min(gInv.plazas, gInv.ocupadas + 1)))} la hora, y baja también para ellos.</span>`;
   }
   $('#fZona').onchange = pintar; $('#fAsig').onchange = pintar;
-  const cerradoGrupos = () => D.ejemplo || (!LANZA.puedeReservar() && !(U.sesion() && U.sesion().rol === 'profe'));
+  const cerradoGrupos = g => (D.ejemplo && !(g && g.real)) || (!LANZA.puedeReservar() && !(U.sesion() && U.sesion().rol === 'profe'));
   $('#tablon').onclick = async e => {
     const wa = e.target.closest('[data-wa]'); if (wa) return abrirWhatsApp(D.GRUPOS.find(x => x.id === wa.dataset.wa));
     const cp = e.target.closest('[data-copiar]'); if (cp) return copiarEnlace(D.GRUPOS.find(x => x.id === cp.dataset.copiar));
@@ -502,11 +503,11 @@ D.listo.then(async () => {
     // Sin cuenta, solo se mira: para unirse hay que crearla (y al volver, el mismo grupo)
     if (!salir && U.vistaPrevia()) return U.pideCuenta('unirte a este grupo', 'grupos.html' + (g.privado && g.codigo ? '?invitacion=' + g.codigo : '?grupo=' + g.id));
     // Antes de abrir (o con grupos de ejemplo en la web publicada) no se entra en grupos: se apunta a la lista
-    if (!salir && cerradoGrupos()) { U.tostada(D.ejemplo ? 'Es un grupo de ejemplo' : `Los grupos se abren el ${LANZA.fechaCorta}`); return LANZA.apuntarme({ asig: g.asig, zona: g.zona, origen: 'grupos · unirme' }); }
+    if (!salir && cerradoGrupos(g)) { U.tostada(D.ejemplo && !g.real ? 'Es un grupo de ejemplo' : `Los grupos se abren el ${U.sesion() ? LANZA.anticipadoCorto : LANZA.fechaCorta}`); return LANZA.apuntarme({ asig: g.asig, zona: g.zona, origen: 'grupos · unirme' }); }
     if (g.real && window.SUPA) {
       if (!SUPA.usuario()) { location.href = 'entrar.html?volver=' + encodeURIComponent('grupos.html' + (g.privado && g.codigo ? '?invitacion=' + g.codigo : '?grupo=' + g.id)); return; }
-      // El hijo que va a ese curso (si hay varios)
-      const ses = U.sesion() || {}, hijos = (ses.hijos || []).filter(h => h && h.nombre), alumno = ((hijos.find(h => h.curso === g.curso) || hijos[0]) || {}).nombre || null;
+      // El hijo que va a ese curso; si hay varios y no está claro, se pregunta
+      const alumno = salir ? null : await U.elegirHijo(g.curso); if (alumno === undefined) return;
       btn.disabled = true;
       try {
         if (salir) await SUPA.salirGrupo(g.id);
@@ -583,7 +584,7 @@ D.listo.then(async () => {
     if (!datos.curso) return U.tostada('Escribe el curso');
     // Sin cuenta, solo se mira: se guarda lo que ha elegido y, al volver de crear la cuenta, el formulario sigue igual
     if (U.vistaPrevia()) { try { localStorage.setItem('grupoPendiente', JSON.stringify(datos)); } catch (x) {} return U.pideCuenta('crear tu grupo', 'grupos.html#crear'); }
-    if (cerradoGrupos()) { U.tostada(`Podrás crear grupos desde el ${LANZA.fechaCorta}`); return LANZA.apuntarme({ asig: datos.asig, zona: datos.zona, origen: 'grupos · crear' }); }
+    if (cerradoGrupos()) { U.tostada(`Podrás crear grupos desde el ${U.sesion() ? LANZA.anticipadoCorto : LANZA.fechaCorta}`); return LANZA.apuntarme({ asig: datos.asig, zona: datos.zona, origen: 'grupos · crear' }); }
     const btn = $('#btnCrear');
     let g;
     if (esReal()) {
@@ -592,12 +593,11 @@ D.listo.then(async () => {
         location.href = 'entrar.html?volver=' + encodeURIComponent('grupos.html#crear');
         return;
       }
-      const ses = U.sesion() || {};
+      const alumno = await U.elegirHijo(datos.curso); if (alumno === undefined) return;
       btn.disabled = true; btn.textContent = 'Creando el grupo…';
       try {
-        const hijos = (ses.hijos || []).filter(h => h && h.nombre);
         g = await SUPA.crearGrupo({ asignatura: a.nombre, curso: datos.curso, zona: SUPA.nombreZonaBD(z.id), dia: datos.dia, hora: datos.hora,
-          plazas: datos.plazas, privado: datos.privado, alumno: ((hijos.find(h => h.curso === datos.curso) || hijos[0]) || {}).nombre || null });
+          plazas: datos.plazas, privado: datos.privado, alumno });
         if (!g) throw new Error('No se ha podido crear el grupo. Vuelve a intentarlo.');
       } catch (x) { btn.disabled = false; calcCrear(); return U.tostada(x.message); }
       // Lo que les viene bien: en el grupo (supabase/25) o, si aún no se puede, como primer mensaje del chat del grupo

@@ -13,8 +13,8 @@
 <link rel="canonical" href="https://clasuno.com/kids.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-kids.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ClasUno Kids: Uno, la mascota, saluda"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link href="assets/letra/letra.css" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
@@ -44,10 +44,6 @@
 .k-subraya{position:relative;white-space:nowrap;color:var(--k-coral)}
 :root [data-palabras].partido .k-subraya .palabra>span{background:none;-webkit-text-fill-color:var(--k-coral)}
 :root[data-theme="dark"] .k-cab h1 .k-subraya{-webkit-text-fill-color:var(--k-coral)}
-.k-subraya svg{position:absolute;left:-2%;bottom:-.12em;width:104%;height:.32em;overflow:visible}
-.k-subraya path{fill:none;stroke:var(--k-sol);stroke-width:7;stroke-linecap:round}
-.js-k .k-subraya path{stroke-dasharray:320;stroke-dashoffset:320;transition:stroke-dashoffset 1.1s cubic-bezier(.6,0,.2,1) 1s}
-.js-k.listo .k-subraya path{stroke-dashoffset:0}
 .k-cab .entra{font-size:clamp(17px,1.8vw,19px);color:var(--tinta-2);max-width:600px;margin-top:24px;line-height:1.55}
 .k-cab .entra b{color:var(--tinta)}
 .k-botones{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
@@ -230,7 +226,7 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
     <div class="envoltura">
       <div>
         <p class="k-logo"><svg class="estrella" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.1 6 20.4l1.3-6.7-5-4.7 6.8-.8z"/></svg>ClasUno <span class="kids" aria-label="Kids"><span>K</span><span>i</span><span>d</span><span>s</span></span></p>
-        <h1 data-palabras>Clases para niños de <span class="k-subraya">Primaria<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14c40-8 80-10 120-6s100 6 172-4"/></svg></span>, con profes jóvenes.</h1>
+        <h1 data-palabras>Clases para niños de <span class="k-subraya">Primaria</span>, con profes jóvenes.</h1>
         <p class="entra aparece" style="--retraso:.35s">Para niños <b>de 1º a 6º de Primaria</b>: deberes, lectura, mates, inglés y hábitos de estudio, con jóvenes del barrio. Para darlas basta con <b>tener 18 años y el título de la ESO</b>. Los profes de ClasUno también pueden.</p>
         <p class="k-botones aparece" style="--retraso:.5s"><a class="boton iman" href="alta-profe.html?kids=1">Quiero dar clases Kids</a><a class="boton sec" href="entrar.html?alta=kids">Busco clases para mi hijo</a></p>
         <div class="k-cursos" aria-label="Cursos de ClasUno Kids" data-escalonado="60"><span style="--c:var(--k-coral)">1º</span><span style="--c:var(--k-sol)">2º</span><span style="--c:var(--k-menta)">3º</span><span style="--c:var(--k-cielo)">4º</span><span style="--c:var(--k-lila)">5º</span><span style="--c:var(--k-coral)">6º de Primaria</span></div>
@@ -273,7 +269,7 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
         <div>
           <p class="pildora"><span class="punto-vivo" aria-hidden="true" style="background:var(--k-menta)"></span>Gratis y sin cuenta</p>
           <h2>Los juegos de Uno: <span class="clave">repasar jugando</span>.</h2>
-          <p class="suave">Elige curso y asignatura, y Uno le lleva por cinco juegos. Se lo lee en voz alta y, si falla, le explica la respuesta. Hasta tres estrellas por juego.</p>
+          <p class="suave">Elige curso y asignatura, y Uno le lleva por cinco juegos. Si falla, le explica la respuesta. Hasta tres estrellas por juego.</p>
           <p class="k-botones"><a class="boton iman" href="juegos.html">Jugar con Uno</a></p>
         </div>
         <div class="k-juegos-asig">
@@ -377,7 +373,7 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
   </section>
 </main>
 <script src="assets/datos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js?sri=1" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
+<script src="assets/libs/supabase.js"></script>
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
 <script src="assets/uno.js"></script>

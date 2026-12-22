@@ -5,19 +5,19 @@
    - Letra, librerías de fuera y fotos: la copia guardada al instante y se actualiza por detrás.
    - Supabase (datos, cuentas, chat) y cualquier envío (POST…) no se tocan nunca: siempre van a la red.
    Al cambiar algo importante de este archivo, sube VERSION para que los móviles tiren la caché vieja. */
-const VERSION = 'clasuno-app-119';
+const VERSION = 'clasuno-app-121';
 const BASE = VERSION + '-base', PAGINAS = VERSION + '-paginas', RECURSOS = VERSION + '-recursos', FOTOS = VERSION + '-fotos';
 
 const PRECARGA = [
   './', 'index.html', 'buscar.html', 'panel.html', 'deberes.html', 'grupos.html', 'entrar.html', 'profe.html', 'grupo.html',
   'ayuda.html', 'como-se-paga.html', 'dar-clases.html', 'kids.html', 'juegos.html', 'lanzamiento.html', 'legal.html', 'alta-profe.html', 'sin-conexion.html', 'clase.html', 'cartel.html',
   'assets/estilo.css', 'assets/comun.js', 'assets/movimiento.js', 'assets/datos.js', 'assets/supa.js', 'assets/mapa.js', 'assets/ia.js', 'assets/plan.js',
-  'assets/deberes.js', 'assets/corrector.js', 'assets/app.js', 'assets/uno.js', 'assets/juegos.js', 'assets/juegos-datos.js', 'assets/juegos-combate.js', 'assets/juegos.css', 'assets/lanzamiento.js', 'assets/difundir.js', 'assets/cuaderno.js', 'assets/repaso.js', 'assets/clase.js', 'assets/clase.css', 'assets/ejemplos/deberes-ejemplos.js', 'assets/ejemplos/deberes-ejemplo.jpg',
+  'assets/deberes.js', 'assets/corrector.js', 'assets/app.js', 'assets/inicio-app.js', 'assets/uno.js', 'assets/juegos.js', 'assets/juegos-datos.js', 'assets/juegos-combate.js', 'assets/juegos.css', 'assets/lanzamiento.js', 'assets/difundir.js', 'assets/cuaderno.js', 'assets/repaso.js', 'assets/clase.js', 'assets/clase.css', 'assets/ejemplos/deberes-ejemplos.js', 'assets/ejemplos/deberes-ejemplo.jpg',
   'assets/marca/icono.svg', 'assets/marca/icono-32.png', 'assets/marca/icono-192.png', 'assets/marca/icono-512.png', 'assets/marca/icono-apple.png', 'assets/marca/icono-maskable-192.png', 'assets/marca/icono-maskable-512.png', 'confirmar.html',
+  'assets/letra/letra.css', 'assets/letra/geist.woff2', 'assets/letra/geist-ext.woff2', 'assets/letra/geist-mono.woff2', 'assets/letra/caveat.woff2',
+  'assets/libs/supabase.js', 'assets/libs/qrcode.js', 'assets/libs/leaflet.js', 'assets/libs/leaflet.css',
   'manifest.webmanifest'
 ];
-// Librerías y letra de fuera que sí se pueden guardar
-const FUERA_OK = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'unpkg.com'];
 const FUERA_FOTOS = ['images.unsplash.com', 'server.arcgisonline.com'];
 
 self.addEventListener('install', e => {
@@ -58,16 +58,20 @@ async function pagina(e) {
     const pre = await e.preloadResponse;
     const r = pre || await fetch(req);
     // Los enlaces de los correos (con su código de un solo uso) no se guardan en el móvil
-    if (r && r.ok && !/[?&](token_hash|token|code|type)=/.test(req.url)) { const copia = r.clone(); e.waitUntil(caches.open(PAGINAS).then(c => c.put(url, copia))); }
+    if (r && r.ok && !/[?&](token_hash|token|code|type)=/.test(req.url)) { const copia = r.clone(); e.waitUntil(caches.open(PAGINAS).then(c => c.put(url, copia)).then(() => recortar(PAGINAS, 60))); }
     return r;
   })();
   e.waitUntil(red.catch(() => {}));
-  const guardada = async () => (await caches.match(url, { ignoreSearch: false })) || (await caches.match(url, { ignoreSearch: true }));
+  const guardada = async () => (await enCaches(url, PAGINAS)) || (await enCaches(url, PAGINAS, true));
   try {
     return await conPlazo(red, guardada, 5000);
   } catch (err) {
     return (await guardada()) || (await caches.match('sin-conexion.html')) || new Response('Sin conexión', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   }
+}
+// La copia más nueva primero: la de la última visita y, si no la hay, la que se guardó al instalar
+async function enCaches(req, primero, ignoreSearch = false) {
+  return (await (await caches.open(primero)).match(req, { ignoreSearch })) || caches.match(req, { ignoreSearch });
 }
 // «?app=1» solo marca que se abrió desde el icono: se guarda la página sin él
 function quitarApp(u) { const x = new URL(u); x.searchParams.delete('app'); x.hash = ''; return x.href; }
@@ -75,18 +79,19 @@ function quitarApp(u) { const x = new URL(u); x.searchParams.delete('app'); x.ha
 // Lo nuestro (CSS, JS): primero la red para que nunca se mezcle una página nueva con un JS viejo (con plazo si la red va muy lenta)
 async function propio(e) {
   const req = e.request;
-  // Fotos e iconos propios: la copia guardada al instante (no cambian el funcionamiento) y se actualiza por detrás
-  if (/\.(png|jpe?g|webp|gif|svg|ico)$/i.test(new URL(req.url).pathname)) return recurso(req, RECURSOS);
+  // Fotos, iconos, letra y librerías propias: la copia guardada al instante (no cambian el funcionamiento) y se actualiza por detrás
+  if (/\.(png|jpe?g|webp|gif|svg|ico|woff2)$|\/assets\/libs\//i.test(new URL(req.url).pathname)) return recurso(req, RECURSOS);
   const red = fetch(req).then(r => { if (r && r.ok) { const copia = r.clone(); e.waitUntil(caches.open(RECURSOS).then(c => c.put(req, copia))); } return r; });
   e.waitUntil(red.catch(() => {}));
-  const guardada = () => caches.match(req, { ignoreSearch: true });
+  const guardada = () => enCaches(req, RECURSOS, true);
   try { return await conPlazo(red, guardada, 4000); }
   catch (err) { return (await guardada()) || Response.error(); }
 }
 
 async function recurso(req, nombre, max) {
   const c = await caches.open(nombre);
-  const guardada = await c.match(req);
+  // La copia de siempre o, si aún no la hay, la que se guardó al instalar (precarga): así iconos y letra salen también sin conexión
+  const guardada = (await c.match(req)) || (new URL(req.url).origin === location.origin ? await caches.match(req, { ignoreSearch: true }) : undefined);
   const red = fetch(req).then(r => {
     if (r && (r.ok || r.type === 'opaque')) { c.put(req, r.clone()); if (max) recortar(nombre, max); }
     return r;
@@ -104,6 +109,5 @@ self.addEventListener('fetch', e => {
     if (url.pathname.endsWith('/sw.js')) return;
     return e.respondWith(propio(e));
   }
-  if (FUERA_OK.includes(url.hostname)) return e.respondWith(recurso(req, RECURSOS));
   if (FUERA_FOTOS.includes(url.hostname)) return e.respondWith(recurso(req, FOTOS, 150));
 });

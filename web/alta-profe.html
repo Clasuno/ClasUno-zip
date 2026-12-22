@@ -13,8 +13,8 @@
 <link rel="canonical" href="https://clasuno.com/alta-profe.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-profes.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ClasUno para profes: da clases a cinco minutos de casa"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link href="assets/letra/letra.css" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
@@ -304,7 +304,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
 </main>
 
 <script src="assets/datos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js?sri=1" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
+<script src="assets/libs/supabase.js"></script>
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
 <script src="assets/uno.js"></script>
@@ -515,7 +515,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       const r = SUPA.usuario() ? { session: true } : await SUPA.registrar({ email: form.correo.value.trim().toLowerCase(), clave: form.clave.value, nombre: form.nombre.value.trim(), apellidos: form.apellidos.value.trim(), rol: 'profe',
         extra: { nacimiento: form.nacimiento.value, videollamada: borrador.video, certificado: borrador.cert } });
       if (r.session) await SUPA.guardarPerfilProfe(borrador);
-      else { confirmar = true; try { localStorage.setItem('borradorProfe', JSON.stringify(borrador)); } catch (x) {} }
+      else { confirmar = true; try { localStorage.setItem('borradorProfe', JSON.stringify({ ...borrador, email: form.correo.value.trim().toLowerCase() })); } catch (x) {} }
     } catch (x) {
       avisar(x.message); btn.disabled = false; btn.textContent = 'Crear mi perfil';
       // Si el correo ya tiene cuenta, un enlace para entrar y seguir aquí
@@ -611,7 +611,10 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     const s = U.sesion(); if (!s) return;
     if (s.rol !== "profe") return tapar("Las fichas de profe van en una cuenta aparte, con otro correo: cierra sesión y vuelve aquí para crearla.");
     let ficha = true; // con una sesión de prueba (sin Supabase) se trata como profe que ya tiene ficha
-    if (window.SUPA && SUPA.usuario()) { try { ficha = !!(await SUPA.miPerfilProfe()); } catch (x) { ficha = false; } }
+    if (window.SUPA && SUPA.usuario()) { try { ficha = !!(await SUPA.miPerfilProfe()); } catch (x) {
+      // Sin poder comprobarlo no se enseña el formulario vacío: al enviarlo taparía la ficha que ya tuviera
+      const m = $("main.alta"); if (m) U.falloCarga(m); return;
+    } }
     if (ficha) tapar("Tu ficha de profe ya existe y se cambia desde tu panel. Para crear otra cuenta, primero cierra sesión en esta.");
   };
   if (window.SUPA) SUPA.sesionLista.then(revisarSesion); else revisarSesion();

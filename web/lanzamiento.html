@@ -13,8 +13,8 @@
 <link rel="canonical" href="https://clasuno.com/lanzamiento.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-general.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link href="assets/letra/letra.css" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
@@ -136,7 +136,7 @@
       </ul>
       <h3>Lo que tienes que hacer</h3>
       <ol class="lz-check" data-escalonado="70">
-        <li><b>Crea tu perfil</b> (10 minutos): foto con la cara, estudios, asignaturas y cursos, barrio, precio y horario. <a href="alta-profe.html">Crear perfil</a></li>
+        <li><b>Crea tu perfil</b> (unos 5 minutos): foto con la cara, estudios, asignaturas y cursos, barrio, precio y horario. <a href="alta-profe.html">Crear perfil</a></li>
         <li><b>Videollamada de 15 minutos</b>: la eliges al final del alta. Comprobamos tu titulación.</li>
         <li><b>Certificado negativo de delitos de naturaleza sexual</b>: obligatorio con menores. Gratis en la <a href="https://sede.mjusticia.gob.es/" target="_blank" rel="noopener">sede electrónica del Ministerio de Justicia</a> (con Cl@ve o certificado digital, suele llegar al momento). Mándalo a <a href="mailto:gestion@clasuno.com">gestion@clasuno.com</a> con tu título o matrícula. Lo revisamos y borramos el correo.</li>
         <li><b>Deja tu ficha al 100 %</b> desde <a href="panel.html?rol=profe">Mi panel</a>: un buen «Sobre ti» y al menos 4 huecos en el horario. Allí ves lo que te falta.</li>
@@ -172,7 +172,7 @@
       <h2 data-palabras>Lo que nos preguntáis.</h2>
     </div>
     <div class="lz-faq" data-escalonado="60">
-      <details><summary>¿Por qué no se puede reservar ya?</summary><p>Queremos abrir con profes comprobados en todos los barrios a la vez. Hasta entonces hacemos videollamadas y revisamos certificados. Las familias con cuenta o apuntadas reservan tres días antes.</p></details>
+      <details><summary>¿Por qué no se puede reservar ya?</summary><p>Queremos abrir con profes comprobados en todos los barrios a la vez. Hasta entonces hacemos videollamadas y revisamos certificados. Las familias que ya tienen cuenta reservan tres días antes.</p></details>
       <details><summary>¿Cuánto cuesta para las familias?</summary><p>Apuntarse, tener cuenta, buscar y escribir es gratis. Solo pagas cada clase, al precio del profe (sin gastos de gestión). La primera, a prueba, gratis o con descuento, según el profe. Bonos de 10 clases con un 5 % menos. <a href="como-se-paga.html">Cómo se paga</a>.</p></details>
       <details><summary>¿Qué es un profe fundador?</summary><p>El que está publicado el día que abrimos. Tiene la comisión más baja desde la primera clase durante los primeros meses, un sello en su ficha y sale primero en su barrio. Lo normal es que la comisión empiece más alta y baje con cada familia.</p></details>
       <details><summary>¿Qué pasa en la videollamada?</summary><p>15 minutos: te conocemos y nos enseñas tu DNI o NIE (no lo guardamos). Antes nos mandas a gestion@clasuno.com el certificado negativo de delitos sexuales y tu título o matrícula. Revisado todo, publicamos tu ficha.</p></details>
@@ -191,7 +191,7 @@
   </section>
 </main>
 <script src="assets/datos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js?sri=1" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
+<script src="assets/libs/supabase.js"></script>
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
 <script>
@@ -201,17 +201,22 @@
   // El titular acaba en el punto de color (como el logo), no en un punto escrito
   $('#titular').innerHTML = (abierto ? 'Ya estamos abiertos' : `Abrimos el ${L.fecha}`).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]) + '<i class="punto-h1" aria-hidden="true"></i>';
   document.title = abierto ? 'ClasUno · ya estamos abiertos' : `Abrimos el ${L.fechaCorta} · ClasUno`;
-  if (abierto) { $('[data-cuenta-atras]').remove(); $('#kicker').textContent = 'Ya puedes reservar'; $('.lz-ctas').innerHTML = '<a class="boton iman" href="buscar.html">Buscar profe</a><a class="boton sec" href="alta-profe.html">Soy profe</a>'; }
+  if (abierto) { $('[data-cuenta-atras]').remove(); $('#kicker').textContent = 'Ya puedes reservar'; $('.lz-ctas').innerHTML = '<a class="boton iman" href="buscar.html">Buscar profe</a><a class="boton sec" href="alta-profe.html">Soy profe</a>';
+    // Lo de «apúntate» y «el día que abramos» ya no toca: la lista pasa a buscar profe
+    document.querySelectorAll('main [data-apuntarme]').forEach(b => { const a = document.createElement('a'); a.className = b.className; a.href = 'buscar.html'; a.textContent = 'Buscar profe'; b.replaceWith(a); });
+    $('#familias h2').textContent = 'Busca, reserva y empieza.';
+    const f1 = document.querySelector('.lz-faq details'); if (f1) f1.remove();
+  }
   // Fin de la ventaja de fundador: 30 de junio siguiente a la apertura
   const fin = new Date(L.APERTURA.getFullYear(), 5, 30);
   document.querySelectorAll('[data-fin-fundador]').forEach(x => x.textContent = fin.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }));
   if (!L.altasAbiertas()) $('.lz-sub').textContent = `Clases particulares en tu barrio, en toda España. Profes comprobados en persona y primera clase a prueba, gratis o con descuento (según el profe). Las altas de profes abren el ${L.altas}.`;
-  $('#tituloDia').textContent = `Desde el ${L.anticipadoCorto} (con cuenta) o el ${L.fechaCorta}`;
+  $('#tituloDia').textContent = abierto ? 'Cómo va' : `Desde el ${L.anticipadoCorto} (con cuenta) o el ${L.fechaCorta}`;
   const hoy = Date.now(), quince = new Date(L.APERTURA - 14 * 864e5);
   const pasos = [
     [hoy < L.ALTA_PROFES ? may(L.altas) : hoy < quince ? 'Desde el ' + L.altasCorto : 'Hecho', 'Altas de profes', 'Los profes crean su perfil y hacen la videollamada. Las familias se apuntan.', hoy < quince],
     ['Las dos semanas antes', 'Revisión', 'Comprobamos titulaciones y certificados y publicamos las fichas.', hoy >= quince && hoy < L.ANTICIPADO],
-    [may(L.anticipado), 'Acceso anticipado', 'Las familias con cuenta o apuntadas ya reservan su primera clase.', hoy >= L.ANTICIPADO && hoy < L.APERTURA],
+    [may(L.anticipado), 'Acceso anticipado', 'Las familias con cuenta ya reservan su primera clase.', hoy >= L.ANTICIPADO && hoy < L.APERTURA],
     [may(L.fecha), 'Abrimos a todos', 'Cualquiera puede buscar, escribir y reservar en toda España.', hoy >= L.APERTURA]
   ];
   // La línea verde se dibuja hasta el paso en el que estamos (los anteriores quedan rellenos)

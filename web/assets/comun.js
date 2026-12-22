@@ -438,6 +438,45 @@
     tostada(on ? 'Guardado en Mi panel › Mis profes' : 'Quitado de tus profes guardados');
   });
 
+  // Favoritos traídos de la cuenta (supa.js → sincronizarFavs): los corazones que ya están en la página se ponen al día
+  document.addEventListener('favs', () => {
+    const l = favs(); contarFavs();
+    document.querySelectorAll('[data-fav]').forEach(x => {
+      const on = l.includes(x.dataset.fav); if (x.getAttribute('aria-pressed') === String(on)) return;
+      x.setAttribute('aria-pressed', on); x.innerHTML = x.hasAttribute('data-fav-txt') ? textoFav(on) : icoCorazon(on);
+    });
+  });
+
+  // ---------- Los huecos («L16») van en la hora del profe ----------
+  // La de la península o, si da clase en Canarias, la de allí. Así la clase se guarda en su instante exacto aunque el móvil esté en otra hora.
+  const husoDe = p => { const z = p && p.zona && window.D && D.zona(p.zona); return z && ['las-palmas', 'santa-cruz'].includes(z.ciudad) ? 'Atlantic/Canary' : 'Europe/Madrid'; };
+  const partesEn = (d, tz) => { const o = {}; new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(d).forEach(x => { o[x.type] = +x.value; }); return o; };
+  const enHuso = (a, m, d, h, tz) => { const u = Date.UTC(a, m - 1, d, h), p = partesEn(new Date(u), tz); return new Date(u - (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - u)); };
+  // Los próximos 7 días con sus horas: [{ letra, nombre, num, horas: [{ h, fecha, libre }] }]. Una hora ya pasada no está libre.
+  function semanaHuecos(p, desde = new Date()) {
+    const tz = husoDe(p), hoy = partesEn(desde, tz), horas = [...new Set([...D.HORAS, ...p.libre.map(x => +x.slice(1))])].sort((a, b) => a - b);
+    return Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(hoy.year, hoy.month - 1, hoy.day + i, 12))).map(d => ({ d, letra: 'DLMXJVS'[d.getUTCDay()] })).filter(x => D.DIAS.includes(x.letra)).map(({ d, letra }) => ({
+      letra, nombre: d.toLocaleDateString('es-ES', { weekday: 'short', timeZone: 'UTC' }).replace('.', ''), num: d.getUTCDate(),
+      horas: horas.map(h => { const fecha = enHuso(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), h, tz); return { h, fecha, libre: p.libre.includes(letra + h) && fecha > desde }; })
+    }));
+  }
+  // Aviso cuando la hora del profe no es la del móvil: «hora peninsular» / «hora de Canarias»
+  const avisoHuso = p => { const tz = husoDe(p), d = new Date(), q = partesEn(d, tz); return q.hour === d.getHours() && q.minute === d.getMinutes() ? '' : tz === 'Atlantic/Canary' ? 'hora de Canarias' : 'hora peninsular'; };
+
+  // Con varios hijos, ¿para cuál es? Si solo hay uno (o solo uno va a ese curso), ese. Devuelve su nombre, null (sin hijos) o undefined si se cierra sin elegir.
+  function elegirHijo(curso) {
+    const hijos = ((sesion() || {}).hijos || []).filter(h => h && h.nombre), del = curso ? hijos.filter(h => h.curso === curso) : [];
+    if (hijos.length < 2) return Promise.resolve(hijos[0] ? hijos[0].nombre : null);
+    if (del.length === 1) return Promise.resolve(del[0].nombre);
+    return new Promise(si => {
+      const d = document.createElement('dialog'); d.className = 'dlg-cuenta dlg-hijo'; d.setAttribute('aria-label', '¿Para quién es?');
+      d.innerHTML = `<button class="dlg-cerrar" type="button" aria-label="Cerrar">×</button><div class="dlg-cuerpo"><h2>¿Para quién es?</h2><p class="dc-botones">${hijos.map((h, i) => `<button type="button" class="boton sec" data-i="${i}">${esc(h.nombre)}${h.curso ? ` · ${esc(h.curso)}` : ''}</button>`).join('')}</p></div>`;
+      let r; d.onclick = e => { const b = e.target.closest('[data-i]'); if (b) r = hijos[+b.dataset.i].nombre; if (b || e.target === d || e.target.closest('.dlg-cerrar')) d.close(); };
+      d.onclose = () => { d.remove(); si(r); };
+      document.body.append(d); d.showModal();
+    });
+  }
+
   const param = k => new URLSearchParams(location.search).get(k);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -584,10 +623,38 @@
   accionesApp.className = 'acciones-app';
   cab.querySelector('.envoltura').append(accionesApp);
 
+  // Abierta como app no hay botón «atrás» del navegador (en el iPhone, ninguno): en las pantallas que no están en la barra
+  // de abajo, el logo deja su sitio a «‹ Atrás». Vuelve a la anterior y, si no la hay, a la pantalla de la que cuelga.
+  const atras = document.createElement('button');
+  atras.type = 'button'; atras.className = 'atras-app'; atras.hidden = true;
+  atras.innerHTML = `${ico('<path d="m14.5 5-7 7 7 7"/>')}<span>Atrás</span>`;
+  cab.querySelector('.envoltura').prepend(atras);
+  const pantallaMadre = () => {
+    const s = sesion(), casa = s ? 'panel.html#inicio' : 'index.html';
+    if (pagina === 'profe.html') return 'buscar.html';
+    if (pagina === 'grupo.html') return s ? 'panel.html#grupos' : 'grupos.html';
+    return casa;
+  };
+  atras.addEventListener('click', () => {
+    const antes = location.href; let ido = false;
+    const marcar = () => { ido = true; };
+    addEventListener('pagehide', marcar, { once: true });
+    if (history.length > 1) history.back();
+    // Si no había nada detrás, history.back() no hace nada: se va a la pantalla madre
+    setTimeout(() => { removeEventListener('pagehide', marcar); if (!ido && location.href === antes) location.href = pantallaMadre(); }, history.length > 1 ? 350 : 0);
+  });
+  function pintarAtras(items) {
+    const enBarra = items.some(([h]) => h !== '#mas' && esActual(h)) && pagina !== 'profe.html';
+    const portada = pagina === 'index.html' && !/^#(plan|corrector)$/.test(location.hash);
+    atras.hidden = enBarra || portada;
+    document.documentElement.classList.toggle('con-atras', !atras.hidden);
+  }
+
   function pintarBarra() {
     const t = tipoCuenta(), s = sesion();
     document.documentElement.dataset.cuenta = t; // el panel quita su menú lateral en el móvil: la barra y «Más» ya llevan a todo
     const items = BARRA[t];
+    pintarAtras(items);
     const masActivo = !items.some(([h]) => h !== '#mas' && esActual(h)) && enlacesMas(t).some(([h]) => esActual(h));
     barra.innerHTML = `<div class="barra-app-caja">${items.map(([h, txt, ic]) => {
       const activo = h === '#mas' ? masActivo : esActual(h);
@@ -618,8 +685,9 @@
           ${window.ClasApp && ClasApp.puedeInstalar() ? `<button type="button" data-instalar-app><span class="ico-fila instalar">${ico(ICO.instalar)}</span><span>Instalar la app<small>Con su icono, a pantalla completa</small></span></button>` : ''}</div>
       </div>`;
   }
-  let ultimoFoco = null, inertes = [];
+  let ultimoFoco = null, inertes = [], tCerrarMas = null;
   function abrirMas() {
+    clearTimeout(tCerrarMas); // si se reabre antes de que acabe de cerrarse, que no se esconda sola
     pintarMas(); ultimoFoco = document.activeElement;
     hojaMas.hidden = false; document.documentElement.classList.add('con-hoja');
     // Mientras está abierta, lo de detrás no se puede tocar ni recorrer con el tabulador
@@ -633,7 +701,7 @@
     hojaMas.classList.remove('abierta'); document.documentElement.classList.remove('con-hoja');
     inertes.forEach(el => { el.inert = false; }); inertes = [];
     barra.querySelector('[data-mas]')?.setAttribute('aria-expanded', 'false');
-    setTimeout(() => { hojaMas.hidden = true; }, 320);
+    tCerrarMas = setTimeout(() => { hojaMas.hidden = true; }, 320);
     if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
   }
   barra.addEventListener('click', e => { if (e.target.closest('[data-mas]')) abrirMas(); });
@@ -650,7 +718,40 @@
   hojaMas.addEventListener('touchmove', e => { if (y0 === null) return; const dy = Math.max(0, e.touches[0].clientY - y0); hojaMas.querySelector('.hoja-app-caja').style.transform = `translateY(${dy}px)`; }, { passive: true });
   hojaMas.addEventListener('touchend', e => { if (y0 === null) return; const caja = hojaMas.querySelector('.hoja-app-caja'), dy = e.changedTouches[0].clientY - y0; y0 = null; caja.style.transform = ''; if (dy > 80) cerrarMas(); });
   // El panel avisa de mensajes o solicitudes nuevas para poner el número en la barra
-  const ponerAvisos = (a = {}) => { Object.assign(avisos, a); pintarBarra(); };
+  const ponerAvisos = (a = {}) => {
+    Object.assign(avisos, a); pintarBarra();
+    // El mismo número, en el icono de la app instalada (donde el sistema lo deja)
+    const n = avisos.mensajes + avisos.solicitudes;
+    try { const r = n ? navigator.setAppBadge && navigator.setAppBadge(n) : navigator.clearAppBadge && navigator.clearAppBadge(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+  };
+
+  // Con el teclado del móvil abierto, la barra de abajo se quita (si no, flota encima de lo que se escribe)
+  const seEscribe = n => n && (n.isContentEditable || n.tagName === 'TEXTAREA' || (n.tagName === 'INPUT' && !/^(checkbox|radio|range|file|button|submit|color)$/.test(n.type)));
+  if (matchMedia('(pointer:coarse)').matches) {
+    document.addEventListener('focusin', e => document.documentElement.classList.toggle('con-teclado', !!seEscribe(e.target)));
+    document.addEventListener('focusout', () => setTimeout(() => { if (!seEscribe(document.activeElement)) document.documentElement.classList.remove('con-teclado'); }, 60));
+  }
+
+  // Guardar un archivo (QR, calendario, pizarra, tus datos…). En un navegador se descarga; dentro de la app y en el iPhone
+  // con la web instalada no hay descargas: se abre la hoja del sistema para guardarlo o mandarlo.
+  const descargar = (blob, nombre) => window.guardarArchivo(blob, nombre); // está en supa.js: lo usan también el cartel y la sala de clase, que no llevan este archivo
+
+  // En el móvil, las ventanas (<dialog>) suben desde abajo como en una app: se cierran también arrastrándolas hacia abajo desde arriba
+  {
+    let d = null, y = 0;
+    document.addEventListener('touchstart', e => {
+      d = null; if (!matchMedia('(max-width:640px)').matches) return;
+      const v = e.target.closest && e.target.closest('dialog[open]'); if (!v || e.target.closest('input,textarea,select,button,a')) return;
+      if (e.touches[0].clientY - v.getBoundingClientRect().top < 64 && v.scrollTop <= 0) { d = v; y = e.touches[0].clientY; }
+    }, { passive: true });
+    document.addEventListener('touchmove', e => { if (d) { d.style.transition = 'none'; d.style.transform = `translateY(${Math.max(0, e.touches[0].clientY - y)}px)`; } }, { passive: true });
+    document.addEventListener('touchend', e => {
+      if (!d) return; const v = d, dy = e.changedTouches[0].clientY - y; d = null;
+      v.style.transition = ''; v.style.transform = '';
+      // Primero «cancel»: si la ventana tiene algo a medias y no se deja cerrar, se respeta
+      if (dy > 90 && v.dispatchEvent(new Event('cancel', { cancelable: true }))) v.close();
+    });
+  }
   // En la portada, quien ya tiene cuenta ve primero el camino a su panel
   function franjaPanel(s) {
     let f = document.querySelector('.franja-panel');
@@ -834,7 +935,7 @@
   // Teléfonos y correos en un mensaje (también «arroba» y «punto»): por los chats no se comparten contactos (panel.html y grupo.html)
   const RE_TEL = /(?:(?:\+|00)\s*34[\s.-]*|\b34[\s.-]?|(^|\D))[6789](?:[\s.-]?\d){8}(?!\d)/g;
   const RE_MAIL = /[\w.+-]+\s*(?:@|\(?\barroba\b\)?)\s*[\w-]+(?:\s*(?:\.|\bpunto\b)\s*[a-z]{2,})+/gi;
-  window.U = { conCuenta, vistaPrevia, pideCuenta, cuandoGrupo, selectorCuando, icoCorazon, textoFav, falloCarga, icono, iconoAsig, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), cajaOtraCuenta, RE_TEL, RE_MAIL, avisos: ponerAvisos };
+  window.U = { husoDe, semanaHuecos, avisoHuso, elegirHijo, descargar, conCuenta, vistaPrevia, pideCuenta, cuandoGrupo, selectorCuando, icoCorazon, textoFav, falloCarga, icono, iconoAsig, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), cajaOtraCuenta, RE_TEL, RE_MAIL, avisos: ponerAvisos };
 
   // Llega alguien con el enlace para invitar de otra familia (?ref=…, lo guarda supa.js y va con el alta): bienvenida, una vez
   try {

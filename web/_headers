@@ -5,3 +5,8 @@
 /manifest.webmanifest
   Cache-Control: no-cache
   Content-Type: application/manifest+json
+# Letra y librerías: no cambian nunca (si cambia la versión, cambia el archivo)
+/assets/letra/*
+  Cache-Control: public, max-age=31536000
+/assets/libs/*
+  Cache-Control: public, max-age=31536000

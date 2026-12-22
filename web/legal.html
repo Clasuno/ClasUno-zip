@@ -13,8 +13,8 @@
 <link rel="canonical" href="https://clasuno.com/legal.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-general.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link href="assets/letra/letra.css" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
@@ -74,7 +74,7 @@
         <p>Los datos de menores los facilita su madre, padre o tutor, que es quien abre la cuenta. Puedes acceder, corregir o borrar tus datos escribiendo a <span class="hueco-dato">privacidad@dominio.es</span>. Los datos se guardan en servidores de la Unión Europea (Fráncfort).</p>
         <p><b>Lista de espera.</b> Si te apuntas antes de la apertura, usamos tu correo, tu barrio, el curso y las asignaturas solo para avisarte de la apertura y saber dónde hacen falta profes. Te puedes borrar cuando quieras escribiéndonos.</p>
         <p><b>Correos.</b> Te escribimos para lo que hace falta en tu cuenta y en tus clases (confirmar el correo, solicitudes, clases aceptadas, mensajes, informes, recordatorios). Los que no son imprescindibles los eliges en Panel → Ajustes → Avisos. La publicidad (novedades y ofertas) solo te llega si la marcas tú, como mucho una vez al mes, y cada correo lleva un enlace para darte de baja.</p>
-        <p><b>Quién nos ayuda (encargados del tratamiento).</b> Supabase (base de datos, cuentas y archivos; servidores en la UE). Brevo (Sendinblue SAS, Francia; servidores en la UE), para mandar los correos. Anthropic, para el corrector de deberes, el informe por voz y leer la nota de una foto: recibe la foto o el texto que envías en ese momento para devolver la corrección y no lo usa para entrenar sus modelos; puede implicar una transferencia internacional con las garantías del RGPD (cláusulas contractuales tipo). Las fotos de los deberes no se guardan en ClasUno. Para que la web cargue, tu navegador pide letras a Google Fonts, librerías a jsDelivr y cdnjs, fotos a Unsplash y el plano a Esri (ArcGIS): esos servicios ven tu dirección IP.</p>
+        <p><b>Quién nos ayuda (encargados del tratamiento).</b> Supabase (base de datos, cuentas y archivos; servidores en la UE). Brevo (Sendinblue SAS, Francia; servidores en la UE), para mandar los correos. Anthropic, para el corrector de deberes, el informe por voz y leer la nota de una foto: recibe la foto o el texto que envías en ese momento para devolver la corrección y no lo usa para entrenar sus modelos; puede implicar una transferencia internacional con las garantías del RGPD (cláusulas contractuales tipo). Las fotos de los deberes no se guardan en ClasUno. La letra y las librerías de la web se sirven desde ClasUno. Al ver el mapa, tu navegador pide el plano a Esri (ArcGIS) y ese servicio ve tu dirección IP.</p>
         <p><b>Cuánto tiempo.</b> Mientras tengas la cuenta. Si la borras, eliminamos tus datos en un plazo de 30 días, salvo lo que la ley obliga a guardar (por ejemplo, facturas, 6 años). Los datos de la lista de espera se borran a los 12 meses si no creas cuenta.</p></section>
       <section id="cookies"><span class="num">03</span><h2>Cookies</h2>
         <p>Usamos solo lo necesario para mantener tu sesión iniciada y recordar tus preferencias (tema claro u oscuro, profes guardados), guardado en tu propio navegador. No usamos cookies de publicidad ni de analítica.</p>
@@ -88,7 +88,7 @@
   </div>
 </main>
 <script src="assets/datos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js?sri=1" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
+<script src="assets/libs/supabase.js"></script>
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
 <script>

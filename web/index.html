@@ -20,11 +20,22 @@
 </script>
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-general.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link href="assets/letra/letra.css" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
+<script>
+/* Abierta como app (instalada o nativa): con sesión, directa a Mi panel; sin sesión, el inicio de la app (assets/inicio-app.js) en vez de esta portada.
+   Va aquí arriba para que la portada no llegue a verse ni un momento. */
+(() => {
+  const app = (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (!app) return;
+  let s = null; try { s = JSON.parse(localStorage.getItem('sesion') || 'null'); } catch (e) {}
+  if (s) { location.replace('panel.html' + (location.hash === '#plan' ? '#plan' : location.hash === '#corrector' ? '#corrector' : '')); return; }
+  document.documentElement.classList.add('app-instalada', 'portada-app');
+})();
+</script>
 <style>
 /* ==========================================================
    Portada (v4 «negro», 2-dic-2026). Lo común (colores, botones, tarjetas y las animaciones .aparece, data-palabras,
@@ -1192,7 +1203,7 @@ window.animarPortada = () => {
 };
 </script>
 <script src="assets/datos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js?sri=1" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
+<script src="assets/libs/supabase.js"></script>
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
 <script src="assets/mapa.js"></script>
@@ -1253,13 +1264,16 @@ D.listo.then(() => {
 
   // Dictado con la voz (si el navegador lo permite)
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let dictando = null;
   $('#voz').onclick = () => {
+    if (dictando) { dictando.stop(); return; } // segundo toque: ya está
     if (!Rec) return U.tostada('Tu navegador no permite dictar. Prueba con Chrome.');
     const r = new Rec(); r.lang = 'es-ES'; r.interimResults = true;
-    $('#voz').classList.add('grabando');
+    dictando = r; $('#voz').classList.add('grabando'); $('#voz').setAttribute('aria-label', 'Parar el dictado');
+    r.onerror = ev => { if (ev.error === 'aborted') return; U.tostada({ 'not-allowed': 'Para dictar, permite el micrófono en los ajustes del navegador', 'service-not-allowed': 'Para dictar, permite el micrófono en los ajustes del navegador', 'no-speech': 'No te hemos oído. Prueba otra vez.', network: 'El dictado necesita conexión' }[ev.error] || 'No se ha podido dictar. Escríbelo y ya está.'); };
     r.onresult = ev => { ta.value = [...ev.results].map(x => x[0].transcript).join(' '); };
-    r.onend = () => { $('#voz').classList.remove('grabando'); if (ta.value.trim()) $('#fIA').requestSubmit(); };
-    r.start();
+    r.onend = () => { dictando = null; $('#voz').classList.remove('grabando'); $('#voz').setAttribute('aria-label', 'Dictar con la voz'); if (ta.value.trim()) $('#fIA').requestSubmit(); };
+    try { r.start(); } catch (e) { dictando = null; $('#voz').classList.remove('grabando'); }
   };
 
   let mapaRes = null, ocupado = false, N = null, TXT = '';
@@ -1423,7 +1437,7 @@ D.listo.then(() => {
   const TEMAS = { mat: ['Ecuaciones', 'Funciones', 'Geometría', 'Probabilidad'], ing: ['Gramática', 'Listening', 'Writing', 'Speaking'], fyq: ['Formulación', 'Estequiometría', 'Cinemática', 'Energía'],
     len: ['Sintaxis', 'Comentario de texto', 'Literatura', 'Ortografía'], bio: ['Célula', 'Genética', 'Ecología', 'Anatomía'], his: ['Edad Moderna', 'Siglo XIX', 'Siglo XX', 'Arte'] };
   Object.keys(TEMAS).forEach(id => $('#pAsig').insertAdjacentHTML('beforeend', `<option value="${id}">${D.asig(id).nombre}</option>`));
-  const f0 = new Date(); f0.setDate(f0.getDate() + 12); $('#pFecha').value = Plan.iso(f0); $('#pFecha').min = Plan.iso(new Date());
+  const f0 = new Date(); f0.setDate(f0.getDate() + 12); $('#pFecha').value = Plan.iso(f0); $('#pFecha').min = Plan.iso(new Date()); { const fm = new Date(); fm.setFullYear(fm.getFullYear() + 1); $('#pFecha').max = Plan.iso(fm); }
   let temasSel = [];
   const pintarTemas = () => {
     const ts = TEMAS[$('#pAsig').value]; temasSel = ts.slice(0, 2);
@@ -1435,7 +1449,8 @@ D.listo.then(() => {
     const asig = $('#pAsig').value, profe = D.PROFES.find(p => p.asig.includes(asig) && p.libre && p.libre.length) || null;
     $('#pHorasTxt').textContent = $('#pHoras').value + ' h';
     const hoy0 = new Date(); hoy0.setHours(0, 0, 0, 0);
-    if (!$('#pFecha').value || new Date($('#pFecha').value + 'T00:00') < hoy0) { const f = new Date(); f.setDate(f.getDate() + 14); $('#pFecha').value = Plan.iso(f); }
+    // Mientras escribe la fecha (vacía, pasada o a más de un año) se deja el plan que había: no se le cambia lo que teclea
+    const fExamen = $('#pFecha').value; if (!fExamen || new Date(fExamen + 'T00:00') < hoy0 || fExamen > $('#pFecha').max) return;
     plDemo = Plan.crear({ asig, asigNombre: D.asig(asig).nombre, examen: $('#pFecha').value, temas: temasSel, horas: +$('#pHoras').value, clasesSemana: +$('#pClases').value, profe });
     if (!plDemo) return;
     if (!plDia || !plDemo.dias.some(x => x.f === plDia)) plDia = (plDemo.dias.find(x => x.ses.length) || plDemo.dias[0]).f;
@@ -1447,7 +1462,7 @@ D.listo.then(() => {
   $('#pCal').onclick = e => { const b = e.target.closest('[data-pl-dia]'); if (!b) return; plDia = b.dataset.plDia; pintarPlan(); };
   $('#pDia').onclick = e => { const dd = e.target.closest('[data-pl-dia]'); if (dd) { plDia = dd.dataset.plDia; const lab = dd.getAttribute('aria-label'); pintarPlan(); return $('#pDia').querySelector(`.pl-flecha[aria-label="${lab}"]`)?.focus({ preventScroll: true }); }
     const b = e.target.closest('[data-pl-hecha]'); if (!b) return; const id = b.dataset.plHecha; if (plHechas[id]) delete plHechas[id]; else plHechas[id] = true; pintarPlan(); };
-  $('#pIcs').onclick = () => { if (plDemo) { Plan.descargarIcs(plDemo); U.tostada('Abre el archivo para pasarlo a tu calendario'); } };
+  $('#pIcs').onclick = () => { if (plDemo) Plan.descargarIcs(plDemo).then(ok => { if (ok) U.tostada('Abre el archivo para pasarlo a tu calendario'); }).catch(x => U.tostada(x.message)); };
   $('#pAsig').onchange = () => { pintarTemas(); pintarPlan(); };
   $('#pFecha').onchange = pintarPlan; $('#pHoras').oninput = pintarPlan; $('#pClases').onchange = pintarPlan;
   $('#pTemas').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const t = b.dataset.t; temasSel = temasSel.includes(t) ? temasSel.filter(x => x !== t) : [...temasSel, t]; b.setAttribute('aria-pressed', temasSel.includes(t)); pintarPlan(); };

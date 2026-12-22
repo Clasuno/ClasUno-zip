@@ -109,7 +109,7 @@
         <a class="lz-op profe borde-vivo" href="alta-profe.html"><span class="lz-op-ico">${ICO_PROFE}</span>
           <span><b>Quiero dar clases</b><small>${altas ? 'Crea tu perfil en 5 minutos. Si entras antes de abrir, eres <b>profe fundador</b>: la comisión más baja hasta el 30 de junio.' : `Las altas abren el ${esc(L.altas)}. Si entras antes de abrir, eres <b>profe fundador</b>.`}</small></span>${FLECHA}</a>
         <button class="lz-op familia" type="button" data-familia><span class="lz-op-ico">${ICO_FAMILIA}</span>
-          <span><b>Busco profe</b><small>Para mi hijo o para mí. Te avisamos y reservas antes que nadie, desde el ${esc(L.anticipadoCorto)}.</small></span>${FLECHA}</button>
+          <span><b>Busco profe</b><small>Para mi hijo o para mí. Te avisamos y, con tu cuenta creada, reservas antes que nadie desde el ${esc(L.anticipadoCorto)}.</small></span>${FLECHA}</button>
       </div>`;
     dlg.querySelector('.dlg-cerrar').onclick = () => dlg.close();
     dlg.querySelector('[data-familia]').onclick = () => formulario(o);
@@ -129,7 +129,7 @@
         ${esProfe || ses() ? '' : `<a class="lz-tira-profe" href="alta-profe.html">${ICO_PROFE}<span>¿Das clases? <b>Crea tu perfil de profe fundador</b></span>${FLECHA}</a>`}
         <p class="kicker">${esProfe ? `Altas de profes: ${esc(L.altasCorto)}` : `Abrimos el ${esc(L.fecha)}`}</p>
         <h2>${esProfe ? 'Te avisamos en cuanto abran las altas.' : profe ? `Te avisamos para reservar con ${esc(profe.nombre.split(' ')[0])}.` : 'Te avisamos antes que a nadie.'}</h2>
-        <p class="lz-sub-dlg">${esProfe ? `Abren el <b>${esc(L.altas)}</b>.` : L.abierto() ? 'Te escribimos cuando haya un profe así en tu barrio.' : `Reservas desde el <b>${esc(L.anticipadoCorto)}</b>, tres días antes que el resto. La primera clase, a prueba, gratis o con descuento según el profe.`}</p>
+        <p class="lz-sub-dlg">${esProfe ? `Abren el <b>${esc(L.altas)}</b>.` : L.abierto() ? 'Te escribimos cuando haya un profe así en tu barrio.' : `Con tu cuenta creada reservas desde el <b>${esc(L.anticipadoCorto)}</b>, tres días antes que el resto. La primera clase, a prueba, gratis o con descuento según el profe.`}</p>
         ${esProfe ? '<input type="hidden" name="tipo" value="profe">' : `<div class="lz-seg" role="radiogroup" aria-label="Para quién es">
           ${[['familia', 'Para mi hijo o hija'], ['alumno', 'Para mí'], ['kids', 'Primaria (Kids)']].map(([v, t]) => `<label><input type="radio" name="tipo" value="${v}" ${(s.rol === 'alumno' ? v === 'alumno' : (o.tipo || 'familia') === v) ? 'checked' : ''}><span>${t}</span></label>`).join('')}
         </div>`}
@@ -175,9 +175,9 @@
       dlg.querySelector('.dlg-cuerpo').outerHTML = `<div class="dlg-cuerpo lanza-hecho">
         <div class="sello-ok">${CHECK}</div>
         <h2>¡Apuntado!</h2>
-        <p style="margin-top:10px">Te escribiremos a <b>${esc(email)}</b> antes del ${esc(L.anticipadoCorto)} para que reserves antes que nadie${zonaTxt ? ` con profes de ${esc(zonaTxt)}` : ''}.</p>
+        <p style="margin-top:10px">Te escribiremos a <b>${esc(email)}</b> antes del ${esc(L.anticipadoCorto)}${ses() ? ' para que reserves antes que nadie' : ': con tu cuenta creada reservas desde ese día, tres días antes que el resto'}${zonaTxt ? ` con profes de ${esc(zonaTxt)}` : ''}.</p>
         <ol class="lanza-pasos">
-          ${ses() ? '' : '<li><b>Crea tu cuenta ya</b> (un minuto): el día que abramos solo tendrás que elegir hueco.</li>'}
+          ${ses() ? '' : '<li><b>Crea tu cuenta ya</b> (un minuto): es lo que te da el acceso anticipado.</li>'}
           <li><b>Mientras tanto, gratis:</b> el <a href="deberes.html">corrector de deberes</a> y el plan de estudio para los exámenes.</li>
           <li><b>Pásaselo a otra familia</b> del cole: en grupo de estudio (2–4 del mismo curso) sale hasta un 50 % más barato.</li>
         </ol>
@@ -307,7 +307,7 @@
     if (chat && !L.puedeReservar() && !(ses() && ses().rol === 'profe')) {
       e.preventDefault();
       const id = new URL(chat.href, location.href).searchParams.get('chat');
-      U.tostada(`Podrás escribir a los profes desde el ${L.fechaCorta}`);
+      U.tostada(`Podrás escribir a los profes desde el ${ses() ? L.anticipadoCorto : L.fechaCorta}`);
       apuntarme({ profe: id, origen: pagina + ' · escribir' });
     }
   }, true);

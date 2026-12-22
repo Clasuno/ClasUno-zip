@@ -229,6 +229,12 @@ window.Deberes = (() => {
     d.innerHTML = html; document.documentElement.classList.add('cx-imprimiendo');
     const fin = () => { document.documentElement.classList.remove('cx-imprimiendo'); d.innerHTML = ''; removeEventListener('afterprint', fin); };
     addEventListener('afterprint', fin);
+    // En la app no hay impresora: la hoja sale como archivo, para imprimirla, guardarla o mandarla desde la hoja del sistema
+    if (window.ClasNativo && ClasNativo.guardar) {
+      const css = [...document.styleSheets].flatMap(h => { try { return [...h.cssRules]; } catch (e) { return []; } }).filter(x => x.media && /print/.test(x.media.mediaText)).flatMap(x => [...x.cssRules]).map(x => x.cssText).filter(x => /#cx-imprimir \./.test(x) || /#cx-imprimir h2/.test(x)).join('');
+      const doc = `<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ClasUno</title><style>body{margin:24px;color:#000;font:16px/1.45 -apple-system,Roboto,Arial,sans-serif}${css}</style><body><div id="cx-imprimir">${html}</div></body></html>`;
+      fin(); ClasNativo.guardar(new Blob([doc], { type: 'text/html' }), 'hoja-clasuno.html').catch(e => U.tostada(e.message)); return;
+    }
     window.print();
   }
   const lineasEnBlanco = n => `<div class="ci-hueco" style="--n:${n}"></div>`;
@@ -301,17 +307,85 @@ window.Deberes = (() => {
     }
     return comprobarCon(resp, fin);
   }
+  // ---- Resultados de mates y ciencias: se calcula lo que vale cada uno, no solo qué cifras lleva ----
+  // Así «3x + 2» no vale por «2x + 3», ni «√5» por «5», ni «x > 3» por «x < 3»; y «0,5» sí vale por «1/2», o «3 + 2x» por «2x + 3».
+  const UNIDAD = /^(-?\d+(?:\.\d+)?(?:\/\d+)?)\s*((?:mm|cm|dm|dam|hm|km|m|mg|cg|kg|g|ml|cl|dl|l|ms|min|seg|s|h|n|j|kj|w|kw|pa|v|ohm|mol|hz|cal|kcal|ºc|°c|ºf|º|°|€|euros?|%)(?:[\^/*·]?.*)?)$/;
+  const limpia = s => String(s ?? '').normalize('NFC').toLowerCase().replace(/[−–—]/g, '-').replace(/[·×]/g, '*').replace(/÷/g, '/').replace(/≤/g, '<=').replace(/≥/g, '>=')
+    .replace(/[⁰¹²³⁴-⁹]+/g, m => '^' + [...m].map(c => SUP.indexOf(c)).join('')).replace(/(\d),(\d)/g, '$1.$2').replace(/\s+/g, ' ').trim().replace(/[.;,]$/, '');
+  // Valor de una expresión con números, letras sueltas (x, y…), paréntesis, potencias y raíces. null si no es una cuenta.
+  function valor(txt, vars) {
+    const s = txt.replace(/\s+/g, ''); if (!s || /[^\d.a-z+\-*/^()√π]/.test(s) || /[a-z]{3}/.test(s)) return null;
+    let i = 0; const come = c => s[i] === c && ++i;
+    const suma = () => { let v = producto(); while (i < s.length) { if (come('+')) v += producto(); else if (come('-')) v -= producto(); else break; } return v; };
+    const producto = () => { let v = signo(); while (i < s.length) { if (come('*')) v *= signo(); else if (come('/')) v /= signo(); else if (/[\d.a-z(√π]/.test(s[i])) v *= potencia(); else break; } return v; };
+    const signo = () => come('-') ? -signo() : come('+') ? signo() : potencia();
+    const potencia = () => { const b = atomo(); return come('^') ? Math.pow(b, signo()) : b; };
+    const atomo = () => {
+      if (come('(')) { const v = suma(); if (!come(')')) throw 0; return v; }
+      if (come('√')) return Math.sqrt(atomo()); if (come('π')) return Math.PI;
+      const n = /^\d+(\.\d+)?|^\.\d+/.exec(s.slice(i)); if (n) { i += n[0].length; return +n[0]; }
+      if (/[a-z]/.test(s[i] || '')) return vars(s[i++]); throw 0;
+    };
+    try { const v = suma(); return i === s.length ? v : null; } catch (e) { return null; }
+  }
+  const PUNTOS = [l => 1.31 + l.charCodeAt(0) % 11 * .37, l => 2.17 + l.charCodeAt(0) % 7 * .53];
+  // «x = 3», «25 m», «x ≥ 2», «(3, −2)»… en piezas: etiqueta, comparación, valores y unidad. null si hay algo que no es una cuenta.
+  function piezas(txt) {
+    const t = limpia(txt); if (!t || !/\d|√|π|^[a-z]$/.test(t)) return null;
+    const punto = /^(?:([a-z]) ?=? ?)?\(([^(),;]+)[,;]([^(),;]+)\)$/.exec(t.replace(/(\d)\.(\d)/g, '$1.$2')) || /^()\((-?\d+)\.(-?\d+)\)$/.exec(t);
+    if (punto) { const v = [punto[2], punto[3]].map(x => PUNTOS.map(p => valor(x, p))); return v.flat().some(x => x === null) ? null : [{ punto: true, v }]; }
+    const out = [];
+    // «x = 1, x = −2», «x = 3 y = 2», «2 y 3», «2 o 3»
+    for (let p of t.replace(/(\d)\.(?=[a-z] ?=)/g, '$1;').replace(/ (?=[a-z] ?=)/g, ' ;').split(/;|,| y (?!=)| e | o | ó /)) {
+      p = p.trim().replace(/^y$/, ''); if (!p) continue;
+      const cmp = /^(.+?)(<=|>=|<|>)([^<>=]+)$/.exec(p);
+      if (cmp) {
+        let [, a, op, b] = cmp; if (!/[a-z]/.test(a) && /[a-z]/.test(b)) { [a, b] = [b, a]; op = op.replace(/[<>]/, c => c === '<' ? '>' : '<'); }
+        const v = [a, b].map(x => PUNTOS.map(q => valor(x, q))); if (v.flat().some(x => x === null)) return null; out.push({ op, v }); continue;
+      }
+      const l = p.split('='), et = l.length > 1 && /^ ?[a-z][a-z0-9_']{0,2} ?$/.test(l[0]) ? l[0].trim() : ''; let q = l[l.length - 1].trim(), u = '';
+      const mu = UNIDAD.exec(q); if (mu) { q = mu[1]; u = mu[2].replace(/\s/g, ''); }
+      const v = PUNTOS.map(x => valor(q, x)); if (v.some(x => x === null || !isFinite(x))) return null;
+      out.push({ et, u, v: [v] });
+    }
+    return out.length ? out : null;
+  }
+  const iguales = (a, b) => (a.op || '') === (b.op || '') && !a.punto === !b.punto && a.v.length === b.v.length && a.v.every((l, i) => l.every((x, j) => Math.abs(x - b.v[i][j]) < 1e-6 * Math.max(1, Math.abs(x))));
+  function mismasPiezas(a, b) { // a: solución; b: respuesta
+    if (a.length !== b.length) return false;
+    const ets = a.map(x => x.et), distintas = new Set(ets).size === ets.length && ets.every(Boolean);
+    if (a.length > 1 && distintas) return b.every(x => x.et) ? a.every(x => { const y = b.find(z => z.et === x.et); return y && iguales(x, y); }) : a.every((x, i) => iguales(x, b[i]));
+    if (a.length === 1 && a[0].et && b[0].et && a[0].et !== b[0].et && a[0].et.length === 1 && 'xyz'.includes(a[0].et)) return false;
+    const quedan = b.slice(); // sin etiquetas, o todas la misma («x = 2, x = 3»): da igual el orden
+    return a.every(x => { const i = quedan.findIndex(y => iguales(x, y)); return i >= 0 && quedan.splice(i, 1); });
+  }
+  // «12.345» y «12 345» son doce mil trescientos cuarenta y cinco; «0.125», no
+  const sinMiles = s => String(s ?? '').replace(/(^|[^\d.,])([1-9]\d{0,2}(?:[. ]\d{3})+)(?![\d.])/g, (m, a, n) => a + n.replace(/[. ]/g, ''));
   function comprobarCon(resp, fin) {
-    const nS = numeros(fin), nR = numeros(resp);
+    const suya = finalDe(resp), S = piezas(sinMiles(fin));
+    // Unidades: si la solución las lleva y la respuesta no, se avisa; si pone otras, no está bien
+    const comoSeEscribe = (String(fin).match(/([^\s\d.,=−-][^\s]*)\s*(?:\([^)]*\))?\s*$/) || [])[1];
+    const avisoU = u => u ? `Está bien, pero pon también las unidades (${comoSeEscribe || u}).` : '';
+    if (S) {
+      const Rs = [piezas(sinMiles(suya)), piezas(suya)].filter(Boolean);
+      const R = Rs.find(x => mismasPiezas(S, x));
+      if (R) {
+        const u = S.length === 1 && S[0].u, ur = R[0].u; if (u && ur && u !== ur && !/^(euros?|€)$/.test(ur)) return { ok: /^[a-z]{4,}/.test(ur), aviso: '' };
+        return { ok: true, aviso: u && !ur ? avisoU(u) : '' };
+      }
+      if (Rs.length) return { ok: false, aviso: '' };
+    }
+    const plano = s => norm(s).replace(/\s/g, '').replace(/[.]$/, ''); if (/[\d₀-₉⁰-⁹√<>]/.test(fin) && plano(suya) === plano(fin)) return { ok: true, aviso: '' };
+    const nS = numeros(sinMiles(fin)), nR = numeros(sinMiles(suya));
     if (nS.length) {
+      // Con letras o signos que cambian el resultado (3x, √5, x < 3) no basta con que estén los mismos números
+      if (/[<>≤≥√]|\d[xyz]\b|[xyz][²³⁴]/i.test(fin)) return { ok: false, aviso: '' };
       const a = [...nS].sort((x, y) => x - y), b = [...nR].sort((x, y) => x - y);
       const ok = a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 1e-6 * Math.max(1, Math.abs(v)));
-      // Unidades: si la solución las lleva y la respuesta no, se avisa
       const unidad = (norm(fin).match(/\d\s*([a-z][a-z/²³·*^0-9]*)\s*$/) || [])[1];
-      const comoSeEscribe = (String(fin).match(/([^\s\d.,=−-][^\s]*)\s*(?:\([^)]*\))?\s*$/) || [])[1] || unidad;
-      return { ok, aviso: ok && unidad && !norm(resp).includes(unidad) ? `Está bien, pero pon también las unidades (${comoSeEscribe}).` : '' };
+      return { ok, aviso: ok && unidad && !norm(suya).includes(unidad) ? avisoU(unidad) : '' };
     }
-    const a = palabras(fin), b = palabras(resp);
+    const a = palabras(fin), b = palabras(suya);
     return { ok: !!a && (a === b || a.replace(/^(el|la|los|las) /, '') === b.replace(/^(el|la|los|las) /, '')), aviso: '' };
   }
   // Solo se ofrece «Inténtalo otra vez» cuando la solución es corta y comparable

@@ -133,7 +133,7 @@ window.DEBERES_EJEMPLOS = [
       practica: [
         { enunciado: 'Un coche va a 72 km/h y frena hasta pararse en 4 s. ¿Cuál es su aceleración?', solucion: '72 km/h = 72 · 1000 / 3600 = 20 m/s → a = (0 − 20) / 4 = −5 m/s²' },
         { enunciado: 'Un ciclista va a 10 m/s y frena a razón de 2 m/s² hasta pararse. ¿Qué distancia recorre?', solucion: 'a = −2 m/s² → 0 = 10² + 2·(−2)·s → 0 = 100 − 4s → s = 25 m' },
-        { enunciado: 'Una piedra de 270 g ocupa 100 cm³. ¿Cuál es su densidad? ¿Flota en agua?', solucion: 'd = m / V = 270 / 100 = 2,7 g/cm³ → es mayor que 1 g/cm³, así que se hunde' }
+        { enunciado: 'Una piedra de 270 g ocupa 100 cm³. ¿Cuál es su densidad? ¿Flota en agua?', solucion: 'd = m / V = 270 / 100 = 2,7 g/cm³. Es mayor que la del agua (1 g/cm³), así que se hunde → 2,7 g/cm³' }
       ],
       para_la_familia: 'Entiende la física del tema y sabe qué fórmula usar en cada problema. Lo que le resta puntos es no preparar los datos antes de calcular (unidades y signos), algo que se corrige con un método fijo y unos cuantos problemas.'
     }
@@ -194,8 +194,8 @@ window.DEBERES_EJEMPLOS = [
       lo_que_hace_bien: 'Los comparativos, incluso los difíciles: bigger con doble g y better en vez de «more good». Y sabes que con «last summer» va past simple, no present perfect.',
       practica: [
         { enunciado: 'Write the past simple and the past participle: buy, eat, write.', solucion: 'buy – bought – bought; eat – ate – eaten; write – wrote – written' },
-        { enunciado: 'She has never ___ (see) the sea.', solucion: 'She has never seen the sea. (see – saw – seen)' },
-        { enunciado: 'My brother ___ (go) to school by bus.', solucion: 'My brother goes to school by bus. («Go» acaba en -o, así que añade -es.)' }
+        { enunciado: 'She has never ___ (see) the sea.', solucion: 'She has never seen the sea (see – saw – seen) → seen' },
+        { enunciado: 'My brother ___ (go) to school by bus.', solucion: '«Go» acaba en -o, así que añade -es: My brother goes to school by bus → goes' }
       ],
       para_la_familia: 'Va bien en inglés: entiende la gramática de la unidad y los comparativos le salen solos. Lo que le falla es memorizar los verbos irregulares; repasar unos pocos cada día, en voz alta, funciona mejor que estudiarlos todos de golpe.'
     }
@@ -253,7 +253,7 @@ window.DEBERES_EJEMPLOS = [
       practica: [
         { enunciado: 'Pon tilde donde haga falta: joven, jovenes, salon, util, lampara.', solucion: 'joven, jóvenes, salón, útil, lámpara' },
         { enunciado: 'Clasifica en agudas, llanas y esdrújulas: papel, lunes, sábado, feliz.', solucion: 'papel: aguda; lunes: llana; sábado: esdrújula; feliz: aguda' },
-        { enunciado: 'Busca el sujeto: «A mi hermano le duelen las muelas».', solucion: 'Sujeto: las muelas. Concuerda con «duelen»: en singular sería «le duele la muela».' }
+        { enunciado: 'Busca el sujeto: «A mi hermano le duelen las muelas».', solucion: 'Concuerda con «duelen»: en singular sería «le duele la muela» → las muelas' }
       ],
       para_la_familia: 'Va bien en la ortografía de las letras (b/v, h) y en gramática básica. Le cuesta la acentuación, que se trabaja muy bien leyendo en voz alta y marcando la sílaba fuerte, y encontrar el sujeto cuando no está al principio.'
     }
@@ -310,9 +310,9 @@ window.DEBERES_EJEMPLOS = [
       por_donde_empezar: 'Empieza por las restas con llevadas: haz tres restas cada día y, cada vez que te lleves una, apúntala pequeñita al lado del número de abajo para que no se te olvide. Luego, dibuja pizzas para comparar fracciones: verás enseguida cuál es más grande.',
       lo_que_hace_bien: 'Sabes qué significa cada número de una fracción (lo de la pizza está perfecto) y multiplicas por dos cifras sin olvidarte del hueco, que es lo más difícil.',
       practica: [
-        { enunciado: 'Resta: 702 − 345', solucion: '357. Unidades: 12 − 5 = 7 y me llevo 1. Decenas: 4 + 1 = 5; 10 − 5 = 5 y me llevo 1. Centenas: 3 + 1 = 4; 7 − 4 = 3.' },
-        { enunciado: '¿Qué fracción es más grande, 1/3 o 1/5?', solucion: '1/3, porque si partes una pizza en 3 trozos cada trozo es más grande que si la partes en 5.' },
-        { enunciado: 'Pablo tiene 15 €. Se compra 2 libros de 6 € cada uno. ¿Cuánto dinero le sobra?', solucion: '2 × 6 = 12 € se gasta. 15 − 12 = 3. Le sobran 3 €.' }
+        { enunciado: 'Resta: 702 − 345', solucion: 'Unidades: 12 − 5 = 7 y me llevo 1. Decenas: 4 + 1 = 5; 10 − 5 = 5 y me llevo 1. Centenas: 3 + 1 = 4; 7 − 4 = 3 → 357' },
+        { enunciado: '¿Qué fracción es más grande, 1/3 o 1/5?', solucion: 'Si partes una pizza en 3 trozos, cada trozo es más grande que si la partes en 5 → 1/3' },
+        { enunciado: 'Pablo tiene 15 €. Se compra 2 libros de 6 € cada uno. ¿Cuánto dinero le sobra?', solucion: '2 × 6 = 12 € se gasta; 15 − 12 = 3 → 3 €' }
       ],
       para_la_familia: 'Va muy bien en multiplicaciones y entiende qué es una fracción. Conviene practicar un poco las restas con llevadas (se le olvida la que se lleva) y, en los problemas, animarle a releer la pregunta al terminar.'
     }

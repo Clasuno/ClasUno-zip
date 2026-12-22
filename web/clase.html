@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="dark"><!-- la sala va siempre en oscuro, sea cual sea el tema elegido -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="La sala de clase online de ClasUno: vídeo, pizarra compartida, chat y más, sin instalar nada.">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#050606">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="assets/estilo.css">
 <link rel="stylesheet" href="assets/clase.css">
@@ -136,6 +136,9 @@
     <div class="ctl-pop">
       <button type="button" class="ctl" id="cMas" aria-expanded="false"></button>
       <div class="pop pop-mas" id="popMas" hidden>
+        <div class="pop-reac solo-movil" id="mReac" role="group" aria-label="Reacciones"></div>
+        <button type="button" class="pop-item solo-movil" id="mMano"></button>
+        <button type="button" class="pop-item solo-movil" id="mPantalla"></button>
         <p class="pop-tit">Cuenta atrás para un ejercicio</p>
         <div class="pop-fila" id="cronoOps"></div>
         <button type="button" class="pop-item" id="mPantallaCompleta"></button>
@@ -158,7 +161,8 @@
 </section>
 
 <script src="assets/datos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js?sri=1" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
+<script>/* Dentro de la app (esta página no lleva comun.js): botón atrás, barra de estado, archivos… */ if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) { document.documentElement.classList.add('app-instalada', 'app-nativa'); const s = document.createElement('script'); s.src = 'assets/nativo.js'; document.body.append(s); }</script>
+<script src="assets/libs/supabase.js"></script>
 <script src="assets/supa.js"></script>
 <script src="assets/clase.js"></script>
 </body>

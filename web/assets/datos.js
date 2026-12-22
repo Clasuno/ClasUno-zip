@@ -317,7 +317,16 @@ window.D = (() => {
   Object.assign(PROFES.find(p => p.id === 'laura') || {}, { mejora: { media: 1.6, alumnos: 9 } });
   Object.assign(PROFES.find(p => p.id === 'daniel') || {}, { mejora: { media: 1.1, alumnos: 4 } });
   Object.assign(PROFES.find(p => p.id === 'marcos') || {}, { completo: true });
-  const profe = id => PROFES.find(p => p.id === id);
+  // Profes sin ficha publicada (en pausa o en revisión) con los que ya tienes clases, grupo o chat: no salen en el buscador ni en
+  // PROFES, pero tus clases con ellos siguen saliendo. «sinFicha» marca que no se puede ver su ficha ni reservar.
+  const sueltos = new Map();
+  const sinFicha = (id, datos = {}) => {
+    if (!id || PROFES.some(p => p.id === id)) return;
+    const n = datos.nombre || 'Tu profe', asig = (datos.asig || []).filter(Boolean);
+    sueltos.set(id, { id, real: true, sinFicha: true, nombre: n, avatar: datos.avatar || null, estudios: '', asig: asig.length ? asig : ['mat'], niveles: [], modo: 'ambas', zona: null, precio: 0, precioGrupo: 0,
+      nota: 0, nResenas: 0, reparto: null, clases: 0, responde: null, mejora: null, idiomas: [], corta: '', bio: '', resenas: [], libre: [], experiencia: null, primera: 'prueba', primeraPct: 0 });
+  };
+  const profe = id => PROFES.find(p => p.id === id) || sueltos.get(id);
 
   // Ranking del barrio: los 3 profes mejor valorados de cada barrio en los últimos 30 días (p.ranking = { puesto, nota, n }).
   // Con datos de verdad lo pone supa.js desde ranking_barrios() (supabase/13-ranking-pizarras.sql); aquí, el de ejemplo.
@@ -421,6 +430,6 @@ window.D = (() => {
     ['¿Cuánto es exactamente la comisión?', '15 % en las 5 primeras clases con el mismo profe, 10 % de la 6.ª a la 20.ª y 5 % desde la 21.ª. Sale del precio del profe: la familia no paga nada de más. Los profes fundadores tienen el 5 % desde la primera clase hasta el 30 de junio de 2027.']
   ];
 
-  return { listo: Promise.resolve(), ASIG, NIVELES, ZONAS, zona, CIUDADES, ciudad, ciudadDe, zonasDe, lugar, zonaCercana, kmEntre, distancia, km, PROFES, profe, ranking, mesRanking, GRUPOS, TRAMOS, comision, CUPON_INVITAR, precioGrupo, nivelesPorTitulo, PRIMERA, PCT_PRIMERA, primera, TITULACIONES, FAQ, DIAS, HORAS,
+  return { listo: Promise.resolve(), ASIG, NIVELES, ZONAS, zona, CIUDADES, ciudad, ciudadDe, zonasDe, lugar, zonaCercana, kmEntre, distancia, km, PROFES, profe, sinFicha, ranking, mesRanking, GRUPOS, TRAMOS, comision, CUPON_INVITAR, precioGrupo, nivelesPorTitulo, PRIMERA, PCT_PRIMERA, primera, TITULACIONES, FAQ, DIAS, HORAS,
     asig: id => ASIG.find(a => a.id === id) };
 })();

@@ -11,8 +11,8 @@
 <meta property="og:description" content="Estudios, precio, horarios y opiniones de otras familias. Cada profe elige su primera clase: a prueba, gratis o con descuento.">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-general.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link href="assets/letra/letra.css" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
@@ -134,17 +134,10 @@ main{overflow-x:clip}
 .ar-nota{font-size:12.5px;margin:0 0 12px}
 /* Selectores de duración y modalidad: la elegida va en una píldora que se desliza */
 /* Huecos de la semana */
-.semana{display:grid;grid-template-columns:34px repeat(6,1fr);gap:4px;font-size:12px;margin-top:6px;padding:8px;border-radius:var(--r-med);transition:box-shadow .4s}
-.semana.espera{box-shadow:0 0 0 1px color-mix(in srgb,var(--butano) 35%,transparent);animation:espera 2.4s ease-in-out infinite}
+.espera .pre-cal{box-shadow:0 0 0 1px color-mix(in srgb,var(--butano) 35%,transparent);animation:espera 2.4s ease-in-out infinite}
 @keyframes espera{50%{box-shadow:0 0 0 1px color-mix(in srgb,var(--butano) 70%,transparent),0 0 24px -6px var(--brillo)}}
-.semana .d{text-align:center;font-family:var(--mono);color:var(--tinta-2)}
-.semana .h{font-family:var(--mono);color:var(--tinta-2);display:flex;align-items:center}
-.hueco{height:30px;border-radius:var(--r-xs);border:1px solid var(--linea);background:transparent;position:relative;transition:transform .25s var(--rebote),background .2s,border-color .2s,box-shadow .25s}
-.hueco.libre{border:1px solid color-mix(in srgb,var(--ok) 55%,transparent);background:color-mix(in srgb,var(--ok) 13%,transparent);cursor:pointer}
-.hueco.libre:hover{background:color-mix(in srgb,var(--ok) 28%,transparent);transform:scale(1.08)}
-.hueco.elegido{background:var(--butano)!important;border-color:var(--butano)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--butano) 25%,transparent),0 6px 16px -4px var(--brillo);animation:hueco .5s var(--rebote)}
-.hueco.elegido::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:9px;border:solid var(--butano-t);border-width:0 2px 2px 0;transform:translate(-50%,-60%) rotate(45deg)}
-/* Antes de abrir las reservas: calendario de la primera semana, con fecha y hora en cada hueco */
+.sin-huecos{margin-top:8px;padding:16px;border-radius:var(--r-med);background:var(--papel);border:1px solid var(--linea);display:grid;gap:8px}
+/* Calendario de la semana, con fecha y hora en cada hueco (el mismo antes y después de abrir las reservas) */
 .pre-cal{margin-top:18px;padding:14px 12px 12px;border:1px solid var(--linea);border-radius:var(--r-med);background:var(--papel)}
 .pre-cal-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-size:14px}
 .pre-cal-cab b{display:flex;align-items:center;gap:7px;font-weight:650}
@@ -205,7 +198,7 @@ button.pre-h.libre.elegido{background:var(--butano);border-color:var(--butano);c
   .datos-rapidos>div:nth-child(n+3){border-top:1px solid var(--linea)}
   .reserva{padding:18px}
 }
-@media (prefers-reduced-motion:reduce){.retrato::before,.retrato::after,.semana.espera,.pasos-res li.ahora::before{animation:none}.ok-dibujo circle,.ok-dibujo path{stroke-dashoffset:0}.pasos-ok li{animation:none}}
+@media (prefers-reduced-motion:reduce){.retrato::before,.retrato::after,.espera .pre-cal,.pasos-res li.ahora::before{animation:none}.ok-dibujo circle,.ok-dibujo path{stroke-dashoffset:0}.pasos-ok li{animation:none}}
 /* Lo que ha comprobado ClasUno: solo lo que se ha comprobado de verdad */
 .comprobado ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
 .comprobado li{position:relative;padding-left:32px;font-size:15px;line-height:1.45}
@@ -223,11 +216,11 @@ button.pre-h.libre.elegido{background:var(--butano);border-color:var(--butano);c
 </style>
 </head>
 <body>
-<main id="ficha"></main>
+<main id="ficha"><div class="envoltura esq-ficha" aria-hidden="true"><div class="hoja esqueleto"><i></i><i></i><i></i></div><div class="hoja esqueleto"><i></i><i></i><i></i></div></div></main>
 
 
 <script src="assets/datos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js?sri=1" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
+<script src="assets/libs/supabase.js"></script>
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
 <script src="assets/mapa.js"></script>
@@ -407,8 +400,9 @@ D.listo.then(() => {
         <p class="donde-online" id="dondeOnline" hidden>${U.icono('portatil')} Por videollamada desde ClasUno: no hace falta dirección.</p>
       </div>
       <p class="paso-t" id="pasoHueco"><i>3</i>Día y hora <span class="suave">(próximos 7 días)</span></p>
-      <div class="semana espera" id="semana"></div>
+      <div class="espera" id="semana"></div>
       <p class="cuando-elegido" id="cuandoElegido" hidden></p>
+      <label class="campo" id="quienCampo" style="margin-top:12px" hidden><span style="font-size:13.5px">¿Para quién?</span><select class="entrada" id="quienSel" data-nativo></select></label>
       <label class="campo" style="margin-top:12px"><span style="font-size:13.5px">Mensaje para ${nom} <span class="opcional">opcional</span></span><textarea class="entrada" id="notaSol" rows="2" maxlength="400" placeholder="Qué necesitáis, temas, examen próximo…"></textarea></label>
       <div class="desglose" id="desglose"></div>
       <button class="boton" type="button" id="pedir" style="width:100%" disabled>Elige un hueco</button>
@@ -454,30 +448,41 @@ D.listo.then(() => {
   // Visitas a la ficha (para las estadísticas del profe; una por sesión)
   if (p.real && window.SUPA) SUPA.sesionLista.then(() => SUPA.contarVisita(p.id));
 
+  // Pasar la ficha: con la hoja de compartir del móvil o, si no la hay, copiando el enlace.
+  // Si quien la pasa tiene cuenta, va con su código de invitar (?ref=), como el enlace de Cupones.
+  if ($('#compartirFicha')) $('#compartirFicha').onclick = async () => {
+    const ref = window.SUPA && SUPA.usuario() && SUPA.rol() !== 'profe' ? SUPA.codigoInvitar() : '';
+    const url = WEB_PUBLICA + 'profe.html?id=' + encodeURIComponent(p.id) + (ref ? '&ref=' + ref : '');
+    const texto = `${p.nombre}, profe de ${p.asig.map(a => D.asig(a).nombre).join(' · ')} en ClasUno`;
+    if (navigator.share) { try { await navigator.share({ title: p.nombre + ' · ClasUno', text: texto, url }); } catch (e) {} return; }
+    try { await navigator.clipboard.writeText(texto + ': ' + url); U.tostada('Enlace copiado: pégalo en WhatsApp o donde quieras'); }
+    catch (e) { prompt('Copia el enlace de la ficha', url); }
+  };
+
+  // ---------- El calendario con sus huecos (el mismo antes y después de abrir las reservas) ----------
+  // Cada día con su fecha y sus horas, en la hora del profe (U.semanaHuecos): las libres se pueden elegir.
+  const huso = U.husoDe(p), otraHora = U.avisoHuso(p);
+  const largoDe = d => d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: huso });
+  const horaDe = d => d.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit', timeZone: huso });
+  function calendario(desde, id = '') {
+    const dias = U.semanaHuecos(p, desde), libres = dias.reduce((n, x) => n + x.horas.filter(h => h.libre).length, 0);
+    const mes = d => d.toLocaleDateString('es-ES', { month: 'long', timeZone: huso }), a = dias[0], b = dias[dias.length - 1], ma = mes(a.horas[0].fecha), mb = mes(b.horas[0].fecha);
+    return { libres, html: `<div class="pre-cal"${id ? ` id="${id}"` : ''}>
+        <div class="pre-cal-cab"><b>${U.icono('calendario')} Sus huecos ${ma === mb ? `del ${a.num} al ${b.num} de ${mb}` : `del ${a.num} de ${ma} al ${b.num} de ${mb}`}</b><span>${libres} libre${libres === 1 ? '' : 's'}</span></div>
+        <div class="pre-cal-grid" style="--n:${dias.length}" data-escalonado="40">${dias.map(x => `<div class="pre-dia">
+          <span class="pre-dia-cab"><small>${x.nombre}</small><b>${x.num}</b></span>
+          ${x.horas.map(h => h.libre
+            ? `<button type="button" class="pre-h libre" data-h="${x.letra + h.h}" data-f="${+h.fecha}" aria-pressed="false" aria-label="${U.esc(largoDe(h.fecha))} a las ${h.h}:00, libre">${h.h}:00</button>`
+            : `<span class="pre-h" aria-hidden="true">${h.h}:00</span>`).join('')}
+        </div>`).join('')}</div>
+        <p class="pre-cal-ley"><i class="l"></i>Libre: pulsa para elegirlo <i class="o"></i>Ocupado${otraHora ? ` · En ${otraHora}` : ''}</p>` };
+  }
+
   if (cerrado) {
     const nomE = U.esc(nom);
-    // Calendario de la primera semana con reservas (desde el 3 de enero, o desde hoy si ya ha pasado):
-    // cada día con su fecha y sus horas; las libres se pueden elegir y se guardan para cuando abran las reservas
-    const base = new Date(Math.max(+LANZA.ANTICIPADO, Date.now()));
-    const numDia = { L: 1, M: 2, X: 3, J: 4, V: 5, S: 6 };
-    const diasCal = D.DIAS.map(l => { const f = new Date(base); f.setHours(0, 0, 0, 0); f.setDate(f.getDate() + (numDia[l] - f.getDay() + 7) % 7); return { l, f }; }).sort((a, b) => a.f - b.f);
-    const horasCal = [...new Set([...D.HORAS, ...p.libre.map(h => +h.slice(1))])].sort((a, b) => a - b);
-    const fechaDe = (f, h) => { const d = new Date(f); d.setHours(h, 0, 0, 0); return d; };
-    const largoDe = d => d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-    const nLibres = diasCal.reduce((n, { l, f }) => n + horasCal.filter(h => p.libre.includes(l + h) && fechaDe(f, h) > base).length, 0);
-    const mes = d => d.toLocaleDateString('es-ES', { month: 'long' });
-    const primero = diasCal[0].f, ultimo = diasCal[diasCal.length - 1].f;
-    const rango = mes(primero) === mes(ultimo) ? `del ${primero.getDate()} al ${ultimo.getDate()} de ${mes(ultimo)}` : `del ${primero.getDate()} de ${mes(primero)} al ${ultimo.getDate()} de ${mes(ultimo)}`;
-    const huecos = nLibres ? `<div class="pre-cal" id="preCal">
-        <div class="pre-cal-cab"><b>${U.icono('calendario')} Sus huecos ${rango}</b><span>${nLibres} libre${nLibres === 1 ? '' : 's'}</span></div>
-        <div class="pre-cal-grid" style="--n:${diasCal.length}" data-escalonado="40">${diasCal.map(({ l, f }) => `<div class="pre-dia">
-          <span class="pre-dia-cab"><small>${f.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '')}</small><b>${f.getDate()}</b></span>
-          ${horasCal.map(h => p.libre.includes(l + h) && fechaDe(f, h) > base
-            ? `<button type="button" class="pre-h libre" data-h="${l + h}" data-f="${+fechaDe(f, h)}" aria-label="${U.esc(largoDe(fechaDe(f, h)))} a las ${h}:00, libre">${h}:00</button>`
-            : `<span class="pre-h" aria-hidden="true">${h}:00</span>`).join('')}
-        </div>`).join('')}</div>
-        <p class="pre-cal-ley"><i class="l"></i>Libre: pulsa para elegirlo <i class="o"></i>Ocupado</p>
-        <p class="pre-elegido" id="preElegido" hidden></p>
+    // La primera semana con reservas (desde el 3 de enero, o desde hoy si ya ha pasado); lo elegido se guarda para cuando abran
+    const cal0 = calendario(new Date(Math.max(+LANZA.ANTICIPADO, Date.now())), 'preCal');
+    const huecos = cal0.libres ? cal0.html + `<p class="pre-elegido" id="preElegido" hidden></p>
       </div>` : `<p class="suave" style="margin-top:14px">${nomE} aún no ha puesto sus huecos: te avisamos en cuanto los tenga.</p>`;
     $('.reserva').innerHTML = ejemplo
       ? `<h2 class="sin-degradado">Perfil de ejemplo</h2>
@@ -499,7 +504,7 @@ D.listo.then(() => {
         if (!b) { txt.hidden = true; if (guardar) try { localStorage.removeItem('huecoPrevio'); } catch (e) {} return; }
         b.classList.add('elegido'); b.setAttribute('aria-pressed', 'true');
         const f = new Date(+b.dataset.f);
-        txt.innerHTML = `${U.icono('calendario')}<span><b>${U.esc(largoDe(f).replace(/^./, c => c.toUpperCase()))}, a las ${f.getHours()}:00</b>. Te lo dejamos apuntado: el ${U.esc(LANZA.anticipadoCorto)}, ${U.sesion() ? 'al entrar en esta ficha' : 'con tu cuenta'}, lo tendrás ya elegido para pedir la clase.</span>`;
+        txt.innerHTML = `${U.icono('calendario')}<span><b>${U.esc(largoDe(f).replace(/^./, c => c.toUpperCase()))}, a las ${horaDe(f)}</b>. Te lo dejamos apuntado: el ${U.esc(LANZA.anticipadoCorto)}, ${U.sesion() ? 'al entrar en esta ficha' : 'con tu cuenta'}, lo tendrás ya elegido para pedir la clase.</span>`;
         txt.hidden = false;
         if (guardar) try { localStorage.setItem('huecoPrevio', JSON.stringify({ id: p.id, hueco: b.dataset.h, f: +b.dataset.f })); } catch (e) {}
       };
@@ -572,17 +577,30 @@ D.listo.then(() => {
   $('#sitioSel').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; sitio = b.dataset.s; ponerDonde(); if (sitio !== 'profe') $('#sitioTxt').focus(); calc(); };
   $('#sitioTxt').oninput = () => calc();
   ponerDonde();
-  // Próxima fecha real para un hueco «L16», «X18»… (si hoy ya ha pasado esa hora, la semana que viene)
-  const fechaHueco = h => { const dias = { L: 1, M: 2, X: 3, J: 4, V: 5, S: 6 }; const d = new Date(); d.setHours(+h.slice(1), 0, 0, 0); let suma = (dias[h[0]] - d.getDay() + 7) % 7; if (suma === 0 && d < new Date()) suma = 7; d.setDate(d.getDate() + suma); return d; };
-  const diaLargo = d => d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-  const sem = $('#semana');
-  sem.innerHTML = '<span></span>' + D.DIAS.map(d => `<span class="d">${d}</span>`).join('') +
-    D.HORAS.map(h => `<span class="h">${h}h</span>` + D.DIAS.map(d => `<button type="button" class="hueco ${p.libre.includes(d + h) ? 'libre' : ''}" data-h="${d + h}" ${p.libre.includes(d + h) ? `aria-label="${d} a las ${h}"` : 'disabled aria-hidden="true" tabindex="-1"'}></button>`).join('')).join('');
+  // El calendario: cada hora libre lleva su instante exacto
+  const sem = $('#semana'), cal1 = calendario(new Date());
+  sem.innerHTML = cal1.html + '</div>';
+  const fechaHueco = h => { const b = sem.querySelector(`.pre-h.libre[data-h="${h}"]`); return b ? new Date(+b.dataset.f) : null; };
+  const diaLargo = largoDe;
   sem.onclick = e => {
-    const b = e.target.closest('.hueco.libre'); if (!b) return;
-    sem.querySelectorAll('.elegido').forEach(x => x.classList.remove('elegido'));
-    b.classList.add('elegido'); hueco = b.dataset.h; calc();
+    const b = e.target.closest('.pre-h.libre'); if (!b) return;
+    sem.querySelectorAll('.elegido').forEach(x => { x.classList.remove('elegido'); x.setAttribute('aria-pressed', 'false'); });
+    b.classList.add('elegido'); b.setAttribute('aria-pressed', 'true'); hueco = b.dataset.h; calc();
   };
+  // Sin ningún hueco puesto no hay nada que elegir: se le escribe para acordar la hora
+  if (!cal1.libres && !p.completo && !cuentaProfe) {
+    sem.classList.remove('espera');
+    sem.innerHTML = `<div class="sin-huecos"><p><b>${U.esc(nom)} no tiene huecos libres esta semana.</b></p><p class="suave">Escríbele y acordáis el día y la hora.</p><p><a class="boton" href="panel.html?chat=${encodeURIComponent(p.id)}">Escribir a ${U.esc(nom)}</a></p></div>`;
+    ['#desglose', '#pedir'].forEach(s => { $(s).style.display = 'none'; });
+  }
+  // Con varios hijos se elige para quién es (viene puesto el primero cuyo curso da este profe)
+  const hijosCuenta = () => ((U.sesion() || {}).hijos || []).filter(h => h && h.nombre);
+  const ponerQuien = () => {
+    const l = hijosCuenta(), s = $('#quienSel'); $('#quienCampo').hidden = l.length < 2; if (l.length < 2 || s.options.length === l.length) return;
+    s.innerHTML = l.map((h, i) => `<option value="${i}">${U.esc(h.nombre)}${h.curso ? ' · ' + U.esc(h.curso) : ''}</option>`).join('');
+    s.value = String(Math.max(0, l.findIndex(h => p.niveles.includes(U.nivelDeCurso(h.curso)))));
+  };
+  ponerQuien(); if (window.SUPA && SUPA.sesionLista) SUPA.sesionLista.then(ponerQuien).catch(() => {});
   const marcarDur = d => {
     dur = d;
     $('#durSel').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.d === d));
@@ -644,10 +662,10 @@ D.listo.then(() => {
     totalAntes = total;
     const btn = $('#pedir');
     btn.disabled = !hueco;
-    btn.textContent = hueco ? `Pedir para el ${DIAS_L[hueco[0]]} ${fechaHueco(hueco).getDate()} a las ${hueco.slice(1)}:00 · ${MODO_TXT[modalidad]}` : 'Elige un hueco';
+    btn.textContent = hueco ? `Pedir para el ${DIAS_L[hueco[0]]} ${fechaHueco(hueco).toLocaleDateString('es-ES', { day: 'numeric', timeZone: huso })} a las ${hueco.slice(1)}:00 · ${MODO_TXT[modalidad]}` : 'Elige un hueco';
     // El día exacto, la hora y dónde, tal como le llegará al profe
     const ce = $('#cuandoElegido'); ce.hidden = !hueco;
-    if (hueco) ce.innerHTML = `${U.icono('calendario')} <span>${p.asig.length > 1 ? `<b>${U.esc(D.asig(asigRes).nombre)}</b> · ` : ''}<b>${U.esc(diaLargo(fechaHueco(hueco)).replace(/^./, c => c.toUpperCase()))}</b>, a las ${hueco.slice(1)}:00 · ${modalidad === 'online' ? 'online' : faltaSitio() ? 'en persona: escribe dónde' : U.esc(lugarTxt())}</span>`;
+    if (hueco) ce.innerHTML = `${U.icono('calendario')} <span>${p.asig.length > 1 ? `<b>${U.esc(D.asig(asigRes).nombre)}</b> · ` : ''}<b>${U.esc(diaLargo(fechaHueco(hueco)).replace(/^./, c => c.toUpperCase()))}</b>, a las ${hueco.slice(1)}:00${otraHora ? ` (${otraHora})` : ''} · ${modalidad === 'online' ? 'online' : faltaSitio() ? 'en persona: escribe dónde' : U.esc(lugarTxt())}</span>`;
     // Pasos: el del hueco se enciende cuando se elige uno, y el botón se ilumina
     const ph = $('#pasosRes [data-paso="3"]'); ph.classList.toggle('hecho', !!hueco); ph.classList.toggle('ahora', !hueco);
     $('#pasoHueco').classList.toggle('hecho', !!hueco);
@@ -666,7 +684,7 @@ D.listo.then(() => {
       const bm = $('#modoSel') && $(`#modoSel [data-m="${r.modalidad}"]`); if (bm) bm.click();
       if (r.sitio && SITIO_TXT[r.sitio]) { sitio = r.sitio; $('#sitioTxt').value = r.sitioTxt || ''; ponerDonde(); }
       if (r.nota) $('#notaSol').value = r.nota;
-      const bh = r.hueco && sem.querySelector(`.hueco.libre[data-h="${r.hueco}"]`); if (bh) bh.click();
+      const bh = r.hueco && sem.querySelector(`.pre-h.libre[data-h="${r.hueco}"]`); if (bh) bh.click();
       if (bh) setTimeout(() => { $('#pedir').scrollIntoView({ behavior: 'smooth', block: 'center' }); U.tostada('Tu elección sigue aquí: ya puedes pedir la clase'); }, 600);
     }
   } catch (e) {}
@@ -674,34 +692,23 @@ D.listo.then(() => {
   try {
     const r = JSON.parse(localStorage.getItem('huecoPrevio') || 'null');
     if (r && r.id === p.id && !hueco) {
-      const bh = r.f > Date.now() && fechaHueco(r.hueco).toDateString() === new Date(r.f).toDateString() && sem.querySelector(`.hueco.libre[data-h="${r.hueco}"]`);
+      const bh = r.f > Date.now() && sem.querySelector(`.pre-h.libre[data-h="${r.hueco}"][data-f="${r.f}"]`);
       if (bh) { bh.click(); localStorage.removeItem('huecoPrevio'); U.tostada('El hueco que elegiste sigue libre: ya puedes pedir la clase'); }
       else if (r.f <= Date.now()) localStorage.removeItem('huecoPrevio');
     }
   } catch (e) {}
-  // Pasar la ficha: con la hoja de compartir del móvil o, si no la hay, copiando el enlace.
-  // Si quien la pasa tiene cuenta, va con su código de invitar (?ref=), como el enlace de Cupones.
-  if ($('#compartirFicha')) $('#compartirFicha').onclick = async () => {
-    const ref = window.SUPA && SUPA.usuario() && SUPA.rol() !== 'profe' ? SUPA.codigoInvitar() : '';
-    const url = WEB_PUBLICA + 'profe.html?id=' + encodeURIComponent(p.id) + (ref ? '&ref=' + ref : '');
-    const texto = `${p.nombre}, profe de ${p.asig.map(a => D.asig(a).nombre).join(' · ')} en ClasUno`;
-    if (navigator.share) { try { await navigator.share({ title: p.nombre + ' · ClasUno', text: texto, url }); } catch (e) {} return; }
-    try { await navigator.clipboard.writeText(texto + ': ' + url); U.tostada('Enlace copiado: pégalo en WhatsApp o donde quieras'); }
-    catch (e) { prompt('Copia el enlace de la ficha', url); }
-  };
   // Pedir la clase: se guarda la solicitud (le llega al profe en Solicitudes), se le manda por el chat con el día, la hora, la modalidad y dónde, y se abre ese chat
   $('#pedir').onclick = async () => {
     if (!hueco) return;
     if (faltaSitio()) { U.tostada(sitio === 'otro' ? 'Escribe dónde sería la clase' : 'Escribe la dirección o el barrio de la clase'); $('#sitioTxt').focus(); return; }
     if (window.medir) medir('pedir_clase', tipo);
     const fecha = fechaHueco(hueco), minutos = tipo === 'prueba' ? 60 : dur, lugar = lugarTxt(), nota = ($('#notaSol').value || '').trim();
-    // Con varios hijos, el primero cuyo curso da este profe
-    const ses = U.sesion() || {}, hijos = (ses.hijos || []).filter(h => h && h.nombre);
-    const hijo = (hijos.find(h => p.niveles.includes(U.nivelDeCurso(h.curso))) || hijos[0]) || null, alumno = hijo ? hijo.nombre : null;
+    // Con varios hijos, el elegido en «¿Para quién?»
+    const hijos = hijosCuenta(), hijo = (hijos.length > 1 ? hijos[+$('#quienSel').value] : hijos[0]) || null, alumno = hijo ? hijo.nombre : null;
     const TIPO = { prueba: pr.titulo || 'Primera clase', suelta: 'Clase suelta', bono: 'Bono de 10 clases', grupo: 'Plaza en grupo de estudio' }[tipo];
     // El mensaje del chat. La primera línea, «Solicitud de clase», hace que el panel lo enseñe como tarjeta
     const asignatura = D.asig(asigRes).nombre;
-    const mensaje = ['Solicitud de clase', `${TIPO} · ${minutos} min`, `Asignatura: ${asignatura}`, `Día: ${diaLargo(fecha)}`, `Hora: ${hueco.slice(1)}:00`,
+    const mensaje = ['Solicitud de clase', `${TIPO} · ${minutos} min`, `Asignatura: ${asignatura}`, `Día: ${diaLargo(fecha)}`, `Hora: ${hueco.slice(1)}:00${otraHora ? ` (${otraHora})` : ''}`,
       `Modalidad: ${modalidad === 'online' ? 'Online' : 'En persona'}`, `Dónde: ${lugar}`,
       hijo ? `Alumno: ${hijo.nombre}${hijo.curso ? ' · ' + hijo.curso : ''}` : '', nota ? `Mensaje: ${nota}` : ''].filter(Boolean).join('\n');
     if (p.real && window.SUPA) {

@@ -35,11 +35,12 @@ window.Plan = (() => {
   const fmt = (d, o) => d.toLocaleDateString('es-ES', o);
 
   /* o = { asig, asigNombre, examen (aaaa-mm-dd), tema, temas[], dias ['L','M'…] (cuándo puede estudiar), horas (a la semana),
-          clasesSemana (0–3), profe ({ id, nombre, libre: ['L17'…] } o null), reservadas [{ f, hora, titulo, detalle }], hoy } */
+          clasesSemana (0–3), profe ({ id, nombre, libre: ['L17'…] } o null), reservadas [{ f, hora, titulo, detalle }], hoy,
+          inicio (aaaa-mm-dd: el día que se hizo el plan; sin él, hoy). Con inicio, el plan no cambia de un día para otro y lo hecho sigue ahí } */
   function crear(o) {
     const hoy = cero(o.hoy || new Date()), fin = cero(deIso(o.examen));
-    const n = entre(hoy, fin);
-    if (!(n >= 0)) return null;
+    if (!(entre(hoy, fin) >= 0)) return null;
+    const ini = o.inicio && deIso(o.inicio) < hoy ? cero(deIso(o.inicio)) : hoy, n = entre(ini, fin), hoyF = iso(hoy);
     const asigNombre = o.asigNombre || 'la asignatura';
     const dias = o.dias && o.dias.length ? o.dias : ['L', 'M', 'X', 'J', 'V'];
     const horas = Math.max(1, Math.min(14, +o.horas || 4));
@@ -49,7 +50,7 @@ window.Plan = (() => {
     const cuesta = (o.cuesta || []).filter(Boolean).map(c => c.charAt(0).toLowerCase() + c.slice(1));
     const lista = temas.length ? temas : ['Repaso general'];
     const profe = o.profe || null, nomProfe = profe ? profe.nombre.split(' ')[0] : null;
-    const out = Array.from({ length: n + 1 }, (_, i) => { const d = mas(hoy, i); return { f: iso(d), d, letra: LETRA[d.getDay()], ses: [] }; });
+    const out = Array.from({ length: n + 1 }, (_, i) => { const d = mas(ini, i); return { f: iso(d), d, letra: LETRA[d.getDay()], ses: [] }; });
     const ponId = (x, s) => { s.id = `${x.f}-${s.tipo}`; s.f = x.f; x.ses.push(s); return s; };
     const examen = out[n];
     ponId(examen, { tipo: 'examen', titulo: `Examen de ${asigNombre}`, tema: o.tema || '',
@@ -59,10 +60,10 @@ window.Plan = (() => {
     const resumen = () => {
       const todas = out.flatMap(x => x.ses);
       const marcables = todas.filter(s => ['estudio', 'simulacro', 'repaso'].includes(s.tipo));
-      return { dias: n, clases: todas.filter(s => s.tipo === 'clase' || s.tipo === 'reservada').length, recomendadas: todas.filter(s => s.tipo === 'clase').length,
+      return { dias: entre(hoy, fin), clases: todas.filter(s => s.tipo === 'clase' || s.tipo === 'reservada').length, recomendadas: todas.filter(s => s.tipo === 'clase').length,
         estudioMin: marcables.reduce((a, s) => a + (s.min || 0), 0), sesiones: marcables.length, simulacro: todas.some(s => s.tipo === 'simulacro'), ids: marcables.map(s => s.id) };
     };
-    const plan = { dias: out, examen: examen.f, hoyF: iso(hoy), asig: o.asig, asigNombre, temas: lista, profe, horas, dias_estudio: dias, clasesSemana };
+    const plan = { dias: out, examen: examen.f, hoyF, asig: o.asig, asigNombre, temas: lista, profe, horas, dias_estudio: dias, clasesSemana };
     if (n === 0) return Object.assign(plan, { resumen: resumen() });
 
     const antes = out.slice(0, n);
@@ -122,6 +123,12 @@ window.Plan = (() => {
       const c = x.ses.find(s => s.tipo === 'clase' || s.tipo === 'reservada');
       ponId(x, { tipo: 'estudio', titulo: 'Después de la clase', min: 30, tema: c.tema || '', fase: 'clase',
         detalle: 'Repasa lo que habéis visto en la clase y haz los deberes que te deje. Es cuando mejor se queda.' });
+    });
+    // Una clase recomendada que no se reservó y ya ha pasado (o es para hoy, que no da tiempo) no se enseña
+    antes.filter(x => x.f <= hoyF).forEach(x => {
+      if (!x.ses.some(s => s.tipo === 'clase')) return;
+      x.ses = x.ses.filter(s => s.tipo !== 'clase');
+      x.ses.filter(s => s.fase === 'clase').forEach(s => { s.titulo = 'Estudio: repasar'; s.detalle = `Repasa ${s.tema || 'lo último que has estudiado'} sin mirar los apuntes y apunta las dudas.`; });
     });
     return Object.assign(plan, { resumen: resumen() });
   }
@@ -206,7 +213,7 @@ window.Plan = (() => {
     const linea = t => String(t).replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
     const dt = (f, h) => f.replace(/-/g, '') + (h ? 'T' + h.replace(':', '') + '00' : '');
     const sello = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-    const ev = plan.dias.flatMap(x => x.ses.filter(s => s.tipo !== 'reservada').flatMap(s => {
+    const ev = plan.dias.filter(x => x.f >= plan.hoyF).flatMap(x => x.ses.filter(s => s.tipo !== 'reservada').flatMap(s => {
       const sig = iso(mas(x.d, 1));
       const cuando = s.hora ? [`DTSTART:${dt(x.f, s.hora)}`, `DTEND:${dt(x.f, `${String(+s.hora.slice(0, 2) + Math.ceil((s.min || 60) / 60)).padStart(2, '0')}:${s.hora.slice(3)}`)}`]
         : [`DTSTART;VALUE=DATE:${dt(x.f)}`, `DTEND;VALUE=DATE:${dt(sig)}`];
@@ -215,10 +222,10 @@ window.Plan = (() => {
     }));
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ClasUno//Plan de estudio//ES', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${linea('Plan de ' + plan.asigNombre)}`, ...ev, 'END:VCALENDAR'].join('\r\n');
   }
+  // Devuelve (promesa) si se ha guardado: dentro de la app se abre la hoja del sistema y se puede cancelar
   function descargarIcs(plan, opciones) {
-    const url = URL.createObjectURL(new Blob([ics(plan, opciones)], { type: 'text/calendar;charset=utf-8' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: `plan-${(plan.asigNombre || 'estudio').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-')}.ics` });
-    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    const nombre = `plan-${(plan.asigNombre || 'estudio').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-')}.ics`;
+    return U.descargar(new Blob([ics(plan, opciones)], { type: 'text/calendar;charset=utf-8' }), nombre);
   }
 
   return { crear, rejilla, detalle, leyenda, ics, descargarIcs, durTxt, SEMANA, iso, deIso, ico, check, checkTxt };
