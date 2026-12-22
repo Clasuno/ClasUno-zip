@@ -13,29 +13,24 @@
 <link rel="canonical" href="https://clasuno.com/entrar.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-general.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/letra/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link href="assets/letra/letra.css" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
-/* ---------- Entrar / crear cuenta: una tarjeta negra centrada con halo, como la maqueta «soon» ---------- */
-.acceso{position:relative;isolation:isolate;min-height:calc(100vh - 64px);min-height:calc(100svh - 64px);display:grid;justify-items:center;align-content:start;padding:clamp(30px,7vh,80px) 16px 90px;overflow-x:clip}
-/* Rejilla de puntos muy tenue que se apaga hacia los bordes */
-.acceso::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.55;
-  background-image:radial-gradient(color-mix(in srgb,var(--tinta) 14%,transparent) 1px,transparent 1.5px);background-size:26px 26px;
-  -webkit-mask-image:radial-gradient(60% 50% at 50% 28%,#000,transparent 78%);mask-image:radial-gradient(60% 50% at 50% 28%,#000,transparent 78%)}
+/* ---------- Entrar / crear cuenta: una tarjeta centrada ---------- */
+.acceso{background:var(--papel-2);min-height:calc(100vh - 64px);min-height:calc(100svh - 64px);display:grid;justify-items:center;align-content:start;padding:clamp(30px,7vh,80px) 16px 90px;overflow-x:clip}
 .acceso-col{position:relative;width:100%;max-width:520px;display:grid;gap:22px}
 .acceso-cab{display:flex;justify-content:center}
 .acceso-cab .punto-vivo{width:7px;height:7px}
 /* La tarjeta */
 .tarjeta-acceso{position:relative;padding:clamp(22px,4.6vw,38px);border-radius:var(--r-gran);box-shadow:var(--sombra-alta)}
-.acceso-col.halo::before{inset:-10% -30% 10%;opacity:.95}
 /* Pestañas: una píldora clara que se desliza de una a otra */
 /* Cambio de modo: el formulario nuevo entra desenfocado y se enfoca */
 .tarjeta-acceso form:not([hidden]){animation:entraModo .6s var(--sal) both}
-@keyframes entraModo{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(8px)}}
-.tit-acceso{font-size:var(--t-app);letter-spacing:-.05em;line-height:1}
+@keyframes entraModo{from{opacity:0;transform:translateY(14px) scale(.985)}}
+.tit-acceso{font-size:var(--t-app);letter-spacing:-.02em;line-height:1}
 .sub-acceso{margin-top:10px;color:var(--tinta-2);font-size:15.5px}
 /* Para qué sirve la cuenta y el enlace al alta de profe */
 .para-que{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:14.5px;color:var(--tinta-2)}
@@ -85,7 +80,7 @@
 .acepto input{margin-top:3px;width:18px;height:18px;accent-color:var(--butano);flex:none}
 /* Hecho: «Mira tu correo», con un sobre que llega y se dibuja */
 .exito-acceso{text-align:center;padding:10px 0 4px}
-.sobre{position:relative;width:96px;height:96px;margin:0 auto 22px;display:grid;place-items:center;border-radius:28px;background:var(--butano-claro);color:var(--butano);box-shadow:0 0 0 1px color-mix(in srgb,var(--butano) 30%,transparent),0 20px 60px -20px var(--brillo);animation:sobreLlega .9s var(--rebote) both}
+.sobre{position:relative;width:96px;height:96px;margin:0 auto 22px;display:grid;place-items:center;border-radius:28px;background:var(--butano-claro);color:var(--butano);box-shadow:0 0 0 1px color-mix(in srgb,var(--butano) 30%,transparent);animation:sobreLlega .9s var(--rebote) both}
 .sobre::after{content:"";position:absolute;inset:-10px;border-radius:34px;border:1px solid var(--butano);opacity:0;animation:sobreOnda 2.4s .8s var(--sal) infinite}
 .sobre svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .sobre svg :is(path,rect){stroke-dasharray:1;stroke-dashoffset:1;animation:trazo 1s .35s var(--sal) forwards}
@@ -105,18 +100,18 @@
 </head>
 <body>
 <main class="acceso">
-  <div class="acceso-col halo">
+  <div class="acceso-col">
     <div class="acceso-cab aparece" data-anim="desenfoque">
       <span class="pildora"><span class="punto-vivo" aria-hidden="true"></span>Una cuenta para toda la familia</span>
     </div>
-    <div class="hoja tarjeta-acceso aparece" data-anim="escala" data-sin-foco>
+    <div class="hoja tarjeta-acceso aparece" data-anim="escala">
       <div class="pestanas selector grande" role="tablist" aria-label="Entrar o crear cuenta">
         <button type="button" role="tab" aria-selected="true" data-t="entrar">Entrar</button>
         <button type="button" role="tab" aria-selected="false" data-t="alta">Crear cuenta</button>
       </div>
 
       <form id="fEntrar" novalidate>
-        <h1 class="tit-acceso" data-palabras>Hola de nuevo.</h1>
+        <h1 class="tit-acceso">Hola de nuevo.</h1>
         <p class="sub-acceso">Tus clases, informes y mensajes te están esperando.</p>
         <div class="campos">
           <label class="campo"><span>Correo electrónico</span><input class="entrada" type="email" name="correo" autocomplete="email" placeholder="tu@correo.com" required></label>
@@ -129,7 +124,7 @@
       </form>
 
       <form id="fAlta" novalidate hidden>
-        <h1 class="tit-acceso" data-palabras>Crea tu cuenta.</h1>
+        <h1 class="tit-acceso">Crea tu cuenta.</h1>
         <p class="sub-acceso">Gratis y sin cuotas. Con la cuenta:</p>
         <ul class="para-que">
           <li>Pides clases y escribes a los profes</li>

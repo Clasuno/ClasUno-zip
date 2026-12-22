@@ -17,7 +17,7 @@ Plataforma de clases particulares (profes y familias, Madrid). Web estática en 
 
 ## Estructura
 - `web/` — la web (HTML + `assets/` con CSS y JS). Es lo que se publica.
-- Estilo: `web/assets/estilo.css` (colores en variables; claro por defecto y negro con `data-theme="dark"`). Piezas comunes (cabecera de página, pestañas, menú desplegable, carrusel del móvil…) y orden de la navegación y de la portada: `DISENO.md`. Animaciones: `web/assets/movimiento.js`, que `comun.js` carga solo en todas las páginas; se usan con clases y atributos (`aparece`, `data-palabras`, `data-descifra`, `data-contar`, `data-movil-vivo`…, lista al final de `estilo.css`; el iPhone de muestra con la app dentro es `.iphone`). No uses `data-cuenta` para cifras: ese atributo ya lo pone `comun.js` en `<html>`.
+- Estilo: `web/assets/estilo.css` (colores en variables; claro por defecto y negro con `data-theme="dark"`). Piezas comunes (cabecera de página, pestañas, menú desplegable, carrusel del móvil…) y orden de la navegación y de la portada: `DISENO.md`. Animaciones: `web/assets/movimiento.js`, que `comun.js` carga solo en todas las páginas; se usan con clases y atributos (`aparece`, `data-escalonado`, `data-contar`, `data-movil-vivo`…, lista al final de `estilo.css`; el iPhone de muestra con la app dentro es `.iphone`). No uses `data-cuenta` para cifras: ese atributo ya lo pone `comun.js` en `<html>`.
 - `PRODUCT.md` — usuarios, propuesta y tono, para el diseño. Lo usa `/impeccable` (herramientas de diseño en `.claude/skills/impeccable`; hace falta Node.js).
 - `soon/` — página «próximamente».
 - `supabase/` — SQL de la base de datos (`0-base-clasuno.sql`, `1-conectar-web.sql`…). Cualquier cambio que se haga en Supabase se anota aquí también.

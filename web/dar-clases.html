@@ -13,41 +13,37 @@
 <link rel="canonical" href="https://clasuno.com/dar-clases.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-profes.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ClasUno para profes: da clases a cinco minutos de casa"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/letra/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link href="assets/letra/letra.css" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
-/* ---------- Cabecera: el iPhone con el panel de la profe (llega al cargar) y, delante, los avisos de cobro que van llegando ---------- */
+/* ---------- Cabecera: bloque verde, el iPhone con el panel de la profe y, delante, un aviso ---------- */
 .cab-lado{position:relative;isolation:isolate;display:grid;justify-items:center}
-.cab-lado::before{content:"";position:absolute;inset:4% 0;border-radius:50%;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--butano) 28%,transparent),transparent 80%);filter:blur(28px)}
 .cab-lado .iphone{--w:clamp(226px,18vw,262px)}
-.cab-lado .cobros{position:absolute;left:-14%;right:-8%;bottom:7%;z-index:2}
+.cab-lado .cobros{position:absolute;left:-10%;right:-4%;bottom:12%;z-index:2}
 .cab-profes .envoltura{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:48px;align-items:center}
 .cab-profes h1{max-width:11ch}
 .cab-profes .entra{max-width:560px}
-/* Avisos de cobro: entran uno detrás de otro y el último late */
+/* El aviso que más importa: la comisión baja con cada familia (los cobros ya salen dentro del iPhone) */
 .cobros{position:relative;display:grid;gap:12px;justify-items:end}
-.cobro{display:flex;align-items:center;gap:12px;width:min(360px,100%);padding:14px 16px;border-radius:var(--r);border:1px solid var(--linea-2);
-  background:color-mix(in srgb,var(--hoja) 78%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--sombra-alta)}
-.cobro:nth-child(2){margin-right:28px}.cobro:nth-child(3){margin-right:6px}
+.cobro{display:flex;align-items:center;gap:12px;width:min(360px,100%);padding:14px 16px;border-radius:var(--r);background:var(--hoja);box-shadow:var(--sombra-alta)}
 .cobro .ico{flex:none;width:38px;height:38px;border-radius:var(--r-peq);display:grid;place-items:center;background:var(--butano-claro);color:var(--butano)}
 .cobro .ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cobro div{flex:1;min-width:0;line-height:1.3}
 .cobro b{display:block;font-size:14.5px}
 .cobro small{display:block;color:var(--tinta-2);font-size:12.5px}
-.cobro strong{font-family:var(--mono);font-weight:600;font-size:15px;color:var(--butano);white-space:nowrap}
+.cobro strong{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;color:var(--butano);white-space:nowrap}
 .cobro.ultimo{border-color:color-mix(in srgb,var(--butano) 45%,var(--linea-2))}
-.cobro.ultimo .ico{animation:late-punto 2.2s ease-out infinite}
 .cobros .cobro{opacity:0;transform:translateY(18px) scale(.96);animation:cobroEntra .9s var(--sal) forwards}
-.cobros .cobro:nth-child(1){animation-delay:.7s}.cobros .cobro:nth-child(2){animation-delay:1.1s}.cobros .cobro:nth-child(3){animation-delay:1.5s}
+.cobros .cobro{animation-delay:.7s}
 @keyframes cobroEntra{to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.cobros .cobro{opacity:1;transform:none}}
 
 /* ---------- Banda Kids ---------- */
 .banda-kids{display:flex;align-items:center;gap:16px;padding:20px 24px;text-decoration:none;color:var(--tinta);border-color:color-mix(in srgb,var(--sol) 35%,var(--linea));transition:transform .35s var(--sal),border-color .3s,box-shadow .3s,opacity .9s var(--sal),filter .9s var(--sal)}
-.banda-kids:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--sol) 60%,var(--linea));box-shadow:var(--sombra-alta)}
+.banda-kids:hover{border-color:var(--tinta)}
 .banda-kids>span:nth-child(2){flex:1;font-size:16px}
 .banda-kids .boton span{display:inline-block;transition:transform .3s var(--sal)}
 .banda-kids:hover .boton span{transform:translateX(4px)}
@@ -55,23 +51,19 @@
 
 /* ---------- Calculadora ---------- */
 .cab-sec{max-width:760px;margin-bottom:clamp(32px,4vw,52px)}
-.cab-sec h2{margin-top:18px}
 .calc{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:stretch}
 .calc>.hoja{padding:clamp(22px,3vw,34px)}
 .calc label.campo+label.campo{margin-top:26px}
 .calc label.campo>span{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14.5px;color:var(--tinta-2);font-weight:500}
-.calc label.campo>span b{font-family:var(--mono);font-size:17px;color:var(--tinta);font-weight:600;transition:color .2s}
+.calc label.campo>span b{font-variant-numeric:tabular-nums;font-size:17px;color:var(--tinta);font-weight:600;transition:color .2s}
 .calc label.campo:focus-within>span b{color:var(--butano)}
 /* Barra deslizante: estilos comunes en estilo.css (.rango); la página pone --p */
 .calc .ayuda{margin-top:22px;padding-top:16px;border-top:1px dashed var(--linea-2)}
 /* Resultado */
 .resultado{position:relative;overflow:hidden;isolation:isolate;padding:clamp(22px,3vw,34px)!important;display:flex;flex-direction:column}
-.resultado::after{content:"";position:absolute;right:-20%;top:-50%;width:80%;height:90%;z-index:-1;pointer-events:none;border-radius:50%;
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--butano) 22%,transparent),transparent);opacity:.7;transition:opacity .6s,transform .8s var(--sal)}
-.resultado.sube::after{opacity:1;transform:scale(1.12)}
-.etq{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-2)}
+.etq{font-variant-numeric:tabular-nums;font-size:12px;color:var(--tinta-2)}
 .ganancia-fila{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-top:12px}
-.ganancia{font-size:clamp(60px,8vw,108px);font-weight:650;letter-spacing:-.06em;line-height:.9;color:var(--butano);font-variant-numeric:tabular-nums;text-shadow:0 0 50px var(--brillo);transition:transform .35s var(--rebote)}
+.ganancia{font-size:clamp(60px,8vw,108px);font-weight:650;letter-spacing:-.02em;line-height:.9;color:var(--butano);font-variant-numeric:tabular-nums;transition:transform .35s var(--rebote)}
 .resultado.sube .ganancia{transform:scale(1.035)}
 .delta{display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;padding:5px 11px;border-radius:var(--r-pil);font-size:13.5px;font-weight:600;background:var(--butano-claro);color:var(--butano);border:1px solid color-mix(in srgb,var(--butano) 30%,transparent)}
 .delta.pop{animation:deltaPop .5s var(--rebote)}
@@ -81,30 +73,30 @@
 .meses{display:flex;align-items:flex-end;gap:clamp(6px,1.4vw,14px);height:230px;margin-top:auto;padding-top:28px}
 .meses.aparece{opacity:1;transform:none;filter:none}
 .mes{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
-.mes i{flex:none;width:100%;border-radius:10px 10px 4px 4px;display:block;transform-origin:50% 100%;transform:scaleY(0);
-  background:linear-gradient(180deg,color-mix(in srgb,var(--butano) 55%,transparent),color-mix(in srgb,var(--butano) 16%,transparent));border:1px solid color-mix(in srgb,var(--butano) 40%,transparent);
+.mes i{flex:none;width:100%;border-radius:4px 4px 0 0;display:block;transform-origin:50% 100%;transform:scaleY(0);
+  background:color-mix(in srgb,var(--butano) 28%,var(--hoja));
   transition:height .75s var(--rebote) calc(var(--n) * 45ms),transform 1.1s var(--rebote) calc(var(--n) * 90ms + .2s)}
 .meses.visto .mes i{transform:none}
-.mes:last-child i{background:linear-gradient(180deg,var(--butano-2),var(--butano));border-color:var(--butano);box-shadow:0 0 30px -4px var(--brillo)}
-.mes span{font-family:var(--mono);font-size:11px;color:var(--tinta-2);white-space:nowrap}
+.mes:last-child i{background:var(--butano);border-color:var(--butano);}
+.mes span{font-variant-numeric:tabular-nums;font-size:11px;color:var(--tinta-2);white-space:nowrap}
 .mes b{font-size:13px;font-variant-numeric:tabular-nums}
-.mes em{font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--tinta-2);opacity:.8;white-space:nowrap}
+.mes em{font-style:normal;font-variant-numeric:tabular-nums;font-size:10.5px;color:var(--tinta-2);opacity:.8;white-space:nowrap}
 .nota-calc{font-size:13px;margin-top:16px}
 @media (prefers-reduced-motion:reduce){.mes i{transform:none}}
 
 /* ---------- Pasos ---------- */
 .pasos{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:p}
-.pasos::before{content:"";position:absolute;left:24px;right:24px;top:26px;height:1px;background:linear-gradient(90deg,var(--butano),var(--linea-2) 70%);transform-origin:0 50%;transform:scaleX(0);transition:transform 1.6s var(--sal) .2s}
+.pasos::before{content:"";position:absolute;left:24px;right:24px;top:26px;height:1px;background:var(--linea-2);transform-origin:0 50%;transform:scaleX(0);transition:transform 1.6s var(--sal) .2s}
 .pasos.visto::before{transform:none}
 .pasos.aparece{opacity:1;transform:none;filter:none}
 .paso{position:relative;counter-increment:p;padding:0 4px}
 .paso::before{content:"0" counter(p);position:relative;z-index:1;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin-bottom:20px;
-  font-family:var(--mono);font-size:14px;font-weight:500;background:var(--papel);border:1px solid var(--linea-2);color:var(--tinta);box-shadow:0 0 0 6px var(--papel);transition:background .3s,color .3s,border-color .3s,transform .4s var(--rebote)}
+  font-variant-numeric:tabular-nums;font-size:14px;font-weight:500;background:var(--papel);border:1px solid var(--linea-2);color:var(--tinta);box-shadow:0 0 0 6px var(--papel);transition:background .3s,color .3s,border-color .3s,transform .4s var(--rebote)}
 .paso:hover::before{background:var(--butano);color:var(--butano-t);border-color:var(--butano);transform:scale(1.08)}
 .paso h3{font-size:20px;letter-spacing:-.025em}
 @media (max-width:900px){
   .pasos{grid-template-columns:1fr;gap:22px}
-  .pasos::before{left:26px;right:auto;top:26px;bottom:26px;width:1px;height:auto;transform-origin:50% 0;transform:scaleY(0);background:linear-gradient(180deg,var(--butano),var(--linea-2))}
+  .pasos::before{left:26px;right:auto;top:26px;bottom:26px;width:1px;height:auto;transform-origin:50% 0;transform:scaleY(0);background:var(--linea-2)}
   .pasos.visto::before{transform:none}
   .paso{display:grid;grid-template-columns:52px 1fr;column-gap:18px}.paso::before{grid-row:span 2;margin:0}
 }
@@ -129,7 +121,7 @@
 /* Tus condiciones */
 .condiciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
 .cond{padding:22px}
-.cond>b{display:block;font-size:clamp(26px,3vw,34px);font-weight:650;letter-spacing:-.04em;color:var(--butano);line-height:1;margin-bottom:14px}
+.cond>b{display:block;font-size:clamp(26px,3vw,34px);font-weight:650;letter-spacing:-.02em;color:var(--butano);line-height:1;margin-bottom:14px}
 .cond h3{font-size:18px;letter-spacing:-.02em}
 .cond p{margin-top:6px;font-size:15px}
 .fundador-banda{display:flex;align-items:center;gap:18px;padding:20px 22px;margin-top:clamp(28px,4vw,44px);border-color:color-mix(in srgb,var(--sol) 45%,var(--linea-2));background:color-mix(in srgb,var(--sol) 8%,var(--hoja))}
@@ -138,25 +130,22 @@
 .nota-cond{margin-top:18px;font-size:14px}.nota-cond a{color:var(--butano)}
 @media (max-width:900px){.condiciones{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.condiciones{grid-template-columns:1fr}.fundador-banda{flex-wrap:wrap}.fundador-banda .boton{width:100%;justify-content:center}}
-@media (max-width:900px){.calc,.requisitos,.cab-profes .envoltura{grid-template-columns:1fr}.cab-lado{margin-top:8px}.cab-lado .cobros{left:0;right:0;justify-items:center}.cobros{justify-items:start;margin-top:8px}.cobro:nth-child(n){margin-right:0}}
-@media (max-width:560px){.cobros .cobro:nth-child(3){display:none}.meses{height:200px}.mes em{display:none}.cab-profes .ctas .boton{flex:1 1 auto}}
+@media (max-width:900px){.calc,.requisitos,.cab-profes .envoltura{grid-template-columns:1fr}.cab-lado{margin-top:8px}.cab-lado .cobros{left:0;right:0;justify-items:center}.cobros{justify-items:start;margin-top:8px}}
+@media (max-width:560px){.meses{height:200px}.mes em{display:none}.cab-profes .ctas .boton{flex:1 1 auto}}
 
 /* ---------- Final ---------- */
 .final{position:relative;overflow:hidden;isolation:isolate;padding:clamp(32px,5vw,60px)!important;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
-.final::after{content:"";position:absolute;inset:-40% 40% -40% -10%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--butano) 16%,transparent),transparent);animation:respiraHalo 8s ease-in-out infinite alternate}
-.final h2{font-size:clamp(34px,4.6vw,60px)!important;letter-spacing:-.055em}
+.final h2{font-size:clamp(34px,4.6vw,60px)!important;letter-spacing:-.02em}
 </style>
 </head>
 <body>
 <main>
-  <section class="cab-pagina cab-profes">
-    <div class="halo-caja halo" aria-hidden="true"></div>
+  <section class="cab-pagina bloque cab-profes">
     <div class="envoltura">
       <div>
-        <p class="pildora"><span class="punto-vivo" aria-hidden="true"></span><span data-descifra>Para profes</span></p>
-        <h1 data-palabras>Da clases a cinco minutos de casa<i class="punto-h1" aria-hidden="true"></i></h1>
+        <h1>Da clases a cinco minutos de casa<i class="punto-h1" aria-hidden="true"></i></h1>
         <p class="entra aparece" style="--retraso:.3s">Perfil gratis, alumnos de tu barrio, grupos ya formados y cobro a las 48 h de cada clase. Cuanto más sigues con una familia, menos comisión.</p>
-        <p class="ctas aparece" style="--retraso:.45s"><a class="boton iman" href="alta-profe.html">Crear mi perfil</a><a class="boton sec" href="#calculadora">¿Cuánto ganaría?</a></p>
+        <p class="ctas aparece" style="--retraso:.45s"><a class="boton" href="alta-profe.html">Crear mi perfil</a><a class="boton sec" href="#calculadora">¿Cuánto ganaría?</a></p>
       </div>
       <div class="cab-lado">
         <div class="iphone ip-llega" role="img" aria-label="Panel de una profe en la app de ClasUno: lo que ha ganado este mes y sus próximas clases"><div class="ip-pantalla"><div class="ip-estado"><b>9:41</b><span><svg viewBox="0 0 18 12"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.7 9.1a3.3 3.3 0 0 1 4.6 0zM3.6 7a6.3 6.3 0 0 1 8.8 0l1.4-1.4a8.3 8.3 0 0 0-11.6 0zM.8 4.2a10.3 10.3 0 0 1 14.4 0L16 3.4a11.5 11.5 0 0 0-16 0z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="18" height="8" rx="1.8"/><path d="M25 4.2v3.6c.8-.3 1.3-1 1.3-1.8s-.5-1.5-1.3-1.8z" opacity=".5"/></svg></span></div><i class="ip-isla"></i>
@@ -165,16 +154,14 @@
             <p class="ip-seccion">Próximas clases</p>
             <div class="ip-lista"><div class="ip-fila"><i class="ip-ava">LU</i><span>Lucas · Matemáticas<small>Hoy, 17:00 · en su casa</small></span><em>18 €</em></div><div class="ip-fila"><i class="ip-ava" style="--a:#8DB0F5;--b:#3D5FA8">G3</i><span>Grupo de 3 · Física<small>Mañana, 18:30 · online</small></span><em>31 €</em></div></div></div>
           <div class="ip-barra"><span class="on"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>Inicio</span><span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Buscar</span><span><svg viewBox="0 0 24 24"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5z"/></svg>Mensajes</span><span><svg viewBox="0 0 24 24"><path d="M3.5 12.5l3 3 5.5-6.5"/><path d="M12.5 20.5l.7-3 6.4-6.4a1.7 1.7 0 0 1 2.4 2.4l-6.4 6.4z"/></svg>Deberes</span><span><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg>Más</span></div><i class="ip-raya"></i></div></div>
-      <div class="cobros" aria-hidden="true">
-        <div class="cobro"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16v10H4z"/><path d="M4 10h16"/></svg></span><div><b>Clase con Lucas · Mates</b><small>Cobrado hace 2 días</small></div><strong>+18 €</strong></div>
-        <div class="cobro"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="2.8"/><circle cx="16" cy="9" r="2.2"/><path d="M3.5 19c.4-3 2.4-5 5-5s4.6 2 5 5M13.5 19c.3-2.3 1.5-3.8 3-3.8s2.7 1.5 3 3.8"/></svg></span><div><b>Grupo de 3 · Física</b><small>Cobrado ayer</small></div><strong>+31 €</strong></div>
+      <div class="cobros caja-clara" aria-hidden="true">
         <div class="cobro ultimo"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Con Marta ya pagas el 10 %</b><small>Lleváis 6 clases juntos</small></div><strong>−5 pts</strong></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="envoltura" style="margin-top:-34px;position:relative;z-index:2">
+  <section class="envoltura" style="margin-top:28px">
     <a class="hoja banda-kids" href="kids.html#jovenes">
       <span class="etiqueta kids">ClasUno Kids</span>
       <span><b>¿Tienes 18 años y el título de la ESO?</b> Ya puedes dar clases a niños de Primaria de tu barrio.</span>
@@ -185,8 +172,7 @@
   <section class="seccion" id="condiciones">
     <div class="envoltura">
       <div class="cab-sec">
-        <p class="pildora"><span data-descifra>Tus condiciones</span></p>
-        <h2 data-palabras>Lo que cuesta, sin letra pequeña.</h2>
+        <h2>Lo que cuesta, sin letra pequeña.</h2>
       </div>
       <div class="hoja fundador-banda aparece" id="bandaFundador" hidden>
         <span class="sello-f" aria-hidden="true">★</span>
@@ -209,8 +195,7 @@
   <section class="seccion" id="calculadora">
     <div class="envoltura">
       <div class="cab-sec">
-        <p class="pildora"><span data-descifra>Calculadora</span></p>
-        <h2 data-palabras>Echa cuentas.</h2>
+        <h2>Echa cuentas.</h2>
       </div>
       <div class="calc">
         <div class="hoja aparece" data-anim="izq">
@@ -236,8 +221,7 @@
   <section class="seccion" style="padding-top:0">
     <div class="envoltura">
       <div class="cab-sec">
-        <p class="pildora"><span data-descifra>Cómo entras</span></p>
-        <h2 data-palabras>Cuatro pasos y sales en el plano.</h2>
+        <h2>Cuatro pasos y sales en el plano.</h2>
       </div>
       <div class="pasos aparece" data-escalonado="120">
         <div class="paso"><h3>Creas tu perfil</h3><p class="suave" style="margin-top:8px">Unos 5 minutos: estudios, qué enseñas, zona y precio. Foto y horario, cuando quieras. Si lo dejas a medias, se guarda.</p></div>
@@ -257,8 +241,7 @@
   <section class="seccion" id="alumnos" style="padding-top:0">
     <div class="envoltura">
       <div class="cab-sec">
-        <p class="pildora"><span data-descifra>Cómo te llegan alumnos</span></p>
-        <h2 data-palabras>Tú das la clase. Lo demás, desde ClasUno.</h2>
+        <h2>Tú das la clase. Lo demás, desde ClasUno.</h2>
       </div>
       <div class="condiciones" data-escalonado="80">
         <div class="hoja cond aparece"><h3>Te encuentran cerca</h3><p class="suave">En el buscador y el plano de tu zona, con los km a cada familia. Y online, en toda España.</p></div>
@@ -274,7 +257,7 @@
   <section class="envoltura" style="padding-bottom:90px">
     <div class="hoja final aparece" data-anim="escala">
       <div><h2>¿Empezamos?</h2><p class="suave" style="margin-top:10px;font-size:17px">Sin permanencia. Pausa tu perfil cuando quieras.</p></div>
-      <a class="boton iman" href="alta-profe.html">Crear mi perfil de profe</a>
+      <a class="boton" href="alta-profe.html">Crear mi perfil de profe</a>
     </div>
   </section>
 </main>

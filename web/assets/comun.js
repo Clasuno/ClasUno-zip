@@ -126,8 +126,6 @@
     <div class="base"><span>© 2026 · Madrid</span><span class="mono"></span></div></div>`;
   document.body.append(pie);
 
-  // El nombre enorme y apagado al fondo del pie (estilo.css → .pie-gigante)
-  pie.querySelector('.envoltura').insertAdjacentHTML('beforeend', '<span class="pie-gigante" aria-hidden="true">clasuno<i></i></span>');
 
   // Animaciones comunes (apariciones, palabras, cifras, foco de luz…): assets/movimiento.js.
   // Mientras carga, observarApariciones() deja ver lo que haya con .aparece para que nada se quede oculto.

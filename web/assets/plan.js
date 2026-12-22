@@ -10,7 +10,7 @@ window.Plan = (() => {
     @media (hover:hover){.pl-dia:not(.fuera):hover{transform:translateY(-2px);border-color:var(--linea-2)}}
     .pl-dia.sel{animation:plSel .45s cubic-bezier(.34,1.56,.64,1)}
     @keyframes plSel{40%{transform:scale(1.04)}}
-    .pl-dia.hoy .pl-hoy-et{box-shadow:0 0 0 0 var(--brillo);animation:plHoy 2.2s ease-out infinite}
+    .pl-dia.hoy .pl-hoy-et{animation:plHoy 2.2s ease-out infinite}
     @keyframes plHoy{70%,100%{box-shadow:0 0 0 7px transparent}}
     .pl-item{animation:plEntra .5s cubic-bezier(.16,1,.3,1) both}
     .pl-item:nth-of-type(2){animation-delay:.06s}.pl-item:nth-of-type(3){animation-delay:.12s}.pl-item:nth-of-type(n+4){animation-delay:.18s}

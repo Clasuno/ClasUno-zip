@@ -1,6 +1,18 @@
-# ClasUno · Diseño y estructura (v6, 8-dic-2026)
+# ClasUno · Diseño y estructura (v7, 22-dic-2026)
 
 Este documento recoge cómo está organizada la web y las piezas comunes del diseño. Antes de inventar un estilo nuevo en una página, mira si ya existe aquí.
+
+## Estilo v7, «limpio» (22-dic-2026): manda sobre lo que se diga más abajo
+Encargo: que no se note la IA y seguir el estilo de webs actuales. Referencia principal: Preply (página blanca, un bloque de color liso a todo el ancho, titulares gruesos de un solo color, botones planos y tarjetas solo con línea). No se ha cambiado el orden, los textos de los apartados ni ninguna función.
+- **Letras:** `Gabarito` en los títulos y `Figtree` en el texto (Google Fonts, licencia libre SIL OFL 1.1; archivos en `web/assets/letra/`). Ya no hay letra de máquina: las cifras van con `font-variant-numeric:tabular-nums`.
+- **Colores:** papel blanco (`--papel`), gris muy claro para separar (`--papel-2`), tinta y el verde de marca. El negro sigue con `data-theme="dark"`.
+- **`.bloque`:** franja verde lisa a todo el ancho, texto blanco y botón principal blanco (`--bloque`, `--bloque-t`, `--bloque-t2`, `--bloque-l`). Una o dos por página como mucho: portada, «Para profes», cabecera de Dar clases y de Lanzamiento. Lo que va encima en claro (buscador, tablas, cuenta atrás) lleva `.caja-clara`, que recupera los colores normales; la pantalla del iPhone los recupera sola.
+- **Formas:** botones `--r-bot` (10 px), tarjetas `--r` (14 px) con una línea y sin sombra. La sombra (`--sombra-alta`) es solo para lo que flota de verdad: menús, ventanas y avisos.
+- **Titulares:** de un solo color, sin etiqueta genérica encima y sin numerar apartados.
+- **Barra de abajo del móvil:** pegada al borde, a todo el ancho, lisa y con una línea arriba; mide unos 64 px. Lo que flota encima va a `calc(76px + env(safe-area-inset-bottom))`.
+- **Quitado, y no se vuelve a poner:** halos, brillos, cristal, grano, luz que sigue al ratón, títulos que suben palabra a palabra o se descifran (`data-palabras`, `data-descifra`), botones imán, tarjetas que se inclinan, bordes animados, barra de lectura, puntos que laten, degradados de relleno, etiquetas flotantes junto al iPhone y el «clasuno» gigante del pie. También las variables `--filo`, `--brillo`, `--halo` y `--mono`.
+- **Aparte, a propósito:** Kids, Juegos de Uno y el cartel conservan sus colores y dibujos (Kids, con colores lisos, sin degradados).
+- **Nombres de clase:** `.entra` es la entradilla de `.cab-pagina`. No se usa para animaciones (las cifras de la cuenta atrás usan `.llega`).
 
 ## Navegación
 
@@ -62,8 +74,8 @@ En el móvil, los 4 pasos y las funciones de la clase online van en fila y se pa
   - `--ancho-medio` (980 px), con la clase `.envoltura.media`;
   - `--ancho-texto` (720 px), con la clase `.envoltura.texto`.
 - **Alto de los apartados:** `--sec-pad`, lo usa `.seccion`.
-- **Redondeos:** `--r-xs` … `--r-gran` y `--r-pil`.
-- **Sombras:** `--filo`, `--sombra` y `--sombra-alta`.
+- **Redondeos:** `--r-xs` … `--r-gran`, `--r-bot` (botones) y `--r-pil`.
+- **Sombras:** `--sombra-alta`, solo para lo que flota (`--sombra` es «ninguna»).
 - **Tiempos:** `--dur-1` (pasar el ratón), `--dur-2` (abrir y cerrar) y `--dur-3` (apariciones).
 - **Letra del texto** (no títulos): `--txt-xs` 12,5 · `--txt-s` 13,5 · `--txt` 15 · `--txt-m` 16 · `--txt-l` 18 px. Hoy hay unos 130 tamaños distintos sueltos por las páginas; lo nuevo se escribe con estas variables y lo viejo se va pasando poco a poco.
 - **`--corazon`:** el rojo de «♥ Guardado».
@@ -74,7 +86,7 @@ En el móvil, los 4 pasos y las funciones de la clase online van en fila y se pa
 
 | Pieza | Para qué |
 |---|---|
-| `.cab-pagina` (+ `.centrada`) | Cabecera de las páginas interiores: rejilla, halo, `.pildora`, `h1`, `.entra` y `.ctas`. La usan Ayuda, Legal, Cómo se paga, Dar clases, Lanzamiento y Deberes. |
+| `.cab-pagina` (+ `.centrada`) | Cabecera de las páginas interiores: fondo gris claro liso (o verde con `.bloque`), `h1`, `.entra` y `.ctas`. La usan Ayuda, Legal, Cómo se paga, Dar clases, Lanzamiento y Deberes. |
 | `.sec-cab` (+ `.dos`), `.kicker`, `.entradilla` | Cabecera de un apartado dentro de una página. |
 | `.boton` (`.sec`, `.peq`, `.placa`, `.rojo` para lo que no tiene vuelta atrás, `.wa` para WhatsApp), `.enlace-btn` | Botones: uno principal por bloque y los demás secundarios. |
 | `.hoja` | Tarjeta. |
@@ -99,7 +111,7 @@ En el móvil, los 4 pasos y las funciones de la clase online van en fila y se pa
 | `.ok-dibujo` | Visto que se dibuja al terminar algo bien (solicitud enviada, grupo creado). |
 
 **Movimiento:**
-- `.aparece`, `data-palabras` y `data-descifra` funcionan con `assets/movimiento.js`.
+- `.aparece`, `data-escalonado` y `data-contar` funcionan con `assets/movimiento.js`.
 - Desde la v5 las apariciones son más cortas (0,6–0,75 s) y con menos desplazamiento y desenfoque. El cambio entre páginas dura 0,4 s y no lleva desenfoque.
 - Con «reducir movimiento» no se anima nada.
 - Fluidez (11-dic-2026): las animaciones que se repiten sin fin se pausan solas cuando no se ven; en pantallas táctiles no hay grano de fondo y el halo está quieto; en equipos modestos (o si hay tirones al hacer scroll) `movimiento.js` pone `html.ligero`: sin cristal difuminado y barras casi opacas. Una barra nueva que flote sobre el contenido con cristal difuminado necesita su línea en «FLUIDEZ» (final de `estilo.css`). Para probar el modo ligero: `document.documentElement.classList.add('ligero')`; para quitarlo de un aparato: `localStorage.removeItem('clasuno-ligero')`.
@@ -120,7 +132,7 @@ Se repite con estilos distintos y conviene pasarlo a una sola pieza en `estilo.c
 - **Colores sueltos de la portada:** hecho (8-dic-2026). La paleta de acentos se escribe una sola vez y los verdes de pizarra van en variables. Se quedan a mano, a propósito, los colores de los dibujos (tinta de la pizarra, papel de la foto, rotuladores, láser, colores de cada asignatura), que no cambian con el tema.
 
 ## Reglas para seguir
-- Una página nueva empieza con `.cab-pagina` y sus apartados con `.seccion` + `.sec-cab`. No se copian en la página los estilos de rejilla, halo o punto del titular: ya están en `estilo.css`.
+- Una página nueva empieza con `.cab-pagina` y sus apartados con `.seccion` + `.sec-cab`. No se copian en la página los estilos de la cabecera o del punto del titular: ya están en `estilo.css`.
 - Si una pieza se repite en dos páginas, se sube a `estilo.css` con un nombre en castellano y se anota aquí.
 - En el móvil se piensa primero: botones de al menos 44 px de alto y nada que se salga por los lados. Se comprueba a 375 px, 768 px y en el ordenador, con el tema claro y el oscuro.
 - **iPhone de muestra (13-dic-2026):** la portada, «Comprobados» (index.html) y la cabecera de «Dar clases» ya no llevan fotos: llevan un iPhone dibujado con la app de ClasUno dentro (`.iphone` en `estilo.css`, todo en «em», tamaño con `--w`, sigue el tema claro u oscuro). Portada: tres pantallas que pasan solas (`data-pasa`: buscar, perfil y resumen de la clase; la pestaña de abajo sigue a la pantalla). Comprobados: se levanta al bajar (`data-movil-vivo`) y las casillas se marcan una a una. Dar clases: el panel de la profe con lo ganado, y los avisos de cobro llegan por delante. Con «reducir movimiento», quietos en la primera pantalla.

@@ -13,7 +13,7 @@
 <link rel="canonical" href="https://clasuno.com/legal.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-general.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/letra/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link href="assets/letra/letra.css" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -28,22 +28,22 @@
 .indice a:hover{color:var(--tinta)}
 .indice a[aria-current="true"]{color:var(--tinta)}
 .indice a[aria-current="true"]::before{transform:none}
-.indice a span{font-family:var(--mono);font-size:11.5px;margin-right:10px;color:var(--tinta-2)}
+.indice a span{font-variant-numeric:tabular-nums;font-size:11.5px;margin-right:10px;color:var(--tinta-2)}
 .texto{max-width:72ch}
 .texto section{padding:clamp(28px,4vw,44px) 0;border-top:1px solid var(--linea);scroll-margin-top:96px}
 .texto section:first-of-type{border-top:0;padding-top:0}
-.texto .num{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--butano);display:block;margin-bottom:10px}
-.texto h2{font-size:clamp(28px,3.2vw,40px);letter-spacing:-.045em;margin-bottom:18px}
+.texto .num{font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.06em;color:var(--butano);display:block;margin-bottom:10px}
+.texto h2{font-size:clamp(28px,3.2vw,40px);letter-spacing:-.02em;margin-bottom:18px}
 .texto p{font-size:17px;line-height:1.72;color:color-mix(in srgb,var(--tinta) 82%,var(--tinta-2))}
 .texto p b{color:var(--tinta)}
 .texto p+p{margin-top:14px}
 .pendiente{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--aviso) 12%,transparent);border:1px dashed color-mix(in srgb,var(--aviso) 70%,transparent);border-radius:var(--r-med);padding:14px 16px;font-size:14.5px;line-height:1.5;margin-bottom:clamp(32px,4vw,48px)}
 .pendiente::before{content:"!";flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--aviso);color:var(--papel);font-weight:800;font-size:13px;margin-top:1px}
-.hueco-dato{font-family:var(--mono);background:var(--papel-2);border:1px solid var(--linea-2);border-radius:6px;padding:1px 7px;font-size:14px;white-space:nowrap}
+.hueco-dato{font-variant-numeric:tabular-nums;background:var(--papel-2);border:1px solid var(--linea-2);border-radius:6px;padding:1px 7px;font-size:14px;white-space:nowrap}
 @media (max-width:800px){
   .legal{grid-template-columns:minmax(0,1fr)}
   .indice{position:sticky;top:60px;z-index:5;grid-auto-flow:column;justify-content:start;overflow-x:auto;border-left:0;border-bottom:1px solid var(--linea);margin:0 -18px;padding:0 18px;
-    background:color-mix(in srgb,var(--papel) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);scrollbar-width:none}
+    background:var(--papel);scrollbar-width:none}
   .indice a{white-space:nowrap;padding:12px 12px}
   .indice a::before{left:12px;right:12px;top:auto;bottom:-1px;width:auto;height:2px;transform:scaleX(0)}
   .indice a[aria-current="true"]::before{transform:none}
@@ -54,11 +54,8 @@
 <body>
 <main>
   <section class="cab-pagina cab-legal">
-    <div class="rejilla" aria-hidden="true"></div>
-    <div class="halo-caja halo" aria-hidden="true"></div>
     <div class="envoltura">
-      <p class="pildora"><span data-descifra>Legal</span></p>
-      <h1 data-palabras>Lo legal, claro<i class="punto-h1" aria-hidden="true"></i></h1>
+      <h1>Lo legal, claro<i class="punto-h1" aria-hidden="true"></i></h1>
       <p class="suave entra aparece" style="--retraso:.3s">Quién somos, qué datos usamos y para qué, y las reglas del servicio. Sin letra pequeña.</p>
     </div>
   </section>

@@ -44,6 +44,11 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [x] App: imprimir el cartel y «Descargar QR» (22-dic-2026): dentro de la app se guardan o se comparten con la hoja del sistema. Falta verlo en un móvil de verdad.
 - [ ] Probar en un iPhone antiguo (iOS 15 o 16) el panel, los deberes y el chat de grupo: se han quitado las expresiones que esos iPhone no entendían, pero no se ha podido probar en un aparato de verdad.
 
+### Estética nueva v7 (22-dic-2026)
+- [x] Toda la web y la app con el estilo nuevo (reglas en `DISENO.md`). Probado en local a 375, 390 y 1440 px, en claro y en oscuro, con datos de ejemplo.
+- [ ] Verlo en un iPhone y un Android de verdad y en clasuno.com cuando Bruno publique en Netlify.
+- [ ] Los correos (`supabase/correos/`) y la página `soon/` no se han tocado: siguen con su estilo de antes.
+
 ### Revisión a fondo y app (22-dic-2026): lo que falta por comprobar
 - [ ] Probar la app en un iPhone y un Android de verdad: recordatorios (1 h antes de la clase, la víspera a las 19:00 y el plan de estudio a las 17:00), guardar e imprimir, volver deslizando en iPhone y los márgenes en Android 15. Aquí solo se ha probado en Chrome, imitando el móvil.
 - [ ] Probar con las cuentas de prueba (sesión real) la reserva, los grupos y los mensajes. En local se han probado con datos de ejemplo, adelantando el reloj al 12 de enero.

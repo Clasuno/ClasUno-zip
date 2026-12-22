@@ -139,7 +139,7 @@
     const c = document.createElement('canvas'); c.width = 640; c.height = 360; const x = c.getContext('2d'); const t0 = performance.now();
     const pinta = () => { const t = (performance.now() - t0) / 1000; const g = x.createLinearGradient(0, 0, 640, 360); g.addColorStop(0, `hsl(${(t * 30) % 360},60%,30%)`); g.addColorStop(1, '#0B0D0C');
       x.fillStyle = g; x.fillRect(0, 0, 640, 360); x.fillStyle = '#3DD598'; x.beginPath(); x.arc(320 + Math.sin(t) * 160, 180 + Math.cos(t * 1.3) * 80, 40, 0, 7); x.fill();
-      x.fillStyle = '#fff'; x.font = '600 30px Geist, sans-serif'; x.fillText(YO.nombre || 'Prueba', 24, 330); requestAnimationFrame(pinta); };
+      x.fillStyle = '#fff'; x.font = '600 30px Figtree, sans-serif'; x.fillText(YO.nombre || 'Prueba', 24, 330); requestAnimationFrame(pinta); };
     pinta(); return c.captureStream(15).getVideoTracks()[0];
   }
   function microFalso() { const a = audioCtx(); if (!a) return null; const d = a.createMediaStreamDestination(); const o = a.createOscillator(), g = a.createGain(); g.gain.value = 0.0005; o.connect(g).connect(d); o.start(); return d.stream.getAudioTracks()[0]; }
@@ -746,7 +746,7 @@
       }
       else if (it.k === 'rect') { c.strokeRect(Math.min(it.x1, it.x2), Math.min(it.y1, it.y2), Math.abs(it.x2 - it.x1), Math.abs(it.y2 - it.y1)); }
       else if (it.k === 'elipse') { c.beginPath(); c.ellipse((it.x1 + it.x2) / 2, (it.y1 + it.y2) / 2, Math.abs(it.x2 - it.x1) / 2 + .1, Math.abs(it.y2 - it.y1) / 2 + .1, 0, 0, Math.PI * 2); c.stroke(); }
-      else if (it.k === 'texto') { c.font = `500 ${it.tam}px Geist, system-ui, sans-serif`; c.textBaseline = 'top'; String(it.t).split('\n').forEach((l, i) => c.fillText(l, it.x, it.y + i * it.tam * 1.25)); }
+      else if (it.k === 'texto') { c.font = `500 ${it.tam}px Figtree, system-ui, sans-serif`; c.textBaseline = 'top'; String(it.t).split('\n').forEach((l, i) => c.fillText(l, it.x, it.y + i * it.tam * 1.25)); }
       c.restore();
     }
     function dibImg(c, it) {
@@ -755,7 +755,7 @@
       if (im.complete && im.naturalWidth) { c.save(); c.shadowColor = 'rgba(15,23,42,.18)'; c.shadowBlur = 18; c.shadowOffsetY = 6; c.drawImage(im, it.x, it.y, it.w, it.h); c.restore(); }
     }
     function dibPlantilla(c, it) {
-      c.save(); c.strokeStyle = c.fillStyle = '#475569'; c.lineWidth = 2; c.font = '500 18px Geist, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top';
+      c.save(); c.strokeStyle = c.fillStyle = '#475569'; c.lineWidth = 2; c.font = '500 18px Figtree, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top';
       const flecha = (x, y, a) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x - 14 * Math.cos(a - .4), y - 14 * Math.sin(a - .4)); c.moveTo(x, y); c.lineTo(x - 14 * Math.cos(a + .4), y - 14 * Math.sin(a + .4)); c.stroke(); };
       if (it.tipo === 'ejes') {
         const cx = it.x + it.w / 2, cy = it.y + it.h / 2, paso = 50;
@@ -768,7 +768,7 @@
         for (let i = -Math.floor(it.w / 2 / paso) + 1; i < it.w / 2 / paso; i++) { if (!i) continue; const x = cx + i * paso; c.beginPath(); c.moveTo(x, cy - 6); c.lineTo(x, cy + 6); c.stroke(); c.fillText(i, x, cy + 10); }
         c.textAlign = 'right'; c.textBaseline = 'middle';
         for (let j = -Math.floor(it.h / 2 / paso) + 1; j < it.h / 2 / paso; j++) { if (!j) continue; const y = cy - j * paso; c.beginPath(); c.moveTo(cx - 6, y); c.lineTo(cx + 6, y); c.stroke(); c.fillText(j, cx - 10, y); }
-        c.font = 'italic 600 22px Geist, system-ui, sans-serif'; c.textAlign = 'left'; c.fillText('x', it.x + it.w - 18, cy - 22); c.fillText('y', cx + 14, it.y + 12); c.textAlign = 'right'; c.fillText('0', cx - 8, cy + 16);
+        c.font = 'italic 600 22px Figtree, system-ui, sans-serif'; c.textAlign = 'left'; c.fillText('x', it.x + it.w - 18, cy - 22); c.fillText('y', cx + 14, it.y + 12); c.textAlign = 'right'; c.fillText('0', cx - 8, cy + 16);
       } else {
         const y = it.y + it.h / 2, n = 10, paso = it.w / (2 * n + 2);
         c.lineWidth = 2.2; c.beginPath(); c.moveTo(it.x, y); c.lineTo(it.x + it.w, y); c.stroke(); flecha(it.x + it.w, y, 0); flecha(it.x, y, Math.PI);

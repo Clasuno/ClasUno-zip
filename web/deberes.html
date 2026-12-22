@@ -13,25 +13,18 @@
 <link rel="canonical" href="https://clasuno.com/deberes.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-general.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/letra/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link href="assets/letra/letra.css" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
-/* Cabecera negra: halo, rejilla de cuaderno y una línea verde que la recorre como el escáner del corrector */
-.deb-hero{padding:0;border-bottom:0;margin-bottom:clamp(20px,3vw,36px)}
-.deb-hero .rejilla{position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:.55;
-  background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);background-size:32px 32px;
-  -webkit-mask-image:radial-gradient(ellipse 70% 80% at 30% 0%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse 70% 80% at 30% 0%,#000 10%,transparent 75%)}
-.deb-hero .escaner{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;animation:escanea 7s var(--suave) 1.2s infinite}
-.deb-hero .escaner::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--butano) 30%,var(--butano-2) 50%,var(--butano) 70%,transparent);box-shadow:0 0 18px 2px var(--brillo)}
-@keyframes escanea{0%{transform:translateY(0);opacity:0}10%{opacity:.7}60%{opacity:.5}75%{transform:translateY(100%);opacity:0}100%{transform:translateY(100%);opacity:0}}
+.deb-hero{padding:0;margin-bottom:clamp(20px,3vw,36px)}
 .deb-cab{padding:clamp(56px,8vw,112px) 0 clamp(32px,4vw,56px)}
 .deb-cab h1{max-width:15ch}
 .deb-cab p.entra{max-width:640px}
 .deb-sellos{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
-.deb-sellos span{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:550;color:var(--tinta-2);border:1px solid var(--linea-2);border-radius:var(--r-pil);padding:6px 13px;background:color-mix(in srgb,var(--hoja) 70%,transparent);box-shadow:var(--filo)}
+.deb-sellos span{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:550;color:var(--tinta-2);border:1px solid var(--linea-2);border-radius:var(--r-pil);padding:6px 13px;background:color-mix(in srgb,var(--hoja) 70%,transparent);}
 .deb-sellos span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--butano)}
 @media (prefers-reduced-motion:reduce){.deb-hero .escaner{display:none}}
 /* En el móvil, la cabecera más compacta para que el corrector (subir la foto) asome sin bajar */
@@ -40,7 +33,7 @@
 @media (max-width:760px){
   .deb-hero{margin-bottom:6px}
   .deb-cab{padding:22px 0 16px}
-  .deb-cab h1{font-size:30px;letter-spacing:-.04em;line-height:1.08}
+  .deb-cab h1{font-size:30px;letter-spacing:-.02em;line-height:1.08}
   .deb-cab p.entra{font-size:15.5px;line-height:1.5}
   .deb-sellos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:16px -18px 0;padding:0 18px 2px}
   .deb-sellos::-webkit-scrollbar{display:none}
@@ -51,12 +44,9 @@
 <body>
 <main>
   <div class="cab-pagina deb-hero">
-    <div class="rejilla" aria-hidden="true"></div>
-    <div class="halo-caja halo" aria-hidden="true"></div>
-    <i class="escaner" aria-hidden="true"></i>
     <section class="envoltura deb-cab">
-      <p class="pildora"><span class="punto-vivo" aria-hidden="true"></span><span data-descifra>Corrector de deberes · gratis</span></p>
-      <h1 data-palabras>Te lo corrige como un buen profe: <em class="clave">dónde falla, por qué</em> y cómo se hace.</h1>
+      <p class="pildora"><span class="punto-vivo" aria-hidden="true"></span><span>Corrector de deberes · gratis</span></p>
+      <h1>Te lo corrige como un buen profe: dónde falla, por qué y cómo se hace.</h1>
       <p class="entra aparece" style="--retraso:.35s">Haz una foto a la hoja. Marca cada ejercicio, subraya el paso del fallo y te da una pista para intentarlo tú antes de ver la solución.</p>
       <div class="deb-sellos" data-escalonado="80"><span>Primaria, ESO y Bachillerato</span><span>Mates, Física, Inglés, Lengua y más</span><span>Las fotos no se guardan</span></div>
     </section>

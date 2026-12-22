@@ -11,7 +11,7 @@
 <meta property="og:description" content="Estudios, precio, horarios y opiniones de otras familias. Cada profe elige su primera clase: a prueba, gratis o con descuento.">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-general.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ClasUno: profes particulares de confianza en toda España"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/letra/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link href="assets/letra/letra.css" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -26,15 +26,11 @@ main{overflow-x:clip}
 .volver-plano:hover span{transform:translateX(-3px)}
 .ficha-cab .fila{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(22px,3vw,40px);align-items:center;margin-top:22px}
 .ficha-cab h1{font-size:var(--t-pagina)}
-/* Retrato con un aro de luz que gira despacio */
-.retrato{position:relative;width:148px;height:148px;display:grid;place-items:center;flex:none}
-.retrato::before{content:"";position:absolute;inset:0;border-radius:50%;padding:2px;background:conic-gradient(from var(--ang),transparent 0 55%,var(--butano) 78%,var(--butano-2) 85%,transparent 100%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:gira-borde 6s linear infinite}
-.retrato::after{content:"";position:absolute;inset:-30px;border-radius:50%;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--butano) 22%,transparent),transparent);filter:blur(10px);animation:respiraHalo 6s ease-in-out infinite alternate}
-.retrato .cara.g{width:128px;height:128px;font-size:42px;box-shadow:0 0 0 4px var(--papel),0 20px 50px -20px color-mix(in srgb,var(--sombra-c) 90%,transparent);animation:retratoEntra .9s var(--sal) both}
+.retrato{position:relative;width:128px;height:128px;display:grid;place-items:center;flex:none}
+.retrato .cara.g{width:128px;height:128px;font-size:42px;animation:retratoEntra .9s var(--sal) both}
 .retrato .cara .v{animation:sello .7s .6s var(--rebote) both}
-.retrato .cara.g .v{width:34px;height:34px;border-width:3px;box-shadow:0 0 0 0 var(--brillo);animation:sello .7s .6s var(--rebote) both,late-punto 2.6s 1.4s ease-out infinite}
-@keyframes retratoEntra{from{opacity:0;transform:scale(.85);filter:blur(8px)}}
+.retrato .cara.g .v{width:34px;height:34px;border-width:3px;animation:sello .7s .6s var(--rebote) both}
+@keyframes retratoEntra{from{opacity:0;transform:scale(.85)}}
 @keyframes sello{from{transform:scale(0) rotate(-40deg)}}
 .sellos{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .sellos .etiqueta{padding:5px 11px;font-size:13px;border:1px solid var(--linea);background:color-mix(in srgb,var(--hoja) 80%,transparent)}
@@ -43,7 +39,7 @@ main{overflow-x:clip}
 /* Caja del precio a la derecha */
 .caja-precio{min-width:250px;padding:20px;border-radius:var(--r-gran);display:grid;gap:12px}
 .caja-precio .cifra-precio{display:flex;align-items:baseline;gap:8px}
-.caja-precio .cifra-precio b{font-size:46px;font-weight:650;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.caja-precio .cifra-precio b{font-size:46px;font-weight:650;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
 .caja-precio .cifra-precio span{color:var(--tinta-2);font-size:14px}
 .caja-precio .primera-caja{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:var(--r-med);background:color-mix(in srgb,var(--ok) 11%,transparent);border:1px solid color-mix(in srgb,var(--ok) 28%,transparent);font-size:14px;font-weight:650;line-height:1.25}
 .caja-precio .primera-caja small{display:block;font-weight:450;color:var(--tinta-2);font-size:12.5px}
@@ -75,17 +71,17 @@ main{overflow-x:clip}
 .cuerpo-ficha{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:clamp(24px,3vw,40px);padding:clamp(28px,3.5vw,44px) 0 70px;align-items:start}
 .bloque{padding:clamp(22px,2.6vw,30px)}
 .bloque+.bloque{margin-top:18px}
-.bloque h2{font-size:var(--t-seccion);margin-bottom:14px;letter-spacing:-.035em}
+.bloque h2{font-size:var(--t-seccion);margin-bottom:14px;letter-spacing:-.02em}
 .bloque .bio{font-size:clamp(17px,1.5vw,19px);line-height:1.6;color:color-mix(in srgb,var(--tinta) 88%,var(--tinta-2))}
 .mini-mapa{width:100%;aspect-ratio:16/8!important;border-radius:16px!important}
 @media (max-width:600px){.mini-mapa{aspect-ratio:4/3!important}}
 /* Reseñas */
 .resumen-notas{display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,3vw,36px);align-items:center;margin-bottom:22px;padding-bottom:22px;border-bottom:1px solid var(--linea)}
-.nota-grande{font-size:clamp(64px,7vw,88px);font-weight:650;line-height:.9;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.nota-grande{font-size:clamp(64px,7vw,88px);font-weight:650;line-height:.9;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .resumen-notas .estrellas{font-size:18px;margin-top:8px;color:var(--sol-t)}
 .barra-nota{display:grid;grid-template-columns:22px 1fr 28px;gap:10px;align-items:center;font-size:13px;color:var(--tinta-2);padding:3px 0}
 .barra-nota i{height:7px;border-radius:var(--r-peq);background:var(--papel-2);overflow:hidden;display:block;box-shadow:inset 0 0 0 1px var(--linea)}
-.barra-nota i span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--butano),var(--butano-2));width:0;transition:width 1.2s var(--sal)}
+.barra-nota i span{display:block;height:100%;border-radius:inherit;background:var(--butano);width:0;transition:width 1.2s var(--sal)}
 .barra-nota:nth-child(2) i span{transition-delay:.08s}.barra-nota:nth-child(3) i span{transition-delay:.16s}.barra-nota:nth-child(4) i span{transition-delay:.24s}.barra-nota:nth-child(5) i span{transition-delay:.32s}
 .resena{display:grid;grid-template-columns:38px 1fr;gap:12px;padding:16px 0;border-top:1px solid var(--linea)}
 .resena:first-of-type{border-top:0}
@@ -98,24 +94,24 @@ main{overflow-x:clip}
 /* Barra con el precio y «Pedir clase» que sigue al bajar (solo móvil y tableta, encima de la barra de abajo) */
 .pide-movil{display:none}
 @media (max-width:1080px){
-  .pide-movil{display:flex;align-items:center;justify-content:space-between;gap:14px;position:fixed;left:12px;right:12px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:1001;max-width:536px;margin:0 auto;
-    padding:8px 8px 8px 20px;border-radius:var(--r-pil);border:1px solid var(--linea);background:color-mix(in srgb,var(--hoja) 86%,transparent);
-    -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);box-shadow:var(--sombra-alta);
+  .pide-movil{display:flex;align-items:center;justify-content:space-between;gap:14px;position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:1001;max-width:536px;margin:0 auto;
+    padding:8px 8px 8px 20px;border-radius:var(--r-pil);border:1px solid var(--linea);background:var(--hoja);
+    box-shadow:var(--sombra-alta);
     opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .3s var(--sal),transform .45s var(--sal)}
   .pide-movil.ver{opacity:1;transform:none;pointer-events:auto}
   .pide-movil .pm-precio{display:flex;align-items:baseline;gap:6px}
-  .pide-movil .pm-precio b{font-size:22px;letter-spacing:-.03em}
+  .pide-movil .pm-precio b{font-size:22px;letter-spacing:-.02em}
   .pide-movil .pm-precio small{color:var(--tinta-2);font-size:13px}
   .pide-movil .boton{padding:11px 22px}
   .con-hoja .pide-movil{opacity:0;pointer-events:none}
 }
-.reserva>h2{font-size:var(--t-seccion);letter-spacing:-.035em}
+.reserva>h2{font-size:var(--t-seccion);letter-spacing:-.02em}
 /* Pasos de la reserva: se van encendiendo al completarlos */
 .pasos-res{list-style:none;margin:14px 0 18px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;counter-reset:pr}
 .pasos-res li{counter-increment:pr;font-size:12.5px;font-weight:600;color:var(--tinta-2);display:grid;gap:7px}
 .pasos-res li::before{content:"";height:4px;border-radius:var(--r-pil);background:var(--linea-2);transition:background .5s var(--sal),box-shadow .5s}
 .pasos-res li.hecho{color:var(--tinta)}
-.pasos-res li.hecho::before{background:var(--butano);box-shadow:0 0 12px var(--brillo)}
+.pasos-res li.hecho::before{background:var(--butano);}
 .pasos-res li.ahora::before{background:linear-gradient(90deg,var(--butano) 0 30%,var(--linea-2) 30%);background-size:200% 100%;animation:cargaPaso 1.6s var(--suave) infinite alternate}
 @keyframes cargaPaso{from{background-position:100% 0}to{background-position:0 0}}
 .paso-t{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-weight:650;font-size:14px}
@@ -135,7 +131,7 @@ main{overflow-x:clip}
 /* Selectores de duración y modalidad: la elegida va en una píldora que se desliza */
 /* Huecos de la semana */
 .espera .pre-cal{box-shadow:0 0 0 1px color-mix(in srgb,var(--butano) 35%,transparent);animation:espera 2.4s ease-in-out infinite}
-@keyframes espera{50%{box-shadow:0 0 0 1px color-mix(in srgb,var(--butano) 70%,transparent),0 0 24px -6px var(--brillo)}}
+@keyframes espera{50%{box-shadow:0 0 0 1px color-mix(in srgb,var(--butano) 70%,transparent)}}
 .sin-huecos{margin-top:8px;padding:16px;border-radius:var(--r-med);background:var(--papel);border:1px solid var(--linea);display:grid;gap:8px}
 /* Calendario de la semana, con fecha y hora en cada hueco (el mismo antes y después de abrir las reservas) */
 .pre-cal{margin-top:18px;padding:14px 12px 12px;border:1px solid var(--linea);border-radius:var(--r-med);background:var(--papel)}
@@ -171,7 +167,7 @@ button.pre-h.libre.elegido{background:var(--butano);border-color:var(--butano);c
 .desglose .cupon-fila input{accent-color:var(--butano);width:16px;height:16px;margin:0}
 .desglose .cupon-fila.apagado,.desglose .cupon-fila.apagado span:last-child{color:var(--tinta-2)}
 #pedir{transition:box-shadow .4s var(--sal),background .2s,transform .25s var(--sal)}
-.reserva.lista #pedir{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 4px color-mix(in srgb,var(--butano) 20%,transparent),0 14px 40px -10px var(--brillo)}
+.reserva.lista #pedir{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 4px color-mix(in srgb,var(--butano) 20%,transparent)}
 .completo-caja{padding:18px;border-radius:var(--r-med);background:var(--papel-2);border:1px solid var(--linea);margin:14px 0 4px}
 .avisame-ok{font-weight:600;color:var(--ok);animation:entraTxt .5s var(--sal)}
 /* Con cuenta de profe, en lugar de «Pedir clase» (no se piden clases entre profes) */
@@ -302,7 +298,7 @@ D.listo.then(() => {
         <div class="retrato">${U.cara(p, 'g')}</div>
         <div>
           ${de ? `<p class="pildora" style="margin-bottom:12px"><span aria-hidden="true">👋</span>${U.esc(nom)} te ha pasado su ficha de ClasUno</p>` : ''}<p class="kicker" style="margin-bottom:10px"><span class="punto-vivo"></span>${p.asig.map(a => D.asig(a).nombre).join(' · ')}</p>${ejemplo ? '<p style="margin-bottom:10px"><span class="etiqueta naranja">Perfil de ejemplo</span></p>' : ''}
-          <h1 data-palabras>${p.nombre}</h1>
+          <h1>${p.nombre}</h1>
           <p class="suave aparece" style="font-size:18px;margin-top:10px;--retraso:.25s">${p.estudios}</p>
           <p class="sellos" data-escalonado="70">
             ${/* Solo lo que de verdad está comprobado (en los datos de ejemplo se da por hecho) */ ''}
@@ -317,7 +313,7 @@ D.listo.then(() => {
         <div class="hoja caja-precio aparece" data-anim="der">
           <div class="cifra-precio"><b data-contar="${p.precio}" data-sufijo=" €" data-duracion="1100">${p.precio} €</b><span>la hora</span></div>
           ${pr.titulo ? `<p class="primera-caja"><span aria-hidden="true">${U.icono(pr.tipo === 'prueba' ? 'prueba' : 'regalo', 'ico-txt ico-primera')}</span><span>${pr.titulo}<small>${pr.tipo === 'prueba' ? 'Si no encaja y avisas en 24 h, no la pagas' : 'Con familias nuevas · 60 min'}</small></span></p>` : ''}
-          ${cuentaProfe ? `<p class="nota-profe-cuenta">${notaProfe}</p>` : `<a class="boton iman" href="#pedir-clase">${cerrado ? 'Ver cuándo reservar' : p.completo ? 'Ver disponibilidad' : 'Pedir clase'}</a>`}
+          ${cuentaProfe ? `<p class="nota-profe-cuenta">${notaProfe}</p>` : `<a class="boton" href="#pedir-clase">${cerrado ? 'Ver cuándo reservar' : p.completo ? 'Ver disponibilidad' : 'Pedir clase'}</a>`}
           <div class="acciones">
             <button class="boton sec fav-g" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="Guardar en favoritos">${U.icoCorazon(fav)}</button>
             <a class="boton sec" href="panel.html?chat=${p.id}">Escribir a ${nom}</a>

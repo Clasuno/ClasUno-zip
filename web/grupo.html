@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-grupos.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Grupos de estudio de ClasUno: con 4 alumnos cada familia paga la mitad"><meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="assets/letra/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/letra/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link href="assets/letra/letra.css" rel="stylesheet">
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -35,7 +35,7 @@
 @keyframes numSale{from{transform:scale(0)}}
 .vista-g{padding-bottom:70px}
 .vista-g.entra{animation:entraG .55s var(--sal)}
-@keyframes entraG{from{opacity:0;transform:translateY(14px);filter:blur(4px)}}
+@keyframes entraG{from{opacity:0;transform:translateY(14px)}}
 .vista-g.entra>*,.vista-g.entra .cal-cont>*,.vista-g.entra>div>*{animation:entraG .6s var(--sal) both}
 .vista-g.entra>*:nth-child(2),.vista-g.entra .cal-cont>*:nth-child(2){animation-delay:.08s}
 /* Resumen */
@@ -50,10 +50,10 @@
 @keyframes busca{50%{border-color:color-mix(in srgb,var(--butano) 60%,transparent);color:var(--butano)}}
 .miembro small{display:block;color:var(--tinta-2);font-size:13px}
 .proxima{display:flex;gap:14px;align-items:center}
-.fecha-g{border:1px solid var(--linea-2);border-radius:var(--r-med);text-align:center;overflow:hidden;min-width:64px;background:var(--hoja-2);box-shadow:var(--filo)}
+.fecha-g{border:1px solid var(--linea-2);border-radius:var(--r-med);text-align:center;overflow:hidden;min-width:64px;background:var(--hoja-2);}
 .fecha-g span{display:block;background:var(--butano);color:var(--butano-t);font-size:11px;font-weight:650;padding:3px;text-transform:uppercase;letter-spacing:.04em}
-.fecha-g b{display:block;font-size:26px;padding:4px 0;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.precio-g .grande{font-size:clamp(38px,4vw,48px);font-weight:650;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;color:var(--butano)}
+.fecha-g b{display:block;font-size:26px;padding:4px 0;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.precio-g .grande{font-size:clamp(38px,4vw,48px);font-weight:650;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums;color:var(--butano)}
 .precio-g .antes{color:var(--tinta-2);text-decoration:line-through;margin-left:6px}
 /* Calendario */
 .cal-cont{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
@@ -76,7 +76,7 @@
 .dia.sel{border-color:var(--butano);background:var(--butano-claro);animation:diaSel .4s var(--rebote)}
 @keyframes diaSel{50%{transform:scale(1.1)}}
 .dia i{width:7px;height:7px;border-radius:50%;display:block}
-.dia.prevista i{background:var(--butano);box-shadow:0 0 8px var(--brillo)}
+.dia.prevista i{background:var(--butano);}
 .dia.extra i{background:var(--sol)}
 .dia.cancelada i{background:transparent;border:1.5px solid var(--aviso)}
 .dia.cancelada{color:var(--tinta-2);text-decoration:line-through}
@@ -99,7 +99,7 @@
 .chat-cab b{display:inline-flex;align-items:center;gap:8px}
 .chat-cab small{color:var(--tinta-2)}
 .mensajes-g{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth;
-  background-image:radial-gradient(color-mix(in srgb,var(--tinta) 6%,transparent) 1px,transparent 1px);background-size:16px 16px}
+  background-image:none}
 .separa{align-self:center;font-size:12px;color:var(--tinta-2);background:var(--papel);border:1px solid var(--linea);border-radius:var(--r-pil);padding:2px 10px;margin:8px 0}
 .msj-g{max-width:78%;padding:8px 12px 6px;border-radius:18px 18px 18px 6px;border:1px solid var(--linea-2);background:var(--hoja-2);align-self:flex-start;overflow-wrap:anywhere;transform-origin:0 100%}
 .msj-g.mio{align-self:flex-end;background:var(--butano);color:var(--butano-t);border-color:var(--butano);border-radius:18px 18px 6px 18px;transform-origin:100% 100%}
@@ -299,7 +299,7 @@ window.PanelGrupo = (() => {
       <div>
         <a class="volver" href="grupos.html">← Grupos de estudio</a>
         <p class="asig-cab" style="color:${a.c}"><i style="background:${a.c}"></i><span style="color:var(--tinta-2)">${a.nombre} · grupo de estudio</span></p>
-        <h1 ${primeraVez ? 'data-palabras' : ''}>${esc(G.curso)}</h1>
+        <h1 >${esc(G.curso)}</h1>
         <div class="meta-g"><span>${U.icono('pin')} ${z ? z.nombre : ''}</span><span>·</span><span>${esc(cuando())}</span>
           <span class="etiqueta ${G.privado ? 'priv' : ''}">${G.privado ? U.icono('candado') + ' Privado' : U.icono('mundo') + ' Público'}</span>
           ${G.gestiona ? '<span class="etiqueta">Creado por ti</span>' : ''}

@@ -6,7 +6,6 @@
 (() => {
   if (document.getElementById('estilo-mapa')) return;
   const css = `
-.mapa-caja{box-shadow:var(--filo)}
 .mapa-caja .leaflet-container{background:var(--papel-2);font-family:var(--f)}
 .mapa-caja .leaflet-tile{transition:opacity .5s ease!important}
 /* En negro: el gris oscuro de Esri se apaga hasta casi negro y se le da un punto verde, como la web */
@@ -19,14 +18,14 @@
 /* Chinchetas: cristal oscuro con el color de la asignatura */
 .mapa-caja .pin{background:none;border:0;transition:opacity .35s var(--sal)}
 .mapa-caja .pin-cuerpo{position:relative;display:inline-flex;align-items:center;gap:6px;transform:translate(-50%,-50%);
-  background:color-mix(in srgb,var(--hoja) 82%,transparent);color:var(--tinta);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  background:var(--hoja);color:var(--tinta);
   border:1px solid color-mix(in srgb,var(--tinta) 14%,transparent);border-radius:99px;padding:3px 10px 3px 3px;font-weight:650;font-size:13px;letter-spacing:-.01em;white-space:nowrap;
-  box-shadow:var(--filo),0 6px 18px -6px rgba(0,0,0,.55);transition:transform .35s var(--rebote),background .2s,color .2s,border-color .2s,box-shadow .3s;
+  box-shadow:0 6px 18px -6px rgba(0,0,0,.55);transition:transform .35s var(--rebote),background .2s,color .2s,border-color .2s,box-shadow .3s;
   animation:pinCae .7s var(--sal) both;animation-delay:calc(var(--i,0) * 35ms)}
 :root:not([data-theme="dark"]) .mapa-caja .pin-cuerpo{background:color-mix(in srgb,#fff 92%,transparent);box-shadow:0 1px 2px rgba(13,18,16,.1),0 6px 16px -6px rgba(13,18,16,.3)}
 .mapa-caja .pin-cuerpo i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:10px;font-weight:700;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .mapa-caja .pin:hover .pin-cuerpo,.mapa-caja .pin.foco .pin-cuerpo{background:var(--butano);color:var(--butano-t);border-color:var(--butano);transform:translate(-50%,-50%) scale(1.14);
-  box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 22%,transparent),0 10px 28px -6px var(--brillo)}
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 22%,transparent)}
 /* El resaltado (al pasar por la tarjeta de la lista) lanza una onda */
 .mapa-caja .pin.foco .pin-cuerpo::after{content:"";position:absolute;inset:-2px;border-radius:inherit;border:2px solid var(--butano);pointer-events:none;animation:pinOnda 1.4s var(--sal) infinite}
 .mapa-caja .pin.apagado{opacity:0;pointer-events:none}
@@ -39,8 +38,8 @@
 .mapa-caja .zona-radio{fill:var(--butano);fill-opacity:.12;stroke:var(--butano);stroke-dasharray:6 5;animation:zonaGira 18s linear infinite}
 @keyframes zonaGira{to{stroke-dashoffset:-220}}
 /* Ficha emergente y etiquetas: cristal oscuro */
-.mapa-caja .leaflet-popup-content-wrapper{background:color-mix(in srgb,var(--hoja) 92%,transparent);color:var(--tinta);border:1px solid var(--linea-2);border-radius:16px;
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--sombra-alta)}
+.mapa-caja .leaflet-popup-content-wrapper{background:var(--hoja);color:var(--tinta);border:1px solid var(--linea-2);border-radius:16px;
+  box-shadow:var(--sombra-alta)}
 .mapa-caja .leaflet-popup-tip{background:var(--hoja);border:1px solid var(--linea-2);box-shadow:none}
 .mapa-caja .leaflet-popup-content{margin:14px 16px}
 .mapa-caja .mapa-pop{display:grid;gap:3px;font-family:var(--f);font-size:13px;min-width:190px;animation:popAbre .35s var(--sal)}
@@ -53,13 +52,13 @@
 .mapa-caja .leaflet-tooltip-top::before{border-top-color:var(--linea-2)}
 /* Controles */
 .mapa-caja .leaflet-bar{border:1px solid var(--linea-2);border-radius:12px;overflow:hidden;box-shadow:var(--sombra)}
-.mapa-caja .leaflet-bar a{background:color-mix(in srgb,var(--hoja) 88%,transparent);color:var(--tinta);border-bottom-color:var(--linea-2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .15s,color .15s}
+.mapa-caja .leaflet-bar a{background:var(--hoja);color:var(--tinta);border-bottom-color:var(--linea-2);transition:background .15s,color .15s}
 .mapa-caja .leaflet-bar a:hover{background:var(--hoja-2);color:var(--butano)}
 .mapa-caja .leaflet-control-attribution{background:color-mix(in srgb,var(--papel) 65%,transparent);color:var(--tinta-2);font-size:10px;border-top-left-radius:8px}
 .mapa-caja .leaflet-control-attribution a{color:var(--tinta-2)}
-.mapa-caja .mapa-ampliar{background:color-mix(in srgb,var(--hoja) 78%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-color:var(--linea-2);color:var(--tinta);border-radius:99px;padding:7px 14px;box-shadow:var(--filo),var(--sombra);transition:background .2s,transform .3s var(--sal)}
+.mapa-caja .mapa-ampliar{background:var(--hoja);border-color:var(--linea-2);color:var(--tinta);border-radius:99px;padding:7px 14px;transition:background .2s,transform .3s var(--sal)}
 .mapa-caja .mapa-ampliar:hover{background:var(--hoja-2);transform:translateY(-1px)}
-.mapa-caja .online-nube{background:color-mix(in srgb,var(--hoja) 80%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--linea-2);border-radius:99px;padding:7px 14px;box-shadow:var(--filo),var(--sombra)}
+.mapa-caja .online-nube{background:var(--hoja);border:1px solid var(--linea-2);border-radius:99px;padding:7px 14px;}
 .mapa-caja.grande{animation:mapaGrande .45s var(--sal)}
 @keyframes mapaGrande{from{opacity:0;transform:scale(.97)}}
 @media (prefers-reduced-motion:reduce){.mapa-caja .pin-cuerpo,.mapa-caja .pin.foco .pin-cuerpo::after,.mapa-caja .zona-radio,.mapa-caja .mapa-pop,.mapa-caja.grande{animation:none}}

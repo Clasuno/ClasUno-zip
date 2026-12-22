@@ -21,12 +21,12 @@ window.Corrector = (() => {
   // (el resto del estilo del corrector está en estilo.css → .cx-*)
   if (!document.getElementById('cx-mov')) document.head.insertAdjacentHTML('beforeend', `<style id="cx-mov">
     .cx-fases-barra{height:3px;border-radius:3px;background:var(--linea-2);margin-top:14px;overflow:hidden}
-    .cx-fases-barra i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--butano),var(--butano-2));box-shadow:0 0 12px var(--brillo);
+    .cx-fases-barra i{display:block;height:100%;border-radius:3px;background:var(--butano);
       transform-origin:0 50%;transform:scaleX(var(--p,.05));transition:transform 4s cubic-bezier(.16,1,.3,1)}
     .cx-fases li{transition:opacity .3s,transform .4s cubic-bezier(.16,1,.3,1)}
     .cx-fases li.on{transform:translateX(4px)}
     .cx-entra>*,.cx-entra .cx-lista>.cx-ej{animation:cxEntra .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0) * 70ms)}
-    @keyframes cxEntra{from{opacity:0;transform:translateY(16px);filter:blur(4px)}}
+    @keyframes cxEntra{from{opacity:0;transform:translateY(16px)}}
     .cx-subir,.cx-lado>*{animation:cxEntra .7s cubic-bezier(.16,1,.3,1) both}
     .cx-lado>:nth-child(2){animation-delay:.1s}
     @media (prefers-reduced-motion:reduce){.cx-fases-barra i{transition:none}.cx-entra>*,.cx-entra .cx-lista>.cx-ej,.cx-subir,.cx-lado>*{animation:none}}

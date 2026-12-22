@@ -5,7 +5,7 @@
    - Letra, librerías de fuera y fotos: la copia guardada al instante y se actualiza por detrás.
    - Supabase (datos, cuentas, chat) y cualquier envío (POST…) no se tocan nunca: siempre van a la red.
    Al cambiar algo importante de este archivo, sube VERSION para que los móviles tiren la caché vieja. */
-const VERSION = 'clasuno-app-122';
+const VERSION = 'clasuno-app-123';
 const BASE = VERSION + '-base', PAGINAS = VERSION + '-paginas', RECURSOS = VERSION + '-recursos', FOTOS = VERSION + '-fotos';
 
 const PRECARGA = [
@@ -14,7 +14,7 @@ const PRECARGA = [
   'assets/estilo.css', 'assets/comun.js', 'assets/movimiento.js', 'assets/datos.js', 'assets/supa.js', 'assets/mapa.js', 'assets/ia.js', 'assets/plan.js',
   'assets/deberes.js', 'assets/corrector.js', 'assets/app.js', 'assets/inicio-app.js', 'assets/uno.js', 'assets/juegos.js', 'assets/juegos-datos.js', 'assets/juegos-combate.js', 'assets/juegos.css', 'assets/lanzamiento.js', 'assets/difundir.js', 'assets/cuaderno.js', 'assets/repaso.js', 'assets/clase.js', 'assets/clase.css', 'assets/ejemplos/deberes-ejemplos.js', 'assets/ejemplos/deberes-ejemplo.jpg',
   'assets/marca/icono.svg', 'assets/marca/icono-32.png', 'assets/marca/icono-192.png', 'assets/marca/icono-512.png', 'assets/marca/icono-apple.png', 'assets/marca/icono-maskable-192.png', 'assets/marca/icono-maskable-512.png', 'confirmar.html',
-  'assets/letra/letra.css', 'assets/letra/geist.woff2', 'assets/letra/geist-ext.woff2', 'assets/letra/geist-mono.woff2', 'assets/letra/caveat.woff2',
+  'assets/letra/letra.css', 'assets/letra/figtree.woff2', 'assets/letra/figtree-ext.woff2', 'assets/letra/gabarito.woff2', 'assets/letra/gabarito-ext.woff2', 'assets/letra/caveat.woff2',
   'assets/libs/supabase.js', 'assets/libs/qrcode.js', 'assets/libs/leaflet.js', 'assets/libs/leaflet.css',
   'manifest.webmanifest'
 ];
