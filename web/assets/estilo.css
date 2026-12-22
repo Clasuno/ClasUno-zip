@@ -1899,3 +1899,9 @@ html:has(dialog[open]){overflow:hidden}
 .bv-entrar{font-size:15.5px;color:var(--tinta-2)}
 .bv-entrar a{display:inline-block;padding:8px 4px;color:var(--butano);font-weight:600;text-decoration:none}
 @media (max-height:640px){.bv-pista h2{font-size:27px}.bv-pista p{font-size:15.5px}.bv-inf div{height:84px}.bv-profe+.bv-profe{display:none}}
+/* iPhone con iOS anterior al 15.4: no conoce <dialog> (ver datos.js) */
+.sin-dialog dialog:not([open]){display:none}
+.sin-dialog dialog[open]{display:block;position:fixed;inset:0;margin:auto;height:fit-content;max-height:92vh;overflow:auto;z-index:2000;box-shadow:0 0 0 100vmax color-mix(in srgb,var(--sombra-c) 62%,transparent),0 0 0 100vmax rgba(8,14,11,.6)}
+/* Donde ya está «‹ Atrás» en la cabecera de la app sobra el enlace de volver de la página */
+@media (max-width:1080px){.app-instalada.con-atras :is(.volver-plano,.grupo-cab>.volver,a.volver){display:none}}
+@media (max-width:640px){.sin-dialog dialog[open]:not(.cx-chat){margin:auto 0 0}}

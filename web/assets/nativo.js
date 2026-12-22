@@ -109,6 +109,7 @@
     conRecordatorios: !!P.LocalNotifications, quiereRecordar, recordatorios, activarRecordatorios,
     compartir: ({ titulo, texto, url }) => P.Share ? P.Share.share({ title: titulo, text: texto, url, dialogTitle: titulo }).then(() => true).catch(() => false) : Promise.resolve(false)
   };
+  window.dispatchEvent(new Event('nativo-listo'));
   // navigator.share de la web también va a la hoja nativa
   // (con archivos incluidos; y si se cancela, el mismo «AbortError» que en un navegador, para que la web no crea que ha fallado)
   if (P.Share) {

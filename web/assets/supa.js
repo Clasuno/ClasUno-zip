@@ -251,12 +251,33 @@ window.SUPA = (() => {
     let e1 = null; try { e1 = (await sb.auth.signOut({ scope: 'local' })).error; } catch (e) { e1 = e; }
     try { if (e1) localStorage.removeItem(sb.auth.storageKey || 'sb-zlugjjcoatjdvvepilhx-auth-token'); localStorage.removeItem('sesion'); localStorage.removeItem('favs'); } catch (e) {}
   }
+  // Borrar la cuenta propia (supabase/27). Devuelve 'borrada' o, si aún no está ese SQL, 'pedida' (la petición le llega al equipo)
+  async function borrarCuenta() {
+    const id = usuario.id, correo = usuario.email;
+    const { error } = await sb.rpc('borrar_mi_cuenta', { confirmar: 'COMPROBAR' });
+    if (error && error.code === 'PGRST202') { await soporte(correo, `Solicitud de borrado de cuenta (${rolActual()}) · id ${id}`); return 'pedida'; }
+    if (error && !/Escribe BORRAR/.test(error.message)) throw new Error(errorBonito(error)); // clases por delante, cuenta del equipo, sin conexión…
+    await borrarFotos();
+    const r = await sb.rpc('borrar_mi_cuenta', { confirmar: 'BORRAR' });
+    if (r.error) throw new Error(errorBonito(r.error));
+    await salir();
+    try { Object.keys(localStorage).filter(k => k !== 'tema').forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    return 'borrada';
+  }
   async function recuperar(email) {
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: urlWeb('entrar.html') });
     if (error) throw new Error(errorBonito(error));
   }
 
   // ---------- Perfil del profe ----------
+  // Las fotos de perfil que ha ido subiendo (solo al borrar la cuenta)
+  async function borrarFotos() {
+    try {
+      const { data } = await sb.storage.from('avatars').list(usuario.id, { limit: 100 });
+      const viejas = (data || []).map(f => `${usuario.id}/${f.name}`);
+      if (viejas.length) await sb.storage.from('avatars').remove(viejas);
+    } catch (e) {}
+  }
   async function subirFoto(dataUrl) {
     const blob = await (await fetch(dataUrl)).blob();
     const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg';
@@ -629,7 +650,7 @@ window.SUPA = (() => {
   pedirClase = guardia(pedirClase); unirseGrupo = guardia(unirseGrupo); crearGrupo = guardia(crearGrupo);
   unirseConCodigo = guardia(unirseConCodigo); proponerGrupo = guardia(proponerGrupo); abrirConversacion = guardia(abrirConversacion);
 
-  return { sb, sesionLista, sinRed: () => sinRed, misProfes, usuario: () => usuario, rol: rolActual, registrar, entrar, salir, recuperar, guardarPerfilProfe, miPerfilProfe, cambiarNombre, estadoPerfilProfe, sincronizarFavs, fav,
+  return { sb, sesionLista, sinRed: () => sinRed, misProfes, usuario: () => usuario, rol: rolActual, registrar, entrar, salir, borrarCuenta, recuperar, guardarPerfilProfe, miPerfilProfe, cambiarNombre, estadoPerfilProfe, sincronizarFavs, fav,
     pedirClase, misClases, proponerCambio, responderPropuesta, codigoInvitar, enlaceInvitar, misCupones, misInvitaciones, guardarPizarra, pizarraDe, ultimaPizarra, misPizarras, imagenesPizarra, cambiarClase, misInformes, enviarInforme, unirseGrupo, salirGrupo, proponerGrupo, crearGrupo, grupoPorCodigo, unirseConCodigo,
     misMarcadores, guardarMarcador, marcadorHecho, borrarMarcador,
     grupoDetalle, mensajesGrupo, enviarGrupo, escucharGrupo, ajustarGrupo, ponerCuandoGrupo, nuevoEnlaceGrupo, borrarGrupo, marcarSesion, quitarSesion,

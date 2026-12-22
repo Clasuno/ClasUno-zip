@@ -1,5 +1,15 @@
 /* Datos de ejemplo para la maqueta. En la versión real salen de Supabase
    (vista public_teachers, tablas zones, subjects, levels…). */
+// Las ventanas <dialog> no existen en los iPhone con iOS anterior al 15.4: lo mínimo para que se abran y se cierren igual
+if (typeof HTMLDialogElement === 'undefined' && typeof HTMLElement !== 'undefined') {
+  document.documentElement.classList.add('sin-dialog');
+  const P = HTMLElement.prototype, abre = function () { this.setAttribute('open', ''); const f = this.querySelector('[autofocus],input,button'); if (f) f.focus({ preventScroll: true }); };
+  P.showModal = P.show = abre;
+  P.close = function () { if (!this.hasAttribute('open')) return; this.removeAttribute('open'); this.dispatchEvent(new Event('close')); };
+  Object.defineProperty(P, 'open', { configurable: true, get() { return this.hasAttribute('open'); }, set(v) { this.toggleAttribute('open', !!v); } });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const d = [...document.querySelectorAll('dialog[open]')].pop(); if (d && d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); });
+  document.addEventListener('submit', e => { if (e.target.getAttribute('method') === 'dialog') { e.preventDefault(); const d = e.target.closest('dialog'); if (d) d.close(); } });
+}
 window.D = (() => {
   const ASIG = [
     { id: 'mat', nombre: 'Matemáticas', c: '#E4552A' },

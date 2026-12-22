@@ -565,7 +565,9 @@ window.PanelGrupo = (() => {
     const btn = f.querySelector('button:not([type="button"])'); btn.disabled = true;
     try {
       if (real) {
+        const pasaAPrivado = a.privado && !G.privado;
         await SUPA.ajustarGrupo(G.id, a);
+        if (pasaAPrivado) await SUPA.nuevoEnlaceGrupo(G.id).catch(() => {}); // el enlace de cuando era público deja de servir
         // Cuándo os viene bien (supabase/25). Sin ese SQL, no se guarda: se avisa y lo demás sí queda guardado
         if (a.cuando != null && a.cuando !== (G.cuando || '')) { try { await SUPA.ponerCuandoGrupo(G.id, a.cuando); } catch (x) { U.tostada('Lo demás está guardado; lo de cuándo os viene bien, escríbelo en el chat'); } }
         await recargarDetalle();

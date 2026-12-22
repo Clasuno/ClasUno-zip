@@ -1861,7 +1861,28 @@ D.listo.then(async () => {
   $('#menu').onclick = e => { const b = e.target.closest('button'); if (!b) return; ir(b.dataset.v, false, true); };
   $('#rol').onclick = e => { const b = e.target.closest('button'); if (!b) return; rol = b.dataset.r; actual = 'inicio'; ir('inicio'); };
 
+  // En la app: recordatorio en el móvil una hora antes de cada clase (y la víspera por la tarde) y, a la familia, el rato de estudio del plan.
+  // Se rehacen cada vez que se entra en una sección; si no ha cambiado nada, nativo.js no toca nada.
+  let tRecordar = 0;
+  function recordarClases() {
+    if (!window.ClasNativo || !ClasNativo.conRecordatorios) return;
+    const desde = new Date(), hasta = new Date(); hasta.setDate(hasta.getDate() + 30);
+    const a = (d, h, m) => { const x = new Date(d); x.setHours(h, m || 0, 0, 0); return x; }, lista = [];
+    eventos(desde, hasta).filter(e => ['clase', 'extra'].includes(e.estado) && !e.hecha && e.hora && e.hora !== 'Por decidir').forEach(e => {
+      const tit = e.titulo || 'Clase', donde = e.lugar ? ' · ' + e.lugar : '', k = claveEv(e);
+      const vispera = new Date(e.d); vispera.setDate(vispera.getDate() - 1);
+      lista.push({ id: k + ':1h', cuando: new Date(e.d.getTime() - 60 * 60e3), titulo: 'Clase en una hora', texto: `${tit} · ${e.hora}${donde}`, ir: 'panel.html#calendario' });
+      lista.push({ id: k + ':vispera', cuando: a(vispera, 19), titulo: 'Mañana tienes clase', texto: `${tit} · ${e.hora}${donde}`, ir: 'panel.html#calendario' });
+    });
+    if (rol !== 'profe') { try {
+      Object.entries(planPorDia()).forEach(([f, ses]) => ses.filter(y => ['estudio', 'simulacro', 'repaso'].includes(y.tipo) && !(ajPlan(y.ex).hechas || {})[y.id]).slice(0, 1)
+        .forEach(y => lista.push({ id: 'plan:' + y.ex.id + ':' + f, cuando: a(deIso(f), 17), titulo: y.tipo === 'simulacro' ? 'Hoy toca simulacro' : 'Hoy toca estudiar', texto: `${Plan.durTxt(y.min)} de ${asigNom(y.ex.asignatura)}${y.tema ? ' · ' + y.tema : ''}`, ir: 'panel.html#plan' })));
+    } catch (e) { console.warn('plan', e); } }
+    return ClasNativo.recordatorios(lista);
+  }
+  addEventListener('nativo-listo', () => { recordarClases(); if (actual === 'ajustes') ir('ajustes', true); });
   function ir(v, sinAnim, historial) {
+    clearTimeout(tRecordar); tRecordar = setTimeout(recordarClases, 1500);
     if (grabando) pararGrabar(false); // al salir del informe se apaga el micrófono
     actual = v;
     menu(); v = actual; // menu() corrige pestañas que ya no existen
@@ -2350,8 +2371,8 @@ D.listo.then(async () => {
     const g = {};
     INFORMES.slice().sort((a, b) => a.d - b.d).forEach(r => {
       const p = D.profe(r.profe); if (!p || !r.nivel || !r.nivel.length) return;
-      const k = (r.alumno || '') + '|' + r.profe;
-      const s = g[k] = g[k] || { profe: p, alumno: r.alumno || '', asig: D.asig(p.asig[0]), pts: [] };
+      const k = [r.alumno || '', r.profe, r.asig && D.asig(r.asig) ? r.asig : p.asig[0]].join('|'); // cada asignatura, su línea
+      const s = g[k] = g[k] || { profe: p, alumno: r.alumno || '', asig: D.asig(r.asig && D.asig(r.asig) ? r.asig : p.asig[0]), pts: [] };
       s.pts.push({ d: r.d, v: r.nivel[r.nivel.length - 1], tema: r.tema }); s.ult = r;
     });
     // Maqueta: el último informe trae la evolución de las clases anteriores (una por semana)
@@ -2919,7 +2940,7 @@ D.listo.then(async () => {
             <p class="ancho"><button class="boton sec">Cambiar contraseña</button> <span class="suave" style="font-size:13px">Mínimo 8 caracteres.</span></p></form>`
         : '<p class="suave">En la maqueta no hay cuenta de verdad. Con tu cuenta, aquí cambias el correo y la contraseña.</p>')}
 
-      ${sec('avisos', 'Avisos', `<div class="avisos-aj">${AVISOS[rol].map(([k, t]) => `<label class="interruptor-aj"><input type="checkbox" data-aviso="${k}" ${av[k] ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`,
+      ${sec('avisos', 'Avisos', `<div class="avisos-aj">${window.ClasNativo && ClasNativo.conRecordatorios ? `<label class="interruptor-aj"><input type="checkbox" id="ajRecordar" ${ClasNativo.quiereRecordar() ? 'checked' : ''}><span>En este móvil: antes de cada clase${esProfe ? '' : ' y cuando toque estudiar'}</span></label>` : ''}${AVISOS[rol].map(([k, t]) => `<label class="interruptor-aj"><input type="checkbox" data-aviso="${k}" ${av[k] ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`,
         'Se guardan solos y llegan a tu correo. Los de tus clases (confirmada, cancelada) y de tu cuenta llegan siempre. Las novedades y ofertas, solo si las marcas; puedes darte de baja en cada correo.')}
 
       ${sec('aspecto', 'Apariencia', `<div class="seg-tema" role="radiogroup" aria-label="Tema">${[['auto', 'Claro (predeterminado)'], ['dark', 'Negro']].map(([k, t]) => `<button type="button" data-tema="${k}" aria-pressed="${tema === k}"><span class="muestra ${k}" aria-hidden="true"></span>${t}</button>`).join('')}</div>`,
@@ -2928,7 +2949,7 @@ D.listo.then(async () => {
       ${sec('datos', 'Privacidad y datos', `<div class="acciones-aj">
           <div><b>Descargar mis datos</b><p class="suave">Un archivo con tu cuenta, tus clases, informes, mensajes y grupos.</p></div><button type="button" class="boton sec peq" id="ajDescargar">Descargar</button></div>
         <div class="acciones-aj"><div><b>Política de privacidad</b><p class="suave">Qué guardamos, para qué y cuánto tiempo.</p></div><a class="boton sec peq" href="legal.html#privacidad">Leer</a></div>
-        <div class="acciones-aj"><div><b>Borrar mi cuenta</b><p class="suave">Borramos tu cuenta y tus datos. Las facturas de clases pagadas se guardan el tiempo que obliga la ley.</p></div><button type="button" class="boton rojo peq" id="ajBorrar">Pedir el borrado</button></div>`)}
+        <div class="acciones-aj"><div><b>Borrar mi cuenta</b><p class="suave">Borramos tu cuenta y tus datos. Las facturas de clases pagadas se guardan el tiempo que obliga la ley.</p></div><button type="button" class="boton rojo peq" id="ajBorrar">Borrar cuenta</button></div>`)}
 
       ${sec('sesion', 'Sesión', `<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="boton sec" type="button" id="salir">Cerrar sesión</button>${REAL ? '<button class="boton sec" type="button" id="salirTodo">Cerrar sesión en todos los dispositivos</button>' : ''}</p>`)}
     </div>`;
@@ -3270,7 +3291,7 @@ D.listo.then(async () => {
     // El calendario: aceptada, pasa a la hora nueva; si no, se quita
     const ev = SUELTAS.find(x => String(x.id) === String(id)), p = D.profe(r.profe), lugarEv = r.modalidad === 'online' ? 'Online' : r.lugar || (p.zona ? D.zona(p.zona).nombre : 'En persona');
     if (ok && ev) Object.assign(ev, { d: r.d, f: isoD(r.d), hora: hora(r.d), estado: 'clase', lugar: lugarEv });
-    else if (ok) SUELTAS.push({ id, profe: r.profe, d: r.d, f: isoD(r.d), hora: hora(r.d), tipo: 'clase', tipoTxt: `${r.tipo} · ${r.minutos} min`, minutos: r.minutos, estado: 'clase', titulo: `${D.asig(p.asig[0]).nombre} con ${p.nombre}`, lugar: lugarEv });
+    else if (ok) SUELTAS.push({ id, profe: r.profe, d: r.d, f: isoD(r.d), hora: hora(r.d), tipo: 'clase', tipoTxt: `${r.tipo} · ${r.minutos} min`, minutos: r.minutos, estado: 'clase', titulo: `${D.asig(r.asig && D.asig(r.asig) ? r.asig : p.asig[0]).nombre} con ${p.nombre}`, lugar: lugarEv });
     else if (ev) SUELTAS.splice(SUELTAS.indexOf(ev), 1);
     U.tostada(ok ? `Clase confirmada con ${nom}: ${cuandoProp(r.d)}` : `Solicitud cancelada. Puedes escribir a ${nom} por el chat.`);
     if (document.querySelector('.hilo')) refrescarHilo(r.profe);
@@ -3354,7 +3375,7 @@ D.listo.then(async () => {
   const DIAS_L = d => fmt(d, { weekday: 'long', day: 'numeric', month: 'long' });
   function responder(q) {
     const t = IA.normal(q);
-    const asigDe = r => { const p = persona(r.profe); return D.asig(p.asig[0]).nombre; };
+    const asigDe = r => { const p = persona(r.profe); return D.asig(r.asig && D.asig(r.asig) ? r.asig : p.asig[0]).nombre; };
     if (/plan|examen/.test(t)) {
       // El examen apuntado del que habla (por asignatura o por día) o, si no dice cuál, el siguiente
       const futuros = EXAMENES.filter(y => y.fecha >= isoD(new Date())).sort((a, b) => a.fecha < b.fecha ? -1 : 1);
@@ -3688,10 +3709,29 @@ D.listo.then(async () => {
         } catch (x) { U.tostada('No se han podido preparar tus datos: ' + x.message); }
         b.disabled = false; b.textContent = 'Descargar';
       };
-      $('#ajBorrar').onclick = async () => {
-        if (!confirm('¿Pedir que borremos tu cuenta? Te escribiremos al correo de tu cuenta para confirmarlo antes de borrar nada.')) return;
-        if (REAL) { try { await SUPA.soporte(SUPA.correo(), `Solicitud de borrado de cuenta (${rol}) · id ${yo}`); } catch (x) { return U.tostada(x.message); } }
-        U.tostada('Petición enviada. Te escribiremos para confirmarlo; tienes la respuesta en menos de 30 días.');
+      $('#ajBorrar').onclick = () => {
+        const d = abrirDialogo(`<h2>Borrar tu cuenta</h2>
+          <p class="suave">Se borran tu cuenta y tus datos: ${rol === 'profe' ? 'tu ficha, tus clases, los informes que has escrito' : 'tus clases, informes, exámenes, notas'}, mensajes y cupones. No se puede deshacer. Si quieres guardar una copia, antes pulsa «Descargar mis datos».</p>
+          <form id="fBorrar"><label class="campo" style="margin-top:16px"><span>Escribe BORRAR para confirmarlo</span><input class="entrada" name="conf" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
+          <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="boton rojo">Borrar mi cuenta</button><button class="boton sec" type="button" data-cerrar-dlg>Cancelar</button></p></form>`);
+        const f = d.querySelector('#fBorrar');
+        f.onsubmit = async e => {
+          e.preventDefault(); if (f.conf.value.trim().toUpperCase() !== 'BORRAR') return U.tostada('Escribe BORRAR para confirmarlo');
+          if (!REAL) { d.close(); return U.tostada('En la maqueta no hay cuenta de verdad que borrar'); }
+          const b = f.querySelector('button'); b.disabled = true; b.textContent = 'Borrando…';
+          try {
+            const r = await SUPA.borrarCuenta(); d.close();
+            if (r === 'pedida') return U.tostada('Petición enviada. Te escribiremos a tu correo para confirmarlo; tienes la respuesta en menos de 30 días.');
+            if (window.ClasNativo) await ClasNativo.recordatorios([]);
+            alert('Tu cuenta y tus datos están borrados. Gracias por haber probado ClasUno.'); location.replace('index.html');
+          } catch (x) { b.disabled = false; b.textContent = 'Borrar mi cuenta'; U.tostada(x.message); }
+        };
+      };
+      const rec = $('#ajRecordar');
+      if (rec) rec.onchange = async () => {
+        const si = rec.checked, ok = await ClasNativo.activarRecordatorios(si).catch(() => false);
+        if (!ok) { rec.checked = false; return U.tostada('Activa las notificaciones de ClasUno en los ajustes del móvil'); }
+        await recordarClases(); U.tostada(si ? 'Te avisaremos en este móvil' : 'Recordatorios quitados');
       };
       $('#salir').onclick = async () => { if (REAL) { try { await SUPA.salir(); } catch (e) {} } try { localStorage.removeItem('sesion'); } catch (e) {} location.href = 'index.html'; };
       const st = $('#salirTodo');
