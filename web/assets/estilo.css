@@ -1905,3 +1905,67 @@ html:has(dialog[open]){overflow:hidden}
 /* Donde ya está «‹ Atrás» en la cabecera de la app sobra el enlace de volver de la página */
 @media (max-width:1080px){.app-instalada.con-atras :is(.volver-plano,.grupo-cab>.volver,a.volver){display:none}}
 @media (max-width:640px){.sin-dialog dialog[open]:not(.cx-chat){margin:auto 0 0}}
+
+/* ==========================================================
+   El móvil, pieza a pieza (22-dic-2026)
+   Tarjetas que se leen de un vistazo, botones que se aciertan con el dedo y nada tapado por la barra.
+   Solo cambia el teléfono (≤640px): el ordenador y la tableta siguen igual.
+   ========================================================== */
+@media (max-width:640px){
+  /* --- Tarjeta de profe: como en una app de reservas. Sale todo lo de siempre, en la mitad de alto --- */
+  .tarjeta-profe.tarjeta-profe{grid-template-columns:56px minmax(0,1fr) auto;gap:0 12px;padding:16px 16px 14px;border:1px solid var(--linea);background:var(--hoja);box-shadow:0 1px 2px rgba(10,40,28,.05),0 14px 30px -22px rgba(10,40,28,.35)}
+  .tarjeta-profe.tarjeta-profe .tp-foto{width:56px;height:56px;padding:0;background:none;box-shadow:none}
+  .tarjeta-profe.tarjeta-profe .tp-foto .cara{border:0}
+  .tarjeta-profe.tarjeta-profe .tp-nombre{font-size:18px}
+  .tarjeta-profe.tarjeta-profe .tp-estudios{font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .tarjeta-profe.tarjeta-profe .precio{padding:0;background:none;box-shadow:none;color:var(--tinta);text-align:right;font-size:20px;line-height:1.15;align-self:center}
+  .tarjeta-profe.tarjeta-profe .precio small{color:var(--tinta-2);font-size:12px}
+  .tarjeta-profe.tarjeta-profe .precio .tp-nota{margin-top:4px;font-size:13px}
+  .tarjeta-profe.tarjeta-profe .precio .tp-nota .suave{color:var(--tinta-2)}
+  .tarjeta-profe.tarjeta-profe .tp-estrella{padding:0;background:none}
+  .tarjeta-profe.tarjeta-profe .tp-estrella .estrellas{color:#E0A100}
+  .tarjeta-profe.tarjeta-profe .tp-asig{margin-top:12px}
+  .tarjeta-profe.tarjeta-profe .tp-asig li{font-size:12.5px;padding-block:3px}
+  /* Los cursos, solo los que da y en una línea de texto */
+  .tarjeta-profe.tarjeta-profe .tp-cursos{container-type:normal;display:flex;flex-wrap:wrap;gap:0;margin-top:9px}
+  .tarjeta-profe.tarjeta-profe .tp-cursos li{display:none}
+  .tarjeta-profe.tarjeta-profe .tp-cursos li.si{display:inline;height:auto;padding:0;border:0;background:none;font-size:13.5px;font-weight:600;letter-spacing:0;color:var(--tinta)}
+  .tarjeta-profe.tarjeta-profe .tp-cursos li.si~li.si::before{content:" · ";white-space:pre;color:var(--tinta-2)}
+  .tarjeta-profe.tarjeta-profe .tp-cursos svg,.tarjeta-profe.tarjeta-profe .tp-cursos .c{display:none}
+  .tarjeta-profe.tarjeta-profe .tp-cursos li .l{display:inline}
+  .tarjeta-profe.tarjeta-profe .tp-frase{margin-top:4px;font-size:14px;line-height:1.45;color:var(--tinta-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  /* Dónde, cómo y cuándo: los mismos datos sin la tabla */
+  .tarjeta-profe.tarjeta-profe .tp-ficha{display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:11px;border:0;border-radius:0;background:none;overflow:visible}
+  .tarjeta-profe.tarjeta-profe .tp-fila{display:flex;align-items:center;gap:6px;min-height:0;padding:0;border:0}
+  .tarjeta-profe.tarjeta-profe .tp-fila dt{gap:0;font-size:0;letter-spacing:0}
+  .tarjeta-profe.tarjeta-profe .tp-fila dt svg.ico-txt{width:16px;height:16px;color:var(--tinta-2)}
+  .tarjeta-profe.tarjeta-profe .tp-fila dd{font-size:13.5px;font-weight:550}
+  .tarjeta-profe.tarjeta-profe .tp-dias{display:flex;gap:3px}
+  .tarjeta-profe.tarjeta-profe .tp-dias li{width:20px;height:20px;border:0;border-radius:6px;font-size:11px}
+  .tarjeta-profe.tarjeta-profe .tp-dias li.si{background:color-mix(in srgb,var(--butano) 15%,var(--hoja));color:var(--butano)}
+  .tarjeta-profe.tarjeta-profe .tp-logros{margin-top:12px}
+  .tarjeta-profe.tarjeta-profe .tp-logro{font-size:12.5px;font-weight:650}
+  .tarjeta-profe.tarjeta-profe .acciones-tarjeta{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-top:14px}
+  .tarjeta-profe.tarjeta-profe .acciones-tarjeta .boton{min-height:44px;justify-content:center}
+  .tarjeta-profe.tarjeta-profe .acciones-tarjeta .boton:not(.tp-fav){flex:1 1 0;padding-inline:10px}
+  .tarjeta-profe.tarjeta-profe .acciones-tarjeta .tp-a,.tarjeta-profe.tarjeta-profe .tp-fav .fav-txt{display:none}
+  .tarjeta-profe.tarjeta-profe .tp-fav{flex:none;width:44px;padding:0;gap:0}
+  .tarjeta-profe.tarjeta-profe .tp-comparar{position:absolute;right:0;bottom:calc(100% + 6px);min-height:34px;padding:6px 0 6px 8px;font-size:13px;gap:7px;background:var(--hoja)}
+
+  /* --- Avisos breves: por encima de la barra de abajo, a lo ancho --- */
+  .tostada{bottom:calc(96px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 32px);border-radius:16px;text-align:center}
+  html.con-teclado .tostada{bottom:14px}
+
+  /* --- Zonas de toque de 44px sin cambiar cómo se ve --- */
+  :is(.enlace-sec,.ag-accion,.enlace-btn,.enlace-lz,.compartir-ficha,.sem-flecha,.sol-no,.pl-tema button){position:relative}
+  :is(.enlace-sec,.ag-accion,.enlace-btn,.enlace-lz,.compartir-ficha,.sem-flecha,.sol-no,.pl-tema button)::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+}
+@media (max-width:640px){
+  /* --- Buscar: la lupa redonda deja sitio para escribir, y el dato de arriba va en una línea de texto --- */
+  .barra-ia .boton{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;gap:0;font-size:0;border-radius:50%;justify-content:center}
+  .barra-ia .boton svg{width:20px;height:20px}
+  .cab-buscar .pildora{padding:0;border:0;background:none;box-shadow:none;font-size:13px;line-height:1.35}
+}
+/* Pedir clase: el redondel de cada tipo, siempre a la altura de su nombre aunque la caja de al lado sea más alta */
+.tipos .tipo{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+.desglose div span:last-child{flex:none}

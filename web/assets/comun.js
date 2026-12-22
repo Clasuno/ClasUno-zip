@@ -299,8 +299,8 @@
         ${sellos ? `<p class="tp-sellos">${sellos}</p>` : ''}
         <p class="acciones-tarjeta">
           <a class="boton peq tp-ver" href="profe.html?id=${p.id}">Ver perfil ${icono('flecha')}</a>
-          <a class="boton sec peq" href="panel.html?chat=${p.id}">${icono('mensajes')} Escribir a ${p.nombre.split(' ')[0]}</a>
-          <button class="boton sec peq" type="button" data-fav="${p.id}" data-fav-txt aria-pressed="${fav}">${textoFav(fav)}</button>
+          <a class="boton sec peq" href="panel.html?chat=${p.id}">${icono('mensajes')} Escribir<span class="tp-a"> a ${p.nombre.split(' ')[0]}</span></a>
+          <button class="boton sec peq tp-fav" type="button" aria-label="Guardar a ${p.nombre.split(' ')[0]}" data-fav="${p.id}" data-fav-txt aria-pressed="${fav}">${textoFav(fav)}</button>
           ${comparar ? `<label class="tp-comparar"><input type="checkbox" data-comparar="${p.id}"> Comparar</label>` : ''}
         </p>
       </div>
@@ -890,7 +890,7 @@
   const CORREO_GESTION = 'gestion@clasuno.com';
   // Corazón de «Guardar» dibujado (SVG), lleno si está guardado; estilo en estilo.css → .ico-fav
   function icoCorazon(on) { return `<svg class="ico-fav${on ? ' lleno' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.6-7.5 10-7.5 10z"/></svg>`; }
-  function textoFav(on) { return `${icoCorazon(on)}${on ? 'Guardado' : 'Guardar'}`; }
+  function textoFav(on) { return `${icoCorazon(on)}<span class="fav-txt">${on ? 'Guardado' : 'Guardar'}</span>`; }
   const correoVerificacion = ({ nombre = '', email = '' } = {}) => 'mailto:' + CORREO_GESTION + '?subject=' + encodeURIComponent('Verificación de profe' + (nombre ? ' · ' + nombre : '')) + '&body=' + encodeURIComponent(
     `Hola:\n\nSoy ${nombre || '(tu nombre)'} y me he dado de alta como profe en ClasUno${email ? ' con el correo ' + email : ''}.\n\nAdjunto para la verificación:\n` +
     '1. El certificado negativo de delitos de naturaleza sexual (el PDF de la sede del Ministerio de Justicia, de los últimos 12 meses).\n' +

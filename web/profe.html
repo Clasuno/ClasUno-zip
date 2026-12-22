@@ -213,6 +213,16 @@ button.pre-h.libre.elegido{background:var(--butano);border-color:var(--butano);c
 .despues li{counter-increment:d;position:relative;padding-left:28px;font-size:13.5px;line-height:1.45;color:var(--tinta-2)}
 .despues li::before{content:counter(d);position:absolute;left:0;top:0;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--butano-claro);color:var(--butano);border:1px solid color-mix(in srgb,var(--butano) 35%,transparent)}
 .despues-pie{font-size:12.5px;margin-top:10px}.despues-pie a{color:var(--butano)}
+/* En el teléfono, los sellos en una tira que se desliza: el precio y el botón salen antes */
+@media (max-width:560px){
+  .ficha-cab{padding-top:14px}.ficha-cab .fila{margin-top:8px;gap:14px 16px}
+  .ficha-cab .fila>div:nth-child(2){display:contents}
+  .ficha-cab .fila>.retrato{grid-row:1/span 3}
+  .ficha-cab .fila>div:nth-child(2)>*{grid-column:2;margin-block:0!important}
+  .ficha-cab .fila{row-gap:4px}
+  .ficha-cab .fila>div:nth-child(2)>.sellos{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -20px 10px!important;padding:2px 20px}
+  .ficha-cab .sellos::-webkit-scrollbar{display:none}.ficha-cab .sellos>*{flex:none;white-space:nowrap}
+}
 </style>
 </head>
 <body>

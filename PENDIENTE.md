@@ -1,6 +1,6 @@
 # ClasUno · Qué está hecho y qué falta
 
-Actualizado el 2-dic-2026. Fechas clave: **altas de profes el miércoles 2 de diciembre a las 12:00** · **familias con cuenta reservan desde el domingo 3 de enero** · **abrimos a todos el miércoles 6 de enero de 2027**.
+Actualizado el 22-dic-2026. Fechas clave: **altas de profes el miércoles 2 de diciembre a las 12:00** · **familias con cuenta reservan desde el domingo 3 de enero** · **abrimos a todos el miércoles 6 de enero de 2027**.
 
 Supabase: los SQL del 1 al 10 están ejecutados (el 9 y el 10, el 1 de diciembre). Comprobado: la lista de espera y las cifras funcionan, y las funciones del equipo solo las puede usar un admin. La función `corregir-deberes` está desplegada, pero sin clave de Claude.
 
@@ -27,7 +27,10 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] **Marcadores del calendario** (18-dic-2026): SQL Editor → pegar `supabase/23-marcadores-calendario.sql` → Run. Crea la tabla `marcadores` para que familias y profes apunten en su calendario entregas, deberes y otras cosas (y los profes, exámenes). Hasta entonces, con una cuenta real, al guardar sale «Falta preparar la base de datos…» y no se guarda (los exámenes de las familias sí, que van a su tabla de siempre).
 - [ ] **Asignatura de cada clase** (19-dic-2026): SQL Editor → pegar `supabase/24-asignatura-de-cada-clase.sql` → Run. Guarda de qué asignatura es cada clase, para pedir al mismo profe Matemáticas un día e Inglés otro, cada una marcada con la suya. Sin esto la web funciona igual (la asignatura va en el mensaje del chat), pero no se guarda en la base de datos.
 - [ ] **Grupos: cuándo os viene bien** (19-dic-2026): SQL Editor → pegar `supabase/25-grupos-cuando-os-viene-bien.sql` → Run. Al crear un grupo ya no se fija día y hora: se marcan los días y franjas que vienen bien y el día fijo se pone cuando hay profe. Sin esto la web funciona (lo que marcan va como mensaje en el chat del grupo), pero no sale en el tablón.
-- [ ] **Volver a desplegar la función `correos`** (10-dic-2026): el texto del mensaje en el correo de aviso podía acabar en un símbolo roto («&am…»). Arreglado en `supabase/functions/correos/index.ts`; solo hay que desplegarla otra vez.
+- [ ] **Arreglos de seguridad de la revisión** (22-dic-2026): SQL Editor → pegar `supabase/26-arreglos-revision.sql` → Run, **después de los SQL 11 a 25** (si falta alguno, avisa y no hace nada). Una clase cancelada no puede volver a «aceptada», nadie cambia por su cuenta una clase ya pedida, dos familias a la vez no se pasan de plazas en un grupo y el código de invitación no se lee desde fuera.
+- [ ] **Borrar la cuenta de verdad** (22-dic-2026): SQL Editor → pegar `supabase/27-borrar-mi-cuenta.sql` → Run, después del 26. Lo exigen Apple y Google para publicar la app. Sin esto, el botón «Borrar cuenta» de Ajustes manda la petición al equipo, como hasta ahora. Probarlo antes con una cuenta creada para eso: no se puede deshacer.
+- [ ] **Volver a desplegar la función `correos`** (10-dic-2026): el texto del mensaje en el correo de aviso podía acabar en un símbolo roto («&am…»). Arreglado en `supabase/functions/correos/index.ts`; solo hay que desplegarla otra vez. También el 22-dic-2026 se ha vuelto a tocar: vale con desplegar la versión de ahora.
+- [ ] **App: compilar una versión nueva** en Codemagic (22-dic-2026): lleva dos plugins nuevos (archivos y recordatorios), así que no basta con actualizar la web.
 - [ ] **Google Search Console:** dar de alta clasuno.com (registro TXT en el DNS del dominio) y enviar `https://clasuno.com/sitemap.xml`. Mejor después de conectar Netlify.
 
 ---
@@ -38,8 +41,13 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] **Corrector de deberes: límite de uso más seguro** (Bruno). Hoy el límite por hora va por la IP que dice la propia petición (`x-forwarded-for`) y se guarda en la memoria de la función, así que alguien con un programa podría saltárselo y gastar la clave de Claude. Mejor: guardar el contador en una tabla de Supabase y pedir sesión iniciada para los modos `informe` y `nota` (`supabase/functions/corregir-deberes/index.ts`).
 - [ ] **Pizarras guardadas: comprobar también en la base de datos** que `miniatura` e `imagenes` son imágenes (`data:image/…`) en `guardar_pizarra` (`supabase/13-ranking-pizarras.sql`). La web ya no pinta nada que no lo sea; esto sería una segunda barrera (SQL nuevo, para Bruno).
 - [ ] **App: abrir los enlaces de clasuno.com dentro de la app.** `web/assets/nativo.js` ya los recoge, pero faltan los App Links de Android (`autoVerify` en `AndroidManifest.xml` y `web/.well-known/assetlinks.json` con la huella de la firma) y los Universal Links de iPhone (Associated Domains y `web/.well-known/apple-app-site-association` con el Team ID). Necesita los datos de las cuentas de Apple y Google.
-- [ ] **App: imprimir el cartel y «Descargar QR»** (`cartel.html`) no hacen nada dentro de la app. Abrirlo en el navegador del móvil o compartir la imagen con el plugin Share.
+- [x] App: imprimir el cartel y «Descargar QR» (22-dic-2026): dentro de la app se guardan o se comparten con la hoja del sistema. Falta verlo en un móvil de verdad.
 - [ ] Probar en un iPhone antiguo (iOS 15 o 16) el panel, los deberes y el chat de grupo: se han quitado las expresiones que esos iPhone no entendían, pero no se ha podido probar en un aparato de verdad.
+
+### Revisión a fondo y app (22-dic-2026): lo que falta por comprobar
+- [ ] Probar la app en un iPhone y un Android de verdad: recordatorios (1 h antes de la clase, la víspera a las 19:00 y el plan de estudio a las 17:00), guardar e imprimir, volver deslizando en iPhone y los márgenes en Android 15. Aquí solo se ha probado en Chrome, imitando el móvil.
+- [ ] Probar con las cuentas de prueba (sesión real) la reserva, los grupos y los mensajes. En local se han probado con datos de ejemplo, adelantando el reloj al 12 de enero.
+- [ ] Notificaciones push (mensajes y solicitudes nuevas): hacen falta Firebase y la clave de Apple. Los recordatorios de ahora los pone el propio móvil y no avisan de mensajes nuevos.
 
 ### Rediseño v6 (8-dic-2026)
 - [ ] Probar con sesión real (cuentas de prueba) el buscador con «Comparar» y los estados vacíos nuevos del panel (cupones, informes, pagos, mensajes, solicitudes): en local se han probado con los datos de ejemplo.

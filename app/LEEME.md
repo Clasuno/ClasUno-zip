@@ -22,6 +22,10 @@ App de verdad para la App Store y Google Play, hecha con **Capacitor 7**. Lleva 
 - Al abrirla con sesión iniciada, va directa a Mi panel.
 - Los enlaces que salen fuera (correos de alta y contraseña, invitaciones a grupos) usan la web publicada: `WEB_PUBLICA` en `web/assets/supa.js` (`https://clasuno.com/`, confirmada el 30-nov-2026). En Supabase → Authentication → URL Configuration, esa dirección tiene que estar en *Redirect URLs*.
 - No se instala el service worker ni sale «Instalar la app».
+- Recordatorios del propio móvil (`@capacitor/local-notifications`): 1 hora antes de cada clase, la víspera a las 19:00 y el plan de estudio a las 17:00. Se encienden y apagan en Ajustes → Avisos. No avisan de mensajes nuevos (para eso hacen falta notificaciones push).
+- Guardar e imprimir (`@capacitor/filesystem` y `share`): el cartel, el QR, los ejercicios, el calendario y «Descargar mis datos» se crean como archivo y se abre la hoja del sistema.
+- iPhone: se vuelve atrás deslizando (`AppDelegate.swift`). Android 15: `values-v35/styles.xml` evita que la app quede debajo de las barras del sistema.
+- En iPhone con iOS anterior a 15.4, las ventanas usan un sustituto propio (`html.sin-dialog`).
 
 ## Cambiar algo y volver a meterlo en la app
 ```
@@ -49,7 +53,7 @@ npm run sync
 - En este PC hay Node, pero no Android Studio ni el SDK de Android (y Java es la 8, hace falta la 21).
 
 ## Antes de enviarla a revisión (Apple sobre todo)
-- **Borrar la cuenta desde la app** (Apple lo exige): ahora en Ajustes se *pide* el borrado. Hace falta que se borre de verdad (o que el proceso quede claro y se cumpla).
+- **Borrar la cuenta desde la app** (Apple lo exige): hecho en Ajustes → «Borrar cuenta», pero solo borra de verdad cuando Bruno ejecute `supabase/27-borrar-mi-cuenta.sql`. Hasta entonces manda la petición al equipo.
 - **Política de privacidad** en una URL pública (la de `legal.html#privacidad`, con los datos de la empresa ya rellenos) y la ficha de «Privacidad de la app» en App Store Connect: correo, nombre, datos de menores (los da el tutor), ubicación aproximada, mensajes, fotos de deberes.
 - **Menores:** la app la usan familias con hijos; marcar la categoría de edad correctamente y no meter publicidad ni seguimiento.
 - **Pagos:** las clases son un servicio entre personas, así que pueden cobrarse fuera de la compra integrada de Apple. Nada de vender contenido digital dentro de la app sin la compra de Apple.

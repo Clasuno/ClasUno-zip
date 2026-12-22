@@ -168,6 +168,26 @@ main{overflow-x:clip}
   .reglas b{font-size:24px;margin-bottom:6px;letter-spacing:-.04em}
   .reglas p{font-size:12.5px;line-height:1.35}
 }
+/* En el teléfono: quién da el grupo y cuánto cuesta en la misma fila, y las plazas arriba a la derecha */
+@media (max-width:640px){
+  .tablon .grupo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:18px 16px 16px}
+  .tablon .grupo>*{grid-column:1/-1}
+  .tablon .grupo>.asig-g{grid-column:1}
+  .tablon .grupo h3{font-size:20px;margin-top:2px!important}
+  .tablon .grupo>.asientos{position:absolute;top:16px;right:16px;gap:0;margin:0}
+  .tablon .asiento{width:28px;height:28px;font-size:11px;background:var(--hoja)}
+  .tablon .asiento.ocupado{background:var(--placa)}.tablon .asiento.tuyo{background:var(--butano);box-shadow:none}
+  .tablon .asiento+.asiento{margin-left:-7px}
+  .tablon .grupo>p:has(>.cara,>.sin-profe){grid-column:1;align-self:center;margin-top:14px}
+  .tablon .precio-grupo{grid-column:2;display:grid;justify-items:end;gap:0;margin-top:14px;padding:0;border:0;text-align:right;align-self:center}
+  .tablon .precio-grupo .cifra-g{font-size:24px}
+  .tablon .precio-grupo small{font-size:11.5px;margin-top:3px}
+  .tablon .precio-grupo s{font-size:12.5px}
+  .tablon .escalera{height:62px;margin-top:12px}
+  .tablon .escalon{padding:2px;font-size:10.5px;line-height:1.2}
+  .tablon .escalon b{font-size:12px}
+  .tablon .baja{margin-top:10px;padding:0;border:0;background:none;font-size:13.5px}
+}
 </style>
 </head>
 <body>

@@ -516,7 +516,7 @@ button.hoy-c:active{transform:scale(.985)}
 }
 @media (max-width:700px){
   .tarjetas{grid-template-columns:1fr}
-  .fila-clase{grid-template-columns:56px 1fr;padding:14px 16px}.fila-clase>:last-child{grid-column:1/-1}.fila-ev>.fila-ev-abrir+div{grid-column:1/-1}.ag-datos div{grid-template-columns:96px minmax(0,1fr)}
+  .fila-clase{grid-template-columns:56px 1fr;padding:14px 16px}.fila-clase>:last-child{grid-column:1/-1}.vista>.hoja:not(#solicitudes)>.fila-clase[style*="1fr auto"]{gap:12px}.vista>.hoja:not(#solicitudes)>.fila-clase[style*="1fr auto"]>:last-child{grid-column:auto;white-space:nowrap}.fila-ev>.fila-ev-abrir+div{grid-column:1/-1}.ag-datos div{grid-template-columns:96px minmax(0,1fr)}
 }
 
 /* ---------- Panel de la familia ---------- */
@@ -1091,6 +1091,7 @@ button.fila-ev-abrir:hover,a.fila-ev-abrir:hover{background:color-mix(in srgb,va
 .sol-botones-f{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 @media (max-width:560px){.form-cambio{margin:0 12px 14px;padding:14px}.fc-fila{grid-template-columns:1fr 1fr}}
 @media (max-width:700px){.aviso-ia{grid-template-columns:1fr}.burbuja{max-width:92%}}
+@media (max-width:640px){.pl-cifras b{white-space:nowrap;font-size:20px}.pl-cifras>div{min-width:0}}
 </style>
 </head>
 <body>
@@ -2795,7 +2796,7 @@ D.listo.then(async () => {
     const fotoFondo = PF.foto || PF.avatar ? `background:url(${PF.foto || PF.avatar}) center/cover` : `background:${D.asig(PF.asig[0] || 'mat').c}`;
     const casillas = (lista, elegidos, attr) => lista.map(n => `<label class="casilla-ed"><input type="checkbox" ${attr} value="${v(n)}" ${marca(elegidos.includes(n))}> ${v(n)}</label>`).join('');
     const horario = `<div class="horario-ed"><span></span>${D.DIAS.map(d => `<span class="d">${d}</span>`).join('')}${D.HORAS.map(h => `<span class="h">${h}h</span>` + D.DIAS.map(d => `<button type="button" class="hueco-ed" data-pf-hueco="${d + h}" aria-pressed="${PF.libre.includes(d + h)}" aria-label="${d} ${h}h"></button>`).join('')).join('')}</div>`;
-    return `<h1>Mi perfil</h1><p class="suave" style="margin:-10px 0 22px">Cambia lo que quieras: a la derecha ves cómo te verán las familias.</p>
+    return `<h1>Mi perfil</h1><p class="suave" style="margin:-10px 0 22px">Cambia lo que quieras y mira cómo te verán las familias.</p>
     <div class="perfil-p">
       <form id="fPerfil" class="perfil-form" novalidate>
         <section class="hoja sec-pf"><h3>Foto y nombre</h3>

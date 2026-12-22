@@ -253,6 +253,12 @@ body.con-comparar .cambiar-vista{bottom:88px}
   .cab-buscar{padding-top:14px!important;padding-bottom:10px!important}
   .cab-buscar h1{font-size:32px;margin-top:12px;letter-spacing:-.04em;line-height:1.05}
 }
+/* En el teléfono, un solo botón que lleva a la otra vista: tapa la mitad que las dos juntas */
+@media (max-width:640px){
+  .cambiar-vista{padding:0;border:0;background:var(--placa);-webkit-backdrop-filter:none;backdrop-filter:none;bottom:calc(92px + env(safe-area-inset-bottom))}
+  .cambiar-vista .cv-marca,.cambiar-vista button[aria-pressed="true"]{display:none}
+  .cambiar-vista button{min-width:0;min-height:44px;padding:0 20px;font-size:15px;color:var(--placa-t)}
+}
 </style>
 </head>
 <body>
