@@ -6,7 +6,7 @@ Este documento recoge cómo está organizada la web y las piezas comunes del dis
 Encargo: que no se note la IA y seguir el estilo de webs actuales. Referencia principal: Preply (página blanca, un bloque de color liso a todo el ancho, titulares gruesos de un solo color, botones planos y tarjetas solo con línea). No se ha cambiado el orden, los textos de los apartados ni ninguna función.
 - **Letras:** `Gabarito` en los títulos y `Figtree` en el texto (Google Fonts, licencia libre SIL OFL 1.1; archivos en `web/assets/letra/`). Ya no hay letra de máquina: las cifras van con `font-variant-numeric:tabular-nums`.
 - **Colores:** papel blanco (`--papel`), gris muy claro para separar (`--papel-2`), tinta y el verde de marca. El negro sigue con `data-theme="dark"`.
-- **`.bloque`:** franja verde lisa a todo el ancho, texto blanco y botón principal blanco (`--bloque`, `--bloque-t`, `--bloque-t2`, `--bloque-l`). Una o dos por página como mucho: portada, «Para profes», cabecera de Dar clases y de Lanzamiento. Lo que va encima en claro (buscador, tablas, cuenta atrás) lleva `.caja-clara`, que recupera los colores normales; la pantalla del iPhone los recupera sola.
+- **`.bloque-verde`:** franja verde lisa a todo el ancho, texto blanco y botón principal blanco (`--bloque`, `--bloque-t`, `--bloque-t2`, `--bloque-l`). Una o dos por página como mucho: portada, «Para profes», cabecera de Dar clases y de Lanzamiento. Lo que va encima en claro (buscador, tablas, cuenta atrás) lleva `.caja-clara`, que recupera los colores normales; la pantalla del iPhone los recupera sola.
 - **Formas:** botones `--r-bot` (10 px), tarjetas `--r` (14 px) con una línea y sin sombra. La sombra (`--sombra-alta`) es solo para lo que flota de verdad: menús, ventanas y avisos.
 - **Titulares:** de un solo color, sin etiqueta genérica encima y sin numerar apartados.
 - **Barra de abajo del móvil:** pegada al borde, a todo el ancho, lisa y con una línea arriba; mide unos 64 px. Lo que flota encima va a `calc(76px + env(safe-area-inset-bottom))`.
@@ -86,7 +86,7 @@ En el móvil, los 4 pasos y las funciones de la clase online van en fila y se pa
 
 | Pieza | Para qué |
 |---|---|
-| `.cab-pagina` (+ `.centrada`) | Cabecera de las páginas interiores: fondo gris claro liso (o verde con `.bloque`), `h1`, `.entra` y `.ctas`. La usan Ayuda, Legal, Cómo se paga, Dar clases, Lanzamiento y Deberes. |
+| `.cab-pagina` (+ `.centrada`) | Cabecera de las páginas interiores: fondo gris claro liso (o verde con `.bloque-verde`), `h1`, `.entra` y `.ctas`. La usan Ayuda, Legal, Cómo se paga, Dar clases, Lanzamiento y Deberes. |
 | `.sec-cab` (+ `.dos`), `.kicker`, `.entradilla` | Cabecera de un apartado dentro de una página. |
 | `.boton` (`.sec`, `.peq`, `.placa`, `.rojo` para lo que no tiene vuelta atrás, `.wa` para WhatsApp), `.enlace-btn` | Botones: uno principal por bloque y los demás secundarios. |
 | `.hoja` | Tarjeta. |

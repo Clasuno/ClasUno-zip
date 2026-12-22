@@ -915,7 +915,7 @@ label.interruptor input:focus-visible,.interruptor-aj input:focus-visible,button
 /* ---------- Cabecera de página (todas las páginas interiores) ----------
    <section class="cab-pagina [centrada] [bloque]"><div class="envoltura">
      <h1>…<i class="punto-h1"></i></h1><p class="entra">…</p><p class="ctas">botones</p></div></section>
-   .bloque: sobre el verde de marca (portada y «Dar clases»). */
+   .bloque-verde: sobre el verde de marca (portada y «Dar clases»). */
 .cab-pagina{position:relative;padding:clamp(44px,6vw,88px) 0 clamp(40px,5vw,72px);background:var(--papel-2)}
 .cab-pagina h1{font-size:var(--t-cabecera);max-width:15ch}
 .cab-pagina .pildora+h1{margin-top:14px}
@@ -925,17 +925,17 @@ label.interruptor input:focus-visible,.interruptor-aj input:focus-visible,button
 .cab-pagina.centrada h1,.cab-pagina.centrada .entra{margin-left:auto;margin-right:auto}
 .cab-pagina.centrada .ctas{justify-content:center}
 /* Bloque de marca: verde liso a todo el ancho, texto blanco y botón principal en blanco */
-.bloque{background:var(--bloque);color:var(--bloque-t);--tinta-2:var(--bloque-t2)}
+.bloque-verde{background:var(--bloque);color:var(--bloque-t);--tinta-2:var(--bloque-t2)}
 /* Lo que va encima en una caja clara (buscador, tabla, el iPhone) recupera sus colores */
-.bloque :is(.caja-clara,.ip-pantalla){--tinta-2:var(--gris);color:var(--tinta)}
-.bloque .punto-h1,.bloque .punto-marca{background:#FF7A5E}
-.bloque .boton{background:#fff;color:#101A15}
-.bloque .boton.sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
-@media (hover:hover){.bloque .boton:hover{background:#E4EEE9}.bloque .boton.sec:hover{background:rgba(255,255,255,.12);border-color:#fff}}
-.bloque .caja-clara .boton{background:var(--butano);color:var(--butano-t)}
-@media (hover:hover){.bloque .caja-clara .boton:hover{background:var(--butano-2)}}
-.bloque .caja-clara :focus-visible{outline-color:var(--butano)}
-.bloque .boton:focus-visible,.bloque a:focus-visible{outline-color:#fff}
+.bloque-verde :is(.caja-clara,.ip-pantalla){--tinta-2:var(--gris);color:var(--tinta)}
+.bloque-verde .punto-h1,.bloque-verde .punto-marca{background:#FF7A5E}
+.bloque-verde .boton{background:#fff;color:#101A15}
+.bloque-verde .boton.sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+@media (hover:hover){.bloque-verde .boton:hover{background:#E4EEE9}.bloque-verde .boton.sec:hover{background:rgba(255,255,255,.12);border-color:#fff}}
+.bloque-verde .caja-clara .boton{background:var(--butano);color:var(--butano-t)}
+@media (hover:hover){.bloque-verde .caja-clara .boton:hover{background:var(--butano-2)}}
+.bloque-verde .caja-clara :focus-visible{outline-color:var(--butano)}
+.bloque-verde .boton:focus-visible,.bloque-verde a:focus-visible{outline-color:#fff}
 /* El punto de color al final del titular */
 .punto-h1{display:inline-block;width:.15em;height:.15em;border-radius:50%;background:var(--tomate);margin-left:.05em;vertical-align:baseline}
 
