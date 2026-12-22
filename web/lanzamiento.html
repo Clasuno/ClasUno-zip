@@ -43,12 +43,10 @@
 .lz-linea::before{background:var(--linea-2)}
 .lz-linea::after{background:var(--butano);transform-origin:0 50%;transform:scaleX(0);transition:transform 1.8s var(--sal) .25s}
 .lz-linea.visto::after{transform:scaleX(var(--hecho,0))}
-.lz-linea li{background:var(--hoja)!important;}
 .lz-nodo{position:absolute;top:-38px;left:20px;width:20px;height:20px;border-radius:50%;background:var(--papel);border:2px solid var(--linea-2);display:grid;place-items:center;z-index:1}
 .lz-linea li.pasado .lz-nodo{background:var(--butano);border-color:var(--butano)}
 .lz-linea li.ahora .lz-nodo{border-color:var(--butano);}
 .lz-linea li.ahora .lz-nodo::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--butano)}
-.lz-linea li.ahora{box-shadow:0 0 0 1px color-mix(in srgb,var(--butano) 40%,transparent)!important}
 .lz-cuando{font-variant-numeric:tabular-nums;font-size:12px!important;letter-spacing:.02em}
 .lz-linea b{display:block;font-size:20px!important;letter-spacing:-.025em}
 @media (max-width:980px){
@@ -65,7 +63,7 @@
 .lz-camino h2{font-size:var(--t-bloque)!important;letter-spacing:-.02em!important;margin:16px 0 12px!important}
 .lz-camino>*{position:relative;z-index:1}
 .lz-camino h3{font-variant-numeric:tabular-nums;font-size:12px!important;font-weight:500;color:var(--tinta-2);margin:30px 0 14px!important}
-.lz-ventajas li{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--butano) 8%,transparent)!important;border:1px solid color-mix(in srgb,var(--butano) 22%,transparent);line-height:1.5}
+.lz-ventajas li{display:flex;gap:12px;align-items:flex-start;line-height:1.5}
 .lz-ventajas li::before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;background:var(--butano) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat}
 :root:not([data-theme="dark"]) .lz-ventajas li::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E")}
 .lz-check{gap:16px!important}
@@ -100,7 +98,7 @@
       <p class="pildora"><span class="punto-vivo" aria-hidden="true"></span><span id="kicker">Lanzamiento</span></p>
       <h1 id="titular">Abrimos pronto<i class="punto-h1" aria-hidden="true"></i></h1>
       <p class="lz-sub aparece" style="--retraso:.35s">Clases particulares en tu barrio, en toda España. Profes comprobados en persona y primera clase a prueba, gratis o con descuento (según el profe). Ya se están dando de alta los primeros profes.</p>
-      <div class="lz-cuenta caja-clara" data-cuenta-atras aria-label="Tiempo que falta para abrir"></div>
+      <div class="lz-cuenta" data-cuenta-atras aria-label="Tiempo que falta para abrir"></div>
       <p class="lz-ctas aparece" style="--retraso:.55s"><a class="boton" href="alta-profe.html">Soy profe: crear mi perfil</a><button class="boton sec" type="button" data-apuntarme data-origen="lanzamiento · arriba">Soy familia: avisadme</button></p>
       <div class="lz-cifras" data-cifras hidden>
         <div class="cifra cifra-lz"><b data-cifra="profes" data-minimo="10">0</b><span>profes dados de alta</span></div>

@@ -46,6 +46,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 
 ### Estética nueva v7 (22-dic-2026)
 - [x] Toda la web y la app con el estilo nuevo (reglas en `DISENO.md`). Probado en local a 375, 390 y 1440 px, en claro y en oscuro, con datos de ejemplo.
+- [x] Recuadros rehechos (22-dic-2026, segunda vuelta): sin raya ni tinte verde, iconos sueltos, pantallas de trabajo en gris con tarjetas blancas. Reglas en `DISENO.md`, «Recuadros sin raya».
 - [ ] Verlo en un iPhone y un Android de verdad y en clasuno.com cuando Bruno publique en Netlify.
 - [x] Correos y página `soon/` con el estilo nuevo (22-dic-2026). Falta que Bruno los ponga: pegar las plantillas de `supabase/correos/` en Supabase y desplegar la función `correos` (ya estaba en su lista).
 

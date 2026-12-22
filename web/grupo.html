@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="gris">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -25,7 +25,7 @@
 .asig-cab{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--tinta-2);margin-bottom:10px}
 .asig-cab i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 12px currentColor}
 .meta-g{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;color:var(--tinta-2);font-size:15px}
-.etiqueta{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:var(--r-pil);background:var(--papel-2);border:1px solid var(--linea);color:var(--tinta)}
+.etiqueta{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:var(--r-pil);background:var(--papel-2);border:1px solid transparent;color:var(--tinta)}
 .etiqueta.priv{background:var(--butano-claro);border-color:transparent;color:var(--butano)}
 .cab-acciones{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 /* Pestañas: una píldora que se desliza hasta la elegida */
@@ -45,7 +45,7 @@
 .lista-m{display:grid;gap:12px}
 .miembro{display:flex;gap:12px;align-items:center}
 .miembro .ava{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--papel-2);border:1px solid var(--linea-2);flex:none}
-.miembro .ava.yo{background:var(--butano);color:var(--butano-t);border-color:var(--butano);box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 18%,transparent)}
+.miembro .ava.yo{background:var(--butano);color:var(--butano-t);border-color:var(--butano)}
 .miembro .ava.libre{border:1.5px dashed var(--linea-2);background:transparent;color:var(--tinta-2);font-weight:400;animation:busca 3s ease-in-out infinite}
 @keyframes busca{50%{border-color:color-mix(in srgb,var(--butano) 60%,transparent);color:var(--butano)}}
 .miembro small{display:block;color:var(--tinta-2);font-size:13px}
@@ -100,7 +100,7 @@
 .chat-cab small{color:var(--tinta-2)}
 .mensajes-g{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth;
   background-image:none}
-.separa{align-self:center;font-size:12px;color:var(--tinta-2);background:var(--papel);border:1px solid var(--linea);border-radius:var(--r-pil);padding:2px 10px;margin:8px 0}
+.separa{align-self:center;font-size:12px;color:var(--tinta-2);background:var(--papel);border:1px solid transparent;border-radius:var(--r-pil);padding:2px 10px;margin:8px 0}
 .msj-g{max-width:78%;padding:8px 12px 6px;border-radius:18px 18px 18px 6px;border:1px solid var(--linea-2);background:var(--hoja-2);align-self:flex-start;overflow-wrap:anywhere;transform-origin:0 100%}
 .msj-g.mio{align-self:flex-end;background:var(--butano);color:var(--butano-t);border-color:var(--butano);border-radius:18px 18px 6px 18px;transform-origin:100% 100%}
 .msj-g.nuevo{animation:msjG .5s var(--rebote) both;animation-delay:var(--d,0ms)}
@@ -114,7 +114,7 @@
 .escribe-g textarea{flex:1;resize:none;min-height:46px;max-height:140px;border-radius:var(--r-gran);padding:12px 16px}
 .escribe-g .boton{min-height:46px}
 .escribe-g.enviando .boton{opacity:.6;pointer-events:none}
-.aviso-chat{display:flex;gap:8px;align-items:flex-start;margin:0 14px 10px;padding:9px 13px;border-radius:12px;font-size:12.5px;line-height:1.45;color:var(--tinta-2);background:var(--hoja);border:1px solid var(--linea)}
+.aviso-chat{display:flex;gap:8px;align-items:flex-start;margin:0 14px 10px;padding:9px 13px;border-radius:12px;font-size:12.5px;line-height:1.45;color:var(--tinta-2);background:var(--caja);border:1px solid transparent}
 .aviso-chat b{color:var(--tinta)}
 .aviso-chat .ico-txt{flex:none;width:14px;height:14px;margin-top:2px}
 /* Ajustes */

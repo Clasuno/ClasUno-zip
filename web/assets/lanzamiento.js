@@ -17,22 +17,19 @@
   if (!document.getElementById('lz-estilo')) {
     const st = document.createElement('style'); st.id = 'lz-estilo';
     st.textContent = `
-.lz-cuenta.lz-flip{gap:10px}
-.lz-flip>div{position:relative;overflow:hidden;min-width:88px;padding:14px 12px 12px;border-radius:16px;text-align:center;
-  background:var(--hoja);border:1px solid var(--linea)}
-.lz-flip>div>b{position:relative;display:flex;justify-content:center;perspective:420px;font-size:clamp(36px,5vw,58px);font-weight:600;letter-spacing:-.02em;line-height:1.08;font-variant-numeric:tabular-nums;color:var(--tinta)}
-.lz-flip>div>b::after{content:"";position:absolute;left:-14px;right:-14px;top:50%;height:1px;background:color-mix(in srgb,var(--papel) 70%,transparent);box-shadow:0 1px 0 color-mix(in srgb,var(--tinta) 6%,transparent)}
-.lz-flip>div>span[aria-hidden]{display:block;margin-top:2px;font-variant-numeric:tabular-nums;font-size:11px;color:var(--tinta-2)}
+.lz-cuenta.lz-flip{gap:0}
+.lz-flip>div{position:relative;overflow:hidden;min-width:0;padding:0 clamp(16px,2vw,28px);text-align:left}
+.lz-flip>div:first-child{padding-left:0}
+.lz-flip>div+div{border-left:1px solid var(--linea-2)}
+.lz-flip>div>b{position:relative;display:flex;justify-content:flex-start;perspective:420px;font-family:var(--serif);font-size:clamp(44px,6vw,76px);font-weight:700;letter-spacing:-.02em;line-height:1.08;font-variant-numeric:tabular-nums;color:inherit}
+.lz-flip>div>span[aria-hidden]{display:block;margin-top:4px;font-size:14px;color:var(--tinta-2)}
 .lz-flip .lz-dig{display:inline-grid;width:.62em;font-size:inherit;color:inherit;overflow:hidden;margin:0}
 .lz-flip .lz-dig>i{grid-area:1/1;font-style:normal;display:block;backface-visibility:hidden;transform-origin:50% 50%}
 .lz-flip .lz-dig>i.llega{animation:lzEntra .5s var(--sal) both;animation-delay:var(--d,0s)}
 .lz-flip .lz-dig>i.sale{animation:lzSale .42s var(--suave) both}
-.lz-flip>div:nth-child(4)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--butano);transform-origin:0 50%;transform:scaleX(0)}
-.lz-flip.tic>div:nth-child(4)::after{animation:lzTic 1s linear infinite}
 @keyframes lzEntra{from{transform:translateY(-75%) rotateX(80deg);opacity:0}}
 @keyframes lzSale{to{transform:translateY(75%) rotateX(-80deg);opacity:0}}
-@keyframes lzTic{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media (max-width:560px){.lz-cuenta.lz-flip{gap:8px;flex-wrap:nowrap}.lz-flip>div{min-width:0;flex:1;padding:12px 4px 10px;border-radius:14px}.lz-flip>div>b{font-size:34px}.lz-flip>div>span[aria-hidden]{font-size:10px}}
+@media (max-width:560px){.lz-cuenta.lz-flip{flex-wrap:nowrap}.lz-flip>div{flex:1;padding:0 0 0 14px}.lz-flip>div>b{font-size:42px}.lz-flip>div>span[aria-hidden]{font-size:13px}}
 
 .franja-lz .lz-txt .punto-vivo{flex:none;width:7px;height:7px;background:#3DD598;box-shadow:none;animation:none}
 .franja-lz .lz-dias{font-variant-numeric:tabular-nums;font-weight:500;letter-spacing:-.02em;border:1px solid rgba(255,255,255,.1)}
@@ -54,7 +51,6 @@
 .lz-op:hover .lz-op-flecha{transform:translateX(4px);stroke:var(--tinta)}
 .lz-op .lz-op-ico{transition:transform .35s var(--rebote)}
 .lz-op:hover .lz-op-ico{transform:scale(1.06) rotate(-4deg)}
-.lz-op.profe{box-shadow:0 0 0 1px color-mix(in srgb,var(--butano) 25%,transparent)}
 .lz-seg span{transition:background .25s var(--sal),color .2s,box-shadow .25s,transform .2s var(--sal)}
 .lz-seg span:active{transform:scale(.96)}
 .lanza-form .placa-calle{transition:background .2s,border-color .2s,color .2s,transform .25s var(--rebote)}

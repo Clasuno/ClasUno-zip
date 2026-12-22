@@ -29,7 +29,7 @@
 /* El aviso que más importa: la comisión baja con cada familia (los cobros ya salen dentro del iPhone) */
 .cobros{position:relative;display:grid;gap:12px;justify-items:end}
 .cobro{display:flex;align-items:center;gap:12px;width:min(360px,100%);padding:14px 16px;border-radius:var(--r);background:var(--hoja);box-shadow:var(--sombra-alta)}
-.cobro .ico{flex:none;width:38px;height:38px;border-radius:var(--r-peq);display:grid;place-items:center;background:var(--butano-claro);color:var(--butano)}
+.cobro .ico{flex:none;width:30px;height:30px;display:grid;place-items:center;color:var(--butano)}
 .cobro .ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cobro div{flex:1;min-width:0;line-height:1.3}
 .cobro b{display:block;font-size:14.5px}
@@ -42,7 +42,7 @@
 @media (prefers-reduced-motion:reduce){.cobros .cobro{opacity:1;transform:none}}
 
 /* ---------- Banda Kids ---------- */
-.banda-kids{display:flex;align-items:center;gap:16px;padding:20px 24px;text-decoration:none;color:var(--tinta);border-color:color-mix(in srgb,var(--sol) 35%,var(--linea));transition:transform .35s var(--sal),border-color .3s,box-shadow .3s,opacity .9s var(--sal),filter .9s var(--sal)}
+.banda-kids{display:flex;align-items:center;gap:16px;padding:20px 24px;text-decoration:none;color:var(--tinta);transition:transform .35s var(--sal),border-color .3s,box-shadow .3s,opacity .9s var(--sal),filter .9s var(--sal)}
 .banda-kids:hover{border-color:var(--tinta)}
 .banda-kids>span:nth-child(2){flex:1;font-size:16px}
 .banda-kids .boton span{display:inline-block;transition:transform .3s var(--sal)}
@@ -65,7 +65,7 @@
 .ganancia-fila{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-top:12px}
 .ganancia{font-size:clamp(60px,8vw,108px);font-weight:650;letter-spacing:-.02em;line-height:.9;color:var(--butano);font-variant-numeric:tabular-nums;transition:transform .35s var(--rebote)}
 .resultado.sube .ganancia{transform:scale(1.035)}
-.delta{display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;padding:5px 11px;border-radius:var(--r-pil);font-size:13.5px;font-weight:600;background:var(--butano-claro);color:var(--butano);border:1px solid color-mix(in srgb,var(--butano) 30%,transparent)}
+.delta{display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;padding:5px 11px;border-radius:var(--r-pil);font-size:13.5px;font-weight:600;background:var(--butano-claro);color:var(--butano);}
 .delta.pop{animation:deltaPop .5s var(--rebote)}
 @keyframes deltaPop{from{transform:translateY(6px) scale(.85);opacity:.3}}
 #explica{margin-top:14px}
@@ -104,7 +104,7 @@
 /* Requisitos: la marca se dibuja al aparecer */
 .requisitos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:clamp(40px,5vw,64px)}
 .req{display:flex;gap:14px;align-items:flex-start;padding:20px}
-.req .ck{flex:none;width:32px;height:32px;border-radius:50%;background:var(--butano-claro);color:var(--butano);display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--butano) 35%,transparent)}
+.req .ck{flex:none;width:32px;height:32px;border-radius:50%;background:var(--butano-claro);color:var(--butano);display:grid;place-items:center;}
 .req .ck svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .req .ck path{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .6s var(--sal) calc(var(--retraso,0s) + .4s)}
 .req.visto .ck path,.req:not(.aparece) .ck path{stroke-dashoffset:0}
@@ -124,12 +124,12 @@
 .cond>b{display:block;font-size:clamp(26px,3vw,34px);font-weight:650;letter-spacing:-.02em;color:var(--butano);line-height:1;margin-bottom:14px}
 .cond h3{font-size:18px;letter-spacing:-.02em}
 .cond p{margin-top:6px;font-size:15px}
-.fundador-banda{display:flex;align-items:center;gap:18px;padding:20px 22px;margin-top:clamp(28px,4vw,44px);border-color:color-mix(in srgb,var(--sol) 45%,var(--linea-2));background:color-mix(in srgb,var(--sol) 8%,var(--hoja))}
-.fundador-banda .sello-f{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--sol);color:#2A2200}
+.fundador-banda{display:flex;align-items:center;gap:18px;padding:20px 22px;margin-top:clamp(28px,4vw,44px);background:color-mix(in srgb,var(--sol) 16%,var(--hoja))}
+.fundador-banda .sello-f{flex:none;display:grid;place-items:center;font-size:28px;line-height:1;color:var(--sol-t)}
 .fundador-banda>div{flex:1}.fundador-banda p{margin-top:4px;font-size:15px}
 .nota-cond{margin-top:18px;font-size:14px}.nota-cond a{color:var(--butano)}
 @media (max-width:900px){.condiciones{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.condiciones{grid-template-columns:1fr}.fundador-banda{flex-wrap:wrap}.fundador-banda .boton{width:100%;justify-content:center}}
+@media (max-width:560px){.condiciones{grid-template-columns:1fr}.fundador-banda{flex-wrap:wrap;align-items:flex-start}.fundador-banda .boton{width:100%;justify-content:center}}
 @media (max-width:900px){.calc,.requisitos,.cab-profes .envoltura{grid-template-columns:1fr}.cab-lado{margin-top:8px}.cab-lado .cobros{left:0;right:0;justify-items:center}.cobros{justify-items:start;margin-top:8px}}
 @media (max-width:560px){.meses{height:200px}.mes em{display:none}.cab-profes .ctas .boton{flex:1 1 auto}}
 

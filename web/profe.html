@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="gris">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -33,15 +33,13 @@ main{overflow-x:clip}
 @keyframes retratoEntra{from{opacity:0;transform:scale(.85)}}
 @keyframes sello{from{transform:scale(0) rotate(-40deg)}}
 .sellos{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.sellos .etiqueta{padding:5px 11px;font-size:13px;border:1px solid var(--linea);background:color-mix(in srgb,var(--hoja) 80%,transparent)}
-.sellos .etiqueta.ok{border-color:color-mix(in srgb,var(--ok) 30%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
-.sellos .etiqueta.naranja{border-color:color-mix(in srgb,var(--tomate) 30%,transparent)}
+.sellos .etiqueta{padding:5px 11px;font-size:13px;border:0;background:var(--caja)}
 /* Caja del precio a la derecha */
 .caja-precio{min-width:250px;padding:20px;border-radius:var(--r-gran);display:grid;gap:12px}
 .caja-precio .cifra-precio{display:flex;align-items:baseline;gap:8px}
 .caja-precio .cifra-precio b{font-size:46px;font-weight:650;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
 .caja-precio .cifra-precio span{color:var(--tinta-2);font-size:14px}
-.caja-precio .primera-caja{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:var(--r-med);background:color-mix(in srgb,var(--ok) 11%,transparent);border:1px solid color-mix(in srgb,var(--ok) 28%,transparent);font-size:14px;font-weight:650;line-height:1.25}
+.caja-precio .primera-caja{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:var(--r-med);background:var(--papel-2);font-size:14px;font-weight:650;line-height:1.25}
 .caja-precio .primera-caja small{display:block;font-weight:450;color:var(--tinta-2);font-size:12.5px}
 .caja-precio .primera-caja .ico-primera{width:22px;height:22px;margin:0;color:var(--ok)}
 .caja-precio .acciones{display:flex;gap:8px}
@@ -63,7 +61,7 @@ main{overflow-x:clip}
 /* Índice de la ficha: saltos a cada apartado (en el móvil, se desliza de lado) */
 .ficha-indice{display:flex;gap:6px;margin-top:18px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px}
 .ficha-indice::-webkit-scrollbar{display:none}
-.ficha-indice a{flex:none;font-size:14px;font-weight:600;color:var(--tinta-2);text-decoration:none;padding:8px 14px;border-radius:var(--r-pil);border:1px solid var(--linea);transition:color .2s,border-color .2s,background .2s;min-height:38px;display:inline-flex;align-items:center}
+.ficha-indice a{flex:none;font-size:14px;font-weight:600;color:var(--tinta-2);text-decoration:none;padding:8px 14px;border-radius:var(--r-pil);border:1px solid transparent;background:var(--caja);transition:color .2s,border-color .2s,background .2s;min-height:38px;display:inline-flex;align-items:center}
 .ficha-indice a:hover{color:var(--tinta);border-color:var(--linea-2);background:var(--papel-2)}
 .cuerpo-ficha [id]{scroll-margin-top:90px}
 
@@ -132,9 +130,9 @@ main{overflow-x:clip}
 /* Huecos de la semana */
 .espera .pre-cal{box-shadow:0 0 0 1px color-mix(in srgb,var(--butano) 35%,transparent);animation:espera 2.4s ease-in-out infinite}
 @keyframes espera{50%{box-shadow:0 0 0 1px color-mix(in srgb,var(--butano) 70%,transparent)}}
-.sin-huecos{margin-top:8px;padding:16px;border-radius:var(--r-med);background:var(--papel);border:1px solid var(--linea);display:grid;gap:8px}
+.sin-huecos{margin-top:8px;padding:16px;border-radius:var(--r-med);background:var(--papel);border:1px solid transparent;display:grid;gap:8px}
 /* Calendario de la semana, con fecha y hora en cada hueco (el mismo antes y después de abrir las reservas) */
-.pre-cal{margin-top:18px;padding:14px 12px 12px;border:1px solid var(--linea);border-radius:var(--r-med);background:var(--papel)}
+.pre-cal{margin-top:18px;padding:14px 12px 12px;border:1px solid transparent;border-radius:var(--r-med);background:var(--papel)}
 .pre-cal-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-size:14px}
 .pre-cal-cab b{display:flex;align-items:center;gap:7px;font-weight:650}
 .pre-cal-cab span{flex:none;font-size:12px;font-weight:600;color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);padding:3px 9px;border-radius:99px}
@@ -143,19 +141,19 @@ main{overflow-x:clip}
 .pre-dia-cab{display:flex;flex-direction:column;align-items:center;padding:4px 0 6px;line-height:1.1}
 .pre-dia-cab small{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--tinta-2)}
 .pre-dia-cab b{font-size:18px;font-weight:700;letter-spacing:-.02em}
-.pre-h{display:flex;align-items:center;justify-content:center;height:34px;border-radius:9px;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--tinta-2) 70%,transparent);border:1px dashed color-mix(in srgb,var(--linea) 80%,transparent);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--tinta-2) 30%,transparent)}
-button.pre-h.libre{padding:0;cursor:pointer;color:var(--ok);text-decoration:none;border:1px solid color-mix(in srgb,var(--ok) 50%,transparent);background:color-mix(in srgb,var(--ok) 13%,var(--hoja));transition:transform .2s var(--rebote),background .2s,box-shadow .2s}
+.pre-h{display:flex;align-items:center;justify-content:center;height:34px;border-radius:9px;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--tinta-2) 100%,transparent);border:1px dashed color-mix(in srgb,var(--linea) 80%,transparent);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--tinta-2) 30%,transparent)}
+button.pre-h.libre{border:0;padding:0;cursor:pointer;color:var(--ok);text-decoration:none;background:color-mix(in srgb,var(--ok) 13%,var(--hoja));transition:transform .2s var(--rebote),background .2s,box-shadow .2s}
 button.pre-h.libre:hover{background:color-mix(in srgb,var(--ok) 24%,var(--hoja));transform:translateY(-1px)}
 button.pre-h.libre.elegido{background:var(--butano);border-color:var(--butano);color:var(--butano-t);box-shadow:0 0 0 3px color-mix(in srgb,var(--butano) 25%,transparent);animation:hueco .5s var(--rebote)}
 .pre-cal-ley{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:12px;font-size:12px;color:var(--tinta-2)}
 .pre-cal-ley i{width:12px;height:12px;border-radius:4px;flex:none}
-.pre-cal-ley i.l{background:color-mix(in srgb,var(--ok) 13%,var(--hoja));border:1px solid color-mix(in srgb,var(--ok) 50%,transparent)}
+.pre-cal-ley i.l{background:color-mix(in srgb,var(--ok) 13%,var(--hoja));}
 .pre-cal-ley i.o{margin-left:6px;border:1px dashed var(--linea)}
-.pre-elegido{display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.45;background:var(--hoja);border:1px solid color-mix(in srgb,var(--butano) 45%,transparent)}
+.pre-elegido{display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.45;background:var(--papel-2);}
 .pre-elegido .ico-txt{flex:none;margin-top:2px;color:var(--butano)}
 @media (max-width:400px){.pre-cal{padding:12px 8px 10px}.pre-cal-grid{gap:4px}.pre-h{height:32px;font-size:11.5px;border-radius:8px}.pre-dia-cab b{font-size:16px}}
 @keyframes hueco{0%{transform:scale(.7)}60%{transform:scale(1.18)}}
-.desglose{margin:16px 0;font-size:14.5px;padding:14px 16px;border-radius:var(--r-med);background:var(--papel-2);border:1px solid var(--linea)}
+.desglose{margin:16px 0;font-size:14.5px;padding:14px 16px;border-radius:var(--r-med);background:var(--papel-2);border:1px solid transparent}
 .desglose div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;color:var(--tinta-2)}
 .desglose div span:last-child{color:var(--tinta);font-variant-numeric:tabular-nums}
 .desglose .total{font-weight:650;font-size:19px;border-top:1px solid var(--linea);margin-top:6px;padding-top:10px;color:var(--tinta)}
@@ -167,16 +165,15 @@ button.pre-h.libre.elegido{background:var(--butano);border-color:var(--butano);c
 .desglose .cupon-fila input{accent-color:var(--butano);width:16px;height:16px;margin:0}
 .desglose .cupon-fila.apagado,.desglose .cupon-fila.apagado span:last-child{color:var(--tinta-2)}
 #pedir{transition:box-shadow .4s var(--sal),background .2s,transform .25s var(--sal)}
-.reserva.lista #pedir{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 4px color-mix(in srgb,var(--butano) 20%,transparent)}
-.completo-caja{padding:18px;border-radius:var(--r-med);background:var(--papel-2);border:1px solid var(--linea);margin:14px 0 4px}
+.completo-caja{padding:18px;border-radius:var(--r-med);background:var(--papel-2);border:1px solid transparent;margin:14px 0 4px}
 .avisame-ok{font-weight:600;color:var(--ok);animation:entraTxt .5s var(--sal)}
 /* Con cuenta de profe, en lugar de «Pedir clase» (no se piden clases entre profes) */
-.nota-profe-cuenta{margin:4px 0 2px;padding:12px 14px;border-radius:var(--r-peq);background:var(--hoja-2);border:1px solid var(--linea);font-size:14px;line-height:1.45;color:var(--tinta-2)}
+.nota-profe-cuenta{margin:4px 0 2px;padding:12px 14px;border-radius:var(--r-peq);background:var(--caja);border:1px solid transparent;font-size:14px;line-height:1.45;color:var(--tinta-2)}
 .donde{margin-top:14px}
 .donde-t{font-size:13.5px;font-weight:600;margin:0 0 6px}
 .donde-nota{font-size:12.5px;margin-top:6px}
 .donde-online{font-size:14px;display:flex;gap:8px;align-items:center;margin:0}
-.cuando-elegido{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:var(--r-peq);background:var(--hoja-2);border:1px solid var(--linea);font-size:14px;line-height:1.4}
+.cuando-elegido{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:var(--r-peq);background:var(--caja);border:1px solid transparent;font-size:14px;line-height:1.4}
 @keyframes entraTxt{from{opacity:0;transform:translateY(6px)}}
 .enlace-quitar{border:0;background:none;padding:6px 0 0;color:var(--tinta-2);font-size:14px;text-decoration:underline;cursor:pointer}
 .no-publicado{padding:90px 20px;text-align:center;position:relative}
@@ -198,7 +195,7 @@ button.pre-h.libre.elegido{background:var(--butano);border-color:var(--butano);c
 /* Lo que ha comprobado ClasUno: solo lo que se ha comprobado de verdad */
 .comprobado ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
 .comprobado li{position:relative;padding-left:32px;font-size:15px;line-height:1.45}
-.comprobado li::before{content:"";position:absolute;left:0;top:0;width:21px;height:21px;border-radius:50%;background:var(--butano-claro);border:1px solid color-mix(in srgb,var(--butano) 40%,transparent)}
+.comprobado li::before{content:"";position:absolute;left:0;top:0;width:21px;height:21px;border-radius:50%;background:var(--butano-claro);}
 .comprobado li.si::after{content:"";position:absolute;left:7px;top:5px;width:5px;height:9px;border-right:2px solid var(--butano);border-bottom:2px solid var(--butano);transform:rotate(45deg)}
 .comprobado li.no{color:var(--tinta-2)}.comprobado li.no::before{background:transparent;border:1.5px dashed var(--linea-2)}
 .comprobado a{color:var(--butano)}
@@ -207,7 +204,7 @@ button.pre-h.libre.elegido{background:var(--butano);border-color:var(--butano);c
 .despues-t{font-size:13.5px;font-weight:650;margin-bottom:8px}
 .despues ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:d}
 .despues li{counter-increment:d;position:relative;padding-left:28px;font-size:13.5px;line-height:1.45;color:var(--tinta-2)}
-.despues li::before{content:counter(d);position:absolute;left:0;top:0;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--butano-claro);color:var(--butano);border:1px solid color-mix(in srgb,var(--butano) 35%,transparent)}
+.despues li::before{content:counter(d);position:absolute;left:0;top:0;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--butano-claro);color:var(--butano);}
 .despues-pie{font-size:12.5px;margin-top:10px}.despues-pie a{color:var(--butano)}
 /* En el teléfono, los sellos en una tira que se desliza: el precio y el botón salen antes */
 @media (max-width:560px){
