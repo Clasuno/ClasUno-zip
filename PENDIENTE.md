@@ -47,6 +47,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 ### Estética nueva v7 (22-dic-2026)
 - [x] Toda la web y la app con el estilo nuevo (reglas en `DISENO.md`). Probado en local a 375, 390 y 1440 px, en claro y en oscuro, con datos de ejemplo.
 - [x] Recuadros rehechos (22-dic-2026, segunda vuelta): sin raya ni tinte verde, iconos sueltos, pantallas de trabajo en gris con tarjetas blancas. Reglas en `DISENO.md`, «Recuadros sin raya».
+- [x] Los iPhone de la portada y de «Dar clases» rehechos por dentro (barrio en relieve y acciones completas), cierre de la portada con el barrio, Inicio de la app con anillo del plan y días hasta el examen, ingresos del profe en grande y recuadro de cámara en deberes (23-dic-2026). Detalle en `DISENO.md`.
 - [x] Mucho menos texto en toda la web y la app: título, dibujo o cifra y una línea como mucho; las explicaciones largas, en Ayuda, en «Cómo se paga» o al pulsar (23-dic-2026). Regla en `DISENO.md` → «Poco texto».
 - [x] iPhone de la portada nuevo, con cinco pantallas que se pueden pulsar, y repaso de portada, Kids, grupos, buscador, deberes y panel (23-dic-2026).
 - [ ] Verlo en un iPhone y un Android de verdad y en clasuno.com cuando Bruno publique en Netlify.

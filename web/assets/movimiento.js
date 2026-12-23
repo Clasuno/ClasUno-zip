@@ -64,11 +64,14 @@
         if (n >= 0) { m.setAttribute('data-parado', ''); mostrar(n); } else if (pes < 0) m.toggleAttribute('data-parado');
       });
       m.addEventListener('ir', e => { m.setAttribute('data-parado', ''); mostrar(e.detail); });
+      // Cada pantalla dura lo suyo (data-dura); si no lo dice, data-pasa. El reloj vuelve a empezar al cambiar de pantalla
+      let desde = Date.now(); m.addEventListener('pantalla', () => { desde = Date.now(); });
       setInterval(() => {
         // Quieto si no se ve, si la pestaña está escondida, si está parado o mientras el ratón o el foco están encima (para poder leerlo)
-        if (!m.dataset.seVe || document.hidden || m.hasAttribute('data-parado') || m.matches(':hover, :focus-within')) return;
-        mostrar((i + 1) % vs.length);
-      }, +m.dataset.pasa || 4200);
+        if (!m.dataset.seVe || document.hidden) { desde = Date.now(); return; }
+        if (m.hasAttribute('data-parado') || m.matches(':hover, :focus-within')) return;
+        if (Date.now() - desde >= (+vs[i].dataset.dura || +m.dataset.pasa || 4200)) mostrar((i + 1) % vs.length);
+      }, 250);
     });
   }
 

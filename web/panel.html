@@ -855,10 +855,14 @@ button.fila-ev-abrir:hover,a.fila-ev-abrir:hover{background:color-mix(in srgb,va
 .ini-lista{list-style:none;margin:0;padding:4px 20px;border-radius:var(--r);background:var(--caja)}
 .ini-lista li{padding:10px 0;border-bottom:1px solid var(--linea);font-size:15px;line-height:1.4}
 .ini-lista li:last-child{border-bottom:0}
-.ini-datos{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ini-datos div{display:grid;gap:2px;padding:12px 14px;border-radius:var(--r);background:var(--caja);font-size:13.5px}
+.ini-datos{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ini-datos div{display:grid;gap:4px;align-content:space-between;padding:12px 14px;border-radius:var(--r);background:var(--caja);font-size:13.5px}
 .ini-datos dt{color:var(--tinta-2)}
 .ini-datos dd{margin:0;font-weight:650;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--tinta)}
+/* Lo que te llega este mes, en grande */
+.ini-datos div:first-child{grid-column:1/-1;padding:18px 20px;background:var(--bloque)}
+.ini-datos div:first-child dt{color:rgba(255,255,255,.88);font-size:15px}
+.ini-datos div:first-child dd{font-family:var(--serif);font-size:48px;font-weight:700;line-height:1;color:#fff}
 .ini-perfil{font-size:14.5px;color:var(--tinta-2)}
 @container vista (max-width:760px){.ini-cols{grid-template-columns:1fr;gap:34px}
   /* En una sola columna se mantiene el orden de siempre: agenda, preparar la apertura y luego lo del día a día */
@@ -958,6 +962,25 @@ button.fila-ev-abrir:hover,a.fila-ev-abrir:hover{background:color-mix(in srgb,va
 @container vista (max-width:860px){.inicio-f,.cal-p{grid-template-columns:1fr}}
 @media (max-width:760px){.semana{grid-template-columns:1fr;gap:6px}.dia-sem{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px 10px}.dia-sem p{width:64px;flex:none}.dia-sem .ev{flex:1;min-width:140px}.hero-clase{flex-direction:column;align-items:flex-start;padding:22px}}
 
+/* El plan y el examen, en dos dibujos (como en el iPhone de la portada) */
+.duo-app{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:12px;grid-auto-flow:column}
+.duo-c{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:14px;min-height:176px;padding:16px;border:1px solid transparent;text-align:left;color:var(--tinta);cursor:pointer;font:inherit;transition:transform .35s var(--sal)}
+.duo-c:active{transform:scale(.97)}
+.duo-c>span:first-child{font-size:14.5px;font-weight:600;color:var(--tinta-2)}
+.duo-anillo{position:relative;align-self:center;width:112px;height:112px}
+.duo-anillo svg{width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:9;stroke-linecap:round}
+.duo-anillo circle{stroke:color-mix(in srgb,var(--butano) 16%,var(--hoja))}
+.duo-anillo .va{stroke:var(--butano);stroke-dasharray:var(--v) 100}
+.vista.recien .duo-anillo .va{animation:duoAnillo 1.2s .3s var(--sal) backwards}
+@keyframes duoAnillo{from{stroke-dasharray:0 100}}
+.duo-anillo span{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;line-height:1}
+.duo-anillo b{font-family:var(--serif);font-size:38px;font-weight:700;line-height:.95}.duo-anillo small{font-size:13px;color:var(--tinta-2)}
+.duo-dias{font-family:var(--serif);font-size:72px;font-weight:700;line-height:.8;letter-spacing:-.02em}
+.duo-dias small{margin-left:6px;font-family:var(--f);font-size:16px;font-weight:500;letter-spacing:0;color:var(--tinta-2)}
+.duo-puntos{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:100%;max-width:190px}
+.duo-puntos i{aspect-ratio:1;max-width:16px;border-radius:50%;background:color-mix(in srgb,var(--butano) 18%,var(--hoja))}.duo-puntos .q{background:var(--butano)}
+@media (prefers-reduced-motion:reduce){.duo-anillo .va{animation:none!important}}
+
 /* ---------- Inicio en el móvil, como una app (21-dic-2026) ----------
    Sin colores nuevos: arriba la próxima clase como un widget y los cuatro accesos en fila con icono; «Hoy» y «Los próximos 7 días»
    en una sola caja con filas separadas por una línea (como los ajustes del iPhone); los profes, en círculos que se deslizan; títulos más cortos. */
@@ -1029,6 +1052,7 @@ button.fila-ev-abrir:hover,a.fila-ev-abrir:hover{background:color-mix(in srgb,va
   .ini-datos{gap:10px}
   .ini-datos div{padding:14px 16px}
   .ini-datos dd{font-size:24px}
+  .ini-datos div:first-child dd{font-size:52px}
 }
 
 /* ---------- Asistente (seguimiento) ---------- */
@@ -2484,8 +2508,15 @@ D.listo.then(async () => {
           <li><span><b>Guarda profes con ♡</b> · <a href="buscar.html">Buscar profe</a></span></li>
           <li><span><b>Pásaselo a otra familia</b> · <button type="button" class="ag-accion" data-compartir-lz="familia">Invitar</button></span></li></ul>
       </section>` : '';
+    // El próximo examen, en dos dibujos: el anillo del plan (ratos hechos) y los días que faltan
+    const exP = examenesFuturos()[0], planP = exP && planDe(exP), hechasP = exP && ajPlan(exP).hechas || {};
+    const totP = planP ? planP.resumen.sesiones : 0, okP = planP ? planP.resumen.ids.filter(id => hechasP[id]).length : 0, faltan = exP ? diasHasta(exP.fecha) : 0;
+    const duo = exP ? `<div class="duo-app">${totP ? `<button type="button" class="hoja duo-c" data-ir="plan" aria-label="Plan de estudio: ${okP} de ${totP} ratos hechos"><span>Plan de estudio</span>
+        <span class="duo-anillo"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34"/>${okP ? `<circle class="va" pathLength="100" cx="40" cy="40" r="34" style="--v:${Math.round(okP / totP * 100)}"/>` : ''}</svg><span><b>${okP}</b><small>de ${totP}</small></span></span></button>` : ''}
+      <button type="button" class="hoja duo-c" data-ir="plan" aria-label="Examen de ${U.esc(asigNom(exP.asignatura))}: ${faltan === 0 ? 'es hoy' : faltan === 1 ? 'mañana' : 'en ' + faltan + ' días'}"><span>Examen de ${U.esc(asigNom(exP.asignatura))}</span>
+        <b class="duo-dias">${faltan === 0 ? 'Hoy' : faltan}${faltan ? `<small>${faltan === 1 ? 'día' : 'días'}</small>` : ''}</b>${faltan && faltan <= 14 ? `<span class="duo-puntos" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i${i < 14 - faltan ? '' : ' class="q"'}></i>`).join('')}</span>` : ''}</button></div>` : '';
     // En el móvil, como en una app: arriba la próxima clase y los cuatro accesos; en el ordenador, como estaba
-    const arriba = `<div class="inicio-f">${hero}<div class="accesos">${accesos}</div></div>`, movil = matchMedia('(max-width:760px)').matches;
+    const arriba = `<div class="inicio-f">${hero}<div class="accesos">${accesos}</div>${duo}</div>`, movil = matchMedia('(max-width:760px)').matches;
     return `${cabApp()}<h1>Hola, ${U.esc(s.nombre)}.</h1>${movil ? arriba : ''}${bloquePropuestas()}${antes}${bloqueHoy()}${bloqueExamenes()}
       <div class="hoja aviso-ia" ${REAL ? 'hidden' : ''}><div><b><span class="punto-ia"></span>${U.esc(hijo.nombre)} repite el mismo fallo en dos clases seguidas</b><p>Los signos al despejar, en Matemáticas.</p></div>
         <button class="boton peq" type="button" data-pregunta="¿Qué le cuesta más a ${U.esc(hijo.nombre)}?">Ver detalles</button></div>

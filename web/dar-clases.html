@@ -21,8 +21,41 @@
 <style>
 /* ---------- Cabecera: bloque verde, el iPhone con el panel de la profe y, delante, un aviso ---------- */
 .cab-lado{position:relative;isolation:isolate;display:grid;justify-items:center}
-.cab-lado .iphone{--w:clamp(226px,18vw,262px)}
-.cab-lado .cobros{position:absolute;left:-10%;right:-4%;bottom:12%;z-index:2}
+.cab-lado .iphone{--w:clamp(250px,21.5vw,308px)}
+/* Las tres pantallas del profe: lo ganado, una solicitud del barrio que se acepta y la nota de voz */
+.ip-gana{padding:1.4em 1.4em 1.2em;border-radius:2em;background:var(--bloque);color:#fff}
+.ip-gana small{font-size:1.15em;color:rgba(255,255,255,.88)}
+.ip-gana>b{display:block;font-family:var(--serif);font-size:4.6em;font-weight:700;letter-spacing:-.03em;line-height:1}
+.ip-gana .ip-barras{height:8.4em;gap:.6em;margin-top:1.2em}
+.ip-gana .ip-barras i{border-radius:.5em;background:rgba(255,255,255,.26)}.ip-gana .ip-barras i:last-child{background:#fff}
+.ip-pide .ip-barrio{top:-7em}
+.ip-solic{position:absolute;left:0;right:0;bottom:0;display:grid;gap:1.1em;padding:1.6em 1.4em 7em;border-radius:2.4em 2.4em 0 0;background:var(--hoja);overflow:hidden}
+.ip-vista.activa .ip-solic{animation:ipHojaSube .7s 1.4s cubic-bezier(.2,.9,.25,1) backwards}
+.ip-quien2{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1em}
+.ip-quien2 .ip-ava{width:3.6em;height:3.6em;font-size:1.3em}
+.ip-quien2 b{display:block;font-family:var(--serif);font-size:1.9em;font-weight:700;line-height:1.1}.ip-quien2 small{font-size:1.1em;color:var(--tinta-2)}
+.ip-quien2 strong{text-align:right;font-family:var(--serif);font-size:2em;line-height:1}.ip-quien2 strong small{display:block;font-family:var(--f);font-size:.5em;font-weight:400;margin-top:.2em}
+.ip-solic .ip-vale{margin:0}
+.ip-dos{display:grid;grid-template-columns:1fr 1.3fr;gap:.8em;text-align:center}
+.ip-dos i{padding:.95em 0;border-radius:1.1em;background:var(--ip-dentro);font-style:normal;font-weight:650;font-size:1.2em}
+.ip-dos .ip-boton{margin:0;background:var(--butano)}
+.ip-solic .ip-dedo{top:auto;bottom:7.6em;right:7em}
+.ip-si{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:1em;padding-bottom:5.4em;background:var(--hoja)}
+.ip-si p{margin:0;font-family:var(--serif);font-size:2.4em;font-weight:700;letter-spacing:-.02em}
+.ip-vista.activa .ip-si{animation:ipAparece .3s 3.75s ease backwards}
+@keyframes ipAparece{from{opacity:0}}
+.ip-grabar{align-items:center;gap:.4em;padding-top:8em;text-align:center}
+.ip-grabar .ip-ava.grande{width:4.4em;height:4.4em;font-size:1.9em;margin:0 0 .5em}
+.ip-grabar .ip-nombre{font-size:2.3em;line-height:1.1}
+.ip-onda-gran{position:relative;width:100%;height:9em;margin-top:2.4em}
+.ip-onda-gran svg{position:absolute;inset:0;width:100%;height:100%;stroke:color-mix(in srgb,var(--tinta) 16%,transparent);stroke-width:2.4}
+.ip-onda-gran i{position:absolute;inset:0}.ip-onda-gran i svg{stroke:var(--butano)}
+.ip-vista.activa .ip-onda-gran i{animation:ipSuena 4.2s .5s linear backwards}
+.ip-crono{margin:.6em 0 0;font-size:1.5em;font-weight:600;font-variant-numeric:tabular-nums}
+.ip-micro{display:grid;place-items:center;width:6.6em;height:6.6em;margin-top:auto;border-radius:50%;background:var(--butano);color:#fff;box-shadow:0 0 0 .8em color-mix(in srgb,var(--butano) 16%,transparent)}
+:root[data-theme="dark"] .ip-micro{color:var(--butano-t)}
+.ip-micro svg{width:3em;height:3em;fill:none;stroke:currentColor;stroke-width:1.8}
+.cab-lado .cobros{width:min(320px,100%);margin-top:18px;z-index:2}
 .cab-profes .envoltura{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:48px;align-items:center}
 .cab-profes h1{max-width:11ch}
 .cab-profes .entra{max-width:560px}
@@ -152,12 +185,18 @@
         <p class="ctas aparece" style="--retraso:.45s"><a class="boton" href="alta-profe.html">Crear mi perfil</a><a class="boton sec" href="#calculadora">¿Cuánto ganaría?</a></p>
       </div>
       <div class="cab-lado">
-        <div class="iphone ip-llega" role="img" aria-label="Panel de una profe en la app de ClasUno: lo que ha ganado este mes y sus próximas clases"><div class="ip-pantalla"><div class="ip-estado"><b>9:41</b><span><svg viewBox="0 0 18 12"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.7 9.1a3.3 3.3 0 0 1 4.6 0zM3.6 7a6.3 6.3 0 0 1 8.8 0l1.4-1.4a8.3 8.3 0 0 0-11.6 0zM.8 4.2a10.3 10.3 0 0 1 14.4 0L16 3.4a11.5 11.5 0 0 0-16 0z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="18" height="8" rx="1.8"/><path d="M25 4.2v3.6c.8-.3 1.3-1 1.3-1.8s-.5-1.5-1.3-1.8z" opacity=".5"/></svg></span></div><i class="ip-isla"></i>
-          <div class="ip-vista activa"><p class="ip-pre">Hola, Laura</p><p class="ip-titulo">Tus clases</p>
-            <div class="ip-cifra"><small>Ganado este mes</small><b data-contar="412" data-sufijo=" €" data-duracion="2200">412 €</b><em>+18 € hoy</em><div class="ip-barras"><i style="--h:38%"></i><i style="--h:52%"></i><i style="--h:44%"></i><i style="--h:70%"></i><i style="--h:62%"></i><i style="--h:100%"></i></div></div>
+        <div class="iphone ip-llega" data-pasa="5200" role="img" aria-label="Ejemplo de la app de una profe: lo que ha ganado este mes y sus próximas clases, una solicitud de una familia del barrio que acepta y la nota de voz con la que cuenta la clase"><div class="ip-pantalla"><div class="ip-estado"><b>9:41</b><span><svg viewBox="0 0 18 12"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.7 9.1a3.3 3.3 0 0 1 4.6 0zM3.6 7a6.3 6.3 0 0 1 8.8 0l1.4-1.4a8.3 8.3 0 0 0-11.6 0zM.8 4.2a10.3 10.3 0 0 1 14.4 0L16 3.4a11.5 11.5 0 0 0-16 0z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="18" height="8" rx="1.8"/><path d="M25 4.2v3.6c.8-.3 1.3-1 1.3-1.8s-.5-1.5-1.3-1.8z" opacity=".5"/></svg></span></div><i class="ip-isla"></i>
+          <div class="ip-vista activa" data-pestana="0" data-dura="5200"><p class="ip-pre">Hola, Laura</p>
+            <div class="ip-gana"><small>Ganado este mes</small><b data-contar="412" data-sufijo=" €" data-duracion="2200">412 €</b><div class="ip-barras"><i style="--h:38%"></i><i style="--h:52%"></i><i style="--h:44%"></i><i style="--h:70%"></i><i style="--h:62%"></i><i style="--h:100%"></i></div></div>
             <p class="ip-seccion">Próximas clases</p>
-            <div class="ip-lista"><div class="ip-fila"><i class="ip-ava">LU</i><span>Lucas · Matemáticas<small>Hoy, 17:00 · en su casa</small></span><em>18 €</em></div><div class="ip-fila"><i class="ip-ava" style="--a:#3D5FA8">G3</i><span>Grupo de 3 · Física<small>Mañana, 18:30 · online</small></span><em>31 €</em></div></div></div>
-          <div class="ip-barra"><span class="on"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>Inicio</span><span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Buscar</span><span><svg viewBox="0 0 24 24"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5z"/></svg>Mensajes</span><span><svg viewBox="0 0 24 24"><path d="M3.5 12.5l3 3 5.5-6.5"/><path d="M12.5 20.5l.7-3 6.4-6.4a1.7 1.7 0 0 1 2.4 2.4l-6.4 6.4z"/></svg>Deberes</span><span><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg>Más</span></div><i class="ip-raya"></i></div></div>
+            <div class="ip-lista"><div class="ip-fila"><i class="ip-ava">LU</i><span>Lucas · Matemáticas<small>Hoy, 17:00 · en su casa</small></span><em>18 €</em></div><div class="ip-fila"><i class="ip-ava" style="--a:#3D5FA8">G3</i><span>Grupo de 3 · Física<small>Mañana, 18:30 · online</small></span><em>31 €</em></div><div class="ip-fila"><i class="ip-ava" style="--a:#B4581A">NO</i><span>Nora · Matemáticas<small>Sábado, 11:00 · en su casa</small></span><em>18 €</em></div></div></div>
+          <div class="ip-vista ip-buscar ip-pide" data-pestana="3" data-dura="6200">
+            <div class="ip-barrio"><i class="ip-ciudad barrio3d"></i><svg viewBox="0 0 300 560"><circle class="aqui" cx="142" cy="249" r="6.5"/></svg><span class="ip-pin sel" style="left:62%;top:42%;--d:.9s"><i class="ip-ava" style="--a:#6B4FA0">IK</i>A 600 m</span></div>
+            <div class="ip-solic"><div class="ip-quien2"><i class="ip-ava" style="--a:#6B4FA0">IK</i><div><b>Iker</b><small>Matemáticas · 3º ESO</small></div><strong>18 €<small>la hora</small></strong></div><div class="ip-vale"><span class="ip-hojita"><small>JUE</small><b>14</b><small>ENE</small></span><span><b>17:00</b><small>en su casa · 1 hora</small></span></div><div class="ip-dos"><i>Otra hora</i><i class="ip-boton">Aceptar</i></div><i class="ip-dedo"></i>
+              <div class="ip-si"><i class="ip-gran-ok"><svg viewBox="0 0 24 24"><path pathLength="1" d="m6 12.5 4 4L18 8"/></svg></i><p>Clase aceptada</p></div></div></div>
+          <div class="ip-vista ip-grabar" data-pestana="1" data-dura="5600"><i class="ip-ava grande">LU</i><p class="ip-nombre">¿Qué tal con Lucas?</p><p class="ip-sub">Cuéntalo en voz alta</p>
+            <div class="ip-onda-gran"><svg viewBox="0 0 128 24" preserveAspectRatio="none"><path d="M2 9.5v5M6 7.5v9M10 5v14M14 8v8M18 3v18M22 6.5v11M26 2v20M30 5.5v13M34 8.5v7M38 4v16M42 1.5v21M46 6v12M50 3.5v17M54 7.5v9M58 2.5v19M62 5v14M66 9v6M70 4.5v15M74 1v22M78 6.5v11M82 8v8M86 3.5v17M90 5.5v13M94 2v20M98 7v10M102 4.5v15M106 8.5v7M110 6v12M114 3v18M118 7.5v9M122 5v14M126 9v6"/></svg><i><svg viewBox="0 0 128 24" preserveAspectRatio="none"><path d="M2 9.5v5M6 7.5v9M10 5v14M14 8v8M18 3v18M22 6.5v11M26 2v20M30 5.5v13M34 8.5v7M38 4v16M42 1.5v21M46 6v12M50 3.5v17M54 7.5v9M58 2.5v19M62 5v14M66 9v6M70 4.5v15M74 1v22M78 6.5v11M82 8v8M86 3.5v17M90 5.5v13M94 2v20M98 7v10M102 4.5v15M106 8.5v7M110 6v12M114 3v18M118 7.5v9M122 5v14M126 9v6"/></svg></i></div><p class="ip-crono">0:28</p><span class="ip-micro"><svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></span></div>
+          <div class="ip-barra"><span class="on"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>Inicio</span><span><svg viewBox="0 0 24 24"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5z"/></svg>Mensajes</span><span><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendario</span><span><svg viewBox="0 0 24 24"><path d="M4 13.5 6.5 5h11L20 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 13.5h4.5l1.5 2.5h4l1.5-2.5H20"/></svg>Solicitudes</span><span><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg>Más</span></div><i class="ip-raya"></i></div></div>
       <div class="cobros caja-clara" aria-hidden="true">
         <div class="cobro ultimo"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Con Marta ya pagas el 10 %</b><small>Lleváis 6 clases juntos</small></div><strong>−5 pts</strong></div>
         </div>
