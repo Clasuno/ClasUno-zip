@@ -24,12 +24,16 @@
 .lz-hero h1{max-width:12.5ch}
 .lz-hero .lz-sub{margin:26px auto 0;max-width:620px;font-size:clamp(17px,1.9vw,20px)}
 .lz-hero .lz-cuenta{justify-content:center;margin-top:46px}
+/* Cada cifra, centrada en su columna: así la cuenta entera queda en el eje de la página */
+.lz-hero .lz-flip>div,.lz-hero .lz-flip>div:first-child{flex:0 0 clamp(118px,11vw,150px);padding:0;text-align:center}
+.lz-hero .lz-flip>div>b{justify-content:center}
 .lz-hero .lz-ctas{justify-content:center;margin-top:38px}
 .lz-hero .lz-cifras{justify-content:center;gap:clamp(24px,5vw,56px);margin-top:44px}
 .lz-hero .cifra-lz{--cifra-tam:clamp(34px,4vw,48px)}
 .lz-hero .cifra-lz span{font-variant-numeric:tabular-nums;font-size:12px}
 .bajar{display:inline-grid;place-items:center;margin-top:52px;width:34px;height:52px;border-radius:var(--r-pil);border:1px solid currentColor;color:var(--tinta-2);text-decoration:none}
 .bajar i{width:4px;height:9px;border-radius:var(--r-peq);background:currentColor;animation:bajar 1.8s var(--suave) infinite}
+@media (max-width:760px),(pointer:coarse){.bajar{display:none}}
 @keyframes bajar{0%{transform:translateY(-8px);opacity:0}40%{opacity:1}100%{transform:translateY(10px);opacity:0}}
 
 /* ---------- Secciones ---------- */
@@ -58,15 +62,29 @@
   .lz-nodo{top:22px;left:-40px}
 }
 
-/* ---------- Dos caminos ---------- */
-.lz-dos{gap:18px!important}
-.lz-camino{overflow:hidden}
-.lz-camino h2{font-size:var(--t-bloque)!important;letter-spacing:-.02em!important;margin:16px 0 12px!important}
-.lz-camino>*{position:relative;z-index:1}
-.lz-camino h3{font-variant-numeric:tabular-nums;font-size:12px!important;font-weight:500;color:var(--tinta-2);margin:30px 0 14px!important}
-.lz-ventajas li{display:flex;gap:12px;align-items:flex-start;line-height:1.5}
-.lz-ventajas li::before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;background:var(--butano) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat}
-:root:not([data-theme="dark"]) .lz-ventajas li::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E")}
+/* ---------- Dos caminos: título, tres cosas con su dibujo y un botón; lo demás, en «Paso a paso» ---------- */
+.lz-dos{gap:20px!important;align-items:stretch}
+.lz-dos:has(details[open]){align-items:start}
+.lz-camino{display:flex;flex-direction:column;padding:clamp(24px,3.2vw,44px);padding-bottom:18px;scroll-margin-top:88px}
+.lz-camino h2{font-size:clamp(30px,2.8vw,40px)!important;letter-spacing:-.025em!important;line-height:1.04;margin:0 0 10px!important;text-wrap:balance}
+.lz-camino>.suave{font-size:17px}
+.lz-camino h3{font-size:16px!important;font-weight:650;margin:26px 0 14px!important}
+.lz-camino h3:first-child{margin-top:0!important}
+.lz-ventajas{margin-top:clamp(20px,2.4vw,30px)}
+.lz-ventajas li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:18px;align-items:center;padding:18px 0;line-height:1.3}
+.lz-ventajas .ico-g{width:44px;height:44px}
+.lz-ventajas b{display:block;font-size:clamp(19px,1.7vw,23px);font-weight:650;letter-spacing:-.02em;line-height:1.2}
+.lz-ventajas small{display:block;margin-top:3px;font-size:15.5px;color:var(--tinta-2)}
+.lz-camino>.boton{width:100%;margin-top:14px;padding:16px 20px;font-size:17px}
+.lz-pasos{margin-top:10px;interpolate-size:allow-keywords}
+.lz-pasos summary{display:flex;justify-content:center;align-items:center;gap:8px;padding:12px;list-style:none;cursor:pointer;font-weight:600;color:var(--tinta-2);transition:color .2s}
+.lz-pasos summary:hover{color:var(--tinta)}
+.lz-pasos summary::-webkit-details-marker{display:none}
+.lz-pasos summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .25s var(--sal)}
+.lz-pasos[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.lz-pasos::details-content{height:0;overflow:clip;transition:height .35s var(--sal),content-visibility .35s allow-discrete}
+.lz-pasos[open]::details-content{height:auto}
+.lz-pasos-dentro{padding-top:18px;border-top:1px solid var(--linea)}
 .lz-check{gap:16px!important}
 .lz-check li{padding-left:44px!important}
 .lz-check li::before{font-variant-numeric:tabular-nums;font-weight:500!important;font-size:13px!important;border:1px solid var(--linea-2);background:var(--hoja-2)!important;color:var(--tinta);border-radius:50%!important;width:30px!important;height:30px!important;transition:background .3s,color .3s,border-color .3s}
@@ -74,7 +92,8 @@
 .lz-check li:hover::before{background:var(--butano)!important;border-color:var(--butano);color:var(--butano-t)}
 .lz-check a,.enlace-lz{color:var(--butano);font-weight:600;text-underline-offset:3px}
 
-/* ---------- Preguntas: se abren con suavidad ---------- */
+/* ---------- Preguntas: el título a un lado y la lista al otro; se abren con suavidad ---------- */
+@media (min-width:981px){.lz-preg{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(32px,5vw,72px);align-items:start}.lz-preg .cab-sec{margin:0;position:sticky;top:104px}.lz-preg .lz-faq{max-width:none}}
 .lz-faq details{interpolate-size:allow-keywords;transition:border-color .3s,background .3s}
 .lz-faq details:hover{border-color:var(--linea-2)}
 .lz-faq details[open]{border-color:color-mix(in srgb,var(--butano) 35%,var(--linea-2));background:var(--hoja)}
@@ -87,16 +106,22 @@
 .lz-faq a{color:var(--butano)}
 
 /* ---------- Invitar ---------- */
-.lz-invita{position:relative;overflow:hidden;isolation:isolate;padding:clamp(32px,5vw,64px)!important}
-.lz-invita h2{font-size:var(--t-bloque)!important;letter-spacing:-.02em!important;max-width:16ch}
-@media (max-width:560px){.lz-hero .lz-ctas .boton{width:100%}.lz-acc-cam .boton{flex:1 1 auto}}
+.lz-invita{position:relative;overflow:hidden;isolation:isolate;display:grid;justify-items:start;align-content:center;gap:28px;min-height:400px;padding:clamp(28px,5vw,64px)!important;padding-right:calc(38% + clamp(28px,4vw,56px))!important}
+.lz-invita h2{font-size:clamp(34px,4.2vw,58px)!important;letter-spacing:-.025em!important;line-height:1.04;max-width:14ch;text-wrap:balance}
+/* El barrio en relieve, como en el cierre de la portada */
+.lz-mapa{position:absolute;inset:0 0 0 auto;width:38%;background-size:125%;background-position:50% 40%}
+.lz-pin{position:absolute;transform:translate(-50%,-50%);padding:6px 11px;border-radius:99px;background:var(--hoja);color:var(--tinta);font-size:14px;font-weight:700;white-space:nowrap}
+.lz-pin.on{background:var(--tinta);color:var(--papel)}
+@media (max-width:980px){.lz-invita{min-height:0;padding:calc(210px + 28px) clamp(22px,4vw,48px) clamp(24px,4vw,40px)!important}.lz-mapa{inset:0 0 auto;width:auto;height:210px;background-position:50% 44%}}
+@media (max-width:560px){.lz-hero .lz-cuenta{margin-top:34px}.lz-hero .lz-flip>div,.lz-hero .lz-flip>div:first-child{flex:1 1 0}.lz-hero .lz-ctas{margin-top:32px}.lz-hero .lz-ctas .boton{width:100%}.lz-hero .lz-sub{text-wrap:balance}
+  .lz-camino{padding:26px 20px 14px}.lz-ventajas li{grid-template-columns:38px minmax(0,1fr);gap:14px;padding:15px 0}.lz-ventajas .ico-g{width:38px;height:38px}
+  .lz-invita .lz-acc-cam{width:100%}.lz-acc-cam .boton{flex:1 1 100%}}
 </style>
 </head>
 <body>
 <main class="lz-pagina">
   <section class="cab-pagina bloque-verde centrada lz-hero">
     <div class="envoltura">
-      <p class="pildora"><span class="punto-vivo" aria-hidden="true"></span><span id="kicker">Lanzamiento</span></p>
       <h1 id="titular">Abrimos pronto<i class="punto-h1" aria-hidden="true"></i></h1>
       <p class="lz-sub aparece" style="--retraso:.35s">Clases particulares en tu barrio, en toda España.</p>
       <div class="lz-cuenta" data-cuenta-atras aria-label="Tiempo que falta para abrir"></div>
@@ -119,47 +144,54 @@
 
   <section class="envoltura lz-seccion lz-dos" data-escalonado="140">
     <article class="hoja lz-camino" id="profes">
-      <p class="pildora"><span class="punto-vivo" aria-hidden="true"></span>Para profes</p>
-      <h2>Entra antes y sé profe fundador.</h2>
+      <h2>Sé profe fundador.</h2>
       <p class="suave">Si estás publicado el día que abramos:</p>
-      <ul class="lz-ventajas" data-escalonado="80">
-        <li><span><b>5&#8239;% de comisión</b> hasta el <span data-fin-fundador>30 de junio</span>.</span></li>
-        <li><span><b>Sello «Fundador»</b> en tu ficha.</span></li>
-        <li><span><b>Sales primero</b> en tu barrio.</span></li>
+      <ul class="lz-ventajas">
+        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.2" cy="7.2" r="3"/><circle cx="16.8" cy="16.8" r="3"/><path d="M18.5 5.5l-13 13"/></svg><span><b>5&#8239;% de comisión</b><small>Hasta el <span data-fin-fundador>30 de junio</span></small></span></li>
+        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.2" r="6.2"/><path d="m8.2 14.2-1.5 7 5.3-2.8 5.3 2.8-1.5-7"/><path d="m9.4 9.4 1.8 1.8 3.4-3.6"/></svg><span><b>Sello «Fundador»</b><small>En tu ficha</small></span></li>
+        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c4.5-4.8 6.8-8.3 6.8-11.2a6.8 6.8 0 0 0-13.6 0C5.2 12.7 7.5 16.2 12 21z"/><path d="m10.6 8.2 1.7-1.1v5.6"/></svg><span><b>Sales primero</b><small>En tu barrio</small></span></li>
       </ul>
-      <h3>Lo que tienes que hacer</h3>
-      <ol class="lz-check" data-escalonado="70">
-        <li><b>Crea tu perfil</b> en 5 minutos. <a href="alta-profe.html">Crear perfil</a></li>
-        <li><b>Videollamada</b> de 15 minutos.</li>
-        <li><b>Certificado de delitos sexuales</b>, gratis en la <a href="https://sede.mjusticia.gob.es/" target="_blank" rel="noopener">sede de Justicia</a>. Mándalo con tu título a <a href="mailto:gestion@clasuno.com">gestion@clasuno.com</a>.</li>
-        <li><b>Deja tu ficha al 100 %</b> en <a href="panel.html?rol=profe">Mi panel</a>.</li>
-        <li><b>Invita a otro profe</b>.</li>
-      </ol>
-      <p class="lz-acc-cam"><a class="boton" href="alta-profe.html">Crear mi perfil de profe</a><a class="boton sec" href="kids.html#jovenes">Con 18 años y la ESO: Kids</a></p>
+      <a class="boton" href="alta-profe.html">Crear mi perfil de profe</a>
+      <details class="lz-pasos"><summary>Paso a paso</summary><div class="lz-pasos-dentro">
+        <ol class="lz-check">
+          <li><b>Crea tu perfil</b> en 5 minutos. <a href="alta-profe.html">Crear perfil</a></li>
+          <li><b>Videollamada</b> de 15 minutos.</li>
+          <li><b>Certificado de delitos sexuales</b>, gratis en la <a href="https://sede.mjusticia.gob.es/" target="_blank" rel="noopener">sede de Justicia</a>. Mándalo con tu título a <a href="mailto:gestion@clasuno.com">gestion@clasuno.com</a>.</li>
+          <li><b>Deja tu ficha al 100 %</b> en <a href="panel.html?rol=profe">Mi panel</a>.</li>
+          <li><b>Invita a otro profe</b>.</li>
+        </ol>
+        <p class="suave" style="margin:20px 0 14px">¿18 años y la ESO? <a class="enlace-lz" href="kids.html#jovenes">Da clases en Kids</a></p>
+      </div></details>
     </article>
 
     <article class="hoja lz-camino" id="familias">
-      <p class="pildora">Para familias y alumnos</p>
-      <h2>Apúntate y reserva antes que nadie.</h2>
-      <p class="suave">Tener cuenta es gratis.</p>
-      <h3>Ahora</h3>
-      <ol class="lz-check" data-escalonado="70">
-        <li><b>Apúntate a la lista</b>. <button type="button" class="enlace-lz" data-apuntarme data-origen="lanzamiento · familias">Apuntarme</button></li>
-        <li><b>Crea tu cuenta</b>. <a href="entrar.html?alta=familia">Crear cuenta</a></li>
-        <li><b>Usa ya</b> el <a href="deberes.html">corrector de deberes</a>.</li>
-        <li><b>Guarda con ♡</b> los que te gusten. <a href="buscar.html">Buscar profe</a></li>
-      </ol>
-      <h3 id="tituloDia">El día que abramos</h3>
-      <ol class="lz-check" data-escalonado="70">
-        <li><b>Eliges hueco</b> y pides la primera clase.</li>
-        <li><b>El profe acepta</b> y pagas.</li>
-        <li><b>Te llega un informe</b> tras cada clase.</li>
-      </ol>
-      <p class="lz-acc-cam"><button class="boton" type="button" data-apuntarme data-origen="lanzamiento · familias abajo">Avisadme</button><a class="boton sec" href="entrar.html?alta=familia">Crear mi cuenta</a></p>
+      <h2>Reserva antes que nadie.</h2>
+      <p class="suave">Con tu cuenta creada:</p>
+      <ul class="lz-ventajas">
+        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20.2c.6-4.1 3.5-6.4 7.2-6.4s6.6 2.3 7.2 6.4"/></svg><span><b>Cuenta gratis</b><small>Solo pagas cada clase</small></span></li>
+        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M3.5 9.8h17M8 2.8v4M16 2.8v4"/><path d="m9 15 2.1 2.1 4-4.3"/></svg><span><b id="famReserva">Reservas el 3 de enero</b><small id="famReservaDet">Tres días antes que el resto</small></span></li>
+        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20.5H6.3a1.8 1.8 0 0 1-1.8-1.8V5.3a1.8 1.8 0 0 1 1.8-1.8h9.4a1.8 1.8 0 0 1 1.8 1.8V10"/><path d="M8 8h6M8 12h4"/><path d="m13 17 2.7 2.7 5.3-6"/></svg><span><b>Corrector de deberes</b><small>Ya lo puedes usar</small></span></li>
+      </ul>
+      <a class="boton" href="entrar.html?alta=familia">Crear mi cuenta</a>
+      <details class="lz-pasos"><summary>Paso a paso</summary><div class="lz-pasos-dentro">
+        <h3 id="tituloAhora">Ahora</h3>
+        <ol class="lz-check">
+          <li><b>Apúntate a la lista</b>. <button type="button" class="enlace-lz" data-apuntarme data-origen="lanzamiento · familias">Apuntarme</button></li>
+          <li><b>Crea tu cuenta</b>. <a href="entrar.html?alta=familia">Crear cuenta</a></li>
+          <li><b>Usa ya</b> el <a href="deberes.html">corrector de deberes</a>.</li>
+          <li><b>Guarda con ♡</b> los que te gusten. <a href="buscar.html">Buscar profe</a></li>
+        </ol>
+        <h3 id="tituloDia">El día que abramos</h3>
+        <ol class="lz-check" style="margin-bottom:14px">
+          <li><b>Eliges hueco</b> y pides la primera clase.</li>
+          <li><b>El profe acepta</b> y pagas.</li>
+          <li><b>Te llega un informe</b> tras cada clase.</li>
+        </ol>
+      </div></details>
     </article>
   </section>
 
-  <section class="envoltura lz-seccion">
+  <section class="envoltura lz-seccion lz-preg">
     <div class="cab-sec">
       <h2>Lo que nos preguntáis.</h2>
     </div>
@@ -176,8 +208,8 @@
   </section>
 
   <section class="envoltura lz-seccion" style="padding-bottom:90px">
-    <div class="hoja lz-invita aparece" data-anim="escala">
-      <div><h2>Cuantos más seamos el primer día, mejor.</h2><p class="suave" style="margin-top:12px;font-size:17px">Pásalo a otra familia del cole o a un profe.</p></div>
+    <div class="hoja lz-invita aparece" data-anim="escala"><div class="lz-mapa barrio3d" aria-hidden="true"><span class="lz-pin" style="left:24%;top:34%">20 €</span><span class="lz-pin on" style="left:50%;top:56%">18 €</span><span class="lz-pin" style="left:78%;top:40%">16 €</span></div>
+      <h2>Cuantos más seamos, mejor.</h2>
       <p class="lz-acc-cam"><button class="boton" type="button" data-compartir-lz="familia">Invitar a una familia</button><button class="boton sec" type="button" data-compartir-lz="profe">Invitar a un profe</button></p>
     </div>
   </section>
@@ -193,7 +225,7 @@
   // El titular acaba en el punto de color (como el logo), no en un punto escrito
   $('#titular').innerHTML = (abierto ? 'Ya estamos abiertos' : `Abrimos el ${L.fecha}`).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]) + '<i class="punto-h1" aria-hidden="true"></i>';
   document.title = abierto ? 'ClasUno · ya estamos abiertos' : `Abrimos el ${L.fechaCorta} · ClasUno`;
-  if (abierto) { $('[data-cuenta-atras]').remove(); $('#kicker').textContent = 'Ya puedes reservar'; $('.lz-ctas').innerHTML = '<a class="boton" href="buscar.html">Buscar profe</a><a class="boton sec" href="alta-profe.html">Soy profe</a>';
+  if (abierto) { $('[data-cuenta-atras]').remove(); $('.lz-sub').textContent = 'Ya puedes reservar en tu barrio, en toda España.'; $('.lz-ctas').innerHTML = '<a class="boton" href="buscar.html">Buscar profe</a><a class="boton sec" href="alta-profe.html">Soy profe</a>';
     // Lo de «apúntate» y «el día que abramos» ya no toca: la lista pasa a buscar profe
     document.querySelectorAll('main [data-apuntarme]').forEach(b => { const a = document.createElement('a'); a.className = b.className; a.href = 'buscar.html'; a.textContent = 'Buscar profe'; b.replaceWith(a); });
     $('#familias h2').textContent = 'Busca, reserva y empieza.';
@@ -203,6 +235,8 @@
   const fin = new Date(L.APERTURA.getFullYear(), 5, 30);
   document.querySelectorAll('[data-fin-fundador]').forEach(x => x.textContent = fin.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }));
   if (!L.altasAbiertas()) $('.lz-sub').textContent = `Clases particulares en tu barrio, en toda España. Profes comprobados en persona y primera clase a prueba, gratis o con descuento (según el profe). Las altas de profes abren el ${L.altas}.`;
+  $('#famReserva').textContent = abierto ? 'Reservas ya' : `Reservas el ${L.anticipadoCorto}`;
+  if (abierto) $('#famReservaDet').textContent = 'En tu barrio u online';
   $('#tituloDia').textContent = abierto ? 'Cómo va' : `Desde el ${L.anticipadoCorto} (con cuenta) o el ${L.fechaCorta}`;
   const hoy = Date.now(), quince = new Date(L.APERTURA - 14 * 864e5);
   const pasos = [

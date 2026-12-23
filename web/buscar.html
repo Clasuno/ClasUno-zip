@@ -19,10 +19,13 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
+@view-transition{navigation:auto} /* repetido aquí: en la hoja común Chrome lo lee tarde y se pierde el paso tarjeta ↔ ficha */
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 main{overflow-x:clip}
 /* ---------- Cabecera de la página ---------- */
-.cab-buscar{padding-top:clamp(28px,4.5vw,56px)!important;padding-bottom:clamp(18px,2.4vw,28px)!important;position:relative}
-.cab-buscar h1{font-size:clamp(36px,5vw,68px);max-width:15ch;margin-top:16px}
+.cab-buscar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;padding-top:clamp(22px,3vw,40px)!important;padding-bottom:clamp(12px,1.4vw,18px)!important;position:relative}
+.cab-buscar h1{font-size:clamp(36px,4.4vw,60px);line-height:1.05}
+.cab-buscar .pildora{font-size:16px}
 .cab-buscar .pildora b{color:var(--tinta);font-weight:650;font-variant-numeric:tabular-nums}
 
 /* ---------- Barra de filtros fija (cristal) ---------- */
@@ -50,6 +53,7 @@ main{overflow-x:clip}
 /* ---------- Asignaturas a un toque ---------- */
 .atajos{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
 .atajos-pista{margin:2px 0 6px;font-size:13.5px;color:var(--tinta-2)}
+.atajos-pista:empty{display:none}
 .atajos-pista b{color:var(--tinta);font-weight:600}
 .atajos button{--c:var(--butano);display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:5px 12px 5px 5px;border-radius:var(--r-pil);border:1px solid var(--linea-2);
   background:var(--hoja);color:var(--tinta);font-size:14.5px;font-weight:600;white-space:nowrap;cursor:pointer;
@@ -106,7 +110,7 @@ main{overflow-x:clip}
 .zona-busqueda{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:26px;padding-top:22px!important;padding-bottom:60px!important}
 .lista{display:grid;gap:14px;align-content:start}
 .cabeza-lista{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-#titulo{font-size:clamp(24px,2.4vw,32px);letter-spacing:-.02em;line-height:1.1}
+#titulo{font-size:clamp(23px,2vw,28px);letter-spacing:-.02em;line-height:1.1}
 #titulo .num-res{display:inline-block;font-variant-numeric:tabular-nums;color:var(--butano);-webkit-text-fill-color:var(--butano)}
 #titulo.cambia{animation:tituloCambia .5s var(--sal)}
 @keyframes tituloCambia{from{opacity:.2;transform:translateY(6px)}}
@@ -116,18 +120,21 @@ main{overflow-x:clip}
 .lista .tarjeta-profe{border-radius:var(--r-gran)}
 .lista .tarjeta-profe.entra{animation:tarjetaEntra .7s var(--sal) both;animation-delay:var(--d,0ms)}
 @keyframes tarjetaEntra{from{opacity:0;transform:translateY(22px) scale(.98)}}
-.lista .tarjeta-profe .tp-foto{transition:transform .4s var(--rebote)}
-.lista .tarjeta-profe:hover .tp-foto,.lista .tarjeta-profe.foco .tp-foto{transform:scale(1.06)}
-/* Filo verde a la izquierda cuando la tarjeta está resaltada (también al pasar por su chincheta) */
-.lista .tarjeta-profe:hover::after,.lista .tarjeta-profe.foco::after{transform:scaleY(1)}
-.lista .tarjeta-profe .precio{font-variant-numeric:tabular-nums}
 .lista .tarjeta-profe.destello{animation:destello 1.3s var(--sal)}
 @keyframes destello{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--butano) 70%,transparent),var(--sombra-alta)}100%{box-shadow:0 0 0 14px transparent}}
 .pegado{position:sticky;top:calc(64px + var(--alto-barra,76px) + 16px);align-self:start}
 #mapa.mapa-caja{aspect-ratio:auto;height:clamp(420px,calc(100vh - 64px - var(--alto-barra,76px) - 84px),860px);height:clamp(420px,calc(100svh - 64px - var(--alto-barra,76px) - 84px),860px);border-radius:var(--r-gran)}
-.km-ti{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--tinta-2);padding:12px 14px;margin-bottom:14px;border-radius:var(--r-med);background:var(--caja)}
-.km-ti svg.ico-txt{color:var(--butano);margin-top:.15em}
-.km-ti .enlace-btn{font-size:14px}
+/* Un solo aviso encima de la lista: cuándo abrimos y, si no sabemos dónde está la familia, ver los km desde su casa */
+.aviso-lista{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 18px;padding:12px 18px;margin:0;font-size:14.5px;line-height:1.45}
+.aviso-lista p{margin:0}
+.aviso-lista .km-ti{display:inline-flex;gap:6px;align-items:center;border:0;padding:0;background:none;color:var(--butano);font:inherit;font-weight:650;cursor:pointer}
+.aviso-lista .km-ti svg.ico-txt{width:17px;height:17px;flex:none}
+.aviso-lista .km-ti span{text-decoration:underline;text-underline-offset:3px}
+/* «Más filtros» y «Ordenar» en la misma fila (móvil) */
+.fila-mas:not(:has(.orden-campo)){display:contents}
+.fila-mas{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fila-mas .orden-campo{flex:1;min-width:0;justify-content:flex-end}
+.fila-mas .orden-campo :is(.combo,.entrada){width:100%!important}
 .nota-mapa{font-size:13px;margin-top:10px;display:flex;gap:8px;align-items:center}
 .nota-mapa::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--butano);flex:none}
 
@@ -246,8 +253,23 @@ body.con-comparar .cambiar-vista{bottom:88px}
 @media (prefers-reduced-motion:reduce){.radar i{opacity:.5;transform:scale(.7)}.radar i:nth-child(2){transform:scale(.9)}}
 /* Móvil como una app (21-dic-2026): título corto arriba y la búsqueda enseguida */
 @media (max-width:760px){
-  .cab-buscar{padding-top:14px!important;padding-bottom:10px!important}
-  .cab-buscar h1{font-size:32px;margin-top:12px;letter-spacing:-.02em;line-height:1.05}
+  .cab-buscar{padding-top:16px!important;padding-bottom:6px!important}
+  .cab-buscar h1{font-size:clamp(26px,7.9vw,32px);letter-spacing:-.025em;line-height:1.05}
+  .cab-buscar h1 .clave{display:inline}
+}
+/* En el teléfono, el primer profe asoma sin bajar: fuera lo que ya dicen los desplegables y las asignaturas marcadas */
+@media (max-width:600px){
+  .cab-buscar .pildora,.atajos-pista,.entendido-ia.de-perfil,.solo-ancho,.filtros-puestos .ya-arriba,.filtros-puestos:not(:has(button:not(.ya-arriba))){display:none}
+  .barra-filtros{padding:6px 0 4px}
+  .fila-busca,.fila-filtros{gap:8px}
+  .mas-opciones{padding-top:4px!important}
+  .mas-filtros-btn{margin:0;min-height:44px}
+  .orden-campo .entrada{min-height:44px}
+  .zona-busqueda{padding-top:14px!important}
+  .cabeza-lista{margin-bottom:10px}
+  #titulo{font-size:22px}
+  .lista{gap:12px}
+  .aviso-lista{padding:10px 16px;font-size:14px}
 }
 /* En el teléfono, un solo botón que lleva a la otra vista: tapa la mitad que las dos juntas */
 @media (max-width:640px){
@@ -260,8 +282,8 @@ body.con-comparar .cambiar-vista{bottom:88px}
 <body>
 <main>
   <section class="envoltura cab-buscar">
-    <p class="pildora aparece"><span class="punto-vivo"></span><span><b id="cuentaTotal">—</b> profes comprobados</span></p>
     <h1>Tu profe, <span class="clave">cerca de casa.</span></h1>
+    <p class="pildora"><span><b id="cuentaTotal">—</b> profes comprobados</span></p>
   </section>
 
   <div class="centinela" id="centinela" aria-hidden="true"></div>
@@ -270,7 +292,7 @@ body.con-comparar .cambiar-vista{bottom:88px}
       <div class="fila-busca">
         <form class="barra-ia" id="fIA">
           <svg class="lupa-ia" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-          <input id="textoIA" type="search" autocomplete="off" placeholder="¿Qué buscas? Por ejemplo: «mates, 3º ESO, Chamberí»" aria-label="Escribe qué buscas con tus palabras">
+          <input id="textoIA" type="search" autocomplete="off" placeholder="Mates, 3º ESO, Chamberí…" aria-label="Escribe qué buscas con tus palabras">
           <button class="boton peq">Buscar <svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         </form>
         <div class="fila-filtros">
@@ -288,7 +310,7 @@ body.con-comparar .cambiar-vista{bottom:88px}
     <div class="atajos" id="atajos" role="group" aria-label="Asignaturas a un toque (puedes elegir varias)"></div>
     <p class="atajos-pista" id="atajosPista" aria-live="polite"></p>
     <p class="entendido-ia" id="entendidoIA" hidden></p>
-    <button class="boton sec peq mas-filtros-btn" type="button" id="verMas" aria-expanded="false" aria-controls="panelMas"><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg> Más filtros <span class="n" id="nMas" hidden></span><i class="flecha" aria-hidden="true"></i></button>
+    <div class="fila-mas" id="filaMas"><button class="boton sec peq mas-filtros-btn" type="button" id="verMas" aria-expanded="false" aria-controls="panelMas"><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg> Más filtros <span class="n" id="nMas" hidden></span><i class="flecha" aria-hidden="true"></i></button></div>
     <div class="panel-mas" id="panelMas">
       <label class="campo precio-campo"><span>Hasta <b id="precioTxt">cualquier precio</b> la hora</span><input type="range" id="precio" min="10" max="30" value="30"></label>
       <div class="campo"><span style="display:block;margin-bottom:8px;font-weight:600;font-size:14px">Clase</span>
@@ -307,7 +329,7 @@ body.con-comparar .cambiar-vista{bottom:88px}
     <div>
       <div class="cabeza-lista">
         <h2 class="sin-degradado" id="titulo" aria-live="polite">Buscando profes…</h2>
-        <label class="campo orden-campo"><span style="margin:0" class="suave">Ordenar</span>
+        <label class="campo orden-campo" id="ordenCampo"><span class="oculto">Ordenar</span>
           <select class="entrada" id="orden" style="width:auto"><option value="cerca">Más cerca</option><option value="nota">Mejor nota</option><option value="precio">Más barato</option><option value="clases">Más clases dadas</option></select></label>
       </div>
       <div class="filtros-puestos" id="filtrosPuestos" aria-label="Filtros puestos"></div>
@@ -339,6 +361,11 @@ body.con-comparar .cambiar-vista{bottom:88px}
 <script src="assets/mapa.js"></script>
 <script src="assets/ia.js"></script>
 <script>
+// En el móvil, «Ordenar» sube a la fila de «Más filtros» (en el ordenador, al lado del título)
+(() => {
+  const mq = matchMedia('(max-width:600px)'), o = document.getElementById('ordenCampo'), sitio = () => document.querySelector(mq.matches ? '#filaMas' : '.cabeza-lista').append(o);
+  sitio(); mq.addEventListener ? mq.addEventListener('change', sitio) : mq.addListener(sitio);
+})();
 // Iconos: uno en cada desplegable y en «En persona» / «Online» (se ponen ya, antes de cargar los profes, para que nada salte)
 [['asig', 'libro'], ['nivel', 'clases'], ['ciudad', 'ciudad'], ['zona', 'pin']].forEach(([id, n]) => document.getElementById(id).insertAdjacentHTML('beforebegin', U.icono(n, 'ico-txt campo-ico')));
 document.querySelectorAll('#modo [data-m]').forEach(b => { const n = { presencial: 'persona', online: 'portatil' }[b.dataset.m]; if (n) b.insertAdjacentHTML('afterbegin', U.icono(n) + ' '); });
@@ -435,7 +462,7 @@ D.listo.then(() => {
     });
     f.asigs = antes;
     ponerSelectAsig();
-    $('#atajosPista').innerHTML = !antes.length ? 'Puedes elegir varias.'
+    $('#atajosPista').innerHTML = !antes.length ? ''
       : antes.length === 1 ? `Toca otra para ver quién da <b>${U.esc(D.asig(antes[0]).nombre)}</b> y algo más.`
       : `Profes que dan <b>${U.esc(antes.map(a => D.asig(a).nombre).join(' y '))}</b>. Puedes reservar cada una por separado.`;
     // En el móvil la fila se desliza: la última elegida, a la vista
@@ -550,8 +577,12 @@ D.listo.then(() => {
     const antes = {};
     document.querySelectorAll('#lista .tarjeta-profe').forEach(t => { antes[t.dataset.id] = t.getBoundingClientRect().top; });
     // Antes de abrir o sin profes de verdad: que quede claro qué se está viendo
-    const aviso = D.ejemplo ? `<div class="hoja aviso-lz"><b>Vista previa con profes de ejemplo.</b> Los profes de verdad se publican antes del ${U.esc(LANZA.fechaCorta)}, después de la videollamada. <button class="enlace-lz" type="button" data-apuntarme data-origen="buscar · ejemplo">Avisadme cuando abráis</button></div>`
-      : !LANZA.abierto() ? `<div class="hoja aviso-lz"><b>Abrimos el ${U.esc(LANZA.fecha)}.</b> Con cuenta, desde el ${U.esc(LANZA.anticipadoCorto)}. <button class="enlace-lz" type="button" data-apuntarme data-origen="buscar · prelanzamiento">Avisadme</button></div>` : '';
+    // Si no sabemos dónde está la familia, en vez de km «del centro» se le ofrece verlos desde donde está (en el mismo aviso)
+    const refAhora = U.refKm(f.zona), sabeDonde = refAhora && U.ciudadDeRef(refAhora) === f.ciudad;
+    const pideKm = res.some(p => p.zona) && !sabeDonde ? `<button type="button" class="km-ti" data-km-ubicacion>${U.icono('pin')}<span>Ver a cuántos km</span></button>` : '';
+    const lz = D.ejemplo ? `<p><b>Vista previa con profes de ejemplo.</b> Los de verdad, antes del ${U.esc(LANZA.fechaCorta)}. <button class="enlace-lz" type="button" data-apuntarme data-origen="buscar · ejemplo">Avisadme</button></p>`
+      : !LANZA.abierto() ? `<p><b>Abrimos el ${U.esc(LANZA.fechaCorta)}.</b> ${pideKm ? '' : `<span class="solo-ancho">Con cuenta, desde el ${U.esc(LANZA.anticipadoCorto)}. </span>`}<button class="enlace-lz" type="button" data-apuntarme data-origen="buscar · prelanzamiento">Avisadme</button></p>` : '';
+    const aviso = lz || pideKm ? `<div class="hoja aviso-lista">${lz}${pideKm}</div>` : '';
     const chips = puestos();
     // Ranking del barrio: los 3 mejor valorados de la zona elegida en los últimos 30 días
     const top = f.zona ? D.ranking(f.zona) : [];
@@ -560,10 +591,7 @@ D.listo.then(() => {
       <h3>Los mejor valorados de ${U.esc(D.zona(f.zona).nombre)} este mes</h3>
       <ol>${top.map(p => `<li><a href="profe.html?id=${p.id}"><span class="rk-n">${p.ranking.puesto}</span>${U.cara(p)}<span style="min-width:0"><b>${U.esc(p.nombre)}</b><small>${p.asig.map(a => D.asig(a).nombre).slice(0, 2).join(' · ')} · ${p.ranking.n} reseñas este mes</small></span><span class="rk-nota"><span>★</span> ${U.coma(p.ranking.nota)}</span></a></li>`).join('')}</ol>
       <p class="suave" style="font-size:12.5px;margin-top:10px">Según las reseñas de los últimos 30 días (mínimo 3).</p></section>` : '';
-    // Si no sabemos dónde está la familia, en vez de km «del centro» se le ofrece verlos desde donde está
-    const refAhora = U.refKm(f.zona), sabeDonde = refAhora && U.ciudadDeRef(refAhora) === f.ciudad;
-    const pideKm = res.some(p => p.zona) && !sabeDonde ? `<p class="km-ti">${U.icono('pin')}<span><button type="button" class="enlace-btn" data-km-ubicacion>Usa tu ubicación</button> para ver los km</span></p>` : '';
-    $('#lista').innerHTML = aviso + ranking + pideKm + (res.length
+    $('#lista').innerHTML = aviso + ranking + (res.length
       ? res.map(p => U.tarjetaProfe(p, f.zona || (typeof desde() === 'string' ? desde() : ''), f.ciudad, { comparar: true })).join('')
       : `<div class="hoja vacio"><div class="radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div><h3>Nadie con esos filtros… todavía</h3><p class="suave" style="margin:10px auto 18px;max-width:440px">Quita algún filtro o te avisamos cuando llegue un profe así a tu barrio.</p>
         ${chips.length ? `<div class="quitar-uno">${chips.map(([k, t]) => `<button type="button" data-quitar="${k}" aria-label="Quitar el filtro ${U.esc(t)}">${U.esc(t)} <span aria-hidden="true">×</span></button>`).join('')}</div>` : ''}
@@ -590,7 +618,7 @@ D.listo.then(() => {
     history.replaceState(null, '', 'buscar.html' + (qs.toString() ? '?' + qs : ''));
     resumenFiltros(); atajos();
     // Filtros puestos, encima de la lista: se quitan de uno en uno (sin resultados, ya salen dentro del aviso)
-    $('#filtrosPuestos').innerHTML = res.length ? chips.map(([k, t]) => `<button type="button" data-quitar="${k}" aria-label="Quitar el filtro ${U.esc(t)}">${U.esc(t)} <span aria-hidden="true">×</span></button>`).join('') : '';
+    $('#filtrosPuestos').innerHTML = res.length ? chips.map(([k, t]) => `<button type="button" data-quitar="${k}"${/^(asig|nivel|zona)/.test(k) ? ' class="ya-arriba"' : ''} aria-label="Quitar el filtro ${U.esc(t)}">${U.esc(t)} <span aria-hidden="true">×</span></button>`).join('') : '';
     document.querySelectorAll('#lista [data-comparar]').forEach(c => { c.checked = comp.includes(c.dataset.comparar); });
   }
   $('#filtrosPuestos').addEventListener('click', e => { const b = e.target.closest('[data-quitar]'); if (b) quitarUno(b.dataset.quitar); });
@@ -648,9 +676,9 @@ D.listo.then(() => {
   // «Usa tu ubicación» de la lista: solo para los km (no cambia los filtros). La ubicación se queda en este navegador.
   $('#lista').addEventListener('click', async e => {
     const b = e.target.closest('[data-km-ubicacion]'); if (!b) return;
-    b.disabled = true; b.textContent = 'Buscando dónde estás…';
+    const t = b.querySelector('span'); b.disabled = true; t.textContent = 'Buscando dónde estás…';
     try { const u = await U.usarUbicacion(); U.tostada(u.zona ? 'Listo: km desde donde estás, en línea recta y aproximados' : 'Aún no tenemos zonas cerca de ti'); pintar(); }
-    catch (err) { U.tostada(err.message); b.disabled = false; b.textContent = 'Usa tu ubicación'; }
+    catch (err) { U.tostada(err.message); b.disabled = false; t.textContent = 'Ver a cuántos km'; }
   });
 
   $('#asig').onchange = e => { if (e.target.value !== '_varias') { f.asig = e.target.value; pintar(); } };
@@ -712,7 +740,7 @@ D.listo.then(() => {
     if (n.precioMax && n.precioMax < 30) { f.precio = Math.max(10, n.precioMax); $('#precio').value = f.precio; precioTxt(); puesto.push('hasta ' + f.precio + ' €'); }
     if (n.modo) { f.modo = n.modo; $('#modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === n.modo)); puesto.push(n.modo === 'online' ? 'online' : 'en persona'); }
     if (n.grupo) { f.grupos = true; $('#soloGrupos').checked = true; puesto.push('en grupo'); }
-    const e = $('#entendidoIA'); e.hidden = false;
+    const e = $('#entendidoIA'); e.hidden = false; e.classList.remove('de-perfil');
     // Se vuelve a lanzar la animación de entrada cada vez que cambia lo entendido
     e.style.animation = 'none'; void e.offsetWidth; e.style.animation = '';
     if (puesto.length) e.innerHTML = '<span>He puesto:</span> ' + puesto.map(x => `<b>${U.esc(x)}</b>`).join(' ') + (n.dias.length ? ` <span>· ordenado por quien está libre el ${n.dias.map(d => IA.DIA_TXT[d]).join(' o ')}</span>` : '');
@@ -728,7 +756,7 @@ D.listo.then(() => {
   const perfil = U.cursoPerfil();
   if (perfil && perfil.nivel && !U.param('nivel')) {
     f.nivel = perfil.nivel; $('#nivel').value = perfil.nivel;
-    const e = $('#entendidoIA'); e.hidden = false;
+    const e = $('#entendidoIA'); e.hidden = false; e.classList.add('de-perfil');
     e.innerHTML = `<span>Profes de <b>${U.esc(perfil.curso || perfil.nivel)}</b>, ${perfil.alumno ? 'tu curso' : perfil.quien ? 'el curso de ' + U.esc(perfil.quien) : 'el curso de tus hijos'}. Para otro curso, cámbialo en «Curso».</span>`;
   } else if (U.param('nivel') && D.NIVELES.includes(U.param('nivel'))) { f.nivel = U.param('nivel'); $('#nivel').value = f.nivel; }
   precioTxt(); bandeja();

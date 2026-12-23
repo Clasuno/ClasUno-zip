@@ -21,14 +21,17 @@
 <style>
 /* ---------- Cabecera: bloque verde, el iPhone con el panel de la profe y, delante, un aviso ---------- */
 .cab-lado{position:relative;isolation:isolate;display:grid;justify-items:center}
-.cab-lado .iphone{--w:clamp(250px,21.5vw,308px)}
+/* El móvil se ajusta al alto de la ventana para que el aviso de debajo se vea entero sin bajar */
+.cab-lado .iphone{--w:clamp(240px,min(21.5vw,(100svh - 300px)/2.07),308px)}
+@media (max-width:900px){.cab-lado .iphone{--w:clamp(250px,68vw,290px)}}
 /* Las tres pantallas del profe: lo ganado, una solicitud del barrio que se acepta y la nota de voz */
 .ip-gana{padding:1.4em 1.4em 1.2em;border-radius:2em;background:var(--bloque);color:#fff}
 .ip-gana small{font-size:1.15em;color:rgba(255,255,255,.88)}
 .ip-gana>b{display:block;font-family:var(--serif);font-size:4.6em;font-weight:700;letter-spacing:-.03em;line-height:1}
 .ip-gana .ip-barras{height:8.4em;gap:.6em;margin-top:1.2em}
 .ip-gana .ip-barras i{border-radius:.5em;background:rgba(255,255,255,.26)}.ip-gana .ip-barras i:last-child{background:#fff}
-.ip-pide .ip-barrio{top:-7em}
+/* Más grande que la pantalla: el barrio llega hasta debajo de la barra */
+.ip-pide .ip-barrio{width:34em;left:-3.4em;top:-11em}
 .ip-solic{position:absolute;left:0;right:0;bottom:0;display:grid;gap:1.1em;padding:1.6em 1.4em 7em;border-radius:2.4em 2.4em 0 0;background:var(--hoja);overflow:hidden}
 .ip-vista.activa .ip-solic{animation:ipHojaSube .7s 1.4s cubic-bezier(.2,.9,.25,1) backwards}
 .ip-quien2{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1em}
@@ -55,7 +58,8 @@
 .ip-micro{display:grid;place-items:center;width:6.6em;height:6.6em;margin-top:auto;border-radius:50%;background:var(--butano);color:#fff;box-shadow:0 0 0 .8em color-mix(in srgb,var(--butano) 16%,transparent)}
 :root[data-theme="dark"] .ip-micro{color:var(--butano-t)}
 .ip-micro svg{width:3em;height:3em;fill:none;stroke:currentColor;stroke-width:1.8}
-.cab-lado .cobros{width:min(320px,100%);margin-top:18px;z-index:2}
+.cab-lado .cobros{width:min(320px,100%);margin-top:16px;z-index:2}
+.cab-profes{padding:clamp(40px,4vw,56px) 0}
 .cab-profes .envoltura{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:48px;align-items:center}
 .cab-profes h1{max-width:11ch}
 .cab-profes .entra{max-width:560px}
@@ -68,7 +72,6 @@
 .cobro b{display:block;font-size:14.5px}
 .cobro small{display:block;color:var(--tinta-2);font-size:12.5px}
 .cobro strong{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;color:var(--butano);white-space:nowrap}
-.cobro.ultimo{border-color:color-mix(in srgb,var(--butano) 45%,var(--linea-2))}
 .cobros .cobro{opacity:0;transform:translateY(18px) scale(.96);animation:cobroEntra .9s var(--sal) forwards}
 .cobros .cobro{animation-delay:.7s}
 @keyframes cobroEntra{to{opacity:1;transform:none}}
@@ -80,10 +83,10 @@
 .banda-kids>span:nth-child(2){flex:1;font-size:16px}
 .banda-kids .boton span{display:inline-block;transition:transform .3s var(--sal)}
 .banda-kids:hover .boton span{transform:translateX(4px)}
-@media (max-width:700px){.banda-kids{flex-direction:column;align-items:flex-start}}
+@media (max-width:700px){.banda-kids{flex-direction:column;align-items:flex-start}.banda-kids .boton{width:100%;text-align:center}}
 
 /* ---------- Calculadora ---------- */
-.cab-sec{max-width:760px;margin-bottom:clamp(32px,4vw,52px)}
+.cab-sec{max-width:900px;margin-bottom:clamp(32px,4vw,52px)}
 .calc{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:stretch}
 .calc>.hoja{padding:clamp(22px,3vw,34px)}
 .calc label.campo+label.campo{margin-top:26px}
@@ -91,88 +94,142 @@
 .calc label.campo>span b{font-variant-numeric:tabular-nums;font-size:17px;color:var(--tinta);font-weight:600;transition:color .2s}
 .calc label.campo:focus-within>span b{color:var(--butano)}
 /* Barra deslizante: estilos comunes en estilo.css (.rango); la página pone --p */
-.calc .ayuda{margin-top:22px;padding-top:16px;border-top:1px dashed var(--linea-2)}
+.calc .ayuda{margin-top:8px;font-size:14px}
 /* Resultado */
 .resultado{position:relative;overflow:hidden;isolation:isolate;padding:clamp(22px,3vw,34px)!important;display:flex;flex-direction:column}
-.etq{font-variant-numeric:tabular-nums;font-size:12px;color:var(--tinta-2)}
+.etq{font-variant-numeric:tabular-nums;font-size:15px;color:var(--tinta-2)}
 .ganancia-fila{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-top:12px}
-.ganancia{font-size:clamp(60px,8vw,108px);font-weight:650;letter-spacing:-.02em;line-height:.9;color:var(--butano);font-variant-numeric:tabular-nums;transition:transform .35s var(--rebote)}
+.ganancia{font-family:var(--serif);font-size:clamp(64px,8vw,112px);font-weight:700;letter-spacing:-.035em;line-height:.9;color:var(--butano);font-variant-numeric:tabular-nums;transition:transform .35s var(--rebote)}
 .resultado.sube .ganancia{transform:scale(1.035)}
 .delta{display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;padding:5px 11px;border-radius:var(--r-pil);font-size:13.5px;font-weight:600;background:var(--butano-claro);color:var(--butano);}
 .delta.pop{animation:deltaPop .5s var(--rebote)}
 @keyframes deltaPop{from{transform:translateY(6px) scale(.85);opacity:.3}}
 #explica{margin-top:14px}
-/* Barras de los 6 meses: crecen con muelle; la del sexto mes brilla */
-.meses{display:flex;align-items:flex-end;gap:clamp(6px,1.4vw,14px);height:230px;margin-top:auto;padding-top:28px}
+/* Barras de los 6 meses: crecen con muelle y ocupan todo el alto que quede en la tarjeta */
+.meses{flex:1 1 230px;display:flex;align-items:stretch;gap:clamp(6px,1.4vw,14px);min-height:230px;padding-top:24px}
 .meses.aparece{opacity:1;transform:none;filter:none}
-.mes{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
-.mes i{flex:none;width:100%;border-radius:4px 4px 0 0;display:block;transform-origin:50% 100%;transform:scaleY(0);
+.mes{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;min-width:0}
+.mes i{flex:none;width:100%;border-radius:10px 10px 0 0;display:block;transform-origin:50% 100%;transform:scaleY(0);
   background:color-mix(in srgb,var(--butano) 28%,var(--hoja));
-  transition:height .75s var(--rebote) calc(var(--n) * 45ms),transform 1.1s var(--rebote) calc(var(--n) * 90ms + .2s)}
+  transition:height .75s var(--rebote) calc(var(--n) * 45ms),transform .8s var(--sal) calc(var(--n) * 70ms + .1s)}
 .meses.visto .mes i{transform:none}
 .mes:last-child i{background:var(--butano);border-color:var(--butano);}
-.mes span{font-variant-numeric:tabular-nums;font-size:11px;color:var(--tinta-2);white-space:nowrap}
-.mes b{font-size:13px;font-variant-numeric:tabular-nums}
-.mes em{font-style:normal;font-variant-numeric:tabular-nums;font-size:10.5px;color:var(--tinta-2);opacity:.8;white-space:nowrap}
+.mes span{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--tinta-2);white-space:nowrap}
+.mes b{font-size:15px;font-variant-numeric:tabular-nums}
 .nota-calc{font-size:13px;margin-top:10px}.nota-calc summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600;color:var(--butano);list-style:none}.nota-calc summary::-webkit-details-marker{display:none}
-.cond>.ico-g{margin-bottom:14px}
-.cond>b{font-size:clamp(34px,4vw,54px);font-weight:800;letter-spacing:-.04em;font-family:var(--serif)}
-.cond h3{line-height:1.2}
 @media (prefers-reduced-motion:reduce){.mes i{transform:none}}
 
-/* ---------- Pasos ---------- */
-.pasos{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:p}
-.pasos::before{content:"";position:absolute;left:24px;right:24px;top:26px;height:1px;background:var(--linea-2);transform-origin:0 50%;transform:scaleX(0);transition:transform 1.6s var(--sal) .2s}
-.pasos.visto::before{transform:none}
-.pasos.aparece{opacity:1;transform:none;filter:none}
-.paso{position:relative;counter-increment:p;padding:0 4px}
-.paso::before{content:"0" counter(p);position:relative;z-index:1;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin-bottom:20px;
-  font-variant-numeric:tabular-nums;font-size:14px;font-weight:500;background:var(--papel);border:1px solid var(--linea-2);color:var(--tinta);box-shadow:0 0 0 6px var(--papel);transition:background .3s,color .3s,border-color .3s,transform .4s var(--rebote)}
-.paso:hover::before{background:var(--butano);color:var(--butano-t);border-color:var(--butano);transform:scale(1.08)}
-.paso h3{font-size:20px;letter-spacing:-.025em}
+/* ---------- Pasos: el número, suelto y grande ---------- */
+.pasos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3vw,40px);counter-reset:p}
+.paso{counter-increment:p}
+.paso::before{content:counter(p);display:block;margin-bottom:14px;font-family:var(--serif);font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--butano)}
+.paso h3{font-size:22px;letter-spacing:-.02em}
+.paso p{margin-top:4px}
 @media (max-width:900px){
-  .pasos{grid-template-columns:1fr;gap:22px}
-  .pasos::before{left:26px;right:auto;top:26px;bottom:26px;width:1px;height:auto;transform-origin:50% 0;transform:scaleY(0);background:var(--linea-2)}
-  .pasos.visto::before{transform:none}
-  .paso{display:grid;grid-template-columns:52px 1fr;column-gap:18px}.paso::before{grid-row:span 2;margin:0}
+  .pasos{grid-template-columns:1fr;gap:24px}
+  .paso{display:grid;grid-template-columns:36px 1fr;column-gap:16px;align-items:start}.paso::before{grid-row:span 2;margin:0}
 }
-@media (prefers-reduced-motion:reduce){.pasos::before{transform:none!important}}
-/* Requisitos: la marca se dibuja al aparecer */
-.requisitos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:clamp(40px,5vw,64px)}
-.req{display:flex;gap:14px;align-items:flex-start;padding:20px}
-.req .ck{flex:none;width:32px;height:32px;border-radius:50%;background:var(--butano-claro);color:var(--butano);display:grid;place-items:center;}
-.req .ck svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.req .ck path{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .6s var(--sal) calc(var(--retraso,0s) + .4s)}
-.req.visto .ck path,.req:not(.aparece) .ck path{stroke-dashoffset:0}
-.req p{margin-top:4px}
+/* Requisitos: una sola tarjeta con filas; la marca se dibuja al aparecer */
+.pide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,4vw,56px);align-items:start;margin-top:clamp(56px,6vw,88px)}
+.pide h3{font-size:var(--t-bloque);font-weight:700;letter-spacing:-.02em;line-height:1.08}
+.requisitos{padding:6px clamp(20px,2.4vw,30px)}
+.req{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:20px 0;font-size:17px;line-height:1.35}
+.req+.req{border-top:1px solid var(--linea-2)}
+.req svg{margin-left:-4px;width:24px;height:24px;fill:none;stroke:var(--butano);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.req path{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .6s var(--sal) calc(var(--retraso,0s) + .4s)}
+.req.visto path,.req:not(.aparece) path{stroke-dashoffset:0}
+.req p{font-size:15.5px}
 .req a{color:var(--butano)}
-@media (prefers-reduced-motion:reduce){.req .ck path{stroke-dashoffset:0}}
+@media (max-width:900px){.pide{grid-template-columns:1fr}}
+@media (max-width:640px){.req{grid-template-columns:24px 1fr;padding:16px 0}.req p{grid-column:2}}
+@media (prefers-reduced-motion:reduce){.req path{stroke-dashoffset:0}}
 /* Calculadora: interruptor de fundador (pieza común en estilo.css) y lo que llega de cada clase */
 #fundCalc{margin-top:16px}
-.por-clase{margin-top:20px;padding-top:16px;border-top:1px solid var(--linea)}
-.por-clase .etq{margin-bottom:10px}
-#porClase{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
-#porClase div{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--linea-2);border-radius:var(--r-peq)}
-#porClase span{font-size:12.5px;color:var(--tinta-2)}#porClase b{font-size:19px;letter-spacing:-.02em}#porClase small{font-size:12px;color:var(--tinta-2)}
-/* Tus condiciones */
-.condiciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
-.cond{padding:22px}
-.cond>b{display:block;font-size:clamp(26px,3vw,34px);font-weight:650;letter-spacing:-.02em;color:var(--butano);line-height:1;margin-bottom:14px}
-.cond h3{font-size:18px;letter-spacing:-.02em}
-.cond p{margin-top:6px;font-size:15px}
-.fundador-banda{display:flex;align-items:center;gap:18px;padding:20px 22px;margin-top:clamp(28px,4vw,44px);background:color-mix(in srgb,var(--sol) 16%,var(--hoja))}
-.fundador-banda .sello-f{flex:none;display:grid;place-items:center;font-size:28px;line-height:1;color:var(--sol-t)}
-.fundador-banda>div{flex:1}.fundador-banda p{margin-top:4px;font-size:15px}
-.por-clase>div{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-.nota-cond{margin-top:18px;font-size:14px}.nota-cond a{color:var(--butano)}
-@media (max-width:900px){.condiciones{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.condiciones,.requisitos.requisitos{grid-template-columns:1fr 1fr;gap:10px}.cond{padding:20px 18px}.cond h3{font-size:17px}.cond>b{font-size:36px;white-space:nowrap}.req{flex-direction:column;padding:18px}.fundador-banda{flex-wrap:wrap;align-items:flex-start}.fundador-banda .boton{width:100%;justify-content:center}}
-@media (max-width:900px){.calc,.requisitos,.cab-profes .envoltura{grid-template-columns:1fr}.cab-lado{margin-top:8px}.cab-lado .cobros{left:0;right:0;justify-items:center}.cobros{justify-items:start;margin-top:8px}}
-@media (max-width:560px){.meses{height:200px}.mes em{display:none}.cab-profes .ctas .boton{flex:1 1 auto}}
+.por-clase{margin-top:24px;padding-top:20px;border-top:1px solid var(--linea-2)}
+.por-clase .etq{margin-bottom:14px}
+#porClase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#porClase div{display:grid;gap:3px}
+#porClase span,#porClase small{font-size:13.5px;line-height:1.3;color:var(--tinta-2)}
+#porClase b{font-family:var(--serif);font-size:clamp(21px,1.9vw,26px);font-weight:700;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+/* Profe fundador */
+.fundador-banda{display:flex;align-items:center;gap:clamp(18px,2.4vw,32px);padding:22px 28px;margin-bottom:16px}
+.fundador-banda>strong{flex:none;font-family:var(--serif);font-size:clamp(48px,4.8vw,68px);font-weight:700;letter-spacing:-.045em;line-height:1;color:var(--butano);white-space:nowrap}
+.fundador-banda>div{flex:1}.fundador-banda b{font-size:19px;line-height:1.3}.fundador-banda p{margin-top:2px;font-size:16px}
+/* Lo que cuesta: lo que llega de cada clase, en barras (la parte clara es la comisión), y dos cifras */
+.cuesta{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:16px}
+.cuesta>*{border-radius:var(--r-gran)}
+.llega-tarj{grid-row:1/3;display:grid;grid-template-rows:auto 1fr;gap:26px;padding:clamp(22px,2.6vw,34px)}
+.llega-cab{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.llega-cab h3{font-size:24px;letter-spacing:-.02em}
+.llega-cab span{font-size:15px;color:var(--tinta-2)}
+.llega-filas{display:grid;gap:14px;align-content:space-between;margin:0;padding:0;list-style:none}
+.llega-filas li{display:grid;grid-template-columns:116px minmax(0,1fr) 44px;gap:16px;align-items:center;font-size:16px;line-height:1.3}
+.llega-filas em{font-style:normal;text-align:right;color:var(--tinta-2);font-variant-numeric:tabular-nums}
+.llega-filas div{height:76px;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--butano) 20%,var(--hoja))}
+.llega-filas b{display:flex;align-items:center;width:var(--n);height:100%;padding-left:22px;background:var(--butano);color:var(--butano-t);font-family:var(--serif);font-size:clamp(28px,2.8vw,40px);font-weight:700;letter-spacing:-.03em;white-space:nowrap;transform-origin:0 50%}
+.llega-tarj.aparece .llega-filas b{transition:transform .9s var(--sal) calc(.2s + var(--i)*.12s)}
+.llega-tarj.aparece:not(.visto) .llega-filas b{transform:scaleX(0)}
+.cifra-tarj{display:grid;align-content:center;gap:8px;padding:clamp(22px,2.4vw,32px)}
+.cifra-tarj b{font-family:var(--serif);font-size:clamp(64px,7.4vw,104px);font-weight:700;letter-spacing:-.05em;line-height:.9;color:var(--butano);white-space:nowrap}
+.cifra-tarj h3{font-size:20px;letter-spacing:-.02em}
+.vistos{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;margin:24px 0 0;padding:0;list-style:none;font-size:16px;line-height:1.35}
+.vistos li{display:flex;align-items:center;gap:9px}
+.vistos svg{flex:none;margin-left:-3px;width:20px;height:20px;fill:none;stroke:var(--butano);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.vistos li:last-child{margin-left:auto}.vistos a{color:var(--butano);font-weight:600}
+/* Lo demás, desde ClasUno: tres dibujos grandes y tres iconos sueltos */
+.dibujos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
+.dibujos li{border-radius:var(--r-gran);background:var(--caja);overflow:hidden}
+.dibujos h3{padding:20px 24px 24px;font-size:22px;letter-spacing:-.02em}
+.dib{position:relative;height:210px;display:grid;place-items:center;overflow:hidden;background-color:color-mix(in srgb,var(--butano) 13%,var(--hoja))}
+.dib.barrio3d{background-color:var(--barrio-fondo);background-size:118%;background-position:50% 44%}
+.pin{position:absolute;display:flex;align-items:center;gap:8px;transform:translate(-50%,calc(-100% - 13px));padding:5px 14px 5px 5px;border-radius:99px;background:var(--tinta);color:var(--papel);font-size:16px;font-weight:700;white-space:nowrap}
+.pin::after{content:"";position:absolute;left:50%;bottom:-4px;width:12px;height:12px;margin-left:-6px;border-radius:2px;background:inherit;transform:rotate(45deg);z-index:-1}
+.cara{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--a,#0B6B4C);color:#fff;font-size:12px;font-weight:700;font-style:normal}
+.casa-pt{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--butano);border:3px solid var(--hoja)}
+.mini-solic{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px 12px;width:min(276px,86%);padding:16px;border-radius:18px;background:var(--hoja-2);box-shadow:0 6px 18px rgba(10,20,15,.1);line-height:1.25}
+.mini-solic .cara{width:42px;height:42px;font-size:15px}
+.mini-solic b{display:block;font-family:var(--serif);font-size:19px;font-weight:700}.mini-solic small{font-size:13.5px;color:var(--tinta-2)}
+.mini-solic strong{font-family:var(--serif);font-size:23px;font-weight:700}
+.mini-bot{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.3fr;gap:8px;text-align:center;font-size:14.5px;font-weight:650}
+.mini-bot i{padding:10px 0;border-radius:10px;font-style:normal;background:color-mix(in srgb,var(--tinta) 8%,var(--hoja-2))}
+.mini-bot i+i{background:var(--butano);color:var(--butano-t)}
+.voz-inf{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:22px;width:min(300px,84%)}
+.voz-inf>svg{width:100%;height:78px;stroke:var(--butano);stroke-width:4;stroke-linecap:round;fill:none}
+.voz-hoja{display:grid;gap:11px;width:112px;height:142px;align-content:start;padding:20px 16px;border-radius:12px;background:var(--hoja-2);box-shadow:0 6px 18px rgba(10,20,15,.1)}
+.voz-hoja i{height:7px;border-radius:7px;background:color-mix(in srgb,var(--tinta) 18%,transparent);transform-origin:0 50%}
+.voz-hoja i:first-child{width:62%;height:10px;margin-bottom:3px;background:var(--butano)}.voz-hoja i:nth-child(3){width:84%}.voz-hoja i:last-child{width:55%}
+/* La voz se convierte en informe: primero la onda, después se escriben las líneas */
+.dibujos .aparece .voz-inf>svg{transition:clip-path .7s linear .25s}.dibujos .aparece:not(.visto) .voz-inf>svg{clip-path:inset(0 100% 0 0)}
+.dibujos .aparece .voz-hoja i{transition:transform .4s var(--sal) calc(.75s + var(--i)*.1s)}.dibujos .aparece:not(.visto) .voz-hoja i{transform:scaleX(0)}
+.dibujos .aparece :is(.pin,.casa-pt){transition:opacity .3s .6s}.dibujos .aparece:not(.visto) :is(.pin,.casa-pt){opacity:0}
+.sueltos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:clamp(32px,3.4vw,48px) 0 0;padding:0;list-style:none}
+.sueltos li{display:grid;gap:12px;padding:0 24px}
+.sueltos .ico-g{margin-left:-4px}
+.sueltos h3{font-size:19px;letter-spacing:-.015em}
+@media (prefers-reduced-motion:reduce){.llega-filas b,.voz-hoja i{transform:none!important}.voz-inf>svg{clip-path:none!important}:is(.pin,.casa-pt){opacity:1!important}}
+@media (max-width:900px){
+  .calc,.cab-profes .envoltura{grid-template-columns:1fr}.cab-lado{margin-top:8px}.cab-lado .cobros{justify-items:center}
+  .cuesta{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}.llega-tarj{grid-area:1/1/2/3}
+  .vistos li:last-child{margin-left:0}
+  .dibujos{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .meses{min-height:210px}.cab-profes .ctas .boton{flex:1 1 auto}
+  .fundador-banda{flex-wrap:wrap;gap:8px 18px;padding:22px 20px}.fundador-banda>div{flex:1 1 100%}.fundador-banda .boton{width:100%;margin-top:10px;text-align:center}
+  .cuesta{gap:10px}.llega-cab h3{font-size:21px}
+  .llega-filas{gap:18px}.llega-filas li{grid-template-columns:1fr auto;gap:7px 12px}.llega-filas div{grid-area:2/1/3/3;height:60px}.llega-filas b{padding-left:16px;font-size:30px}
+  .cifra-tarj{align-content:start;padding:22px 18px}.cifra-tarj b{font-size:60px}.cifra-tarj h3{font-size:17px}
+  .vistos{flex-direction:column;align-items:flex-start;gap:12px}
+  .dibujos{gap:12px}.dib{height:190px}.dibujos h3{padding:16px 20px 20px;font-size:20px}
+  .sueltos{gap:14px}.sueltos li{padding:0;align-content:start}.sueltos h3{font-size:16px;line-height:1.25}
+}
 
 /* ---------- Final ---------- */
-.final{position:relative;overflow:hidden;isolation:isolate;padding:clamp(32px,5vw,60px)!important;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
-.final h2{font-size:clamp(34px,4.6vw,60px)!important;letter-spacing:-.02em}
+.final{position:relative;overflow:hidden;border:0;display:grid;justify-items:start;align-content:center;min-height:380px;padding:clamp(28px,4.4vw,60px);padding-right:calc(38% + clamp(28px,3vw,44px));border-radius:var(--r-gran)}
+.final h2{font-size:clamp(40px,5vw,68px);letter-spacing:-.02em}
+.final p{margin:12px 0 26px;font-size:17px}
+.final-mapa{position:absolute;inset:0 0 0 auto;width:38%;background-size:125%;background-position:50% 40%}
+@media (max-width:760px){.final{min-height:0;padding:calc(210px + 26px) 22px 26px}.final .boton{width:100%;text-align:center}.final-mapa{inset:0 0 auto;width:auto;height:210px;background-position:50% 44%}}
 </style>
 </head>
 <body>
@@ -208,30 +265,37 @@
     <a class="hoja banda-kids" href="kids.html#jovenes">
       <span class="etiqueta kids">ClasUno Kids</span>
       <span><b>¿18 años y la ESO?</b> Ya puedes dar clases a niños de Primaria.</span>
-      <span class="boton peq">Ver ClasUno Kids <span aria-hidden="true">→</span></span>
+      <span class="boton peq sec">Ver ClasUno Kids <span aria-hidden="true">→</span></span>
     </a>
   </section>
 
   <section class="seccion" id="condiciones">
     <div class="envoltura">
       <div class="cab-sec">
-        <h2>Lo que cuesta, sin letra pequeña.</h2>
+        <h2>Lo que cuesta,<br>sin letra pequeña.</h2>
       </div>
       <div class="hoja fundador-banda aparece" id="bandaFundador" hidden>
-        <span class="sello-f" aria-hidden="true">★</span>
-        <div><b>Profe fundador: 5 % de comisión hasta el 30 de junio de 2027.</b>
+        <strong>5 %</strong>
+        <div><b>de comisión hasta el 30 de junio de 2027 para los profes fundadores.</b>
           <p class="suave">Si estás publicado el <span id="fFecha">6 de enero</span>.</p></div>
         <a class="boton peq" href="alta-profe.html">Quiero serlo</a>
       </div>
-      <div class="condiciones" data-escalonado="80">
-        <div class="hoja cond aparece"><b>0 €</b><h3>Perfil gratis</h3></div>
-        <div class="hoja cond aparece"><b>Tú</b><h3>Pones precio y horario</h3></div>
-        <div class="hoja cond aparece"><b>15 → 5 %</b><h3>Comisión que baja</h3></div>
-        <div class="hoja cond aparece"><b>48 h</b><h3>Cobras cada clase</h3></div>
-        <div class="hoja cond aparece"><b>1ª</b><h3>Primera clase, a tu manera</h3><p class="suave">Gratis, a prueba, con descuento o normal.</p></div>
-        <div class="hoja cond aparece"><b>Sin</b><h3>Permanencia</h3></div>
+      <div class="cuesta">
+        <div class="hoja llega-tarj aparece">
+          <div class="llega-cab"><h3>De cada 18 € te llegan</h3><span>Comisión</span></div>
+          <ul class="llega-filas">
+            <li style="--n:85%;--i:0"><span>Clases 1 a 5</span><div><b>15,30 €</b></div><em>15 %</em></li>
+            <li style="--n:90%;--i:1"><span>De la 6 a la 20</span><div><b>16,20 €</b></div><em>10 %</em></li>
+            <li style="--n:95%;--i:2"><span>Desde la 21</span><div><b>17,10 €</b></div><em>5 %</em></li>
+          </ul>
+        </div>
+        <div class="hoja cifra-tarj aparece" style="--retraso:.08s"><b>0 €</b><h3>Tu perfil</h3></div>
+        <div class="hoja cifra-tarj aparece" style="--retraso:.16s"><b>48 h</b><h3>Y cobras cada clase</h3></div>
       </div>
-      <p class="suave nota-cond"><a href="como-se-paga.html">Cómo se paga</a></p>
+      <ul class="vistos">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tú pones precio y horario</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Primera clase gratis, a prueba, con descuento o normal</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Sin permanencia</li>
+        <li><a href="como-se-paga.html">Cómo se paga</a></li>
+      </ul>
     </div>
   </section>
 
@@ -266,17 +330,20 @@
       <div class="cab-sec">
         <h2>Cuatro pasos y sales en el plano.</h2>
       </div>
-      <div class="pasos aparece" data-escalonado="120">
-        <div class="paso"><h3>Creas tu perfil</h3><p class="suave" style="margin-top:6px">En 5 minutos.</p></div>
-        <div class="paso"><h3>Videollamada</h3><p class="suave" style="margin-top:6px">15 minutos.</p></div>
-        <div class="paso"><h3>Certificado</h3><p class="suave" style="margin-top:6px">De delitos sexuales. Gratis, se pide online.</p></div>
-        <div class="paso"><h3>Publicado</h3><p class="suave" style="margin-top:6px">Te llegan mensajes.</p></div>
+      <div class="pasos" data-escalonado="120">
+        <div class="paso"><h3>Creas tu perfil</h3><p class="suave">En 5 minutos.</p></div>
+        <div class="paso"><h3>Videollamada</h3><p class="suave">15 minutos.</p></div>
+        <div class="paso"><h3>Certificado</h3><p class="suave">De delitos sexuales. Gratis, se pide online.</p></div>
+        <div class="paso"><h3>Publicado</h3><p class="suave">Te llegan mensajes.</p></div>
       </div>
-      <div class="requisitos" data-escalonado="90">
-        <div class="hoja req"><span class="ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Foto en la que se te vea la cara</b></div></div>
-        <div class="hoja req"><span class="ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Estudios de lo que enseñas</b><p class="suave">Acabados o en curso. Para <a href="kids.html">Kids</a>, la ESO.</p></div></div>
-        <div class="hoja req"><span class="ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Mayor de 18 años</b><p class="suave">Con cuenta bancaria española.</p></div></div>
-        <div class="hoja req"><span class="ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Un barrio aproximado</b><p class="suave">Nunca tu dirección.</p></div></div>
+      <div class="pide">
+        <h3>Qué necesitas</h3>
+        <div class="hoja requisitos" data-escalonado="90">
+          <div class="req"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Foto en la que se te vea la cara</b></div>
+          <div class="req"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Estudios de lo que enseñas</b><p class="suave">Acabados o en curso. Para <a href="kids.html">Kids</a>, la ESO.</p></div>
+          <div class="req"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Mayor de 18 años</b><p class="suave">Con cuenta bancaria española.</p></div>
+          <div class="req"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Un barrio aproximado</b><p class="suave">Nunca tu dirección.</p></div>
+        </div>
       </div>
     </div>
   </section>
@@ -284,22 +351,25 @@
   <section class="seccion" id="alumnos" style="padding-top:0">
     <div class="envoltura">
       <div class="cab-sec">
-        <h2>Tú das la clase. Lo demás, desde ClasUno.</h2>
+        <h2>Tú das la clase.<br>Lo demás, desde ClasUno.</h2>
       </div>
-      <div class="condiciones" data-escalonado="80">
-        <div class="hoja cond aparece"><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><h3>Te encuentran cerca</h3></div>
-        <div class="hoja cond aparece"><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="2.8"/><circle cx="16" cy="9" r="2.2"/><path d="M3.5 19c.4-3 2.4-5 5-5s4.6 2 5 5M13.5 19c.3-2.3 1.5-3.8 3-3.8s2.7 1.5 3 3.8"/></svg><h3>Grupos de 2 a 4</h3></div>
-        <div class="hoja cond aparece"><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg><h3>Tu enlace y tu cartel</h3></div>
-        <div class="hoja cond aparece"><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13.5 6.5 5h11L20 13.5V19H4z"/><path d="M4 13.5h4.5c.5 2 1.8 3 3.5 3s3-1 3.5-3H20"/></svg><h3>Solicitudes en tu panel</h3></div>
-        <div class="hoja cond aparece"><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><h3>El informe, dictado</h3></div>
-        <div class="hoja cond aparece"><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3z"/></svg><h3>Clase online sin instalar nada</h3></div>
-      </div>
+      <ul class="dibujos" data-escalonado="110">
+        <li><div class="dib barrio3d" aria-hidden="true"><i class="casa-pt" style="left:50%;top:62%"></i><span class="pin" style="left:50%;top:62%"><i class="cara">LA</i>Laura · 18 €</span></div><h3>Te encuentran cerca</h3></li>
+        <li><div class="dib" aria-hidden="true"><div class="mini-solic"><i class="cara" style="--a:#6B4FA0">IK</i><span><b>Iker</b><small>Matemáticas · 3º ESO</small></span><strong>18 €</strong><span class="mini-bot"><i>Otra hora</i><i>Aceptar</i></span></div></div><h3>Solicitudes en tu panel</h3></li>
+        <li><div class="dib" aria-hidden="true"><div class="voz-inf"><svg viewBox="0 0 140 78"><path d="M4 32v14M16 24v30M28 10v58M40 28v22M52 18v42M64 4v70M76 22v34M88 30v18M100 12v54M112 25v28M124 33v12M136 36v6"/></svg><div class="voz-hoja"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i></div></div></div><h3>El informe, dictado</h3></li>
+      </ul>
+      <ul class="sueltos">
+        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="2.8"/><circle cx="16" cy="9" r="2.2"/><path d="M3.5 19c.4-3 2.4-5 5-5s4.6 2 5 5M13.5 19c.3-2.3 1.5-3.8 3-3.8s2.7 1.5 3 3.8"/></svg><h3>Grupos de 2 a 4</h3></li>
+        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg><h3>Tu enlace y tu cartel</h3></li>
+        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3z"/></svg><h3>Clase online sin instalar nada</h3></li>
+      </ul>
     </div>
   </section>
 
   <section class="envoltura" style="padding-bottom:90px">
     <div class="hoja final aparece" data-anim="escala">
-      <div><h2>¿Empezamos?</h2><p class="suave" style="margin-top:10px;font-size:17px">Sin permanencia. Pausa tu perfil cuando quieras.</p></div>
+      <div class="final-mapa barrio3d" aria-hidden="true"><i class="casa-pt" style="left:50%;top:56%"></i><span class="pin" style="left:50%;top:56%"><i class="cara">TÚ</i>Aquí</span></div>
+      <h2>¿Empezamos?</h2><p class="suave">Sin permanencia. Pausa tu perfil cuando quieras.</p>
       <a class="boton" href="alta-profe.html">Crear mi perfil de profe</a>
     </div>
   </section>
@@ -348,7 +418,7 @@
     $('#seQueda').textContent = `ClasUno se queda ${fundador() ? eur(brutoMes - netos[0]) + ' € al mes' : eur(brutoMes - netos[0]) + ' € el primer mes y ' + eur(brutoMes - netos[5]) + ' € el sexto'}.`;
     // Altura de cada barra: desde un suelo para que se note cómo sube mes a mes
     const max = Math.max(...netos), suelo = Math.min(...netos) * .6;
-    [...$('#meses').children].forEach((col, i) => { col.querySelector('i').style.height = (max > suelo ? 12 + (netos[i] - suelo) / (max - suelo) * 46 : 30).toFixed(1) + '%'; U.contar(col.querySelector('b'), Math.round(netos[i]), 600); });
+    [...$('#meses').children].forEach((col, i) => { col.querySelector('i').style.height = (max > suelo ? 14 + (netos[i] - suelo) / (max - suelo) * 56 : 30).toFixed(1) + '%'; U.contar(col.querySelector('b'), Math.round(netos[i]), 600); });
   };
   ['precio', 'horas', 'grupo'].forEach(id => $('#' + id).oninput = pintar);
   ['precio', 'horas', 'grupo', 'fund'].forEach(id => $('#' + id).addEventListener('input', () => window.medirUnaVez && medirUnaVez('herramienta', 'calculadora del profe')));

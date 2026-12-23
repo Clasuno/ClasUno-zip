@@ -784,9 +784,9 @@ button.fila-ev-abrir:hover,a.fila-ev-abrir:hover{background:color-mix(in srgb,va
 .fila-ev-abrir>p{grid-column:1}
 .fila-ev-abrir>.ag-flecha{grid-column:2;grid-row:1/span 2}
 .fila-ev-det{grid-column:1/-1}
-.fila-ev.abierta>.fila-ev-abrir+div{display:none!important}
+.fila-ev.abierta>.fila-ev-abrir+div:not(.fila-ev-det){display:none!important}
 .fila-clase.fila-ev{grid-template-columns:64px minmax(0,1fr);row-gap:10px}
-.fila-ev>.fila-ev-abrir+div{grid-column:2}
+.fila-ev>.fila-ev-abrir+div:not(.fila-ev-det){grid-column:2}
 .fila-ev>.fecha{align-self:start}
 .fila-ev>.fecha small{display:block;font-size:11.5px;color:var(--tinta-2);padding-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
 .mas-clases>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:center;border-top:1px solid var(--linea);font-weight:600;font-size:14.5px;color:var(--butano)}
@@ -1116,6 +1116,185 @@ button.fila-ev-abrir:hover,a.fila-ev-abrir:hover{background:color-mix(in srgb,va
 @media (max-width:560px){.form-cambio{margin:0 12px 14px;padding:14px}.fc-fila{grid-template-columns:1fr 1fr}}
 @media (max-width:700px){.aviso-ia{grid-template-columns:1fr}.burbuja{max-width:92%}}
 @media (max-width:640px){.pl-cifras b{white-space:nowrap;font-size:20px}.pl-cifras>div{min-width:0}}
+
+/* ---------- Panel más visual (23-dic-2026, segunda vuelta) ----------
+   Los objetos con volumen (OBJ('calendario')…) están en assets/objetos.js y su color en estilo.css. */
+.obj-g{width:112px;height:109px;margin-bottom:8px}
+.vacio-caja.izq .obj-g{margin-left:-6px}
+/* Accesos: el objeto arriba, la cifra y su nombre en la misma línea */
+.acceso{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:space-between;align-items:baseline;gap:10px 8px;min-height:138px}
+.acceso .obj{grid-column:1/-1;width:60px;height:58px;transition:transform .45s var(--sal)}
+.acceso b{font-size:34px}
+.acceso>span{font-size:15px;line-height:1.25}
+.acceso:hover .obj{transform:translateY(-4px)}
+/* Tu próxima clase: primero, cuánto falta */
+.hero-falta{margin:6px 0 10px;font-family:var(--serif);font-weight:700;font-size:clamp(38px,4.2vw,54px);line-height:1;letter-spacing:-.02em;color:#fff}
+.hero-clase.bloque-verde h2{font-size:20px;margin:0 0 3px;line-height:1.25;letter-spacing:-.01em}
+.hero-clase.bloque-verde .fecha.grande{align-self:start}
+@media (min-width:761px){.hero-clase{padding:24px;gap:18px}.hero-clase .acciones-hero{gap:6px;flex-wrap:nowrap}.hero-clase .acciones-hero .boton{padding-inline:9px;gap:6px;white-space:nowrap}}
+@container vista (max-width:860px){.hero-clase .acciones-hero{flex-wrap:wrap}}
+/* Anillo del plan: un tramo por rato */
+.duo-anillo svg{stroke-linecap:butt}
+.duo-anillo .rato{stroke-width:10;transition:stroke .3s}
+.duo-anillo .rato.si{stroke:var(--butano)}
+.duo-anillo .rato.sig{stroke:color-mix(in srgb,var(--butano) 48%,var(--hoja))}
+.vista.recien .duo-anillo .rato{animation:ratoSale .4s var(--sal) both;animation-delay:calc(.25s + var(--i) * 45ms)}
+@keyframes ratoSale{from{opacity:0}}
+/* Cambio de hora: de una fecha a la otra */
+.prop-fam h2{margin:0;font-size:clamp(20px,3vw,24px)}
+.prop-cambio{display:flex;align-items:center;gap:16px;margin:16px 0}
+.prop-cambio>svg{width:26px;height:26px;color:var(--tinta-2);flex:none}
+.prop-f{display:flex;align-items:center;gap:12px}
+.prop-f>b{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.prop-f .fecha.grande{min-width:66px}
+.prop-f .fecha.grande b{font-size:30px}
+.prop-f:not(.antes) .fecha{background:var(--bloque);color:#fff;--tomate:rgba(255,255,255,.9);--tinta-2:rgba(255,255,255,.9)}
+.prop-f.antes>b{font-size:18px;font-weight:600;color:var(--tinta-2);text-decoration:line-through}
+.prop-f.antes .fecha b{color:var(--tinta-2);text-decoration:line-through;text-decoration-thickness:2px}
+/* Mis profes: la cara grande y la próxima clase en su fila */
+.mi-profe{display:flex;flex-direction:column;padding:20px}
+.mp-cab{display:flex;gap:14px;align-items:center}
+.mp-cab .cara{width:64px;height:64px;font-size:21px}
+.mp-cab h2{font-size:22px;letter-spacing:-.02em;line-height:1.15}
+.mp-cab p{font-size:14.5px;margin-top:2px}
+.mp-sig{display:flex;align-items:center;gap:14px;width:100%;margin:18px 0 0;padding:14px 0 0;border:0;border-top:1px solid var(--linea);background:none;color:var(--tinta);font:inherit;text-align:left}
+button.mp-sig{cursor:pointer}
+.mp-sig .fecha{min-width:52px;flex:none}
+.mp-sig .fecha>*{display:block}
+.mp-txt{display:grid;gap:1px}
+.mp-txt small{font-size:13.5px;color:var(--tinta-2)}
+.mp-txt b{font-size:18px;font-weight:650;letter-spacing:-.01em}
+.mp-mas{margin-top:12px;font-size:14px;color:var(--tinta-2)}
+.mi-profe .botonera{margin-top:auto!important;padding-top:18px}
+/* Calendario: los días con clase se ven de un vistazo */
+.cdia{gap:3px}
+.cdia.con{background:color-mix(in srgb,var(--butano) 13%,transparent);font-weight:700}
+.cdia.con:hover{background:color-mix(in srgb,var(--butano) 20%,transparent)}
+.cdia.con-ex{background:color-mix(in srgb,var(--pl-examen) 13%,transparent);font-weight:700}
+.cdia.pasada:not(.hoy){opacity:1;color:var(--tinta-2);font-weight:500}
+.cdia.pasada.con{background:var(--papel-2)}
+.cdia.hoy{border:2px solid var(--tinta);color:var(--tinta)}
+.cdia.sel{border:2px solid var(--butano);box-shadow:none}
+.leyenda-c{gap:8px 16px}
+/* Fila sin botones: el texto se queda al lado de la fecha */
+.fila-clase.fila-ev>.fila-ev-abrir:last-child,.fila-clase.fila-ev>.fila-ev-abrir{grid-column:2}
+.fila-clase.fila-ev{align-items:center}
+.fila-ev:not(.abierta)>.fila-ev-det{margin-top:-10px;height:0}
+/* Bono: las clases que quedan, una casilla por clase */
+.bono{padding:22px 24px 24px;margin-bottom:18px}
+.bono-n{display:flex;align-items:baseline;gap:10px;margin:4px 0 16px}
+.bono-n b{font-family:var(--serif);font-size:72px;font-weight:700;line-height:.9;letter-spacing:-.03em}
+.bono-n>span{font-size:17px;color:var(--tinta-2)}
+.bono-c{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-bottom:20px}
+.bono-c i{height:28px;border-radius:7px;background:color-mix(in srgb,var(--butano) 15%,var(--hoja))}
+.bono-c i.si{background:var(--butano)}
+.bono .boton{width:100%;justify-content:center}
+@media (min-width:761px){.bono .boton{width:auto}}
+/* Mis alumnos: cara, nombre y comisión; debajo, los tres tramos */
+.alums{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}
+.alum{padding:20px}
+.alum-cab{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.alum .ges-cara{width:48px;height:48px;font-size:19px;border:0;background:#0B6B4C;color:#fff}
+.alum h2{font-size:20px;letter-spacing:-.02em;line-height:1.15}
+.alum-cab p{font-size:14px;color:var(--tinta-2);margin-top:2px}
+.alum-pct{text-align:right;line-height:1}
+.alum-pct b{display:block;font-family:var(--serif);font-size:32px;font-weight:700;letter-spacing:-.02em;color:var(--tinta);white-space:nowrap}
+.alum-pct small{font-size:12.5px}
+.alum-tr{display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:4px;margin-top:20px}
+.alum-tr span{display:grid;gap:7px;font-size:13px;color:var(--tinta-2)}
+.alum-tr i{height:12px;background:linear-gradient(var(--butano),var(--butano)) 0/calc(var(--v)*100%) 100% no-repeat color-mix(in srgb,var(--butano) 15%,var(--hoja))}
+.alum-tr span:first-child i{border-radius:6px 0 0 6px}.alum-tr span:last-child i{border-radius:0 6px 6px 0}
+.alum-tr small{font-size:13px}
+.alum-tr .ya small{color:var(--tinta);font-weight:700}
+.alum-sig{margin-top:14px;padding-top:12px;border-top:1px solid var(--linea);font-size:15px;font-weight:600}
+/* Solicitudes: día y hora primero; un botón fuerte y dos claros */
+#solicitudes:not(.vacio-caja){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px;align-items:start}
+#solicitudes:has(>.vacio-caja){display:block}
+.hoja>.fila-clase.sol-c,.hoja>.fila-clase.sol-c:hover{display:block;padding:20px;background:none}
+.sol-cab{display:flex;gap:16px;align-items:center}
+.sol-cab .fecha.grande{min-width:74px;flex:none}
+.sol-cab .fecha.grande b{font-size:34px}
+.sol-c h2{display:flex;align-items:baseline;gap:8px;font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.sol-c h2 small{font-family:var(--f);font-size:14.5px;font-weight:500;letter-spacing:0;color:var(--tinta-2)}
+.sol-quien{margin-top:5px;font-size:16.5px;font-weight:620}
+.sol-c .suave{font-size:14.5px}
+.sol-c .sol-lugar{margin-top:16px;padding-top:14px;border-top:1px solid var(--linea);font-size:15px;gap:8px}
+.sol-c .sol-lugar .ico-txt{color:var(--butano)}
+.sol-acc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.sol-acc .boton{justify-content:center;min-height:46px}
+.sol-acc .boton:first-child{grid-column:1/-1}
+.sol-c .acciones-sol{justify-content:space-between;gap:4px 12px;margin-top:14px}
+.sol-caja .sugerida,.sol-caja .form-cambio{margin:0 16px 16px}
+/* Inicio del profe: hoy libre → la siguiente clase */
+.ini-sig{display:flex;align-items:center;gap:16px;width:100%;padding:16px;border:0;border-radius:var(--r);background:var(--caja);color:var(--tinta);font:inherit;text-align:left;cursor:pointer}
+.ini-sig .fecha{flex:none}.ini-sig .fecha>*{display:block}
+.ini-sig .fecha.grande{min-width:74px}.ini-sig .fecha.grande b{font-size:34px}
+.is-txt{flex:1;min-width:0;display:grid;gap:3px}
+.is-txt b{font-family:var(--serif);font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.is-txt small{font-size:14px;color:var(--tinta-2)}
+.saludo-app~.ini-cab:not(:has(.ini-frase)){display:none}
+.ini-sig .ag-flecha{transform:rotate(-45deg)}
+.df-botones [data-df="whatsapp"]{background:var(--hoja);border-color:var(--linea-2);color:var(--tinta)}
+/* Ingresos: el próximo pago, como una fila con su fecha */
+.ing-prox{display:flex;align-items:center;gap:14px;margin-top:22px;padding-top:18px;border-top:1px solid var(--linea)}
+.ing-prox .fecha{min-width:52px;flex:none}.ing-prox .fecha>*{display:block}
+.ing-prox .mp-txt{flex:1}.ing-prox .mp-txt b{font-size:22px}
+.ing-prox>small{font-size:14px;text-align:right}
+/* Informes: nivel en cinco tramos y tres apartados con su icono */
+.niv{display:flex;align-items:center;gap:10px}
+.niv span{display:flex;gap:4px}
+.niv i{width:20px;height:10px;border-radius:3px;background:color-mix(in srgb,var(--butano) 15%,var(--hoja))}
+.niv i.si{background:var(--butano)}
+.vista.recien .niv i.si{animation:ratoSale .4s var(--sal) .3s both}
+.niv b{font-size:16px}.niv small{font-weight:500;color:var(--tinta-2);font-size:13px}
+.informe .tres div p:first-child,:root[data-theme="dark"] .informe .tres p:first-child{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--tinta-2);margin-bottom:5px}
+.informe .tres svg{width:17px;height:17px;flex:none}
+.informe .tres .bien svg{color:var(--ok)}
+.prog-graf .linea{filter:none}
+.fila-nota .nota-chip{min-width:50px}
+/* Informe del profe: dictar es lo principal */
+.grabadora{padding:20px;gap:18px;background:var(--papel-2)}
+.grabadora:has(.grabar.on){box-shadow:none}
+.grabar{width:72px;height:72px;background:var(--butano);color:var(--butano-t);box-shadow:none}
+.grabar svg{width:30px;height:30px}
+.grabar.on{background:var(--tomate);color:#fff}
+/* Ejercicios en dos columnas también en el móvil */
+.ejercicios{grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr))}
+/* Estadísticas: de cada 100, puntos; consejos en una sola caja con filas */
+.est-conv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;margin-top:12px;padding:20px 22px;font-size:16px;line-height:1.35}
+.est-conv p b{display:block;font-family:var(--serif);font-size:48px;font-weight:700;line-height:1;color:var(--tinta);margin-bottom:4px}
+.est-conv span{display:grid;grid-template-columns:repeat(10,8px);gap:4px}
+.est-conv i{width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--butano) 18%,var(--hoja))}
+.est-conv i.si{background:var(--butano)}
+.consejos{gap:0;border-radius:var(--r);background:var(--caja);overflow:hidden}
+.consejos .consejo{border-radius:0;background:none}
+.consejos .consejo+.consejo{border-top:1px solid var(--linea)}
+.consejo .c-ico{border-style:solid}
+@media (min-width:900px){.graf-visitas{max-width:640px;margin-inline:auto}}
+@media (max-width:760px){
+  .accesos{align-items:stretch}
+  .acceso{display:flex;align-items:center;min-height:0;gap:0;padding:14px 2px 13px;justify-content:flex-start}
+  .acceso .obj{width:46px;height:45px;margin-bottom:8px}
+  .acceso b{font-size:22px;font-family:var(--serif);line-height:1.1}
+  .acceso>span{font-size:12.5px}
+  .acc-mas{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .hero-clase:has(>.fecha){grid-template-rows:auto auto auto 1fr auto}
+  .hero-clase:has(>.fecha)>.fecha{grid-row:1/5}
+  .hero-falta{font-size:36px;margin:4px 0 8px}
+  .hero-clase.bloque-verde h2{font-size:17.5px;margin:0 0 2px}
+  .prop-cambio{gap:10px;justify-content:space-between}
+  .prop-f{gap:9px}
+  .prop-f>b{font-size:25px}.prop-f.antes>b{font-size:16px}
+  .prop-f .fecha.grande{min-width:58px}.prop-f .fecha.grande b{font-size:26px}
+  .prop-fam .acciones-hero .boton:first-child{grid-column:1/-1}
+  .prop-fam .botonera .boton:last-child:nth-child(odd){grid-column:auto}
+  .mi-profe .botonera .boton{padding-inline:4px}
+  /* Botones de invitar y compartir: en dos columnas, nunca uno suelto */
+  .cupon-invitar>div,.df-botones:not(.df-abajo){display:grid!important;grid-template-columns:1fr 1fr}
+  .cupon-invitar>div .boton,.df-botones:not(.df-abajo) .boton{justify-content:center}
+  .cupon-invitar>div>input,.cupon-invitar>div>.boton:last-child:nth-child(even),.df-botones:not(.df-abajo)>.boton:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){.vista.recien .duo-anillo .rato,.vista.recien .niv i.si{animation:none}}
 </style>
 </head>
 <body>
@@ -1133,6 +1312,7 @@ button.fila-ev-abrir:hover,a.fila-ev-abrir:hover{background:color-mix(in srgb,va
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
 <script src="assets/ia.js"></script>
+<script src="assets/objetos.js"></script>
 <script src="assets/plan.js"></script>
 <script src="assets/ejemplos/deberes-ejemplos.js"></script>
 <script src="assets/deberes.js"></script>
@@ -1153,7 +1333,8 @@ D.listo.then(async () => {
   const dia = n => { const d = new Date(hoy); d.setDate(hoy.getDate() + n); return d; };
   const fmt = (d, o) => d.toLocaleDateString('es-ES', o);
   // Estado vacío común (estilo.css → .vacio-caja): icono, título, frase y los botones del siguiente paso
-  const cajaVacia = (ico, tit, txt, acc = '', cls = '') => `<div class="hoja vacio-caja ${cls}"><span class="vacio-ico" aria-hidden="true">${U.icono(ico, '')}</span><h3>${tit}</h3>${txt ? `<p>${txt}</p>` : ''}${acc ? `<p class="acc">${acc}</p>` : ''}</div>`;
+  const OBJ_VACIO = { regalo: 'cupones', persona: 'profes' };
+  const cajaVacia = (ico, tit, txt, acc = '', cls = '') => `<div class="hoja vacio-caja ${cls}">${OBJ(OBJ_VACIO[ico] || ico, 'obj-g') || `<span class="vacio-ico" aria-hidden="true">${U.icono(ico, '')}</span>`}<h3>${tit}</h3>${txt ? `<p>${txt}</p>` : ''}${acc ? `<p class="acc">${acc}</p>` : ''}</div>`;
 
   // ---------- Datos simulados ----------
   // Las clases de los grupos de estudio no van aquí: salen del calendario de cada grupo (MIS_GRUPOS)
@@ -1183,10 +1364,12 @@ D.listo.then(async () => {
   // Solicitud recién pedida desde la ficha de un profe (en la maqueta): pasa al chat con ese profe. Con cuenta real ya está en la base de datos
   try { const s = JSON.parse(sessionStorage.getItem('solicitudChat') || 'null'); sessionStorage.removeItem('solicitudChat'); if (s && s.id && s.texto) { (CHATS[s.id] = CHATS[s.id] || []).push(['yo', s.texto, s.t]); guardarChats(); } } catch (e) {}
   let chatAbiertoMovil = null; // chat abierto a pantalla completa en el móvil (Mensajes)
+  // Maqueta: el próximo lunes, martes… a esa hora
+  const proxDia = (dow, h) => { const d = new Date(); d.setDate(d.getDate() + ((dow - d.getDay() + 6) % 7) + 1); d.setHours(h, 0, 0, 0); return d; };
   let SOLICITUDES = [
-    { fam: 'demo-rosa', familia: 'Rosa T.', alumno: 'Iker · 2º ESO', tipo: 'Primera a prueba', cuando: 'Lunes 18:00', zona: '60 min', modalidad: 'presencial', lugar: 'En casa del alumno: calle Ponzano, Chamberí' },
-    { fam: 'demo-andres', familia: 'Andrés M.', alumno: 'Nora · 1º Bachillerato', tipo: 'Bono de 10', cuando: 'Miércoles 19:00', zona: '90 min', modalidad: 'online', lugar: 'Online, por videollamada en ClasUno' },
-    { fam: 'demo-lucia', familia: 'Lucía R.', alumno: 'Plaza en grupo 4º ESO', tipo: 'Grupo de estudio', cuando: 'Martes 18:00', zona: '60 min', modalidad: 'presencial', lugar: 'Otro sitio: Biblioteca Eugenio Trías, Retiro' }
+    { fam: 'demo-rosa', familia: 'Rosa T.', alumno: 'Iker · 2º ESO', tipo: 'Primera a prueba', cuando: 'Lunes 18:00', d: proxDia(1, 18), zona: '60 min', modalidad: 'presencial', lugar: 'En casa del alumno: calle Ponzano, Chamberí' },
+    { fam: 'demo-andres', familia: 'Andrés M.', alumno: 'Nora · 1º Bachillerato', tipo: 'Bono de 10', cuando: 'Miércoles 19:00', d: proxDia(3, 19), zona: '90 min', modalidad: 'online', lugar: 'Online, por videollamada en ClasUno' },
+    { fam: 'demo-lucia', familia: 'Lucía R.', alumno: 'Plaza en grupo 4º ESO', tipo: 'Grupo de estudio', cuando: 'Martes 18:00', d: proxDia(2, 18), zona: '60 min', modalidad: 'presencial', lugar: 'Otro sitio: Biblioteca Eugenio Trías, Retiro' }
   ];
   // Profe: solicitudes que tiene que responder (las que tienen un cambio propuesto esperan a la familia)
   const porResponder = () => SOLICITUDES.filter(r => !r.propuesta).length;
@@ -1597,6 +1780,7 @@ D.listo.then(async () => {
         <div class="ag-det"><div>${detalleClase(e, pasada)}</div></div></li>`;
     }).join('');
     const titDia = esHoy ? 'Hoy' : iniDia === isoD(manana) ? 'Mañana' : may(fmt(diaSel, { weekday: 'long', day: 'numeric', month: 'long' }));
+    const sigHoy = esHoy && !delDia.length ? proximosEv(1)[0] : null;
     const vacio = esHoy ? 'Nada en la agenda.' : iniDia < hoyF ? 'Ese día no tuviste clases.' : 'Ese día no tienes clases.';
 
     // Por responder: se acepta o se rechaza aquí mismo
@@ -1612,7 +1796,7 @@ D.listo.then(async () => {
     const lado = checklistProfe() + (MI_PERFIL && MI_PERFIL.estado === 'approved' && window.DIFUNDIR ? DIFUNDIR.tarjeta(MI_PERFIL) : '');
 
     return `<div class="ini-profe">${cabApp()}
-      <header class="ini-cab"><p>${may(fmt(ahora, { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>${saludo}, ${nombre}</h1><p class="ini-frase" id="iniFrase">${fraseDelDia(ahora)}</p></header>
+      <header class="ini-cab"><p>${may(fmt(ahora, { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>${saludo}, ${nombre}</h1>${sigHoy ? '' : `<p class="ini-frase" id="iniFrase">${fraseDelDia(ahora)}</p>`}</header>
       <div class="semana-ini">
         <button type="button" class="sem-flecha" data-ini-sem="-1" aria-label="Semana anterior">‹</button>
         <div class="sem-dias">${chips}</div>
@@ -1622,8 +1806,7 @@ D.listo.then(async () => {
         <div class="ini-princ">
         <section class="ini-agenda" aria-label="Clases del día">
           <div class="ini-tit"><h2>${titDia}</h2>${esHoy ? `<button type="button" class="ag-accion" data-ir="calendario">Ver el mes</button>` : `<button type="button" class="ag-accion" data-ini-dia="${hoyF}">Volver a hoy</button>`}</div>
-          ${delDia.length ? `<ol class="agenda">${filas}</ol>` : `<p class="ini-vacio">${vacio}</p>`}
-          ${!mismaSemana ? '' : ''}
+          ${delDia.length ? `<ol class="agenda">${filas}</ol>` : sigHoy ? `<button type="button" class="ini-sig" data-ini-dia="${sigHoy.f}"><span class="fecha grande"><span>${fmt(sigHoy.d, { weekday: 'short' })}</span><b>${sigHoy.d.getDate()}</b><small>${fmt(sigHoy.d, { month: 'short' })}</small></span><span class="is-txt"><small>Hoy libre. La siguiente, ${cuantoFalta(sigHoy.d)}</small><b>${U.esc(cuandoEv(sigHoy))} · ${U.esc(sigHoy.alumno || 'Tu alumno')}</b><small>${U.esc([sigHoy.tipoNombre, sigHoy.lugar].filter(Boolean).join(' · '))}</small></span><i class="ag-flecha" aria-hidden="true"></i></button>` : `<p class="ini-vacio">${vacio}</p>`}
         </section>
         <div class="ini-tareas">
           <section><div class="ini-tit"><h2>Por responder</h2>${porResponder() > 4 ? `<button type="button" class="ag-accion" data-ir="solicitudes">Ver todas</button>` : ''}</div>
@@ -1752,7 +1935,8 @@ D.listo.then(async () => {
     if (REAL && CONV[e.profe]) { const txt = `He cancelado la clase del ${cuandoProp(e.d)}.`; try { await SUPA.enviar(CONV[e.profe], txt); CHATS[e.profe].push(['yo', txt, new Date().toISOString()]); } catch (x) { console.warn(x); } }
     calAbierta = null; U.tostada(`Clase cancelada. ${nom} ya lo sabe.`); ir(actual, true);
   }
-  const filaEvento = e => {
+  // En la lista solo la primera clase lleva botones; las demás se pulsan y los enseñan (o llevan a la clase)
+  const filaEvento = (e, i = 0) => {
     const k = claveEv(e), info = `<b>${U.esc(e.titulo)}</b><p class="suave" style="font-size:14px">${U.esc(cuandoEv(e))} · ${e.tipo === 'grupo' ? 'Grupo de estudio' : U.esc(e.tipoTxt)}${e.lugar ? ' · ' + U.esc(e.lugar) : ''}${ESTADO_EV[e.estado] ? ` <span class="estado-ev ${e.estado}">${ESTADO_EV[e.estado]}</span>` : ''}</p>`;
     const flecha = '<i class="ag-flecha" aria-hidden="true"></i>';
     const desplegable = !e.vistaProfe && e.tipo !== 'grupo' && e.estado !== 'cancelada', abierta = desplegable && calAbierta === k;
@@ -1763,7 +1947,7 @@ D.listo.then(async () => {
     return `<div class="fila-clase fila-ev ${e.estado === 'cancelada' ? 'tachada' : ''} ${abierta ? 'abierta' : ''}">
       <div class="fecha"><span>${fmt(e.d, { weekday: 'short' })}</span><b>${e.d.getDate()}</b><small>${fmt(e.d, { month: 'short' })}</small></div>
       ${abrir}
-      <div style="display:flex;gap:8px;flex-wrap:wrap">${accionEv(e)}</div>${desplegable ? `<div class="ag-det fila-ev-det"><div>${detalleClaseFam(e)}</div></div>` : ''}</div>`;
+      ${i && e.estado !== 'cancelada' ? (botonSala(e, false) ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${botonSala(e, false)}</div>` : '') : `<div style="display:flex;gap:8px;flex-wrap:wrap">${accionEv(e)}</div>`}${desplegable ? `<div class="ag-det fila-ev-det"><div>${detalleClaseFam(e)}</div></div>` : ''}</div>`;
   };
 
   // Los profes con los que tienes algo: clases, grupos, informes o conversación
@@ -1940,17 +2124,19 @@ D.listo.then(async () => {
   }
   let yaPintado = false, animar = false, tRecien = null;
   // Cifra que cuenta desde 0 al abrir la sección (movimiento.js → data-contar); al repintar, el número sin más
+  const miles = (n, dec = 0) => typeof n === 'number' ? n.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always' }) : n;
   const numero = (n, suf = '', dec = 0, pre = '') => animar && typeof n === 'number' && isFinite(n)
-    ? `<span data-contar="${n}"${suf ? ` data-sufijo="${U.esc(suf)}"` : ''}${dec ? ` data-decimales="${dec}"` : ''}${pre ? ` data-prefijo="${U.esc(pre)}"` : ''}>${pre}${dec ? U.coma(n) : n}${suf}</span>`
-    : `${pre}${dec ? U.coma(n) : n}${suf}`;
+    ? `<span data-contar="${n}"${suf ? ` data-sufijo="${U.esc(suf)}"` : ''}${dec ? ` data-decimales="${dec}"` : ''}${pre ? ` data-prefijo="${U.esc(pre)}"` : ''}>${pre}${miles(n, dec)}${suf}</span>`
+    : `${pre}${miles(n, dec)}${suf}`;
 
-  const chispa = arr => { const w = 120, h = 34, m = 5; const pts = arr.map((v, i) => `${(i / (arr.length - 1 || 1)) * w},${h - (v / m) * h}`).join(' ');
-    return `<svg width="${w}" height="${h + 4}" viewBox="0 -2 ${w} ${h + 4}" aria-label="Evolución"><polyline points="${pts}" pathLength="1" fill="none" stroke="var(--ok)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${arr.map((v, i) => `<circle style="--i:${i}" cx="${(i / (arr.length - 1 || 1)) * w}" cy="${h - (v / m) * h}" r="3" fill="var(--ok)"/>`).join('')}</svg>`; };
-  const tarjetaInforme = r => { const p = D.profe(r.profe), c = D.asig(r.asig || p.asig[0]).c; return `<article class="hoja informe">
+  // Seguridad en el tema: cinco tramos, como la carga de una pila
+  const nivelInf = arr => { const v = arr[arr.length - 1] || 0; return `<p class="niv" role="img" aria-label="Seguridad en el tema: ${v} de 5"><span>${[1, 2, 3, 4, 5].map(i => `<i class="${i <= v ? 'si' : ''}"></i>`).join('')}</span><b>${v}<small> de 5</small></b></p>`; };
+  const icoInf = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const tarjetaInforme = r => { const p = D.profe(r.profe); return `<article class="hoja informe">
       <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
         <div style="display:flex;gap:12px;align-items:center">${U.cara(p, 'p')}<div><b>${U.esc(r.tema)}</b><p class="suave" style="font-size:14px">${U.esc(p.nombre)} · ${fmt(r.d, { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></div>
-        <div style="text-align:right"><p class="mono suave" style="font-size:11px">Seguridad en el tema</p>${chispa(r.nivel)}</div></div>
-      <div class="tres" style="--c:${c}"><div><p>Qué ha ido bien</p><p>${U.esc(r.bien)}</p></div><div><p>Qué cuesta</p><p>${U.esc(r.cuesta)}</p></div><div><p>Qué toca después</p><p>${U.esc(r.luego)}</p></div></div></article>`; };
+        ${nivelInf(r.nivel)}</div>
+      <div class="tres"><div class="bien"><p>${icoInf('<path d="M5 12.5l4.5 4.5L19 7.500"/>')}Qué ha ido bien</p><p>${U.esc(r.bien)}</p></div><div><p>${icoInf('<path d="M4 20h4L19 9a2.100 2.100 0 0 0-3-3L5 17z"/>')}Qué cuesta</p><p>${U.esc(r.cuesta)}</p></div><div><p>${icoInf('<path d="M5 12h14M13 6l6 6-6 6"/>')}Qué toca después</p><p>${U.esc(r.luego)}</p></div></div></article>`; };
 
   // ---------- Vistas ----------
   const VISTAS = {
@@ -1983,10 +2169,10 @@ D.listo.then(async () => {
             return x ? `Hazme un plan para el examen de ${asigNom(x.asignatura).toLowerCase()} del día ${deIso(x.fecha).getDate()}` : 'Hazme un plan para su próximo examen'; })()].map(q => `<button type="button">${U.esc(q)}</button>`).join('')}</div>
           <form id="fAsis"><input class="entrada" placeholder="Escribe tu pregunta…" aria-label="Pregunta" autocomplete="off"><button class="boton">Preguntar</button></form></div>`,
       pagos: () => `<h1>Pagos y bonos</h1>
-        <div class="hoja" style="padding:24px;margin-bottom:18px" ${REAL ? 'hidden' : ''}><div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center"><div><b style="font-size:20px">Bono de 10 clases · Laura Martín</b><p class="suave">Quedan 6 clases · comprado el ${fmt(dia(-30), { day: 'numeric', month: 'long' })}</p></div><a class="boton peq" href="profe.html?id=laura">Renovar</a></div>
-          <div class="tramo-barra" style="height:14px;margin-top:18px"><i style="width:40%;background:var(--tinta)"></i><i style="width:60%;background:var(--ok)"></i></div>
-          <p class="suave" style="font-size:13px">14 clases con Laura.</p></div>
-        ${PAGOS.length ? '' : cajaVacia('pagos', 'Aún no hay pagos', 'No se cobra nada hasta que el profe acepta.', '<a class="boton sec" href="como-se-paga.html">Cómo se paga</a>')}<div class="hoja" ${PAGOS.length ? '' : 'hidden'}>${PAGOS.map(([d, t, e]) => `<div class="fila-clase" style="grid-template-columns:1fr auto"><div><b>${U.esc(t)}</b><p class="suave" style="font-size:14px">${fmt(dia(d), { day: 'numeric', month: 'long' })} · ${REAL ? 'pendiente de pago' : 'tarjeta ···· 4242'}</p></div><b>${e.toFixed(2).replace('.', ',')} €</b></div>`).join('')}</div>`,
+        <div class="hoja bono" ${REAL ? 'hidden' : ''}><p class="suave">Bono de 10 · Laura Martín</p><p class="bono-n"><b>${numero(6)}</b><span>clases te quedan</span></p>
+          <div class="bono-c" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < 6 ? 'si' : ''}"></i>`).join('')}</div>
+          <a class="boton" href="profe.html?id=laura">Renovar el bono</a></div>
+        ${PAGOS.length ? '' : cajaVacia('pagos', 'Aún no hay pagos', 'No se cobra nada hasta que el profe acepta.', '<a class="boton sec" href="como-se-paga.html">Cómo se paga</a>')}<div class="hoja" ${PAGOS.length ? '' : 'hidden'}>${PAGOS.slice().sort((a, b) => b[0] - a[0]).map(([d, t, e]) => `<div class="fila-clase" style="grid-template-columns:1fr auto"><div><b>${U.esc(t)}</b><p class="suave" style="font-size:14px">${fmt(dia(d), { day: 'numeric', month: 'long' })} · ${REAL ? 'pendiente de pago' : 'tarjeta ···· 4242'}</p></div><b>${e.toFixed(2).replace('.', ',')} €</b></div>`).join('')}</div>`,
       cupones: vistaCupones,
       ajustes: vistaAjustes
     },
@@ -2021,9 +2207,11 @@ D.listo.then(async () => {
         <div style="display:flex;gap:8px;margin-top:8px" id="nivelInf">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="boton sec peq" aria-pressed="false">${n}</button>`).join('')}</div>
         <button class="boton" style="margin-top:22px">Enviar a la familia</button></form>`; },
       alumnos: () => `<h1>Mis alumnos</h1>
-        ${ALUMNOS.length ? '' : '<p class="suave">Aquí saldrán tus familias.</p>'}${ALUMNOS.map(([n, c]) => { const pct = D.comision(c + 1); const sig = c < 5 ? 5 : c < 20 ? 20 : null; return `<div class="hoja" style="padding:20px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>${U.esc(n)}</b><span class="etiqueta ${pct === 5 ? 'ok' : 'naranja'}">Comisión actual ${pct} %</span></div>
-          <div class="tramo"><div class="tramo-barra"><i style="width:${Math.min(c, 5) / 25 * 100}%;background:var(--butano)"></i><i style="width:${Math.max(0, Math.min(c, 20) - 5) / 25 * 100}%;background:var(--aviso)"></i><i style="width:${Math.max(0, Math.min(c, 25) - 20) / 25 * 100}%;background:var(--ok)"></i></div>
-          <p class="suave" style="font-size:13px">${c} clases juntos${sig ? ` · en ${sig - c} clase${sig - c === 1 ? '' : 's'} baja tu comisión` : ' · ya tienes la comisión más baja'}</p></div></div>`; }).join('')}`,
+        ${ALUMNOS.length ? '' : cajaVacia('grupos', 'Aquí saldrán tus familias', 'Cuando aceptes la primera clase.')}<div class="alums">${ALUMNOS.map(([n, c]) => { const pct = D.comision(c + 1), sig = c < 5 ? 5 : c < 20 ? 20 : null, [fam, alu] = n.includes(' · ') ? n.split(' · ') : ['', n];
+          const tramos = [[15, Math.min(c, 5) / 5], [10, Math.max(0, Math.min(c, 20) - 5) / 15], [5, c >= 20 ? 1 : 0]];
+          return `<article class="hoja alum"><div class="alum-cab"><span class="ges-cara" aria-hidden="true">${U.esc(alu.trim().charAt(0).toUpperCase())}</span><div><h2>${U.esc(alu)}</h2><p>${fam ? U.esc(fam) + ' · ' : ''}${c} ${c === 1 ? 'clase' : 'clases'}</p></div><p class="alum-pct"><b>${pct} %</b><small>comisión</small></p></div>
+          <div class="alum-tr" role="img" aria-label="Comisión: ${tramos.map(([p]) => p + ' %').join(', ')}. Ahora, ${pct} %">${tramos.map(([p, v]) => `<span class="${p === pct ? 'ya' : ''}"><i style="--v:${v.toFixed(3)}"></i><small>${p} %</small></span>`).join('')}</div>
+          <p class="alum-sig">${sig ? `Baja en ${sig - c} ${sig - c === 1 ? 'clase' : 'clases'}` : 'Ya es la más baja'}</p></article>`; }).join('')}</div>`,
       ajustes: vistaAjustes,
       calendario: vistaCalendario,
       ingresos: () => { const m = STATS.ingresos, tope = Math.max(1, ...m); const meses = Array.from({ length: 6 }, (_, i) => { const d = new Date(hoy.getFullYear(), hoy.getMonth() - 5 + i, 1); return fmt(d, { month: 'short' }); });
@@ -2031,7 +2219,7 @@ D.listo.then(async () => {
         return `<h1>Ingresos</h1><div class="hoja" style="padding:26px"><p class="suave">Lo que te ha llegado cada mes, ya sin comisión</p>
           <p class="ing-total"><b>${numero(m[5], ' €')}</b><span>este mes</span>${dif ? `<em class="${dif < 0 ? 'baja' : ''}">${dif > 0 ? '↑ +' : '↓ −'}${Math.abs(dif)} % frente al mes pasado</em>` : ''}</p>
           <div class="ingresos">${m.map((v, i) => `<div><b>${numero(v, ' €')}</b><i data-h="${(v / tope * 78).toFixed(1)}" style="height:0"></i><span>${meses[i]}</span></div>`).join('')}</div>
-          ${REAL ? '<hr class="regla" style="margin:20px 0"><p class="suave">Los cobros se activan con la apertura.</p>' : `<hr class="regla" style="margin:20px 0"><p>Próximo pago: <b>${fmt(dia(2), { weekday: 'long', day: 'numeric', month: 'long' })}</b> · ${STATS.proximoPago}</p>`}</div>`; }
+          ${REAL ? '<hr class="regla" style="margin:20px 0"><p class="suave">Los cobros se activan con la apertura.</p>' : `<div class="ing-prox"><span class="fecha"><span>${fmt(dia(2), { weekday: 'short' })}</span><b>${dia(2).getDate()}</b></span><span class="mp-txt"><small>Próximo pago</small><b>${STATS.proximoPago.split(' a tu ')[0]}</b></span><small class="suave">${may(STATS.proximoPago.split(' a tu ')[1])}</small></div>`}</div>`; }
     }
   };
   // ---------- Panel de la familia: lo principal ----------
@@ -2039,6 +2227,11 @@ D.listo.then(async () => {
   function cuantoFalta(d) {
     const dias = Math.round((deIso(isoD(d)) - deIso(isoD(hoy))) / 864e5);
     return dias <= 0 ? 'hoy' : dias === 1 ? 'mañana' : `dentro de ${dias} días`;
+  }
+  // Lo primero, cuánto falta: «En 3 días», «Mañana», «En 40 min», «Ahora»
+  function faltaGrande(e) {
+    const min = Math.round((e.d - Date.now()) / 6e4), t = cuantoFalta(e.d);
+    return t === 'hoy' ? (!e.hora || e.hora === 'Por decidir' ? 'Hoy' : min <= 0 ? 'Ahora' : min <= 90 ? `En ${min} min` : `Hoy, ${e.hora}`) : may(t.replace('dentro de', 'en'));
   }
   const cabSeccion = (t, v, txt) => `<div class="cab-seccion"><h2>${t}</h2>${v ? `<button type="button" class="enlace-sec" data-ir="${v}">${txt}</button>` : ''}</div>`;
 
@@ -2458,19 +2651,18 @@ D.listo.then(async () => {
   document.addEventListener('focusin', e => { const g = e.target.closest?.('.prog-c .pt'); if (g) verPunto(g); });
   document.addEventListener('focusout', e => { const g = e.target.closest?.('.prog-c .pt'); if (g) quitarPunto(g); });
 
-  // Iconos de los cuatro accesos del Inicio (solo se ven en el móvil)
-  const ICO_ACCESO = {
-    calendario: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
-    mensajes: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/>',
-    profes: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
-    grupos: '<circle cx="9" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M3 19.5a6 6 0 0 1 12 0M14.5 14.6a5 5 0 0 1 6.5 4.9"/>'
-  };
   // Si se gira el móvil o se estrecha la ventana, el Inicio se vuelve a pintar con su orden
   matchMedia('(max-width:760px)').addEventListener('change', () => {
     if (actual === 'inicio' && rol !== 'profe') ir('inicio', true);
     // El chat abierto a pantalla completa vive fuera del panel: se cierra y se pinta como toca en el tamaño nuevo
     if (actual === 'mensajes') { const id = chatAbiertoMovil || (document.querySelector('.hilo') || { dataset: {} }).dataset.abierto; cerrarChat(); document.querySelectorAll('body > .hilo').forEach(x => x.remove()); if (id) chatPedido = id; ir('mensajes', true); }
   });
+  // Un tramo por rato de estudio: hechos en verde, el siguiente a medio tono (con más de 14 ratos, un anillo seguido)
+  function anilloRatos(n, ok) {
+    if (n > 14) return `<circle cx="40" cy="40" r="34"/>${ok ? `<circle class="va" pathLength="100" cx="40" cy="40" r="34" style="--v:${Math.round(ok / n * 100)}"/>` : ''}`;
+    const t = 100 / n, h = n === 1 ? 0 : 2.6;
+    return Array.from({ length: n }, (_, i) => `<circle class="rato ${i < ok ? 'si' : i === ok ? 'sig' : ''}" pathLength="100" cx="40" cy="40" r="34" stroke-dasharray="${(t - h).toFixed(2)} 100" stroke-dashoffset="${(-(i * t + h / 2)).toFixed(2)}" style="--i:${i}"/>`).join('');
+  }
   function vistaInicioFamilia() {
     const prox = proximosEv(1)[0];
     const lunes = new Date(hoy); lunes.setHours(0, 0, 0, 0);
@@ -2479,14 +2671,14 @@ D.listo.then(async () => {
     const hero = prox
       ? `<div class="hoja hero-clase borde-vivo bloque-verde">
           <div class="fecha grande"><span>${fmt(prox.d, { weekday: 'short' })}</span><b>${prox.d.getDate()}</b><small>${fmt(prox.d, { month: 'short' })}</small></div>
-          <div style="min-width:0"><p class="kicker">Tu próxima clase · ${cuantoFalta(prox.d)}</p><h2>${U.esc(prox.titulo)}</h2>
+          <div style="min-width:0"><p class="kicker">Tu próxima clase</p><p class="hero-falta">${faltaGrande(prox)}</p><h2>${U.esc(prox.titulo)}</h2>
             <p class="suave">${U.esc(may(cuandoEv(prox)))}${prox.lugar ? ' · ' + U.esc(prox.lugar) : ''}${ESTADO_EV[prox.estado] ? ' · ' + ESTADO_EV[prox.estado] : ''}</p>
             <p class="acciones-hero">${accionEv(prox, false)}${prox.tipo === 'grupo' ? `<a class="boton sec peq" href="grupo.html?id=${encodeURIComponent(prox.grupo.id)}#chat">Chat del grupo</a>` : (D.profe(prox.profe) || {}).sinFicha ? '' : `<a class="boton sec peq" href="profe.html?id=${prox.profe}">Ver ficha</a>`}</p></div></div>`
       : `<div class="hoja hero-clase"><div><p class="kicker">Tu próxima clase</p><h2>Aún no tienes clases</h2><p class="suave">Busca profe o únete a un grupo.</p>
           <p class="acciones-hero"><a class="boton peq" href="buscar.html${s.zona ? '?zona=' + s.zona : ''}">Buscar profe</a><a class="boton sec peq" href="grupos.html">Grupos de estudio</a></p></div></div>`;
-    const accesos = [['calendario', nSem, nSem === 1 ? 'clase esta semana' : 'clases esta semana'], ['mensajes', convs, convs === 1 ? 'conversación' : 'conversaciones'],
-      ['profes', MIS_PROFES.length, MIS_PROFES.length === 1 ? 'profe' : 'profes'], ['grupos', MIS_GRUPOS.length, MIS_GRUPOS.length === 1 ? 'grupo de estudio' : 'grupos de estudio']]
-      .map(([v, n, t]) => `<button type="button" class="hoja acceso" data-ir="${v}"><i class="acc-ico">${icoHoy(ICO_ACCESO[v])}</i><b>${numero(n)}</b><span>${t}</span></button>`).join('');
+    const accesos = [['calendario', nSem, nSem === 1 ? 'clase' : 'clases', ' esta semana'], ['mensajes', convs, convs === 1 ? 'chat' : 'chats', ''],
+      ['profes', MIS_PROFES.length, MIS_PROFES.length === 1 ? 'profe' : 'profes', ''], ['grupos', MIS_GRUPOS.length, MIS_GRUPOS.length === 1 ? 'grupo' : 'grupos', ' de estudio']]
+      .map(([v, n, t, mas]) => `<button type="button" class="hoja acceso" data-ir="${v}">${OBJ(v)}<b>${numero(n)}</b><span>${t}<span class="acc-mas">${mas}</span></span></button>`).join('');
     const semana = `<div class="semana">${dias.map(d => { const f = isoD(d), ev = evSem.filter(e => e.f === f);
       return `<div class="dia-sem ${f === isoD(hoy) ? 'hoy' : ''}"><p><span>${f === isoD(hoy) ? 'hoy' : fmt(d, { weekday: 'short' })}</span> <b>${d.getDate()}</b></p>${ev.length
         ? ev.map(e => `<button type="button" class="ev ${e.tipo} ${e.estado}" data-ev-dia="${f}" data-ev-clave="${U.esc(claveEv(e))}" title="${U.esc(e.titulo)}"${e.asig && D.asig(e.asig) ? ` data-asig style="--ac:${U.esc(D.asig(e.asig).c)}"` : ''}><b>${U.esc(cuandoEv(e))}</b>${U.esc(e.tipo === 'grupo' ? D.asig(e.grupo.asig).nombre + ' · grupo' : D.asig(e.asig || D.profe(e.profe).asig[0]).nombre)}</button>`).join('')
@@ -2512,7 +2704,7 @@ D.listo.then(async () => {
     const exP = examenesFuturos()[0], planP = exP && planDe(exP), hechasP = exP && ajPlan(exP).hechas || {};
     const totP = planP ? planP.resumen.sesiones : 0, okP = planP ? planP.resumen.ids.filter(id => hechasP[id]).length : 0, faltan = exP ? diasHasta(exP.fecha) : 0;
     const duo = exP ? `<div class="duo-app">${totP ? `<button type="button" class="hoja duo-c" data-ir="plan" aria-label="Plan de estudio: ${okP} de ${totP} ratos hechos"><span>Plan de estudio</span>
-        <span class="duo-anillo"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34"/>${okP ? `<circle class="va" pathLength="100" cx="40" cy="40" r="34" style="--v:${Math.round(okP / totP * 100)}"/>` : ''}</svg><span><b>${okP}</b><small>de ${totP}</small></span></span></button>` : ''}
+        <span class="duo-anillo"><svg viewBox="0 0 80 80" aria-hidden="true">${anilloRatos(totP, okP)}</svg><span><b>${okP}</b><small>de ${totP}</small></span></span></button>` : ''}
       <button type="button" class="hoja duo-c" data-ir="plan" aria-label="Examen de ${U.esc(asigNom(exP.asignatura))}: ${faltan === 0 ? 'es hoy' : faltan === 1 ? 'mañana' : 'en ' + faltan + ' días'}"><span>Examen de ${U.esc(asigNom(exP.asignatura))}</span>
         <b class="duo-dias">${faltan === 0 ? 'Hoy' : faltan}${faltan ? `<small>${faltan === 1 ? 'día' : 'días'}</small>` : ''}</b>${faltan && faltan <= 14 ? `<span class="duo-puntos" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i${i < 14 - faltan ? '' : ' class="q"'}></i>`).join('')}</span>` : ''}</button></div>` : '';
     // En el móvil, como en una app: arriba la próxima clase y los cuatro accesos; en el ordenador, como estaba
@@ -2552,16 +2744,19 @@ D.listo.then(async () => {
     const favs = U.favs().filter(id => !MIS_PROFES.includes(id)).map(D.profe).filter(Boolean), futuras = proximosEv(60);
     const tarjeta = id => {
       const p = D.profe(id), sig = futuras.find(e => e.profe === id), nInf = INFORMES.filter(i => i.profe === id).length, gr = MIS_GRUPOS.filter(g => g.profe === id);
-      return `<article class="hoja mi-profe"><div style="display:flex;gap:12px;align-items:center">${U.cara(p, 'p')}<div style="min-width:0"><b style="font-size:18px">${U.esc(p.nombre)}</b><p class="suave" style="font-size:14px">${p.asig.map(x => D.asig(x).nombre).join(', ')}</p></div></div>
-        <ul class="datos-profe"><li>${sig ? `Próxima clase: <b>${fmt(sig.d, { weekday: 'long', day: 'numeric', month: 'long' })}</b> · ${U.esc(cuandoEv(sig))}` : 'Sin clases reservadas'}</li>${gr.length ? `<li>Profe de tu grupo de ${gr.map(g => U.esc(g.curso)).join(', ')}</li>` : ''}${nInf ? `<li>${nInf} ${nInf === 1 ? 'informe' : 'informes'} de clase</li>` : ''}${MIS_RESENAS[id] ? `<li>Tu valoración: <span class="estrellas" aria-label="${MIS_RESENAS[id].estrellas} de 5 estrellas">${U.estrellas(MIS_RESENAS[id].estrellas)}</span></li>` : ''}</ul>
-        <p class="botonera" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="boton peq" type="button" data-chat="${id}">Escribir</button>${D.profe(id).sinFicha ? '' : `<a class="boton sec peq" href="profe.html?id=${id}">Pedir clase</a>`}${nInf ? '<button class="boton sec peq" type="button" data-ir="informes">Informes</button>' : ''}${yaHuboClase(id) ? `<button class="boton sec peq" type="button" data-valorar="${id}">${MIS_RESENAS[id] ? 'Cambiar valoración' : '★ Valorar'}</button>` : ''}</p></article>`;
+      return `<article class="hoja mi-profe"><div class="mp-cab">${U.cara(p, 'p')}<div style="min-width:0"><h2>${U.esc(p.nombre)}</h2><p class="suave">${p.asig.map(x => D.asig(x).nombre).join(', ')}</p></div></div>
+        ${sig ? `<button type="button" class="mp-sig" data-ir="calendario"><span class="fecha"><span>${fmt(sig.d, { weekday: 'short' })}</span><b>${sig.d.getDate()}</b></span><span class="mp-txt"><small>Próxima clase</small><b>${may(cuantoFalta(sig.d).replace('dentro de', 'en'))} · ${U.esc(cuandoEv(sig))}</b></span></button>` : '<p class="mp-sig suave">Sin clases reservadas</p>'}
+        ${gr.length || MIS_RESENAS[id] ? `<p class="mp-mas">${[gr.length ? `Profe de tu grupo de ${gr.map(g => U.esc(g.curso)).join(', ')}` : '', MIS_RESENAS[id] ? `Tu valoración: <span class="estrellas" aria-label="${MIS_RESENAS[id].estrellas} de 5 estrellas">${U.estrellas(MIS_RESENAS[id].estrellas)}</span>` : ''].filter(Boolean).join(' · ')}</p>` : ''}
+        <p class="botonera" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="boton peq" type="button" data-chat="${id}">Escribir</button>${D.profe(id).sinFicha ? '' : `<a class="boton sec peq" href="profe.html?id=${id}">Pedir clase</a>`}${nInf ? '<button class="boton sec peq" type="button" data-ir="informes">' + nInf + (nInf === 1 ? ' informe' : ' informes') + '</button>' : ''}${yaHuboClase(id) ? `<button class="boton sec peq" type="button" data-valorar="${id}">${MIS_RESENAS[id] ? 'Cambiar valoración' : '★ Valorar'}</button>` : ''}</p></article>`;
     };
     return `<h1>Mis profes</h1>
       ${MIS_PROFES.length ? `<div class="profes-p">${MIS_PROFES.map(tarjeta).join('')}</div>` : cajaVacia('persona', 'Todavía no tienes profes', 'Escribe a un profe o reserva una primera clase y saldrá aquí.', '<a class="boton" href="buscar.html">Buscar profe</a>')}
       <h2 style="font-size:var(--t-seccion);margin:34px 0 12px">♥ Guardados</h2>
-      ${favs.length ? `<div style="display:grid;gap:14px">${favs.map(p => U.tarjetaProfe(p, s.zona)).join('')}</div>` : `<p class="suave">${U.favs().length ? 'Tus profes guardados ya están arriba.' : 'Pulsa «♡ Guardar» en cualquier profe para tenerlo aquí.'}</p>`}`;
+      ${favs.length ? `<div style="display:grid;gap:14px">${favs.map(p => U.tarjetaProfe(p, s.zona)).join('')}</div>` : U.favs().length ? '<p class="suave">Tus profes guardados ya están arriba.</p>' : cajaVacia('buscar', 'Guarda los que te gusten', 'Pulsa ♡ en cualquier profe y saldrá aquí.', '<a class="boton sec" href="buscar.html">Buscar profe</a>')}`;
   }
 
+  // Leyenda del calendario: solo lo que sale en el mes que se está viendo
+  const LEYENDA = [['clase clase', 'Clase'], ['clase sinAceptar', 'Sin aceptar'], ['clase hecha', 'Hecha'], ['grupo clase', 'Grupo de estudio'], ['examen', 'Examen'], ['plan', 'Plan de estudio'], ['marca entrega', 'Entrega'], ['marca deberes', 'Deberes'], ['marca otro', 'Otro'], ['grupo cancelada', 'Cancelada']];
   let calMes = null, calDia = null;
   function vistaCalendario() {
     if (!calMes) { const p = proximosEv(1)[0]; calMes = new Date(p ? p.d : hoy); calMes.setDate(1); calMes.setHours(0, 0, 0, 0); }
@@ -2570,12 +2765,12 @@ D.listo.then(async () => {
     const esP = rol === 'profe', plan = esP ? {} : planPorDia(); // familia: también lo que toca estudiar según el plan
     const exPor = {}; if (!esP) examenesFuturos().forEach(x => (exPor[x.fecha] = exPor[x.fecha] || []).push(x));
     const mPor = {}; misMarcas().forEach(x => (mPor[x.fecha] = mPor[x.fecha] || []).push(x));
-    const hoyF = isoD(hoy); let celdas = '';
+    const hoyF = isoD(hoy), ley = new Set(); let celdas = '';
     for (let i = 0; i < (primero.getDay() + 6) % 7; i++) celdas += '<span class="cdia fuera"></span>';
     for (let d = 1; d <= ultimo.getDate(); d++) {
       const f = isoD(new Date(m.getFullYear(), m.getMonth(), d)), es = por[f] || [], pl = plan[f] || [], exs = exPor[f] || [], mks = mPor[f] || [];
-      const puntos = es.slice(0, 3).map(e => `<i class="${e.tipo} ${e.estado}"${e.tipo === 'clase' && e.asig && D.asig(e.asig) ? ` style="--ac:${U.esc(D.asig(e.asig).c)}"` : ''}></i>`).join('') + (exs.length ? '<i class="examen"></i>' : '') + mks.slice(0, 2).map(x => `<i class="marca ${x.tipo}${x.hecho ? ' hecha-m' : ''}"></i>`).join('') + (pl.length ? '<i class="plan"></i>' : '');
-      celdas += `<button type="button" class="cdia ${f === hoyF ? 'hoy' : ''} ${f === calDia ? 'sel' : ''} ${f < hoyF ? 'pasada' : ''}" data-cdia="${f}" aria-label="${fmt(deIso(f), { weekday: 'long', day: 'numeric', month: 'long' })}${es.length ? ': ' + es.length + (es.length > 1 ? ' clases' : ' clase') : ''}${exs.length ? ', examen' : ''}${pl.length ? ', plan de estudio' : ''}${mks.length ? ', ' + mks.map(x => U.esc(x.titulo)).join(', ') : ''}">${d}${puntos ? `<span class="puntos-c">${puntos}</span>` : ''}</button>`;
+      const puntos = es.slice(0, 3).map(e => (ley.add(e.estado === 'cancelada' ? 'grupo cancelada' : e.tipo === 'grupo' ? 'grupo clase' : e.estado === 'sinAceptar' || e.estado === 'hecha' ? 'clase ' + e.estado : 'clase clase'), `<i class="${e.tipo} ${e.estado}"></i>`)).join('') + (exs.length ? (ley.add('examen'), '<i class="examen"></i>') : '') + mks.slice(0, 2).map(x => (ley.add(x.tipo === 'examen' ? 'examen' : 'marca ' + x.tipo), `<i class="marca ${x.tipo}${x.hecho ? ' hecha-m' : ''}"></i>`)).join('') + (pl.length ? (ley.add('plan'), '<i class="plan"></i>') : '');
+      celdas += `<button type="button" class="cdia ${es.some(e => e.estado !== 'cancelada') ? 'con' : ''} ${exs.length || mks.some(x => x.tipo === 'examen') ? 'con-ex' : ''} ${f === hoyF ? 'hoy' : ''} ${f === calDia ? 'sel' : ''} ${f < hoyF ? 'pasada' : ''}" data-cdia="${f}" aria-label="${fmt(deIso(f), { weekday: 'long', day: 'numeric', month: 'long' })}${es.length ? ': ' + es.length + (es.length > 1 ? ' clases' : ' clase') : ''}${exs.length ? ', examen' : ''}${pl.length ? ', plan de estudio' : ''}${mks.length ? ', ' + mks.map(x => U.esc(x.titulo)).join(', ') : ''}">${d}${puntos ? `<span class="puntos-c">${puntos}</span>` : ''}</button>`;
     }
     const delDia = calDia ? eventos(deIso(calDia), deIso(calDia)) : null, lista = proximosEv(8);
     // Lo del plan para el día elegido (sin las clases, que ya salen arriba)
@@ -2590,11 +2785,10 @@ D.listo.then(async () => {
         <div class="hoja cal-mes"><div class="cal-cab"><button type="button" data-cmes="-1" aria-label="Mes anterior">‹</button><h3>${may(fmt(m, { month: 'long', year: 'numeric' }))}</h3><button type="button" data-cmes="1" aria-label="Mes siguiente">›</button></div>
           <div class="cal-sem">${['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map(x => `<span>${x}</span>`).join('')}</div>
           <div class="cal-rej">${celdas}</div>
-          <div class="leyenda-c">${esP ? '<span><i class="clase clase"></i>Clase</span><span><i class="clase sinAceptar"></i>Sin aceptar</span><span><i class="clase hecha"></i>Hecha</span><span><i class="marca examen"></i>Examen</span><span><i class="marca entrega"></i>Entrega</span><span><i class="marca deberes"></i>Deberes</span><span><i class="marca otro"></i>Otro</span>'
-            : '<span><i class="clase clase"></i>Clase</span><span><i class="grupo clase"></i>Grupo de estudio</span><span><i class="examen"></i>Examen</span><span><i class="plan"></i>Plan de estudio</span><span><i class="marca entrega"></i>Entrega</span><span><i class="marca deberes"></i>Deberes</span><span><i class="marca otro"></i>Otro</span><span><i class="grupo cancelada"></i>Cancelada</span>'}</div></div>
+          ${ley.size ? `<div class="leyenda-c">${LEYENDA.filter(([k]) => ley.has(k)).map(([k, t]) => `<span><i class="${k}"></i>${t}</span>`).join('')}</div>` : ''}</div>
         <div style="min-width:0">${delDia ? `<div class="hoja" style="margin-bottom:16px"><h3 class="tit-lista tit-dia">${may(fmt(deIso(calDia), { weekday: 'long', day: 'numeric', month: 'long' }))}<button type="button" class="enlace-sec" data-nuevo-marca="${calDia}">+ Añadir</button></h3>${delDia.length ? delDia.map(filaEvento).join('') : filasPlan || filasMarcas ? '' : `<p class="suave" style="padding:10px 20px 18px">Este día no tienes nada. <button type="button" class="enlace-sec" data-nuevo-marca="${calDia}">Apuntar algo</button></p>`}${filasPlan}${filasMarcas}</div>` : ''}
           ${apuntado.length ? `<div class="hoja" style="margin-bottom:16px"><h3 class="tit-lista">Lo que tienes apuntado</h3>${apuntado.map(x => filaMarca(x, true)).join('')}</div>` : ''}
-          <div class="hoja"><h3 class="tit-lista">Próximas clases</h3>${lista.length ? lista.slice(0, 4).map(filaEvento).join('') + (lista.length > 4 ? `<details class="mas-clases"${lista.slice(4).some(e => claveEv(e) === calAbierta) ? ' open' : ''}><summary>Ver ${lista.length - 4} más</summary>${lista.slice(4).map(filaEvento).join('')}</details>` : '') : esP ? '<p class="suave" style="padding:10px 20px 18px">No tienes clases por delante.</p>' : `<p class="suave" style="padding:10px 20px 18px">No tienes clases. <a href="buscar.html">Busca profe</a> o <a href="grupos.html">únete a un grupo</a>.</p>`}</div></div>
+          <div class="hoja"><h3 class="tit-lista">Próximas clases</h3>${lista.length ? lista.slice(0, 4).map(filaEvento).join('') + (lista.length > 4 ? `<details class="mas-clases"${lista.slice(4).some(e => claveEv(e) === calAbierta) ? ' open' : ''}><summary>Ver ${lista.length - 4} más</summary>${lista.slice(4).map((e, i) => filaEvento(e, i + 4)).join('')}</details>` : '') : esP ? '<p class="suave" style="padding:10px 20px 18px">No tienes clases por delante.</p>' : `<p class="suave" style="padding:10px 20px 18px">No tienes clases. <a href="buscar.html">Busca profe</a> o <a href="grupos.html">únete a un grupo</a>.</p>`}</div></div>
       </div>`;
   }
 
@@ -2678,9 +2872,7 @@ D.listo.then(async () => {
     // Ficha del alumno elegido
     const z = a.zona && D.zona(a.zona), pct = D.comision(a.hechasFam + 1), sig = a.hechasFam < 5 ? 5 : a.hechasFam < 20 ? 20 : null;
     const datos = [
-      a.curso ? ['Curso', U.esc(a.curso)] : null,
       a.familia ? [a.adulto ? 'Cuenta' : 'Familia', U.esc(a.familia)] : null,
-      z ? ['Zona', U.esc(z.nombre)] : null,
       ['Contigo', `${a.hechas} ${a.hechas === 1 ? 'clase hecha' : 'clases hechas'} · ${a.informes.length} ${a.informes.length === 1 ? 'informe' : 'informes'}`],
       ['Comisión', `${pct} %${sig ? ` · baja en ${sig - a.hechasFam} ${sig - a.hechasFam === 1 ? 'clase' : 'clases'} más` : ' · ya es la más baja'}`]
     ].filter(Boolean);
@@ -2743,7 +2935,7 @@ D.listo.then(async () => {
     const tiles = [['Visitas a tu ficha', st.visitas_30, 'en 30 días'], ['Familias que te escriben', st.escriben_30, 'conversaciones nuevas'],
       ['Solicitudes de clase', st.solicitudes_30, `${st.aceptadas_30} ${st.aceptadas_30 === 1 ? 'aceptada' : 'aceptadas'}`],
       ['Tardas en contestar', tardaTxt(st.responde_min), st.responde_min == null ? 'sale cuando hayas contestado 3 mensajes' : 'lo normal, últimos 90 días']];
-    const conv = st.visitas_30 >= 20 ? `<p class="est-conv">De cada 100 familias que ven tu ficha, <b>${Math.round(st.escriben_30 / st.visitas_30 * 100)}</b> te escriben.</p>` : '';
+    const conv = st.visitas_30 >= 20 ? (() => { const n = Math.min(100, Math.round(st.escriben_30 / st.visitas_30 * 100)); return `<section class="hoja est-conv"><p><b>${n}</b> de cada 100 familias que ven tu ficha te escriben.</p><span aria-hidden="true">${Array.from({ length: 100 }, (_, i) => `<i${i < n ? ' class="si"' : ''}></i>`).join('')}</span></section>`; })() : '';
     const consejos = [
       [!!(pf.avatar), 'Pon una foto tuya', 'De cara y con buena luz.', 'perfil'],
       [(pf.bio || '').length >= 300, 'Cuenta más sobre ti', `Tienes ${(pf.bio || '').length} caracteres en «Sobre ti». Cuenta cómo das clase.`, 'perfil'],
@@ -3036,12 +3228,13 @@ D.listo.then(async () => {
 
   function vistaSolicitudes(corta) {
     if (!SOLICITUDES.length) return `<div id="solicitudes">${cajaVacia('solicitudes', 'No tienes solicitudes pendientes', 'Cuando una familia te pida una clase, te llegará aquí para aceptarla o proponer otra hora.', '<button class="boton sec" type="button" data-ir="perfil">Revisar mi perfil</button>', 'izq')}</div>`;
-    return `<div class="hoja" id="solicitudes">${(corta ? SOLICITUDES.slice(0, 2) : SOLICITUDES).map((r, i) => `<div class="fila-clase" style="grid-template-columns:1fr auto" data-i="${i}">
-      <div><b>${U.esc(r.familia)} · ${U.esc(r.alumno)}</b><p class="suave" style="font-size:14px">${U.esc(r.tipo)} · ${U.esc(r.cuando)} · ${U.esc(r.zona)}${r.modalidad ? ` <span class="modo-sol ${r.modalidad === 'online' ? 'online' : 'presencial'}">${r.modalidad === 'online' ? U.icono('portatil') + ' Online' : U.icono('pin') + ' En persona'}</span>` : ''}</p>
-        ${r.lugar ? `<p class="sol-lugar">${U.icono(r.modalidad === 'online' ? 'portatil' : 'pin')}<span>${U.esc(r.lugar)}</span></p>` : ''}
-        ${r.propuesta ? `<div class="prop-hecha">${U.icono('reloj')}<span><b>Has propuesto otra hora:</b> ${U.esc(cuandoProp(r.propuesta.d))} · ${r.propuesta.modalidad === 'online' ? 'online' : 'en persona'}${r.propuesta.modalidad !== 'online' && r.propuesta.lugar ? ' · ' + U.esc(r.propuesta.lugar) : ''}.<br>Esperando a que la familia la acepte.</span></div>` : ''}
-        ${r.fam ? `<p class="acciones-sol"><button class="enlace-sec" type="button" data-perfil-fam="${r.fam}">Ver perfil del alumno</button><button class="enlace-sec" type="button" data-escribir-fam="${r.fam}">Escribir a la familia</button></p>` : ''}</div>
-      ${r.propuesta ? '' : `<div class="botonera" style="display:flex;gap:8px;flex-wrap:wrap"><button class="boton peq" type="button" data-acepta>Aceptar</button><button class="boton sec peq" type="button" data-otra>Proponer otra hora</button><button class="boton sec peq" type="button" data-sug="${i}"><span class="punto-ia"></span>Respuesta sugerida</button><button class="boton sec peq" type="button" data-rechaza-sol>Rechazar</button></div>`}</div>`).join('')}</div>`;
+    return `<div id="solicitudes">${(corta ? SOLICITUDES.slice(0, 2) : SOLICITUDES).map((r, i) => `<div class="hoja sol-caja"><div class="fila-clase sol-c" data-i="${i}">
+      <div class="sol-cab">${r.d ? `<div class="fecha grande"><span>${fmt(r.d, { weekday: 'short' })}</span><b>${r.d.getDate()}</b><small>${fmt(r.d, { month: 'short' })}</small></div>` : ''}
+        <div><h2>${r.d ? hora(r.d) : U.esc(r.cuando)}<small>${U.esc(r.zona)}</small></h2><p class="sol-quien">${U.esc(r.alumno)}</p><p class="suave">${U.esc(r.tipo)}${r.familia && r.familia !== 'Familia' ? ' · ' + U.esc(r.familia) : ''}</p></div></div>
+      ${r.lugar || r.modalidad ? `<p class="sol-lugar">${U.icono(r.modalidad === 'online' ? 'portatil' : 'pin')}<span>${U.esc(r.lugar || (r.modalidad === 'online' ? 'Online' : 'En persona'))}</span></p>` : ''}
+      ${r.propuesta ? `<div class="prop-hecha">${U.icono('reloj')}<span><b>Has propuesto otra hora:</b> ${U.esc(cuandoProp(r.propuesta.d))} · ${r.propuesta.modalidad === 'online' ? 'online' : 'en persona'}${r.propuesta.modalidad !== 'online' && r.propuesta.lugar ? ' · ' + U.esc(r.propuesta.lugar) : ''}.<br>Esperando a que la familia la acepte.</span></div>`
+        : `<div class="sol-acc"><button class="boton" type="button" data-acepta>Aceptar</button><button class="boton sec" type="button" data-otra>Otra hora</button><button class="boton sec" type="button" data-rechaza-sol>Rechazar</button></div>`}
+      <p class="acciones-sol">${r.fam ? `<button class="enlace-sec" type="button" data-perfil-fam="${r.fam}">Ver perfil</button><button class="enlace-sec" type="button" data-escribir-fam="${r.fam}">Escribir</button>` : ''}${r.propuesta ? '' : `<button class="enlace-sec" type="button" data-sug="${i}">Respuesta sugerida</button>`}</p></div></div>`).join('')}</div>`;
   }
   // «miércoles 6 de enero a las 17:00»
   const cuandoProp = d => `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })} a las ${hora(d)}`;
@@ -3291,16 +3484,16 @@ D.listo.then(async () => {
   document.addEventListener('click', e => { if (e.target.closest('[data-ver-solicitudes]')) { if (chatAbiertoMovil) cerrarChat(); ir('solicitudes'); } });
 
   // ---------- Familia: el cambio de hora que propone el profe (en Inicio y en la tarjeta del chat) ----------
+  const fechaHora = (d, c = '') => `<div class="prop-f ${c}"><div class="fecha grande"><span>${fmt(d, { weekday: 'short' })}</span><b>${d.getDate()}</b><small>${fmt(d, { month: 'short' })}</small></div><b>${hora(d)}</b></div>`;
   function bloquePropuestas() {
     if (rol === 'profe' || !PROPUESTAS.length) return '';
     return PROPUESTAS.map(r => { const p = D.profe(r.profe), nom = p.nombre.split(' ')[0];
       return `<div class="hoja prop-fam" data-prop="${U.esc(r.id)}">
-        <p class="kicker">${U.icono('reloj')} ${U.esc(nom)} te propone otra hora</p>
-        <h2>${U.esc(may(cuandoProp(r.d)))}</h2>
+        <h2>${U.esc(nom)} te propone otra hora</h2>
+        <div class="prop-cambio" role="img" aria-label="Habías pedido el ${U.esc(cuandoProp(r.antes))}. Te propone el ${U.esc(cuandoProp(r.d))}">${fechaHora(r.antes, 'antes')}<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg>${fechaHora(r.d)}</div>
         <p class="suave">${U.esc(r.tipo)} · ${r.minutos} min${r.alumno ? ' · ' + U.esc(r.alumno) : ''} · ${r.modalidad === 'online' ? 'online' : 'en persona' + (r.lugar ? ': ' + U.esc(r.lugar) : '')}</p>
-        <p class="prop-antes">Habías pedido: <s>${U.esc(cuandoProp(r.antes))}</s></p>
         ${r.nota ? `<p class="prop-nota">«${U.esc(r.nota)}»</p>` : ''}
-        <p class="acciones-hero"><button class="boton peq" type="button" data-prop-acepta="${U.esc(r.id)}">Aceptar el cambio</button><button class="boton sec peq" type="button" data-prop-rechaza="${U.esc(r.id)}">No me viene bien</button><button class="boton sec peq" type="button" data-chat="${U.esc(r.profe)}">Escribir a ${U.esc(nom)}</button></p>
+        <p class="acciones-hero botonera"><button class="boton peq" type="button" data-prop-acepta="${U.esc(r.id)}">Aceptar el cambio</button><button class="boton sec peq" type="button" data-prop-rechaza="${U.esc(r.id)}">No me viene bien</button><button class="boton sec peq" type="button" data-chat="${U.esc(r.profe)}">Escribir a ${U.esc(nom)}</button></p>
       </div>`; }).join('');
   }
   const propEnCurso = new Set();

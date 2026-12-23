@@ -81,8 +81,8 @@
 .k-bocadillo::after{content:"";position:absolute;left:58px;bottom:-11px;width:18px;height:18px;background:var(--hoja);border-right:2px solid var(--k-cielo);border-bottom:2px solid var(--k-cielo);transform:rotate(45deg);border-bottom-right-radius:4px}
 .k-bocadillo.nuevo{animation:kPop .45s var(--rebote)}
 @keyframes kPop{from{transform:scale(.8) rotate(-3deg);opacity:.3}}
-.k-pista{position:absolute;left:236px;bottom:16px;font-size:12.5px;color:var(--tinta-2);font-weight:600;z-index:2;animation:kPista 2.4s ease-in-out infinite}
-@keyframes kPista{50%{transform:translateX(-5px)}}
+.k-pista{position:absolute;left:0;width:230px;bottom:-40px;text-align:center;font-size:14px;color:var(--tinta);font-weight:650;z-index:2;animation:kPista 2.4s ease-in-out infinite}
+@keyframes kPista{50%{transform:translateY(-4px)}}
 .js-k .k-tarjeta,.js-k .k-bocadillo,.js-k .k-uno{opacity:0;transform:translateY(24px);transition:opacity .8s var(--sal),transform 1s var(--sal),filter .8s var(--sal)}
 .js-k .k-uno{transform:translateY(40px) scale(.85)}
 .js-k .k-bocadillo{transform:scale(.7) rotate(-4deg);transform-origin:30% 100%;transition-delay:.75s;transition-timing-function:var(--rebote)}
@@ -115,13 +115,13 @@
 :root[data-theme="dark"] .k-joven h2 .clave{-webkit-text-fill-color:var(--k-sol)}
 
 .k-joven .k-logo{background:transparent;border-color:color-mix(in srgb,var(--tinta) 18%,transparent);color:var(--tinta);box-shadow:none}
-.k-joven-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;margin-top:48px;align-items:start}
-.k-requisitos{display:grid;gap:12px}
-.k-req{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:var(--r);background:var(--hoja);
+.k-joven-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;margin-top:48px;align-items:stretch}
+.k-requisitos{display:grid;gap:12px;grid-auto-rows:1fr}
+.k-req{display:flex;gap:18px;align-items:center;padding:16px 24px;border-radius:var(--r);background:var(--hoja);
   transition:border-color .3s,transform .4s var(--sal),opacity .9s var(--sal),filter .9s var(--sal);transition-delay:0s,0s,var(--retraso,0s),var(--retraso,0s)}
 .k-req:hover{border-color:color-mix(in srgb,var(--c) 50%,transparent);transform:translateX(4px)}
-.k-req .ck{flex:none;width:30px;height:30px;border-radius:var(--r-peq);background:var(--c);color:var(--k-tinta);display:grid;place-items:center;font-weight:800;font-size:15px;transform:rotate(-6deg)}
-.k-req b{display:block;color:var(--tinta);font-size:16px}
+.k-req .ck{flex:none;width:38px;height:38px;border-radius:var(--r-peq);background:var(--c);color:var(--k-tinta);display:grid;place-items:center;font-weight:800;font-size:15px;transform:rotate(-6deg)}
+.k-req b{display:block;color:var(--tinta);font-size:clamp(17px,1.5vw,20px);letter-spacing:-.02em;line-height:1.25}
 .k-req p{color:var(--tinta-2);font-size:14.5px;margin-top:2px}
 .k-calc{position:relative;overflow:hidden;isolation:isolate;background:var(--hoja);color:var(--tinta);border-radius:26px;padding:28px}
 .k-calc label.campo>span{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14.5px;color:var(--tinta-2);font-weight:500}
@@ -141,9 +141,9 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
 .k-calc .ventajas span{font-size:13px;font-weight:650;color:var(--tinta);border-radius:var(--r-pil);padding:5px 11px;background:color-mix(in srgb,var(--c) 22%,var(--hoja))}
 .k-calc .boton{width:100%;margin-top:22px}
 .k-pasos{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:44px;counter-reset:p}
-.k-paso{padding:26px;counter-increment:p;border-radius:var(--r-gran);border-top:3px solid var(--c)!important;
+.k-paso{padding:26px;counter-increment:p;border-radius:var(--r-gran);background:color-mix(in srgb,var(--c) 15%,var(--hoja))!important;
   transition:transform .45s var(--rebote),box-shadow .3s,opacity .9s var(--sal),filter .9s var(--sal);transition-delay:0s,0s,var(--retraso,0s),var(--retraso,0s)}
-.k-paso:hover{transform:translateY(-5px);box-shadow:var(--sombra-alta)}
+.k-paso:hover{transform:translateY(-3px)}
 .k-paso::before{content:counter(p);position:relative;width:46px;height:46px;border-radius:var(--r-med);background:var(--c);color:var(--k-tinta);font-weight:800;font-size:19px;display:grid;place-items:center;margin-bottom:16px;border-radius:50%;transition:transform .5s var(--rebote)}
 .k-paso:hover::before{transform:rotate(6deg) scale(1.1)}
 .k-paso p{color:var(--tinta-2);margin-top:6px}
@@ -153,7 +153,7 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
 .k-lista{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
 .k-lista li{display:flex;gap:10px;align-items:flex-start}
 .k-lista li::before{content:"✓";flex:none;width:24px;height:24px;border-radius:var(--r-xs);background:var(--c);color:var(--k-tinta);display:grid;place-items:center;font-size:12px;font-weight:800;margin-top:1px}
-.k-faq{max-width:860px;display:grid;gap:10px}
+.k-faq{display:grid;gap:10px}
 .k-faq details{background:var(--caja);border:0;border-radius:var(--r);padding:0 22px;interpolate-size:allow-keywords;transition:border-color .3s,box-shadow .3s}
 .k-faq details:hover{border-color:var(--linea-2)}
 .k-faq details[open]{border-color:color-mix(in srgb,var(--c) 55%,var(--linea))}
@@ -169,6 +169,8 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
   border:1px solid color-mix(in srgb,var(--k-sol) 35%,var(--linea));}
 .k-final h2{font-size:var(--t-bloque)}
 .k-final .suave{color:var(--tinta-2)}
+@media (min-width:1141px) and (max-width:1240px){.k-bocadillo{left:-22px;max-width:200px}}
+@media (max-width:1140px){.k-cab .envoltura{grid-template-columns:minmax(0,1fr)}.k-cab .k-escena{max-width:520px;width:100%}}
 @media (max-width:980px){
   .k-cab .envoltura,.k-joven-cols{grid-template-columns:minmax(0,1fr)}
   .k-escena{max-width:520px;width:100%}
@@ -190,11 +192,11 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
   .k-final{grid-template-columns:minmax(0,1fr)}.k-final .k-uno-fin{width:110px}
   .k-botones .boton{flex:1 1 auto}
 }
-@media (prefers-reduced-motion:reduce){.k-fig,.k-luces i,.k-logo .kids span,.k-logo .estrella{animation:none}}
+@media (prefers-reduced-motion:reduce){.k-pista,.k-fig,.k-luces i,.k-logo .kids span,.k-logo .estrella{animation:none}}
 /* Juegos de Uno (juegos.html) */
 .k-juegos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center;padding:34px;border-radius:32px;
   background:color-mix(in srgb,var(--k-sol) 10%,var(--hoja))}
-.k-juegos h2{margin:10px 0 12px}
+.k-juegos h2{margin:0 0 12px}
 .k-juegos .k-botones{margin-top:20px}
 .k-juegos-asig{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .k-juegos-asig a{--c:var(--k-cielo);display:flex;align-items:center;gap:12px;padding:16px;border-radius:var(--r-gran);text-decoration:none;border:2px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 12%,var(--hoja));box-shadow:0 5px 0 color-mix(in srgb,var(--c) 45%,transparent);transition:transform .18s var(--rebote)}
@@ -227,7 +229,7 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
       <div class="k-escena">
         <p class="k-bocadillo nuevo" id="bocadillo" aria-live="polite">¡Hola! Soy Uno. ¿Hacemos los deberes juntos?</p>
         <button type="button" class="uno k-uno" id="uno" data-bocadillo="bocadillo" aria-label="Uno, la mascota de ClasUno Kids. Púlsalo y te dice algo"></button>
-        <span class="k-pista" aria-hidden="true">← ¡Tócalo!</span>
+        <span class="k-pista" aria-hidden="true">↑ ¡Tócalo!</span>
         <div class="k-tarjeta k-clase" aria-hidden="true">
           <div class="fila"><span class="k-cara b">L</span><div><b>Lucía · 3º de Primaria</b><small>Mates y lectura · Chamberí</small></div></div>
           <div class="linea"><span style="--c:var(--k-cielo)">Martes 17:30</span><span style="--c:var(--k-menta)">1 hora</span><span style="--c:var(--k-sol)">En casa</span></div>
@@ -242,7 +244,6 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
   <section class="seccion">
     <div class="envoltura">
       <div class="k-titulo">
-        <p class="pildora"><span class="punto-vivo" aria-hidden="true" style="background:var(--k-sol)"></span><span>Para niños de Primaria</span></p>
         <h2>Lo que más ayuda <span class="clave">a esa edad</span>.</h2>
       </div>
       <div class="k-que" data-escalonado="90">
@@ -259,8 +260,8 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
     <div class="envoltura">
       <div class="k-juegos aparece">
         <div>
-          <p class="pildora"><span class="punto-vivo" aria-hidden="true" style="background:var(--k-menta)"></span>Gratis y sin cuenta</p>
           <h2>Los juegos de Uno: <span class="clave">repasar jugando</span>.</h2>
+          <p class="suave" style="font-size:18px">Gratis y sin cuenta.</p>
           <p class="k-botones"><a class="boton" href="juegos.html">Jugar con Uno</a></p>
         </div>
         <div class="k-juegos-asig">

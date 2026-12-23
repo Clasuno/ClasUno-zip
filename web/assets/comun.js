@@ -7,8 +7,40 @@
   if (window.HTMLFormElement && !HTMLFormElement.prototype.requestSubmit) HTMLFormElement.prototype.requestSubmit = function () { const b = document.createElement('button'); b.type = 'submit'; b.hidden = true; this.appendChild(b); b.click(); b.remove(); };
 
   // Transiciones entre páginas: si el navegador corta una (por ejemplo, al redirigir a «Entrar»), no es un error
-  addEventListener('pagereveal', e => { const vt = e.viewTransition; if (vt) { vt.ready.catch(() => {}); vt.finished.catch(() => {}); } });
-  addEventListener('pageswap', e => { const vt = e.viewTransition; if (vt) vt.finished.catch(() => {}); });
+  // La tarjeta de un profe se convierte en su ficha, y al volver, al revés: la foto y el nombre llevan un view-transition-name
+  // solo mientras dura el cambio (así no hay dos iguales). La mitad de la ficha está en el <head> de profe.html, que carga antes.
+  // Sin soporte se queda el fundido de siempre; con «reducir movimiento», nada (estilo.css).
+  const fichaDe = u => { try { const x = new URL(u); return /\/profe(\.html)?$/.test(x.pathname) ? x.searchParams.get('id') || '' : ''; } catch (e) { return ''; } };
+  let conNombre = [], tarjetaPulsada = null;
+  const nombrarVT = (foto, nombre) => {
+    conNombre.forEach(x => { x.style.viewTransitionName = ''; }); conNombre = [];
+    if (foto && nombre) { foto.style.viewTransitionName = 'profe-foto'; nombre.style.viewTransitionName = 'profe-nombre'; conNombre = [foto, nombre]; }
+  };
+  const nombrarTarjeta = id => {
+    const l = [...document.querySelectorAll('.tarjeta-profe')].filter(t => t.dataset.id === id && t.getClientRects().length), t = l.includes(tarjetaPulsada) ? tarjetaPulsada : l[0];
+    nombrarVT(t && t.querySelector('.tp-foto .cara'), t && t.querySelector('.tp-nombre'));
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('.tarjeta-profe a[href^="profe.html?id="]'); if (!a) return;
+    tarjetaPulsada = a.closest('.tarjeta-profe');
+    // La ficha espera a la base de datos: con esto enseña ya la foto y el nombre en su sitio
+    try { sessionStorage.setItem('clasuno-ficha', JSON.stringify({ id: tarjetaPulsada.dataset.id, nombre: tarjetaPulsada.querySelector('.tp-nombre').textContent, cara: tarjetaPulsada.querySelector('.tp-foto .cara').outerHTML })); } catch (x) {}
+  }, true);
+  addEventListener('pagereveal', e => {
+    const vt = e.viewTransition; if (!vt) return nombrarVT();
+    vt.ready.catch(() => {}); vt.finished.catch(() => {});
+    if (fichaDe(location.href)) return;
+    const de = window.navigation && navigation.activation && navigation.activation.from, id = de ? fichaDe(de.url) : '';
+    if (id) { nombrarTarjeta(id); vt.finished.catch(() => {}).then(() => nombrarVT()); } else nombrarVT();
+  });
+  addEventListener('pageswap', e => {
+    const vt = e.viewTransition; if (!vt) return;
+    vt.finished.catch(() => {});
+    const a = e.activation && e.activation.entry ? e.activation.entry.url : '', id = fichaDe(a);
+    if (fichaDe(location.href)) { if (/\/(buscar|panel)(\.html)?([?#]|$)/.test(a)) nombrarVT(document.querySelector('.retrato .cara'), document.querySelector('.ficha-cab h1')); }
+    else if (id) nombrarTarjeta(id);
+    vt.finished.catch(() => {}).then(() => nombrarVT());
+  });
 
   // Tema guardado
   try { const t = localStorage.getItem('tema'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
@@ -242,12 +274,6 @@
   // Los km son siempre desde la familia («a ~2 km de ti»). Si no sabemos dónde está, no se ponen (el buscador le ofrece dar su ubicación).
   // sinKm: para la vista previa del propio profe («Así te verán las familias»), donde los km no tienen sentido.
   // comparar: añade el botón «Comparar» (solo en el buscador).
-  // Los cursos, en una escalera de Primaria a Adultos: los que da, marcados; en poco ancho, con el nombre corto
-  const CURSO_CORTO = { Primaria: 'Prim.', Bachillerato: 'Bach.', Universidad: 'Univ.' };
-  const escaleraCursos = niveles => {
-    const si = (niveles || []).filter(Boolean), txt = si.length > 1 ? si.slice(0, -1).join(', ') + ' y ' + si[si.length - 1] : si.join('');
-    return `<ol class="tp-cursos" aria-label="${si.length ? 'Cursos: ' + esc(txt) : 'Aún sin cursos'}">${D.NIVELES.map(n => `<li class="${si.includes(n) ? 'si' : ''}" aria-hidden="true">${si.includes(n) ? '<svg viewBox="0 0 12 12"><path d="M2.5 6.3 5 8.6l4.5-5"/></svg>' : ''}<span class="l">${n}</span>${CURSO_CORTO[n] ? `<span class="c">${CURSO_CORTO[n]}</span>` : ''}</li>`).join('')}</ol>`;
-  };
   // compacta: cara, nombre y precio arriba y lo demás a todo el ancho (como en el móvil), para columnas estrechas como las vistas previas
   const tarjetaProfe = (p, zonaRef, ciudadCtx, { sinKm = false, comparar = false, compacta = false } = {}) => {
     const z = p.zona ? D.zona(p.zona) : null;
@@ -272,37 +298,41 @@
     const logros = [
       p.ranking && z && zonaRef === p.zona ? `<li class="tp-logro oro" title="Entre los 3 mejor valorados de ${z.nombre} en las reseñas de los últimos 30 días">${icono('trofeo')}<span>Nº ${p.ranking.puesto} en ${z.nombre} este mes</span></li>` : '',
       p.responde && rapido ? `<li class="tp-logro" title="Lo que suele tardar en contestar">${icono('rayo')}<span>Responde en ${p.responde}</span></li>` : ''].filter(Boolean).join('');
-    const sellos = [
-      (p.niveles || []).includes('Primaria') ? '<span class="etiqueta kids">Kids · Primaria</span>' : '',
-      p.grupos ? `<span class="etiqueta">${icono('grupos')} Grupos de estudio</span>` : ''].filter(Boolean).join('');
-    // Ficha práctica: dónde, cómo y cuándo, en filas con su nombre; los días, en una tira como la de los cursos
-    const fila = (ic, nom, val, extra = '') => `<div class="tp-fila"${extra}><dt>${icono(ic)}${nom}</dt><dd>${val}</dd></div>`;
-    const tiraDias = `<ol class="tp-dias" aria-label="Días con huecos: ${dias.map(d => DN[d]).join(', ')}">${Object.keys(DN).map(d => `<li class="${dias.includes(d) ? 'si' : ''}" aria-hidden="true">${d}</li>`).join('')}</ol>`;
+    // Lo práctico, en líneas con su icono: a qué cursos, dónde y cómo (juntos), si hace grupos y qué días tiene hueco
+    const modo = modoTxt(p.modo), donde = !z || fuera ? lugar : `${lugar} · ${modo}`;
+    const cursos = (p.niveles || []).filter(Boolean);
+    const dato = (ic, nom, val) => `<li>${icono(ic)}<span class="oculto">${nom}: </span><span>${val}</span></li>`;
     const datos = [
-      z ? fila('pin', 'Dónde', lugar) : '',
-      fila(p.modo === 'online' ? 'portatil' : 'persona', 'Clases', modoTxt(p.modo)),
-      p.completo ? fila('calendario', 'Huecos', 'Sin huecos ahora') : dias.length ? fila('calendario', 'Huecos', tiraDias, ' title="Días con huecos libres en su horario"') : '',
-      p.responde && !rapido ? fila('mensajes', 'Contesta', `en ${p.responde}`) : ''].filter(Boolean).join('');
+      cursos.length ? dato('clases', 'Cursos', esc(cursos.join(' · '))) : '',
+      p.grupos ? dato('grupos', 'Grupos de estudio', 'Hace grupos') : '',
+      dato(z ? 'pin' : 'portatil', 'Dónde', donde),
+      p.responde && !rapido ? dato('mensajes', 'Contesta', `Responde en ${p.responde}`) : ''].filter(Boolean).join('');
+    const huecos = p.completo ? '<span>Sin huecos ahora</span>' : dias.length
+      ? `<ol class="tp-dias" aria-label="Días con huecos: ${dias.map(d => DN[d]).join(', ')}">${Object.keys(DN).map(d => `<li class="${dias.includes(d) ? 'si' : ''}" aria-hidden="true">${d}</li>`).join('')}</ol>` : '';
+    const nom = p.nombre.split(' ')[0];
     return `<article class="hoja tarjeta-profe${compacta ? ' compacta' : ''}" data-id="${p.id}">
       <span class="tp-foto" style="--c1:${colorProfe(p)}">${cara(p)}</span>
       <div class="tp-cuerpo">
         <h3 class="tp-nombre"><a class="enlace-tarjeta" href="profe.html?id=${p.id}">${p.nombre}</a></h3>
         <p class="tp-estudios">${p.estudios}${p.experiencia ? ` · ${p.experiencia} ${p.experiencia === 1 ? 'año' : 'años'} dando clase` : ''}</p>
+      </div>
+      <div class="precio"><span class="tp-precio">${p.precio} €<small>la hora</small></span><span class="tp-nota">${p.nota && p.nResenas ? `<span class="tp-estrella"><span class="estrellas">★</span> ${coma(p.nota)}</span> <span class="suave" title="${p.nResenas} ${p.nResenas === 1 ? 'reseña' : 'reseñas'}">(${p.nResenas})</span>` : '<span class="etiqueta naranja">Nuevo</span>'}</span></div>
+      <div class="tp-medio">
         ${logros ? `<ul class="tp-logros" aria-label="Logros">${logros}</ul>` : ''}
+        ${asigs.length ? `<ul class="tp-asig" aria-label="Asignaturas">${asigs.map(a => `<li style="--c:${a.c}">${iconoAsig(a.id)}${esc(a.nombre)}</li>`).join('')}${cursos.includes('Primaria') ? '<li class="tp-kids">Kids</li>' : ''}</ul>` : ''}
+      </div>
+      <div class="tp-abajo">
         ${promo}
-        ${asigs.length ? `<ul class="tp-asig" aria-label="Asignaturas">${asigs.map(a => `<li style="--c:${a.c}">${iconoAsig(a.id)}${esc(a.nombre)}</li>`).join('')}</ul>` : ''}
-        ${escaleraCursos(p.niveles)}
-        <p class="tp-frase">${p.corta}</p>
-        <dl class="tp-ficha">${datos}</dl>
-        ${sellos ? `<p class="tp-sellos">${sellos}</p>` : ''}
+        ${compacta && p.corta ? `<p class="tp-frase">${p.corta}</p>` : ''}
+        <ul class="tp-ficha">${datos}</ul>
+        ${huecos ? `<div class="tp-huecos" title="Días con huecos libres en su horario">${icono('calendario')}${huecos}</div>` : ''}
+        ${comparar ? `<label class="tp-comparar"><input type="checkbox" data-comparar="${p.id}"> Comparar</label>` : ''}
         <p class="acciones-tarjeta">
-          <a class="boton peq tp-ver" href="profe.html?id=${p.id}">Ver perfil ${icono('flecha')}</a>
-          <a class="boton sec peq" href="panel.html?chat=${p.id}">${icono('mensajes')} Escribir<span class="tp-a"> a ${p.nombre.split(' ')[0]}</span></a>
-          <button class="boton sec peq tp-fav" type="button" aria-label="Guardar a ${p.nombre.split(' ')[0]}" data-fav="${p.id}" data-fav-txt aria-pressed="${fav}">${textoFav(fav)}</button>
-          ${comparar ? `<label class="tp-comparar"><input type="checkbox" data-comparar="${p.id}"> Comparar</label>` : ''}
+          <a class="boton peq tp-ver" href="profe.html?id=${p.id}">Ver perfil</a>
+          <a class="boton sec peq" href="panel.html?chat=${p.id}" aria-label="Escribir a ${nom}">Escribir</a>
+          <button class="boton sec peq tp-fav" type="button" aria-label="Guardar a ${nom}" data-fav="${p.id}" data-fav-txt aria-pressed="${fav}">${textoFav(fav)}</button>
         </p>
       </div>
-      <div class="precio">${p.precio} €<small>la hora</small><div class="tp-nota">${p.nota && p.nResenas ? `<span class="tp-estrella"><span class="estrellas">★</span> ${coma(p.nota)}</span> <span class="suave mono" title="${p.nResenas} ${p.nResenas === 1 ? 'reseña' : 'reseñas'}">(${p.nResenas})</span>` : '<span class="etiqueta naranja">Nuevo</span>'}</div></div>
     </article>`;
   };
   // «Tu primera clase con cada familia nueva» (alta de profe y Mi perfil): a prueba, con descuento, gratis o precio normal.
@@ -601,6 +631,7 @@
   // ¿Es esta la sección en la que estás? (el panel sin «#» es su Inicio)
   const esActual = h => {
     const [p, hash] = h.split('#'), aqui = location.hash.slice(1) || (pagina === 'panel.html' ? 'inicio' : '');
+    if (h === 'panel.html#corrector' && pagina === 'deberes.html') return true; // «Deberes»: el corrector suelto es el mismo apartado (igual que en la cabecera)
     if (hash) return pagina === p && aqui === hash;
     if (h === 'buscar.html') return pagina === 'buscar.html' || pagina === 'profe.html';
     if (h === 'grupos.html') return pagina === 'grupos.html' || pagina === 'grupo.html';

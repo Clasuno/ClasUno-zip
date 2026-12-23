@@ -69,17 +69,16 @@ window.Corrector = (() => {
           <div class="cx-mio" data-c="mio"></div>
           <div class="cx-ejemplos">
             <p class="cx-lado-tit">¿Lo pruebas antes con una hoja de ejemplo?</p>
-            <div class="cx-ej-chips">${EJ.map(h => `<button type="button" data-ejemplo="${esc(h.id)}"><b>${esc(h.etiqueta || h.asignatura)}</b><small>${esc(h.titulo || '')}</small></button>`).join('')}</div>
+            <div class="cx-ej-chips">${EJ.map((h, i) => `<button type="button" data-ejemplo="${esc(h.id)}"${i > 2 ? ' hidden' : ''}><b>${esc(h.etiqueta || h.asignatura)}</b><small>${esc(h.titulo || '')}</small></button>`).join('')}</div>
+            ${EJ.length > 3 ? '<button type="button" class="enlace-btn cx-ej-mas" data-c="masEj">Más ejemplos</button>' : ''}
           </div>
           <div class="cx-como" ${op.compacto ? 'hidden' : ''}>
             <p class="cx-lado-tit">Qué te devuelve</p>
-            <ol>
-              <li><span><b>Cada ejercicio, bien o mal</b></span></li>
-              <li><span><b>El paso exacto donde falla</b></span></li>
-              <li><span><b>Una pista para volver a intentarlo</b></span></li>
-              <li><span><b>La explicación paso a paso</b> y un chat para preguntar tus dudas.</span></li>
-              <li><span><b>Qué repasar</b> y ejercicios parecidos para practicar.</span></li>
-            </ol>
+            <div class="cuaderno cx-muestra" role="img" aria-label="Hoja corregida: el primer ejercicio, bien; en el segundo, subrayado el paso donde falla y una pista para arreglarlo"><div class="cu-hoja" aria-hidden="true"><ul class="cu-lineas">
+              <li class="cu-linea bien"><span class="cu-marca"><svg class="cu-tick" viewBox="0 0 36 30"><path pathLength="1" d="M4 16 13 25 32 5"/></svg></span><span class="cu-num">1.</span><span class="cu-txt">2x + 6 = 10 → x = 2</span></li>
+              <li class="cu-linea mal"><span class="cu-marca"><span class="cu-x">✗</span></span><span class="cu-num">2.</span><span class="cu-txt">3x − 7 = 2x + 5<br><span class="cu-fallo">3x − 2x = 5 − 7</span></span><span class="cu-nota">El −7 cambia de signo al pasar</span></li>
+            </ul></div></div>
+            <p class="cx-como-pie">Y la explicación paso a paso, un chat para tus dudas y ejercicios parecidos.</p>
           </div>
         </aside>
       </div>
@@ -193,6 +192,7 @@ window.Corrector = (() => {
       await new Promise(r => setTimeout(r, 1500)); parar(); if (mio !== turno) return;
       mostrar(res, []);
     }
+    if ($('masEj')) $('masEj').onclick = () => { const l = raiz.querySelectorAll('.cx-ej-chips [hidden]'); l.forEach(b => { b.hidden = false; }); $('masEj').remove(); l[0].focus(); };
     raiz.querySelector('.cx-ej-chips').onclick = e => { const b = e.target.closest('[data-ejemplo]'); if (b) probarEjemplo(b.dataset.ejemplo); };
 
     function volver(conservarFotos) {

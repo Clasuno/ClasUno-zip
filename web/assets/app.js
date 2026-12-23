@@ -24,7 +24,7 @@
 
   if (enApp()) html.classList.add('app-instalada');
   // El inicio de la app sin cuenta (con sesión, index.html ya ha ido a Mi panel desde su cabecera)
-  if (html.classList.contains('portada-app')) { const s = document.createElement('script'); s.src = 'assets/inicio-app.js'; document.body.append(s); }
+  if (html.classList.contains('portada-app')) ['objetos', 'inicio-app'].forEach(n => { const s = document.createElement('script'); s.src = `assets/${n}.js`; s.async = false; document.body.append(s); });
 
   // Abierta desde el icono con la sesión iniciada: directa a Mi panel
   if (desdeIcono && pagina === 'index.html' && window.U && U.sesion()) { location.replace('panel.html?app=1' + location.hash); return; }

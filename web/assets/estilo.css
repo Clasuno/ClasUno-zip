@@ -327,10 +327,34 @@ textarea.entrada{min-height:110px;resize:vertical}
 .cx-ej-chips button:hover{transform:translateY(-2px);box-shadow:var(--sombra);border-color:var(--linea-2)}
 .cx-ej-chips b{font-size:13.5px;color:#111412}
 .cx-ej-chips small{font-family:'Caveat',cursive;font-size:20px;line-height:1.1;color:#25418F}
-.cx-como ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:cx}
-.cx-como li{counter-increment:cx;display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:14.5px;color:var(--tinta-2);line-height:1.45}
-.cx-como li::before{content:counter(cx);width:24px;height:24px;border-radius:var(--r-xs);background:var(--butano-claro);color:var(--butano);font-weight:700;font-size:13px;display:grid;place-items:center}
-.cx-como li b{color:var(--tinta);font-weight:600}
+/* Qué te devuelve: una hoja pequeña ya corregida */
+.cuaderno.cx-muestra{box-shadow:none}
+.cx-muestra .cu-hoja{min-height:0;padding-top:14px;padding-bottom:16px}
+/* Objetos con volumen (assets/objetos.js): colores para claro y negro */
+.obj{--o-a:#E2F0E9;--o-b:#9CC7B4;--o-b2:#7FB29B;--o-c:#0B6B4C;--o-d:#084A35;--o-s:rgba(16,26,21,.09);--o-t:#D5482C;width:64px;height:62px;display:block;overflow:visible}
+:root[data-theme="dark"] .obj{--o-a:#EEF5F1;--o-b:#86B8A2;--o-b2:#5E957D;--o-c:#1C9A6E;--o-d:#0E6446;--o-s:rgba(0,0,0,.35)}
+.o-a{fill:var(--o-a)}.o-b{fill:var(--o-b)}.o-b2{fill:var(--o-b2)}.o-c,.o-c2{fill:var(--o-c)}.o-d{fill:var(--o-d)}.o-s{fill:var(--o-s)}.o-t{fill:var(--o-t)}
+.o-l,.o-lb,.o-lg,.o-lv,.o-ld,.o-v,.o-mango{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.o-l{stroke:var(--o-d)}.o-lb{stroke:#fff}.o-lg{stroke:var(--o-b)}.o-lv{stroke:var(--o-b);stroke-width:2.4}.o-ld{stroke:#fff;stroke-width:1.8;stroke-dasharray:.1 4}.o-v{stroke:var(--o-c);stroke-width:2.8}
+.o-mango{stroke:var(--o-d);stroke-width:7}
+.o-e{font:700 15px var(--serif,sans-serif);fill:var(--o-c)}
+/* Muestra del corrector: limpia, con letra de imprenta (nada que parezca pintado a mano) */
+.cx-muestra .cu-hoja{padding:0;background:none}
+.cuaderno.cx-muestra,.cuaderno.cx-muestra::before{background:none;border:0}
+.cuaderno.cx-muestra::before,.cuaderno.cx-muestra::after{display:none}
+.cx-muestra .cu-lineas{display:grid;gap:8px}
+.cx-muestra .cu-linea{margin:0;padding:12px 14px 12px 46px;border-radius:var(--r-med);background:var(--papel-2);color:var(--tinta);font-family:var(--f);font-size:16px;font-weight:550;line-height:1.5;font-variant-numeric:tabular-nums}
+.cx-muestra .cu-num{color:var(--tinta-2);font-weight:550}
+.cx-muestra .cu-marca{left:14px;top:13px;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff}
+.cx-muestra .mal .cu-marca{background:var(--tomate)}
+.cx-muestra .cu-tick{width:12px;height:10px}
+.cx-muestra .cu-tick path{stroke:var(--hoja);stroke-width:5.5;animation:none;stroke-dashoffset:0}
+.cx-muestra .cu-x{font:700 12px/1 var(--f);color:var(--hoja);animation:none}
+.cx-muestra .cu-linea.mal .cu-fallo{text-decoration:none;padding:1px 6px;margin-left:-6px;background:color-mix(in srgb,var(--tomate) 15%,transparent)}
+.cx-muestra .cu-nota{padding-top:6px;color:var(--tomate);font-size:14px;font-weight:600;line-height:1.4;transform:none}
+.cx-muestra .cu-nota::before{content:none}
+.cx-como-pie{margin:12px 0 0;font-size:14.5px;line-height:1.45;color:var(--tinta-2)}
+.cx-ej-mas{margin-top:12px;font-size:14.5px}
 
 /* Trabajo: la hoja a la izquierda (fija al bajar) y la explicación a la derecha */
 .cx-trabajo{display:grid;gap:22px}
@@ -605,7 +629,7 @@ dialog.cx-chat[open]{animation:cxChat .35s var(--sal)}
 .cu-tick path{fill:none;stroke:var(--cu-verde);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:cuTrazo .45s ease-out forwards}
 .cu-x{font-family:'Caveat',cursive;font-size:40px;line-height:.8;color:var(--cu-boli);font-weight:700;animation:cuSello .35s var(--sal) both}
 .cu-x.medio{color:var(--aviso)}
-.cu-nota{grid-column:2;color:var(--cu-boli);font-size:.82em;font-weight:700;line-height:1.1;transform:rotate(-1.2deg);transform-origin:left center}
+.cu-nota{grid-column:2;padding-top:8px;color:var(--cu-boli);font-size:.82em;font-weight:700;line-height:1.1;transform:rotate(-1.2deg);transform-origin:left center}
 .cu-nota:empty{display:none}
 .cu-nota::before{content:"↑ "}
 .cu-linea.marcada .cu-nota{animation:cuSello .4s .2s var(--rebote) both}
@@ -674,8 +698,6 @@ input[type=range]{width:100%;accent-color:var(--butano)}
 a.hoja{transition:transform .35s var(--sal),box-shadow .35s,border-color .3s}
 @media (hover:hover){a.hoja:hover{box-shadow:var(--sombra-alta)}}
 :root:not([data-theme="dark"]) .hoja{background:var(--caja)}
-.tarjeta-profe{display:grid;grid-template-columns:64px 1fr auto;gap:14px;padding:18px;align-items:start;text-decoration:none;transition:box-shadow .3s var(--sal),border-color .2s,transform .3s var(--sal);position:relative}
-.tarjeta-profe:hover,.tarjeta-profe.foco{box-shadow:var(--sombra-alta)}
 .cara{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-weight:650;font-size:20px;color:#fff;position:relative;flex:none;letter-spacing:-.02em}
 .cara.g{width:112px;height:112px;font-size:38px}
 .cara.p{width:40px;height:40px;font-size:14px}
@@ -686,107 +708,82 @@ a.hoja{transition:transform .35s var(--sal),box-shadow .35s,border-color .3s}
 .estrellas{color:var(--sol-t);letter-spacing:1px}
 .fav{position:absolute;top:10px;right:10px;border:0;background:transparent;font-size:20px;line-height:1;padding:4px;color:var(--tinta-2)}
 .fav[aria-pressed="true"]{color:var(--corazon)}
-/* Toda la tarjeta lleva a la ficha del profe; los botones quedan por encima */
-.tarjeta-profe{cursor:pointer}
-/* Foto con aro fino del color de su primera asignatura, separado por un filo del color de la tarjeta */
-.tp-foto{display:block;width:64px;height:64px;padding:0;border-radius:50%;background:none}
-.tp-foto .cara{width:100%;height:100%}
-/* Asignaturas: píldoras sobrias con el punto de su color */
-.tp-asig{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:10px 0 0;padding:0}
-.tp-asig li{display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 9px;border-radius:var(--r-pil);border:1px solid var(--linea-2);background:color-mix(in srgb,var(--papel-2) 55%,transparent);font-size:13px;font-weight:600;line-height:1.3}
-.tp-asig li::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--c)}
-/* Cursos: escalera de Primaria a Adultos; los que da, marcados con su visto */
-.tp-cursos{container-type:inline-size;display:grid;grid-template-columns:repeat(6,minmax(max-content,1fr));gap:4px;list-style:none;margin:10px 0 0;padding:0}
-.tp-cursos li{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;height:28px;padding:0 4px;border-radius:7px;border:1px solid var(--linea);font-size:12px;font-weight:500;white-space:nowrap;color:color-mix(in srgb,var(--tinta-2) 78%,transparent)}
-.tp-cursos li.si{border-color:color-mix(in srgb,var(--butano) 45%,var(--linea-2));background:color-mix(in srgb,var(--butano) 12%,var(--hoja));color:var(--tinta);font-weight:600}
-.tp-cursos svg{width:11px;height:11px;flex:none;fill:none;stroke:var(--butano);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.tp-cursos .c{display:none}
-@container (max-width:470px){.tp-cursos li .l:has(+.c){display:none}.tp-cursos li .c{display:inline}}
-@container (max-width:340px){.tp-cursos li{gap:2px;padding:0 2px;font-size:11px;letter-spacing:-.01em}.tp-cursos svg{width:9px;height:9px}}
-@container (max-width:270px){.tp-cursos svg{display:none}}
-.enlace-tarjeta::after{content:"";position:absolute;inset:0;border-radius:var(--r);z-index:0}
-.tarjeta-profe .fav,.acciones-tarjeta{position:relative;z-index:1}
-.tarjeta-profe .fav{position:absolute}
-.acciones-tarjeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
-.tp-nombre{font-size:var(--t-tarjeta,19px);letter-spacing:-.02em;line-height:1.2}
+/* Toda la tarjeta lleva a la ficha del profe; los botones quedan por encima.
+   Tarjeta de profe (23-dic-2026): lo primero, la cara (cuadrada y grande), el nombre, el precio y la nota; debajo, los datos en líneas con su icono y una fila de botones.
+   Así, sin más, es la del móvil y la de las vistas previas (.compacta); la ancha, del ordenador, va al final */
+.tarjeta-profe{position:relative;display:grid;grid-template-columns:88px minmax(0,1fr);gap:0 14px;padding:16px;align-items:start;text-decoration:none;cursor:pointer;transition:box-shadow .3s var(--sal),border-color .2s,transform .3s var(--sal)}
+.tarjeta-profe:hover,.tarjeta-profe.foco{box-shadow:var(--sombra-alta)}
+.tarjeta-profe.foco{border-color:var(--tinta)}
+.enlace-tarjeta::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.tp-foto{display:block;width:88px;height:88px;grid-row:1/span 2}
+.tp-foto .cara{width:100%;height:100%;border-radius:16px;font-size:32px;font-weight:700}
+.tp-foto .cara .v{right:-5px;bottom:-5px;width:26px;height:26px;border-width:3px;border-color:var(--caja)}
+.tp-cuerpo{min-width:0}
+.tp-nombre{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 .tp-nombre a{text-decoration:none;color:inherit}
-.tp-estudios{font-size:14px;color:var(--tinta-2);margin-top:2px}
-.tp-frase{font-size:15px;margin-top:12px;line-height:1.5}
-/* Datos prácticos: una línea discreta con iconos, separados por un punto */
-/* Logros del profe (objetivos cumplidos: responde rápido, nº 1 de su barrio…): junto al nombre, como un plus */
-.tp-logros{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:9px 0 0;padding:0}
-.tp-logros{column-gap:14px!important}
+.tp-estudios{margin-top:2px;font-size:14px;line-height:1.35;color:var(--tinta-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tarjeta-profe .precio{align-self:end;display:flex;align-items:baseline;gap:14px;text-align:left;font-size:22px;font-variant-numeric:tabular-nums}
+.tarjeta-profe .precio small{display:inline;margin:0 0 0 5px;font-size:13px}
+.tp-nota{font-size:15px;font-weight:700;letter-spacing:0;white-space:nowrap}
+.tp-nota .suave{font-weight:450}
+.tp-estrella{display:inline-flex;align-items:center;gap:4px;color:var(--tinta)}
+.tp-estrella .estrellas{letter-spacing:0;color:#E0A100}
+.tp-medio,.tp-abajo{grid-column:1/-1;min-width:0}
+.tp-medio:has(>*){margin-top:14px}
+.tp-asig{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.tp-asig li{display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 8px;border-radius:var(--r-pil);background:var(--papel-2);font-size:13px;font-weight:600;line-height:1.35}
+.tp-asig svg.ico-txt{width:16px;height:16px;flex:none;color:color-mix(in srgb,var(--c) 80%,var(--tinta));stroke-width:2} /* el color, solo en el icono */
+.tp-asig .tp-kids{padding-left:11px;background:color-mix(in srgb,var(--sol) 38%,var(--hoja))}
+/* Logros (objetivos cumplidos): un plus junto al nombre */
+.tp-logros{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0 0 9px;padding:0}
 .tp-logro{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600;letter-spacing:-.005em;color:var(--butano)}
 .tp-logro svg.ico-txt{width:16px;height:16px;flex:none;stroke-width:2.2}
 .tp-logro.oro{color:var(--sol-t)}
-/* Ficha práctica (dónde, clases, huecos): filas con su nombre a la izquierda, en una cajita como la de los cursos */
-.tp-ficha{margin:14px 0 0;padding:6px 0;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
-.tp-fila{display:grid;grid-template-columns:102px minmax(0,1fr);align-items:center;gap:10px;min-height:32px;padding:4px 0}
-.tp-fila dt{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:450;color:var(--tinta-2)}
-.tp-fila dt svg.ico-txt{width:17px;height:17px;flex:none;color:var(--tinta-2);stroke-width:1.8}
-.tp-fila dd{margin:0;min-width:0;font-size:14.5px;font-weight:600;line-height:1.35;color:var(--tinta)}
-.tp-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;max-width:236px;list-style:none;margin:0;padding:0}
-.tp-dias li{display:grid;place-items:center;height:24px;border-radius:6px;font-size:12px;font-weight:600;color:color-mix(in srgb,var(--tinta-2) 60%,transparent)}
+.tp-abajo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;margin-top:12px}
+.tp-abajo>*{grid-column:1/-1}
+.tp-frase{margin-bottom:10px;font-size:15px;line-height:1.5}
+.tp-ficha{display:flex;flex-wrap:wrap;gap:5px 16px;list-style:none;margin:0;padding:0;font-size:14px;font-weight:500;line-height:1.35}
+.tp-ficha li,.tp-huecos{display:flex;align-items:center;gap:7px}
+.tp-ficha svg.ico-txt,.tp-huecos>svg.ico-txt{width:17px;height:17px;flex:none;color:var(--tinta-2);stroke-width:1.8}
+.tp-huecos{min-height:36px;margin-top:6px;font-size:14px;font-weight:500}
+.tp-huecos:has(+.tp-comparar){grid-column:1}
+.tp-dias{display:flex;gap:3px;list-style:none;margin:0;padding:0}
+.tp-dias li{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;font-size:12px;font-weight:600;color:color-mix(in srgb,var(--tinta-2) 60%,transparent)}
 .tp-dias li.si{background:color-mix(in srgb,var(--butano) 13%,var(--hoja));color:var(--butano);font-weight:700}
-.tp-sellos{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.tp-nota{font-size:14px;margin-top:10px;font-weight:650}
-/* «Comparar»: casilla pequeña al final de las acciones */
-.tp-comparar{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--tinta-2);cursor:pointer;padding:6px 4px;min-height:40px}
+.tp-comparar{position:relative;z-index:1;grid-column:2!important;margin-top:6px;justify-self:end;display:inline-flex;align-items:center;gap:8px;min-height:40px;font-size:14px;font-weight:600;color:var(--tinta-2);cursor:pointer}
 .tp-comparar input{width:18px;height:18px;accent-color:var(--butano);margin:0;cursor:pointer}
 .tp-comparar:has(input:checked){color:var(--tinta)}
 .tarjeta-profe:has(.tp-comparar input:checked){border-color:color-mix(in srgb,var(--butano) 55%,var(--linea-2))}
-/* Más visual: cada asignatura con su icono y su color; los datos en etiquetas con icono; la nota en una píldora dorada */
-.tp-asig li:has(svg){gap:6px;padding:4px 11px 4px 8px;border-color:color-mix(in srgb,var(--c) 32%,var(--linea-2));background:color-mix(in srgb,var(--c) 11%,var(--hoja))}
-.tp-asig li:has(svg)::before{display:none}
-.tp-asig svg.ico-txt{width:16px;height:16px;flex:none;color:color-mix(in srgb,var(--c) 60%,var(--tinta));stroke-width:2}
-:root:not([data-theme="dark"]) .tp-asig svg.ico-txt{color:var(--c)}
-.tp-sellos svg.ico-txt{width:14px;height:14px;flex:none;stroke-width:2}
-.acciones-tarjeta .boton svg.ico-txt{width:16px;height:16px;flex:none;stroke-width:2}
-.acciones-tarjeta .tp-ver svg.ico-txt{transition:transform .3s var(--sal)}
-.tarjeta-profe:hover .tp-ver svg.ico-txt,.tp-ver:focus-visible svg.ico-txt{transform:translateX(3px)}
-.tp-estrella{display:inline-flex;align-items:center;gap:4px;color:var(--tinta);font-variant-numeric:tabular-nums}
-.tp-estrella .estrellas{letter-spacing:0}
-/* Sin cajas dentro de la caja (22-dic-2026): los cursos que da, en una línea de texto; dónde, cómo y cuándo, en filas sueltas; nota y sello, sin píldora */
-.tarjeta-profe .tp-cursos{container-type:normal;display:flex;flex-wrap:wrap;gap:0}
-.tarjeta-profe .tp-cursos li{display:none}
-.tarjeta-profe .tp-cursos li.si{display:inline;height:auto;padding:0;border:0;background:none;font-size:14.5px;font-weight:600;color:var(--tinta)}
-.tarjeta-profe .tp-cursos li.si~li.si::before{content:" · ";white-space:pre;color:var(--tinta-2)}
-.tarjeta-profe .tp-cursos svg,.tarjeta-profe .tp-cursos .c{display:none}
-.tarjeta-profe .tp-cursos li .l{display:inline}
-/* Promoción de la primera clase (gratis o con descuento): franja dorada con el regalo, arriba de la tarjeta */
-/* Tarjeta del profe: blanca, con línea fina; el precio, grande y en tinta. El color lo ponen la cara y las asignaturas */
-.tarjeta-profe.foco{border-color:var(--tinta)}
-.tarjeta-profe .precio{align-self:start}
-.tarjeta-profe .tp-asig li:has(svg){background:var(--papel-2);border-color:transparent} /* el color, solo en el icono */
-.tarjeta-profe .tp-asig svg.ico-txt{color:color-mix(in srgb,var(--c) 80%,var(--tinta))}
-.tp-promo{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:12px;padding:9px 12px;border-radius:var(--r-med);overflow:hidden;
-  background:color-mix(in srgb,var(--sol) 24%,var(--hoja));color:var(--tinta);font-size:14px;line-height:1.3}
-.tp-promo svg.ico-txt{width:22px;height:22px;flex:none;color:var(--tomate);stroke-width:2}
-.tp-promo b{font-weight:700;letter-spacing:-.01em}
-.tp-promo-sub{display:block;font-size:13px;color:color-mix(in srgb,var(--tinta) 80%,transparent)}
-.tp-promo s{opacity:1}
-/* En el móvil (y en las vistas previas, con .compacta): cara, nombre, estudios y precio arriba; lo demás, a todo el ancho */
-.tarjeta-profe.compacta{grid-template-columns:54px minmax(0,1fr) auto;gap:0 12px;padding:16px}
-.tarjeta-profe.compacta .tp-foto{width:54px;height:54px;grid-row:1 / span 2;align-self:center}
-.tarjeta-profe.compacta .cara{font-size:18px}
-.tarjeta-profe.compacta .tp-cuerpo{display:contents}
-.tarjeta-profe.compacta .tp-nombre{grid-column:2;grid-row:1;align-self:end}
-.tarjeta-profe.compacta .tp-estudios{grid-column:2;grid-row:2;align-self:start}
-.tarjeta-profe.compacta .precio{grid-column:3;grid-row:1 / span 2;font-size:19px}
-.tarjeta-profe.compacta .tp-cuerpo>:not(.tp-nombre):not(.tp-estudios){grid-column:1 / -1}
-.tarjeta-profe.compacta .tp-asig{margin-top:14px}
-@media (max-width:600px){
-  .tarjeta-profe{grid-template-columns:54px minmax(0,1fr) auto;gap:0 12px;padding:16px}
-  .tarjeta-profe .tp-foto{width:54px;height:54px;grid-row:1 / span 2;align-self:center}
-  .tarjeta-profe .cara{font-size:18px}
-  .tarjeta-profe .tp-cuerpo{display:contents}
-  .tarjeta-profe .tp-nombre{grid-column:2;grid-row:1;align-self:end}
-  .tarjeta-profe .tp-estudios{grid-column:2;grid-row:2;align-self:start}
-  .tarjeta-profe .precio{grid-column:3;grid-row:1 / span 2;font-size:19px}
-  .tarjeta-profe .tp-cuerpo>:not(.tp-nombre):not(.tp-estudios){grid-column:1 / -1}
-  .tarjeta-profe .tp-asig{margin-top:14px}
-  .tp-comparar{margin-left:0}}
+.acciones-tarjeta{position:relative;z-index:1;display:flex;align-items:center;gap:8px;margin-top:12px}
+.acciones-tarjeta .boton{min-height:44px;justify-content:center}
+.acciones-tarjeta .boton:not(.tp-fav){flex:1 1 0;padding-inline:10px}
+.acciones-tarjeta .tp-fav{flex:none;width:44px;padding:0;gap:0}
+.acciones-tarjeta .tp-fav .fav-txt{display:none}
+.acciones-tarjeta .tp-fav svg{width:19px;height:19px}
 .acciones-tarjeta [data-fav-txt][aria-pressed="true"]{color:var(--corazon)}
+/* Promoción de la primera clase (gratis o con descuento): franja dorada con el regalo */
+.tp-promo{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:9px 12px;border-radius:var(--r-med);overflow:hidden;
+  background:color-mix(in srgb,var(--sol) 24%,var(--hoja));color:var(--tinta);font-size:14px;line-height:1.3}
+.tp-promo svg.ico-txt{width:20px;height:20px;flex:none;color:var(--tomate);stroke-width:2}
+.tp-promo b{font-weight:700;letter-spacing:-.01em}
+.tp-promo-sub{font-size:13px;color:color-mix(in srgb,var(--tinta) 80%,transparent)}
+.tp-promo s{opacity:1}
+/* Con sitio: foto de 120, el precio y la nota a la derecha y los botones en una fila con «Comparar» */
+@media (min-width:641px) and (max-width:860px),(min-width:1120px){
+  .tarjeta-profe:not(.compacta){grid-template-columns:120px minmax(0,1fr) auto;grid-template-rows:auto 1fr;gap:0 18px;padding:18px}
+  .tarjeta-profe:not(.compacta) .tp-foto{width:120px;height:120px}
+  .tarjeta-profe:not(.compacta) .tp-foto .cara{font-size:42px}
+  .tarjeta-profe:not(.compacta) .tp-foto .cara .v{width:30px;height:30px}
+  .tarjeta-profe:not(.compacta) .tp-nombre{font-size:23px}
+  .tarjeta-profe:not(.compacta) .precio{grid-column:3;grid-row:1/span 2;align-self:start;display:grid;justify-items:end;gap:7px;font-size:30px;text-align:right}
+  .tarjeta-profe:not(.compacta) .precio small{display:block;margin:3px 0 0}
+  .tarjeta-profe:not(.compacta) .tp-medio{grid-column:2;margin-top:12px}
+  .tarjeta-profe:not(.compacta) .tp-abajo{margin-top:16px}
+  .tarjeta-profe:not(.compacta) .tp-huecos{grid-column:1/-1;margin-top:4px}
+  .tarjeta-profe:not(.compacta) .acciones-tarjeta{order:1;grid-column:1;margin-top:10px}
+  .tarjeta-profe:not(.compacta) .acciones-tarjeta .boton:not(.tp-fav){flex:none;padding-inline:20px}
+  .tarjeta-profe:not(.compacta) .tp-comparar{order:2;margin-top:10px}
+}
 
 /* ---------- Estado vacío (cuando aún no hay nada): icono, título, una frase y siempre un siguiente paso ----------
    <div class="hoja vacio-caja"><span class="vacio-ico">(icono)</span><h3>…</h3><p>…</p><p class="acc">(botones)</p></div>
@@ -1064,6 +1061,12 @@ html[data-cuenta="profe"] a[href*="panel.html?chat="]{display:none!important}
 
 /* ---------- Transiciones entre páginas ---------- */
 @view-transition{navigation:auto}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+/* La tarjeta del profe se convierte en su ficha: comun.js pone estos nombres a la foto y al nombre solo mientras dura el cambio */
+::view-transition-group(profe-foto),::view-transition-group(profe-nombre){animation-duration:.42s;animation-timing-function:var(--sal);z-index:2}
+::view-transition-group(cabecera){z-index:3}
+::view-transition-old(profe-foto),::view-transition-new(profe-foto){height:100%;width:100%}
+::view-transition-old(profe-nombre),::view-transition-new(profe-nombre){height:100%;width:auto}
 ::view-transition-old(root){animation:.3s var(--suave) both sale}
 ::view-transition-new(root){animation:.4s var(--sal) both entra}
 @keyframes sale{to{opacity:0;transform:scale(.99)}}
@@ -1972,7 +1975,7 @@ html:has(dialog[open]){overflow:hidden}
 /* Lista en una caja con filas (inicio de la app) */
 .lista-caja{background:var(--caja);border:1px solid transparent;border-radius:var(--r-gran);overflow:hidden}
 .lista-caja a{display:flex;align-items:center;gap:14px;padding:13px 16px;text-decoration:none;color:var(--tinta);font-size:17px;font-weight:550;letter-spacing:-.015em}
-.lista-caja a+a{box-shadow:inset 72px 0 0 var(--hoja),inset 0 1px 0 var(--linea)}
+.lista-caja a+a{background:linear-gradient(var(--linea),var(--linea)) 100% 0/calc(100% - 62px) 1px no-repeat}
 .lista-caja a>span:nth-child(2){flex:1;min-width:0;line-height:1.3}
 .lista-caja small{display:block;margin-top:2px;font-size:13.5px;font-weight:450;color:var(--tinta-2);letter-spacing:0}
 
@@ -2001,8 +2004,8 @@ html:has(dialog[open]){overflow:hidden}
 .ia-dos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
 .ia-dos .hoja{display:flex;flex-direction:column;align-items:flex-start;min-height:158px;padding:16px;border-radius:var(--r-gran);text-decoration:none;color:var(--tinta);transition:transform .2s var(--sal)}
 .ia-dos .hoja:active{transform:scale(.97)}
-.ia-dos .ico-fila{color:var(--butano);margin-bottom:auto;place-items:center start}
-.ia-dos b{margin-top:22px;font-size:17px;line-height:1.2;letter-spacing:-.02em}
+.ia-dos .obj{width:72px;height:70px;margin:-2px 0 auto -4px}
+.ia-dos b{margin-top:14px;font-size:17px;line-height:1.2;letter-spacing:-.02em}
 .ia-dos small{margin-top:4px;font-size:13.5px;line-height:1.35;color:var(--tinta-2)}
 .ia-cuenta{margin-top:12px;padding:20px;border-radius:var(--r-gran)}
 .ia-cuenta b{display:block;font-size:20px;letter-spacing:-.025em;line-height:1.2}
@@ -2058,47 +2061,6 @@ html:has(dialog[open]){overflow:hidden}
    Solo cambia el teléfono (≤640px): el ordenador y la tableta siguen igual.
    ========================================================== */
 @media (max-width:640px){
-  /* --- Tarjeta de profe: como en una app de reservas. Sale todo lo de siempre, en la mitad de alto --- */
-  .tarjeta-profe.tarjeta-profe{grid-template-columns:56px minmax(0,1fr) auto;gap:0 12px;padding:16px 16px 14px;border:1px solid transparent;background:var(--caja);box-shadow:none}
-  .tarjeta-profe.tarjeta-profe .tp-foto{width:56px;height:56px;padding:0;background:none;box-shadow:none}
-  .tarjeta-profe.tarjeta-profe .tp-foto .cara{border:0}
-  .tarjeta-profe.tarjeta-profe .tp-nombre{font-size:18px}
-  .tarjeta-profe.tarjeta-profe .tp-estudios{font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-  .tarjeta-profe.tarjeta-profe .precio{padding:0;background:none;box-shadow:none;color:var(--tinta);text-align:right;font-size:20px;line-height:1.15;align-self:center}
-  .tarjeta-profe.tarjeta-profe .precio small{color:var(--tinta-2);font-size:12px}
-  .tarjeta-profe.tarjeta-profe .precio .tp-nota{margin-top:4px;font-size:13px}
-  .tarjeta-profe.tarjeta-profe .precio .tp-nota .suave{color:var(--tinta-2)}
-  .tarjeta-profe.tarjeta-profe .tp-estrella{padding:0;background:none}
-  .tarjeta-profe.tarjeta-profe .tp-estrella .estrellas{color:#E0A100}
-  .tarjeta-profe.tarjeta-profe .tp-asig{margin-top:12px}
-  .tarjeta-profe.tarjeta-profe .tp-asig li{font-size:12.5px;padding-block:3px}
-  /* Los cursos, solo los que da y en una línea de texto */
-  .tarjeta-profe.tarjeta-profe .tp-cursos{container-type:normal;display:flex;flex-wrap:wrap;gap:0;margin-top:9px}
-  .tarjeta-profe.tarjeta-profe .tp-cursos li{display:none}
-  .tarjeta-profe.tarjeta-profe .tp-cursos li.si{display:inline;height:auto;padding:0;border:0;background:none;font-size:13.5px;font-weight:600;letter-spacing:0;color:var(--tinta)}
-  .tarjeta-profe.tarjeta-profe .tp-cursos li.si~li.si::before{content:" · ";white-space:pre;color:var(--tinta-2)}
-  .tarjeta-profe.tarjeta-profe .tp-cursos svg,.tarjeta-profe.tarjeta-profe .tp-cursos .c{display:none}
-  .tarjeta-profe.tarjeta-profe .tp-cursos li .l{display:inline}
-  /* En el móvil la frase del profe se lee en su ficha: aquí bastan los iconos */
-  .tarjeta-profe.tarjeta-profe .tp-frase{display:none}
-  /* Dónde, cómo y cuándo: los mismos datos sin la tabla */
-  .tarjeta-profe.tarjeta-profe .tp-ficha{display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:11px;border:0;border-radius:0;background:none;overflow:visible}
-  .tarjeta-profe.tarjeta-profe .tp-fila{display:flex;align-items:center;gap:6px;min-height:0;padding:0;border:0}
-  .tarjeta-profe.tarjeta-profe .tp-fila dt{gap:0;font-size:0;letter-spacing:0}
-  .tarjeta-profe.tarjeta-profe .tp-fila dt svg.ico-txt{width:16px;height:16px;color:var(--tinta-2)}
-  .tarjeta-profe.tarjeta-profe .tp-fila dd{font-size:13.5px;font-weight:550}
-  .tarjeta-profe.tarjeta-profe .tp-dias{display:flex;gap:3px}
-  .tarjeta-profe.tarjeta-profe .tp-dias li{width:20px;height:20px;border:0;border-radius:6px;font-size:11px}
-  .tarjeta-profe.tarjeta-profe .tp-dias li.si{background:color-mix(in srgb,var(--butano) 15%,var(--hoja));color:var(--butano)}
-  .tarjeta-profe.tarjeta-profe .tp-logros{margin-top:12px}
-  .tarjeta-profe.tarjeta-profe .tp-logro{font-size:12.5px;font-weight:650}
-  .tarjeta-profe.tarjeta-profe .acciones-tarjeta{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-top:14px}
-  .tarjeta-profe.tarjeta-profe .acciones-tarjeta .boton{min-height:44px;justify-content:center}
-  .tarjeta-profe.tarjeta-profe .acciones-tarjeta .boton:not(.tp-fav){flex:1 1 0;padding-inline:10px}
-  .tarjeta-profe.tarjeta-profe .acciones-tarjeta .tp-a,.tarjeta-profe.tarjeta-profe .tp-fav .fav-txt{display:none}
-  .tarjeta-profe.tarjeta-profe .tp-fav{flex:none;width:44px;padding:0;gap:0}
-  .tarjeta-profe.tarjeta-profe .tp-comparar{position:absolute;right:0;bottom:calc(100% + 6px);min-height:34px;padding:6px 0 6px 8px;font-size:13px;gap:7px;background:var(--hoja)}
-
   /* --- Avisos breves: por encima de la barra de abajo, a lo ancho --- */
   .tostada{bottom:calc(76px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 32px);border-radius:16px;text-align:center}
   html.con-teclado .tostada{bottom:14px}

@@ -23,8 +23,8 @@
     </form>
     <div class="ia-asigs" role="list" aria-label="Asignaturas">${D.ASIG.map(a => `<a role="listitem" href="buscar.html?asig=${a.id}" style="--c:${U.esc(a.c)}"><i>${U.iconoAsig(a.id, 'ico-app')}</i><span>${U.esc(a.nombre)}</span></a>`).join('')}</div>
     <div class="ia-dos">
-      <a class="hoja" href="deberes.html"><span class="ico-fila">${U.icono('camara', 'ico-app')}</span><b>Corregir deberes</b><small>Haz una foto y mira en qué falla</small></a>
-      <a class="hoja" href="index.html#plan" data-ver-plan><span class="ico-fila">${U.icono('calendario', 'ico-app')}</span><b>Plan de estudio</b><small>Qué estudiar cada día hasta el examen</small></a>
+      <a class="hoja" href="deberes.html">${window.OBJ ? OBJ('camara') : ''}<b>Corregir deberes</b><small>Con una foto</small></a>
+      <a class="hoja" href="index.html#plan" data-ver-plan>${window.OBJ ? OBJ('calendario') : ''}<b>Plan de estudio</b><small>Para cada examen</small></a>
     </div>
     <div class="ia-cuenta hoja">
       <b>${abierto ? 'Crea tu cuenta gratis' : `Abrimos el ${U.esc(L.fecha)}`}</b>

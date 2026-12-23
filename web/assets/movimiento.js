@@ -30,7 +30,7 @@
   // Números que cuentan
   function contar(n) {
     const fin = parseFloat(n.dataset.contar), dec = +(n.dataset.decimales || 0), suf = n.dataset.sufijo || '', pre = n.dataset.prefijo || '';
-    const fmt = v => pre + v.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
+    const fmt = v => pre + v.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always' }) + suf;
     if (isNaN(fin)) return;
     if (quieto) { n.textContent = fmt(fin); return; }
     const dur = +(n.dataset.duracion || 1600), t0 = performance.now();

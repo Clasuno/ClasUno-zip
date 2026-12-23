@@ -47,9 +47,11 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 ### Estética nueva v7 (22-dic-2026)
 - [x] Toda la web y la app con el estilo nuevo (reglas en `DISENO.md`). Probado en local a 375, 390 y 1440 px, en claro y en oscuro, con datos de ejemplo.
 - [x] Recuadros rehechos (22-dic-2026, segunda vuelta): sin raya ni tinte verde, iconos sueltos, pantallas de trabajo en gris con tarjetas blancas. Reglas en `DISENO.md`, «Recuadros sin raya».
+- [x] Otra vuelta al diseño de la web y la app (23-dic-2026): panel de familia y de profe con objetos dibujados y las cifras primero, buscador y ficha con la cara del profe más grande, «Dar clases» y «Cómo se paga» con barras y recibo, Lanzamiento, Grupos, Ayuda y acceso repasados, y página 404 propia. Detalle en `DISENO.md`.
 - [x] Los iPhone de la portada y de «Dar clases» rehechos por dentro (barrio en relieve y acciones completas), cierre de la portada con el barrio, Inicio de la app con anillo del plan y días hasta el examen, ingresos del profe en grande y recuadro de cámara en deberes (23-dic-2026). Detalle en `DISENO.md`.
 - [x] Mucho menos texto en toda la web y la app: título, dibujo o cifra y una línea como mucho; las explicaciones largas, en Ayuda, en «Cómo se paga» o al pulsar (23-dic-2026). Regla en `DISENO.md` → «Poco texto».
 - [x] iPhone de la portada nuevo, con cinco pantallas que se pueden pulsar, y repaso de portada, Kids, grupos, buscador, deberes y panel (23-dic-2026).
+- [ ] Después de publicar en Netlify, abrir una dirección que no exista (por ejemplo `https://clasuno.com/hola`) y ver que sale la página «Esta calle no existe» (`web/404.html`).
 - [ ] Verlo en un iPhone y un Android de verdad y en clasuno.com cuando Bruno publique en Netlify.
 - [x] Correos y página `soon/` con el estilo nuevo (22-dic-2026). Falta que Bruno los ponga: pegar las plantillas de `supabase/correos/` en Supabase y desplegar la función `correos` (ya estaba en su lista).
 

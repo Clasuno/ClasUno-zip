@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es" class="gris">
+<head>
+<meta charset="utf-8">
+<!-- Netlify la sirve en cualquier dirección que no exista, a cualquier profundidad: todo va desde la raíz -->
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esta calle no existe · ClasUno</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://zlugjjcoatjdvvepilhx.supabase.co" crossorigin><link rel="preload" href="/assets/letra/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/letra/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link href="/assets/letra/letra.css" rel="stylesheet">
+<link rel="icon" href="/assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="/assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/assets/estilo.css">
+<style>
+/* ---------- Página que no existe: el barrio a pantalla completa y un cartel, como en un mapa ---------- */
+.perdida{position:relative;display:grid;align-items:end;min-height:calc(100vh - 64px);min-height:calc(100svh - 64px);overflow:hidden}
+.pd-mapa{position:absolute;inset:0;background-size:max(100%,900px);background-position:50% 42%}
+.pd-pin{position:absolute;left:64%;top:40%;color:var(--tomate);transform:translate(-50%,-100%);animation:pdCae .6s .15s cubic-bezier(.2,.8,.3,1) both}
+.pd-pin svg{display:block;width:clamp(92px,9vw,132px);height:auto}
+.pd-pin text{font:700 13px var(--serif);letter-spacing:-.03em;fill:var(--hoja)}
+@keyframes pdCae{from{opacity:0;transform:translate(-50%,-135%)}}
+.pd-caja{position:relative;justify-self:center;width:100%;padding-block:clamp(24px,5vw,72px)}
+.pd-hoja{max-width:560px;padding:clamp(26px,3.6vw,48px);border-radius:var(--r-gran);background:var(--hoja)}
+.pd-hoja h1{font-size:clamp(40px,5.2vw,72px);letter-spacing:-.03em;line-height:.98;text-wrap:balance}
+.pd-hoja p{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(22px,2.6vw,34px)}
+@media (min-width:761px) and (max-width:1140px){.pd-caja{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
+@media (max-width:760px){
+  .perdida{min-height:calc(100svh - 60px);padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .pd-mapa{background-size:auto 118%}
+  .pd-pin{left:50%;top:38%}
+  .pd-caja{padding-block:16px}
+  .pd-hoja{padding:26px 22px 22px}
+  .pd-hoja .boton{flex:1 1 100%}
+}
+</style>
+</head>
+<body data-sin-franja>
+<main class="perdida">
+  <div class="pd-mapa barrio3d" aria-hidden="true"><span class="pd-pin"><svg viewBox="0 0 48 60"><path fill="currentColor" d="M24 59C38 43 46 33.5 46 22.5a22 22 0 0 0-44 0C2 33.5 10 43 24 59z"/><text x="24" y="27.5" text-anchor="middle">404</text></svg></span></div>
+  <div class="envoltura pd-caja">
+    <div class="pd-hoja">
+      <h1>Esta calle no existe.</h1>
+      <p><a class="boton" href="/buscar.html">Buscar profe</a><a class="boton sec" href="/index.html">Ir al inicio</a></p>
+    </div>
+  </div>
+</main>
+<script src="/assets/datos.js"></script>
+<script src="/assets/libs/supabase.js"></script>
+<script src="/assets/supa.js"></script>
+<script src="/assets/comun.js"></script>
+</body>
+</html>
