@@ -21,8 +21,7 @@
 <style>
 /* ClasUno Kids: la letra, el negro y el movimiento de la web, con los colores Kids (--k-sol, --k-coral, --k-cielo, --k-menta, --k-lila)
    y Uno, la mascota (assets/uno.js). Colores vivos en luces y detalles; los textos, siempre en tinta para que se lean bien. */
-.k-logo{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:7px 16px 7px 12px;border-radius:var(--r-pil);
-  background:var(--hoja);border:1px solid var(--linea-2);margin-bottom:22px}
+.k-logo{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-bottom:22px}
 .k-logo .kids{font-weight:800;letter-spacing:.01em;font-size:16px}
 .k-logo .kids span{display:inline-block;animation:kLetra 4s var(--rebote) infinite;animation-delay:calc(var(--i) * .12s)}
 .k-logo .kids span:nth-child(1){color:var(--k-coral);--i:0}.k-logo .kids span:nth-child(2){color:#E0A100;--i:1}.k-logo .kids span:nth-child(3){color:var(--k-cielo);--i:2}.k-logo .kids span:nth-child(4){color:var(--k-menta);--i:3}
@@ -47,15 +46,15 @@
 .k-cab .entra b{color:var(--tinta)}
 .k-botones{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
 .k-cursos{display:flex;gap:6px;flex-wrap:wrap;margin-top:28px}
-.k-cursos span{font-size:13px;font-weight:700;padding:6px 12px;border-radius:var(--r-pil);color:var(--tinta);background:color-mix(in srgb,var(--c) 16%,var(--hoja));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);transition:transform .35s var(--rebote),background .3s,opacity .9s var(--sal),filter .9s var(--sal);transition-delay:0s,0s,var(--retraso,0s),var(--retraso,0s)}
+.k-cursos span{font-size:13px;font-weight:700;padding:6px 12px;border-radius:var(--r-pil);color:var(--tinta);background:color-mix(in srgb,var(--c) 22%,var(--hoja));transition:transform .35s var(--rebote),background .3s,opacity .9s var(--sal),filter .9s var(--sal);transition-delay:0s,0s,var(--retraso,0s),var(--retraso,0s)}
 .k-cursos span:hover{transform:translateY(-3px) rotate(-3deg);background:color-mix(in srgb,var(--c) 30%,var(--hoja))}
 /* Figuras que flotan al fondo */
-.k-fig{position:absolute;z-index:0;pointer-events:none;width:var(--t,34px);height:var(--t,34px);color:var(--c);animation:kFlota var(--v,7s) ease-in-out infinite;animation-delay:var(--r,0s);filter:drop-shadow(0 0 14px color-mix(in srgb,var(--c) 50%,transparent))}
+.k-fig{position:absolute;z-index:0;pointer-events:none;width:var(--t,34px);height:var(--t,34px);color:var(--c);animation:kFlota var(--v,7s) ease-in-out infinite;animation-delay:var(--r,0s)}
 .k-fig svg{width:100%;height:100%;display:block}
 @keyframes kFlota{50%{transform:translateY(-14px) rotate(var(--g,12deg))}}
 /* Escena: Uno habla, una clase Kids y lo que gana el profe */
 .k-escena{position:relative;min-height:500px}
-.k-tarjeta{position:absolute;background:var(--hoja);border:1px solid var(--linea-2);border-radius:var(--r-gran);box-shadow:var(--sombra-alta);padding:18px}
+.k-tarjeta{position:absolute;background:var(--hoja);border-radius:var(--r-gran);box-shadow:var(--sombra-alta);padding:18px}
 .k-clase{right:0;top:56px;width:262px}
 .k-clase .fila{display:flex;gap:12px;align-items:center}
 .k-cara{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none;color:var(--k-tinta)}
@@ -64,7 +63,7 @@
 .k-clase b{font-size:15px;line-height:1.3;display:block}
 .k-clase small{display:block;color:var(--tinta-2);font-size:13px}
 .k-clase .linea{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-.k-clase .linea span{font-size:12px;font-weight:650;border-radius:var(--r-pil);padding:4px 10px;background:color-mix(in srgb,var(--c) 18%,var(--hoja));border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.k-clase .linea span{font-size:12px;font-weight:650;border-radius:var(--r-pil);padding:4px 10px;background:color-mix(in srgb,var(--c) 22%,var(--hoja))}
 .k-clase .profe{margin-top:14px;padding-top:14px;border-top:1px solid var(--linea)}
 .k-gana{right:0;bottom:0;width:220px}
 .k-gana p{font-size:13px;color:var(--tinta-2)}
@@ -77,7 +76,7 @@
 .k-gana .barras i:nth-child(1){transition-delay:.8s}.k-gana .barras i:nth-child(2){transition-delay:.88s}.k-gana .barras i:nth-child(3){transition-delay:.96s}
 .k-gana .barras i:nth-child(4){transition-delay:1.04s}.k-gana .barras i:nth-child(5){transition-delay:1.12s}.k-gana .barras i:nth-child(6){transition-delay:1.2s}
 .k-uno{position:absolute;left:0;bottom:0;width:230px;z-index:2}
-.k-uno::after{content:"";position:absolute;left:10%;right:10%;bottom:-6%;height:30%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--k-cielo) 35%,transparent),transparent);pointer-events:none}
+.k-uno::after{content:"";position:absolute;left:10%;right:10%;bottom:-6%;height:30%;z-index:-1;border-radius:50%;background:color-mix(in srgb,var(--k-cielo) 22%,transparent);height:14%;bottom:-2%;pointer-events:none}
 .k-bocadillo{position:absolute;left:18px;top:34px;max-width:216px;z-index:3;background:var(--hoja);color:var(--tinta);border:2px solid var(--k-cielo);border-radius:var(--r-gran);padding:12px 16px;font-size:15px;font-weight:650;line-height:1.35;box-shadow:var(--sombra-alta)}
 .k-bocadillo::after{content:"";position:absolute;left:58px;bottom:-11px;width:18px;height:18px;background:var(--hoja);border-right:2px solid var(--k-cielo);border-bottom:2px solid var(--k-cielo);transform:rotate(45deg);border-bottom-right-radius:4px}
 .k-bocadillo.nuevo{animation:kPop .45s var(--rebote)}
@@ -97,11 +96,10 @@
 .k-titulo h2+p,.k-titulo>p:last-child{font-size:clamp(17px,1.8vw,19px);color:var(--tinta-2);margin-top:18px;max-width:660px;line-height:1.55}
 .k-titulo .pildora{margin-bottom:18px}
 .k-que{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:44px}
-.k-caja{position:relative;overflow:hidden;padding:26px;border-radius:var(--r-gran);background:color-mix(in srgb,var(--c) 10%,var(--hoja));border:1px solid color-mix(in srgb,var(--c) 26%,var(--linea));
+.k-caja{position:relative;overflow:hidden;padding:26px;border-radius:var(--r-gran);background:color-mix(in srgb,var(--c) 15%,var(--hoja));
   transition:transform .45s var(--rebote),box-shadow .35s,border-color .3s,opacity .9s var(--sal),filter .9s var(--sal);transition-delay:0s,0s,0s,var(--retraso,0s),var(--retraso,0s)}
-.k-caja:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c) 55%,var(--linea))}
-.k-ico{width:52px;height:52px;border-radius:var(--r-med);display:grid;place-items:center;margin-bottom:18px;background:var(--c);color:var(--k-tinta);box-shadow:0 10px 24px -8px var(--c);transform:rotate(-4deg);transition:transform .5s var(--rebote)}
-.k-caja:nth-child(even) .k-ico{transform:rotate(4deg)}
+.k-caja:hover{transform:translateY(-3px)}
+.k-ico{width:52px;height:52px;border-radius:var(--r-med);display:grid;place-items:center;margin-bottom:18px;background:var(--c);color:var(--k-tinta);border-radius:50%;transition:transform .5s var(--rebote)}
 .k-caja:hover .k-ico{transform:rotate(-12deg) scale(1.1)}
 .k-ico svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .k-que h3{font-size:19px}
@@ -118,13 +116,13 @@
 .k-joven .k-logo{background:transparent;border-color:color-mix(in srgb,var(--tinta) 18%,transparent);color:var(--tinta);box-shadow:none}
 .k-joven-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;margin-top:48px;align-items:start}
 .k-requisitos{display:grid;gap:12px}
-.k-req{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:var(--r);background:var(--hoja);border:1px solid var(--linea-2);box-shadow:var(--sombra);
+.k-req{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:var(--r);background:var(--hoja);
   transition:border-color .3s,transform .4s var(--sal),opacity .9s var(--sal),filter .9s var(--sal);transition-delay:0s,0s,var(--retraso,0s),var(--retraso,0s)}
 .k-req:hover{border-color:color-mix(in srgb,var(--c) 50%,transparent);transform:translateX(4px)}
 .k-req .ck{flex:none;width:30px;height:30px;border-radius:var(--r-peq);background:var(--c);color:var(--k-tinta);display:grid;place-items:center;font-weight:800;font-size:15px;transform:rotate(-6deg)}
 .k-req b{display:block;color:var(--tinta);font-size:16px}
 .k-req p{color:var(--tinta-2);font-size:14.5px;margin-top:2px}
-.k-calc{position:relative;overflow:hidden;isolation:isolate;background:var(--hoja);color:var(--tinta);border:1px solid var(--linea-2);border-radius:26px;padding:28px}
+.k-calc{position:relative;overflow:hidden;isolation:isolate;background:var(--hoja);color:var(--tinta);border-radius:26px;padding:28px}
 .k-calc label.campo>span{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14.5px;color:var(--tinta-2);font-weight:500}
 .k-calc label.campo>span b{font-variant-numeric:tabular-nums;font-size:16px;color:var(--tinta);font-weight:600}
 .k-calc label.campo+label.campo{margin-top:20px}
@@ -139,13 +137,13 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
 .k-cifra.pop{transform:scale(1.04) rotate(-1deg)}
 .k-calc .cuenta{color:var(--tinta-2);font-size:15px;margin-top:8px}
 .k-calc .ventajas{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
-.k-calc .ventajas span{font-size:13px;font-weight:650;color:var(--tinta);border-radius:var(--r-pil);padding:5px 11px;background:color-mix(in srgb,var(--c) 18%,var(--hoja));border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.k-calc .ventajas span{font-size:13px;font-weight:650;color:var(--tinta);border-radius:var(--r-pil);padding:5px 11px;background:color-mix(in srgb,var(--c) 22%,var(--hoja))}
 .k-calc .boton{width:100%;margin-top:22px}
 .k-pasos{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:44px;counter-reset:p}
 .k-paso{padding:26px;counter-increment:p;border-radius:var(--r-gran);border-top:3px solid var(--c)!important;
   transition:transform .45s var(--rebote),box-shadow .3s,opacity .9s var(--sal),filter .9s var(--sal);transition-delay:0s,0s,var(--retraso,0s),var(--retraso,0s)}
 .k-paso:hover{transform:translateY(-5px);box-shadow:var(--sombra-alta)}
-.k-paso::before{content:counter(p);position:relative;width:46px;height:46px;border-radius:var(--r-med);background:var(--c);color:var(--k-tinta);font-weight:800;font-size:19px;display:grid;place-items:center;margin-bottom:16px;transform:rotate(-5deg);box-shadow:0 10px 22px -10px var(--c);transition:transform .5s var(--rebote)}
+.k-paso::before{content:counter(p);position:relative;width:46px;height:46px;border-radius:var(--r-med);background:var(--c);color:var(--k-tinta);font-weight:800;font-size:19px;display:grid;place-items:center;margin-bottom:16px;border-radius:50%;transition:transform .5s var(--rebote)}
 .k-paso:hover::before{transform:rotate(6deg) scale(1.1)}
 .k-paso p{color:var(--tinta-2);margin-top:6px}
 /* Para familias */
@@ -155,9 +153,9 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
 .k-lista li{display:flex;gap:10px;align-items:flex-start}
 .k-lista li::before{content:"✓";flex:none;width:24px;height:24px;border-radius:var(--r-xs);background:var(--c);color:var(--k-tinta);display:grid;place-items:center;font-size:12px;font-weight:800;margin-top:1px}
 .k-faq{max-width:860px;display:grid;gap:10px}
-.k-faq details{background:var(--hoja);border:1px solid var(--linea);border-radius:var(--r);padding:0 22px;interpolate-size:allow-keywords;transition:border-color .3s,box-shadow .3s}
+.k-faq details{background:var(--caja);border:0;border-radius:var(--r);padding:0 22px;interpolate-size:allow-keywords;transition:border-color .3s,box-shadow .3s}
 .k-faq details:hover{border-color:var(--linea-2)}
-.k-faq details[open]{border-color:color-mix(in srgb,var(--c) 55%,var(--linea));box-shadow:0 18px 40px -26px var(--c)}
+.k-faq details[open]{border-color:color-mix(in srgb,var(--c) 55%,var(--linea))}
 .k-faq details::details-content{height:0;overflow:clip;transition:height .45s var(--sal),content-visibility .45s allow-discrete}
 .k-faq details[open]::details-content{height:auto}
 .k-faq summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:650;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:16px}
@@ -192,7 +190,7 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
 }
 @media (prefers-reduced-motion:reduce){.k-fig,.k-luces i,.k-logo .kids span,.k-logo .estrella{animation:none}}
 /* Juegos de Uno (juegos.html) */
-.k-juegos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center;padding:34px;border-radius:32px;border:1px solid color-mix(in srgb,var(--k-sol) 30%,var(--linea));
+.k-juegos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center;padding:34px;border-radius:32px;
   background:color-mix(in srgb,var(--k-sol) 10%,var(--hoja))}
 .k-juegos h2{margin:10px 0 12px}
 .k-juegos .k-botones{margin-top:20px}

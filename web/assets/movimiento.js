@@ -50,13 +50,19 @@
       ioMovil.observe(m);
       const mostrar = n => {
         if (n === i) return;
-        const sale = vs[i]; sale.classList.remove('activa'); sale.classList.add('sale'); setTimeout(() => sale.classList.remove('sale'), 900);
-        i = n; vs[i].classList.add('activa');
+        const sale = vs[i]; sale.classList.remove('activa'); sale.classList.add('sale'); setTimeout(() => sale.classList.remove('sale'), 560);
+        m.classList.toggle('ip-vuelve', n < i); // hacia atrás, entra por la izquierda
+        i = n; vs[i].classList.remove('sale'); vs[i].classList.add('activa');
         const p = +vs[i].dataset.pestana; if (p >= 0) pestanas.forEach((s, k) => s.classList.toggle('on', k === p)); // la pestaña de abajo sigue a la pantalla
         m.dispatchEvent(new CustomEvent('pantalla', { detail: i })); // para quien enseñe en qué pantalla va (puntos de la portada)
       };
       // Tocarlo (o hacer clic) lo para y lo vuelve a poner en marcha; elegir una pantalla desde fuera (evento «ir») lo deja parado en ella
-      m.addEventListener('click', () => m.toggleAttribute('data-parado'));
+      m.addEventListener('click', e => {
+        // Como en la app: las pestañas de abajo y lo que lleva data-ir-a (un profe, «Reservar»…) cambian de pantalla
+        const pes = pestanas.indexOf(e.target.closest('.ip-barra span')), ir = e.target.closest('[data-ir-a]');
+        const n = pes >= 0 ? vs.findIndex(v => +v.dataset.pestana === pes) : ir ? +ir.dataset.irA : -1;
+        if (n >= 0) { m.setAttribute('data-parado', ''); mostrar(n); } else if (pes < 0) m.toggleAttribute('data-parado');
+      });
       m.addEventListener('ir', e => { m.setAttribute('data-parado', ''); mostrar(e.detail); });
       setInterval(() => {
         // Quieto si no se ve, si la pestaña está escondida, si está parado o mientras el ratón o el foco están encima (para poder leerlo)

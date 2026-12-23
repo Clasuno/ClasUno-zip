@@ -1,6 +1,6 @@
 # ClasUno · Qué está hecho y qué falta
 
-Actualizado el 22-dic-2026. Fechas clave: **altas de profes el miércoles 2 de diciembre a las 12:00** · **familias con cuenta reservan desde el domingo 3 de enero** · **abrimos a todos el miércoles 6 de enero de 2027**.
+Actualizado el 23-dic-2026. Fechas clave: **altas de profes el miércoles 2 de diciembre a las 12:00** · **familias con cuenta reservan desde el domingo 3 de enero** · **abrimos a todos el miércoles 6 de enero de 2027**.
 
 Supabase: los SQL del 1 al 10 están ejecutados (el 9 y el 10, el 1 de diciembre). Comprobado: la lista de espera y las cifras funcionan, y las funciones del equipo solo las puede usar un admin. La función `corregir-deberes` está desplegada, pero sin clave de Claude.
 
@@ -47,6 +47,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 ### Estética nueva v7 (22-dic-2026)
 - [x] Toda la web y la app con el estilo nuevo (reglas en `DISENO.md`). Probado en local a 375, 390 y 1440 px, en claro y en oscuro, con datos de ejemplo.
 - [x] Recuadros rehechos (22-dic-2026, segunda vuelta): sin raya ni tinte verde, iconos sueltos, pantallas de trabajo en gris con tarjetas blancas. Reglas en `DISENO.md`, «Recuadros sin raya».
+- [x] iPhone de la portada nuevo, con cinco pantallas que se pueden pulsar, y repaso de portada, Kids, grupos, buscador, deberes y panel (23-dic-2026).
 - [ ] Verlo en un iPhone y un Android de verdad y en clasuno.com cuando Bruno publique en Netlify.
 - [x] Correos y página `soon/` con el estilo nuevo (22-dic-2026). Falta que Bruno los ponga: pegar las plantillas de `supabase/correos/` en Supabase y desplegar la función `correos` (ya estaba en su lista).
 

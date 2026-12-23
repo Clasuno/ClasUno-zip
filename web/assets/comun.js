@@ -274,7 +274,7 @@
       p.responde && rapido ? `<li class="tp-logro" title="Lo que suele tardar en contestar">${icono('rayo')}<span>Responde en ${p.responde}</span></li>` : ''].filter(Boolean).join('');
     const sellos = [
       (p.niveles || []).includes('Primaria') ? '<span class="etiqueta kids">Kids · Primaria</span>' : '',
-      p.grupos ? `<span class="etiqueta naranja">${icono('grupos')} Grupos de estudio</span>` : ''].filter(Boolean).join('');
+      p.grupos ? `<span class="etiqueta">${icono('grupos')} Grupos de estudio</span>` : ''].filter(Boolean).join('');
     // Ficha práctica: dónde, cómo y cuándo, en filas con su nombre; los días, en una tira como la de los cursos
     const fila = (ic, nom, val, extra = '') => `<div class="tp-fila"${extra}><dt>${icono(ic)}${nom}</dt><dd>${val}</dd></div>`;
     const tiraDias = `<ol class="tp-dias" aria-label="Días con huecos: ${dias.map(d => DN[d]).join(', ')}">${Object.keys(DN).map(d => `<li class="${dias.includes(d) ? 'si' : ''}" aria-hidden="true">${d}</li>`).join('')}</ol>`;

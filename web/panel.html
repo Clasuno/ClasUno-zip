@@ -161,7 +161,7 @@ html.vt-panel::view-transition-group(vista){animation-duration:.32s;animation-ti
 .escribe input{flex:1;min-width:0;height:44px;border-radius:var(--r-pil);padding:0 16px;font-size:16px}
 .escribe-ia,.escribe-enviar{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;border:0;padding:0;transition:transform .15s,background .2s}
 .escribe-ia{background:transparent;border:1px solid var(--linea-2)}
-.escribe-ia .punto-ia{margin:0}
+.escribe-ia svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .escribe-enviar{background:var(--butano);color:var(--butano-t);}
 .escribe-enviar svg{width:20px;height:20px;margin-left:2px}
 .escribe-enviar:active,.escribe-ia:active{transform:scale(.92)}
@@ -241,7 +241,7 @@ html.vt-panel::view-transition-group(vista){animation-duration:.32s;animation-ti
 
 /* ---------- «Hoy»: tarjetas con icono ---------- */
 .hoy-tit{font-size:var(--t-seccion);letter-spacing:-.02em;margin:0 0 14px}
-.hoy-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px;margin-bottom:38px}
+.hoy-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px;margin-bottom:38px}
 .hoy-c{position:relative;display:flex;align-items:center;gap:16px;width:100%;padding:18px 20px;border:1px solid transparent;border-radius:var(--r);background:var(--caja);color:var(--tinta);text-align:left;font-size:16.5px;font-weight:550;text-decoration:none;}
 .hoy-c .ico-hoy{width:28px;height:28px;flex:none;color:var(--tinta-2);transition:transform .4s var(--rebote),color .2s,background .2s}
 .hoy-c>span{display:grid;gap:3px;min-width:0}
@@ -972,7 +972,11 @@ button.fila-ev-abrir:hover,a.fila-ev-abrir:hover{background:color-mix(in srgb,va
   .hero-clase:has(>.fecha)>div>*{grid-column:2}
   .hero-clase:has(>.fecha) .acciones-hero{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;margin-top:14px}
   .hero-clase .acciones-hero{margin-top:12px}
-  .hero-clase .acciones-hero .boton{justify-content:center;text-align:center}
+  .hero-clase .acciones-hero .boton{justify-content:center;text-align:center;white-space:nowrap}
+  .hero-clase .acciones-hero .boton:first-child:nth-last-child(3){grid-column:1/-1} /* «Entrar a la clase», entera; debajo, las otras dos */
+  .botonera{display:grid!important;grid-template-columns:1fr 1fr}
+  .botonera .boton{justify-content:center;text-align:center;white-space:nowrap;padding-inline:6px}
+  .botonera .boton:last-child:nth-child(odd){grid-column:1/-1}
   .accesos{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-radius:var(--r);background:var(--caja);overflow:hidden}
   .acceso{padding:12px 2px 11px;align-items:center;justify-content:flex-start;text-align:center;gap:3px;border:0;border-radius:0;background:transparent!important}
   .acceso+.acceso::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:1px;background:var(--linea)}
@@ -1022,7 +1026,7 @@ button.fila-ev-abrir:hover,a.fila-ev-abrir:hover{background:color-mix(in srgb,va
 }
 
 /* ---------- Asistente (seguimiento) ---------- */
-.punto-ia{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--butano);margin-right:8px;vertical-align:middle;}
+.punto-ia{display:none} /* sin puntitos delante de los textos */
 .aviso-ia{padding:20px 22px;margin:4px 0 22px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
 .aviso-ia p{color:var(--tinta-2);margin-top:4px}
 .asis{display:flex;flex-direction:column;height:min(640px,72vh);padding:0;overflow:hidden}
@@ -1950,7 +1954,7 @@ D.listo.then(async () => {
           <form id="fAsis"><input class="entrada" placeholder="Escribe tu pregunta…" aria-label="Pregunta" autocomplete="off"><button class="boton">Preguntar</button></form></div>`,
       pagos: () => `<h1>Pagos y bonos</h1>
         <div class="hoja" style="padding:24px;margin-bottom:18px" ${REAL ? 'hidden' : ''}><div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center"><div><b style="font-size:20px">Bono de 10 clases · Laura Martín</b><p class="suave">Quedan 6 clases · comprado el ${fmt(dia(-30), { day: 'numeric', month: 'long' })}</p></div><a class="boton peq" href="profe.html?id=laura">Renovar</a></div>
-          <div class="tramo-barra" style="height:18px"><i style="width:40%;background:var(--tinta)"></i><i style="width:60%;background:var(--ok)"></i></div>
+          <div class="tramo-barra" style="height:14px;margin-top:18px"><i style="width:40%;background:var(--tinta)"></i><i style="width:60%;background:var(--ok)"></i></div>
           <p class="suave" style="font-size:13px">Llevas 14 clases con Laura: nuestra comisión ya ha bajado y a ella le llega más de lo que pagas. Desde la clase 21, baja otra vez.</p></div>
         ${PAGOS.length ? '' : cajaVacia('pagos', 'Aún no hay pagos', 'Aquí verás cada pago y lo que queda de tus bonos. No se cobra nada hasta que el profe acepta.', '<a class="boton sec" href="como-se-paga.html">Cómo se paga</a>')}<div class="hoja" ${PAGOS.length ? '' : 'hidden'}>${PAGOS.map(([d, t, e]) => `<div class="fila-clase" style="grid-template-columns:1fr auto"><div><b>${U.esc(t)}</b><p class="suave" style="font-size:14px">${fmt(dia(d), { day: 'numeric', month: 'long' })} · ${REAL ? 'pendiente de pago' : 'tarjeta ···· 4242'}</p></div><b>${e.toFixed(2).replace('.', ',')} €</b></div>`).join('')}</div>`,
       cupones: vistaCupones,
@@ -2513,7 +2517,7 @@ D.listo.then(async () => {
       const p = D.profe(id), sig = futuras.find(e => e.profe === id), nInf = INFORMES.filter(i => i.profe === id).length, gr = MIS_GRUPOS.filter(g => g.profe === id);
       return `<article class="hoja mi-profe"><div style="display:flex;gap:12px;align-items:center">${U.cara(p, 'p')}<div style="min-width:0"><b style="font-size:18px">${U.esc(p.nombre)}</b><p class="suave" style="font-size:14px">${p.asig.map(x => D.asig(x).nombre).join(', ')}</p></div></div>
         <ul class="datos-profe"><li>${sig ? `Próxima clase: <b>${fmt(sig.d, { weekday: 'long', day: 'numeric', month: 'long' })}</b> · ${U.esc(cuandoEv(sig))}` : 'Sin clases reservadas'}</li>${gr.length ? `<li>Profe de tu grupo de ${gr.map(g => U.esc(g.curso)).join(', ')}</li>` : ''}${nInf ? `<li>${nInf} ${nInf === 1 ? 'informe' : 'informes'} de clase</li>` : ''}${MIS_RESENAS[id] ? `<li>Tu valoración: <span class="estrellas" aria-label="${MIS_RESENAS[id].estrellas} de 5 estrellas">${U.estrellas(MIS_RESENAS[id].estrellas)}</span></li>` : ''}</ul>
-        <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="boton peq" type="button" data-chat="${id}">Escribir</button>${D.profe(id).sinFicha ? '' : `<a class="boton sec peq" href="profe.html?id=${id}">Pedir clase</a>`}${nInf ? '<button class="boton sec peq" type="button" data-ir="informes">Informes</button>' : ''}${yaHuboClase(id) ? `<button class="boton sec peq" type="button" data-valorar="${id}">${MIS_RESENAS[id] ? 'Cambiar valoración' : '★ Valorar'}</button>` : ''}</p></article>`;
+        <p class="botonera" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="boton peq" type="button" data-chat="${id}">Escribir</button>${D.profe(id).sinFicha ? '' : `<a class="boton sec peq" href="profe.html?id=${id}">Pedir clase</a>`}${nInf ? '<button class="boton sec peq" type="button" data-ir="informes">Informes</button>' : ''}${yaHuboClase(id) ? `<button class="boton sec peq" type="button" data-valorar="${id}">${MIS_RESENAS[id] ? 'Cambiar valoración' : '★ Valorar'}</button>` : ''}</p></article>`;
     };
     return `<h1>Mis profes</h1><p class="suave" style="margin:-10px 0 22px">Los profes con los que tienes clases, grupos o conversación.</p>
       ${MIS_PROFES.length ? `<div class="profes-p">${MIS_PROFES.map(tarjeta).join('')}</div>` : cajaVacia('persona', 'Todavía no tienes profes', 'Escribe a un profe o reserva una primera clase y saldrá aquí.', '<a class="boton" href="buscar.html">Buscar profe</a>')}
@@ -3000,7 +3004,7 @@ D.listo.then(async () => {
         ${r.lugar ? `<p class="sol-lugar">${U.icono(r.modalidad === 'online' ? 'portatil' : 'pin')}<span>${U.esc(r.lugar)}</span></p>` : ''}
         ${r.propuesta ? `<div class="prop-hecha">${U.icono('reloj')}<span><b>Has propuesto otra hora:</b> ${U.esc(cuandoProp(r.propuesta.d))} · ${r.propuesta.modalidad === 'online' ? 'online' : 'en persona'}${r.propuesta.modalidad !== 'online' && r.propuesta.lugar ? ' · ' + U.esc(r.propuesta.lugar) : ''}.<br>Esperando a que la familia la acepte.</span></div>` : ''}
         ${r.fam ? `<p class="acciones-sol"><button class="enlace-sec" type="button" data-perfil-fam="${r.fam}">Ver perfil del alumno</button><button class="enlace-sec" type="button" data-escribir-fam="${r.fam}">Escribir a la familia</button></p>` : ''}</div>
-      ${r.propuesta ? '' : `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="boton peq" type="button" data-acepta>Aceptar</button><button class="boton sec peq" type="button" data-otra>Proponer otra hora</button><button class="boton sec peq" type="button" data-sug="${i}"><span class="punto-ia"></span>Respuesta sugerida</button><button class="boton sec peq" type="button" data-rechaza-sol>Rechazar</button></div>`}</div>`).join('')}</div>`;
+      ${r.propuesta ? '' : `<div class="botonera" style="display:flex;gap:8px;flex-wrap:wrap"><button class="boton peq" type="button" data-acepta>Aceptar</button><button class="boton sec peq" type="button" data-otra>Proponer otra hora</button><button class="boton sec peq" type="button" data-sug="${i}"><span class="punto-ia"></span>Respuesta sugerida</button><button class="boton sec peq" type="button" data-rechaza-sol>Rechazar</button></div>`}</div>`).join('')}</div>`;
   }
   // «miércoles 6 de enero a las 17:00»
   const cuandoProp = d => `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })} a las ${hora(d)}`;
@@ -3313,7 +3317,7 @@ D.listo.then(async () => {
     h.innerHTML = `<div class="hilo-cab"><button type="button" class="hilo-volver" data-volver-chats aria-label="Volver a los chats">${ICO_VOLVER}</button>${caraChat(id)}<div class="hilo-quien"><b>${U.esc(nombreChat(id))}</b><small>${U.esc(sub)}</small></div>${rol === 'profe' && (FAMILIAS[id] || !REAL) ? `<button class="boton sec peq" type="button" data-perfil-fam="${id}">Ver perfil</button>` : ''}${rol === 'familia' && !p.sinFicha ? `<a class="boton peq" href="profe.html?id=${p.id}">Pedir clase</a>` : ''}</div>
       <div class="mensajes" id="msjs">${htmlMensajes(id)}</div>
       <div class="escribiendo" id="escribiendo"></div>
-      <form class="escribe" id="fMsj"><button class="escribe-ia" type="button" id="sugerir" title="Sugerir respuesta" aria-label="Sugerir respuesta"><span class="punto-ia"></span></button><input class="entrada" placeholder="Escribe un mensaje" aria-label="Mensaje" autocomplete="off" enterkeyhint="send"><button class="escribe-enviar" aria-label="Enviar">${ICO_ENVIAR}</button></form>`;
+      <form class="escribe" id="fMsj"><button class="escribe-ia" type="button" id="sugerir" title="Sugerir respuesta" aria-label="Sugerir respuesta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5z"/><path d="M8.500 9h7M8.500 12.300h4.500"/></svg></button><input class="entrada" placeholder="Escribe un mensaje" aria-label="Mensaje" autocomplete="off" enterkeyhint="send"><button class="escribe-enviar" aria-label="Enviar">${ICO_ENVIAR}</button></form>`;
     const m = $('#msjs'); m.scrollTop = m.scrollHeight;
     marcarLeido(id);
     const fila = document.querySelector(`.convs [data-conv="${CSS.escape(id)}"]`); if (fila) { fila.classList.remove('con-num'); const nn = fila.querySelector('.conv-num'); if (nn) nn.remove(); }

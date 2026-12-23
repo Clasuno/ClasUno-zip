@@ -76,10 +76,9 @@ main{overflow-x:clip}
 /* ---------- Más filtros ---------- */
 .mas-opciones{padding-top:8px!important}
 .entendido-ia{font-size:14.5px;color:var(--tinta-2);margin:6px 0 4px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;animation:entendido .6s var(--sal) both}
-.entendido-ia::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--butano);flex:none;transform:translateY(-2px)}
 .entendido-ia b{color:var(--tinta);font-weight:600;background:var(--butano-claro);padding:1px 8px;border-radius:var(--r-pil);display:inline-block}
 @keyframes entendido{from{opacity:0;transform:translateY(-6px)}}
-.panel-mas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto auto;gap:16px 26px;align-items:center;margin-top:10px;padding:14px 18px;border:1px solid transparent;border-radius:var(--r);background:var(--caja);}
+.panel-mas{display:grid;grid-template-columns:minmax(150px,1fr) minmax(312px,1.35fr) auto auto;gap:16px 28px;align-items:center;margin-top:10px;padding:14px 18px;border:1px solid transparent;border-radius:var(--r);background:var(--caja);}
 .panel-mas .interruptores{display:flex;flex-direction:column;gap:9px}
 .panel-mas .interruptor{white-space:nowrap}
 .panel-mas .campo>span{margin-bottom:8px}
@@ -92,6 +91,9 @@ main{overflow-x:clip}
 #precio:active::-webkit-slider-thumb{transform:scale(1.18);box-shadow:0 0 0 10px color-mix(in srgb,var(--butano) 20%,transparent)}
 /* Selector de tres con una píldora que se desliza */
 .limpiar-caja{display:flex;align-items:center}
+.pie-filtros{flex-wrap:wrap;gap:8px 16px}
+@media (min-width:1101px){.pie-filtros{flex-direction:column;align-items:flex-start}}
+.selector>button{white-space:nowrap}
 /* En el móvil, precio, modalidad e interruptores van plegados detrás de «Más filtros» */
 .mas-filtros-btn{display:none;margin-top:4px;gap:8px}
 .mas-filtros-btn .flecha{display:inline-block;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .35s var(--sal)}

@@ -659,7 +659,7 @@ input[type=range]{width:100%;accent-color:var(--butano)}
 .ayuda-primera{margin-top:8px;font-size:13px;color:var(--tinta-2);line-height:1.45}
 /* ClasUno Kids (profes de Primaria): el amarillo de la marca Kids */
 .etiqueta.kids{background:color-mix(in srgb,var(--sol) 38%,var(--hoja));color:var(--tinta);font-weight:650}
-.etiqueta.top{background:color-mix(in srgb,var(--sol) 38%,var(--hoja));color:var(--tinta);font-weight:700}
+.etiqueta.top{text-decoration:none;background:color-mix(in srgb,var(--sol) 38%,var(--hoja));color:var(--tinta);font-weight:700}
 .etiqueta.top{--trofeo:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 3h12v5a6 6 0 0 1-12 0zM7.5 21h9l-1.2-3.5H8.7z'/><path d='M6 5H3v1.5A3.5 3.5 0 0 0 6.5 10M18 5h3v1.5A3.5 3.5 0 0 1 17.5 10M12 14v4' fill='none' stroke='black' stroke-width='2'/></svg>")}
 .etiqueta.top::before{content:"";width:14px;height:14px;flex:none;background:currentColor;-webkit-mask:var(--trofeo) center/contain no-repeat;mask:var(--trofeo) center/contain no-repeat}
 .kicker{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--tinta-2);margin-bottom:10px}
@@ -754,7 +754,7 @@ a.hoja{transition:transform .35s var(--sal),box-shadow .35s,border-color .3s}
 /* Tarjeta del profe: blanca, con línea fina; el precio, grande y en tinta. El color lo ponen la cara y las asignaturas */
 .tarjeta-profe.foco{border-color:var(--tinta)}
 .tarjeta-profe .precio{align-self:start}
-.tarjeta-profe .tp-asig li:has(svg){background:color-mix(in srgb,var(--c) 11%,var(--hoja));border-color:transparent}
+.tarjeta-profe .tp-asig li:has(svg){background:var(--papel-2);border-color:transparent} /* el color, solo en el icono */
 .tarjeta-profe .tp-asig svg.ico-txt{color:color-mix(in srgb,var(--c) 80%,var(--tinta))}
 .tp-promo{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:12px;padding:9px 12px;border-radius:var(--r-med);overflow:hidden;
   background:color-mix(in srgb,var(--sol) 24%,var(--hoja));color:var(--tinta);font-size:14px;line-height:1.3}
@@ -1456,37 +1456,35 @@ button.uno:focus-visible{outline:3px solid var(--k-cielo);outline-offset:6px;bor
    Pantallas: .ip-vista (la que se ve lleva .activa); con data-pasa="4200" pasan solas (movimiento.js).
    Dentro: .ip-titulo, .ip-busca, .ip-profe, .ip-fila, .ip-boton, .ip-barra… Sigue el tema claro u oscuro de la web.
    .ip-llega: al cargar, llega tumbado hacia atrás y se pone de pie. data-movil-vivo (en el que lo envuelve): lo mismo, al bajar. */
-.iphone{--w:280px;position:relative;width:var(--w);aspect-ratio:71.6/147.6;font-size:calc(var(--w) / 28);padding:.72em;border-radius:4.6em;flex:none;
-  background:linear-gradient(140deg,#6E7075,#2B2C30 22%,#17181B 55%,#3B3D42 85%,#76787D);
-  box-shadow:inset 0 0 0 .1em #8D9095,inset 0 0 0 .32em #1A1B1E,0 3em 6em -2em rgba(8,20,14,.5),0 1.2em 2.4em -1.2em rgba(8,20,14,.35);transform-style:preserve-3d}
-:root[data-theme="dark"] .iphone{box-shadow:inset 0 0 0 .1em #8D9095,inset 0 0 0 .32em #1A1B1E,0 3em 7em -2em #000}
+.iphone{--w:280px;position:relative;width:var(--w);aspect-ratio:71.6/147.6;font-size:calc(var(--w) / 28);padding:.62em;border-radius:4.7em;flex:none;
+  background:#0B0C0D;box-shadow:inset 0 0 0 .1em #55585C,0 0 0 .16em #2C2E31,0 0 0 .22em #7C8085,0 2.6em 4.6em -1.6em rgba(4,18,11,.55);transform-style:preserve-3d}
 .iphone::before,.iphone::after{content:"";position:absolute;width:.32em;border-radius:.2em;background:linear-gradient(90deg,#55575C,#2A2B2F)}
-.iphone::before{left:-.22em;top:20%;height:6.4%;box-shadow:0 3.4em 0 #3A3C40}
-.iphone::after{right:-.22em;top:27%;height:10%}
-.ip-pantalla{position:relative;height:100%;border-radius:3.9em;overflow:hidden;isolation:isolate;background:var(--papel);color:var(--tinta);font-family:var(--f);letter-spacing:-.01em;line-height:1.3}
-:root:not([data-theme="dark"]) .ip-pantalla{background:#F4F6F5}
-/* Reflejo de cristal que cruza la pantalla de vez en cuando */
-.ip-pantalla::after{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.16) 46%,transparent 60%);background-size:260% 100%;background-position:130% 0;animation:ipReflejo 8s ease-in-out 2s infinite}
-@keyframes ipReflejo{0%,70%{background-position:130% 0}100%{background-position:-60% 0}}
+.iphone::before{left:-.42em;top:20%;height:6.4%;box-shadow:0 3.4em 0 #3A3C40}
+.iphone::after{right:-.42em;top:27%;height:10%}
+.ip-pantalla{position:relative;height:100%;border-radius:4.1em;overflow:hidden;isolation:isolate;background:var(--papel);color:var(--tinta);font-family:var(--f);letter-spacing:-.01em;line-height:1.3}
+/* Como la app: fondo gris y tarjetas lisas, sin raya */
+.ip-pantalla{--ip-fondo:var(--papel);--ip-dentro:#1F2723}
+:root:not([data-theme="dark"]) .ip-pantalla{--ip-fondo:#F1F4F2;--ip-dentro:#F1F4F2;background:var(--ip-fondo)}
 .ip-estado{position:absolute;inset:0 0 auto;height:4.6em;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:.3em 2.5em 0 3.1em;font-weight:600;font-size:1em}
 .ip-estado b{font-size:1.4em;font-weight:600;letter-spacing:-.02em}
 .ip-estado span{display:flex;gap:.45em;align-items:center}
 .ip-estado svg{height:1.05em;width:auto;fill:currentColor}
 .ip-isla{position:absolute;top:1.05em;left:50%;width:8em;height:2.4em;margin-left:-4em;border-radius:1.6em;background:#000;z-index:6}
 .ip-raya{position:absolute;bottom:.75em;left:50%;width:11em;height:.42em;margin-left:-5.5em;border-radius:1em;background:var(--tinta);opacity:.85;z-index:8}
-/* Pantallas: la nueva entra por la derecha y la vieja se va un poco a la izquierda, como al navegar en el iPhone */
-.ip-vista{position:absolute;inset:5em 0 0;padding:0 1.45em 7.4em;display:flex;flex-direction:column;gap:1em;opacity:0;transform:translateX(14%);
-  transition:opacity .6s ease,transform .9s var(--sal);pointer-events:none}
-.ip-vista.activa{opacity:1;transform:none}
-.ip-vista.sale{opacity:0;transform:translateX(-9%) scale(.97)}
-.ip-vista.activa>*{animation:ipSube .8s var(--sal) backwards}
-.ip-vista.activa>:nth-child(2){animation-delay:.06s}.ip-vista.activa>:nth-child(3){animation-delay:.12s}.ip-vista.activa>:nth-child(4){animation-delay:.18s}
-.ip-vista.activa>:nth-child(5){animation-delay:.24s}.ip-vista.activa>:nth-child(6){animation-delay:.3s}.ip-vista.activa>:nth-child(n+7){animation-delay:.36s}
-@keyframes ipSube{from{opacity:0;transform:translateY(1.4em)}}
+/* Pantallas: la nueva entra entera por la derecha y tapa a la vieja, que se aparta un poco, como al navegar en el iPhone (.ip-vuelve: al revés) */
+.ip-vista{position:absolute;inset:0;padding:5.2em 1.3em 7.6em;display:flex;flex-direction:column;gap:1em;background:var(--ip-fondo);visibility:hidden;pointer-events:none}
+.ip-vista.activa{visibility:visible;z-index:2;pointer-events:auto}
+.ip-vista.sale{visibility:visible;z-index:1}
+.iphone[data-pasa] .ip-vista.sale~.ip-vista.activa,.iphone[data-pasa] .ip-vista.activa:has(~.ip-vista.sale){animation:ipEntra .52s cubic-bezier(.32,.72,0,1) both}
+.iphone[data-pasa] .ip-vista.sale{animation:ipAparta .52s cubic-bezier(.32,.72,0,1) both}
+.iphone.ip-vuelve .ip-vista{--ip-lado:-1}
+@keyframes ipEntra{from{transform:translateX(calc(var(--ip-lado,1) * 100%))}}
+@keyframes ipAparta{to{transform:translateX(calc(var(--ip-lado,1) * -28%))}}
+[data-ir-a],.iphone[data-pasa] .ip-barra span{cursor:pointer}
 /* Piezas de las pantallas */
 .ip-pre{font-size:1.15em;color:var(--tinta-2);margin:.4em 0 -.7em}
 .ip-titulo{font-size:2.5em;font-weight:700;letter-spacing:-.02em;line-height:1.02;margin:0}
-.ip-busca{display:flex;align-items:center;gap:.6em;padding:.95em 1.1em;border-radius:1.3em;background:var(--hoja);border:.1em solid var(--linea-2);font-size:1.15em;color:var(--tinta-2)}
+.ip-busca{display:flex;align-items:center;gap:.6em;padding:.95em 1.1em;border-radius:1.3em;background:var(--hoja);font-size:1.15em;color:var(--tinta-2)}
 .ip-busca svg,.ip-fila svg,.ip-boton svg,.ip-barra svg,.ip-sello svg{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ip-busca b{color:var(--tinta);font-weight:600}
 .ip-chips{display:flex;gap:.5em;font-size:1.05em}
@@ -1508,23 +1506,23 @@ button.uno:focus-visible{outline:3px solid var(--k-cielo);outline-offset:6px;bor
 .ip-centro{text-align:center}
 .ip-nombre{font-size:1.9em;font-weight:700;letter-spacing:-.02em;margin:0}
 .ip-sub{font-size:1.15em;color:var(--tinta-2);margin:.2em 0 0}
-.ip-datos{display:grid;grid-template-columns:repeat(3,1fr);border-radius:1.4em;background:var(--hoja);border:.1em solid var(--linea-2);padding:.9em 0;text-align:center}
-.ip-datos div+div{border-left:.1em solid var(--linea-2)}
+.ip-datos{display:grid;grid-template-columns:repeat(3,1fr);border-radius:1.5em;background:var(--hoja);padding:.9em 0;text-align:center}
+.ip-datos div+div{border-left:.1em solid var(--linea)}
 .ip-datos b{display:block;font-size:1.45em;font-weight:700;letter-spacing:-.02em}
 .ip-datos small{font-size:.95em;color:var(--tinta-2)}
-.ip-lista{display:grid;border-radius:1.4em;background:var(--hoja);border:.1em solid var(--linea-2);overflow:hidden}
+.ip-lista{display:grid;border-radius:1.5em;background:var(--hoja);overflow:hidden}
 .ip-fila{display:flex;align-items:center;gap:.8em;padding:.95em 1.1em;font-size:1.15em}
 .ip-fila+.ip-fila{border-top:.1em solid var(--linea)}
 .ip-fila>svg,.ip-fila>.ip-ico{color:var(--butano)}
 .ip-fila small{display:block;color:var(--tinta-2);font-size:.88em}
 .ip-fila em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;font-weight:600;color:var(--butano)}
-.ip-boton{display:flex;align-items:center;justify-content:center;gap:.5em;padding:1.05em;border-radius:1.4em;background:var(--butano);color:var(--butano-t);font-weight:700;font-size:1.2em;margin-top:auto}
+.ip-boton{display:flex;align-items:center;justify-content:center;gap:.5em;padding:1.05em;border-radius:1.1em;background:var(--butano);color:var(--butano-t);font-style:normal;font-weight:650;font-size:1.2em;margin-top:auto}
 :root:not([data-theme="dark"]) .ip-boton{color:#fff}
 .ip-cab{display:flex;align-items:center;gap:.8em;padding-bottom:.9em;border-bottom:.1em solid var(--linea)}
 .ip-cab b{font-size:1.3em}.ip-cab small{display:block;font-size:1em;color:var(--butano)}
 .ip-cab .ip-ava{width:3em;height:3em;font-size:1em}
-.ip-burbuja{max-width:86%;padding:1em 1.1em;border-radius:1.5em 1.5em 1.5em .4em;background:var(--hoja);border:.1em solid var(--linea-2);font-size:1.15em}
-.ip-burbuja.mia{align-self:flex-end;border-radius:1.5em 1.5em .4em 1.5em;background:var(--butano);border-color:transparent;color:var(--butano-t);font-weight:600}
+.ip-burbuja{max-width:86%;padding:1em 1.1em;border-radius:1.5em 1.5em 1.5em .4em;background:var(--hoja);font-size:1.15em}
+.ip-burbuja.mia{align-self:flex-end;border-radius:1.5em 1.5em .4em 1.5em;background:var(--butano);color:var(--butano-t);font-weight:500}
 :root:not([data-theme="dark"]) .ip-burbuja.mia{color:#fff}
 .ip-burbuja p{margin:.55em 0 0;display:flex;gap:.5em;align-items:baseline;font-size:.95em;line-height:1.35}
 .ip-burbuja p i{font-style:normal;flex:none;width:1.2em;text-align:center;font-weight:700;color:var(--butano)}
@@ -1534,7 +1532,7 @@ button.uno:focus-visible{outline:3px solid var(--k-cielo);outline-offset:6px;bor
 .ip-onda span{margin-left:.5em;font-variant-numeric:tabular-nums;font-size:.85em;color:var(--tinta-2)}
 @keyframes ipOnda{to{transform:scaleY(.45)}}
 .ip-sello{display:inline-flex;align-items:center;gap:.4em;align-self:center;padding:.45em .9em;border-radius:1em;background:var(--butano-claro);color:var(--butano);font-weight:600;font-size:1.05em}
-.ip-cifra{padding:1.2em 1.2em 1em;border-radius:1.5em;background:var(--hoja);border:.1em solid var(--linea-2)}
+.ip-cifra{padding:1.2em 1.2em 1em;border-radius:1.5em;background:var(--hoja)}
 .ip-cifra small{font-size:1.05em;color:var(--tinta-2)}
 .ip-cifra b{display:block;font-size:3.4em;font-weight:700;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
 .ip-cifra em{font-style:normal;font-size:1em;font-weight:600;color:var(--butano)}
@@ -1549,6 +1547,122 @@ button.uno:focus-visible{outline:3px solid var(--k-cielo);outline-offset:6px;bor
 .ip-tic{width:1.7em;height:1.7em;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--butano);box-shadow:0 0 0 .3em color-mix(in srgb,var(--butano) 20%,transparent)}
 .ip-tic::after{content:"";width:.42em;height:.75em;border:solid var(--butano-t);border-width:0 .17em .17em 0;transform:translateY(-.08em) rotate(45deg)}
 :root:not([data-theme="dark"]) .ip-tic::after{border-color:#fff}
+/* Las cinco pantallas de la portada (index.html). data-ir-a="n": al pulsarlo se va a esa pantalla (movimiento.js) */
+.ip-vista svg.lleno{fill:currentColor;stroke:none}
+/* 1 · Buscar: el mapa con los precios y la lista en una hoja que sube desde abajo */
+.ip-buscar{--m-tierra:#E6EBE7;--m-calle:#FFFFFF;--m-parque:#CDE3D3;padding:0}
+:root[data-theme="dark"] .ip-buscar{--m-tierra:#18201C;--m-calle:#27312C;--m-parque:#173528}
+.ip-plano{position:absolute;inset:0 0 auto;height:31em;background:var(--m-tierra);overflow:hidden}
+.ip-plano>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--m-calle);stroke-width:7}
+.ip-plano .pq{fill:var(--m-parque);stroke:none}.ip-plano .fina{stroke-width:3}
+.ip-lugar{position:absolute;transform:translate(-50%,-50%);font-size:.85em;font-weight:600;letter-spacing:.08em;color:var(--tinta-2)}
+.ip-pin{position:absolute;display:flex;align-items:center;gap:.35em;margin:-1.3em 0 0 -2.6em;padding:.25em .75em .25em .25em;border-radius:2em;background:var(--hoja);font-size:1.15em;font-weight:650;white-space:nowrap;box-shadow:0 .2em .7em rgba(8,20,14,.22);font-variant-numeric:tabular-nums}
+.ip-pin .ip-ava{width:2.1em;height:2.1em;font-size:.72em}
+.ip-pin.sel{z-index:2;background:var(--tinta);color:var(--papel);font-size:1.3em}
+.ip-buscador{position:absolute;left:1.1em;right:1.1em;top:5em;display:flex;align-items:center;gap:.9em;padding:.85em 1.3em;border-radius:2.4em;background:var(--hoja);box-shadow:0 .4em 1.4em -.4em rgba(8,20,14,.3)}
+.ip-buscador svg{width:1.7em;height:1.7em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.ip-buscador b{display:block;font-size:1.2em;font-weight:650}.ip-buscador small{font-size:1.02em;color:var(--tinta-2)}
+.ip-hoja{position:absolute;inset:27.6em 0 0;padding:2em 1.4em 0;border-radius:2em 2em 0 0;background:var(--hoja);box-shadow:0 -.6em 1.6em -.8em rgba(8,20,14,.25)}
+.ip-hoja::before{content:"";position:absolute;left:50%;top:.75em;width:3.4em;height:.36em;margin-left:-1.7em;border-radius:1em;background:var(--linea-2)}
+.ip-hoja-tit{margin:0 0 .3em;font-family:var(--serif);font-size:1.75em;font-weight:700;letter-spacing:-.01em}
+.ip-prof{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.9em;padding:.8em 0}
+.ip-prof+.ip-prof{border-top:.1em solid var(--linea)}
+.ip-prof b{display:flex;align-items:center;gap:.35em;font-size:1.25em;font-weight:650}
+.ip-prof small{display:block;font-size:1.02em;color:var(--tinta-2)}
+.ip-prof .ip-gratis{color:var(--butano);font-weight:600}
+.ip-prof strong{text-align:right;font-size:1.4em;font-weight:700;line-height:1.1;white-space:nowrap}
+.ip-prof strong small{font-size:.66em;font-weight:400}
+.ip-prof .ip-ava{width:3.4em;height:3.4em}
+/* 2 · La ficha, con sus huecos y la barra de reservar */
+.ip-nav{display:flex;justify-content:space-between;margin:-.2em 0 -.4em}
+.ip-nav span{display:grid;place-items:center;width:3em;height:3em;border-radius:50%;background:var(--hoja)}
+.ip-nav svg,.ip-volver svg,.ip-campana svg,.ip-accesos svg,.ip-comprob svg,.ip-escribe svg,.ip-audio svg{width:1.6em;height:1.6em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ip-quien,.ip-hola{display:flex;align-items:center;gap:1.1em}
+.ip-quien .ip-ava.grande{width:4.6em;height:4.6em;margin:0}
+.ip-nombre{font-family:var(--serif)}
+.ip-quien .ip-nombre{font-size:2.2em;line-height:1.05}
+.ip-caja{padding:1.1em 1.2em;border-radius:1.5em;background:var(--hoja)}
+.ip-caja b{font-size:1.2em;font-weight:650}.ip-caja small{display:block;font-size:1.05em;color:var(--tinta-2)}
+.ip-caja-tit{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 .6em;font-size:1.25em;font-weight:650}
+.ip-caja-tit span{font-size:.84em;font-weight:400;color:var(--tinta-2)}
+.ip-dias{display:grid;grid-template-columns:repeat(6,1fr);gap:.3em;text-align:center}
+.ip-dias span{padding:.5em 0 .6em;border-radius:1em;font-size:1em;color:var(--tinta-2)}
+.ip-dias b{display:block;font-size:1.3em;font-weight:600}
+.ip-dias .hay b{color:var(--tinta)}
+.ip-dias .on{background:var(--tinta);color:var(--papel)}
+.ip-horas{display:grid;grid-template-columns:repeat(4,1fr);gap:.45em;margin-top:.8em;text-align:center}
+.ip-horas span{padding:.65em 0;border-radius:.8em;background:color-mix(in srgb,var(--butano) 13%,var(--hoja));color:var(--butano);font-size:1.1em;font-weight:650;font-variant-numeric:tabular-nums}
+.ip-horas .no{background:none;color:var(--tinta-2);font-weight:450;text-decoration:line-through}
+.ip-horas .elige{background:var(--butano);color:var(--butano-t)}
+:root:not([data-theme="dark"]) .ip-horas .elige{color:#fff}
+.ip-vista.activa .elige{animation:ipElige .35s 1.1s ease backwards}
+@keyframes ipElige{from{background:color-mix(in srgb,var(--butano) 13%,var(--hoja));color:var(--butano)}60%{transform:scale(.93)}}
+.ip-comprob{display:flex;align-items:center;gap:1em;color:var(--tinta)}
+.ip-comprob svg{flex:none;width:2em;height:2em;color:var(--butano)}
+.ip-comprob b{display:block;font-size:1.15em}
+.ip-reserva{position:absolute;left:0;right:0;bottom:5.7em;display:flex;align-items:center;justify-content:space-between;gap:1em;padding:1em 1.3em;background:var(--hoja);border-top:.1em solid var(--linea)}
+.ip-reserva b{display:block;font-size:1.3em;font-weight:650}.ip-reserva small{font-size:1.05em;color:var(--butano);font-weight:600}
+.ip-reserva .ip-boton{margin:0;padding:.85em 1.5em}
+/* 3 · Inicio de la familia */
+.ip-hola .ip-ava{width:3.8em;height:3.8em}
+.ip-hola .ip-nombre{font-size:2.3em;line-height:1.05}
+.ip-campana{display:grid;place-items:center;width:3.2em;height:3.2em;margin-left:auto;border-radius:50%;background:var(--hoja)}
+.ip-proxima{display:grid;gap:1.1em;padding:1.3em;border-radius:1.7em;background:var(--bloque);color:#fff}
+.ip-prox-dato{display:flex;gap:1.1em;align-items:center}
+.ip-prox-dato small{display:block;font-size:1.05em;color:rgba(255,255,255,.86)}
+.ip-prox-dato div b{display:block;margin:.1em 0;font-size:1.4em;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.ip-hojita{flex:none;display:grid;justify-items:center;padding:.55em .95em;border-radius:1.1em;background:#fff;color:#101A15;line-height:1.1}
+.ip-hojita b{font-size:2em;font-weight:700}
+.ip-hojita small{font-size:.85em;font-weight:700;color:#56625C}.ip-hojita small:first-child{color:#BA3A21}
+.ip-prox-bot{display:grid;grid-template-columns:1.2fr 1fr;gap:.7em;text-align:center}
+.ip-prox-bot i{padding:.75em 0;border-radius:.9em;background:#fff;color:#101A15;font-style:normal;font-weight:650;font-size:1.1em}
+.ip-prox-bot i+i{background:none;color:#fff;box-shadow:inset 0 0 0 .1em rgba(255,255,255,.5)}
+.ip-accesos{display:grid;grid-template-columns:repeat(4,1fr);padding:1em 0;border-radius:1.5em;background:var(--hoja);text-align:center}
+.ip-accesos span{display:grid;justify-items:center;gap:.1em}
+.ip-accesos span+span{border-left:.1em solid var(--linea)}
+.ip-accesos svg{color:var(--butano)}
+.ip-accesos b{font-size:1.45em;font-weight:700;line-height:1.2}.ip-accesos small{font-size:.92em;color:var(--tinta-2)}
+.ip-casa .ip-seccion{font-family:var(--serif);font-size:1.6em}
+.ip-casa .ip-fila em{font-size:1.4em;font-weight:400;color:var(--tinta-2)}
+/* 4 · El chat con el resumen de la clase */
+.ip-chat{padding:0;gap:0}
+.ip-chat .ip-cab{gap:.7em;padding:5em 1.3em .9em;background:var(--hoja)}
+.ip-chat .ip-cab small{color:var(--tinta-2)}
+.ip-hilo{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:.9em;padding:1.1em 1.2em}
+.ip-hoy{align-self:center;font-size:1em;color:var(--tinta-2)}
+.ip-chat .ip-burbuja{max-width:90%}
+.ip-chat .ip-burbuja p{align-items:center;gap:.6em;margin-top:.6em;font-size:1em}
+.ip-chat .ip-burbuja p i{display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--c);color:#fff;font-size:.85em}
+.ip-burbuja p i svg{width:.95em;height:.95em;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.ip-burbuja .si{--c:#0B6B4C}.ip-burbuja .no{--c:#BA3A21}.ip-burbuja .luego{--c:#3D5FA8}
+.ip-audio{display:flex;align-items:center;gap:.7em;margin-top:.7em;padding:.5em .8em .5em .5em;border-radius:2em;background:var(--ip-dentro)}
+.ip-audio>span{display:grid;place-items:center;width:2.3em;height:2.3em;border-radius:50%;background:var(--butano);color:var(--butano-t)}
+:root:not([data-theme="dark"]) .ip-audio>span{color:#fff}
+.ip-audio svg{width:1.2em;height:1.2em}
+.ip-audio .ip-onda{flex:1;height:1.7em;margin:0}.ip-audio small{color:var(--tinta-2);font-variant-numeric:tabular-nums}
+.ip-vista.activa .ip-burbuja.mia,.ip-vista.activa .ip-burbuja.corta{animation:ipLlegaMsj .4s 1.2s var(--sal) backwards}
+.ip-vista.activa .ip-burbuja.corta{animation-delay:2.3s}
+@keyframes ipLlegaMsj{from{opacity:0;transform:translateY(1.2em)}}
+.ip-escribe{display:flex;align-items:center;gap:.7em;margin-bottom:5.7em;padding:.8em 1.2em;background:var(--hoja);border-top:.1em solid var(--linea)}
+.ip-escribe p{flex:1;margin:0;padding:.65em 1.1em;border-radius:2em;background:var(--ip-dentro);color:var(--tinta-2);font-size:1.1em}
+.ip-escribe>span{display:grid;place-items:center;width:2.7em;height:2.7em;color:var(--tinta-2)}
+.ip-escribe .va{border-radius:50%;background:var(--butano);color:var(--butano-t)}
+:root:not([data-theme="dark"]) .ip-escribe .va{color:#fff}
+/* 5 · Los deberes: la foto de la hoja, el resultado y la pista */
+.ip-deberes .ip-titulo{font-family:var(--serif);margin-top:.15em}
+.ip-papel{display:grid;gap:.35em;padding:1.1em 1.1em 1.2em;border-radius:1.5em;color:#25418F;font-family:'Caveat',cursive;
+  background:linear-gradient(#DCE6EE .1em,transparent .1em) 0 0/1.6em 1.6em,linear-gradient(90deg,#DCE6EE .1em,transparent .1em) 0 0/1.6em 1.6em,#FDFCF7}
+.ip-papel p{margin:0;font-size:2em;line-height:1.35;white-space:nowrap}
+.ip-papel i{display:inline-block;width:1.05em;font-style:normal;font-family:var(--f);font-size:.8em;font-weight:700;color:#0B6B40}
+.ip-papel i.mal{color:#BA3A21}
+.ip-papel u{text-decoration:underline;text-decoration-color:#BA3A21;text-decoration-thickness:.09em;text-underline-offset:.16em}
+.ip-nota{display:grid;grid-template-columns:1fr auto;align-items:baseline}
+.ip-nota b{font-size:1.7em;font-weight:700;letter-spacing:-.01em}
+.ip-tira{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:.4em;margin-top:.8em}
+.ip-tira i{height:.65em;border-radius:1em;background:var(--butano)}.ip-tira .falta{background:#BA3A21}
+.ip-pista p{margin:.3em 0 0;font-size:1.15em;line-height:1.4;color:var(--tinta-2)}
+.ip-prueba{display:flex;align-items:center;gap:.8em;margin-top:1em;padding:.75em 1em;border-radius:1em;background:var(--ip-dentro)}
+.ip-prueba span{flex:1;text-align:right;font-family:'Caveat',cursive;font-size:1.9em;line-height:1}
 /* Mapa del barrio: solo la zona, nunca la calle */
 .ip-mapa{position:relative;min-height:7.6em;border-radius:1.4em;overflow:hidden;border:.1em solid var(--linea-2);padding:1em 1.1em;display:flex;flex-direction:column;justify-content:flex-end;font-size:1.1em;
   background:radial-gradient(circle at 70% 38%,color-mix(in srgb,var(--butano) 40%,transparent) 0 2.5em,transparent 2.6em),
@@ -1565,7 +1679,7 @@ button.uno:focus-visible{outline:3px solid var(--k-cielo);outline-offset:6px;bor
 .ip-llega{animation:ipLlega .8s var(--sal) backwards}
 @keyframes ipLlega{from{opacity:0;transform:perspective(1800px) translateY(5em) rotateX(32deg) scale(.9)}}
 [data-movil-vivo] .iphone{transform:perspective(1800px) translateY(calc((1 - var(--fv,1)) * 5em)) rotateX(calc((1 - var(--fv,1)) * 34deg)) scale(calc(.86 + var(--fv,1) * .14));transform-origin:50% 100%}
-@media (prefers-reduced-motion:reduce){.ip-vista.activa>*,.ip-llega,.ip-barras i,.ip-onda i{animation:none!important}.ip-vista{transition:none}}
+@media (prefers-reduced-motion:reduce){.ip-vista,.ip-vista *,.ip-llega,.ip-barras i,.ip-onda i{animation:none!important}}
 
 /* Lo que se quiere destacar en una pantalla: borde verde liso */
 .borde-vivo{border-color:var(--butano)!important}

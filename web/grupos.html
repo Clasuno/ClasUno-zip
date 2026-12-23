@@ -58,6 +58,11 @@ main{overflow-x:clip}
 /* ---------- Tablón ---------- */
 .cab-tablon{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:22px}
 .cab-tablon .filtros-g{display:flex;gap:10px;flex-wrap:wrap}
+.baja b{white-space:nowrap}
+/* Un solo botón fuerte por tarjeta: «Unirme». Invitar va en claro, con el icono en verde */
+.invitar .boton.wa{background:var(--hoja);color:var(--tinta);border-color:var(--linea-2)}
+.invitar .boton.wa:hover{background:var(--papel-2)}
+.invitar .boton.wa svg{color:#1FA855}
 .cab-tablon .filtros-g .entrada{border-radius:var(--r-bot);padding:10px 38px 10px 16px;font-size:15px}
 .tablon{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:18px}
 .grupo{padding:22px;position:relative;transition:transform .35s var(--sal),border-color .25s,box-shadow .35s var(--sal);border-radius:var(--r-gran)}
@@ -152,7 +157,7 @@ main{overflow-x:clip}
 .enlace-inv input{flex:1;min-width:0;font-size:13.5px}
 /* Diálogos: el visto se dibuja */
 @media (max-width:900px){.cab-grupos,.proponer,.invita{grid-template-columns:1fr}.reglas{grid-template-columns:1fr}.escalera-cab{height:170px}}
-@media (max-width:520px){.form-grid,.visibilidad{grid-template-columns:1fr}.tablon{grid-template-columns:1fr}.cab-tablon .filtros-g{width:100%;display:grid;grid-template-columns:1fr 1fr}.cab-tablon .filtros-g .combo,.cab-tablon .filtros-g .entrada{width:100%!important;display:block;min-width:0}}
+@media (max-width:520px){.form-grid,.visibilidad{grid-template-columns:1fr}.tablon{grid-template-columns:1fr}.cab-tablon .filtros-g{width:100%;display:grid;grid-template-columns:1fr 1fr}.cab-tablon .filtros-g .combo,.cab-tablon .filtros-g .entrada{width:100%!important;display:block;min-width:0}.cab-tablon .filtros-g>:last-child{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.escalera-cab .esc,.grupo.entra,.grupo.entra .escalon,.sin-profe{animation:none}.pasos-crear li::after{transform:none}.ok-dibujo circle,.ok-dibujo path{stroke-dashoffset:0;animation:none}.invita .wa-burbuja{animation:none}}
 .baja{margin-top:14px}
 .ok-dibujo{width:60px;height:60px;margin-bottom:14px}
