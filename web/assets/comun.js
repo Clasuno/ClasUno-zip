@@ -117,7 +117,7 @@
   pie.innerHTML = `<div class="envoltura">
     <div class="cols">
       <div class="pila"><a class="logo" href="index.html" aria-label="ClasUno, inicio">${iconoMarca()}${LOGO}</a>
-        <p class="suave">Clases particulares en tu barrio, en toda España. Profes comprobados uno a uno por videollamada. Sin cuotas.</p></div>
+        <p class="suave">Clases particulares en tu barrio. Sin cuotas.</p></div>
       <div><h4>Familias</h4><ul><li><a href="buscar.html">Buscar profe</a></li><li><a href="grupos.html">Grupos de estudio</a></li><li><a href="kids.html">ClasUno Kids (Primaria)</a></li><li><a href="como-se-paga.html">Cómo se paga</a></li><li><a href="entrar.html?alta=familia">Crear cuenta</a></li><li><a href="panel.html#profes">Mi panel</a></li></ul></div>
       <div><h4>Gratis</h4><ul><li><a href="deberes.html">Corregir deberes</a></li><li><a href="index.html#plan">Plan de estudio</a></li><li><a href="juegos.html">Juegos de Uno</a></li></ul></div>
       <div><h4>Profes</h4><ul><li><a href="dar-clases.html">Dar clases</a></li><li><a href="kids.html#jovenes">Dar clases Kids</a></li><li><a href="alta-profe.html">Date de alta</a></li><li><a href="panel.html?rol=profe">Panel de profe</a></li></ul></div>
@@ -265,7 +265,7 @@
     // «A prueba» es lo de casi todos y «precio normal» no es promoción: esas no salen aquí (sí en su ficha).
     const pr = window.D && D.primera ? D.primera(p) : {}, euros = n => (Number.isInteger(n) ? String(n) : n.toFixed(2)).replace('.', ',');
     const conDto = pr.tipo === 'descuento' && p.precio ? Math.round(p.precio * pr.factor * 100) / 100 : 0;
-    const promo = pr.tipo === 'gratis' ? `<p class="tp-promo">${icono('regalo')}<span><b>Primera clase gratis</b> <span class="tp-promo-sub">Para conoceros sin pagar nada</span></span></p>`
+    const promo = pr.tipo === 'gratis' ? `<p class="tp-promo">${icono('regalo')}<span><b>Primera clase gratis</b></span></p>`
       : pr.tipo === 'descuento' ? `<p class="tp-promo">${icono('regalo')}<span><b>Primera clase con un ${pr.pct} % menos</b> <span class="tp-promo-sub">${conDto ? `${euros(conDto)} € en vez de <s>${p.precio} €</s>` : 'Más barata la primera vez'}</span></span></p>` : '';
     // Logros (objetivos cumplidos): van junto al nombre como un plus, no mezclados con los datos prácticos
     const rapido = p.respondeMin != null ? p.respondeMin < 120 : /^(1 h|menos de una hora|una o dos horas)$/.test(p.responde || '');

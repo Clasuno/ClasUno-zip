@@ -43,7 +43,7 @@ window.Corrector = (() => {
           <div class="cx-zona" data-c="zona">
             <div class="cx-zona-icono" aria-hidden="true">${ICO_CAMARA}</div>
             <p class="cx-zona-tit">Haz una foto a los deberes</p>
-            <p class="cx-zona-txt">Una foto por hoja, de frente y con luz. Hasta 3 fotos.<span class="cx-solo-escritorio"> También puedes arrastrarlas aquí o pegarlas.</span></p>
+            <p class="cx-zona-txt">De frente y con luz. Hasta 3 fotos.<span class="cx-solo-escritorio"> También puedes arrastrarlas.</span></p>
             <div class="cx-zona-botones">
               <label class="boton">${ICO_CAMARA}Hacer foto<input type="file" accept="image/*" capture="environment" data-c="camara" class="oculto"></label>
               <label class="boton sec">${ICO_FOTOS}Elegir de la galería<input type="file" accept="image/*" multiple data-c="archivos" class="oculto"></label>
@@ -63,7 +63,7 @@ window.Corrector = (() => {
           </div>
           <button class="boton cx-ir-btn" data-c="corregir">Corregir</button>
           <p class="cx-estado-txt" data-c="estado" role="status"></p>
-          <p class="cx-privado">Las fotos no se guardan: se corrigen y se borran.${window.Repaso ? ' La corrección se queda solo en este dispositivo, para tu repaso.' : ''}</p>
+          <p class="cx-privado">Las fotos se borran al corregir.</p>
         </form>
         <aside class="cx-lado">
           <div class="cx-mio" data-c="mio"></div>
@@ -74,9 +74,9 @@ window.Corrector = (() => {
           <div class="cx-como" ${op.compacto ? 'hidden' : ''}>
             <p class="cx-lado-tit">Qué te devuelve</p>
             <ol>
-              <li><span><b>Cada ejercicio, bien o mal.</b> Lo resuelve desde cero y comprueba cada resultado.</span></li>
-              <li><span><b>El paso exacto donde falla</b>, subrayado, y por qué en una frase.</span></li>
-              <li><span><b>Primero una pista.</b> Lo vuelves a intentar y te dice si ahora está bien.</span></li>
+              <li><span><b>Cada ejercicio, bien o mal</b></span></li>
+              <li><span><b>El paso exacto donde falla</b></span></li>
+              <li><span><b>Una pista para volver a intentarlo</b></span></li>
               <li><span><b>La explicación paso a paso</b> y un chat para preguntar tus dudas.</span></li>
               <li><span><b>Qué repasar</b> y ejercicios parecidos para practicar.</span></li>
             </ol>
@@ -222,7 +222,7 @@ window.Corrector = (() => {
       av.hidden = !s.pendientes;
       if (s.pendientes) av.innerHTML = `<span class="cx-rep-num">${s.pendientes}</span><span><b>${s.pendientes === 1 ? 'Tienes 1 ejercicio' : `Tienes ${s.pendientes} ejercicios`} para repasar hoy</b><small>Los que fallaste. Son un par de minutos.</small></span><span class="cx-rep-ir" aria-hidden="true">→</span>`;
       if (!l.length) {
-        caja.innerHTML = `<div class="cx-mio-vacio"><p class="cx-lado-tit">Tu progreso, aquí</p><p>Cada hoja que corrijas se guarda en este dispositivo. Verás cómo mejoras, y lo que falles te volverá a salir días después hasta que te salga solo.</p></div>`;
+        caja.innerHTML = `<div class="cx-mio-vacio"><p class="cx-lado-tit">Tu progreso, aquí</p><p>Corrige una hoja y verás cómo mejoras. Se guarda solo en este dispositivo.</p></div>`;
         return;
       }
       const n = (x, uno, varios) => `${x} ${x === 1 ? uno : varios}`;

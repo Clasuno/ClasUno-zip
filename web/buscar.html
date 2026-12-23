@@ -260,7 +260,7 @@ body.con-comparar .cambiar-vista{bottom:88px}
 <body>
 <main>
   <section class="envoltura cab-buscar">
-    <p class="pildora aparece"><span class="punto-vivo"></span><span><b id="cuentaTotal">—</b> profes en toda España y online · comprobados en persona</span></p>
+    <p class="pildora aparece"><span class="punto-vivo"></span><span><b id="cuentaTotal">—</b> profes comprobados</span></p>
     <h1>Tu profe, <span class="clave">cerca de casa.</span></h1>
   </section>
 
@@ -315,7 +315,7 @@ body.con-comparar .cambiar-vista{bottom:88px}
     </div>
     <div class="pegado">
       <div id="mapa"></div>
-      <p class="suave nota-mapa">Cada profe sale en su barrio aproximado, nunca en su dirección. Pulsa un barrio para buscar cerca. Km aproximados, en línea recta.</p>
+      <p class="suave nota-mapa">Barrio aproximado, nunca la dirección.</p>
     </div>
   </section>
   <div class="cambiar-vista" id="cambiarVista" role="group" aria-label="Ver los profes en lista o en el mapa">
@@ -435,7 +435,7 @@ D.listo.then(() => {
     });
     f.asigs = antes;
     ponerSelectAsig();
-    $('#atajosPista').innerHTML = !antes.length ? 'Puedes elegir varias: salen los profes que las dan todas.'
+    $('#atajosPista').innerHTML = !antes.length ? 'Puedes elegir varias.'
       : antes.length === 1 ? `Toca otra para ver quién da <b>${U.esc(D.asig(antes[0]).nombre)}</b> y algo más.`
       : `Profes que dan <b>${U.esc(antes.map(a => D.asig(a).nombre).join(' y '))}</b>. Puedes reservar cada una por separado.`;
     // En el móvil la fila se desliza: la última elegida, a la vista
@@ -551,7 +551,7 @@ D.listo.then(() => {
     document.querySelectorAll('#lista .tarjeta-profe').forEach(t => { antes[t.dataset.id] = t.getBoundingClientRect().top; });
     // Antes de abrir o sin profes de verdad: que quede claro qué se está viendo
     const aviso = D.ejemplo ? `<div class="hoja aviso-lz"><b>Vista previa con profes de ejemplo.</b> Los profes de verdad se publican antes del ${U.esc(LANZA.fechaCorta)}, después de la videollamada. <button class="enlace-lz" type="button" data-apuntarme data-origen="buscar · ejemplo">Avisadme cuando abráis</button></div>`
-      : !LANZA.abierto() ? `<div class="hoja aviso-lz"><b>Abrimos el ${U.esc(LANZA.fecha)}.</b> Ya puedes ver los profes y guardarlos con ♡. Con cuenta, reservas desde el ${U.esc(LANZA.anticipadoCorto)}. <button class="enlace-lz" type="button" data-apuntarme data-origen="buscar · prelanzamiento">Avisadme</button></div>` : '';
+      : !LANZA.abierto() ? `<div class="hoja aviso-lz"><b>Abrimos el ${U.esc(LANZA.fecha)}.</b> Con cuenta, desde el ${U.esc(LANZA.anticipadoCorto)}. <button class="enlace-lz" type="button" data-apuntarme data-origen="buscar · prelanzamiento">Avisadme</button></div>` : '';
     const chips = puestos();
     // Ranking del barrio: los 3 mejor valorados de la zona elegida en los últimos 30 días
     const top = f.zona ? D.ranking(f.zona) : [];
@@ -562,7 +562,7 @@ D.listo.then(() => {
       <p class="suave" style="font-size:12.5px;margin-top:10px">Según las reseñas de los últimos 30 días (mínimo 3).</p></section>` : '';
     // Si no sabemos dónde está la familia, en vez de km «del centro» se le ofrece verlos desde donde está
     const refAhora = U.refKm(f.zona), sabeDonde = refAhora && U.ciudadDeRef(refAhora) === f.ciudad;
-    const pideKm = res.some(p => p.zona) && !sabeDonde ? `<p class="km-ti">${U.icono('pin')}<span>¿A cuántos km está cada profe? <button type="button" class="enlace-btn" data-km-ubicacion>Usa tu ubicación</button> o elige barrio en «Cerca de».</span></p>` : '';
+    const pideKm = res.some(p => p.zona) && !sabeDonde ? `<p class="km-ti">${U.icono('pin')}<span><button type="button" class="enlace-btn" data-km-ubicacion>Usa tu ubicación</button> para ver los km</span></p>` : '';
     $('#lista').innerHTML = aviso + ranking + pideKm + (res.length
       ? res.map(p => U.tarjetaProfe(p, f.zona || (typeof desde() === 'string' ? desde() : ''), f.ciudad, { comparar: true })).join('')
       : `<div class="hoja vacio"><div class="radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div><h3>Nadie con esos filtros… todavía</h3><p class="suave" style="margin:10px auto 18px;max-width:440px">Quita algún filtro o te avisamos cuando llegue un profe así a tu barrio.</p>

@@ -727,6 +727,108 @@ main .voz-rej{align-items:start;margin-top:clamp(28px,3vw,40px)}
 /* En el móvil, el icono de cada clave de Precios va al lado del título (menos alto) */
 @media (max-width:760px){.precio-claves li{grid-template-columns:40px minmax(0,1fr);column-gap:14px;padding:20px}.precio-claves .pc-ico{grid-row:1/span 2;width:40px;height:40px;margin:0}}
 main .entradilla b{color:var(--tinta);font-weight:600}
+/* Portada para mirar, no para leer (23-dic-2026): un título, un dibujo y, como mucho, una línea */
+.portada-sub{font-size:clamp(19px,1.6vw,23px)}
+.portada-lz{display:flex;flex-wrap:wrap;gap:6px 28px}
+.portada-puntos a,.portada-puntos a:is(*){align-items:center}
+.confianza li{grid-template-columns:44px minmax(0,1fr);align-items:center;column-gap:14px}
+.confianza .c-ico{grid-row:auto;width:44px;height:44px;place-items:center}
+.confianza .c-ico .ico{width:36px;height:36px;stroke-width:1.5}
+.confianza b{font-size:18px;font-weight:650;letter-spacing:-.02em;line-height:1.2;text-wrap:balance}
+.confianza li{grid-template-rows:auto}
+/* Pasos: la demo ocupa media tarjeta */
+.paso-vis{height:236px;padding:20px 18px;isolation:isolate}
+.paso-txt p{font-size:17px;margin-top:6px}
+.con-plano{position:relative;overflow:hidden;background:color-mix(in srgb,var(--papel-2) 60%,var(--hoja))}
+.mv-plano{position:absolute;inset:0;width:100%;height:100%;z-index:0;fill:none;stroke:var(--hoja);stroke-width:7}
+.mv-plano .v{fill:color-mix(in srgb,var(--butano) 16%,transparent);stroke:none}
+.mv-plano .c{stroke:var(--hoja);stroke-width:7}
+.paso-vis.con-plano{background:color-mix(in srgb,var(--butano) 12%,var(--papel-2));place-items:start center}
+.mv-pin{position:absolute;z-index:1;transform:translate(-50%,-50%);padding:6px 11px;border-radius:99px;background:var(--hoja);color:var(--tinta);font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(10,20,15,.14);white-space:nowrap}
+.mv-pin.on{background:var(--tinta);color:var(--papel)}
+.paso-vis:has(.mv-semana){align-content:center;gap:12px}
+.mv-semana{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%;max-width:320px;padding:10px;border-radius:var(--r-tarj,16px);background:var(--hoja-2)}
+.mv-semana span{display:grid;justify-items:center;gap:2px;padding:7px 0;border-radius:10px;font-size:11.5px;color:var(--tinta-2)}
+.mv-semana b{font-size:15px;font-weight:600;color:var(--tinta-2)}
+.mv-semana .hay b{color:var(--tinta);font-weight:700}
+.mv-semana .on{background:var(--tinta);color:var(--papel)}.mv-semana .on b{color:var(--papel);font-weight:700}
+/* Clases online y resumen */
+.co-notas{margin-top:36px}
+.co-notas li{align-items:center;gap:14px;font-size:18px}
+.co-notas b{font-weight:650;letter-spacing:-.02em}
+.co-notas svg{width:32px;height:32px;stroke-width:1.6;margin:0}
+.voz-pasos li{display:flex;align-items:center;gap:10px;font-size:17px}
+.voz-pasos li::before{flex:none;width:28px;height:28px;margin:0;font-size:14px}
+.voz-pasos b{font-size:17px;font-weight:650;letter-spacing:-.015em;line-height:1.2}
+.voz-pasos b::after{content:none}
+/* Precios: la cifra es el titular y el ejemplo se ve en barras */
+.precio-claves li{gap:4px;padding:26px 28px 28px}
+.precio-claves strong{font:800 clamp(44px,5.4vw,76px)/1 var(--serif);letter-spacing:-.045em;color:var(--butano);white-space:nowrap}
+.precio-claves strong small{font-size:.3em;font-weight:650;letter-spacing:-.01em;color:var(--tinta-2);vertical-align:.18em}
+.precio-claves b{font-size:19px}
+.ejemplo-precio{padding:28px}
+.ep-filas{gap:clamp(12px,3vw,36px);margin-top:24px;align-items:end}
+.ep-filas div,.ep-filas div+div,.ep-filas div:nth-child(3){padding:0;border:0;gap:8px;justify-items:center;text-align:center}
+.ep-filas i{display:block;width:100%;max-width:150px;height:calc(var(--n)*190px);border-radius:14px 14px 0 0;background:color-mix(in srgb,var(--butano) 26%,var(--hoja));transform-origin:50% 100%}
+.ep-filas div:first-child i{background:color-mix(in srgb,var(--tinta) 16%,var(--hoja))}
+.ep-filas div:last-child i{background:var(--butano)}
+.ep-filas b{font-size:clamp(20px,2.4vw,34px)}
+.ep-filas span{width:100%;padding-top:10px;border-top:1px solid var(--linea-2);margin-top:-8px;font-size:15px;color:var(--tinta-2)}
+.ejemplo-precio.aparece .ep-filas i{transition:transform .9s var(--sal) .25s}
+.ejemplo-precio.aparece:not(.visto) .ep-filas i{transform:scaleY(0)}
+.ep-pie a{margin:0}
+/* Seguridad: cuatro dibujos */
+.sec-seguridad .personas{grid-template-columns:1fr;gap:clamp(28px,3vw,44px)}
+.sec-seguridad .personas>h2{max-width:17ch}
+.sec-seguridad .seg-tarj{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.sec-seguridad .seg-tarj li{display:flex;flex-direction:column;gap:4px;padding:0 0 22px;border:0;border-radius:var(--r-gran);background:var(--hoja);overflow:hidden;font-size:15px;line-height:1.3}
+.sec-seguridad .seg-tarj li::before{content:none}
+.seg-tarj b{padding:18px 20px 0;font-size:19px;font-weight:650;letter-spacing:-.02em;line-height:1.2;text-wrap:balance}
+.seg-tarj small{padding:0 20px;font-size:15px;color:var(--tinta-2)}
+.seg-vis{position:relative;height:170px;display:grid;place-items:center;background:color-mix(in srgb,var(--butano) 9%,var(--hoja))}
+.sg-papel{display:grid;gap:11px;align-content:start;width:92px;height:116px;padding:22px 16px;border-radius:10px;background:var(--hoja-2);box-shadow:0 6px 18px rgba(10,20,15,.1)}
+.sg-papel i{height:6px;border-radius:6px;background:color-mix(in srgb,var(--tinta) 18%,transparent)}
+.sg-papel i:first-child{width:60%;background:var(--butano)}.sg-papel i:last-child{width:75%}
+.sg-ok{position:absolute;left:calc(50% + 18px);top:calc(50% + 22px);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--butano);color:var(--butano-t);box-shadow:0 0 0 5px color-mix(in srgb,var(--butano) 9%,var(--hoja))}
+.sg-ok .ico{width:24px;height:24px;stroke-width:2.6}
+.sg-escudo{width:98px;height:110px;fill:var(--butano)}
+.sg-escudo .t{fill:none;stroke:var(--butano-t);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.seg-vis.con-plano{background:color-mix(in srgb,var(--butano) 12%,var(--papel-2))}
+.sg-zona{position:relative;z-index:1;width:112px;height:112px;border-radius:50%;background:color-mix(in srgb,var(--butano) 30%,transparent);border:2.5px solid var(--butano)}
+.sg-globo{position:relative;display:grid;gap:10px;padding:16px 18px;border-radius:16px 16px 16px 4px;background:var(--hoja-2);box-shadow:0 6px 18px rgba(10,20,15,.1)}
+.sg-globo i{font-style:normal;font-size:23px;line-height:1;letter-spacing:2px;color:var(--butano)}
+.sg-globo em{height:6px;width:70%;border-radius:6px;background:color-mix(in srgb,var(--tinta) 18%,transparent)}
+/* Para profes: lo que llega, en barras */
+.pp-fund{grid-template-columns:auto 1fr;align-items:center;gap:18px;padding:16px 20px;margin-bottom:22px}
+.pp-fund strong{font:800 clamp(44px,4.4vw,62px)/1 var(--serif);letter-spacing:-.045em;color:var(--butano);white-space:nowrap}
+.pp-fund b{display:block;font-size:18px}
+.pp-cobro th{white-space:nowrap;font-size:16px}
+.pp-cobro td b{font-size:clamp(20px,1.8vw,25px);letter-spacing:-.02em;white-space:nowrap}
+.pp-cobro .pp-barra{width:52%;padding:14px 16px}
+.pp-barra i{display:block;height:14px;border-radius:14px;background:linear-gradient(var(--butano),var(--butano)) 0/calc(var(--n)*100%) 100% no-repeat color-mix(in srgb,var(--tinta) 12%,transparent)}
+.gratis-tit{font-size:clamp(26px,2.8vw,38px)}
+.ch-ayuda{font-size:15px}
+.cierre-caja h2{font-size:clamp(40px,5vw,68px)}
+@media (max-width:1000px){.confianza{grid-template-columns:1fr 1fr;gap:22px 20px}.sec-seguridad .seg-tarj{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){
+  .confianza li{grid-template-columns:1fr;row-gap:8px;align-content:start}.confianza .c-ico{place-items:center start}
+  .confianza b{font-size:17px}
+  .precio-claves{gap:10px}
+  .precio-claves li,.precio-claves li:is(*){display:grid;grid-template-columns:142px minmax(0,1fr);align-items:center;gap:12px;padding:20px}
+  .precio-claves strong{font-size:44px}.precio-claves strong small{display:block;font-size:13px;margin-bottom:2px}
+  .portada-puntos,.portada-puntos:is(*){grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .portada-puntos a,.portada-puntos a:is(*){grid-template-columns:1fr;justify-items:center;text-align:center;align-content:start;gap:4px}
+  .portada-puntos .pt-ico{grid-row:auto;place-items:center;margin:0}.portada-puntos b{font-size:15px;line-height:1.25}
+  .ejemplo-precio{padding:22px 18px}
+  .ep-filas{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .ep-filas i{height:calc(var(--n)*150px);border-radius:10px 10px 0 0}
+  .ep-filas b{font-size:17px;white-space:nowrap}.ep-filas span{font-size:13px;line-height:1.25;min-height:43px}
+  .co-notas{grid-template-columns:1fr 1fr;gap:20px 16px}.co-notas li{flex-direction:column;align-items:flex-start;gap:8px;font-size:17px;line-height:1.2}
+  .seg-vis{height:132px}.sg-papel{width:74px;height:94px;padding:18px 13px;gap:9px}.sg-escudo{width:78px;height:88px}.sg-zona{width:88px;height:88px}.sg-globo{padding:13px 14px}.sg-globo i{font-size:18px}
+  .sec-seguridad .seg-tarj{gap:10px}.sec-seguridad .seg-tarj li{padding-bottom:16px}.seg-tarj b{padding:14px 14px 0;font-size:16.5px}.seg-tarj small{padding:0 14px;font-size:14px}
+  .pp-cobro .pp-barra{width:38%;padding:14px 10px}
+  .voz-pasos{gap:0}.voz-pasos li{padding:13px 0}
+}
 </style>
 </head>
 <body data-sin-franja>
@@ -737,7 +839,7 @@ main .entradilla b{color:var(--tinta);font-weight:600}
       <div class="portada-txt">
         <p class="portada-pildora">Clases particulares en toda España</p>
         <h1>Profes particulares de confianza, cerca de <span class="nw">casa<i class="punto-marca" aria-hidden="true"></i></span></h1>
-        <p class="portada-sub">De Primaria a la universidad. <b>Hablamos con cada profe por videollamada</b> antes de publicarlo.</p>
+        <p class="portada-sub">De Primaria a la universidad, en casa u online.</p>
         <div class="buscador caja-clara">
           <div class="bus-pestanas selector" role="tablist" aria-label="Cómo quieres buscar">
             <button type="button" role="tab" id="tabCampos" aria-selected="true" aria-controls="fBus"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Por asignatura</button>
@@ -773,14 +875,14 @@ main .entradilla b{color:var(--tinta);font-weight:600}
         <!-- Qué puede hacer ya cada uno, en dos líneas discretas (el único botón lleno es «Buscar profe»):
              familias sin sesión (antes de abrir: con cuenta reservan antes) y profes (fundador hasta abrir). Lo completa el script con LANZA -->
         <div class="portada-lz" id="portadaLz">
-          <p id="lzFamilias" hidden><span id="lzFamiliasTxt">Con cuenta (gratis) reservas antes que nadie.</span> <a href="entrar.html?alta=familia">Crear cuenta</a></p>
-          <p><b>¿Das clases?</b> <span id="lzProfesTxt">Tú pones el precio y no pagas cuotas.</span> <a href="alta-profe.html">Date de alta</a> <a href="#para-profes">Cuánto te llega</a></p>
+          <p id="lzFamilias" hidden><span id="lzFamiliasTxt">Con cuenta reservas antes que nadie.</span> <a href="entrar.html?alta=familia">Crear cuenta</a></p>
+          <p><span>¿Das clases?</span> <a href="alta-profe.html">Date de alta</a> <a href="#para-profes">Cuánto te llega</a></p>
         </div>
         <!-- Lo que nos diferencia, cada punto lleva a su apartado -->
         <ul class="portada-puntos">
-          <li><a href="#precios"><span class="pt-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M17.5 7.2A6.5 6.5 0 1 0 17.5 16.8"/><path d="M4.5 10.5h8M4.5 13.5h8"/></svg></span><b>0 € de cuota</b><span>Solo pagas las clases</span></a></li>
-          <li><a href="#resumen"><span class="pt-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg></span><b>Resumen de cada clase</b><span>Sabes cómo va tu hijo</span></a></li>
-          <li><a href="#gratis"><span class="pt-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M3.5 12.5l3 3 5.5-6.5"/><path d="M12.5 20.5l.7-3 6.4-6.4a1.7 1.7 0 0 1 2.4 2.4l-6.4 6.4z"/></svg></span><b>Corrector y plan gratis</b><span>Con profe o sin él</span></a></li>
+          <li><a href="#precios"><span class="pt-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M17.5 7.2A6.5 6.5 0 1 0 17.5 16.8"/><path d="M4.5 10.5h8M4.5 13.5h8"/></svg></span><b>0 € de cuota</b></a></li>
+          <li><a href="#resumen"><span class="pt-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg></span><b>Resumen de cada clase</b></a></li>
+          <li><a href="#gratis"><span class="pt-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M3.5 12.5l3 3 5.5-6.5"/><path d="M12.5 20.5l.7-3 6.4-6.4a1.7 1.7 0 0 1 2.4 2.4l-6.4 6.4z"/></svg></span><b>Corrector de deberes gratis</b></a></li>
         </ul>
       </div>
       <div class="portada-media">
@@ -839,10 +941,10 @@ main .entradilla b{color:var(--tinta);font-weight:600}
   <section class="franja-confianza" aria-label="Por qué ClasUno">
     <div class="envoltura">
       <ul class="confianza">
-        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><b>Comprobados uno a uno</b><span>Videollamada, títulos y, para dar clase a menores, certificado de delitos sexuales.</span></li>
-        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9.5 15 1.8 1.8 3.4-3.4"/></svg></span><b>La primera clase la elige el profe</b><span>Gratis, con descuento, a prueba o a precio normal: lo ves en su ficha. Si es a prueba y no encaja, avisa en 24&#8239;h y te devolvemos el dinero.</span></li>
-        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5h10a5 5 0 0 1 0 10H11"/></svg></span><b>Cancelar es gratis</b><span>Hasta 24 h antes de la clase. No se cobra hasta que el profe acepta.</span></li>
-        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><b>En tu barrio u online</b><span>En tu casa, en la suya o por videollamada, desde cualquier ciudad.</span></li>
+        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><b>Comprobados uno a uno</b></li>
+        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9.5 15 1.8 1.8 3.4-3.4"/></svg></span><b>Primera clase desde 0 €</b></li>
+        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5h10a5 5 0 0 1 0 10H11"/></svg></span><b>Cancela gratis hasta 24 h antes</b></li>
+        <li><span class="c-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><b>En tu barrio u online</b></li>
       </ul>
     </div>
   </section>
@@ -853,9 +955,9 @@ main .entradilla b{color:var(--tinta);font-weight:600}
       <div class="lz-portada-cab"><h2 id="lzPortadaTit">Abrimos pronto.</h2>
         <div class="lz-cuenta" data-cuenta-atras role="timer" aria-label="Tiempo que falta para abrir"></div></div>
       <div class="lz-portada-dos">
-        <div><h3>¿Das clases?</h3><p class="suave">Si tu perfil está publicado el día que abrimos, eres <b>profe fundador</b>: <b>5&#8239;% de comisión hasta el 30 de junio de 2027</b>, sello en tu ficha y primero en tu barrio.</p>
+        <div><h3>¿Das clases?</h3><p class="suave">Publica tu perfil antes de abrir: <b>5&#8239;% de comisión</b> hasta el 30 de junio de 2027.</p>
           <p class="lz-acc-cam"><a class="boton" href="alta-profe.html">Date de alta</a><a class="boton sec" href="lanzamiento.html#profes">Qué tengo que hacer</a></p></div>
-        <div><h3>¿Buscas profe?</h3><p class="suave">Con tu cuenta (gratis) reservas <b>antes que nadie</b>. El corrector de deberes y el plan de estudio ya funcionan.</p>
+        <div><h3>¿Buscas profe?</h3><p class="suave">Con cuenta reservas <b>antes que nadie</b>. Es gratis.</p>
           <p class="lz-acc-cam"><a class="boton" href="entrar.html?alta=familia">Crear cuenta</a><button class="boton sec" type="button" data-apuntarme data-origen="portada">Solo avísame</button></p></div>
       </div>
     </div>
@@ -865,14 +967,14 @@ main .entradilla b{color:var(--tinta);font-weight:600}
   <section class="seccion" id="como-funciona" data-indice="Cómo funciona">
     <div class="envoltura">
       <div class="sec-cab">
-        <h2>De «suspende mates» a la primera clase, en cuatro pasos.</h2>
+        <h2>De «suspende mates» a la primera clase.</h2>
       </div>
       <ol class="pasos-c carrusel-movil" data-escalonado="140">
         <li>
-          <div class="paso-vis" aria-hidden="true"><div class="mini mini-bus"><span><b>Matemáticas</b> · 3º ESO · Chamberí</span><i><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></i></div></div>
+          <div class="paso-vis con-plano" aria-hidden="true"><svg class="mv-plano" viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice"><path class="v" d="M0 0h96v62H0zM238 118h82v92h-82z"/><path class="c" d="M-10 84 330 52M-10 158 330 134M66-10 88 220M158-10 172 220M252-10 262 220M-10 14 330 0M110 220 330 60"/></svg><span class="mv-pin" style="left:22%;top:66%">18 €</span><span class="mv-pin on" style="left:52%;top:84%">16 €</span><span class="mv-pin" style="left:80%;top:62%">20 €</span><div class="mini mini-bus"><span><b>Matemáticas</b> · 3º ESO · Chamberí</span><i><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></i></div></div>
           <div class="paso-txt">
             <h3><span class="paso-num" aria-hidden="true">1</span>Busca cerca de casa</h3>
-            <p>Asignatura, ciudad y barrio, o cuéntalo con tus palabras: «mi hijo está en 3º y suspende mates». Gratis y sin cuenta.</p>
+            <p>Gratis y sin cuenta.</p>
             <a class="paso-ir" href="buscar.html">Buscar profe</a>
           </div>
         </li>
@@ -880,15 +982,15 @@ main .entradilla b{color:var(--tinta);font-weight:600}
           <div class="paso-vis" aria-hidden="true"><div class="mini atras mini-profe"><i class="m">E</i><div><b>Elena</b><small>Inglés</small></div><em>16 €</em></div><div class="mini mini-profe"><i>J</i><div><b>Javier · Física y Mates</b><small>Chamberí · ESO y Bachillerato</small><span class="mini-sello"><svg class="ico" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Comprobado</span></div><em>20 €</em></div></div>
           <div class="paso-txt">
             <h3><span class="paso-num" aria-hidden="true">2</span>Elige y escríbele</h3>
-            <p>Todos comprobados por videollamada. En su ficha ves qué ha estudiado, precio, distancia y huecos libres. <span id="paso2Escribir">Escribirle es gratis.</span></p>
+            <p>Precio, distancia y huecos, a la vista.</p>
             <a class="paso-ir" href="#seguridad">Cómo los comprobamos</a>
           </div>
         </li>
         <li>
-          <div class="paso-vis" aria-hidden="true"><div class="mini mini-cita"><span class="dia"><small>JUE</small><b>14</b></span><div><b>Primera clase · 17:00</b><small>Gratis · en casa</small></div></div></div>
+          <div class="paso-vis" aria-hidden="true"><div class="mini mini-cita"><span class="dia"><small>JUE</small><b>14</b></span><div><b>Primera clase · 17:00</b><small>Gratis · en casa</small></div></div><div class="mv-semana"><span>L<b>11</b></span><span class="hay">M<b>12</b></span><span>X<b>13</b></span><span class="on">J<b>14</b></span><span class="hay">V<b>15</b></span></div></div>
           <div class="paso-txt">
             <h3><span class="paso-num" aria-hidden="true">3</span>Reserva la primera clase</h3>
-            <p>Eliges día y hora en sus huecos, en casa o online. La primera, gratis, con descuento o a prueba, según el profe: lo ves en su ficha.</p>
+            <p>En casa u online.</p>
             <a class="paso-ir" href="#clases-online">Así es la clase online</a>
           </div>
         </li>
@@ -896,7 +998,7 @@ main .entradilla b{color:var(--tinta);font-weight:600}
           <div class="paso-vis" aria-hidden="true"><div class="mini mini-res"><div class="mini-res-cab"><span class="mini-onda"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Resumen de la clase</b><small>0:28</small></div><p><i class="si">✓</i>Ya aplica la fórmula sola</p><p><i class="no">!</i>Le cuesta el signo al despejar</p><p><i class="luego">→</i>5 ejercicios para el jueves</p></div></div>
           <div class="paso-txt">
             <h3><span class="paso-num" aria-hidden="true">4</span>Sabes cómo va</h3>
-            <p>Al acabar cada clase, el profe graba 30 segundos y te llega el resumen: qué ha ido bien, qué le cuesta y qué toca.</p>
+            <p>Un resumen después de cada clase.</p>
             <a class="paso-ir" href="#resumen">Ver un resumen</a>
           </div>
         </li>
@@ -908,8 +1010,7 @@ main .entradilla b{color:var(--tinta);font-weight:600}
   <section class="seccion sec-online" id="clases-online" data-indice="Clases online">
     <div class="envoltura">
       <div class="sec-cab dos">
-        <div><h2>Clases online con vídeo y pizarra, como en clase.</h2></div>
-        <div><p class="entradilla aparece" style="--retraso:.2s">Profe y alumno <b>se ven y se oyen desde ClasUno</b>, sin Zoom. Y <b>escriben a la vez en la misma pizarra</b>.</p></div>
+        <div><h2>Clases online con vídeo y pizarra.</h2></div>
       </div>
 
       <!-- Maqueta de la sala -->
@@ -971,15 +1072,15 @@ main .entradilla b{color:var(--tinta);font-weight:600}
 
       <!-- Qué se puede hacer, en cuatro líneas -->
       <ul class="co-notas aparece">
-        <li><svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/></svg><span><b>Pizarra compartida</b> con la foto del ejercicio</span></li>
-        <li><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg><span><b>Pantalla, mano y chat</b> como en clase</span></li>
-        <li><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg><span><b>Sin instalar nada</b> en ordenador, tablet o móvil</span></li>
-        <li><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg><span><b>No se graba</b>: solo profe y alumno</span></li>
+        <li><svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/></svg><b>Pizarra compartida</b></li>
+        <li><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg><b>Pantalla, mano y chat</b></li>
+        <li><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg><b>Sin instalar nada</b></li>
+        <li><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg><b>No se graba</b></li>
       </ul>
       <div class="co-cta aparece">
         <a class="boton" data-sala href="clase.html?demo=1" title="Se abre en una pestaña aparte">Probar la sala ahora <svg class="ico ico-fuera" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5h5.5V10M19.5 4.5 11 13"/><path d="M18 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1H10"/></svg><span class="pm-sr"> (se abre aparte)</span></a>
         <a class="boton sec" href="buscar.html?modo=online">Buscar profe online</a>
-        <span class="suave">Gratis y sin cuenta. Te da un enlace para invitar a alguien.</span>
+        <span class="suave">Gratis y sin cuenta.</span>
       </div>
     </div>
   </section>
@@ -988,20 +1089,19 @@ main .entradilla b{color:var(--tinta);font-weight:600}
   <section class="seccion" id="resumen" data-indice="Resumen">
     <div class="envoltura">
       <div class="sec-cab dos">
-        <div><h2>El profe habla 30 segundos. La familia recibe el resumen al momento.</h2></div>
-        <div><p class="entradilla aparece" style="--retraso:.2s">Su nota de voz se convierte en <b>un resumen claro</b>, <b>en el idioma de la familia</b>.</p></div>
+        <div><h2>Después de cada clase, sabes cómo va.</h2></div>
       </div>
       <div class="voz-rej">
         <div>
           <div class="hoja voz-tarjeta aparece">
             <div class="voz-quien"><i class="ip-ava" aria-hidden="true">LM</i><div><b>Laura, la profe de Lucas</b><small>Nota de voz al acabar la clase</small></div></div>
             <div class="reproductor"><button class="play" type="button" id="play" aria-label="Ver cómo se resume la nota de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button><div class="ondas" id="ondas" aria-hidden="true"></div><span class="voz-dura">0:28</span></div>
-            <p class="transcripcion" id="transcripcion" aria-live="polite">Pulsa el botón para ver cómo se resume (es un ejemplo, sin sonido).</p>
+            <p class="transcripcion" id="transcripcion" aria-live="polite">Púlsalo. Es un ejemplo, sin sonido.</p>
           </div>
           <ol class="voz-pasos" data-escalonado="120">
-            <li><b>Habla 30 segundos</b>Al acabar la clase, sin escribir nada.</li>
-            <li><b>ClasUno lo resume</b>Qué ha ido bien, qué cuesta y qué toca.</li>
-            <li><b>Le llega a la familia</b>Al momento y en su idioma.</li>
+            <li><b>El profe habla 30 segundos</b></li>
+            <li><b>ClasUno lo resume</b></li>
+            <li><b>Te llega en tu idioma</b></li>
           </ol>
         </div>
         <div class="voz-movil" data-movil-vivo>
@@ -1028,17 +1128,17 @@ main .entradilla b{color:var(--tinta);font-weight:600}
     <div class="envoltura">
       <div class="sec-cab dos">
         <div><h2>Sin cuotas. Solo pagas las clases.</h2></div>
-        <div><p class="entradilla aparece" style="--retraso:.2s">Cada profe pone su precio por hora y <b>eso es lo que pagas</b>, sin gastos de gestión.</p><p class="sec-acc aparece" style="--retraso:.3s"><a class="boton sec" href="como-se-paga.html">Ver cómo se paga</a></p></div>
+        <div><p class="sec-acc aparece" style="--retraso:.3s"><a class="boton sec" href="como-se-paga.html">Ver cómo se paga</a></p></div>
       </div>
       <ul class="precio-claves" data-escalonado="110">
-        <li><span class="pc-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span><b>0 € por buscar y escribir</b><span id="precioGratis">Y el corrector de deberes y el plan de estudio, gratis.</span></li>
-        <li><span class="pc-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9.5 15 1.8 1.8 3.4-3.4"/></svg></span><b>Primera clase, como la elija el profe</b><span>Gratis, con descuento, a prueba o a precio normal. Si es a prueba y no encaja, avisa en 24&#8239;h y te devolvemos el dinero. Lo ves en su ficha.</span></li>
-        <li><span class="pc-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.8 14.6c2.4 .1 4.1 1.5 4.7 4.4"/></svg></span><b>En grupo, hasta la mitad</b><span>Por alumno, en grupos de 2 a 4 de tu zona y tu curso.</span></li>
+        <li><strong>0 €</strong><b>Buscar y escribir</b></li>
+        <li><strong><small>desde</small> 0 €</strong><b>Primera clase, según el profe</b></li>
+        <li><strong>−50 %</strong><b>En grupo de 4</b></li>
       </ul>
       <div class="hoja ejemplo-precio aparece">
-        <h3 class="ep-t">Ejemplo con un profe de 18&#8239;€ la hora</h3>
+        <h3 class="ep-t">Lo que pagas por hora con un profe de 18&#8239;€</h3>
         <div class="ep-filas" id="epFilas"></div>
-        <p class="ep-pie">En grupo pagas menos y el profe gana más por hora. <a href="grupos.html">Ver grupos</a></p>
+        <p class="ep-pie"><a href="grupos.html">Ver grupos</a></p>
       </div>
     </div>
   </section>
@@ -1050,11 +1150,11 @@ main .entradilla b{color:var(--tinta);font-weight:600}
       <div class="personas">
         <h2>Hablamos con cada profe antes de publicarlo.</h2>
         <div>
-          <ul data-escalonado="140">
-            <li>Videollamada con cada profe y títulos comprobados.</li>
-            <li>Certificado de delitos sexuales, obligatorio para dar clase a menores.</li>
-            <li>Solo se ve el barrio, nunca la dirección. Con menores, los mensajes llegan a la familia.</li>
-            <li>Las opiniones solo las dejan familias que han dado clase con ese profe.</li>
+          <ul class="seg-tarj" data-escalonado="110">
+            <li><div class="seg-vis" aria-hidden="true"><span class="sg-papel"><i></i><i></i><i></i></span><span class="sg-ok"><svg class="ico" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div><b>Títulos comprobados</b></li>
+            <li><div class="seg-vis" aria-hidden="true"><svg class="sg-escudo" viewBox="0 0 64 72"><path d="M32 3 58 12v22c0 17-11 28-26 35C17 62 6 51 6 34V12z"/><path class="t" d="m21 36 8 8 15-16"/></svg></div><b>Certificado de delitos sexuales</b><small>Obligatorio con menores</small></li>
+            <li><div class="seg-vis con-plano" aria-hidden="true"><svg class="mv-plano" viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice"><path class="v" d="M0 0h96v62H0zM238 118h82v92h-82z"/><path class="c" d="M-10 84 330 52M-10 158 330 134M66-10 88 220M158-10 172 220M252-10 262 220M-10 14 330 0M110 220 330 60"/></svg><span class="sg-zona"></span></div><b>Se ve el barrio, nunca la dirección</b></li>
+            <li><div class="seg-vis" aria-hidden="true"><span class="sg-globo"><i>★★★★★</i><em></em></span></div><b>Opina solo quien ha dado clase</b></li>
           </ul>
           <p style="margin-top:24px" class="aparece"><a class="enlace-btn" href="ayuda.html#seguridad">Más sobre seguridad</a></p>
         </div>
@@ -1067,24 +1167,19 @@ main .entradilla b{color:var(--tinta);font-weight:600}
     <div class="envoltura">
       <div class="pp-caja">
         <div class="pp-cab"><h2 id="ppTit">¿Das clases? Te llega casi todo.</h2>
-          <p class="suave">Sin cuotas ni pagar por contactos. Solo una comisión, que baja cuantas más clases das con la misma familia.</p>
+          <p class="suave">Sin cuotas ni pagar por contactos.</p>
           <p class="pp-acc"><a class="boton" href="alta-profe.html">Date de alta</a><a class="boton sec" href="dar-clases.html">Más para profes</a></p>
           <p class="suave pp-duda">¿Dudas? Escríbenos a <a href="mailto:gestion@clasuno.com">gestion@clasuno.com</a></p></div>
         <div class="pp-datos caja-clara">
-          <p class="pp-fund" id="ppFundador"><b>Fundador: 5&#8239;% en todas las clases hasta el 30 de junio de 2027 (con 18&#8239;€, te llegan 17,10&#8239;€)</b><span id="ppFundadorTxt">Si tu perfil está publicado el día que abrimos.</span></p>
+          <p class="pp-fund" id="ppFundador"><strong>5&#8239;%</strong><span><b>Profe fundador</b><span id="ppFundadorTxt">Si estás publicado el día que abrimos.</span></span></p>
           <table class="pp-cobro">
-            <caption id="ppCaption">Si cobras 18&#8239;€ la hora, te llega, con cada familia:</caption>
+            <caption id="ppCaption">De 18&#8239;€ te llegan, con cada familia:</caption>
             <tbody>
-              <tr><th scope="row">Clases 1 a 5</th><td>15&#8239;%</td><td><b>15,30&#8239;€</b></td></tr>
-              <tr><th scope="row">Clases 6 a 20</th><td>10&#8239;%</td><td><b>16,20&#8239;€</b></td></tr>
-              <tr><th scope="row">Desde la 21</th><td>5&#8239;%</td><td><b>17,10&#8239;€</b></td></tr>
+              <tr><th scope="row">Clases 1 a 5</th><td class="pp-barra"><i style="--n:.85"></i></td><td><b>15,30&#8239;€</b></td></tr>
+              <tr><th scope="row">6 a 20</th><td class="pp-barra"><i style="--n:.9"></i></td><td><b>16,20&#8239;€</b></td></tr>
+              <tr><th scope="row">Desde la 21</th><td class="pp-barra"><i style="--n:.95"></i></td><td><b>17,10&#8239;€</b></td></tr>
             </tbody>
           </table>
-          <ul class="pp-lista">
-
-            <li><b>Pones tu precio y tus huecos</b><span>En tu casa, en la suya u online.</span></li>
-            <li><b>Todo incluido</b><span>Pizarra online, chat y calendario.</span></li>
-          </ul>
         </div>
       </div>
     </div>
@@ -1095,8 +1190,7 @@ main .entradilla b{color:var(--tinta);font-weight:600}
   <section class="seccion sec-gratis" id="gratis" data-indice="Gratis">
     <div class="envoltura">
       <div class="sec-cab dos">
-        <div><h2>Gratis para todas las familias, con profe o sin él.</h2></div>
-        <div><p class="entradilla aparece" style="--retraso:.2s"><b>Dos herramientas</b> para estudiar mejor entre clase y clase.</p></div>
+        <div><h2>Gratis, con profe o sin él.</h2></div>
       </div>
       <div class="conmutador gratis-pest aparece" role="tablist" aria-label="Herramientas gratis">
         <button type="button" role="tab" id="tab-corrector" aria-controls="corrector" aria-selected="true">Corrector de deberes</button>
@@ -1104,24 +1198,22 @@ main .entradilla b{color:var(--tinta);font-weight:600}
       </div>
       <div class="pestana-panel" id="corrector" role="tabpanel" aria-labelledby="tab-corrector" tabindex="0">
         <div class="sec-cab dos">
-          <div><h3 class="gratis-tit">Haz una foto a los deberes. Te los corrige como un buen profe.</h3></div>
-          <div><p class="entradilla">Señala <b>el paso exacto del fallo</b> y da una pista para intentarlo otra vez. Si no sale, lo explica paso a paso.</p></div>
+          <div><h3 class="gratis-tit">Una foto y te corrige los deberes.</h3></div>
         </div>
         <div class="ch-asig aparece" id="chAsig" role="group" aria-label="Elige una hoja de ejemplo"></div>
         <div class="ch-mesa aparece" style="--retraso:.1s">
-          <div class="ch-hoja"><div class="ch-marco"><div class="cx-libreta" id="chLibreta"></div><span class="ch-escaneo" aria-hidden="true"></span><span class="ch-visor" aria-hidden="true"></span></div><p class="ch-ayuda" id="chAyuda">Toca un ejercicio de la hoja para ver qué le dice.</p></div>
+          <div class="ch-hoja"><div class="ch-marco"><div class="cx-libreta" id="chLibreta"></div><span class="ch-escaneo" aria-hidden="true"></span><span class="ch-visor" aria-hidden="true"></span></div><p class="ch-ayuda" id="chAyuda">Toca un ejercicio.</p></div>
           <div class="ch-panel" id="chPanel" aria-live="polite"><p class="suave">Corrigiendo la hoja…</p></div>
         </div>
         <div class="ch-cta aparece">
           <label class="boton ch-foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg>Corregir mis deberes<input type="file" accept="image/*" capture="environment" id="chSubir" class="oculto"></label>
           <a class="boton sec" href="deberes.html">Más opciones</a>
-          <span class="suave"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>Las fotos no se guardan: se corrigen y se borran.</span>
+          <span class="suave"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>Las fotos se borran al corregir.</span>
         </div>
       </div>
       <div class="pestana-panel" id="plan" role="tabpanel" aria-labelledby="tab-plan" tabindex="0" hidden>
         <div class="sec-cab dos">
           <div><h3 class="gratis-tit">Un plan hasta el examen, día a día.</h3></div>
-          <div><p class="entradilla">Pon la fecha y el tiempo que tiene. ClasUno reparte <b>clases, ratos de estudio, un simulacro y el repaso final</b>. Y lo pasas a tu calendario.</p></div>
         </div>
         <div class="hoja panel-f aparece" style="margin-top:44px">
           <div class="controles-plan">
@@ -1139,7 +1231,7 @@ main .entradilla b{color:var(--tinta);font-weight:600}
             <p class="suave" style="font-size:14px" id="pResumen"></p>
             <button class="boton sec peq" type="button" id="pIcs">Añadir a mi calendario</button>
           </div>
-          <p class="plan-cuenta" id="planCuenta">Con la <a href="entrar.html?alta=familia">cuenta de la familia</a> (gratis) apuntas sus exámenes y cada día ves «Hoy toca…». Las clases con su profe entran solas.</p>
+          <p class="plan-cuenta" id="planCuenta">Guárdalo con tu <a href="entrar.html?alta=familia">cuenta gratis</a>.</p>
         </div>
       </div>
     </div>
@@ -1149,11 +1241,11 @@ main .entradilla b{color:var(--tinta);font-weight:600}
   <section class="seccion cierre" aria-labelledby="cierreTit">
     <div class="envoltura">
       <div class="hoja cierre-caja aparece" data-anim="escala">
-        <h2 class="sin-degradado" id="cierreTit">Un profe de confianza y, después de cada clase, sabes cómo va.</h2>
+        <h2 class="sin-degradado" id="cierreTit">¿Empezamos?</h2>
         <div class="cierre-dos">
-          <div><h3>Para familias</h3><p class="suave" id="cierreFam">Buscar es gratis y no hace falta cuenta.</p>
+          <div><h3>Para familias</h3><p class="suave" id="cierreFam">Buscar es gratis y sin cuenta.</p>
             <p class="cierre-acc" id="cierreFamAcc"><a class="boton" href="buscar.html">Buscar profe</a><a class="enlace-btn" href="entrar.html?alta=familia">Crear cuenta</a></p></div>
-          <div><h3>Para profes</h3><p class="suave" id="cierreProfe">Tú pones el precio y tus huecos, y te llega casi todo.</p>
+          <div><h3>Para profes</h3><p class="suave" id="cierreProfe">Tú pones el precio. Sin cuotas.</p>
             <p class="cierre-acc" id="cierreProfeAcc"><a class="boton" href="alta-profe.html">Date de alta</a><a class="enlace-btn" href="dar-clases.html">Más para profes</a></p></div>
         </div>
       </div>
@@ -1584,23 +1676,17 @@ D.listo.then(() => {
 // Las condiciones de fundador son las de LEEME.md → «Profe fundador»: publicado el día de la apertura, 5 % hasta el 30-jun-2027.
 if (window.LANZA && !LANZA.abierto()) {
   const id = s => document.getElementById(s), sesion = U.sesion();
-  const fundador = `Fundador: 5\u202F% de comisión hasta el 30 de junio de 2027 si tu perfil está publicado el ${LANZA.fechaCorta} (alta y videollamada).`;
   if (!sesion) {
-    // Las dos fechas juntas y explicadas: con cuenta se reserva antes (ANTICIPADO) de abrir a todos (APERTURA)
-    id('lzFamiliasTxt').innerHTML = `<b>Con cuenta (gratis) reservas el ${U.esc(LANZA.anticipadoCorto)}</b>, antes de abrir a todos el ${U.esc(LANZA.fechaCorta)}.`;
+    // Con cuenta se reserva desde ANTICIPADO; la fecha para todos (APERTURA) sale en la cuenta atrás de abajo
+    id('lzFamiliasTxt').textContent = `Con cuenta reservas el ${LANZA.anticipadoCorto}.`;
     id('lzFamilias').hidden = false;
-    id('cierreFam').textContent = `Con cuenta (gratis) reservas desde el ${LANZA.anticipadoCorto}; para todos, el ${LANZA.fechaCorta}. Buscar ya es gratis.`;
+    id('cierreFam').textContent = `Con cuenta reservas desde el ${LANZA.anticipadoCorto}.`;
     id('cierreFamAcc').innerHTML = '<a class="boton" href="entrar.html?alta=familia">Crear cuenta</a><a class="enlace-btn" href="buscar.html">Buscar profe</a>';
   }
-  id('lzProfesTxt').textContent = `Si tu perfil está publicado el ${LANZA.fechaCorta}: 5\u202F% de comisión hasta el 30 de junio de 2027.`;
-  // Aún no se puede escribir a los profes: desde ANTICIPADO para quien tiene cuenta
-  id('paso2Escribir').textContent = `Escribirle es gratis (desde el ${LANZA.anticipadoCorto}).`;
-  id('cierreProfe').textContent = fundador;
-  id('ppFundadorTxt').textContent = `Si tu perfil está publicado el ${LANZA.fechaCorta}: alta y videollamada hechas.`;
+  id('cierreProfe').textContent = `Publicado el ${LANZA.fechaCorta}: 5\u202F% de comisión hasta el 30 de junio de 2027.`;
+  id('ppFundadorTxt').textContent = `En todas las clases hasta el 30 de junio de 2027, si estás publicado el ${LANZA.fechaCorta}.`;
   // El fundador va encima de la tabla; la tabla es lo de después (o si no eres fundador)
-  id('ppCaption').textContent = 'Después, o si no eres fundador, con 18\u202F€ la hora te llega con cada familia:';
-  // Buscar ya se puede; escribir, desde ANTICIPADO
-  id('precioGratis').textContent = `Escribir, desde el ${LANZA.anticipadoCorto}. Y el corrector de deberes y el plan de estudio, gratis.`;
+  id('ppCaption').textContent = 'Después, de 18\u202F€ te llegan, con cada familia:';
 } else document.getElementById('ppFundador')?.remove();
 // Con sesión, el cierre y los botones de alta no hablan como a un visitante
 {
@@ -1608,7 +1694,7 @@ if (window.LANZA && !LANZA.abierto()) {
   if (s && s.rol === 'profe') {
     document.querySelectorAll('#portadaLz a[href="alta-profe.html"], .pp-acc a[href="alta-profe.html"], #cierreProfeAcc a[href="alta-profe.html"]').forEach(a => { a.href = 'panel.html?rol=profe'; a.textContent = 'Ir a mi panel'; });
   } else if (s) {
-    id('cierreFam').textContent = window.LANZA && !LANZA.abierto() ? `Con tu cuenta reservas desde el ${LANZA.anticipadoCorto}. Mientras, busca y guarda los que te gusten.` : 'Busca, escribe y reserva con tu cuenta.';
+    id('cierreFam').textContent = window.LANZA && !LANZA.abierto() ? `Con tu cuenta reservas desde el ${LANZA.anticipadoCorto}. ` : 'Busca, escribe y reserva con tu cuenta.';
     id('cierreFamAcc').innerHTML = '<a class="boton" href="buscar.html">Buscar profe</a><a class="enlace-btn" href="panel.html">Ir a mi panel</a>';
   }
 }
@@ -1618,8 +1704,8 @@ if (window.LANZA && !LANZA.abierto()) {
 if (window.SUPA && SUPA.usuario && SUPA.usuario()) document.getElementById('planCuenta').innerHTML = 'Tu plan, con exámenes y clases, está en <a href="panel.html#plan">Mi panel → Plan de estudio</a>.';
 // Precios: ejemplo con un profe de 18 €/h
 // Con céntimos, como la escalera de grupos.html: 70 %, 58 % y 50 % del precio por alumno
-document.getElementById('epFilas').innerHTML = [['Clase individual', 1, ''], ['Grupo de 2', .7, 'por alumno y hora'], ['Grupo de 3', .58, 'por alumno y hora'], ['Grupo de 4', .5, 'por alumno y hora']]
-  .map(([t, f, x]) => `<div><span>${t}</span><b>${(18 * f).toLocaleString('es-ES', { minimumFractionDigits: 18 * f % 1 ? 2 : 0, maximumFractionDigits: 2 })} €</b><small>${x || 'la hora'}</small></div>`).join('');
+document.getElementById('epFilas').innerHTML = [['Individual', 1], ['Grupo de 2', .7], ['Grupo de 3', .58], ['Grupo de 4', .5]]
+  .map(([t, f]) => `<div style="--n:${f}"><b>${(18 * f).toLocaleString('es-ES', { minimumFractionDigits: 18 * f % 1 ? 2 : 0, maximumFractionDigits: 2 })} €</b><i aria-hidden="true"></i><span>${t}</span></div>`).join('');
 </script>
 <script>
 /* Brillo suave que sigue al ratón en las tarjetas de los pasos y de Precios (solo con ratón) */

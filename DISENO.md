@@ -17,6 +17,12 @@ Encargo: que no se note la IA y seguir el estilo de webs actuales. Referencia pr
   - **Un solo botón fuerte por tarjeta** (23-dic-2026): en los grupos, «Unirme»; «Invitar por WhatsApp» va en claro con el icono verde. En el móvil, los botones de una fila que no caben van en dos columnas iguales (`.botonera` en `panel.html`), nunca uno suelto debajo.
   - Asignaturas y «Grupos de estudio» en la tarjeta de profe: fondo gris y el color solo en el icono. Sin puntitos de color delante de los textos.
   - Cuenta atrás: cifras grandes separadas por líneas, sin cajas; toma el color del texto de donde esté.
+- **Poco texto (23-dic-2026), regla para todo:** un título, un dibujo o una cifra y, como mucho, una línea corta. Si algo ya se ve (una barra, un calendario, un icono), no se explica al lado. Lo largo vive en Ayuda, en «Cómo se paga» o en un `<details>`.
+  - Sin párrafo debajo del título en las pantallas del panel. Los estados vacíos, una frase.
+  - Piezas: `.ficha` (tarjeta `<details>` con icono grande y título; el texto sale al pulsar, en Ayuda) e `.ico-g` (icono grande suelto). En la portada: barras de precio (`#epFilas`), tarjetas de seguridad dibujadas (`.seg-tarj`) y barras de comisión (`.pp-barra`).
+  - Una fecha no se repite: si está en el cuadradito (día, número y mes), al lado va solo la hora. En el calendario salen cuatro clases y «Ver más» (`.mas-clases`). En el móvil, «Los próximos 7 días» enseña solo los días con algo.
+  - Tarjeta de profe en el móvil: sin la frase del profe (se lee en su ficha). Tarjeta de grupo: el precio lo cuentan las barras y el botón «Unirme».
+  - Se quedan siempre, aunque sean texto: las condiciones exactas (5 % hasta el 30-jun-2027, primera clase, cancelación), lo legal y el aviso de no compartir contactos en el chat.
 - **Formas:** botones `--r-bot` (10 px), tarjetas `--r` (16 px) sin línea ni sombra. La sombra (`--sombra-alta`) es solo para lo que flota de verdad: menús, ventanas y avisos.
 - **Titulares:** de un solo color, sin etiqueta genérica encima y sin numerar apartados.
 - **Barra de abajo del móvil:** pegada al borde, a todo el ancho, lisa y con una línea arriba; mide unos 64 px. Lo que flota encima va a `calc(76px + env(safe-area-inset-bottom))`.
@@ -52,6 +58,8 @@ En `MAS` (comun.js), cada texto suelto es el título del grupo que le sigue.
 **Panel** (`panel.html`): el menú lateral va con los mismos grupos que la hoja «Más». En `MENUS`, igual que arriba, cada texto suelto es el título de un grupo. En la tira del móvil, los títulos no se ven.
 
 ## Portada (`index.html`)
+
+> **Desde el 23-dic-2026, con mucho menos texto** (el orden no cambia): garantías en icono y título; los 4 pasos con el dibujo más grande y una línea; precios con cifras gigantes y barras; seguridad en 4 tarjetas dibujadas; «Para profes» con el 5 % grande y barras; cierre «¿Empezamos?». Lo de abajo describe el contenido de cada apartado antes del recorte.
 
 Revisada con `/impeccable critique` el 19-dic-2026, cuatro veces (informes en `.impeccable/critique/`). Orden:
 

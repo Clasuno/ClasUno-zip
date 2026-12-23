@@ -1976,7 +1976,8 @@ html:has(dialog[open]){overflow:hidden}
   .tarjeta-profe.tarjeta-profe .tp-cursos li.si~li.si::before{content:" · ";white-space:pre;color:var(--tinta-2)}
   .tarjeta-profe.tarjeta-profe .tp-cursos svg,.tarjeta-profe.tarjeta-profe .tp-cursos .c{display:none}
   .tarjeta-profe.tarjeta-profe .tp-cursos li .l{display:inline}
-  .tarjeta-profe.tarjeta-profe .tp-frase{margin-top:4px;font-size:14px;line-height:1.45;color:var(--tinta-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  /* En el móvil la frase del profe se lee en su ficha: aquí bastan los iconos */
+  .tarjeta-profe.tarjeta-profe .tp-frase{display:none}
   /* Dónde, cómo y cuándo: los mismos datos sin la tabla */
   .tarjeta-profe.tarjeta-profe .tp-ficha{display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:11px;border:0;border-radius:0;background:none;overflow:visible}
   .tarjeta-profe.tarjeta-profe .tp-fila{display:flex;align-items:center;gap:6px;min-height:0;padding:0;border:0}
@@ -2012,3 +2013,13 @@ html:has(dialog[open]){overflow:hidden}
 /* Pedir clase: el redondel de cada tipo, siempre a la altura de su nombre aunque la caja de al lado sea más alta */
 .tipos .tipo{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
 .desglose div span:last-child{flex:none}
+
+/* Fichas para mirar (23-dic-2026): dibujo grande y título; la explicación se abre al tocar (details.ficha) */
+.ico-g{display:block;width:40px;height:40px;fill:none;stroke:var(--butano);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ficha>summary{position:relative;display:grid;gap:16px;align-content:space-between;min-height:148px;padding:24px;cursor:pointer;list-style:none;border-radius:inherit}
+.ficha>summary::-webkit-details-marker{display:none}
+.ficha>summary::after{content:"+";position:absolute;top:18px;right:20px;font-size:22px;line-height:1;font-weight:400;color:var(--tinta-2)}
+.ficha[open]>summary::after{content:"–"}
+.ficha>summary b{font-size:19px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
+.ficha>p{padding:0 24px 24px;margin-top:-6px;font-size:15.5px;line-height:1.5}
+@media (max-width:560px){.ficha>summary{min-height:132px;padding:18px}.ficha>summary::after{top:14px;right:14px}.ficha>summary b{font-size:17px}.ficha>p{padding:0 18px 18px}}

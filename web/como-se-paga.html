@@ -111,7 +111,7 @@
 .hito h3{font-size:20px;letter-spacing:-.025em}
 /* ---------- Preguntas ---------- */
 @media (max-width:1000px){.principios{grid-template-columns:1fr 1fr}.cab-pago{grid-template-columns:minmax(0,1fr)}.recibo-caja{max-width:460px;width:100%}}
-@media (max-width:640px){.principios{grid-template-columns:1fr}.linea-tiempo{grid-template-columns:1fr;gap:22px;padding-left:40px}.hito{padding-top:0}.hito::before{left:-40px;top:2px}
+@media (max-width:640px){.principios{grid-template-columns:1fr 1fr;gap:10px}.principio{padding:20px 18px}.principio h3{font-size:17px;line-height:1.2}.linea-tiempo{grid-template-columns:1fr;gap:22px;padding-left:40px}.hito{padding-top:0}.hito::before{left:-40px;top:2px}
   .linea-tiempo::before{top:12px;bottom:12px;left:10px;right:auto;width:3px;height:auto;transform-origin:50% 0;transform:scaleY(0);background:linear-gradient(180deg,var(--ok) 0 30%,var(--aviso) 38% 62%,var(--tomate) 70%)}
   .linea-tiempo.visto::before{transform:none}
   .tabla th:nth-child(2),.tabla td:nth-child(2){display:none}.tabla th,.tabla td{padding:14px}.mandos{padding:18px}}
@@ -124,7 +124,7 @@
     <section class="envoltura cab-pago">
       <div>
         <h1>Sin cuotas. Pagas la clase y ya<i class="punto-h1" aria-hidden="true"></i></h1>
-        <p class="suave entra aparece" style="--retraso:.3s">Buscar, escribir y tener perfil es gratis. Solo pagas la clase, al precio del profe y sin recargos. Cuanto más seguís juntos, menos comisión nos llevamos y más le llega a tu profe.</p>
+        <p class="suave entra aparece" style="--retraso:.3s">Al precio del profe y sin recargos.</p>
         <div class="hoja mandos aparece" style="--retraso:.45s">
           <label class="campo"><span>Clases con el mismo profe <b id="nTxt">1ª clase</b></span><input class="rango" type="range" id="n" min="1" max="30" value="1"></label>
           <label class="campo"><span>Precio de la clase <b id="pTxt">20 €</b></span><input class="rango" type="range" id="p" min="10" max="35" value="20"></label>
@@ -158,8 +158,8 @@
       <div class="cinco-num" aria-hidden="true"><small>hasta solo un</small><b>5<i>%</i></b></div>
       <div class="cinco-txt">
         <p class="pildora"><span class="punto-vivo" aria-hidden="true"></span><span>Comisión que baja sola</span></p>
-        <h2>Nuestra comisión baja hasta el 5 %.</h2>
-        <p class="suave">Desde la clase 21 con el mismo profe, nos quedamos solo un 5 %. A tu profe le llega casi todo y tú pagas lo mismo.</p>
+        <h2>Cuanto más seguís, más le llega.</h2>
+        <p class="suave">Desde la clase 21 con el mismo profe. Tú pagas igual.</p>
         <div class="cinco-pasos" aria-hidden="true"><i></i><i></i><i><span>5 %</span></i></div>
       </div>
     </div>
@@ -167,10 +167,10 @@
 
   <section class="envoltura" style="padding:clamp(56px,7vw,96px) 24px 80px">
     <div class="principios" data-escalonado="90">
-      <div class="hoja principio"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></span><h3>Sin cuotas</h3><p class="suave" style="margin-top:8px">Ni para escribir a profes ni para tener perfil.</p></div>
-      <div class="hoja principio"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h5v4h5v4h6"/><path d="M17 11l3 3-3 3"/></svg></span><h3>Comisión que baja</h3><p class="suave" style="margin-top:8px">Cuanto más seguís con el mismo profe, menos nos llevamos y más le llega a él.</p></div>
-      <div class="hoja principio"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="2.8"/><circle cx="16" cy="9" r="2.2"/><path d="M3.5 19c.4-3 2.4-5 5-5s4.6 2 5 5M13.5 19c.3-2.3 1.5-3.8 3-3.8s2.7 1.5 3 3.8"/></svg></span><h3>Grupos de estudio</h3><p class="suave" style="margin-top:8px">Hasta 4 alumnos de la misma zona y curso. Cada familia paga hasta la mitad.</p></div>
-      <div class="hoja principio"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></span><h3>Primera clase a prueba o gratis</h3><p class="suave" style="margin-top:8px">Lo elige cada profe: a prueba (si no encaja, te devolvemos el dinero y al profe le pagamos la mitad nosotros), gratis o con descuento. Sale en su ficha.</p></div>
+      <div class="hoja principio"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></span><h3>Sin cuotas</h3></div>
+      <div class="hoja principio"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h5v4h5v4h6"/><path d="M17 11l3 3-3 3"/></svg></span><h3>Comisión que baja</h3></div>
+      <div class="hoja principio"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="2.8"/><circle cx="16" cy="9" r="2.2"/><path d="M3.5 19c.4-3 2.4-5 5-5s4.6 2 5 5M13.5 19c.3-2.3 1.5-3.8 3-3.8s2.7 1.5 3 3.8"/></svg></span><h3>Grupos de estudio</h3><p class="suave" style="margin-top:6px">Hasta la mitad por familia.</p></div>
+      <div class="hoja principio"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></span><h3>Primera clase a prueba o gratis</h3><p class="suave" style="margin-top:6px">Lo elige cada profe.</p></div>
     </div>
   </section>
 
@@ -183,12 +183,12 @@
         <table class="tabla">
           <thead><tr><th>Tema</th><th>Otras webs</th><th>Aquí</th></tr></thead>
           <tbody data-escalonado="80">
-            <tr><td>Escribir a un profe</td><td>Cuota mensual para contactar</td><td>Gratis, siempre</td></tr>
-            <tr><td>Lo que gana el profe</td><td>Paga por destacar o comisión fija</td><td>Comisión que baja con el tiempo</td></tr>
-            <tr><td>Si la primera clase no va bien</td><td>Pagada y perdida</td><td>A prueba (te devolvemos el dinero), gratis o con descuento</td></tr>
-            <tr><td>Clases en grupo</td><td>Cada uno busca por su cuenta</td><td>Grupos de tu zona ya formados</td></tr>
-            <tr><td>Seguimiento</td><td>Preguntar al alumno qué tal</td><td>Informe después de cada clase</td></tr>
-            <tr><td>Seguridad con menores</td><td>Perfiles sin revisar</td><td>Videollamada y certificado de delitos sexuales comprobado</td></tr>
+            <tr><td>Escribir a un profe</td><td>Cuota mensual</td><td>Gratis</td></tr>
+            <tr><td>Lo que gana el profe</td><td>Comisión fija</td><td>Comisión que baja</td></tr>
+            <tr><td>Si la primera clase no va bien</td><td>Pagada y perdida</td><td>Si es a prueba, te devolvemos el dinero</td></tr>
+            <tr><td>Clases en grupo</td><td>Por tu cuenta</td><td>Grupos de tu zona</td></tr>
+            <tr><td>Seguimiento</td><td>Preguntar qué tal</td><td>Informe de cada clase</td></tr>
+            <tr><td>Seguridad con menores</td><td>Perfiles sin revisar</td><td>Profes comprobados</td></tr>
           </tbody>
         </table>
       </div>
@@ -198,12 +198,12 @@
   <section class="seccion">
     <div class="envoltura">
       <div class="cab-sec">
-        <h2>Claras desde el principio.</h2>
+        <h2>Si hay que cancelar.</h2>
       </div>
       <div class="linea-tiempo aparece" data-escalonado="160">
-        <div class="hito"><h3>Más de 24 h antes</h3><p class="suave" style="margin-top:6px">Cancelas gratis. Te devolvemos todo.</p></div>
-        <div class="hito"><h3>Menos de 24 h</h3><p class="suave" style="margin-top:6px">Pagas la mitad, que va entera al profe.</p></div>
-        <div class="hito"><h3>No te presentas</h3><p class="suave" style="margin-top:6px">Pagas la clase. Si falta el profe, te devolvemos todo y le penalizamos.</p></div>
+        <div class="hito"><h3>Más de 24 h antes</h3><p class="suave" style="margin-top:6px">Gratis.</p></div>
+        <div class="hito"><h3>Menos de 24 h</h3><p class="suave" style="margin-top:6px">Pagas la mitad.</p></div>
+        <div class="hito"><h3>No te presentas</h3><p class="suave" style="margin-top:6px">Pagas la clase. Si falta el profe, te lo devolvemos todo.</p></div>
       </div>
     </div>
   </section>

@@ -56,7 +56,7 @@
     const url = enlace(p.id, 'enlace'), qr = qrSVG(enlace(p.id, 'qr'), { clase: 'df-qr' });
     return `<section class="df-tarjeta${compacta ? ' compacta' : ''}" aria-label="Tu enlace y tu cartel">
       <div class="ini-tit"><h2>Consigue tus propias familias</h2></div>
-      <p class="df-txt">Pasa tu enlace por WhatsApp o cuelga tu cartel en el portal, la facultad o el colegio. Las familias van directas a tu ficha.</p>
+      <p class="df-txt">Pasa tu enlace o cuelga tu cartel.</p>
       <div class="df-fila">${qr ? `<a class="df-qr-a" href="${esc(cartelUrl(p.id))}" target="_blank" rel="noopener" title="Abrir el cartel para imprimir">${qr}</a>` : ''}
         <div class="df-enlace"><code title="${esc(url)}">${esc(url.replace(/^https?:\/\//, ''))}</code>
           <div class="df-botones">
