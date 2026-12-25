@@ -592,7 +592,7 @@ D.listo.then(() => {
         if (guardar) try { localStorage.setItem('huecoPrevio', JSON.stringify({ id: p.id, hueco: b.dataset.h, f: +b.dataset.f })); } catch (e) {}
       };
       cal.onclick = e => { const b = e.target.closest('.pre-h.libre'); if (!b) return; elegir(b.classList.contains('elegido') ? null : b, true); };
-      try { const r = JSON.parse(localStorage.getItem('huecoPrevio') || 'null'); if (r && r.id === p.id) elegir(cal.querySelector(`.pre-h.libre[data-h="${r.hueco}"]`), false); } catch (e) {}
+      try { const r = JSON.parse(localStorage.getItem('huecoPrevio') || 'null'); if (r && r.id === p.id) { elegir(cal.querySelector(`.pre-h.libre[data-h="${r.hueco}"]`), !!r.de); if (r.de) setTimeout(() => cal.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'center' }), 500); } } catch (e) {}
     }
     return;
   }
@@ -783,7 +783,7 @@ D.listo.then(() => {
     const r = JSON.parse(localStorage.getItem('huecoPrevio') || 'null');
     if (r && r.id === p.id && !hueco) {
       const bh = r.f > Date.now() && sem.querySelector(`.pre-h.libre[data-h="${r.hueco}"][data-f="${r.f}"]`);
-      if (bh) { bh.click(); localStorage.removeItem('huecoPrevio'); U.tostada('El hueco que elegiste sigue libre: ya puedes pedir la clase'); }
+      if (bh) { bh.click(); localStorage.removeItem('huecoPrevio'); if (r.de) setTimeout(() => $('#pasoHueco').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }), 500); else U.tostada('El hueco que elegiste sigue libre: ya puedes pedir la clase'); }
       else if (r.f <= Date.now()) localStorage.removeItem('huecoPrevio');
     }
   } catch (e) {}

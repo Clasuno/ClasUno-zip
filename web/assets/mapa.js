@@ -196,6 +196,15 @@ const crearMapaYa = function (caja, op = {}) {
     const z = D.zona(id), nivel = factor && factor > 2.4 ? 14 : 13;
     if (sinAnimar) mapa.setView([z.lat, z.lng], nivel); else mapa.flyTo([z.lat, z.lng], nivel, { duration: .8 });
   }
+  // Encuadra a los profes que salen ahora (los de esta ciudad) y, si hay zona elegida, también la zona
+  function encuadrar(id, sinAnimar) {
+    if (oculto()) { pendiente = [() => encuadrar(id, true)]; return; }
+    const pts = Object.values(marcas).filter(({ p }) => visibles.has(p.id) && D.zona(p.zona).ciudad === ciudadAct).map(({ m }) => m.getLatLng());
+    if (id) { const z = D.zona(id); pts.push(L.latLng(z.lat, z.lng)); }
+    if (!pts.length) return zoom(null, 0, sinAnimar);
+    const o = { padding: [46, 46], maxZoom: 14 };
+    if (sinAnimar) mapa.fitBounds(L.latLngBounds(pts), { ...o, animate: false }); else mapa.flyToBounds(L.latLngBounds(pts), { ...o, duration: .8 });
+  }
   // --- Ver en grande (pantalla completa) ---
   // Al pulsar el mapa (o el botón) se abre ocupando toda la pantalla; se cierra con ✕ o con Esc.
   const boton = document.createElement('button');
@@ -230,17 +239,18 @@ const crearMapaYa = function (caja, op = {}) {
     requestAnimationFrame(() => { mapa.invalidateSize(); mapa.setView(centro, nivel, { animate: false }); });
   }
   boton.onclick = () => grande() ? cerrar() : abrir();
-  mapa.on('click', () => { if (!grande()) abrir(); });
+  // op.ampliar: función que dice si al pulsar el plano se abre en grande (el buscador del móvil ya lo enseña entero); op.onFondo: aviso al pulsar el plano
+  mapa.on('click', () => { if (op.onFondo) op.onFondo(); if (!grande() && (!op.ampliar || op.ampliar())) abrir(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && grande()) cerrar(); });
   pintarBoton();
 
   setTimeout(() => mapa.invalidateSize(), 50);
   new ResizeObserver(() => {
     mapa.invalidateSize();
-    if (pendiente && !oculto()) { const p = pendiente; pendiente = null; zoom(...p); }
+    if (pendiente && !oculto()) { const p = pendiente; pendiente = null; typeof p[0] === 'function' ? p[0]() : zoom(...p); }
   }).observe(caja);
   filtrar(() => true);
-  return { filtrar, foco, zona, zoom, ciudad, contar: () => visibles.size, mapa, abrir, cerrar };
+  return { filtrar, foco, zona, zoom, encuadrar, ciudad, contar: () => visibles.size, mapa, abrir, cerrar };
 };
 
 // La librería del plano (Leaflet, unos 150 KB) se carga solo cuando un plano va a verse en pantalla,
@@ -268,7 +278,7 @@ window.crearMapa = function (caja, op = {}) {
   const cola = [];
   let real = null;
   const plano = { contar: () => real ? real.contar() : 0 };
-  ['filtrar', 'foco', 'zona', 'zoom', 'ciudad', 'abrir', 'cerrar'].forEach(n => { plano[n] = (...a) => real ? real[n](...a) : cola.push([n, a]); });
+  ['filtrar', 'foco', 'zona', 'zoom', 'encuadrar', 'ciudad', 'abrir', 'cerrar'].forEach(n => { plano[n] = (...a) => real ? real[n](...a) : cola.push([n, a]); });
   const arrancar = () => cargarLeaflet().then(() => {
     caja.classList.remove('mapa-cargando');
     real = crearMapaYa(caja, op); plano.mapa = real.mapa;

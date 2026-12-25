@@ -21,211 +21,181 @@
 <style>
 @view-transition{navigation:auto} /* repetido aquí: en la hoja común Chrome lo lee tarde y se pierde el paso tarjeta ↔ ficha */
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+:root{--lado:24px}
+@media (max-width:600px){:root{--lado:18px}}
 main{overflow-x:clip}
-/* ---------- Cabecera de la página ---------- */
-.cab-buscar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;padding-top:clamp(22px,3vw,40px)!important;padding-bottom:clamp(12px,1.4vw,18px)!important;position:relative}
-.cab-buscar h1{font-size:clamp(36px,4.4vw,60px);line-height:1.05}
-.cab-buscar .pildora{font-size:16px}
-.cab-buscar .pildora b{color:var(--tinta);font-weight:650;font-variant-numeric:tabular-nums}
+/* Buscador v8 (25-dic-2026): una caja (qué y dónde), las asignaturas en fichas, cuatro botones y la lista. Detalle en DISENO.md */
 
-/* ---------- Barra de filtros fija (cristal) ---------- */
-.barra-filtros{position:relative;z-index:40;padding:10px 0;transition:background .3s,border-color .3s,box-shadow .3s}
-.fila-busca{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,2fr);gap:10px;align-items:stretch}
-.barra-ia{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--hoja) 88%,transparent);border:1px solid var(--linea-2);border-radius:var(--r-med);padding:6px 6px 6px 16px;transition:border-color .25s,box-shadow .35s var(--sal);min-height:56px}
-.barra-ia:focus-within{border-color:var(--butano);box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 18%,transparent)}
-.barra-ia input{flex:1;border:0;background:transparent;font-size:16px;outline:none;min-width:0;padding:8px 0}
-.barra-ia input::placeholder{color:var(--tinta-2)}
-.lupa-ia{width:22px;height:22px;flex:none;color:var(--butano)}
-.barra-ia .boton svg{width:16px;height:16px;transition:transform .3s var(--sal)}
-.barra-ia .boton:hover svg,.barra-ia:focus-within .boton svg{transform:translateX(3px)}
-.fila-filtros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-/* Desplegables con la etiqueta pequeña dentro (como un buscador de viajes) */
-.campo-flot{position:relative;display:block;font-weight:600;font-size:14px}
-.campo-flot>span{position:absolute;left:16px;top:8px;z-index:2;font-size:11.5px;font-weight:600;letter-spacing:.01em;color:var(--tinta-2);pointer-events:none;margin:0!important}
-.campo-flot .entrada{padding:25px 38px 8px 15px;min-height:56px;font-weight:600;font-size:15px;border-radius:var(--r-med);background:color-mix(in srgb,var(--hoja) 88%,transparent)}
-.campo-flot:focus-within>span{color:var(--butano)}
-/* Con su icono a la izquierda */
-.campo-flot .campo-ico{position:absolute;left:10px;top:50%;width:22px;height:22px;margin-top:-11px;z-index:2;pointer-events:none;color:var(--tinta-2);stroke-width:1.8}
-.campo-flot:has(.campo-ico)>span{left:42px}
-.campo-flot:has(.campo-ico) .entrada{padding-left:41px;padding-right:30px!important}
-.campo-flot:has(.campo-ico) .combo::after{right:13px}
-.campo-flot:focus-within .campo-ico{color:var(--butano)}
-/* ---------- Asignaturas a un toque ---------- */
-.atajos{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
-.atajos-pista{margin:2px 0 6px;font-size:13.5px;color:var(--tinta-2)}
-.atajos-pista:empty{display:none}
-.atajos-pista b{color:var(--tinta);font-weight:600}
-.atajos button{--c:var(--butano);display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:5px 12px 5px 5px;border-radius:var(--r-pil);border:1px solid var(--linea-2);
-  background:var(--hoja);color:var(--tinta);font-size:14.5px;font-weight:600;white-space:nowrap;cursor:pointer;
-  transition:transform .3s var(--sal),border-color .2s,background .25s,box-shadow .3s,opacity .2s}
-.atajos .at-ico{width:32px;height:32px;margin-left:4px;border-radius:50%;display:grid;place-items:center;flex:none;color:color-mix(in srgb,var(--c) 60%,var(--tinta));transition:transform .4s var(--rebote)}
-:root:not([data-theme="dark"]) .atajos .at-ico{color:var(--c)}
-.atajos .at-ico svg{width:20px;height:20px;stroke-width:2}
-.atajos .at-n{min-width:24px;height:22px;padding:0 7px;border-radius:var(--r-pil);display:inline-grid;place-items:center;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;background:var(--papel-2);color:var(--tinta-2)}
-.atajos button:hover{border-color:var(--tinta-2)}
-.atajos button[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 14%,var(--hoja));border-color:color-mix(in srgb,var(--c) 70%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent)}
-.atajos button[aria-pressed="true"] .at-ico,:root:not([data-theme="dark"]) .atajos button[aria-pressed="true"] .at-ico{background:var(--c);color:#fff}
-.atajos button[aria-pressed="true"] .at-n{background:var(--c);color:#fff}
-.atajos button.cero:not([aria-pressed="true"]){opacity:.65}
-.selector button svg.ico-txt{width:16px;height:16px;flex:none;stroke-width:2;vertical-align:-3px}
-.mas-filtros-btn svg.ico-txt{width:17px;height:17px;stroke-width:2}
-/* Pegada arriba al bajar: cristal oscuro y un filo */
-@media (min-width:861px){
-  .barra-filtros{position:sticky;top:64px}
-  .barra-filtros.pegada{background:var(--hoja);border-bottom:1px solid var(--linea)}
+/* ---------- 1. La caja: qué y dónde ---------- */
+.zona-caja{padding-top:28px!important;padding-bottom:0!important;position:relative;z-index:50}
+.caja-busca{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;background:var(--hoja);border:1px solid var(--linea-2);border-radius:var(--r);transition:border-color .2s,box-shadow .2s}
+.caja-busca:focus-within{border-color:var(--butano);box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 16%,transparent)}
+.cb-que{display:flex;align-items:center;gap:12px;padding-left:20px;min-width:0;cursor:text}
+.cb-que svg,.cb-donde>svg{width:22px;height:22px;flex:none;color:var(--butano);stroke-width:2}
+.cb-que input{flex:1;min-width:0;height:64px;border:0;outline:0;background:transparent;font-size:17px;color:var(--tinta)}
+.cb-que input::placeholder{color:var(--tinta-2);opacity:1}
+.cb-donde{display:flex;align-items:center;gap:10px;height:40px;max-width:340px;padding:0 20px;border:0;border-left:1px solid var(--linea-2);background:none;color:var(--tinta);font-size:16px;font-weight:600;text-align:left;cursor:pointer}
+.cb-donde span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb-ir{margin-right:8px;min-height:48px;padding-inline:26px}
+.cb-ir svg{display:none;width:20px;height:20px}
+.cb-donde:focus-visible,.asigs button:focus-visible,.past:focus-visible{outline:2px solid var(--butano);outline-offset:2px}
+/* Flechita de lo que abre un panel */
+.fl{flex:none;width:7px;height:7px;margin-left:2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.75}
+/* Sugerencias mientras se escribe */
+.sugiere{position:absolute;left:0;top:calc(100% + 8px);z-index:5;width:min(620px,100%);max-height:min(430px,60vh);overflow:auto;margin:0;padding:6px;list-style:none;background:var(--hoja);border:1px solid var(--linea-2);border-radius:var(--r);box-shadow:var(--sombra-alta)}
+.sugiere li{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border-radius:var(--r-med);cursor:pointer}
+.sugiere li.activo,.sugiere li:hover{background:var(--papel-2)}
+.sugiere li>svg{width:22px;height:22px;flex:none;color:var(--tinta-2);stroke-width:1.9}
+.sugiere .cara{width:36px;height:36px;font-size:13px;flex:none}
+.sugiere .cara .v{display:none}
+.sugiere .sg-t{flex:1;min-width:0;font-weight:600;font-size:15.5px;line-height:1.25}
+.sugiere .sg-t small{display:block;font-weight:450;font-size:13.5px;color:var(--tinta-2)}
+.sugiere .sg-n{font-size:13.5px;color:var(--tinta-2);white-space:nowrap}
+
+/* ---------- 2. Asignaturas ---------- */
+.asigs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-top:14px}
+.asigs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:84px;padding:10px 6px;border:0;border-radius:var(--r-med);background:var(--caja);color:var(--tinta);font-size:13.5px;font-weight:600;line-height:1.15;text-align:center;cursor:pointer;transition:background .2s,color .2s,opacity .2s,transform .2s var(--sal)}
+.asigs svg{width:27px;height:27px;flex:none;stroke-width:1.8;color:color-mix(in srgb,var(--c) 60%,var(--tinta));transition:transform .3s var(--rebote)}
+:root:not([data-theme="dark"]) .asigs svg{color:var(--c)}
+.asigs button:hover{background:color-mix(in srgb,var(--c) 9%,var(--caja))}
+.asigs button:hover svg{transform:translateY(-2px)}
+.asigs button:active{transform:scale(.96)}
+.asigs button.cero:not([aria-pressed="true"]){opacity:.5}
+.asigs button[aria-pressed="true"]{background:var(--butano);color:var(--butano-t)}
+.asigs button[aria-pressed="true"] svg{color:inherit!important}
+
+/* ---------- 3. Los demás filtros: un botón cada uno, siempre a mano ---------- */
+.barra-past{position:sticky;top:var(--alto-cab,64px);z-index:40;margin-top:6px;background:var(--papel)}
+.barra-past.pegada{border-bottom:1px solid var(--linea)}
+.pasts{display:flex;align-items:center;gap:8px;padding-top:8px!important;padding-bottom:8px!important}
+.past{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--linea-2);border-radius:var(--r-pil);background:var(--hoja);color:var(--tinta);font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;transition:border-color .2s,background .2s}
+.past:hover{border-color:var(--tinta-2)}
+.past svg{width:18px;height:18px;flex:none;stroke-width:2}
+.past.puesto{background:var(--butano-claro);border-color:var(--butano);color:var(--butano)}
+.past.puesto svg.ico-fav{fill:currentColor}
+.past.nueva{animation:pastNueva .7s var(--sal)}
+@keyframes pastNueva{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--butano) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+.past.quitar{border-color:transparent;background:none;text-decoration:underline;text-underline-offset:3px;padding-inline:8px}
+
+/* Panel de cada botón: en el ordenador se abre debajo; en el móvil sube desde abajo (estilo común de las ventanas) */
+.panel-f .pf-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.panel-f h2{font-size:21px;letter-spacing:-.02em;outline:0}
+.panel-f .dlg-cuerpo{padding:20px}
+.panel-f .pf-pie{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+.panel-f .pf-pie .boton{flex:1;min-height:48px;justify-content:center}
+.panel-f .pf-quita{min-height:44px;padding:0 6px;border:0;background:none;color:var(--tinta);font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (min-width:641px){
+  .panel-f{position:fixed;margin:0;width:380px;max-height:none;overflow:visible;border-radius:var(--r);box-shadow:var(--sombra-alta)}
+  .panel-f::backdrop,html.ligero .panel-f::backdrop{background:transparent;animation:none}
+  .panel-f[open]{animation:panelAbre .2s var(--sal)}
+  .panel-f .dlg-cerrar{display:none}
+  html:has(.panel-f[open]){overflow:auto}
 }
-@media (min-width:861px) and (max-width:1080px){.barra-filtros{top:60px}}
-.centinela{height:1px;margin-bottom:-1px}
+@keyframes panelAbre{from{opacity:0;transform:translateY(-6px)}}
+/* Opciones en filas (curso, orden y sitio), con cuántos profes salen */
+.ops{display:grid;gap:2px;margin:0 -8px}
+.ops button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:6px 12px;border:0;border-radius:var(--r-med);background:none;color:var(--tinta);font-size:16px;font-weight:550;text-align:left;cursor:pointer}
+.ops button:hover{background:var(--papel-2)}
+.ops button[aria-pressed="true"]{background:var(--butano-claro);color:var(--butano);font-weight:700}
+.ops button:disabled{opacity:.45;cursor:default;background:none}
+.ops small{font-size:14px;font-weight:500;color:var(--tinta-2);white-space:nowrap}
+.ops button>span small{display:block;font-size:13px}
+.ops h3{padding:14px 12px 4px;font-family:var(--f);font-size:13.5px;font-weight:650;letter-spacing:0;color:var(--tinta-2)}
+/* Dónde */
+.donde-busca{display:flex;align-items:center;gap:10px;height:50px;padding:0 14px;border:1px solid var(--linea-2);border-radius:var(--r-med);margin-top:12px}
+.donde-busca:focus-within{border-color:var(--butano)}
+.donde-busca svg{width:20px;height:20px;flex:none;color:var(--tinta-2)}
+.donde-busca input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;color:var(--tinta)}
+.donde-aqui{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-top:6px;padding:0 4px;border:0;background:none;color:var(--butano);font-size:15.5px;font-weight:650;cursor:pointer}
+.donde-aqui svg{width:20px;height:20px}
+.donde-lista{height:min(290px,38vh);overflow:auto;overscroll-behavior:contain;margin-top:4px}
+/* Días */
+.dias-f{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.dias-f button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:62px;border:1px solid var(--linea-2);border-radius:var(--r-med);background:none;color:var(--tinta);font-size:15px;font-weight:650;cursor:pointer;transition:background .15s,color .15s}
+.dias-f small{font-size:12.5px;font-weight:500;color:var(--tinta-2)}
+.dias-f button:hover{border-color:var(--tinta-2)}
+.dias-f button[aria-pressed="true"]{background:var(--butano);border-color:var(--butano);color:var(--butano-t)}
+.dias-f button[aria-pressed="true"] small{color:inherit}
+/* Precio: cuántos profes hay a cada precio y la barra debajo */
+.pr-txt{font-family:var(--serif);font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pr-barras{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:end;gap:3px;height:76px;margin:14px 2px 0}
+.pr-barras i{border-radius:4px 4px 0 0;background:var(--linea-2);min-height:2px;transition:background .15s}
+.pr-barras i.si{background:var(--butano)}
+#precio{--p:100%;-webkit-appearance:none;appearance:none;display:block;width:100%;height:6px;border-radius:var(--r-pil);margin:0;cursor:pointer;background:linear-gradient(90deg,var(--butano) 0 var(--p),var(--linea-2) var(--p) 100%)}
+#precio::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--hoja);border:3px solid var(--butano);cursor:grab}
+#precio::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--hoja);border:3px solid var(--butano)}
+#precio:focus-visible{outline:2px solid var(--butano);outline-offset:14px}
+.pr-pie{display:flex;justify-content:space-between;margin-top:16px;font-size:13.5px;color:var(--tinta-2)}
+/* Más */
+.mas-f{display:grid}
+.mas-f label.interruptor{justify-content:space-between;min-height:52px;font-size:16px;font-weight:550}
+.mas-f label.interruptor input{order:2}
+.mas-f label+label{border-top:1px solid var(--linea)}
 
-/* ---------- Más filtros ---------- */
-.mas-opciones{padding-top:8px!important}
-.entendido-ia{font-size:14.5px;color:var(--tinta-2);margin:6px 0 4px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;animation:entendido .6s var(--sal) both}
-.entendido-ia b{color:var(--tinta);font-weight:600;background:var(--butano-claro);padding:1px 8px;border-radius:var(--r-pil);display:inline-block}
-@keyframes entendido{from{opacity:0;transform:translateY(-6px)}}
-.panel-mas{display:grid;grid-template-columns:minmax(150px,1fr) minmax(312px,1.35fr) auto auto;gap:16px 28px;align-items:center;margin-top:10px;padding:14px 18px;border:1px solid transparent;border-radius:var(--r);background:var(--caja);}
-.panel-mas .interruptores{display:flex;flex-direction:column;gap:9px}
-.panel-mas .interruptor{white-space:nowrap}
-.panel-mas .campo>span{margin-bottom:8px}
-.precio-campo b{color:var(--butano);font-variant-numeric:tabular-nums}
-/* Barra del precio: la parte elegida se pinta en verde */
-#precio{--p:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:var(--r-pil);margin:8px 0 4px;cursor:pointer;
-  background:linear-gradient(90deg,var(--butano) 0 var(--p),var(--linea-2) var(--p) 100%)}
-#precio::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--tinta);border:4px solid var(--butano);box-shadow:0 0 0 6px color-mix(in srgb,var(--butano) 16%,transparent),0 4px 12px color-mix(in srgb,var(--sombra-c) 40%,transparent);transition:transform .25s var(--rebote),box-shadow .25s}
-#precio::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--tinta);border:4px solid var(--butano)}
-#precio:active::-webkit-slider-thumb{transform:scale(1.18);box-shadow:0 0 0 10px color-mix(in srgb,var(--butano) 20%,transparent)}
-/* Selector de tres con una píldora que se desliza */
-.limpiar-caja{display:flex;align-items:center}
-.pie-filtros{flex-wrap:wrap;gap:8px 16px}
-@media (min-width:1101px){.pie-filtros{flex-direction:column;align-items:flex-start}}
-.selector>button{white-space:nowrap}
-/* En el móvil, precio, modalidad e interruptores van plegados detrás de «Más filtros» */
-.mas-filtros-btn{display:none;margin-top:4px;gap:8px}
-.mas-filtros-btn .flecha{display:inline-block;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .35s var(--sal)}
-.mas-filtros-btn[aria-expanded="true"] .flecha{transform:translateY(2px) rotate(225deg)}
-.mas-filtros-btn .n{min-width:20px;height:20px;border-radius:var(--r-pil);background:var(--butano);color:var(--butano-t);font-size:12px;display:inline-grid;place-items:center;padding:0 6px}
-#limpiar{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--r-pil);border:1px solid var(--linea-2);background:transparent;color:var(--tinta);font-weight:600;font-size:14px;text-decoration:none;animation:entendido .4s var(--sal)}
-#limpiar:hover{border-color:var(--tomate);color:var(--tomate)}
+/* ---------- 4. Lista y plano ---------- */
+.zona-busqueda{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:26px;padding-top:12px!important;padding-bottom:60px!important}
+.cabeza-lista{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;min-height:44px}
+.cabeza-lista h1{font-size:clamp(23px,2vw,28px);letter-spacing:-.02em;line-height:1.12}
+.cabeza-lista .cl-botones{display:flex;gap:4px;flex:none}
+.orden-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;border:0;background:none;color:var(--tinta);font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer}
+#titulo .num-res{font-variant-numeric:tabular-nums;color:var(--butano)}
+.lista{display:grid;gap:12px;align-content:start}
+.pegado{position:sticky;top:calc(var(--alto-cab,64px) + 76px);align-self:start}
+#mapa.mapa-caja{aspect-ratio:auto;height:clamp(420px,calc(100vh - var(--alto-cab,64px) - 100px),860px);border-radius:var(--r-gran)}
+.aviso-ej{margin-bottom:12px;padding:12px 16px;font-size:14.5px}
 
-/* ---------- Lista + plano ---------- */
-.zona-busqueda{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:26px;padding-top:22px!important;padding-bottom:60px!important}
-.lista{display:grid;gap:14px;align-content:start}
-.cabeza-lista{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-#titulo{font-size:clamp(23px,2vw,28px);letter-spacing:-.02em;line-height:1.1}
-#titulo .num-res{display:inline-block;font-variant-numeric:tabular-nums;color:var(--butano);-webkit-text-fill-color:var(--butano)}
-#titulo.cambia{animation:tituloCambia .5s var(--sal)}
-@keyframes tituloCambia{from{opacity:.2;transform:translateY(6px)}}
-.orden-campo{display:flex!important;gap:8px;align-items:center}
-.orden-campo .entrada{width:auto;padding:8px 36px 8px 14px;border-radius:var(--r-bot);font-size:14.5px}
-/* Tarjetas: entran escalonadas; las que ya estaban se deslizan a su sitio nuevo */
-.lista .tarjeta-profe{border-radius:var(--r-gran)}
-.lista .tarjeta-profe.entra{animation:tarjetaEntra .7s var(--sal) both;animation-delay:var(--d,0ms)}
-@keyframes tarjetaEntra{from{opacity:0;transform:translateY(22px) scale(.98)}}
-.lista .tarjeta-profe.destello{animation:destello 1.3s var(--sal)}
-@keyframes destello{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--butano) 70%,transparent),var(--sombra-alta)}100%{box-shadow:0 0 0 14px transparent}}
-.pegado{position:sticky;top:calc(64px + var(--alto-barra,76px) + 16px);align-self:start}
-#mapa.mapa-caja{aspect-ratio:auto;height:clamp(420px,calc(100vh - 64px - var(--alto-barra,76px) - 84px),860px);height:clamp(420px,calc(100svh - 64px - var(--alto-barra,76px) - 84px),860px);border-radius:var(--r-gran)}
-/* Un solo aviso encima de la lista: cuándo abrimos y, si no sabemos dónde está la familia, ver los km desde su casa */
-.aviso-lista{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 18px;padding:12px 18px;margin:0;font-size:14.5px;line-height:1.45}
-.aviso-lista p{margin:0}
-.aviso-lista .km-ti{display:inline-flex;gap:6px;align-items:center;border:0;padding:0;background:none;color:var(--butano);font:inherit;font-weight:650;cursor:pointer}
-.aviso-lista .km-ti svg.ico-txt{width:17px;height:17px;flex:none}
-.aviso-lista .km-ti span{text-decoration:underline;text-underline-offset:3px}
-/* «Más filtros» y «Ordenar» en la misma fila (móvil) */
-.fila-mas:not(:has(.orden-campo)){display:contents}
-.fila-mas{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.fila-mas .orden-campo{flex:1;min-width:0;justify-content:flex-end}
-.fila-mas .orden-campo :is(.combo,.entrada){width:100%!important}
-.nota-mapa{font-size:13px;margin-top:10px;display:flex;gap:8px;align-items:center}
-.nota-mapa::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--butano);flex:none}
+/* Tarjeta: quién es, qué da, dónde y sus próximas horas libres (se pulsan) */
+.lista .pf,.pin-ficha .pf{grid-template-columns:88px minmax(0,1fr) auto;gap:0 14px;padding:16px;border-radius:var(--r-gran)}
+.pf .tp-foto{grid-row:1;width:88px;height:88px}
+.pf .tp-foto .cara{font-size:30px}
+.pf .tp-nombre{font-size:20px}
+.pf-linea{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:3px;font-size:14.5px;line-height:1.4}
+.pf-linea b{font-weight:700}
+.pf-linea .estrellas{color:#E0A100;letter-spacing:0}
+.pf-linea .suave{color:var(--tinta-2)}
+.pf-linea .rapido,.pf-linea .oro{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--butano)}
+.pf-linea .oro{color:var(--sol-t)}
+.pf-linea svg{width:16px;height:16px;flex:none;stroke-width:2.1}
+.pf .tp-estudios{margin-top:3px}
+.pf-dcha{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;height:100%}
+.pf-precio{font-family:var(--serif);font-size:26px;font-weight:700;line-height:1;letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums}
+.pf-precio small{display:block;margin-top:4px;font-family:var(--f);font-size:13px;font-weight:450;letter-spacing:0;color:var(--tinta-2)}
+.pf-fav{position:relative;z-index:1;display:grid;place-items:center;width:44px;height:44px;margin:0 -10px -8px 0;border:0;border-radius:50%;background:none;color:var(--tinta-2);cursor:pointer}
+.pf-fav:hover{background:var(--papel-2);color:var(--tinta)}
+.pf-fav svg{width:23px;height:23px}
+.pf-fav[aria-pressed="true"]{color:var(--corazon)}
+.pf-datos{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px 18px;margin:12px 0 0;padding:0;list-style:none;font-size:14.5px;font-weight:550;line-height:1.35}
+.pf-datos li{display:inline-flex;align-items:center;gap:6px}
+.pf-datos li.menos{font-weight:450;color:var(--tinta-2)}
+.pf-datos svg{width:18px;height:18px;flex:none;stroke-width:1.9;color:var(--c,var(--tinta-2))}
+:root[data-theme="dark"] .pf-datos svg{color:color-mix(in srgb,var(--c,var(--tinta-2)) 60%,var(--tinta))}
+.pf-promo{grid-column:1/-1;display:flex;align-items:center;gap:7px;margin-top:8px;font-size:14.5px;font-weight:650;color:var(--tomate)}
+.pf-promo svg{width:18px;height:18px;flex:none}
+.pf-horas{grid-column:1/-1;position:relative;z-index:1;display:flex;align-items:stretch;gap:8px;margin-top:14px}
+.pf-h{display:grid;place-content:center;justify-items:center;flex:0 1 84px;min-width:0;min-height:48px;padding:4px 8px;border-radius:var(--r-bot);background:color-mix(in srgb,var(--ok) 13%,var(--hoja));color:var(--ok);text-decoration:none;line-height:1.2;white-space:nowrap;transition:background .15s,color .15s}
+.pf-h small{font-size:12.5px;font-weight:550}
+.pf-h b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.pf-h:hover,.pf-h:focus-visible{background:var(--butano);color:var(--butano-t)}
+.pf-horas .sin{align-self:center;font-size:14.5px;color:var(--tinta-2)}
+.pf-horas .boton{margin-left:auto;min-height:48px;padding-inline:18px;justify-content:center;white-space:nowrap}
+.lista .pf.entra{animation:tarjetaEntra .45s var(--sal) both;animation-delay:var(--d,0ms)}
+@keyframes tarjetaEntra{from{opacity:0;transform:translateY(12px)}}
+.lista .pf.destello{animation:destello 1.3s var(--sal)}
+@keyframes destello{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--butano) 70%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+.hueso{height:212px;border-radius:var(--r-gran);background:var(--caja);animation:hueso 1.2s ease-in-out infinite alternate}
+@keyframes hueso{to{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.hueso,.past.nueva,.lista .pf.entra{animation:none}}
 
-/* ---------- Ranking del barrio ---------- */
-.ranking-barrio{padding:20px 22px;margin-bottom:16px;background:var(--caja)}
-.ranking-barrio .kicker{margin-bottom:6px;color:var(--tinta-2)}
-.ranking-barrio h3{font-size:var(--t-tarjeta);letter-spacing:-.015em}
-.ranking-barrio ol{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
-.ranking-barrio li a{display:grid;grid-template-columns:30px auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-radius:var(--r-med);text-decoration:none;color:inherit;transition:background .2s}
-.ranking-barrio li a:hover{background:var(--papel-2)}
-.ranking-barrio .rk-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:750;font-size:14px;background:var(--papel-2);color:var(--tinta)}
-.ranking-barrio li:first-child .rk-n{background:var(--sol);color:#1b1b12}
-.ranking-barrio .cara{width:40px;height:40px;font-size:14px}
-.ranking-barrio b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ranking-barrio small{color:var(--tinta-2);font-size:13px}
-.ranking-barrio .rk-nota{font-weight:700;white-space:nowrap}
-.ranking-barrio .rk-nota span{color:var(--sol-t)}
+/* Al final de la lista (antes de abrir) y sin resultados */
+.fin-lista{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;border-radius:var(--r-gran)}
+.vacio{padding:36px 24px;text-align:center;border-radius:var(--r-gran)}
+.vacio h2{font-size:24px;letter-spacing:-.02em}
+.vacio .quitar-uno{display:grid;gap:8px;max-width:420px;margin:20px auto}
+.vacio .quitar-uno button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:6px 16px;border:1px solid var(--linea-2);border-radius:var(--r-med);background:none;color:var(--tinta);font-size:15.5px;font-weight:600;text-align:left;cursor:pointer}
+.vacio .quitar-uno button:hover{border-color:var(--butano)}
+.vacio .quitar-uno span{color:var(--butano);white-space:nowrap}
 
-/* ---------- Sin resultados ---------- */
-.vacio{padding:42px 28px;text-align:center;overflow:hidden}
-.radar{position:relative;width:132px;height:132px;margin:0 auto 22px;display:grid;place-items:center}
-.radar i{position:absolute;inset:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--butano) 45%,transparent);animation:radar 3s var(--sal) infinite;opacity:0}
-.radar i:nth-child(2){animation-delay:1s}.radar i:nth-child(3){animation-delay:2s}
-.radar::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 75%,color-mix(in srgb,var(--butano) 30%,transparent) 100%);animation:barre 3s linear infinite;-webkit-mask:radial-gradient(circle,#000 69%,transparent 70%);mask:radial-gradient(circle,#000 69%,transparent 70%)}
-.radar b{position:relative;width:14px;height:14px;border-radius:50%;background:var(--butano);box-shadow:0 0 0 6px color-mix(in srgb,var(--butano) 20%,transparent)}
-@keyframes radar{0%{transform:scale(.3);opacity:0}30%{opacity:1}100%{transform:scale(1);opacity:0}}
-@keyframes barre{to{transform:rotate(360deg)}}
-.vacio h3{font-size:clamp(22px,2.4vw,28px);letter-spacing:-.02em}
-.quitar-uno{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 20px}
-.quitar-uno button{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--linea-2);background:var(--papel-2);color:var(--tinta);border-radius:var(--r-pil);padding:7px 12px 7px 14px;font-size:14px;font-weight:600;transition:border-color .2s,background .2s,transform .3s var(--sal)}
-.quitar-uno button:hover{border-color:var(--tomate);transform:translateY(-1px)}
-.quitar-uno button span{color:var(--tinta-2);font-size:16px;line-height:1}
-.quitar-uno button:hover span{color:var(--tomate)}
-
-/* Interruptor Lista | Mapa (solo en el móvil y la tablet, donde no caben los dos a la vez): las dos opciones a la vista y la elegida en verde */
-.cambiar-vista{display:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;padding:5px;gap:0;border-radius:99px;background:var(--hoja);border:1.5px solid color-mix(in srgb,var(--butano) 30%,var(--linea-2));box-shadow:0 14px 40px -10px color-mix(in srgb,var(--sombra-c) 70%,transparent)}
-.cambiar-vista button{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:112px;min-height:46px;padding:0 18px;border:0;border-radius:99px;background:none;color:var(--tinta-2);font:inherit;font-size:15.5px;font-weight:650;cursor:pointer;transition:color .3s}
-.cambiar-vista button svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.cambiar-vista button[aria-pressed="true"]{color:var(--butano-t)}
-.cambiar-vista button:focus-visible{outline:2px solid var(--butano);outline-offset:2px}
-.cambiar-vista .cv-marca{position:absolute;z-index:0;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:99px;background:var(--butano);box-shadow:0 6px 16px -6px var(--butano);transition:transform .4s var(--sal)}
-body.ver-mapa .cambiar-vista .cv-marca{transform:translateX(100%)}
-@media (prefers-reduced-motion:reduce){.cambiar-vista .cv-marca{transition:none}}
-@media (max-width:1080px){.cambiar-vista{bottom:calc(78px + env(safe-area-inset-bottom))}}
-@media (max-width:1100px){.panel-mas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panel-mas .interruptores{flex-direction:row;flex-wrap:wrap;gap:12px 22px}}
-@media (max-width:1000px){.fila-busca{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:600px){
-  .fila-filtros{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  /* En el móvil, el icono más pequeño para que quepa el texto; las asignaturas, en una fila que se desliza con el dedo */
-  .campo-flot:has(.campo-ico)>span{left:42px}
-  .campo-flot .campo-ico{left:9px}
-  .campo-flot:has(.campo-ico) .entrada{padding-left:41px}
-  .atajos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:4px calc(-1 * 18px) 2px;padding:4px 18px 8px;scroll-snap-type:x proximity;scroll-padding:0 18px}
-  .atajos::-webkit-scrollbar{display:none}
-  .atajos button{scroll-snap-align:start;min-height:44px;font-size:14px}
-  .panel-mas{grid-template-columns:1fr;padding:14px;display:none}
-  .panel-mas.abierto{display:grid;animation:entendido .45s var(--sal)}
-  .panel-mas .interruptores{flex-direction:column}
-  .barra-ia .boton{padding:10px 14px}
-  .barra-ia input{font-size:15.5px}
-  .mas-filtros-btn{display:inline-flex}
-  .cab-buscar h1{font-size:40px}
-  .cab-buscar .pildora{font-size:12.5px}
-}
-@media (max-width:860px){
-  .zona-busqueda{grid-template-columns:1fr}
-  .pegado{position:static;display:none}
-  body.ver-mapa .pegado{display:block;animation:entendido .5s var(--sal)}
-  body.ver-mapa .lista{display:none}
-  #mapa.mapa-caja{height:max(380px,calc(100svh - 300px))}
-  .cambiar-vista{display:inline-flex}
-}
-/* ---------- Filtros puestos (encima de la lista) ---------- */
-.filtros-puestos{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-4px 0 14px}
-.filtros-puestos:empty{display:none}
-.filtros-puestos button{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--linea-2);background:var(--papel-2);color:var(--tinta);border-radius:var(--r-pil);padding:5px 10px 5px 12px;font-size:13.5px;font-weight:600;min-height:34px;transition:border-color .2s}
-.filtros-puestos button:hover{border-color:var(--tomate)}
-.filtros-puestos button span{color:var(--tinta-2);font-size:15px;line-height:1}
-
-/* ---------- Comparar (hasta 3 profes) ---------- */
-.bandeja-comparar{position:fixed;left:50%;bottom:20px;z-index:35;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;border-radius:var(--r-pil);
-  background:var(--hoja);border:1px solid var(--linea-2);box-shadow:0 18px 50px -16px color-mix(in srgb,var(--sombra-c) 80%,transparent);
-  max-width:calc(100vw - 24px);animation:entendido .4s var(--sal)}
-.bandeja-comparar[hidden]{display:none}
-.bandeja-comparar .caras{display:flex}
-.bandeja-comparar .cara{width:34px;height:34px;font-size:12.5px;border:2px solid var(--hoja);margin-left:-8px}
-.bandeja-comparar .cara:first-child{margin-left:0}
-.bandeja-comparar .cara .v{display:none}
-.bandeja-comparar p{font-size:14px;font-weight:600;white-space:nowrap}
-.bandeja-comparar .enlace-btn{font-size:13.5px;color:var(--tinta-2)}
-body.con-comparar .cambiar-vista{bottom:88px}
+/* ---------- Comparar los guardados ---------- */
 .dlg-comparar{max-width:min(980px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
 .dlg-comparar h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.025em;padding-right:44px;margin-bottom:6px}
 .tabla-comparar{width:100%;border-collapse:separate;border-spacing:0;margin-top:18px;font-size:14.5px}
@@ -238,120 +208,103 @@ body.con-comparar .cambiar-vista{bottom:88px}
 .tabla-comparar .mejor::after{content:" · mejor";font-weight:500;font-size:12.5px;color:var(--tinta-2)}
 .tabla-comparar tfoot td{border-bottom:0;padding-top:16px}
 .tabla-comparar .acciones{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+
+/* ---------- Tableta y móvil ---------- */
+.ver-plano,.pin-ficha{display:none}
+@media (max-width:1000px){
+  .asigs{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--lado,18px));padding-inline:var(--lado,18px);scroll-padding:0 var(--lado,18px)}
+  .asigs::-webkit-scrollbar{display:none}
+  .asigs button{flex:0 0 96px}
+}
+@media (max-width:860px){
+  .zona-busqueda{grid-template-columns:minmax(0,1fr)}
+  .pasts{overflow-x:auto;scrollbar-width:none}
+  .pasts::-webkit-scrollbar{display:none}
+  .pegado{position:static;display:none}
+  /* Lista o plano, con un botón que flota. En el plano, al pulsar un profe sale su tarjeta abajo */
+  .ver-plano{display:inline-flex;align-items:center;gap:8px;position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;min-height:46px;padding:0 20px;border:0;border-radius:var(--r-pil);background:var(--placa);color:var(--placa-t);font-size:15px;font-weight:650;box-shadow:var(--sombra-alta);cursor:pointer}
+  .ver-plano svg{width:19px;height:19px}
+  .ver-mapa .pegado{display:block}
+  .ver-mapa .lista,.ver-mapa .cabeza-lista,.ver-mapa .aviso-ej{display:none}
+  .ver-mapa .zona-busqueda{padding:0!important;max-width:none;gap:0}
+  .ver-mapa #mapa.mapa-caja{height:calc(100svh - var(--alto-cab,64px) - 60px - 66px - env(safe-area-inset-bottom));min-height:340px;border-radius:0;border-width:0}
+  .ver-mapa .pie{display:none}
+  #mapa .mapa-ampliar{display:none}
+  .mapa-caja:not(.grande) .leaflet-container{cursor:grab}
+  .con-ficha .ver-plano{display:none}
+  .con-ficha .pin-ficha{display:block;position:fixed;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:31;max-width:560px;margin:0 auto;animation:tarjetaEntra .3s var(--sal)}
+  .pin-ficha .pf{box-shadow:var(--sombra-alta)}
+  .pin-cierra{position:absolute;right:8px;top:-52px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:var(--placa);color:var(--placa-t);font-size:22px;line-height:1;cursor:pointer}
+}
+@media (min-width:861px) and (max-width:1080px){.pf-horas .pf-h:nth-of-type(3){display:none}}
 @media (max-width:640px){
+  .zona-caja{padding-top:14px!important}
+  .caja-busca{grid-template-columns:minmax(0,1fr) auto}
+  .cb-que{padding-left:14px;gap:10px}
+  .cb-que input{height:54px;font-size:16px}
+  .cb-ir{grid-column:2;grid-row:1;width:44px;min-height:44px;padding:0;margin-right:5px;justify-content:center}
+  .cb-ir span{display:none}
+  .cb-ir svg{display:block}
+  .cb-donde{grid-column:1/-1;max-width:none;height:50px;padding:0 14px;border-left:0;border-top:1px solid var(--linea)}
+  .cb-donde .fl{margin-left:auto;margin-right:12px}
+  .asigs{margin-top:10px;gap:7px}
+  .asigs button{flex-basis:88px;min-height:74px;font-size:13px;gap:5px}
+  .asigs svg{width:25px;height:25px}
+  .barra-past{margin-top:2px}
+  .past{padding:0 14px;font-size:14.5px}
+  .zona-busqueda{padding-top:6px!important}
+  .cabeza-lista{margin-bottom:8px}
+  .cabeza-lista h1{font-size:21px}
+  .lista .pf,.pin-ficha .pf{grid-template-columns:72px minmax(0,1fr) auto;gap:0 12px;padding:14px}
+  .pf .tp-foto{width:72px;height:72px}
+  .pf .tp-foto .cara{font-size:25px}
+  .pf .tp-nombre{font-size:18.5px}
+  .pf-precio{font-size:23px}
+  .pf-datos{margin-top:10px;gap:4px 14px;font-size:14px}
+  .pf-horas{gap:6px;margin-top:12px}
+  .pf-h{flex:1 1 0;padding-inline:4px}
+  .pf-horas .boton{flex:1.35 1 0;padding-inline:8px}
+  .donde-lista{height:38vh}
   .dlg-comparar .dlg-cuerpo{padding:22px 0 18px}
-  .dlg-comparar h2,.dlg-comparar .dlg-cuerpo>p{padding-left:18px;padding-right:56px}
+  .dlg-comparar h2{padding-left:18px;padding-right:56px}
   .tabla-comparar-caja{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .tabla-comparar tbody th{position:sticky;left:0;background:var(--hoja);z-index:1}
   .tabla-comparar th,.tabla-comparar td{padding:10px 12px}
 }
-.bandeja-comparar .ver-plano{display:none}
-@media (max-width:1080px){.bandeja-comparar{bottom:calc(78px + env(safe-area-inset-bottom))}}
-/* En el móvil, «Mapa» entra en la bandeja (así no se apilan dos botones flotantes) */
-@media (max-width:860px){body.con-comparar .cambiar-vista{display:none}.bandeja-comparar .ver-plano{display:inline-flex}.bandeja-comparar #txtComparar{display:none}
-  .bandeja-comparar{gap:10px;padding:6px 6px 6px 10px}.bandeja-comparar .cara{width:30px;height:30px;font-size:11.5px}}
-@media (prefers-reduced-motion:reduce){.radar i{opacity:.5;transform:scale(.7)}.radar i:nth-child(2){transform:scale(.9)}}
-/* Móvil como una app (21-dic-2026): título corto arriba y la búsqueda enseguida */
-@media (max-width:760px){
-  .cab-buscar{padding-top:16px!important;padding-bottom:6px!important}
-  .cab-buscar h1{font-size:clamp(26px,7.9vw,32px);letter-spacing:-.025em;line-height:1.05}
-  .cab-buscar h1 .clave{display:inline}
-}
-/* En el teléfono, el primer profe asoma sin bajar: fuera lo que ya dicen los desplegables y las asignaturas marcadas */
-@media (max-width:600px){
-  .cab-buscar .pildora,.atajos-pista,.entendido-ia.de-perfil,.solo-ancho,.filtros-puestos .ya-arriba,.filtros-puestos:not(:has(button:not(.ya-arriba))){display:none}
-  .barra-filtros{padding:6px 0 4px}
-  .fila-busca,.fila-filtros{gap:8px}
-  .mas-opciones{padding-top:4px!important}
-  .mas-filtros-btn{margin:0;min-height:44px}
-  .orden-campo .entrada{min-height:44px}
-  .zona-busqueda{padding-top:14px!important}
-  .cabeza-lista{margin-bottom:10px}
-  #titulo{font-size:22px}
-  .lista{gap:12px}
-  .aviso-lista{padding:10px 16px;font-size:14px}
-}
-/* En el teléfono, un solo botón que lleva a la otra vista: tapa la mitad que las dos juntas */
-@media (max-width:640px){
-  .cambiar-vista{padding:0;border:0;background:var(--placa);bottom:calc(76px + env(safe-area-inset-bottom))}
-  .cambiar-vista .cv-marca,.cambiar-vista button[aria-pressed="true"]{display:none}
-  .cambiar-vista button{min-width:0;min-height:44px;padding:0 20px;font-size:15px;color:var(--placa-t)}
-}
+@media (max-width:359px){.pf-horas .pf-h:nth-of-type(3){display:none}}
 </style>
 </head>
 <body>
 <main>
-  <section class="envoltura cab-buscar">
-    <h1>Tu profe, <span class="clave">cerca de casa.</span></h1>
-    <p class="pildora"><span><b id="cuentaTotal">—</b> profes comprobados</span></p>
+  <section class="envoltura zona-caja" aria-label="Qué buscas y dónde">
+    <form class="caja-busca" id="fIA" role="search">
+      <label class="cb-que">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+        <input id="textoIA" type="search" autocomplete="off" enterkeyhint="search" placeholder="Mates, 3º ESO, Laura…" aria-label="Qué necesitas: asignatura, curso, barrio o nombre del profe" role="combobox" aria-expanded="false" aria-controls="sugiere" aria-autocomplete="list">
+      </label>
+      <button class="cb-donde" type="button" data-panel="donde" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span id="dondeBtn">Dónde</span><i class="fl" aria-hidden="true"></i></button>
+      <button class="boton cb-ir" aria-label="Buscar"><span>Buscar</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <ul class="sugiere" id="sugiere" role="listbox" aria-label="Sugerencias" hidden></ul>
+    </form>
+    <div class="asigs" id="asigs" role="group" aria-label="Asignaturas (puedes elegir varias)"></div>
   </section>
 
-  <div class="centinela" id="centinela" aria-hidden="true"></div>
-  <section class="barra-filtros" id="barraFiltros" aria-label="Filtros de búsqueda">
-    <div class="envoltura">
-      <div class="fila-busca">
-        <form class="barra-ia" id="fIA">
-          <svg class="lupa-ia" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-          <input id="textoIA" type="search" autocomplete="off" placeholder="Mates, 3º ESO, Chamberí…" aria-label="Escribe qué buscas con tus palabras">
-          <button class="boton peq">Buscar <svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-        </form>
-        <div class="fila-filtros">
-          <label class="campo campo-flot"><span>Asignatura</span><select class="entrada" id="asig"><option value="">Todas</option></select></label>
-          <label class="campo campo-flot"><span>Curso</span><select class="entrada" id="nivel"><option value="">Todos</option></select></label>
-          <label class="campo campo-flot"><span>Ciudad</span><select class="entrada" id="ciudad"></select></label>
-          <label class="campo campo-flot"><span>Cerca de</span><select class="entrada" id="zona"><option value="">Toda la ciudad</option></select></label>
-        </div>
-      </div>
-    </div>
-  </section>
+  <section class="barra-past" id="barraPast" aria-label="Filtros"><div class="envoltura pasts" id="pasts"></div></section>
 
-  <section class="envoltura mas-opciones">
-    <!-- Asignaturas a un toque: cada una con su icono y cuántos profes salen con los demás filtros -->
-    <div class="atajos" id="atajos" role="group" aria-label="Asignaturas a un toque (puedes elegir varias)"></div>
-    <p class="atajos-pista" id="atajosPista" aria-live="polite"></p>
-    <p class="entendido-ia" id="entendidoIA" hidden></p>
-    <div class="fila-mas" id="filaMas"><button class="boton sec peq mas-filtros-btn" type="button" id="verMas" aria-expanded="false" aria-controls="panelMas"><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg> Más filtros <span class="n" id="nMas" hidden></span><i class="flecha" aria-hidden="true"></i></button></div>
-    <div class="panel-mas" id="panelMas">
-      <label class="campo precio-campo"><span>Hasta <b id="precioTxt">cualquier precio</b> la hora</span><input type="range" id="precio" min="10" max="30" value="30"></label>
-      <div class="campo"><span style="display:block;margin-bottom:8px;font-weight:600;font-size:14px">Clase</span>
-        <div class="selector" id="modo" role="group" aria-label="Clase"><button type="button" aria-pressed="true" data-m="">Todas</button><button type="button" aria-pressed="false" data-m="presencial">En persona</button><button type="button" aria-pressed="false" data-m="online">Online</button></div>
-      </div>
-      <div class="interruptores">
-        <label class="interruptor"><input type="checkbox" id="soloPromo"> Con promoción en la 1ª clase</label>
-        <label class="interruptor"><input type="checkbox" id="soloGrupos"> Hace grupos de estudio</label>
-        <label class="interruptor"><input type="checkbox" id="soloFavs"> Solo mis guardados</label>
-      </div>
-      <div class="limpiar-caja pie-filtros"><button class="enlace-btn" type="button" id="ubicacion" title="Para ordenar por cercanía y ver los km desde donde estás. La ubicación no sale de este navegador."><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg> Usar mi ubicación</button> <button class="enlace-btn" type="button" id="limpiar" hidden>✕ Quitar filtros</button></div>
-    </div>
-  </section>
-
-  <section class="envoltura zona-busqueda">
+  <section class="envoltura zona-busqueda" id="zonaBusqueda">
     <div>
       <div class="cabeza-lista">
-        <h2 class="sin-degradado" id="titulo" aria-live="polite">Buscando profes…</h2>
-        <label class="campo orden-campo" id="ordenCampo"><span class="oculto">Ordenar</span>
-          <select class="entrada" id="orden" style="width:auto"><option value="cerca">Más cerca</option><option value="nota">Mejor nota</option><option value="precio">Más barato</option><option value="clases">Más clases dadas</option></select></label>
+        <h1 class="sin-degradado" id="titulo" aria-live="polite">Buscando profes…</h1>
+        <span class="cl-botones"><button class="orden-btn" type="button" id="abrirComparar" hidden>Comparar</button><button class="orden-btn" type="button" data-panel="orden" aria-haspopup="dialog"><span id="ordenTxt">Más cerca</span><i class="fl" aria-hidden="true"></i></button></span>
       </div>
-      <div class="filtros-puestos" id="filtrosPuestos" aria-label="Filtros puestos"></div>
-      <div class="lista" id="lista"></div>
+      <div class="lista" id="lista"><div class="hueso"></div><div class="hueso"></div><div class="hueso"></div></div>
     </div>
-    <div class="pegado">
-      <div id="mapa"></div>
-      <p class="suave nota-mapa">Barrio aproximado, nunca la dirección.</p>
-    </div>
+    <div class="pegado"><div id="mapa"></div></div>
   </section>
-  <div class="cambiar-vista" id="cambiarVista" role="group" aria-label="Ver los profes en lista o en el mapa">
-    <i class="cv-marca" aria-hidden="true"></i>
-    <button type="button" data-vista="lista" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>Lista</button>
-    <button type="button" data-vista="mapa" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Mapa</button>
-  </div>
-  <div class="bandeja-comparar" id="bandejaComparar" role="region" aria-label="Profes para comparar" hidden>
-    <span class="caras" id="carasComparar"></span><p id="txtComparar"></p>
-    <button class="enlace-btn" type="button" id="vaciarComparar">Quitar</button>
-    <button class="boton sec peq ver-plano" type="button" id="planoBandeja">Mapa</button>
-    <button class="boton peq" type="button" id="abrirComparar">Comparar</button>
-  </div>
+  <button class="ver-plano" type="button" id="verPlano"></button>
+  <div class="pin-ficha" id="pinFicha"></div>
 </main>
+<dialog class="panel-f" id="panelF" aria-labelledby="panelTit"><button class="dlg-cerrar" type="button" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button><div class="dlg-cuerpo" id="panelCuerpo"></div></dialog>
 <dialog id="dlgComparar" class="dlg-comparar" aria-labelledby="tituloComparar"><button class="dlg-cerrar" type="button" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button><div class="dlg-cuerpo" id="cuerpoComparar"></div></dialog>
 
 <script src="assets/datos.js"></script>
@@ -361,79 +314,46 @@ body.con-comparar .cambiar-vista{bottom:88px}
 <script src="assets/mapa.js"></script>
 <script src="assets/ia.js"></script>
 <script>
-// En el móvil, «Ordenar» sube a la fila de «Más filtros» (en el ordenador, al lado del título)
-(() => {
-  const mq = matchMedia('(max-width:600px)'), o = document.getElementById('ordenCampo'), sitio = () => document.querySelector(mq.matches ? '#filaMas' : '.cabeza-lista').append(o);
-  sitio(); mq.addEventListener ? mq.addEventListener('change', sitio) : mq.addListener(sitio);
-})();
-// Iconos: uno en cada desplegable y en «En persona» / «Online» (se ponen ya, antes de cargar los profes, para que nada salte)
-[['asig', 'libro'], ['nivel', 'clases'], ['ciudad', 'ciudad'], ['zona', 'pin']].forEach(([id, n]) => document.getElementById(id).insertAdjacentHTML('beforebegin', U.icono(n, 'ico-txt campo-ico')));
-document.querySelectorAll('#modo [data-m]').forEach(b => { const n = { presencial: 'persona', online: 'portatil' }[b.dataset.m]; if (n) b.insertAdjacentHTML('afterbegin', U.icono(n) + ' '); });
 D.listo.then(() => {
-  const D = window.D, $ = s => document.querySelector(s), MAX_ASIG = 4;
-  const f = { texto: '', nivel: '', zona: D.zona(U.param('zona')) ? U.param('zona') : '', precio: +U.param('precio') >= 10 && +U.param('precio') < 30 ? +U.param('precio') : 30, modo: ['online', 'presencial'].includes(U.param('modo')) ? U.param('modo') : '', asigs: [...new Set((U.param('asig') || '').split(','))].filter(a => D.asig(a)).slice(0, MAX_ASIG), /* varias a la vez (asig=mates,ingles); una que no existe no rompe la búsqueda */ grupos: U.param('grupos') === '1', promo: U.param('promo') === '1', favs: U.param('favs') === '1', orden: ['nota', 'precio', 'clases'].includes(U.param('orden')) ? U.param('orden') : 'cerca', dias: [...new Set((U.param('dias') || '').toUpperCase().split(','))].filter(d => IA.DIA_TXT[d]) };
-  // f.asig: la primera asignatura elegida (o ''); al ponerla se deja solo esa. Las demás van en f.asigs y salen los profes que las dan todas.
-  Object.defineProperty(f, 'asig', { enumerable: true, get: () => f.asigs[0] || '', set: v => { f.asigs = v && D.asig(v) ? [v] : []; } });
-  const nombresAsig = l => l.map(a => D.asig(a).nombre).join(' + ');
+  const D = window.D, $ = s => document.querySelector(s), MAX_ASIG = 4, TOPE = 30; // TOPE: el precio de arriba del todo quiere decir «cualquier precio»
+  const juntar = l => l.length > 1 ? l.slice(0, -1).join(', ') + (/^h?i/i.test(l[l.length - 1]) ? ' e ' : ' y ') + l[l.length - 1] : l.join('');
   const quieto = !!(window.MOV && MOV.quieto) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esMovil = () => innerWidth <= 860;
+  const normal = IA.normal, esc = U.esc, profes = n => `${n} ${n === 1 ? 'profe' : 'profes'}`;
 
-  D.ASIG.forEach(a => $('#asig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`));
-  D.NIVELES.forEach(n => $('#nivel').insertAdjacentHTML('beforeend', `<option>${n}</option>`));
-  // Ciudad y zona: primero la ciudad (de la dirección, de la zona, o la última que eligió) y luego sus zonas
-  $('#zona').dataset.valor = f.zona; // enlazarCiudad la pone al llenar la lista de zonas
-  const CZ = U.enlazarCiudad($('#ciudad'), $('#zona'), { vacia: c => 'Toda ' + c.nombre, ciudad: U.param('ciudad') });
-  f.ciudad = CZ.ciudad();
-  $('#asig').value = f.asig; $('#soloFavs').checked = f.favs; $('#soloPromo').checked = f.promo; $('#soloGrupos').checked = f.grupos; $('#precio').value = f.precio; $('#orden').value = f.orden;
-  // Desde dónde se mide «Más cerca» y los km: la zona elegida; si no, su ubicación (si está en esta ciudad) o el centro de la ciudad
+  // ---------- Los filtros (salen de la dirección, y se vuelven a escribir en ella) ----------
+  const P = U.param, lista = k => [...new Set((P(k) || '').split(','))];
+  const f = {
+    texto: '', asigs: lista('asig').filter(a => D.asig(a)).slice(0, MAX_ASIG), // con varias, salen los profes que las dan todas
+    nivel: D.NIVELES.includes(P('nivel')) ? P('nivel') : '',
+    zona: D.zona(P('zona')) ? P('zona') : '', ciudad: '',
+    modo: ['online', 'presencial'].includes(P('modo')) ? P('modo') : '',
+    dias: lista('dias').map(d => d.toUpperCase()).filter(d => IA.DIA_TXT[d]),
+    precio: +P('precio') >= 10 && +P('precio') < TOPE ? +P('precio') : TOPE,
+    grupos: P('grupos') === '1', promo: P('promo') === '1', favs: P('favs') === '1',
+    orden: ['nota', 'precio', 'clases'].includes(P('orden')) ? P('orden') : 'cerca'
+  };
+  f.ciudad = f.zona ? D.zona(f.zona).ciudad : D.ciudad(P('ciudad')) ? P('ciudad') : U.miCiudad();
+  const VACIO = { texto: '', asigs: [], nivel: '', zona: '', modo: '', dias: [], precio: TOPE, grupos: false, promo: false, favs: false };
+  const puesto = k => Array.isArray(VACIO[k]) ? f[k].length > 0 : f[k] !== VACIO[k];
+  // El curso del perfil se pone solo al entrar (se quita en «Curso»)
+  const perfil = U.cursoPerfil();
+  if (perfil && perfil.nivel && !P('nivel')) f.nivel = perfil.nivel;
+
+  // Desde dónde se mide «Más cerca»: la zona elegida; si no, su ubicación o su zona (si son de esta ciudad) o el centro
   const desde = () => { if (f.zona) return f.zona; const u = U.miUbicacion(); if (u && U.ciudadDeRef(u) === f.ciudad) return u; const z = U.miZona(); return z && D.zona(z).ciudad === f.ciudad ? z : D.ciudad(f.ciudad); };
   const lejos = p => p.zona && D.zona(p.zona) && D.zona(p.zona).ciudad !== f.ciudad;
+  const libreEl = (p, d) => !p.completo && (p.libre || []).some(h => h[0] === d);
 
-  // Cifra de arriba: cuenta hasta el número de profes
-  const ct = $('#cuentaTotal'); ct.dataset.contar = D.PROFES.length; ct.textContent = '0';
-  if (window.MOV) MOV.refrescar(); else ct.textContent = D.PROFES.length;
-
-  // La barra de filtros se queda arriba al bajar (en pantallas grandes): el plano se coloca justo debajo
-  const barra = $('#barraFiltros');
-  new ResizeObserver(() => document.documentElement.style.setProperty('--alto-barra', barra.offsetHeight + 'px')).observe(barra);
-  new IntersectionObserver(([e]) => barra.classList.toggle('pegada', !e.isIntersecting), { rootMargin: '-65px 0px 0px 0px' }).observe($('#centinela'));
-
-  // El precio de arriba del todo (30) quiere decir «cualquier precio»
-  const precioTxt = () => {
-    $('#precioTxt').textContent = f.precio >= 30 ? 'cualquier precio' : f.precio + ' €';
-    $('#precio').style.setProperty('--p', ((f.precio - 10) / 20 * 100) + '%');
-  };
-  // «Quitar filtros» solo se ve si hay alguno puesto
-  function resumenFiltros() {
-    $('#limpiar').hidden = !(f.precio < 30 || f.modo || f.grupos || f.promo || f.favs || f.asig || f.nivel || f.zona || f.texto || f.dias.length);
-    // Cuántos de los filtros plegados (en el móvil) están puestos
-    const n = (f.precio < 30) + !!f.modo + f.grupos + f.promo + f.favs;
-    $('#nMas').hidden = !n; $('#nMas').textContent = n;
-  }
-  $('#verMas').onclick = () => { const a = $('#panelMas').classList.toggle('abierto'); $('#verMas').setAttribute('aria-expanded', a); };
-
-  const mapa = crearMapa($('#mapa'), {
-    id: 'b', elegirZona: true, botonesZoom: true, ciudad: f.ciudad,
-    onZona: id => { CZ.poner(id); f.zona = id; f.ciudad = CZ.ciudad(); U.recordarZona(id); pintar(true); },
-    onHover: id => document.querySelectorAll('.tarjeta-profe').forEach(t => t.classList.toggle('foco', t.dataset.id === id)),
-    onPin: id => {
-      const t = document.querySelector(`.tarjeta-profe[data-id="${id}"]`);
-      if (t && t.offsetParent === null) ponerVista(false); // en el móvil la lista está escondida detrás del plano
-      if (t) { t.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'center' }); t.classList.remove('destello'); void t.offsetWidth; t.classList.add('destello'); setTimeout(() => t.classList.remove('destello'), 1400); }
-      else location.href = 'profe.html?id=' + id + (f.asigs.length ? '&asig=' + f.asigs.join(',') : '');
-    }
-  });
-
-  const conPromo = p => ['gratis', 'descuento'].includes(D.primera(p).tipo);
-  const normal = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const cumple = p => {
-    if (f.asigs.some(a => !p.asig.includes(a))) return false; // con varias, los que dan todas
+    if (f.asigs.some(a => !p.asig.includes(a))) return false;
     if (f.nivel && !p.niveles.includes(f.nivel)) return false;
-    if (f.precio < 30 && p.precio > f.precio) return false; // arriba del todo = sin límite
+    if (f.precio < TOPE && p.precio > f.precio) return false;
     if (f.modo === 'presencial' && p.modo === 'online') return false;
     if (f.modo === 'online' && p.modo === 'presencial') return false;
+    if (f.dias.length && !f.dias.some(d => libreEl(p, d))) return false;
     if (f.grupos && !p.grupos) return false;
-    // Con promoción: la primera clase gratis o con descuento (la que elige cada profe)
-    if (f.promo && !conPromo(p)) return false;
+    if (f.promo && !['gratis', 'descuento'].includes(D.primera(p).tipo)) return false;
     if (f.favs && !U.favs().includes(p.id)) return false;
     if (f.texto) {
       const t = normal([p.nombre, p.estudios, p.corta, p.bio, p.asig.map(a => D.asig(a).nombre).join(' ')].join(' '));
@@ -441,105 +361,299 @@ D.listo.then(() => {
     }
     // En persona: que no esté demasiado lejos (≈ 9 km) si se ha elegido barrio, ni en otra ciudad
     if (f.zona && p.zona && f.modo !== 'online' && D.distancia(f.zona, p.zona) > 120 && (p.modo === 'presencial' || f.modo === 'presencial')) return false;
-    if (lejos(p) && p.modo === 'presencial') return false;
-    // Buscando en persona, los que dan clase en otra ciudad no sirven aunque también den online
-    if (lejos(p) && f.modo === 'presencial') return false;
+    if (lejos(p) && (p.modo === 'presencial' || f.modo === 'presencial')) return false;
     return true;
   };
+  // Cuántos saldrían cambiando algo, sin cambiarlo: es el número que sale en cada opción
+  const cuantos = cambio => { const a = {}; for (const k in cambio) { a[k] = f[k]; f[k] = cambio[k]; } const n = D.PROFES.filter(cumple).length; Object.assign(f, a); return n; };
 
-  // Asignaturas a un toque: se pueden elegir varias y salen los profes que las dan todas (otra vez, se quita).
-  // El número: cuántos profes saldrían al añadirla, con los demás filtros.
-  $('#atajos').innerHTML = D.ASIG.map(a => `<button type="button" data-asig="${a.id}" aria-pressed="false" style="--c:${U.esc(a.c)}"><span class="at-ico">${U.iconoAsig(a.id)}</span><span class="at-txt">${U.esc(a.nombre)}</span><small class="at-n"></small></button>`).join('');
+  // ---------- Asignaturas ----------
+  const CORTA = { eco: 'Economía' };
+  $('#asigs').innerHTML = D.ASIG.map(a => `<button type="button" data-asig="${a.id}" aria-pressed="false" style="--c:${esc(a.c)}">${U.iconoAsig(a.id)}<span>${esc(CORTA[a.id] || a.nombre)}</span></button>`).join('');
   let asigAntes = null;
-  function atajos() {
-    const antes = f.asigs, elegida = antes[antes.length - 1] || '', caja = $('#atajos');
+  function pintarAsigs() {
+    const caja = $('#asigs');
     caja.querySelectorAll('[data-asig]').forEach(b => {
-      const id = b.dataset.asig, puesta = antes.includes(id);
-      f.asigs = puesta ? antes : [...antes, id]; const n = D.PROFES.filter(cumple).length;
-      b.querySelector('.at-n').textContent = n; b.classList.toggle('cero', !n);
-      b.setAttribute('aria-pressed', puesta);
-      b.setAttribute('aria-label', `${D.asig(id).nombre}: ${n} ${n === 1 ? 'profe' : 'profes'}${!puesta && antes.length ? ' que también la dan' : ''}`);
+      const id = b.dataset.asig, si = f.asigs.includes(id), n = cuantos({ asigs: si ? f.asigs : [...f.asigs, id] });
+      b.classList.toggle('cero', !n); b.setAttribute('aria-pressed', si);
+      b.setAttribute('aria-label', `${D.asig(id).nombre}: ${profes(n)}${!si && f.asigs.length ? ' que también la dan' : ''}`); b.title = profes(n);
     });
-    f.asigs = antes;
-    ponerSelectAsig();
-    $('#atajosPista').innerHTML = !antes.length ? ''
-      : antes.length === 1 ? `Toca otra para ver quién da <b>${U.esc(D.asig(antes[0]).nombre)}</b> y algo más.`
-      : `Profes que dan <b>${U.esc(antes.map(a => D.asig(a).nombre).join(' y '))}</b>. Puedes reservar cada una por separado.`;
-    // En el móvil la fila se desliza: la última elegida, a la vista
-    const b = elegida && caja.querySelector(`[data-asig="${elegida}"]`);
-    if (b && elegida !== asigAntes && caja.scrollWidth > caja.clientWidth) caja.scrollTo({ left: caja.scrollLeft + b.getBoundingClientRect().left - caja.getBoundingClientRect().left - (caja.clientWidth - b.offsetWidth) / 2, behavior: quieto || asigAntes == null ? 'auto' : 'smooth' });
-    asigAntes = elegida;
+    // Donde la fila se desliza, la última elegida queda a la vista
+    const ult = f.asigs[f.asigs.length - 1] || '', b = ult && caja.querySelector(`[data-asig="${ult}"]`);
+    if (b && ult !== asigAntes && caja.scrollWidth > caja.clientWidth) caja.scrollTo({ left: b.offsetLeft - caja.offsetLeft - (caja.clientWidth - b.offsetWidth) / 2, behavior: quieto || asigAntes == null ? 'auto' : 'smooth' });
+    asigAntes = ult;
   }
-  $('#atajos').onclick = e => {
+  $('#asigs').onclick = e => {
     const b = e.target.closest('[data-asig]'); if (!b) return; const id = b.dataset.asig;
     if (!f.asigs.includes(id) && f.asigs.length >= MAX_ASIG) return U.tostada(`Puedes elegir hasta ${MAX_ASIG} asignaturas: quita una para añadir otra`);
-    f.asigs = f.asigs.includes(id) ? f.asigs.filter(a => a !== id) : [...f.asigs, id]; pintar(); };
-  // El desplegable «Asignatura» enseña una sola; con varias elegidas, una opción con todas («Matemáticas + Inglés»)
-  function ponerSelectAsig() {
-    const s = $('#asig'); let o = s.querySelector('option[data-varias]');
-    if (f.asigs.length > 1) {
-      if (!o) { o = document.createElement('option'); o.dataset.varias = ''; o.value = '_varias'; s.append(o); }
-      o.textContent = nombresAsig(f.asigs); s.value = '_varias';
-    } else { if (o) o.remove(); s.value = f.asig; }
-  }
+    f.asigs = f.asigs.includes(id) ? f.asigs.filter(a => a !== id) : [...f.asigs, id]; pintar();
+  };
 
-  // Título con el número de profes: el número corre del anterior al nuevo
-  let nAntes = null, tNum = 0, tFin = 0;
+  // ---------- Los botones de filtro: cada uno dice lo que hay puesto ----------
+  const DIA = { L: 'Lun', M: 'Mar', X: 'Mié', J: 'Jue', V: 'Vie', S: 'Sáb' }, ORDEN = { cerca: 'Más cerca', nota: 'Mejor nota', precio: 'Más barato', clases: 'Más clases dadas' };
+  const FL = '<i class="fl" aria-hidden="true"></i>';
+  let antesTxt = null;
+  function pintarBotones() {
+    const c = D.ciudad(f.ciudad).nombre, nMas = f.grupos + f.promo, nFavs = U.favs().filter(id => D.profe(id)).length;
+    $('#dondeBtn').textContent = f.modo === 'online' ? 'Online' : (f.zona ? D.lugar(f.zona) : c) + (f.modo === 'presencial' ? ', en persona' : f.zona ? '' : ' y online');
+    $('#ordenTxt').textContent = ORDEN[f.orden];
+    const l = [
+      ['curso', f.nivel || 'Curso', !!f.nivel],
+      ['dias', f.dias.length ? f.dias.map(d => DIA[d]).join(', ') : 'Días', f.dias.length > 0],
+      ['precio', f.precio < TOPE ? `Hasta ${f.precio} €` : 'Precio', f.precio < TOPE],
+      ['mas', nMas === 2 ? 'Más · 2' : f.promo ? '1ª clase rebajada' : f.grupos ? 'Hace grupos' : 'Más', nMas > 0]];
+    const foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.panel : '', izq = $('#pasts').scrollLeft;
+    $('#pasts').innerHTML = l.map(([k, t, si]) => `<button type="button" class="past${si ? ' puesto' : ''}${antesTxt && si && antesTxt[k] !== t ? ' nueva' : ''}" data-panel="${k}" aria-haspopup="dialog">${esc(t)}${FL}</button>`).join('')
+      + (nFavs || f.favs ? `<button type="button" class="past${f.favs ? ' puesto' : ''}" data-favs aria-pressed="${f.favs}" aria-label="Solo mis guardados (${nFavs})">${U.icoCorazon(f.favs)} Guardados</button>` : '')
+      + (Object.keys(VACIO).some(k => puesto(k)) ? '<button type="button" class="past quitar" data-quitar-todo>Quitar todo</button>' : '');
+    antesTxt = Object.fromEntries(l.map(([k, t]) => [k, t]));
+    $('#pasts').scrollLeft = izq;
+    if (foco) { const b = $(`#pasts [data-panel="${foco}"]`); if (b) b.focus({ preventScroll: true }); }
+  }
+  const quitarTodo = () => { Object.assign(f, VACIO, { asigs: [], dias: [] }); $('#textoIA').value = ''; pintar(true); };
+
+  // ---------- El panel de cada botón ----------
+  const dlg = $('#panelF'), cuerpo = $('#panelCuerpo');
+  let panel = '', ancla = null;
+  const fila = (k, v, si, txt, n, sub) => `<button type="button" data-${k}="${esc(v)}" aria-pressed="${si}"${n === 0 && !si ? ' disabled' : ''}><span>${esc(txt)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${n == null ? '' : `<small>${n}</small>`}</button>`;
+  const pie = quitar => `<div class="pf-pie">${quitar ? '<button type="button" class="pf-quita" data-quita-esto>Quitar</button>' : ''}<button type="button" class="boton" data-ver>${(n => n ? `Ver ${profes(n)}` : 'Ningún profe así')(cuantos({}))}</button></div>`;
+  const PANEL = {
+    curso: { tit: 'Curso', claves: ['nivel'], html: () => `<div class="ops">${fila('nivel', '', !f.nivel, 'Todos los cursos', cuantos({ nivel: '' }))}${D.NIVELES.map(n => fila('nivel', n, f.nivel === n, n, cuantos({ nivel: n }))).join('')}</div>` },
+    dias: { tit: '¿Qué días os vienen bien?', claves: ['dias'], html: () => `<div class="dias-f">${Object.keys(DIA).map(d => { const n = cuantos({ dias: [d] }); return `<button type="button" data-dia="${d}" aria-pressed="${f.dias.includes(d)}" aria-label="${IA.DIA_TXT[d]}: ${profes(n)} con hueco">${DIA[d]}<small>${n}</small></button>`; }).join('')}</div>${pie(f.dias.length)}` },
+    precio: { tit: 'Precio por hora', claves: ['precio'], html: () => {
+      const todos = f.precio; f.precio = TOPE; const ps = D.PROFES.filter(cumple).map(p => Math.min(TOPE, Math.max(10, p.precio))); f.precio = todos;
+      const n = Array.from({ length: TOPE - 9 }, (_, i) => ps.filter(x => x === i + 10).length), max = Math.max(1, ...n);
+      return `<p class="pr-txt" id="precioTxt"></p><div class="pr-barras" aria-hidden="true">${n.map((x, i) => `<i data-e="${i + 10}" style="height:${x ? 14 + x / max * 86 : 3}%"></i>`).join('')}</div>
+        <input type="range" id="precio" min="10" max="${TOPE}" value="${f.precio}" aria-label="Precio máximo por hora"><p class="pr-pie"><span>10 €</span><span>${TOPE} € o más</span></p><div id="pieVivo">${pie(f.precio < TOPE)}</div>`; }, al: pintarPrecio },
+    mas: { tit: 'Más', claves: ['promo', 'grupos'], html: () => `<div class="mas-f">
+        <label class="interruptor"><span>Primera clase gratis o rebajada</span><input type="checkbox" data-mas="promo"${f.promo ? ' checked' : ''}></label>
+        <label class="interruptor"><span>Hace grupos de estudio</span><input type="checkbox" data-mas="grupos"${f.grupos ? ' checked' : ''}></label></div>${pie(f.promo || f.grupos)}` },
+    orden: { tit: 'Ordenar', claves: [], html: () => `<div class="ops">${Object.entries(ORDEN).map(([k, t]) => fila('orden', k, f.orden === k, t)).join('')}</div>` },
+    donde: { tit: '¿Dónde?', claves: ['zona', 'modo'], html: () => `<div class="selector" role="group" aria-label="Clase">${[['', 'Todas'], ['presencial', 'En persona'], ['online', 'Online']].map(([m, t]) => `<button type="button" data-m="${m}" aria-pressed="${f.modo === m}">${t}</button>`).join('')}</div>
+        <div class="donde-busca">${U.icono('buscar')}<input type="search" id="dondeTxt" autocomplete="off" placeholder="Barrio, municipio o ciudad" aria-label="Escribe tu barrio, municipio o ciudad"></div>
+        <button type="button" class="donde-aqui" data-aqui title="La ubicación no sale de este navegador">${U.icono('pin')}<span>Usar mi ubicación</span></button>
+        <div class="ops donde-lista" id="dondeLista"></div>`, al: () => listaDonde('') }
+  };
+  function pintarPrecio() {
+    $('#precioTxt').textContent = f.precio >= TOPE ? 'Cualquier precio' : `Hasta ${f.precio} €`;
+    $('#precio').style.setProperty('--p', (f.precio - 10) / (TOPE - 10) * 100 + '%');
+    $('#precio').setAttribute('aria-valuetext', $('#precioTxt').textContent);
+    cuerpo.querySelectorAll('.pr-barras i').forEach(i => i.classList.toggle('si', +i.dataset.e <= f.precio));
+    $('#pieVivo').innerHTML = pie(f.precio < TOPE);
+  }
+  // Barrios de la ciudad y, debajo, las demás ciudades; al escribir, los de toda España
+  function listaDonde(q) {
+    const az = (a, b) => a.nombre.localeCompare(b.nombre, 'es'), n = normal(q).trim();
+    const zona = (z, sub) => fila('zona', z.id, f.zona === z.id, z.nombre, cuantos({ zona: z.id, ciudad: z.ciudad }), sub), ciudad = c => fila('ciudad', c.id, !f.zona && f.ciudad === c.id, 'Toda ' + c.nombre, cuantos({ zona: '', ciudad: c.id }));
+    let h;
+    if (!n) {
+      const c = D.ciudad(f.ciudad);
+      h = ciudad(c) + D.zonasDe(c.id).sort(az).map(z => zona(z)).join('') + '<h3>Otras ciudades</h3>' + [...D.CIUDADES].filter(x => x.id !== c.id).sort(az).map(x => fila('ciudad', x.id, false, x.nombre)).join('');
+    } else {
+      const va = x => { const t = normal(x.nombre); return t.startsWith(n) ? 0 : t.split(/[\s-]+/).some(w => w.startsWith(n)) ? 1 : t.includes(n) ? 2 : 9; }, mejor = l => l.filter(x => va(x) < 9).sort((a, b) => va(a) - va(b) || (b.ciudad === f.ciudad) - (a.ciudad === f.ciudad) || az(a, b));
+      h = mejor(D.CIUDADES).slice(0, 6).map(ciudad).join('') + mejor(D.CIUDADES.flatMap(c => D.zonasDe(c.id))).slice(0, 25).map(z => zona(z, D.ciudad(z.ciudad).nombre)).join('');
+    }
+    // Un sitio sin profes también se puede elegir: allí sale «Avisarme»
+    $('#dondeLista').innerHTML = (h || '<h3>No encontramos ese sitio. Prueba con el municipio.</h3>').replace(/ disabled/g, '');
+    if (!n) { const a = $('#dondeLista [aria-pressed="true"]'); if (a) $('#dondeLista').scrollTop = Math.max(0, a.offsetTop - $('#dondeLista').offsetTop - 90); } else $('#dondeLista').scrollTop = 0;
+  }
+  const ponerSitio = (zona, ciudad) => {
+    f.zona = zona; f.ciudad = zona ? D.zona(zona).ciudad : ciudad;
+    if (zona) U.recordarZona(zona); else { const mia = U.miZona(); U.recordarZona(mia && D.zona(mia).ciudad === ciudad ? undefined : '', ciudad); }
+  };
+  function colocar() {
+    if (innerWidth <= 640 || !ancla) { dlg.style.cssText = ''; return; }
+    const r = ancla.getBoundingClientRect(), w = dlg.offsetWidth;
+    dlg.style.left = Math.max(12, Math.min(panel === 'orden' ? r.right - w : r.left, document.documentElement.clientWidth - w - 12)) + 'px';
+    dlg.style.top = Math.max(12, Math.min(r.bottom + 8, innerHeight - dlg.offsetHeight - 12)) + 'px';
+  }
+  const rellenar = () => { cuerpo.innerHTML = `<div class="pf-cab"><h2 id="panelTit" tabindex="-1" autofocus>${PANEL[panel].tit}</h2></div>${PANEL[panel].html()}`; if (PANEL[panel].al) PANEL[panel].al(); };
+  function abrirPanel(k, b) {
+    panel = k; rellenar(); if (!dlg.open) dlg.showModal();
+    ancla = b; colocar();
+    if (k === 'donde' && innerWidth > 640) $('#dondeTxt').focus();
+  }
+  dlg.addEventListener('close', () => { panel = ''; const b = ancla && (ancla.isConnected ? ancla : $(`[data-panel="${ancla.dataset.panel}"]`)); ancla = null; if (b) b.focus({ preventScroll: true }); });
+  // Pulsar fuera lo cierra; si se pulsa otro botón de filtro, se abre ese directamente
+  dlg.addEventListener('click', e => {
+    if (e.target !== dlg) return; const r = dlg.getBoundingClientRect();
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+    const de = panel; dlg.close(); const o = document.elementFromPoint(e.clientX, e.clientY), b = o && o.closest('[data-panel]');
+    if (b && b.dataset.panel !== de) abrirPanel(b.dataset.panel, b);
+  });
+  const reanclar = () => { if (!dlg.open || innerWidth <= 640) return; if (ancla && !ancla.isConnected) ancla = $(`[data-panel="${ancla.dataset.panel}"]`); colocar(); };
+  addEventListener('scroll', reanclar, { passive: true }); addEventListener('resize', reanclar);
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-panel]'); if (b) return abrirPanel(b.dataset.panel, b);
+    if (e.target.closest('[data-quitar-todo]')) return quitarTodo();
+    if (e.target.closest('[data-favs]')) { f.favs = !f.favs; pintar(); }
+  });
+  cuerpo.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if ('ver' in d) return dlg.close();
+    if ('quitaEsto' in d) { PANEL[panel].claves.forEach(k => { f[k] = Array.isArray(VACIO[k]) ? [] : VACIO[k]; }); pintar(); return dlg.close(); }
+    if ('nivel' in d) { f.nivel = d.nivel; pintar(); return dlg.close(); }
+    if ('orden' in d) { f.orden = d.orden; pintar(); return dlg.close(); }
+    if ('zona' in d) { ponerSitio(d.zona); if (f.modo === 'online') f.modo = ''; pintar(true); return dlg.close(); }
+    if ('ciudad' in d) { ponerSitio('', d.ciudad); pintar(true); return dlg.close(); }
+    if ('dia' in d) { f.dias = Object.keys(DIA).filter(x => (x === d.dia) !== f.dias.includes(x)); rellenar(); cuerpo.querySelector(`[data-dia="${d.dia}"]`).focus(); return pintar(); }
+    if ('m' in d) { f.modo = d.m; cuerpo.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); listaDonde($('#dondeTxt').value); return pintar(); }
+    if ('aqui' in d) {
+      const t = b.querySelector('span'); b.disabled = true; t.textContent = 'Buscando dónde estás…';
+      try {
+        const u = await U.usarUbicacion();
+        if (u.zona) { ponerSitio(u.zona); U.tostada('Cerca de ' + D.lugar(u.zona) + '. Los km son aproximados.'); }
+        else { f.modo = 'online'; U.tostada('Aún no tenemos zonas cerca de ti: te enseñamos los profes online'); }
+        f.orden = 'cerca'; pintar(true); dlg.close();
+      } catch (err) { U.tostada(err.message); b.disabled = false; t.textContent = 'Usar mi ubicación'; }
+    }
+  });
+  cuerpo.addEventListener('input', e => {
+    if (e.target.id === 'precio') { f.precio = +e.target.value; pintarPrecio(); pintar(); }
+    if (e.target.id === 'dondeTxt') listaDonde(e.target.value);
+    if (e.target.dataset.mas) { const k = e.target.dataset.mas; f[k] = e.target.checked; pintar(); cuerpo.querySelector('.pf-pie').outerHTML = pie(f.promo || f.grupos); }
+  });
+  cuerpo.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'dondeTxt') { e.preventDefault(); const b = $('#dondeLista button'); if (b && e.target.value.trim()) b.click(); } });
+
+  // ---------- Escribir lo que se busca: sugerencias al momento ----------
+  const inp = $('#textoIA'), sug = $('#sugiere');
+  let ops = [], activa = -1;
+  // Lo que se entiende de la frase, como cambios en los filtros («mates 3º ESO en Chamberí por menos de 20»)
+  function entender(txt) {
+    const n = IA.interpretar(txt), c = {}, t = [];
+    const as = [...new Set(n.asig)].filter(a => D.asig(a)).slice(0, MAX_ASIG);
+    if (as.length) { c.asigs = as; t.push(as.map(a => D.asig(a).nombre).join(' y ')); }
+    if (n.nivel) { c.nivel = n.nivel; t.push(n.nivel); }
+    if (n.zona && D.zona(n.zona)) { c.zona = n.zona; c.ciudad = D.zona(n.zona).ciudad; t.push(D.lugar(n.zona)); }
+    if (n.precioMax && n.precioMax < TOPE) { c.precio = Math.max(10, n.precioMax); t.push(`hasta ${c.precio} €`); }
+    if (n.modo) { c.modo = n.modo; t.push(n.modo === 'online' ? 'online' : 'en persona'); }
+    if (n.dias && n.dias.length) { c.dias = Object.keys(DIA).filter(d => n.dias.includes(d)); t.push(c.dias.map(d => DIA[d]).join(', ')); }
+    if (n.grupo) { c.grupos = true; t.push('en grupo'); }
+    return { cambio: c, t };
+  }
+  const aplicar = c => { Object.assign(f, { texto: '' }, c); if (c.zona) U.recordarZona(c.zona); inp.value = f.texto; cerrarSug(); inp.blur(); pintar('zona' in c || 'ciudad' in c); };
+  function buscar(txt) {
+    const { cambio, t } = entender(txt);
+    // Si no son filtros (un nombre, un tema, «PAU»…), se busca ese texto en los perfiles
+    aplicar(t.length ? cambio : { texto: txt });
+  }
+  const empiezaPor = (s, n) => normal(s).startsWith(n) || normal(s).split(/[\s-]+/).some(w => w.startsWith(n));
+  function sugerir(q) {
+    const n = normal(q).trim(); if (n.length < 2) return cerrarSug();
+    const empieza = s => empiezaPor(s, n), l = [], { cambio, t } = entender(q);
+    if (t.length > 1) l.push({ ico: U.icono('buscar'), t: t.join(' · '), n: cuantos({ texto: '', ...cambio }), c: cambio });
+    // El barrio a medio escribir («mates 3º eso cham») también cuenta
+    const pal = n.split(/\s+/), ult = pal[pal.length - 1], zm = t.length && !cambio.zona && pal.length > 1 && ult.length > 2 && !D.ASIG.some(a => empiezaPor(a.nombre, ult)) && D.zonasDe(f.ciudad).find(z => empiezaPor(z.nombre, ult));
+    if (zm) l.unshift({ ico: U.icono('buscar'), t: [...t, D.lugar(zm.id)].join(' · '), n: cuantos({ texto: '', ...cambio, zona: zm.id }), c: { ...cambio, zona: zm.id, ciudad: zm.ciudad } });
+    const as = D.ASIG.filter(a => empieza(a.nombre) || (t.length === 1 && cambio.asigs && cambio.asigs.includes(a.id)));
+    as.forEach(a => l.push({ ico: `<svg style="color:${esc(a.c)}"${U.iconoAsig(a.id).slice(4)}`, t: a.nombre, n: cuantos({ texto: '', asigs: [a.id] }), c: { asigs: [a.id] } }));
+    D.NIVELES.filter(x => empieza(x) || (t.length === 1 && cambio.nivel === x)).forEach(x => l.push({ ico: U.icono('clases'), t: x, n: cuantos({ texto: '', nivel: x }), c: { nivel: x } }));
+    D.PROFES.filter(p => empieza(p.nombre)).slice(0, 4).forEach(p => l.push({ ico: U.cara(p), t: p.nombre, sub: p.asig.map(a => D.asig(a).nombre).join(', '), n: null, der: p.precio + ' €', ir: 'profe.html?id=' + p.id, crudo: true }));
+    const zs = D.CIUDADES.flatMap(c => [{ ...c, esCiudad: true }, ...D.zonasDe(c.id)]).filter(z => empieza(z.nombre)).sort((a, b) => (b.ciudad === f.ciudad) - (a.ciudad === f.ciudad) || !!b.esCiudad - !!a.esCiudad);
+    zs.slice(0, 4).forEach(z => { const c = z.esCiudad ? { zona: '', ciudad: z.id } : { zona: z.id, ciudad: z.ciudad }; l.push({ ico: U.icono('pin'), t: z.nombre, sub: z.esCiudad ? 'Ciudad' : D.ciudad(z.ciudad).nombre, n: cuantos({ texto: '', ...c }), c }); });
+    if (!l.length) l.push({ ico: U.icono('buscar'), t: `Buscar «${q.trim()}»`, sub: 'En nombres, temas y presentaciones', n: cuantos({ texto: q.trim() }), c: { texto: q.trim() } });
+    ops = l.slice(0, 9); activa = -1;
+    sug.innerHTML = ops.map((o, i) => `<li role="option" id="sg${i}" data-i="${i}" aria-selected="false">${o.ico}<span class="sg-t">${o.crudo ? o.t : esc(o.t)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span><span class="sg-n">${o.der || profes(o.n)}</span></li>`).join('');
+    sug.hidden = false; inp.setAttribute('aria-expanded', 'true'); inp.removeAttribute('aria-activedescendant');
+  }
+  function cerrarSug() { sug.hidden = true; ops = []; activa = -1; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); }
+  const elegirSug = o => { if (o.ir) location.href = o.ir; else aplicar(o.c); };
+  inp.addEventListener('input', () => { if (!inp.value.trim()) { cerrarSug(); if (f.texto) { f.texto = ''; pintar(); } } else sugerir(inp.value); });
+  inp.addEventListener('focus', () => { if (inp.value.trim()) sugerir(inp.value); });
+  inp.addEventListener('blur', () => setTimeout(cerrarSug, 120));
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !sug.hidden) { e.preventDefault(); return cerrarSug(); }
+    if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || !ops.length) return;
+    e.preventDefault(); activa = (activa + (e.key === 'ArrowDown' ? 1 : activa < 0 ? 0 : -1) + ops.length) % ops.length;
+    [...sug.children].forEach((li, i) => { li.classList.toggle('activo', i === activa); li.setAttribute('aria-selected', i === activa); if (i === activa) li.scrollIntoView({ block: 'nearest' }); });
+    inp.setAttribute('aria-activedescendant', 'sg' + activa);
+  });
+  sug.addEventListener('mousedown', e => e.preventDefault());
+  sug.addEventListener('click', e => { const li = e.target.closest('[data-i]'); if (li) elegirSug(ops[+li.dataset.i]); });
+  $('#fIA').onsubmit = e => { e.preventDefault(); if (activa >= 0) return elegirSug(ops[activa]); const t = inp.value.trim(); if (t) buscar(t); else $('#zonaBusqueda').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' }); };
+
+  // ---------- Plano ----------
+  const mapa = crearMapa($('#mapa'), {
+    id: 'b', elegirZona: true, botonesZoom: true, ciudad: f.ciudad, ampliar: () => !esMovil(), onFondo: () => verFicha(null),
+    onZona: id => { ponerSitio(id); verFicha(null); pintar(true); },
+    onHover: id => document.querySelectorAll('#lista .pf').forEach(t => t.classList.toggle('foco', t.dataset.id === id)),
+    onPin: id => {
+      if (esMovil()) return verFicha(id); // la lista no se ve: su tarjeta sale sobre el plano
+      const t = $(`#lista .pf[data-id="${id}"]`); if (!t) return;
+      t.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'center' }); t.classList.remove('destello'); void t.offsetWidth; t.classList.add('destello'); setTimeout(() => t.classList.remove('destello'), 1400);
+    }
+  });
+  function verFicha(id) {
+    const p = id && D.profe(id); document.body.classList.toggle('con-ficha', !!p); mapa.foco(p ? id : null);
+    $('#pinFicha').innerHTML = p ? '<button type="button" class="pin-cierra" aria-label="Cerrar">×</button>' + tarjeta(p) : '';
+  }
+  $('#pinFicha').addEventListener('click', e => { if (e.target.closest('.pin-cierra')) verFicha(null); });
+  function ponerVista(plano) {
+    document.body.classList.toggle('ver-mapa', plano); verFicha(null);
+    $('#verPlano').innerHTML = plano ? '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Lista'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Mapa';
+  }
+  $('#verPlano').onclick = () => {
+    ponerVista(!document.body.classList.contains('ver-mapa')); if (document.body.classList.contains('ver-mapa') && f.zona) mapa.encuadrar(f.zona, true);
+    scrollTo({ top: Math.max(0, $('#zonaBusqueda').getBoundingClientRect().top + scrollY - $('.cab').offsetHeight - $('#barraPast').offsetHeight), behavior: 'auto' });
+  };
+  ponerVista(false);
+
+  // ---------- Tarjeta del profe ----------
+  // Sus próximas horas libres: desde hoy o, antes de abrir, desde el primer día con reservas (las mismas que enseña su ficha).
+  // Las fechas de la semana se calculan una vez por huso y valen para todos los profes.
+  const inicio = new Date(LANZA.puedeReservar() ? Date.now() : Math.max(+LANZA.ANTICIPADO, Date.now())), semanas = {};
+  const semana = p => semanas[U.husoDe(p)] || (semanas[U.husoDe(p)] = U.semanaHuecos({ zona: p.zona, libre: D.DIAS.flatMap(d => Array.from({ length: 16 }, (_, i) => d + (i + 7))) }, inicio));
+  function proximas(p) {
+    if (p.completo) return [];
+    const suyas = new Set(p.libre || []), l = semana(p).filter(d => !f.dias.length || f.dias.includes(d.letra)).map(d => d.horas.filter(h => h.libre && suyas.has(d.letra + h.h)).map(h => ({ d, h }))).filter(x => x.length);
+    // Una hora de cada día (así se ve cuándo puede); si no llegan a tres, más horas de esos días
+    return [...l.map(x => x[0]), ...l.flatMap(x => x.slice(1))].slice(0, 3).sort((a, b) => a.h.fecha - b.h.fecha);
+  }
+  const diaMes = (d, tz) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'numeric', timeZone: tz });
+  function tarjeta(p) {
+    const z = p.zona ? D.zona(p.zona) : null, fuera = z && z.ciudad !== f.ciudad, ref = U.refKm(f.zona), km = z && !fuera && ref ? U.kmDeTi(ref, p.zona) : '';
+    const donde = !z ? 'Online' : fuera ? `Online, desde ${D.ciudad(z.ciudad).nombre}` : `${D.lugar(p.zona, f.ciudad)}${km ? ' · ' + km : ''} · ${U.modoTxt(p.modo).toLowerCase()}`;
+    const enlace = `profe.html?id=${p.id}${f.asigs.length ? '&asig=' + f.asigs.join(',') : ''}`, nom = p.nombre.split(' ')[0], fav = U.favs().includes(p.id), pr = D.primera(p), tz = U.husoDe(p);
+    const rapido = p.responde && (p.respondeMin != null ? p.respondeMin < 120 : /^(1 h|menos de una hora|una o dos horas)$/.test(p.responde));
+    const hoy = diaMes(new Date(), tz), man = diaMes(new Date(Date.now() + 864e5), tz);
+    const horas = proximas(p).map(({ d, h }) => { const x = diaMes(h.fecha, tz), dia = x === hoy ? 'hoy' : x === man ? 'mañana' : `${d.nombre} ${d.num}`;
+      return `<a class="pf-h" href="${enlace}" data-h="${d.letra + h.h}" data-f="${+h.fecha}" aria-label="${dia} a las ${h.h}:00 con ${nom}"><small>${dia}</small><b>${h.h}:00</b></a>`; }).join('');
+    return `<article class="hoja tarjeta-profe compacta pf" data-id="${p.id}">
+      <span class="tp-foto">${U.cara(p)}</span>
+      <div class="tp-cuerpo">
+        <h2 class="tp-nombre"><a class="enlace-tarjeta" href="${enlace}">${p.nombre}</a></h2>
+        <p class="pf-linea">${p.nota && p.nResenas ? `<span><span class="estrellas" aria-hidden="true">★</span> <b>${U.coma(p.nota)}</b> <span class="suave">(${p.nResenas})</span></span>` : '<b>Nuevo</b>'}${p.ranking && f.zona === p.zona ? `<span class="oro" title="Entre los 3 mejor valorados de ${z.nombre} en los últimos 30 días">${U.icono('trofeo')}Nº ${p.ranking.puesto} del barrio</span>` : rapido ? `<span class="rapido">${U.icono('rayo')}Responde en ${p.responde}</span>` : ''}</p>
+        <p class="tp-estudios">${p.estudios}</p>
+      </div>
+      <div class="pf-dcha"><p class="pf-precio">${p.precio} €<small>la hora</small></p>
+        <button class="pf-fav" type="button" aria-label="Guardar a ${nom}" data-fav="${p.id}" aria-pressed="${fav}">${U.icoCorazon(fav)}</button></div>
+      <ul class="pf-datos">${p.asig.map(a => D.asig(a)).filter(Boolean).map(a => `<li style="--c:${a.c}">${U.iconoAsig(a.id)}${esc(a.nombre)}</li>`).join('')}
+        ${p.niveles && p.niveles.length ? `<li class="menos">${p.niveles.join(', ')}</li>` : ''}<li class="menos">${U.icono(z && !fuera ? 'pin' : 'portatil')}${donde}</li></ul>
+      ${pr.tipo === 'gratis' || pr.tipo === 'descuento' ? `<p class="pf-promo">${U.icono('regalo')}${pr.tipo === 'gratis' ? 'Primera clase gratis' : `Primera clase, ${pr.pct} % menos`}</p>` : ''}
+      <div class="pf-horas">${horas || (p.completo ? '<span class="sin">Sin huecos ahora</span>' : '')}<a class="boton" href="${enlace}" aria-label="Ver el perfil de ${nom}">Ver perfil</a></div>
+    </article>`;
+  }
+  // Pulsar una hora: se apunta y la ficha se abre con ella ya elegida
+  document.addEventListener('click', e => {
+    const h = e.target.closest('.pf-h'); if (!h) return;
+    try { localStorage.setItem('huecoPrevio', JSON.stringify({ id: h.closest('.pf').dataset.id, hueco: h.dataset.h, f: +h.dataset.f, de: 'buscar' })); } catch (x) {}
+  }, true);
+
+  // Título: cuántos, de qué y dónde
   function ponerTitulo(n) {
-    // «En persona» no dice «y online»: salen solo los que van en persona (también los que además dan online)
-    const ciudad = D.ciudad(f.ciudad).nombre;
-    const resto = ` profe${n === 1 ? '' : 's'}${f.zona ? ' cerca de ' + D.lugar(f.zona) : f.modo === 'online' ? ' online' : f.modo === 'presencial' ? ' en persona en ' + ciudad : ' en ' + ciudad + ' y online'}`;
-    const t = $('#titulo'), desde = nAntes;
-    const escribir = v => { t.innerHTML = `<span class="num-res">${v}</span>${U.esc(resto)}`; };
-    nAntes = n; cancelAnimationFrame(tNum); clearTimeout(tFin);
-    // Por si el navegador no pinta (pestaña en segundo plano): el número final siempre queda puesto
-    tFin = setTimeout(() => { cancelAnimationFrame(tNum); escribir(n); }, 520);
-    if (quieto || desde == null || desde === n) { escribir(n); return; }
-    t.classList.remove('cambia'); void t.offsetWidth; t.classList.add('cambia');
-    const t0 = performance.now(), dur = 450;
-    const paso = ahora => { const p = Math.min(1, (ahora - t0) / dur), e = 1 - Math.pow(1 - p, 3); escribir(Math.round(desde + (n - desde) * e)); if (p < 1) tNum = requestAnimationFrame(paso); };
-    tNum = requestAnimationFrame(paso);
-  }
-
-  // Filtros puestos, para quitarlos de uno en uno cuando no sale nadie
-  const MODO_TXT = { presencial: 'En persona', online: 'Online' };
-  function puestos() {
-    const l = [];
-    if (f.texto) l.push(['texto', '«' + f.texto + '»']);
-    f.asigs.forEach(a => l.push(['asig:' + a, D.asig(a).nombre]));
-    if (f.nivel) l.push(['nivel', f.nivel]);
-    if (f.zona) l.push(['zona', 'Cerca de ' + D.zona(f.zona).nombre]);
-    if (f.precio < 30) l.push(['precio', 'Hasta ' + f.precio + ' €']);
-    if (f.modo) l.push(['modo', MODO_TXT[f.modo]]);
-    if (f.dias.length) l.push(['dias', 'Primero, libres el ' + f.dias.map(d => IA.DIA_TXT[d]).join(' o ')]);
-    if (f.grupos) l.push(['grupos', 'Hace grupos']);
-    if (f.promo) l.push(['promo', 'Con promoción']);
-    if (f.favs) l.push(['favs', 'Solo guardados']);
-    return l;
-  }
-  function quitarUno(k) {
-    if (k === 'texto') { f.texto = ''; $('#textoIA').value = ''; $('#entendidoIA').hidden = true; }
-    if (k === 'dias') { f.dias = []; $('#entendidoIA').hidden = true; }
-    if (k === 'asig') f.asigs = [];
-    if (k.startsWith('asig:')) f.asigs = f.asigs.filter(a => a !== k.slice(5));
-    if (k === 'nivel') { f.nivel = ''; $('#nivel').value = ''; }
-    if (k === 'zona') { f.zona = ''; $('#zona').value = ''; }
-    if (k === 'precio') { f.precio = 30; $('#precio').value = 30; precioTxt(); }
-    if (k === 'modo') { f.modo = ''; $('#modo').querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', i === 0)); }
-    if (k === 'grupos') { f.grupos = false; $('#soloGrupos').checked = false; }
-    if (k === 'promo') { f.promo = false; $('#soloPromo').checked = false; }
-    if (k === 'favs') { f.favs = false; $('#soloFavs').checked = false; }
-    pintar(k === 'zona');
+    const c = D.ciudad(f.ciudad).nombre, de = f.asigs.length ? ' de ' + juntar(f.asigs.map(a => D.asig(a).nombre)) : '';
+    $('#titulo').innerHTML = `<span class="num-res">${n}</span> ${esc((n === 1 ? 'profe' : 'profes') + de + (f.modo === 'online' ? ' online' : f.zona ? ' cerca de ' + D.lugar(f.zona) : f.modo === 'presencial' ? ' en persona en ' + c : ' en ' + c + ' y online'))}`;
   }
 
   // Buscadores (Google…): título, descripción y enlace canónico según la asignatura y el sitio. Sin resultados, que no lo indexen.
   const ciudadEnUrl = !!U.param('ciudad'), metaDesc = document.querySelector('meta[name="description"]'), canon = document.querySelector('link[rel="canonical"]');
   let robots = document.querySelector('meta[name="robots"]');
   function seo(n) {
-    const a = f.asigs.length ? f.asigs.map(x => D.asig(x).nombre).join(' y ') : '', lugar = f.zona ? D.lugar(f.zona) : (D.ciudad(f.ciudad) || {}).nombre || 'tu ciudad';
+    const a = f.asigs.length ? juntar(f.asigs.map(x => D.asig(x).nombre)) : '', lugar = f.zona ? D.lugar(f.zona) : (D.ciudad(f.ciudad) || {}).nombre || 'tu ciudad';
     document.title = (a ? `Profes de ${a} en ${lugar}` : `Profes particulares en ${lugar}`) + ' · ClasUno';
     metaDesc.content = `${a ? 'Clases particulares de ' + a : 'Clases particulares'} en ${lugar} y online: profes revisados por ClasUno, con su precio, sus horarios y las opiniones de otras familias. Primaria, ESO, Bachillerato y universidad.`;
-    const qs = new URLSearchParams(); if (f.asig) qs.set('asig', f.asig); if (f.zona) qs.set('zona', f.zona); else if (f.asig || ciudadEnUrl) qs.set('ciudad', f.ciudad);
+    const qs = new URLSearchParams(); if ((f.asigs[0] || '')) qs.set('asig', (f.asigs[0] || '')); if (f.zona) qs.set('zona', f.zona); else if ((f.asigs[0] || '') || ciudadEnUrl) qs.set('ciudad', f.ciudad);
     canon.href = WEB_PUBLICA + 'buscar.html' + (qs.toString() ? '?' + qs : '');
     if (!robots) { robots = document.createElement('meta'); robots.name = 'robots'; document.head.append(robots); }
     robots.content = n ? 'index,follow' : 'noindex,follow';
@@ -556,95 +670,59 @@ D.listo.then(() => {
     }, 1500);
   }
 
-  function pintar(moverMapa) {
-    const res = D.PROFES.filter(cumple);
-    // Si escribió un día («el lunes»), primero los que tienen huecos ese día; después, el orden elegido
-    const libres = p => f.dias.length ? p.libre.filter(h => f.dias.includes(h[0])).length : 0;
-    const cmp = ({
-      // Más cerca primero; los de solo online, como si estuvieran a ~4,5 km; los de otra ciudad, al final
-      cerca: (a, b) => { const r = desde(), d = p => p.zona ? D.distancia(r, p.zona) : 60; return d(a) - d(b) || b.nota - a.nota; },
-      nota: (a, b) => b.nota - a.nota || b.clases - a.clases,
-      precio: (a, b) => a.precio - b.precio,
-      clases: (a, b) => b.clases - a.clases
-    })[f.orden];
-    res.sort((a, b) => libres(b) - libres(a) || cmp(a, b));
-    mapa.filtrar(cumple);
-    mapa.ciudad(f.ciudad);
-    mapa.zona(f.zona || null);
-    if (moverMapa) mapa.zoom(f.zona || null, 1.7);
-    ponerTitulo(res.length); seo(res.length); medirBusqueda(res.length);
-    // Dónde estaba cada tarjeta antes de volver a pintar (para deslizarla a su sitio nuevo)
-    const antes = {};
-    document.querySelectorAll('#lista .tarjeta-profe').forEach(t => { antes[t.dataset.id] = t.getBoundingClientRect().top; });
-    // Antes de abrir o sin profes de verdad: que quede claro qué se está viendo
-    // Si no sabemos dónde está la familia, en vez de km «del centro» se le ofrece verlos desde donde está (en el mismo aviso)
-    const refAhora = U.refKm(f.zona), sabeDonde = refAhora && U.ciudadDeRef(refAhora) === f.ciudad;
-    const pideKm = res.some(p => p.zona) && !sabeDonde ? `<button type="button" class="km-ti" data-km-ubicacion>${U.icono('pin')}<span>Ver a cuántos km</span></button>` : '';
-    const lz = D.ejemplo ? `<p><b>Vista previa con profes de ejemplo.</b> Los de verdad, antes del ${U.esc(LANZA.fechaCorta)}. <button class="enlace-lz" type="button" data-apuntarme data-origen="buscar · ejemplo">Avisadme</button></p>`
-      : !LANZA.abierto() ? `<p><b>Abrimos el ${U.esc(LANZA.fechaCorta)}.</b> ${pideKm ? '' : `<span class="solo-ancho">Con cuenta, desde el ${U.esc(LANZA.anticipadoCorto)}. </span>`}<button class="enlace-lz" type="button" data-apuntarme data-origen="buscar · prelanzamiento">Avisadme</button></p>` : '';
-    const aviso = lz || pideKm ? `<div class="hoja aviso-lista">${lz}${pideKm}</div>` : '';
-    const chips = puestos();
-    // Ranking del barrio: los 3 mejor valorados de la zona elegida en los últimos 30 días
-    const top = f.zona ? D.ranking(f.zona) : [];
-    const ranking = top.length ? `<section class="hoja ranking-barrio" aria-label="Ranking del barrio">
-      <p class="kicker">Ranking del barrio · ${U.esc(D.mesRanking())}</p>
-      <h3>Los mejor valorados de ${U.esc(D.zona(f.zona).nombre)} este mes</h3>
-      <ol>${top.map(p => `<li><a href="profe.html?id=${p.id}"><span class="rk-n">${p.ranking.puesto}</span>${U.cara(p)}<span style="min-width:0"><b>${U.esc(p.nombre)}</b><small>${p.asig.map(a => D.asig(a).nombre).slice(0, 2).join(' · ')} · ${p.ranking.n} reseñas este mes</small></span><span class="rk-nota"><span>★</span> ${U.coma(p.ranking.nota)}</span></a></li>`).join('')}</ol>
-      <p class="suave" style="font-size:12.5px;margin-top:10px">Según las reseñas de los últimos 30 días (mínimo 3).</p></section>` : '';
-    $('#lista').innerHTML = aviso + ranking + (res.length
-      ? res.map(p => U.tarjetaProfe(p, f.zona || (typeof desde() === 'string' ? desde() : ''), f.ciudad, { comparar: true })).join('')
-      : `<div class="hoja vacio"><div class="radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div><h3>Nadie con esos filtros… todavía</h3><p class="suave" style="margin:10px auto 18px;max-width:440px">Quita algún filtro o te avisamos cuando llegue un profe así a tu barrio.</p>
-        ${chips.length ? `<div class="quitar-uno">${chips.map(([k, t]) => `<button type="button" data-quitar="${k}" aria-label="Quitar el filtro ${U.esc(t)}">${U.esc(t)} <span aria-hidden="true">×</span></button>`).join('')}</div>` : ''}
-        <button class="boton" type="button" data-apuntarme data-asig="${f.asig}" data-zona="${f.zona}" data-origen="buscar · sin resultados">Avisarme</button></div>`);
-    let nuevas = 0;
-    document.querySelectorAll('#lista .tarjeta-profe').forEach(t => {
-      t.addEventListener('mouseenter', () => mapa.foco(t.dataset.id));
-      t.addEventListener('mouseleave', () => mapa.foco(null));
-      if (quieto) return;
-      const y0 = antes[t.dataset.id];
-      // Nuevas: entran una detrás de otra. Las que ya estaban: se deslizan desde donde estaban.
-      if (y0 == null) { t.classList.add('entra'); t.style.setProperty('--d', Math.min(nuevas++, 10) * 45 + 'ms'); }
-      else {
-        const dy = y0 - t.getBoundingClientRect().top;
-        if (Math.abs(dy) > 2 && Math.abs(dy) < innerHeight * 1.5) t.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.16,1,.3,1)' });
-      }
-    });
-    const qs = new URLSearchParams(); if (f.asigs.length) qs.set('asig', f.asigs.join(',')); if (f.zona) qs.set('zona', f.zona); else qs.set('ciudad', f.ciudad); if (f.modo) qs.set('modo', f.modo);
-    // También el curso, el precio y el orden: al volver de un perfil o al compartir el enlace, sale igual
-    if (f.nivel) qs.set('nivel', f.nivel); if (f.precio < 30) qs.set('precio', f.precio); if (f.orden !== 'cerca') qs.set('orden', f.orden); if (f.promo) qs.set('promo', '1');
-    if (f.grupos) qs.set('grupos', '1'); if (f.favs) qs.set('favs', '1'); if (f.texto) qs.set('q', f.texto); if (f.dias.length) qs.set('dias', f.dias.join(','));
-    // El curso del perfil se pone solo al entrar: si lo ha quitado, se apunta para que no vuelva a salir
-    if (!f.nivel && (U.cursoPerfil() || {}).nivel) qs.set('nivel', 'todos');
-    history.replaceState(null, '', 'buscar.html' + (qs.toString() ? '?' + qs : ''));
-    resumenFiltros(); atajos();
-    // Filtros puestos, encima de la lista: se quitan de uno en uno (sin resultados, ya salen dentro del aviso)
-    $('#filtrosPuestos').innerHTML = res.length ? chips.map(([k, t]) => `<button type="button" data-quitar="${k}"${/^(asig|nivel|zona)/.test(k) ? ' class="ya-arriba"' : ''} aria-label="Quitar el filtro ${U.esc(t)}">${U.esc(t)} <span aria-hidden="true">×</span></button>`).join('') : '';
-    document.querySelectorAll('#lista [data-comparar]').forEach(c => { c.checked = comp.includes(c.dataset.comparar); });
+  const NOMBRE = { texto: () => `«${f.texto}»`, asigs: () => juntar(f.asigs.map(a => D.asig(a).nombre)), nivel: () => f.nivel, zona: () => 'Cerca de ' + D.zona(f.zona).nombre, modo: () => f.modo === 'online' ? 'Online' : 'En persona',
+    dias: () => f.dias.map(d => DIA[d]).join(', '), precio: () => `Hasta ${f.precio} €`, grupos: () => 'Hace grupos', promo: () => '1ª clase rebajada', favs: () => 'Solo guardados' };
+  // Sin resultados: qué filtro quitar para que salga alguien, y cuántos saldrían
+  function nadie() {
+    // Con varias asignaturas, primero quitar solo una
+    const una = f.asigs.length > 1 ? f.asigs.map(a => ['asig:' + a, cuantos({ asigs: f.asigs.filter(x => x !== a) })]) : [];
+    const l = [...una, ...Object.keys(VACIO).filter(k => puesto(k) && !(k === 'asigs' && una.some(x => x[1]))).map(k => [k, cuantos({ [k]: VACIO[k] })])].filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    return `<div class="hoja vacio"><h2>${f.favs && !U.favs().length ? 'Aún no has guardado a nadie' : 'Nadie con todo eso, todavía'}</h2>
+      <div class="quitar-uno">${l.map(([k, n]) => `<button type="button" data-sin="${k}">Sin «${esc((NOMBRE[k] ? NOMBRE[k]() : D.asig(k.slice(5)).nombre).replace(/[«»]/g, ''))}»<span>${profes(n)}</span></button>`).join('') || '<button type="button" data-quitar-todo>Quitar todos los filtros</button>'}</div>
+      <button class="boton sec" type="button" data-apuntarme data-asig="${f.asigs[0] || ''}" data-zona="${f.zona}" data-origen="buscar · sin resultados">Avisadme cuando haya</button></div>`;
   }
-  $('#filtrosPuestos').addEventListener('click', e => { const b = e.target.closest('[data-quitar]'); if (b) quitarUno(b.dataset.quitar); });
+  $('#lista').addEventListener('click', e => { const b = e.target.closest('[data-sin]'); if (!b) return; const k = b.dataset.sin; if (k.startsWith('asig:')) { f.asigs = f.asigs.filter(a => a !== k.slice(5)); return pintar(); } f[k] = Array.isArray(VACIO[k]) ? [] : VACIO[k]; if (k === 'texto') inp.value = ''; pintar(k === 'zona'); });
 
-  // ---------- Comparar: hasta 3 profes, con sus datos de verdad ----------
-  const MAX_COMP = 3;
-  let comp = (() => { try { return JSON.parse(sessionStorage.getItem('clasuno-comparar') || '[]').filter(id => D.profe(id)).slice(0, MAX_COMP); } catch (e) { return []; } })();
-  function bandeja() {
-    try { sessionStorage.setItem('clasuno-comparar', JSON.stringify(comp)); } catch (e) {}
-    const b = $('#bandejaComparar'); b.hidden = !comp.length; document.body.classList.toggle('con-comparar', !!comp.length);
-    $('#carasComparar').innerHTML = comp.map(id => U.cara(D.profe(id), 'p')).join('');
-    $('#txtComparar').textContent = comp.length === 1 ? 'Elige otro profe' : comp.length + ' profes';
-    $('#abrirComparar').disabled = comp.length < 2;
-    document.querySelectorAll('#lista [data-comparar]').forEach(c => { c.checked = comp.includes(c.dataset.comparar); });
+  let ahora = [];
+  function pintar(moverMapa) {
+    const res = ahora = D.PROFES.filter(cumple), r = desde(), d = p => p.zona ? D.distancia(r, p.zona) : 60;
+    res.sort(({
+      cerca: (a, b) => d(a) - d(b) || b.nota - a.nota, // los de solo online, como si estuvieran a ~4,5 km
+      nota: (a, b) => b.nota - a.nota || b.clases - a.clases, precio: (a, b) => a.precio - b.precio, clases: (a, b) => b.clases - a.clases })[f.orden]);
+    mapa.filtrar(cumple); mapa.ciudad(f.ciudad); mapa.zona(f.zona || null); if (moverMapa) f.zona ? mapa.encuadrar(f.zona) : mapa.zoom(null);
+    if (document.body.classList.contains('con-ficha')) verFicha(null);
+    ponerTitulo(res.length); pintarAsigs(); pintarBotones(); seo(res.length); medirBusqueda(res.length);
+    $('#abrirComparar').hidden = !(f.favs && res.length > 1);
+    // Dónde estaba cada tarjeta, para deslizarla a su sitio nuevo
+    const antes = {}; document.querySelectorAll('#lista .pf').forEach(t => { antes[t.dataset.id] = t.getBoundingClientRect().top; });
+    // En la web publicada sin profes de verdad, que quede claro que son de ejemplo. Antes de abrir, el aviso va al final
+    const avisar = o => `<button class="enlace-lz" type="button" data-apuntarme data-origen="buscar · ${o}">Avisadme</button>`;
+    $('#lista').innerHTML = (D.ejemplo ? `<p class="hoja aviso-ej" style="margin:0"><b>Profes de ejemplo.</b> Los de verdad, antes del ${esc(LANZA.fechaCorta)}. ${avisar('ejemplo')}</p>` : '')
+      + (res.length ? res.map(tarjeta).join('') + (!D.ejemplo && !LANZA.abierto() ? `<p class="hoja fin-lista"><b>Abrimos el ${esc(LANZA.fechaCorta)}</b>${avisar('prelanzamiento')}</p>` : '') : nadie());
+    let nuevas = 0;
+    if (!quieto) document.querySelectorAll('#lista .pf').forEach(t => {
+      const y0 = antes[t.dataset.id];
+      if (y0 == null) { t.classList.add('entra'); t.style.setProperty('--d', Math.min(nuevas++, 8) * 35 + 'ms'); }
+      else { const dy = y0 - t.getBoundingClientRect().top; if (Math.abs(dy) > 2 && Math.abs(dy) < innerHeight * 1.5) t.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' }); }
+    });
+    // Todo en la dirección: al volver de un perfil o al compartir el enlace, sale igual
+    const qs = new URLSearchParams(); if (f.asigs.length) qs.set('asig', f.asigs.join(',')); if (f.zona) qs.set('zona', f.zona); else qs.set('ciudad', f.ciudad); if (f.modo) qs.set('modo', f.modo);
+    if (f.nivel) qs.set('nivel', f.nivel); else if (perfil && perfil.nivel) qs.set('nivel', 'todos'); // si ha quitado el curso de su perfil, que no vuelva a salir
+    if (f.precio < TOPE) qs.set('precio', f.precio); if (f.orden !== 'cerca') qs.set('orden', f.orden); if (f.dias.length) qs.set('dias', f.dias.join(','));
+    if (f.promo) qs.set('promo', '1'); if (f.grupos) qs.set('grupos', '1'); if (f.favs) qs.set('favs', '1'); if (f.texto) qs.set('q', f.texto);
+    history.replaceState(null, '', 'buscar.html?' + qs);
+    reanclar();
   }
-  $('#lista').addEventListener('change', e => {
-    const c = e.target.closest('[data-comparar]'); if (!c) return;
-    const id = c.dataset.comparar;
-    if (c.checked) { if (comp.length >= MAX_COMP) { c.checked = false; U.tostada(`Puedes comparar hasta ${MAX_COMP} profes a la vez`); return; } comp.push(id); }
-    else comp = comp.filter(x => x !== id);
-    bandeja();
-  });
-  $('#vaciarComparar').onclick = () => { comp = []; bandeja(); };
-  $('#planoBandeja').onclick = () => ponerVista(!document.body.classList.contains('ver-mapa'));
+  // Al pasar por una tarjeta, su precio se resalta en el plano
+  $('#lista').addEventListener('mouseover', e => { const t = e.target.closest('.pf'); mapa.foco(t ? t.dataset.id : null); });
+  $('#lista').addEventListener('mouseleave', () => mapa.foco(null));
+  document.addEventListener('click', e => { if (e.target.closest('[data-fav]')) setTimeout(() => f.favs ? pintar() : pintarBotones(), 50); });
+  document.addEventListener('favs', () => f.favs ? pintar() : pintarBotones()); // los guardados de la cuenta llegan un poco después
+
+  // ---------- Comparar los guardados: hasta 3, con sus datos de verdad ----------
   $('#abrirComparar').onclick = () => {
-    const ps = comp.map(id => D.profe(id)).filter(Boolean); if (ps.length < 2) return;
+    const ps = ahora.slice(0, 3); if (ps.length < 2) return;
+    if (ahora.length > 3) U.tostada('Comparamos los 3 primeros de tu lista');
     const DN = { L: 'Lun', M: 'Mar', X: 'Mié', J: 'Jue', V: 'Vie', S: 'Sáb', D: 'Dom' };
     // Lo mejor de cada fila (solo si hay diferencia): el precio más bajo, la mejor nota, más clases dadas
     const mejor = (vals, menor) => { const v = vals.filter(x => x > 0); if (v.length < 2 || new Set(v).size < 2) return null; return menor ? Math.min(...v) : Math.max(...v); };
@@ -663,8 +741,7 @@ D.listo.then(() => {
       ['Responde', p => p.responde ? 'En ' + U.esc(p.responde) : '<span class="suave">Sin datos aún</span>'],
       ['Grupos de estudio', p => p.grupos ? 'Sí' : 'No'],
       ['Estudios', p => p.estudios]];
-    $('#cuerpoComparar').innerHTML = `<h2 id="tituloComparar">Comparar profes</h2>
-      <p class="suave">Cada perfil, uno al lado del otro.</p>
+    $('#cuerpoComparar').innerHTML = `<h2 id="tituloComparar">Comparar guardados</h2>
       <div class="tabla-comparar-caja"><table class="tabla-comparar">
         <thead><tr><td></td>${ps.map(p => `<th scope="col"><span class="tc-profe">${U.cara(p)}<a href="profe.html?id=${p.id}">${p.nombre}</a></span></th>`).join('')}</tr></thead>
         <tbody>${filas.map(([t, fn]) => `<tr><th scope="row">${t}</th>${ps.map(p => `<td>${fn(p)}</td>`).join('')}</tr>`).join('')}</tbody>
@@ -672,99 +749,17 @@ D.listo.then(() => {
       </table></div>`;
     $('#dlgComparar').showModal();
   };
-  $('#lista').addEventListener('click', e => { const b = e.target.closest('[data-quitar]'); if (b) quitarUno(b.dataset.quitar); });
-  // «Usa tu ubicación» de la lista: solo para los km (no cambia los filtros). La ubicación se queda en este navegador.
-  $('#lista').addEventListener('click', async e => {
-    const b = e.target.closest('[data-km-ubicacion]'); if (!b) return;
-    const t = b.querySelector('span'); b.disabled = true; t.textContent = 'Buscando dónde estás…';
-    try { const u = await U.usarUbicacion(); U.tostada(u.zona ? 'Listo: km desde donde estás, en línea recta y aproximados' : 'Aún no tenemos zonas cerca de ti'); pintar(); }
-    catch (err) { U.tostada(err.message); b.disabled = false; t.textContent = 'Ver a cuántos km'; }
-  });
 
-  $('#asig').onchange = e => { if (e.target.value !== '_varias') { f.asig = e.target.value; pintar(); } };
-  // Al abrir la ficha de un profe, lleva las asignaturas elegidas: al pedir clase ya sale marcada la primera que dé
-  document.addEventListener('click', e => {
-    const a = e.target.closest('a[href^="profe.html?id="]');
-    if (a && f.asigs.length && !/[?&]asig=/.test(a.getAttribute('href'))) a.setAttribute('href', a.getAttribute('href') + '&asig=' + f.asigs.join(','));
-  }, true);
-  // Si se borra la barra de búsqueda, se quita también lo que buscaba por nombre o tema
-  $('#textoIA').oninput = e => { if (!e.target.value.trim() && (f.texto || f.dias.length || !$('#entendidoIA').hidden)) { f.texto = ''; f.dias = []; $('#entendidoIA').hidden = true; pintar(); } };
-  $('#nivel').onchange = e => { f.nivel = e.target.value; if (/cámbialo en «Curso»/.test($('#entendidoIA').textContent)) $('#entendidoIA').hidden = true; pintar(); };
-  $('#zona').onchange = e => { f.zona = e.target.value; f.ciudad = CZ.ciudad(); if (f.zona) U.recordarZona(f.zona); pintar(true); };
-  // Con la ubicación: se pone su ciudad y su zona, y los km se cuentan desde donde está
-  $('#ubicacion').onclick = async () => {
-    const b = $('#ubicacion'); b.disabled = true; b.innerHTML = U.icono('pin') + ' Buscando dónde estás…';
-    try {
-      const u = await U.usarUbicacion();
-      if (!u.zona) U.tostada('Aún no tenemos zonas cerca de ti: te enseñamos los profes online');
-      else { CZ.poner(u.zona); f.zona = u.zona; f.ciudad = CZ.ciudad(); U.tostada('Cerca de ' + D.lugar(u.zona) + '. Los km son aproximados.'); }
-      if (!u.zona) { f.modo = 'online'; $('#modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === 'online')); }
-      f.orden = 'cerca'; $('#orden').value = 'cerca';
-      pintar(true);
-    } catch (err) { U.tostada(err.message); }
-    b.disabled = false; b.innerHTML = U.icono('pin') + ' Usar mi ubicación';
-  };
-  $('#precio').oninput = e => { f.precio = +e.target.value; precioTxt(); pintar(); };
-  $('#orden').onchange = e => { f.orden = e.target.value; pintar(); };
-  $('#soloGrupos').onchange = e => { f.grupos = e.target.checked; pintar(); };
-  $('#soloPromo').onchange = e => { f.promo = e.target.checked; pintar(); };
-  $('#soloFavs').onchange = e => { f.favs = e.target.checked; pintar(); };
-  if (f.modo) $('#modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === f.modo));
-  $('#modo').onclick = e => { const b = e.target.closest('button'); if (!b) return; f.modo = b.dataset.m; $('#modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); pintar(); };
-  $('#limpiar').onclick = () => {
-    Object.assign(f, { texto: '', nivel: '', zona: '', precio: 30, modo: '', asig: '', grupos: false, promo: false, favs: false, dias: [] });
-    $('#textoIA').value = ''; $('#entendidoIA').hidden = true;
-    $('#asig').value = ''; $('#nivel').value = ''; $('#zona').value = ''; $('#precio').value = 30; precioTxt();
-    $('#soloGrupos').checked = false; $('#soloPromo').checked = false; $('#soloFavs').checked = false;
-    $('#modo').querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', i === 0));
-    pintar(true);
-  };
-  document.addEventListener('click', e => { if (e.target.closest('[data-fav]') && f.favs) setTimeout(pintar, 50); });
-  document.addEventListener('favs', () => { if (f.favs) pintar(); }); // los guardados de la cuenta llegan un poco después
-  // Lista o mapa (en el móvil): se marca la opción elegida
-  function ponerVista(mapa) {
-    document.body.classList.toggle('ver-mapa', mapa);
-    document.querySelectorAll('#cambiarVista button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.vista === 'mapa') === mapa)));
-    $('#planoBandeja').textContent = mapa ? 'Lista' : 'Mapa';
-    // Se sube hasta el principio de los resultados (el plano o la lista), no hasta arriba del todo
-    scrollTo({ top: Math.max(0, $('.zona-busqueda').getBoundingClientRect().top + scrollY - 76) });
-  }
-  document.querySelectorAll('#cambiarVista button').forEach(b => b.onclick = () => ponerVista(b.dataset.vista === 'mapa'));
-  // Búsqueda escrita con tus palabras → filtros
-  function aplicarIA(txt) {
-    const n = IA.interpretar(txt), puesto = [];
-    f.texto = '';
-    if (n.asig.length) { f.asigs = [...new Set(n.asig)].filter(a => D.asig(a)).slice(0, MAX_ASIG); ponerSelectAsig(); puesto.push(f.asigs.map(a => D.asig(a).nombre).join(' y ')); }
-    if (n.nivel) { f.nivel = n.nivel; $('#nivel').value = n.nivel; puesto.push(n.curso || n.nivel); }
-    if (n.zona) { CZ.poner(n.zona); f.zona = n.zona; f.ciudad = CZ.ciudad(); puesto.push('cerca de ' + D.lugar(n.zona)); }
-    if (n.precioMax && n.precioMax < 30) { f.precio = Math.max(10, n.precioMax); $('#precio').value = f.precio; precioTxt(); puesto.push('hasta ' + f.precio + ' €'); }
-    if (n.modo) { f.modo = n.modo; $('#modo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === n.modo)); puesto.push(n.modo === 'online' ? 'online' : 'en persona'); }
-    if (n.grupo) { f.grupos = true; $('#soloGrupos').checked = true; puesto.push('en grupo'); }
-    const e = $('#entendidoIA'); e.hidden = false; e.classList.remove('de-perfil');
-    // Se vuelve a lanzar la animación de entrada cada vez que cambia lo entendido
-    e.style.animation = 'none'; void e.offsetWidth; e.style.animation = '';
-    if (puesto.length) e.innerHTML = '<span>He puesto:</span> ' + puesto.map(x => `<b>${U.esc(x)}</b>`).join(' ') + (n.dias.length ? ` <span>· ordenado por quien está libre el ${n.dias.map(d => IA.DIA_TXT[d]).join(' o ')}</span>` : '');
-    // Si no son filtros (un nombre, un tema, «PAU»…), se busca ese texto en los perfiles
-    else { f.texto = txt; e.innerHTML = `<span>Buscando «<b>${U.esc(txt)}</b>» en nombres, temas y presentaciones.</span>`; }
-    f.dias = n.dias || [];
-    // Solo un día («el lunes»): no es un texto que buscar en los perfiles
-    if (!puesto.length && f.dias.length) { f.texto = ''; e.innerHTML = `<span>Primero, quien está libre el ${f.dias.map(d => IA.DIA_TXT[d]).join(' o ')}.</span>`; }
-    pintar(true);
-  }
-  $('#fIA').onsubmit = e => { e.preventDefault(); const t = $('#textoIA').value.trim(); if (t) aplicarIA(t); };
-  // El curso del perfil se pone solo como filtro (se puede cambiar o quitar arriba)
-  const perfil = U.cursoPerfil();
-  if (perfil && perfil.nivel && !U.param('nivel')) {
-    f.nivel = perfil.nivel; $('#nivel').value = perfil.nivel;
-    const e = $('#entendidoIA'); e.hidden = false; e.classList.add('de-perfil');
-    e.innerHTML = `<span>Profes de <b>${U.esc(perfil.curso || perfil.nivel)}</b>, ${perfil.alumno ? 'tu curso' : perfil.quien ? 'el curso de ' + U.esc(perfil.quien) : 'el curso de tus hijos'}. Para otro curso, cámbialo en «Curso».</span>`;
-  } else if (U.param('nivel') && D.NIVELES.includes(U.param('nivel'))) { f.nivel = U.param('nivel'); $('#nivel').value = f.nivel; }
-  precioTxt(); bandeja();
-  if (U.param('q')) {
-    const q = U.param('q'); $('#textoIA').value = q;
-    // Al volver de una ficha ya vienen los demás filtros en la dirección: «q» es solo el texto que se buscaba
-    if ([...new URLSearchParams(location.search).keys()].some(k => !['q', 'demo', 'probar', 'app'].includes(k))) { f.texto = q; pintar(!!f.zona); } else aplicarIA(q);
-  } else pintar(!!f.zona);
+  // ---------- Al entrar ----------
+  // Los filtros se quedan pegados debajo de la cabecera
+  const cab = $('.cab'), barra = $('#barraPast'), medir1 = () => document.documentElement.style.setProperty('--alto-cab', cab.offsetHeight + 'px');
+  medir1(); new ResizeObserver(medir1).observe(cab);
+  const pegada = () => barra.classList.toggle('pegada', barra.getBoundingClientRect().top <= cab.offsetHeight + 1 && scrollY > 40);
+  addEventListener('scroll', pegada, { passive: true });
+  const q = P('q');
+  // Al volver de una ficha ya vienen los demás filtros en la dirección: «q» es solo el texto que se buscaba
+  if (q && ![...new URLSearchParams(location.search).keys()].some(k => !['q', 'demo', 'probar', 'app'].includes(k))) buscar(q);
+  else { if (q) { f.texto = q; inp.value = q; } pintar(!!f.zona); }
   // Si ya dio permiso de ubicación otra vez, se coge sola (sin volver a preguntar) para poner los km desde donde está
   if (!U.miUbicacion() && navigator.permissions && navigator.geolocation) navigator.permissions.query({ name: 'geolocation' })
     .then(s => { if (s.state === 'granted') return U.usarUbicacion().then(() => pintar()); }).catch(() => {});
