@@ -24,25 +24,27 @@
 :root{--lado:24px}
 @media (max-width:600px){:root{--lado:18px}}
 main{overflow-x:clip}
-/* Buscador v8 (25-dic-2026): una caja (qué y dónde), las asignaturas en fichas, cuatro botones y la lista. Detalle en DISENO.md */
+/* Buscador v9 (25-dic-2026): como una aplicación. Cuatro desplegables iguales, filtros a un toque, vista rápida del profe sin salir de la lista y plano que busca donde se mueve. Detalle en DISENO.md */
 
-/* ---------- 1. La caja: qué y dónde ---------- */
+/* ---------- 1. La barra: cuatro desplegables ---------- */
 .zona-caja{padding-top:28px!important;padding-bottom:0!important;position:relative;z-index:50}
-.caja-busca{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;background:var(--hoja);border:1px solid var(--linea-2);border-radius:var(--r);transition:border-color .2s,box-shadow .2s}
-.caja-busca:focus-within{border-color:var(--butano);box-shadow:0 0 0 4px color-mix(in srgb,var(--butano) 16%,transparent)}
-.cb-que{display:flex;align-items:center;gap:12px;padding-left:20px;min-width:0;cursor:text}
-.cb-que svg,.cb-donde>svg{width:22px;height:22px;flex:none;color:var(--butano);stroke-width:2}
-.cb-que input{flex:1;min-width:0;height:64px;border:0;outline:0;background:transparent;font-size:17px;color:var(--tinta)}
-.cb-que input::placeholder{color:var(--tinta-2);opacity:1}
-.cb-donde{display:flex;align-items:center;gap:10px;height:40px;max-width:340px;padding:0 20px;border:0;border-left:1px solid var(--linea-2);background:none;color:var(--tinta);font-size:16px;font-weight:600;text-align:left;cursor:pointer}
-.cb-donde span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cb-ir{margin-right:8px;min-height:48px;padding-inline:26px}
-.cb-ir svg{display:none;width:20px;height:20px}
-.cb-donde:focus-visible,.asigs button:focus-visible,.past:focus-visible{outline:2px solid var(--butano);outline-offset:2px}
+.barra-busca{display:grid;grid-template-columns:1.15fr .9fr 1.15fr 1.1fr;background:var(--hoja);border:1px solid var(--linea-2);border-radius:var(--r)}
+.campo{position:relative;display:flex;align-items:center;gap:13px;min-width:0;min-height:72px;padding:0 20px;border:0;border-radius:var(--r);background:none;color:var(--tinta);text-align:left;cursor:pointer;transition:background .15s}
+.campo+.campo::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:1px;background:var(--linea-2)}
+.campo:hover{background:var(--papel-2)}
+.campo[aria-expanded="true"]{background:var(--butano-claro)}
+.campo:focus-visible,.past:focus-visible,.v-barra button:focus-visible,.v-h:focus-visible{outline:2px solid var(--butano);outline-offset:2px}
+.campo svg{width:24px;height:24px;flex:none;color:var(--butano);stroke-width:1.9}
+.campo span{flex:1;min-width:0}
+.campo small{display:block;font-size:13px;font-weight:500;line-height:1.3;color:var(--tinta-2)}
+.campo b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16.5px;font-weight:650;line-height:1.3}
+.campo.puesto b{color:var(--butano)}
+.campo .fl{transition:transform .2s var(--sal)}
+.campo[aria-expanded="true"] .fl{transform:translateY(2px) rotate(225deg)}
 /* Flechita de lo que abre un panel */
 .fl{flex:none;width:7px;height:7px;margin-left:2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.75}
-/* Sugerencias mientras se escribe */
-.sugiere{position:absolute;left:0;top:calc(100% + 8px);z-index:5;width:min(620px,100%);max-height:min(430px,60vh);overflow:auto;margin:0;padding:6px;list-style:none;background:var(--hoja);border:1px solid var(--linea-2);border-radius:var(--r);box-shadow:var(--sombra-alta)}
+/* Escribir dentro de «Asignatura»: sugerencias al momento */
+.sugiere{max-height:min(400px,50vh);overflow:auto;margin:10px -8px 0;padding:0;list-style:none}
 .sugiere li{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border-radius:var(--r-med);cursor:pointer}
 .sugiere li.activo,.sugiere li:hover{background:var(--papel-2)}
 .sugiere li>svg{width:22px;height:22px;flex:none;color:var(--tinta-2);stroke-width:1.9}
@@ -51,18 +53,17 @@ main{overflow-x:clip}
 .sugiere .sg-t{flex:1;min-width:0;font-weight:600;font-size:15.5px;line-height:1.25}
 .sugiere .sg-t small{display:block;font-weight:450;font-size:13.5px;color:var(--tinta-2)}
 .sugiere .sg-n{font-size:13.5px;color:var(--tinta-2);white-space:nowrap}
-
-/* ---------- 2. Asignaturas ---------- */
-.asigs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-top:14px}
-.asigs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:84px;padding:10px 6px;border:0;border-radius:var(--r-med);background:var(--caja);color:var(--tinta);font-size:13.5px;font-weight:600;line-height:1.15;text-align:center;cursor:pointer;transition:background .2s,color .2s,opacity .2s,transform .2s var(--sal)}
-.asigs svg{width:27px;height:27px;flex:none;stroke-width:1.8;color:color-mix(in srgb,var(--c) 60%,var(--tinta));transition:transform .3s var(--rebote)}
+/* Las asignaturas, en el desplegable: se marcan una o varias */
+.asigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}
+.asigs button{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 12px;border:1px solid var(--linea-2);border-radius:var(--r-med);background:none;color:var(--tinta);font-size:15px;font-weight:600;line-height:1.15;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.asigs svg{width:22px;height:22px;flex:none;stroke-width:1.9;color:color-mix(in srgb,var(--c) 60%,var(--tinta))}
 :root:not([data-theme="dark"]) .asigs svg{color:var(--c)}
-.asigs button:hover{background:color-mix(in srgb,var(--c) 9%,var(--caja))}
-.asigs button:hover svg{transform:translateY(-2px)}
-.asigs button:active{transform:scale(.96)}
+.asigs span{flex:1;min-width:0}
+.asigs small{font-size:13.5px;font-weight:500;color:var(--tinta-2)}
+.asigs button:hover{border-color:var(--tinta-2)}
 .asigs button.cero:not([aria-pressed="true"]){opacity:.5}
-.asigs button[aria-pressed="true"]{background:var(--butano);color:var(--butano-t)}
-.asigs button[aria-pressed="true"] svg{color:inherit!important}
+.asigs button[aria-pressed="true"]{background:var(--butano);border-color:var(--butano);color:var(--butano-t)}
+.asigs button[aria-pressed="true"] :is(svg,small){color:inherit!important}
 
 /* ---------- 3. Los demás filtros: un botón cada uno, siempre a mano ---------- */
 .barra-past{position:sticky;top:var(--alto-cab,64px);z-index:40;margin-top:6px;background:var(--papel)}
@@ -138,6 +139,15 @@ main{overflow-x:clip}
 .cabeza-lista h1{font-size:clamp(23px,2vw,28px);letter-spacing:-.02em;line-height:1.12}
 .cabeza-lista .cl-botones{display:flex;gap:4px;flex:none}
 .orden-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;border:0;background:none;color:var(--tinta);font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer}
+/* Franjas, debajo de los días */
+.panel-f h3{margin:18px 0 8px;font-family:var(--f);font-size:14.5px;font-weight:650;letter-spacing:0}
+.dias-f.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+.past.cero:not(.puesto){color:var(--tinta-2);border-color:var(--linea)}
+.past svg.lupa{width:17px;height:17px}
+.past.arriba{display:none;max-width:230px;background:var(--placa);border-color:var(--placa);color:var(--placa-t)}
+.past.arriba span{overflow:hidden;text-overflow:ellipsis}
+.pegada .past.arriba{display:inline-flex}
+@media (min-width:641px){.panel-f[data-p="que"]{width:470px}.panel-f[data-p="cuando"]{width:430px}}
 #titulo .num-res{font-variant-numeric:tabular-nums;color:var(--butano)}
 .lista{display:grid;gap:12px;align-content:start}
 .pegado{position:sticky;top:calc(var(--alto-cab,64px) + 76px);align-self:start}
@@ -209,18 +219,65 @@ main{overflow-x:clip}
 .tabla-comparar tfoot td{border-bottom:0;padding-top:16px}
 .tabla-comparar .acciones{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 
+/* ---------- Vista rápida del profe: ocupa el sitio del plano (ordenador) o sube desde abajo (móvil) ---------- */
+.pegado #mapa{isolation:isolate}
+.lista .pf.abierta{box-shadow:0 0 0 2px var(--butano)}
+:root dialog.vista{position:absolute;inset:0;z-index:5;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;border-radius:var(--r-gran);box-shadow:none;overflow:hidden}
+:root dialog.vista[open]{display:flex;flex-direction:column;animation:vistaAbre .28s var(--sal)}
+@keyframes vistaAbre{from{opacity:0;transform:translateX(18px)}}
+html:has(dialog.vista[open]:not(:modal)){overflow:auto}
+.v-barra{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--linea)}
+.v-barra button{display:grid;place-items:center;width:44px;height:44px;flex:none;border:0;border-radius:50%;background:none;color:var(--tinta);cursor:pointer}
+.v-barra button:hover{background:var(--papel-2)}
+.v-barra button:disabled{opacity:.3;cursor:default;background:none}
+.v-barra svg{width:22px;height:22px}
+.v-barra span{flex:1;font-size:14px;color:var(--tinta-2);font-variant-numeric:tabular-nums}
+.v-barra .pf-fav{margin:0}
+.v-cuerpo{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 20px 22px}
+.v-cab{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center}
+.v-cab .cara{width:76px;height:76px;font-size:26px;border-radius:20px}
+.v-cab h2{font-size:23px;letter-spacing:-.02em;line-height:1.15;outline:0}
+.v-cab .suave{margin-top:2px;font-size:14.5px;color:var(--tinta-2)}
+.v-cuerpo .pf-datos{margin-top:14px}
+.v-corta{margin-top:14px;font-size:16px;line-height:1.5;text-wrap:pretty}
+.v-mas{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:650;color:var(--butano)}
+.v-cuerpo h3{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin:12px 0 10px;font-size:18px;letter-spacing:-.01em}
+.v-cuerpo h3 small{font-family:var(--f);font-size:13.5px;font-weight:500;letter-spacing:0;color:var(--tinta-2)}
+.v-semana{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:start}
+.v-dia{display:grid;gap:6px;text-align:center}
+.v-dia p{padding-bottom:2px;font-size:13px;line-height:1.25;color:var(--tinta-2)}
+.v-dia p b{display:block;font-size:16px;color:var(--tinta)}
+.v-dia i{font-style:normal;line-height:44px;color:var(--tinta-2)}
+.v-h{min-height:44px;padding:0;border:0;border-radius:var(--r-bot);background:color-mix(in srgb,var(--ok) 13%,var(--hoja));color:var(--ok);font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .15s,color .15s}
+.v-h:hover{background:color-mix(in srgb,var(--ok) 24%,var(--hoja))}
+.v-h[aria-pressed="true"]{background:var(--butano);color:var(--butano-t)}
+.v-resena{margin:18px 0 0;padding:14px 16px;border-radius:var(--r-med);background:var(--papel-2);font-size:15px;line-height:1.45}
+.v-resena footer{margin-top:6px;font-size:13.5px;color:var(--tinta-2)}
+.v-pie{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--linea)}
+.v-pie .boton{min-height:50px;justify-content:center;white-space:nowrap}
+.v-pie .boton:last-child{flex:1}
+/* «Buscar en esta zona»: sale al mover el plano */
+.buscar-aqui{position:absolute;left:50%;top:14px;z-index:4;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border:0;border-radius:var(--r-pil);background:var(--placa);color:var(--placa-t);font-size:15px;font-weight:650;white-space:nowrap;box-shadow:var(--sombra-alta);cursor:pointer}
+.buscar-aqui[hidden],.pegado:has(dialog.vista[open]) .buscar-aqui{display:none}
+.pegado:has(dialog.vista[open]) #mapa{visibility:hidden}
+@media (min-width:861px) and (max-width:1180px){.buscar-aqui{top:64px}}
+.buscar-aqui svg{width:18px;height:18px}
+@media (max-width:860px){
+  :root dialog.vista{position:fixed;inset:auto 0 0 0;z-index:auto;max-width:640px;height:min(92dvh,860px);margin:0 auto;border-radius:var(--r-gran) var(--r-gran) 0 0;animation:none}
+  :root dialog.vista[open]{animation:vistaSube .34s var(--sal)}
+  @keyframes vistaSube{from{transform:translateY(60px);opacity:0}}
+}
+@media (max-width:400px){.v-cuerpo{padding-inline:14px}.v-semana,.v-dia{gap:5px}.v-h{font-size:13.5px}.v-cab{grid-template-columns:64px minmax(0,1fr) auto;gap:12px}.v-cab .cara{width:64px;height:64px;font-size:22px}.v-cab h2{font-size:20px}}
+@media (prefers-reduced-motion:reduce){:root dialog.vista[open]{animation:none}}
+
 /* ---------- Tableta y móvil ---------- */
 .ver-plano,.pin-ficha{display:none}
-@media (max-width:1000px){
-  .asigs{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--lado,18px));padding-inline:var(--lado,18px);scroll-padding:0 var(--lado,18px)}
-  .asigs::-webkit-scrollbar{display:none}
-  .asigs button{flex:0 0 96px}
-}
 @media (max-width:860px){
   .zona-busqueda{grid-template-columns:minmax(0,1fr)}
   .pasts{overflow-x:auto;scrollbar-width:none}
   .pasts::-webkit-scrollbar{display:none}
-  .pegado{position:static;display:none}
+  .pegado{position:relative;top:0;display:none}
+  #mapa .online-nube{display:none}
   /* Lista o plano, con un botón que flota. En el plano, al pulsar un profe sale su tarjeta abajo */
   .ver-plano{display:inline-flex;align-items:center;gap:8px;position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;min-height:46px;padding:0 20px;border:0;border-radius:var(--r-pil);background:var(--placa);color:var(--placa-t);font-size:15px;font-weight:650;box-shadow:var(--sombra-alta);cursor:pointer}
   .ver-plano svg{width:19px;height:19px}
@@ -239,17 +296,17 @@ main{overflow-x:clip}
 @media (min-width:861px) and (max-width:1080px){.pf-horas .pf-h:nth-of-type(3){display:none}}
 @media (max-width:640px){
   .zona-caja{padding-top:14px!important}
-  .caja-busca{grid-template-columns:minmax(0,1fr) auto}
-  .cb-que{padding-left:14px;gap:10px}
-  .cb-que input{height:54px;font-size:16px}
-  .cb-ir{grid-column:2;grid-row:1;width:44px;min-height:44px;padding:0;margin-right:5px;justify-content:center}
-  .cb-ir span{display:none}
-  .cb-ir svg{display:block}
-  .cb-donde{grid-column:1/-1;max-width:none;height:50px;padding:0 14px;border-left:0;border-top:1px solid var(--linea)}
-  .cb-donde .fl{margin-left:auto;margin-right:12px}
-  .asigs{margin-top:10px;gap:7px}
-  .asigs button{flex-basis:88px;min-height:74px;font-size:13px;gap:5px}
-  .asigs svg{width:25px;height:25px}
+  .donde-lista{height:38vh}
+  .barra-busca{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .campo{min-height:60px;padding:0 12px;gap:10px}
+  .campo svg{width:21px;height:21px}
+  .campo small{font-size:12.5px}
+  .campo b{font-size:15.5px}
+  .campo:nth-child(3)::before{display:none}
+  .campo:nth-child(n+3)::after{content:"";position:absolute;top:0;left:12px;right:12px;height:1px;background:var(--linea)}
+  .campo+.campo::before{top:12px;bottom:12px}
+  .v-barra{padding:18px 8px 6px}
+  .past.arriba{max-width:190px}
   .barra-past{margin-top:2px}
   .past{padding:0 14px;font-size:14.5px}
   .zona-busqueda{padding-top:6px!important}
@@ -264,29 +321,24 @@ main{overflow-x:clip}
   .pf-horas{gap:6px;margin-top:12px}
   .pf-h{flex:1 1 0;padding-inline:4px}
   .pf-horas .boton{flex:1.35 1 0;padding-inline:8px}
-  .donde-lista{height:38vh}
   .dlg-comparar .dlg-cuerpo{padding:22px 0 18px}
   .dlg-comparar h2{padding-left:18px;padding-right:56px}
   .tabla-comparar-caja{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .tabla-comparar tbody th{position:sticky;left:0;background:var(--hoja);z-index:1}
   .tabla-comparar th,.tabla-comparar td{padding:10px 12px}
 }
-@media (max-width:359px){.pf-horas .pf-h:nth-of-type(3){display:none}}
+@media (max-width:359px){.campo>svg{display:none}.campo b{font-size:15px}.pf-horas .pf-h:nth-of-type(3){display:none}}
 </style>
 </head>
 <body>
 <main>
-  <section class="envoltura zona-caja" aria-label="Qué buscas y dónde">
-    <form class="caja-busca" id="fIA" role="search">
-      <label class="cb-que">
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-        <input id="textoIA" type="search" autocomplete="off" enterkeyhint="search" placeholder="Mates, 3º ESO, Laura…" aria-label="Qué necesitas: asignatura, curso, barrio o nombre del profe" role="combobox" aria-expanded="false" aria-controls="sugiere" aria-autocomplete="list">
-      </label>
-      <button class="cb-donde" type="button" data-panel="donde" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span id="dondeBtn">Dónde</span><i class="fl" aria-hidden="true"></i></button>
-      <button class="boton cb-ir" aria-label="Buscar"><span>Buscar</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      <ul class="sugiere" id="sugiere" role="listbox" aria-label="Sugerencias" hidden></ul>
-    </form>
-    <div class="asigs" id="asigs" role="group" aria-label="Asignaturas (puedes elegir varias)"></div>
+  <section class="envoltura zona-caja" aria-label="Qué buscas">
+    <div class="barra-busca" id="campos">
+      <button class="campo" type="button" data-panel="que" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span><small>Asignatura</small><b>Todas</b></span><i class="fl" aria-hidden="true"></i></button>
+      <button class="campo" type="button" data-panel="curso" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5 2.5 9.5 12 14l9.5-4.5z"/><path d="M6.5 11.6V16c1.6 1.4 3.4 2 5.5 2s3.9-.6 5.5-2v-4.4"/></svg><span><small>Curso</small><b>Todos</b></span><i class="fl" aria-hidden="true"></i></button>
+      <button class="campo" type="button" data-panel="donde" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span><small>Dónde</small><b>Madrid</b></span><i class="fl" aria-hidden="true"></i></button>
+      <button class="campo" type="button" data-panel="cuando" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span><small>Cuándo</small><b>Cualquier día</b></span><i class="fl" aria-hidden="true"></i></button>
+    </div>
   </section>
 
   <section class="barra-past" id="barraPast" aria-label="Filtros"><div class="envoltura pasts" id="pasts"></div></section>
@@ -299,12 +351,13 @@ main{overflow-x:clip}
       </div>
       <div class="lista" id="lista"><div class="hueso"></div><div class="hueso"></div><div class="hueso"></div></div>
     </div>
-    <div class="pegado"><div id="mapa"></div></div>
+    <div class="pegado" id="pegado"><div id="mapa"></div><button class="buscar-aqui" type="button" id="buscarAqui" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Buscar en esta zona</button></div>
   </section>
   <button class="ver-plano" type="button" id="verPlano"></button>
   <div class="pin-ficha" id="pinFicha"></div>
 </main>
 <dialog class="panel-f" id="panelF" aria-labelledby="panelTit"><button class="dlg-cerrar" type="button" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button><div class="dlg-cuerpo" id="panelCuerpo"></div></dialog>
+<dialog class="vista" id="vista" aria-labelledby="vistaTit"></dialog>
 <dialog id="dlgComparar" class="dlg-comparar" aria-labelledby="tituloComparar"><button class="dlg-cerrar" type="button" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button><div class="dlg-cuerpo" id="cuerpoComparar"></div></dialog>
 
 <script src="assets/datos.js"></script>
@@ -326,15 +379,15 @@ D.listo.then(() => {
   const f = {
     texto: '', asigs: lista('asig').filter(a => D.asig(a)).slice(0, MAX_ASIG), // con varias, salen los profes que las dan todas
     nivel: D.NIVELES.includes(P('nivel')) ? P('nivel') : '',
-    zona: D.zona(P('zona')) ? P('zona') : '', ciudad: '',
+    zona: D.zona(P('zona')) ? P('zona') : '', ciudad: '', ids: null, // ids: los profes que se ven en el plano al pulsar «Buscar en esta zona»
     modo: ['online', 'presencial'].includes(P('modo')) ? P('modo') : '',
-    dias: lista('dias').map(d => d.toUpperCase()).filter(d => IA.DIA_TXT[d]),
+    dias: lista('dias').map(d => d.toUpperCase()).filter(d => 'LMXJVS'.includes(d) && d.length === 1), horas: lista('horas').filter(h => 'mtn'.includes(h) && h.length === 1),
     precio: +P('precio') >= 10 && +P('precio') < TOPE ? +P('precio') : TOPE,
     grupos: P('grupos') === '1', promo: P('promo') === '1', favs: P('favs') === '1',
     orden: ['nota', 'precio', 'clases'].includes(P('orden')) ? P('orden') : 'cerca'
   };
   f.ciudad = f.zona ? D.zona(f.zona).ciudad : D.ciudad(P('ciudad')) ? P('ciudad') : U.miCiudad();
-  const VACIO = { texto: '', asigs: [], nivel: '', zona: '', modo: '', dias: [], precio: TOPE, grupos: false, promo: false, favs: false };
+  const VACIO = { texto: '', asigs: [], nivel: '', zona: '', ids: null, modo: '', dias: [], horas: [], precio: TOPE, grupos: false, promo: false, favs: false };
   const puesto = k => Array.isArray(VACIO[k]) ? f[k].length > 0 : f[k] !== VACIO[k];
   // El curso del perfil se pone solo al entrar (se quita en «Curso»)
   const perfil = U.cursoPerfil();
@@ -343,15 +396,16 @@ D.listo.then(() => {
   // Desde dónde se mide «Más cerca»: la zona elegida; si no, su ubicación o su zona (si son de esta ciudad) o el centro
   const desde = () => { if (f.zona) return f.zona; const u = U.miUbicacion(); if (u && U.ciudadDeRef(u) === f.ciudad) return u; const z = U.miZona(); return z && D.zona(z).ciudad === f.ciudad ? z : D.ciudad(f.ciudad); };
   const lejos = p => p.zona && D.zona(p.zona) && D.zona(p.zona).ciudad !== f.ciudad;
-  const libreEl = (p, d) => !p.completo && (p.libre || []).some(h => h[0] === d);
+  const franja = h => h < 15 ? 'm' : h < 20 ? 't' : 'n';
+  const cuadra = h => (!f.dias.length || f.dias.includes(h[0])) && (!f.horas.length || f.horas.includes(franja(+h.slice(1)))); // h: 'L17'
 
-  const cumple = p => {
+  const cumpleTodo = p => {
     if (f.asigs.some(a => !p.asig.includes(a))) return false;
     if (f.nivel && !p.niveles.includes(f.nivel)) return false;
     if (f.precio < TOPE && p.precio > f.precio) return false;
     if (f.modo === 'presencial' && p.modo === 'online') return false;
     if (f.modo === 'online' && p.modo === 'presencial') return false;
-    if (f.dias.length && !f.dias.some(d => libreEl(p, d))) return false;
+    if ((f.dias.length || f.horas.length) && (p.completo || !(p.libre || []).some(cuadra))) return false;
     if (f.grupos && !p.grupos) return false;
     if (f.promo && !['gratis', 'descuento'].includes(D.primera(p).tipo)) return false;
     if (f.favs && !U.favs().includes(p.id)) return false;
@@ -359,87 +413,80 @@ D.listo.then(() => {
       const t = normal([p.nombre, p.estudios, p.corta, p.bio, p.asig.map(a => D.asig(a).nombre).join(' ')].join(' '));
       if (!normal(f.texto).split(/\s+/).every(w => t.includes(w))) return false;
     }
+    if (f.ids) return true; // en el plano manda lo que se ve, no la distancia
     // En persona: que no esté demasiado lejos (≈ 9 km) si se ha elegido barrio, ni en otra ciudad
     if (f.zona && p.zona && f.modo !== 'online' && D.distancia(f.zona, p.zona) > 120 && (p.modo === 'presencial' || f.modo === 'presencial')) return false;
     if (lejos(p) && (p.modo === 'presencial' || f.modo === 'presencial')) return false;
     return true;
   };
+  const cumple = p => (!f.ids || f.ids.includes(p.id)) && cumpleTodo(p);
   // Cuántos saldrían cambiando algo, sin cambiarlo: es el número que sale en cada opción
   const cuantos = cambio => { const a = {}; for (const k in cambio) { a[k] = f[k]; f[k] = cambio[k]; } const n = D.PROFES.filter(cumple).length; Object.assign(f, a); return n; };
 
-  // ---------- Asignaturas ----------
+  // ---------- Asignaturas (en su desplegable) ----------
   const CORTA = { eco: 'Economía' };
-  $('#asigs').innerHTML = D.ASIG.map(a => `<button type="button" data-asig="${a.id}" aria-pressed="false" style="--c:${esc(a.c)}">${U.iconoAsig(a.id)}<span>${esc(CORTA[a.id] || a.nombre)}</span></button>`).join('');
-  let asigAntes = null;
-  function pintarAsigs() {
-    const caja = $('#asigs');
-    caja.querySelectorAll('[data-asig]').forEach(b => {
-      const id = b.dataset.asig, si = f.asigs.includes(id), n = cuantos({ asigs: si ? f.asigs : [...f.asigs, id] });
-      b.classList.toggle('cero', !n); b.setAttribute('aria-pressed', si);
-      b.setAttribute('aria-label', `${D.asig(id).nombre}: ${profes(n)}${!si && f.asigs.length ? ' que también la dan' : ''}`); b.title = profes(n);
-    });
-    // Donde la fila se desliza, la última elegida queda a la vista
-    const ult = f.asigs[f.asigs.length - 1] || '', b = ult && caja.querySelector(`[data-asig="${ult}"]`);
-    if (b && ult !== asigAntes && caja.scrollWidth > caja.clientWidth) caja.scrollTo({ left: b.offsetLeft - caja.offsetLeft - (caja.clientWidth - b.offsetWidth) / 2, behavior: quieto || asigAntes == null ? 'auto' : 'smooth' });
-    asigAntes = ult;
-  }
-  $('#asigs').onclick = e => {
-    const b = e.target.closest('[data-asig]'); if (!b) return; const id = b.dataset.asig;
-    if (!f.asigs.includes(id) && f.asigs.length >= MAX_ASIG) return U.tostada(`Puedes elegir hasta ${MAX_ASIG} asignaturas: quita una para añadir otra`);
-    f.asigs = f.asigs.includes(id) ? f.asigs.filter(a => a !== id) : [...f.asigs, id]; pintar();
-  };
+  const asigsHtml = () => D.ASIG.map(a => { const si = f.asigs.includes(a.id), n = cuantos({ asigs: si ? f.asigs : [...f.asigs, a.id] });
+    return `<button type="button" data-asig="${a.id}" class="${n ? '' : 'cero'}" aria-pressed="${si}" aria-label="${esc(a.nombre)}: ${profes(n)}${!si && f.asigs.length ? ' que también la dan' : ''}" style="--c:${esc(a.c)}">${U.iconoAsig(a.id)}<span>${esc(CORTA[a.id] || a.nombre)}</span><small>${n}</small></button>`; }).join('');
 
-  // ---------- Los botones de filtro: cada uno dice lo que hay puesto ----------
+  // ---------- Los desplegables y los filtros: cada uno dice lo que hay puesto ----------
   const DIA = { L: 'Lun', M: 'Mar', X: 'Mié', J: 'Jue', V: 'Vie', S: 'Sáb' }, ORDEN = { cerca: 'Más cerca', nota: 'Mejor nota', precio: 'Más barato', clases: 'Más clases dadas' };
-  const FL = '<i class="fl" aria-hidden="true"></i>';
-  let antesTxt = null;
+  const HORA = { m: ['Mañana', 'hasta las 15 h'], t: ['Tarde', '15 a 20 h'], n: ['Noche', 'desde las 20 h'] };
+  const FL = '<i class="fl" aria-hidden="true"></i>', LUPA = '<svg class="lupa" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>';
+  const cuandoTxt = () => [f.dias.map(d => DIA[d]).join(', '), f.horas.map(h => HORA[h][0].toLowerCase()).join(' o ')].filter(Boolean).join(' · ');
+  let precioAntes = null;
   function pintarBotones() {
-    const c = D.ciudad(f.ciudad).nombre, nMas = f.grupos + f.promo, nFavs = U.favs().filter(id => D.profe(id)).length;
-    $('#dondeBtn').textContent = f.modo === 'online' ? 'Online' : (f.zona ? D.lugar(f.zona) : c) + (f.modo === 'presencial' ? ', en persona' : f.zona ? '' : ' y online');
+    const c = D.ciudad(f.ciudad).nombre, nFavs = U.favs().filter(id => D.profe(id)).length;
+    const que = f.texto ? `«${f.texto}»` : f.asigs.length ? D.asig(f.asigs[0]).nombre + (f.asigs.length > 1 ? ` +${f.asigs.length - 1}` : '') : '';
+    const campos = { que: [que || 'Todas', !!que], curso: [f.nivel || 'Todos', !!f.nivel], donde: [f.ids ? 'Zona del mapa' : f.zona ? D.lugar(f.zona) : c, !!(f.zona || f.ids)], cuando: [cuandoTxt() || 'Cualquier día', !!cuandoTxt()] };
+    for (const k in campos) { const b = $(`#campos [data-panel="${k}"]`); b.querySelector('b').textContent = campos[k][0]; b.classList.toggle('puesto', campos[k][1]); }
     $('#ordenTxt').textContent = ORDEN[f.orden];
-    const l = [
-      ['curso', f.nivel || 'Curso', !!f.nivel],
-      ['dias', f.dias.length ? f.dias.map(d => DIA[d]).join(', ') : 'Días', f.dias.length > 0],
-      ['precio', f.precio < TOPE ? `Hasta ${f.precio} €` : 'Precio', f.precio < TOPE],
-      ['mas', nMas === 2 ? 'Más · 2' : f.promo ? '1ª clase rebajada' : f.grupos ? 'Hace grupos' : 'Más', nMas > 0]];
-    const foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.panel : '', izq = $('#pasts').scrollLeft;
-    $('#pasts').innerHTML = l.map(([k, t, si]) => `<button type="button" class="past${si ? ' puesto' : ''}${antesTxt && si && antesTxt[k] !== t ? ' nueva' : ''}" data-panel="${k}" aria-haspopup="dialog">${esc(t)}${FL}</button>`).join('')
-      + (nFavs || f.favs ? `<button type="button" class="past${f.favs ? ' puesto' : ''}" data-favs aria-pressed="${f.favs}" aria-label="Solo mis guardados (${nFavs})">${U.icoCorazon(f.favs)} Guardados</button>` : '')
+    // Los de sí o no se ponen y se quitan con un toque; en gris, los que dejarían la lista vacía
+    const toque = (k, t, si, cambio) => { const n = si ? 1 : cuantos(cambio); return `<button type="button" class="past${si ? ' puesto' : n ? '' : ' cero'}" data-toque="${k}" aria-pressed="${si}">${t}</button>`; };
+    const act = document.activeElement, foco = act && act.closest && act.closest('#pasts') ? (act.dataset.panel ? `[data-panel="${act.dataset.panel}"]` : act.dataset.toque ? `[data-toque="${act.dataset.toque}"]` : '') : '', izq = $('#pasts').scrollLeft;
+    const precio = f.precio < TOPE ? `Hasta ${f.precio} €` : 'Precio', resumen = ([que, f.nivel, f.zona && D.zona(f.zona).nombre].filter(Boolean).slice(0, 2).join(" · ") || c);
+    $('#pasts').innerHTML = `<button type="button" class="past arriba" data-arriba aria-label="Cambiar la búsqueda: ${esc(resumen)}">${LUPA}<span>${esc(resumen)}</span></button>`
+      + toque('presencial', 'En persona', f.modo === 'presencial', { modo: 'presencial' }) + toque('online', 'Online', f.modo === 'online', { modo: 'online' })
+      + `<button type="button" class="past${f.precio < TOPE ? ' puesto' : ''}${precioAntes && f.precio < TOPE && precio !== precioAntes ? ' nueva' : ''}" data-panel="precio" aria-haspopup="dialog">${precio}${FL}</button>`
+      + toque('promo', 'Primera clase rebajada', f.promo, { promo: true }) + toque('grupos', 'En grupo', f.grupos, { grupos: true })
+      + (nFavs || f.favs ? `<button type="button" class="past${f.favs ? ' puesto' : ''}" data-toque="favs" aria-pressed="${f.favs}" aria-label="Solo mis guardados (${nFavs})">${U.icoCorazon(f.favs)} Guardados</button>` : '')
       + (Object.keys(VACIO).some(k => puesto(k)) ? '<button type="button" class="past quitar" data-quitar-todo>Quitar todo</button>' : '');
-    antesTxt = Object.fromEntries(l.map(([k, t]) => [k, t]));
+    precioAntes = precio;
     $('#pasts').scrollLeft = izq;
-    if (foco) { const b = $(`#pasts [data-panel="${foco}"]`); if (b) b.focus({ preventScroll: true }); }
+    if (foco) { const b = $('#pasts ' + foco); if (b) b.focus({ preventScroll: true }); }
   }
-  const quitarTodo = () => { Object.assign(f, VACIO, { asigs: [], dias: [] }); $('#textoIA').value = ''; pintar(true); };
+  const quitarTodo = () => { Object.assign(f, VACIO, { asigs: [], dias: [], horas: [] }); pintar(true); };
 
   // ---------- El panel de cada botón ----------
   const dlg = $('#panelF'), cuerpo = $('#panelCuerpo');
   let panel = '', ancla = null;
   const fila = (k, v, si, txt, n, sub) => `<button type="button" data-${k}="${esc(v)}" aria-pressed="${si}"${n === 0 && !si ? ' disabled' : ''}><span>${esc(txt)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${n == null ? '' : `<small>${n}</small>`}</button>`;
-  const pie = quitar => `<div class="pf-pie">${quitar ? '<button type="button" class="pf-quita" data-quita-esto>Quitar</button>' : ''}<button type="button" class="boton" data-ver>${(n => n ? `Ver ${profes(n)}` : 'Ningún profe así')(cuantos({}))}</button></div>`;
+  const pie = () => `<div class="pf-pie">${PANEL[panel].claves.some(puesto) ? '<button type="button" class="pf-quita" data-quita-esto>Quitar</button>' : ''}<button type="button" class="boton" data-ver>${(n => n ? `Ver ${profes(n)}` : 'Ningún profe así')(cuantos({}))}</button></div>`;
+  const PIE = '<div id="pieVivo"></div>';
   const PANEL = {
+    que: { tit: '¿Qué necesitas?', claves: ['asigs', 'texto'], html: () => `<div class="donde-busca" style="margin-top:0">${U.icono('buscar')}<input id="textoIA" type="search" autocomplete="off" enterkeyhint="search" placeholder="Mates 3º ESO, PAU, Laura…" aria-label="Escribe una asignatura, un curso, un tema o el nombre de un profe" role="combobox" aria-expanded="false" aria-controls="sugiere" aria-autocomplete="list" value="${esc(f.texto)}"></div>
+        <ul class="sugiere" id="sugiere" role="listbox" aria-label="Sugerencias" hidden></ul>
+        <div id="queAsigs"><div class="asigs" role="group" aria-label="Asignaturas (puedes elegir varias)">${asigsHtml()}</div>${PIE}</div>` },
     curso: { tit: 'Curso', claves: ['nivel'], html: () => `<div class="ops">${fila('nivel', '', !f.nivel, 'Todos los cursos', cuantos({ nivel: '' }))}${D.NIVELES.map(n => fila('nivel', n, f.nivel === n, n, cuantos({ nivel: n }))).join('')}</div>` },
-    dias: { tit: '¿Qué días os vienen bien?', claves: ['dias'], html: () => `<div class="dias-f">${Object.keys(DIA).map(d => { const n = cuantos({ dias: [d] }); return `<button type="button" data-dia="${d}" aria-pressed="${f.dias.includes(d)}" aria-label="${IA.DIA_TXT[d]}: ${profes(n)} con hueco">${DIA[d]}<small>${n}</small></button>`; }).join('')}</div>${pie(f.dias.length)}` },
+    cuando: { tit: '¿Cuándo os viene bien?', claves: ['dias', 'horas'], html: () => {
+      const uno = (k, v, t, sub, si, n) => `<button type="button" data-${k}="${v}" aria-pressed="${si}" aria-label="${sub}: ${profes(n)} con hueco">${t}<small>${k === 'dia' ? n : sub.split(', ')[1]}</small></button>`;
+      return `<div class="dias-f" role="group" aria-label="Días">${Object.keys(DIA).map(d => uno('dia', d, DIA[d], IA.DIA_TXT[d], f.dias.includes(d), cuantos({ dias: [d] }))).join('')}</div>
+        <h3>A qué hora</h3><div class="dias-f tres" role="group" aria-label="A qué hora">${Object.entries(HORA).map(([h, [t, s]]) => uno('hora', h, t, t + ', ' + s, f.horas.includes(h), cuantos({ horas: [h] }))).join('')}</div>${PIE}`; } },
     precio: { tit: 'Precio por hora', claves: ['precio'], html: () => {
-      const todos = f.precio; f.precio = TOPE; const ps = D.PROFES.filter(cumple).map(p => Math.min(TOPE, Math.max(10, p.precio))); f.precio = todos;
+      const todos = f.precio; f.precio = TOPE; const ps = D.PROFES.filter(p => cumple(p)).map(p => Math.min(TOPE, Math.max(10, p.precio))); f.precio = todos;
       const n = Array.from({ length: TOPE - 9 }, (_, i) => ps.filter(x => x === i + 10).length), max = Math.max(1, ...n);
       return `<p class="pr-txt" id="precioTxt"></p><div class="pr-barras" aria-hidden="true">${n.map((x, i) => `<i data-e="${i + 10}" style="height:${x ? 14 + x / max * 86 : 3}%"></i>`).join('')}</div>
-        <input type="range" id="precio" min="10" max="${TOPE}" value="${f.precio}" aria-label="Precio máximo por hora"><p class="pr-pie"><span>10 €</span><span>${TOPE} € o más</span></p><div id="pieVivo">${pie(f.precio < TOPE)}</div>`; }, al: pintarPrecio },
-    mas: { tit: 'Más', claves: ['promo', 'grupos'], html: () => `<div class="mas-f">
-        <label class="interruptor"><span>Primera clase gratis o rebajada</span><input type="checkbox" data-mas="promo"${f.promo ? ' checked' : ''}></label>
-        <label class="interruptor"><span>Hace grupos de estudio</span><input type="checkbox" data-mas="grupos"${f.grupos ? ' checked' : ''}></label></div>${pie(f.promo || f.grupos)}` },
+        <input type="range" id="precio" min="10" max="${TOPE}" value="${f.precio}" aria-label="Precio máximo por hora"><p class="pr-pie"><span>10 €</span><span>${TOPE} € o más</span></p>${PIE}`; }, al: pintarPrecio },
     orden: { tit: 'Ordenar', claves: [], html: () => `<div class="ops">${Object.entries(ORDEN).map(([k, t]) => fila('orden', k, f.orden === k, t)).join('')}</div>` },
-    donde: { tit: '¿Dónde?', claves: ['zona', 'modo'], html: () => `<div class="selector" role="group" aria-label="Clase">${[['', 'Todas'], ['presencial', 'En persona'], ['online', 'Online']].map(([m, t]) => `<button type="button" data-m="${m}" aria-pressed="${f.modo === m}">${t}</button>`).join('')}</div>
-        <div class="donde-busca">${U.icono('buscar')}<input type="search" id="dondeTxt" autocomplete="off" placeholder="Barrio, municipio o ciudad" aria-label="Escribe tu barrio, municipio o ciudad"></div>
+    donde: { tit: '¿Dónde?', claves: ['zona'], html: () => `<div class="donde-busca" style="margin-top:0">${U.icono('buscar')}<input type="search" id="dondeTxt" autocomplete="off" placeholder="Barrio, municipio o ciudad" aria-label="Escribe tu barrio, municipio o ciudad"></div>
         <button type="button" class="donde-aqui" data-aqui title="La ubicación no sale de este navegador">${U.icono('pin')}<span>Usar mi ubicación</span></button>
         <div class="ops donde-lista" id="dondeLista"></div>`, al: () => listaDonde('') }
   };
+  const pintarPie = () => { const v = panel && $('#pieVivo'); if (v) v.innerHTML = pie(); };
   function pintarPrecio() {
     $('#precioTxt').textContent = f.precio >= TOPE ? 'Cualquier precio' : `Hasta ${f.precio} €`;
     $('#precio').style.setProperty('--p', (f.precio - 10) / (TOPE - 10) * 100 + '%');
     $('#precio').setAttribute('aria-valuetext', $('#precioTxt').textContent);
     cuerpo.querySelectorAll('.pr-barras i').forEach(i => i.classList.toggle('si', +i.dataset.e <= f.precio));
-    $('#pieVivo').innerHTML = pie(f.precio < TOPE);
   }
   // Barrios de la ciudad y, debajo, las demás ciudades; al escribir, los de toda España
   function listaDonde(q) {
@@ -458,7 +505,7 @@ D.listo.then(() => {
     if (!n) { const a = $('#dondeLista [aria-pressed="true"]'); if (a) $('#dondeLista').scrollTop = Math.max(0, a.offsetTop - $('#dondeLista').offsetTop - 90); } else $('#dondeLista').scrollTop = 0;
   }
   const ponerSitio = (zona, ciudad) => {
-    f.zona = zona; f.ciudad = zona ? D.zona(zona).ciudad : ciudad;
+    f.zona = zona; f.ciudad = zona ? D.zona(zona).ciudad : ciudad; f.ids = null;
     if (zona) U.recordarZona(zona); else { const mia = U.miZona(); U.recordarZona(mia && D.zona(mia).ciudad === ciudad ? undefined : '', ciudad); }
   };
   function colocar() {
@@ -467,14 +514,15 @@ D.listo.then(() => {
     dlg.style.left = Math.max(12, Math.min(panel === 'orden' ? r.right - w : r.left, document.documentElement.clientWidth - w - 12)) + 'px';
     dlg.style.top = Math.max(12, Math.min(r.bottom + 8, innerHeight - dlg.offsetHeight - 12)) + 'px';
   }
-  const rellenar = () => { cuerpo.innerHTML = `<div class="pf-cab"><h2 id="panelTit" tabindex="-1" autofocus>${PANEL[panel].tit}</h2></div>${PANEL[panel].html()}`; if (PANEL[panel].al) PANEL[panel].al(); };
+  const rellenar = () => { dlg.dataset.p = panel; cuerpo.innerHTML = `<div class="pf-cab"><h2 id="panelTit" tabindex="-1" autofocus>${PANEL[panel].tit}</h2></div>${PANEL[panel].html()}`; if (PANEL[panel].al) PANEL[panel].al(); pintarPie(); };
+  const marcarCampo = () => document.querySelectorAll('#campos .campo').forEach(b => b.setAttribute('aria-expanded', b.dataset.panel === panel));
   function abrirPanel(k, b) {
     panel = k; rellenar(); if (!dlg.open) dlg.showModal();
-    ancla = b; colocar();
-    if (k === 'donde' && innerWidth > 640) $('#dondeTxt').focus();
+    ancla = b; colocar(); marcarCampo(); if (k === 'donde') listaDonde('');
+    if (innerWidth > 640 && (k === 'donde' || k === 'que')) { const i = $(k === 'donde' ? '#dondeTxt' : '#textoIA'); i.focus(); i.select(); }
   }
-  dlg.addEventListener('close', () => { panel = ''; const b = ancla && (ancla.isConnected ? ancla : $(`[data-panel="${ancla.dataset.panel}"]`)); ancla = null; if (b) b.focus({ preventScroll: true }); });
-  // Pulsar fuera lo cierra; si se pulsa otro botón de filtro, se abre ese directamente
+  dlg.addEventListener('close', () => { if (dlg.open) return; panel = ''; ops = []; marcarCampo(); const b = ancla && (ancla.isConnected ? ancla : $(`[data-panel="${ancla.dataset.panel}"]`)); ancla = null; if (b && !vista.open) b.focus({ preventScroll: true }); });
+  // Pulsar fuera lo cierra; si se pulsa otro desplegable, se abre ese directamente
   dlg.addEventListener('click', e => {
     if (e.target !== dlg) return; const r = dlg.getBoundingClientRect();
     if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
@@ -486,18 +534,28 @@ D.listo.then(() => {
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-panel]'); if (b) return abrirPanel(b.dataset.panel, b);
     if (e.target.closest('[data-quitar-todo]')) return quitarTodo();
-    if (e.target.closest('[data-favs]')) { f.favs = !f.favs; pintar(); }
+    if (e.target.closest('[data-arriba]')) return scrollTo({ top: 0, behavior: quieto ? 'auto' : 'smooth' });
+    const t = e.target.closest('[data-toque]'); if (!t) return; const k = t.dataset.toque;
+    if (k === 'presencial' || k === 'online') f.modo = f.modo === k ? '' : k; else f[k] = !f[k];
+    pintar();
   });
   cuerpo.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if ('ver' in d) return dlg.close();
     if ('quitaEsto' in d) { PANEL[panel].claves.forEach(k => { f[k] = Array.isArray(VACIO[k]) ? [] : VACIO[k]; }); pintar(); return dlg.close(); }
+    if ('asig' in d) {
+      const id = d.asig; if (!f.asigs.includes(id) && f.asigs.length >= MAX_ASIG) return U.tostada(`Puedes elegir hasta ${MAX_ASIG} asignaturas: quita una para añadir otra`);
+      f.texto = ''; f.asigs = f.asigs.includes(id) ? f.asigs.filter(a => a !== id) : [...f.asigs, id]; pintar();
+      cuerpo.querySelector('.asigs').innerHTML = asigsHtml(); return cuerpo.querySelector(`[data-asig="${id}"]`).focus({ preventScroll: true });
+    }
     if ('nivel' in d) { f.nivel = d.nivel; pintar(); return dlg.close(); }
     if ('orden' in d) { f.orden = d.orden; pintar(); return dlg.close(); }
     if ('zona' in d) { ponerSitio(d.zona); if (f.modo === 'online') f.modo = ''; pintar(true); return dlg.close(); }
     if ('ciudad' in d) { ponerSitio('', d.ciudad); pintar(true); return dlg.close(); }
-    if ('dia' in d) { f.dias = Object.keys(DIA).filter(x => (x === d.dia) !== f.dias.includes(x)); rellenar(); cuerpo.querySelector(`[data-dia="${d.dia}"]`).focus(); return pintar(); }
-    if ('m' in d) { f.modo = d.m; cuerpo.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); listaDonde($('#dondeTxt').value); return pintar(); }
+    if ('dia' in d || 'hora' in d) {
+      const k = 'dia' in d ? 'dias' : 'horas', v = d.dia || d.hora; f[k] = Object.keys(k === 'dias' ? DIA : HORA).filter(x => (x === v) !== f[k].includes(x));
+      pintar(); rellenar(); return cuerpo.querySelector(k === 'dias' ? `[data-dia="${v}"]` : `[data-hora="${v}"]`).focus();
+    }
     if ('aqui' in d) {
       const t = b.querySelector('span'); b.disabled = true; t.textContent = 'Buscando dónde estás…';
       try {
@@ -511,12 +569,21 @@ D.listo.then(() => {
   cuerpo.addEventListener('input', e => {
     if (e.target.id === 'precio') { f.precio = +e.target.value; pintarPrecio(); pintar(); }
     if (e.target.id === 'dondeTxt') listaDonde(e.target.value);
-    if (e.target.dataset.mas) { const k = e.target.dataset.mas; f[k] = e.target.checked; pintar(); cuerpo.querySelector('.pf-pie').outerHTML = pie(f.promo || f.grupos); }
+    if (e.target.id === 'textoIA') { if (e.target.value.trim()) sugerir(e.target.value); else { cerrarSug(); if (f.texto) { f.texto = ''; pintar(); cuerpo.querySelector('.asigs').innerHTML = asigsHtml(); } } reanclar(); }
   });
-  cuerpo.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'dondeTxt') { e.preventDefault(); const b = $('#dondeLista button'); if (b && e.target.value.trim()) b.click(); } });
+  cuerpo.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.id === 'dondeTxt') { e.preventDefault(); const b = $('#dondeLista button'); if (b && e.target.value.trim()) b.click(); }
+    if (e.target.id !== 'textoIA') return;
+    if (e.key === 'Enter') { e.preventDefault(); const t = e.target.value.trim(); if (activa >= 0) elegirSug(ops[activa]); else if (t) buscar(t); else dlg.close(); }
+    if (e.key === 'Escape' && ops.length) { e.preventDefault(); e.target.value = f.texto; cerrarSug(); }
+    if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || !ops.length) return;
+    e.preventDefault(); activa = (activa + (e.key === 'ArrowDown' ? 1 : activa < 0 ? 0 : -1) + ops.length) % ops.length;
+    [...$('#sugiere').children].forEach((li, i) => { li.classList.toggle('activo', i === activa); li.setAttribute('aria-selected', i === activa); if (i === activa) li.scrollIntoView({ block: 'nearest' }); });
+    e.target.setAttribute('aria-activedescendant', 'sg' + activa);
+  });
+  cuerpo.addEventListener('click', e => { const li = e.target.closest('#sugiere [data-i]'); if (li) elegirSug(ops[+li.dataset.i]); });
 
   // ---------- Escribir lo que se busca: sugerencias al momento ----------
-  const inp = $('#textoIA'), sug = $('#sugiere');
   let ops = [], activa = -1;
   // Lo que se entiende de la frase, como cambios en los filtros («mates 3º ESO en Chamberí por menos de 20»)
   function entender(txt) {
@@ -527,11 +594,12 @@ D.listo.then(() => {
     if (n.zona && D.zona(n.zona)) { c.zona = n.zona; c.ciudad = D.zona(n.zona).ciudad; t.push(D.lugar(n.zona)); }
     if (n.precioMax && n.precioMax < TOPE) { c.precio = Math.max(10, n.precioMax); t.push(`hasta ${c.precio} €`); }
     if (n.modo) { c.modo = n.modo; t.push(n.modo === 'online' ? 'online' : 'en persona'); }
-    if (n.dias && n.dias.length) { c.dias = Object.keys(DIA).filter(d => n.dias.includes(d)); t.push(c.dias.map(d => DIA[d]).join(', ')); }
+    if (n.dias && n.dias.length) { c.dias = Object.keys(DIA).filter(d => n.dias.includes(d)); if (c.dias.length) t.push(c.dias.map(d => DIA[d]).join(', ')); }
+    if (n.franja) { c.horas = [n.franja[0]]; if (HORA[c.horas[0]]) t.push(HORA[c.horas[0]][0].toLowerCase()); else delete c.horas; }
     if (n.grupo) { c.grupos = true; t.push('en grupo'); }
     return { cambio: c, t };
   }
-  const aplicar = c => { Object.assign(f, { texto: '' }, c); if (c.zona) U.recordarZona(c.zona); inp.value = f.texto; cerrarSug(); inp.blur(); pintar('zona' in c || 'ciudad' in c); };
+  const aplicar = c => { Object.assign(f, { texto: '' }, c); if ('zona' in c || 'ciudad' in c) f.ids = null; if (c.zona) U.recordarZona(c.zona); if (dlg.open) dlg.close(); pintar('zona' in c || 'ciudad' in c); };
   function buscar(txt) {
     const { cambio, t } = entender(txt);
     // Si no son filtros (un nombre, un tema, «PAU»…), se busca ese texto en los perfiles
@@ -548,33 +616,22 @@ D.listo.then(() => {
     const as = D.ASIG.filter(a => empieza(a.nombre) || (t.length === 1 && cambio.asigs && cambio.asigs.includes(a.id)));
     as.forEach(a => l.push({ ico: `<svg style="color:${esc(a.c)}"${U.iconoAsig(a.id).slice(4)}`, t: a.nombre, n: cuantos({ texto: '', asigs: [a.id] }), c: { asigs: [a.id] } }));
     D.NIVELES.filter(x => empieza(x) || (t.length === 1 && cambio.nivel === x)).forEach(x => l.push({ ico: U.icono('clases'), t: x, n: cuantos({ texto: '', nivel: x }), c: { nivel: x } }));
-    D.PROFES.filter(p => empieza(p.nombre)).slice(0, 4).forEach(p => l.push({ ico: U.cara(p), t: p.nombre, sub: p.asig.map(a => D.asig(a).nombre).join(', '), n: null, der: p.precio + ' €', ir: 'profe.html?id=' + p.id, crudo: true }));
+    D.PROFES.filter(p => empieza(p.nombre)).slice(0, 4).forEach(p => l.push({ ico: U.cara(p), t: p.nombre, sub: p.asig.map(a => D.asig(a).nombre).join(', '), n: null, der: p.precio + ' €', ir: p.id, crudo: true }));
     const zs = D.CIUDADES.flatMap(c => [{ ...c, esCiudad: true }, ...D.zonasDe(c.id)]).filter(z => empieza(z.nombre)).sort((a, b) => (b.ciudad === f.ciudad) - (a.ciudad === f.ciudad) || !!b.esCiudad - !!a.esCiudad);
     zs.slice(0, 4).forEach(z => { const c = z.esCiudad ? { zona: '', ciudad: z.id } : { zona: z.id, ciudad: z.ciudad }; l.push({ ico: U.icono('pin'), t: z.nombre, sub: z.esCiudad ? 'Ciudad' : D.ciudad(z.ciudad).nombre, n: cuantos({ texto: '', ...c }), c }); });
     if (!l.length) l.push({ ico: U.icono('buscar'), t: `Buscar «${q.trim()}»`, sub: 'En nombres, temas y presentaciones', n: cuantos({ texto: q.trim() }), c: { texto: q.trim() } });
     ops = l.slice(0, 9); activa = -1;
-    sug.innerHTML = ops.map((o, i) => `<li role="option" id="sg${i}" data-i="${i}" aria-selected="false">${o.ico}<span class="sg-t">${o.crudo ? o.t : esc(o.t)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span><span class="sg-n">${o.der || profes(o.n)}</span></li>`).join('');
-    sug.hidden = false; inp.setAttribute('aria-expanded', 'true'); inp.removeAttribute('aria-activedescendant');
+    const s = $('#sugiere'), i = $('#textoIA'); s.innerHTML = ops.map((o, n) => `<li role="option" id="sg${n}" data-i="${n}" aria-selected="false">${o.ico}<span class="sg-t">${o.crudo ? o.t : esc(o.t)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span><span class="sg-n">${o.der || profes(o.n)}</span></li>`).join('');
+    s.hidden = false; $('#queAsigs').hidden = true; i.setAttribute('aria-expanded', 'true'); i.removeAttribute('aria-activedescendant');
   }
-  function cerrarSug() { sug.hidden = true; ops = []; activa = -1; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); }
-  const elegirSug = o => { if (o.ir) location.href = o.ir; else aplicar(o.c); };
-  inp.addEventListener('input', () => { if (!inp.value.trim()) { cerrarSug(); if (f.texto) { f.texto = ''; pintar(); } } else sugerir(inp.value); });
-  inp.addEventListener('focus', () => { if (inp.value.trim()) sugerir(inp.value); });
-  inp.addEventListener('blur', () => setTimeout(cerrarSug, 120));
-  inp.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !sug.hidden) { e.preventDefault(); return cerrarSug(); }
-    if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || !ops.length) return;
-    e.preventDefault(); activa = (activa + (e.key === 'ArrowDown' ? 1 : activa < 0 ? 0 : -1) + ops.length) % ops.length;
-    [...sug.children].forEach((li, i) => { li.classList.toggle('activo', i === activa); li.setAttribute('aria-selected', i === activa); if (i === activa) li.scrollIntoView({ block: 'nearest' }); });
-    inp.setAttribute('aria-activedescendant', 'sg' + activa);
-  });
-  sug.addEventListener('mousedown', e => e.preventDefault());
-  sug.addEventListener('click', e => { const li = e.target.closest('[data-i]'); if (li) elegirSug(ops[+li.dataset.i]); });
-  $('#fIA').onsubmit = e => { e.preventDefault(); if (activa >= 0) return elegirSug(ops[activa]); const t = inp.value.trim(); if (t) buscar(t); else $('#zonaBusqueda').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' }); };
+  function cerrarSug() { ops = []; activa = -1; const s = $('#sugiere'), i = $('#textoIA'); if (!s) return; s.hidden = true; $('#queAsigs').hidden = false; i.setAttribute('aria-expanded', 'false'); i.removeAttribute('aria-activedescendant'); }
+  const elegirSug = o => { if (o.ir) { dlg.close(); abrirVista(o.ir); } else aplicar(o.c); };
 
   // ---------- Plano ----------
+  let ahora = []; // los profes que salen, en su orden
   const mapa = crearMapa($('#mapa'), {
-    id: 'b', elegirZona: true, botonesZoom: true, ciudad: f.ciudad, ampliar: () => !esMovil(), onFondo: () => verFicha(null),
+    id: 'b', elegirZona: true, botonesZoom: true, ciudad: f.ciudad, ampliar: () => false, onFondo: () => verFicha(null),
+    onMover: () => { $('#buscarAqui').hidden = false; },
     onZona: id => { ponerSitio(id); verFicha(null); pintar(true); },
     onHover: id => document.querySelectorAll('#lista .pf').forEach(t => t.classList.toggle('foco', t.dataset.id === id)),
     onPin: id => {
@@ -589,10 +646,14 @@ D.listo.then(() => {
   }
   $('#pinFicha').addEventListener('click', e => { if (e.target.closest('.pin-cierra')) verFicha(null); });
   function ponerVista(plano) {
-    document.body.classList.toggle('ver-mapa', plano); verFicha(null);
-    $('#verPlano').innerHTML = plano ? '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Lista'
+    document.body.classList.toggle('ver-mapa', plano); verFicha(null); pintarVerPlano();
+  }
+  // En el plano dice cuántos hay en la lista: así se nota que «Buscar en esta zona» ha buscado
+  function pintarVerPlano() {
+    $('#verPlano').innerHTML = document.body.classList.contains('ver-mapa') ? '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Lista · ' + ahora.length
       : '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Mapa';
   }
+  $('#buscarAqui').onclick = () => { verFicha(null); f.ids = mapa.dentro(); f.zona = ''; pintar(); };
   $('#verPlano').onclick = () => {
     ponerVista(!document.body.classList.contains('ver-mapa')); if (document.body.classList.contains('ver-mapa') && f.zona) mapa.encuadrar(f.zona, true);
     scrollTo({ top: Math.max(0, $('#zonaBusqueda').getBoundingClientRect().top + scrollY - $('.cab').offsetHeight - $('#barraPast').offsetHeight), behavior: 'auto' });
@@ -606,19 +667,90 @@ D.listo.then(() => {
   const semana = p => semanas[U.husoDe(p)] || (semanas[U.husoDe(p)] = U.semanaHuecos({ zona: p.zona, libre: D.DIAS.flatMap(d => Array.from({ length: 16 }, (_, i) => d + (i + 7))) }, inicio));
   function proximas(p) {
     if (p.completo) return [];
-    const suyas = new Set(p.libre || []), l = semana(p).filter(d => !f.dias.length || f.dias.includes(d.letra)).map(d => d.horas.filter(h => h.libre && suyas.has(d.letra + h.h)).map(h => ({ d, h }))).filter(x => x.length);
+    const suyas = new Set(p.libre || []), l = semana(p).map(d => d.horas.filter(h => h.libre && suyas.has(d.letra + h.h) && cuadra(d.letra + h.h)).map(h => ({ d, h }))).filter(x => x.length);
     // Una hora de cada día (así se ve cuándo puede); si no llegan a tres, más horas de esos días
     return [...l.map(x => x[0]), ...l.flatMap(x => x.slice(1))].slice(0, 3).sort((a, b) => a.h.fecha - b.h.fecha);
   }
+  // ---------- Vista rápida: el profe y sus horas, sin salir de la lista ----------
+  const vista = $('#vista'), FLECHA = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  let vId = '', vHora = null;
+  const enlaceDe = p => `profe.html?id=${p.id}${f.asigs.length ? '&asig=' + f.asigs.join(',') : ''}`;
+  function pintarVista(entera) {
+    const p = D.profe(vId); if (!p) return;
+    const i = ahora.findIndex(x => x.id === vId), nom = p.nombre.split(' ')[0], fav = U.favs().includes(p.id), z = p.zona && D.zona(p.zona);
+    document.querySelectorAll('#lista .pf').forEach(t => t.classList.toggle('abierta', t.dataset.id === vId));
+    const barra = `<div class="v-barra"><button type="button" data-ir="-1" aria-label="Profe anterior"${i > 0 ? '' : ' disabled'}>${FLECHA('m14.5 6-6 6 6 6')}</button><button type="button" data-ir="1" aria-label="Profe siguiente"${i >= 0 && i < ahora.length - 1 ? '' : ' disabled'}>${FLECHA('m9.5 6 6 6-6 6')}</button>
+      <span>${i >= 0 ? `${i + 1} de ${ahora.length}` : ''}</span><button class="pf-fav" type="button" aria-label="Guardar a ${nom}" data-fav="${p.id}" aria-pressed="${fav}">${U.icoCorazon(fav)}</button><button type="button" data-cerrar aria-label="Cerrar">${FLECHA('M6 6l12 12M18 6 6 18')}</button></div>`;
+    const tuya = vHora ? `<a class="boton" href="${enlaceDe(p)}" data-id="${p.id}" data-h="${vHora.h}" data-f="${vHora.f}">Reservar ${vHora.t}</a>` : `<a class="boton" href="${enlaceDe(p)}">Ver perfil completo</a>`;
+    const pieV = `<div class="v-pie"><a class="boton sec" href="panel.html?chat=${p.id}">Escribir</a>${tuya}</div>`;
+    if (!entera) { vista.querySelector('.v-barra').outerHTML = barra; vista.querySelector('.v-pie').outerHTML = pieV; return; }
+    const suyas = new Set(p.completo ? [] : p.libre || []), dias = semana(p).map(d => ({ d, l: d.horas.filter(h => h.libre && suyas.has(d.letra + h.h)) })), pr = D.primera(p), huso = U.avisoHuso(p);
+    const semanaTxt = dias.some(x => x.l.length) ? `<div class="v-semana">${dias.map(({ d, l }) => `<div class="v-dia"><p>${d.nombre}<b>${d.num}</b></p>${l.map(h => { const k = d.letra + h.h; return `<button type="button" class="v-h" data-hueco="${k}" data-fe="${+h.fecha}" data-t="${d.nombre} ${d.num}, ${h.h}:00" aria-pressed="${!!vHora && vHora.h === k}" aria-label="${d.nombre} ${d.num} a las ${h.h}:00">${h.h}:00</button>`; }).join('') || '<i aria-label="Sin huecos">–</i>'}</div>`).join('')}</div>`
+      : `<p class="suave">Sin huecos esta semana. Escríbele y acordáis el día.</p>`;
+    const r = (p.resenas || []).map(x => Array.isArray(x) ? { autor: x[0], estrellas: x[1], texto: x[2] } : x).find(x => x.texto);
+    vista.innerHTML = `${barra}<div class="v-cuerpo">
+      <div class="v-cab">${U.cara(p)}<div><h2 id="vistaTit" tabindex="-1" autofocus>${p.nombre}</h2><p class="suave">${p.estudios}</p>
+        <p class="pf-linea">${p.nota && p.nResenas ? `<span><span class="estrellas" aria-hidden="true">★</span> <b>${U.coma(p.nota)}</b> <span class="suave">(${p.nResenas})</span></span>` : '<b>Nuevo</b>'}${p.clases ? `<span class="suave">${p.clases} clases dadas</span>` : ''}</p></div>
+        <p class="pf-precio">${p.precio} €<small>la hora</small></p></div>
+      <ul class="pf-datos">${p.asig.map(a => D.asig(a)).filter(Boolean).map(a => `<li style="--c:${a.c}">${U.iconoAsig(a.id)}${esc(a.nombre)}</li>`).join('')}<li class="menos">${(p.niveles || []).join(', ')}</li><li class="menos">${U.icono(z ? 'pin' : 'portatil')}${z ? `${D.lugar(p.zona, f.ciudad)} · ${U.modoTxt(p.modo).toLowerCase()}` : 'Online'}</li></ul>
+      ${pr.tipo === 'gratis' || pr.tipo === 'descuento' ? `<p class="pf-promo">${U.icono('regalo')}${pr.tipo === 'gratis' ? 'Primera clase gratis' : `Primera clase, ${pr.pct} % menos`}</p>` : ''}
+      ${p.corta || p.bio ? `<p class="v-corta">${p.corta || p.bio}</p>` : ''}
+      <a class="v-mas" href="${enlaceDe(p)}">Todo sobre ${nom}</a>
+      <h3>Elige una hora${LANZA.puedeReservar() ? (huso ? `<small>${huso}</small>` : '') : `<small>Reservas desde el ${esc(LANZA.anticipadoCorto)}</small>`}</h3>${semanaTxt}
+      ${r ? `<blockquote class="v-resena"><p>«${r.texto}»</p><footer>${r.autor}${r.estrellas ? ` · ${r.estrellas} de 5` : ''}</footer></blockquote>` : ''}
+    </div>${pieV}`;
+  }
+  // En el ordenador ocupa el sitio del plano (la lista sigue viva al lado); en el móvil sube desde abajo.
+  // Con entrada en el historial: «atrás» la cierra, y al volver de la ficha completa sigue abierta
+  function abrirVista(id, sinHistorial) {
+    if (!D.profe(id)) return; const abierta = vista.open, foco = document.activeElement; vId = id; vHora = null; pintarVista(true);
+    if (!abierta) { if (esMovil()) { document.body.append(vista); vista.showModal(); } else { $('#pegado').append(vista); vista.show(); if (foco && foco.closest && foco.closest('#lista')) foco.focus({ preventScroll: true }); } }
+    medirVista();
+    if (!sinHistorial) history[abierta ? 'replaceState' : 'pushState']({ vista: id }, '', location.href);
+  }
+  // En el ordenador, que el botón de abajo se vea siempre: no baja de la pantalla aunque el plano sí
+  function medirVista() { const b = $('.barra-app'); if (vista.open && !esMovil()) vista.style.height = Math.min($('#pegado').offsetHeight, Math.max(320, innerHeight - (b ? b.offsetHeight : 0) - $('#pegado').getBoundingClientRect().top - 16)) + 'px'; else vista.style.height = ''; }
+  addEventListener('scroll', medirVista, { passive: true }); addEventListener('resize', medirVista);
+  const cerrarVista = () => { if (vista.open) vista.close(); };
+  vista.addEventListener('close', () => {
+    if (vista.open) return; const id = vId; vId = ''; vHora = null; document.querySelectorAll('#lista .pf.abierta').forEach(t => t.classList.remove('abierta'));
+    if (history.state && history.state.vista) history.back(); // al volver, «popstate» deja la dirección al día
+    const a = $(`#lista .pf[data-id="${id}"] .enlace-tarjeta`); if (a && !dlg.open) a.focus({ preventScroll: true });
+  });
+  addEventListener('popstate', e => { const id = e.state && e.state.vista; if (id) abrirVista(id, true); else { cerrarVista(); ponerDireccion(); } });
+  vista.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (e.target === vista && esMovil()) return cerrarVista(); if (!b) return;
+    if ('cerrar' in b.dataset) return cerrarVista();
+    if (b.dataset.ir) return irA(+b.dataset.ir);
+    if (b.dataset.hueco) {
+      vHora = vHora && vHora.h === b.dataset.hueco ? null : { h: b.dataset.hueco, f: +b.dataset.fe, t: b.dataset.t };
+      vista.querySelectorAll('.v-h').forEach(x => x.setAttribute('aria-pressed', !!vHora && x.dataset.hueco === vHora.h)); pintarVista();
+    }
+  });
+  function irA(n) {
+    const o = ahora[ahora.findIndex(x => x.id === vId) + n]; if (!o) return; abrirVista(o.id);
+    const t = $(`#lista .pf[data-id="${o.id}"]`); if (t && !esMovil()) t.scrollIntoView({ block: 'nearest', behavior: quieto ? 'auto' : 'smooth' });
+  }
+  document.addEventListener('keydown', e => {
+    if (!vista.open || dlg.open || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.key === 'Escape' && !esMovil()) cerrarVista();
+    if (e.key === 'ArrowLeft') irA(-1); if (e.key === 'ArrowRight') irA(1);
+  });
+  // Pulsar una tarjeta abre la vista rápida (con Ctrl o el botón central, la ficha en otra pestaña, como cualquier enlace)
+  addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('.pf a.enlace-tarjeta, .pf a.boton'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault(); e.stopPropagation(); abrirVista(a.closest('.pf').dataset.id);
+  }, true);
+  let anchoMovil = esMovil(); addEventListener('resize', () => { if (anchoMovil !== esMovil()) { anchoMovil = esMovil(); cerrarVista(); } });
   const diaMes = (d, tz) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'numeric', timeZone: tz });
   function tarjeta(p) {
     const z = p.zona ? D.zona(p.zona) : null, fuera = z && z.ciudad !== f.ciudad, ref = U.refKm(f.zona), km = z && !fuera && ref ? U.kmDeTi(ref, p.zona) : '';
     const donde = !z ? 'Online' : fuera ? `Online, desde ${D.ciudad(z.ciudad).nombre}` : `${D.lugar(p.zona, f.ciudad)}${km ? ' · ' + km : ''} · ${U.modoTxt(p.modo).toLowerCase()}`;
-    const enlace = `profe.html?id=${p.id}${f.asigs.length ? '&asig=' + f.asigs.join(',') : ''}`, nom = p.nombre.split(' ')[0], fav = U.favs().includes(p.id), pr = D.primera(p), tz = U.husoDe(p);
+    const enlace = enlaceDe(p), nom = p.nombre.split(' ')[0], fav = U.favs().includes(p.id), pr = D.primera(p), tz = U.husoDe(p);
     const rapido = p.responde && (p.respondeMin != null ? p.respondeMin < 120 : /^(1 h|menos de una hora|una o dos horas)$/.test(p.responde));
     const hoy = diaMes(new Date(), tz), man = diaMes(new Date(Date.now() + 864e5), tz);
     const horas = proximas(p).map(({ d, h }) => { const x = diaMes(h.fecha, tz), dia = x === hoy ? 'hoy' : x === man ? 'mañana' : `${d.nombre} ${d.num}`;
-      return `<a class="pf-h" href="${enlace}" data-h="${d.letra + h.h}" data-f="${+h.fecha}" aria-label="${dia} a las ${h.h}:00 con ${nom}"><small>${dia}</small><b>${h.h}:00</b></a>`; }).join('');
+      return `<a class="pf-h" href="${enlace}" data-id="${p.id}" data-h="${d.letra + h.h}" data-f="${+h.fecha}" aria-label="${dia} a las ${h.h}:00 con ${nom}"><small>${dia}</small><b>${h.h}:00</b></a>`; }).join('');
     return `<article class="hoja tarjeta-profe compacta pf" data-id="${p.id}">
       <span class="tp-foto">${U.cara(p)}</span>
       <div class="tp-cuerpo">
@@ -631,19 +763,19 @@ D.listo.then(() => {
       <ul class="pf-datos">${p.asig.map(a => D.asig(a)).filter(Boolean).map(a => `<li style="--c:${a.c}">${U.iconoAsig(a.id)}${esc(a.nombre)}</li>`).join('')}
         ${p.niveles && p.niveles.length ? `<li class="menos">${p.niveles.join(', ')}</li>` : ''}<li class="menos">${U.icono(z && !fuera ? 'pin' : 'portatil')}${donde}</li></ul>
       ${pr.tipo === 'gratis' || pr.tipo === 'descuento' ? `<p class="pf-promo">${U.icono('regalo')}${pr.tipo === 'gratis' ? 'Primera clase gratis' : `Primera clase, ${pr.pct} % menos`}</p>` : ''}
-      <div class="pf-horas">${horas || (p.completo ? '<span class="sin">Sin huecos ahora</span>' : '')}<a class="boton" href="${enlace}" aria-label="Ver el perfil de ${nom}">Ver perfil</a></div>
+      <div class="pf-horas">${horas || (p.completo ? '<span class="sin">Sin huecos ahora</span>' : '')}<a class="boton" href="${enlace}" aria-label="Ver a ${nom} y sus horarios">Ver profe</a></div>
     </article>`;
   }
   // Pulsar una hora: se apunta y la ficha se abre con ella ya elegida
   document.addEventListener('click', e => {
-    const h = e.target.closest('.pf-h'); if (!h) return;
-    try { localStorage.setItem('huecoPrevio', JSON.stringify({ id: h.closest('.pf').dataset.id, hueco: h.dataset.h, f: +h.dataset.f, de: 'buscar' })); } catch (x) {}
+    const h = e.target.closest('a[data-h][data-f]'); if (!h) return;
+    try { localStorage.setItem('huecoPrevio', JSON.stringify({ id: h.dataset.id, hueco: h.dataset.h, f: +h.dataset.f, de: 'buscar' })); } catch (x) {}
   }, true);
 
   // Título: cuántos, de qué y dónde
   function ponerTitulo(n) {
     const c = D.ciudad(f.ciudad).nombre, de = f.asigs.length ? ' de ' + juntar(f.asigs.map(a => D.asig(a).nombre)) : '';
-    $('#titulo').innerHTML = `<span class="num-res">${n}</span> ${esc((n === 1 ? 'profe' : 'profes') + de + (f.modo === 'online' ? ' online' : f.zona ? ' cerca de ' + D.lugar(f.zona) : f.modo === 'presencial' ? ' en persona en ' + c : ' en ' + c + ' y online'))}`;
+    $('#titulo').innerHTML = `<span class="num-res">${n}</span> ${esc((n === 1 ? 'profe' : 'profes') + de + (f.ids ? ' en esta zona del mapa' : f.modo === 'online' ? ' online' : f.zona ? ' cerca de ' + D.lugar(f.zona) : f.modo === 'presencial' ? ' en persona en ' + c : ' en ' + c + ' y online'))}`;
   }
 
   // Buscadores (Google…): título, descripción y enlace canónico según la asignatura y el sitio. Sin resultados, que no lo indexen.
@@ -671,7 +803,7 @@ D.listo.then(() => {
   }
 
   const NOMBRE = { texto: () => `«${f.texto}»`, asigs: () => juntar(f.asigs.map(a => D.asig(a).nombre)), nivel: () => f.nivel, zona: () => 'Cerca de ' + D.zona(f.zona).nombre, modo: () => f.modo === 'online' ? 'Online' : 'En persona',
-    dias: () => f.dias.map(d => DIA[d]).join(', '), precio: () => `Hasta ${f.precio} €`, grupos: () => 'Hace grupos', promo: () => '1ª clase rebajada', favs: () => 'Solo guardados' };
+    dias: () => f.dias.map(d => DIA[d]).join(', '), horas: () => f.horas.map(h => HORA[h][0]).join(' o '), ids: () => 'Zona del mapa', precio: () => `Hasta ${f.precio} €`, grupos: () => 'Hace grupos', promo: () => '1ª clase rebajada', favs: () => 'Solo guardados' };
   // Sin resultados: qué filtro quitar para que salga alguien, y cuántos saldrían
   function nadie() {
     // Con varias asignaturas, primero quitar solo una
@@ -681,17 +813,16 @@ D.listo.then(() => {
       <div class="quitar-uno">${l.map(([k, n]) => `<button type="button" data-sin="${k}">Sin «${esc((NOMBRE[k] ? NOMBRE[k]() : D.asig(k.slice(5)).nombre).replace(/[«»]/g, ''))}»<span>${profes(n)}</span></button>`).join('') || '<button type="button" data-quitar-todo>Quitar todos los filtros</button>'}</div>
       <button class="boton sec" type="button" data-apuntarme data-asig="${f.asigs[0] || ''}" data-zona="${f.zona}" data-origen="buscar · sin resultados">Avisadme cuando haya</button></div>`;
   }
-  $('#lista').addEventListener('click', e => { const b = e.target.closest('[data-sin]'); if (!b) return; const k = b.dataset.sin; if (k.startsWith('asig:')) { f.asigs = f.asigs.filter(a => a !== k.slice(5)); return pintar(); } f[k] = Array.isArray(VACIO[k]) ? [] : VACIO[k]; if (k === 'texto') inp.value = ''; pintar(k === 'zona'); });
+  $('#lista').addEventListener('click', e => { const b = e.target.closest('[data-sin]'); if (!b) return; const k = b.dataset.sin; if (k.startsWith('asig:')) { f.asigs = f.asigs.filter(a => a !== k.slice(5)); return pintar(); } f[k] = Array.isArray(VACIO[k]) ? [] : VACIO[k]; pintar(k === 'zona'); });
 
-  let ahora = [];
   function pintar(moverMapa) {
     const res = ahora = D.PROFES.filter(cumple), r = desde(), d = p => p.zona ? D.distancia(r, p.zona) : 60;
     res.sort(({
       cerca: (a, b) => d(a) - d(b) || b.nota - a.nota, // los de solo online, como si estuvieran a ~4,5 km
       nota: (a, b) => b.nota - a.nota || b.clases - a.clases, precio: (a, b) => a.precio - b.precio, clases: (a, b) => b.clases - a.clases })[f.orden]);
-    mapa.filtrar(cumple); mapa.ciudad(f.ciudad); mapa.zona(f.zona || null); if (moverMapa) f.zona ? mapa.encuadrar(f.zona) : mapa.zoom(null);
+    mapa.filtrar(cumpleTodo); mapa.ciudad(f.ciudad); mapa.zona(f.zona || null); $('#buscarAqui').hidden = true; if (moverMapa) f.zona ? mapa.encuadrar(f.zona) : mapa.zoom(null);
     if (document.body.classList.contains('con-ficha')) verFicha(null);
-    ponerTitulo(res.length); pintarAsigs(); pintarBotones(); seo(res.length); medirBusqueda(res.length);
+    ponerTitulo(res.length); pintarBotones(); pintarPie(); pintarVerPlano(); seo(res.length); medirBusqueda(res.length);
     $('#abrirComparar').hidden = !(f.favs && res.length > 1);
     // Dónde estaba cada tarjeta, para deslizarla a su sitio nuevo
     const antes = {}; document.querySelectorAll('#lista .pf').forEach(t => { antes[t.dataset.id] = t.getBoundingClientRect().top; });
@@ -699,19 +830,22 @@ D.listo.then(() => {
     const avisar = o => `<button class="enlace-lz" type="button" data-apuntarme data-origen="buscar · ${o}">Avisadme</button>`;
     $('#lista').innerHTML = (D.ejemplo ? `<p class="hoja aviso-ej" style="margin:0"><b>Profes de ejemplo.</b> Los de verdad, antes del ${esc(LANZA.fechaCorta)}. ${avisar('ejemplo')}</p>` : '')
       + (res.length ? res.map(tarjeta).join('') + (!D.ejemplo && !LANZA.abierto() ? `<p class="hoja fin-lista"><b>Abrimos el ${esc(LANZA.fechaCorta)}</b>${avisar('prelanzamiento')}</p>` : '') : nadie());
+    if (vista.open) { if (res.some(p => p.id === vId)) pintarVista(); else cerrarVista(); }
     let nuevas = 0;
     if (!quieto) document.querySelectorAll('#lista .pf').forEach(t => {
       const y0 = antes[t.dataset.id];
       if (y0 == null) { t.classList.add('entra'); t.style.setProperty('--d', Math.min(nuevas++, 8) * 35 + 'ms'); }
       else { const dy = y0 - t.getBoundingClientRect().top; if (Math.abs(dy) > 2 && Math.abs(dy) < innerHeight * 1.5) t.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' }); }
     });
+    ponerDireccion(); reanclar();
+  }
+  function ponerDireccion() {
     // Todo en la dirección: al volver de un perfil o al compartir el enlace, sale igual
     const qs = new URLSearchParams(); if (f.asigs.length) qs.set('asig', f.asigs.join(',')); if (f.zona) qs.set('zona', f.zona); else qs.set('ciudad', f.ciudad); if (f.modo) qs.set('modo', f.modo);
     if (f.nivel) qs.set('nivel', f.nivel); else if (perfil && perfil.nivel) qs.set('nivel', 'todos'); // si ha quitado el curso de su perfil, que no vuelva a salir
-    if (f.precio < TOPE) qs.set('precio', f.precio); if (f.orden !== 'cerca') qs.set('orden', f.orden); if (f.dias.length) qs.set('dias', f.dias.join(','));
+    if (f.precio < TOPE) qs.set('precio', f.precio); if (f.orden !== 'cerca') qs.set('orden', f.orden); if (f.dias.length) qs.set('dias', f.dias.join(',')); if (f.horas.length) qs.set('horas', f.horas.join(','));
     if (f.promo) qs.set('promo', '1'); if (f.grupos) qs.set('grupos', '1'); if (f.favs) qs.set('favs', '1'); if (f.texto) qs.set('q', f.texto);
-    history.replaceState(null, '', 'buscar.html?' + qs);
-    reanclar();
+    history.replaceState(history.state, '', 'buscar.html?' + qs);
   }
   // Al pasar por una tarjeta, su precio se resalta en el plano
   $('#lista').addEventListener('mouseover', e => { const t = e.target.closest('.pf'); mapa.foco(t ? t.dataset.id : null); });
@@ -759,7 +893,8 @@ D.listo.then(() => {
   const q = P('q');
   // Al volver de una ficha ya vienen los demás filtros en la dirección: «q» es solo el texto que se buscaba
   if (q && ![...new URLSearchParams(location.search).keys()].some(k => !['q', 'demo', 'probar', 'app'].includes(k))) buscar(q);
-  else { if (q) { f.texto = q; inp.value = q; } pintar(!!f.zona); }
+  else { if (q) f.texto = q; pintar(!!f.zona); }
+  if (history.state && history.state.vista) abrirVista(history.state.vista, true); // al volver de la ficha completa
   // Si ya dio permiso de ubicación otra vez, se coge sola (sin volver a preguntar) para poner los km desde donde está
   if (!U.miUbicacion() && navigator.permissions && navigator.geolocation) navigator.permissions.query({ name: 'geolocation' })
     .then(s => { if (s.state === 'granted') return U.usarUbicacion().then(() => pintar()); }).catch(() => {});

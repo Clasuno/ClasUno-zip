@@ -75,7 +75,7 @@ const crearMapaYa = function (caja, op = {}) {
   const lienzo = caja.firstChild;
   const oscuro = () => getComputedStyle(document.documentElement).colorScheme === 'dark';
 
-  const mapa = L.map(lienzo, { zoomControl: !!op.botonesZoom, scrollWheelZoom: false, attributionControl: true, zoomSnap: 1 });
+  const mapa = L.map(lienzo, { zoomControl: !!op.botonesZoom, scrollWheelZoom: false, attributionControl: true, zoomSnap: 1, inertiaMaxSpeed: 1500 });
   // Teselas de Esri (gris claro / gris oscuro) con sus nombres de calles y barrios encima.
   // Con el tema oscuro, el estilo de arriba las oscurece un poco más para que el plano sea casi negro, como la web.
   const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
@@ -192,6 +192,7 @@ const crearMapaYa = function (caja, op = {}) {
   }
   function zoom(id, factor, sinAnimar) {
     if (oculto()) { pendiente = [id, factor, true]; return; }
+    solo = Date.now() + 3000;
     if (!id) return sinAnimar ? mapa.fitBounds(limites, { padding: [20, 20] }) : mapa.flyToBounds(limites, { padding: [20, 20], duration: .8 });
     const z = D.zona(id), nivel = factor && factor > 2.4 ? 14 : 13;
     if (sinAnimar) mapa.setView([z.lat, z.lng], nivel); else mapa.flyTo([z.lat, z.lng], nivel, { duration: .8 });
@@ -199,12 +200,17 @@ const crearMapaYa = function (caja, op = {}) {
   // Encuadra a los profes que salen ahora (los de esta ciudad) y, si hay zona elegida, también la zona
   function encuadrar(id, sinAnimar) {
     if (oculto()) { pendiente = [() => encuadrar(id, true)]; return; }
+    solo = Date.now() + 3000;
     const pts = Object.values(marcas).filter(({ p }) => visibles.has(p.id) && D.zona(p.zona).ciudad === ciudadAct).map(({ m }) => m.getLatLng());
     if (id) { const z = D.zona(id); pts.push(L.latLng(z.lat, z.lng)); }
     if (!pts.length) return zoom(null, 0, sinAnimar);
     const o = { padding: [46, 46], maxZoom: 14 };
     if (sinAnimar) mapa.fitBounds(L.latLngBounds(pts), { ...o, animate: false }); else mapa.flyToBounds(L.latLngBounds(pts), { ...o, duration: .8 });
   }
+  // op.onMover: aviso cuando la persona mueve o acerca el plano (no cuando se mueve solo al filtrar); dentro(): los profes que se ven en él
+  let solo = 0;
+  if (op.onMover) { mapa.on('dragend', () => op.onMover()); mapa.on('zoomend', () => { if (Date.now() > solo) op.onMover(); }); mapa.on('moveend', () => { if (solo) solo = Date.now() + 60; }); }
+  const dentro = () => { const b = mapa.getBounds(); return Object.values(marcas).filter(({ m }) => b.contains(m.getLatLng())).map(({ p }) => p.id); };
   // --- Ver en grande (pantalla completa) ---
   // Al pulsar el mapa (o el botón) se abre ocupando toda la pantalla; se cierra con ✕ o con Esc.
   const boton = document.createElement('button');
@@ -250,7 +256,7 @@ const crearMapaYa = function (caja, op = {}) {
     if (pendiente && !oculto()) { const p = pendiente; pendiente = null; typeof p[0] === 'function' ? p[0]() : zoom(...p); }
   }).observe(caja);
   filtrar(() => true);
-  return { filtrar, foco, zona, zoom, encuadrar, ciudad, contar: () => visibles.size, mapa, abrir, cerrar };
+  return { filtrar, foco, zona, zoom, encuadrar, dentro, ciudad, contar: () => visibles.size, mapa, abrir, cerrar };
 };
 
 // La librería del plano (Leaflet, unos 150 KB) se carga solo cuando un plano va a verse en pantalla,
@@ -277,7 +283,7 @@ window.crearMapa = function (caja, op = {}) {
   caja.classList.add('mapa-caja', 'mapa-cargando');
   const cola = [];
   let real = null;
-  const plano = { contar: () => real ? real.contar() : 0 };
+  const plano = { contar: () => real ? real.contar() : 0, dentro: () => real ? real.dentro() : [] };
   ['filtrar', 'foco', 'zona', 'zoom', 'encuadrar', 'ciudad', 'abrir', 'cerrar'].forEach(n => { plano[n] = (...a) => real ? real[n](...a) : cola.push([n, a]); });
   const arrancar = () => cargarLeaflet().then(() => {
     caja.classList.remove('mapa-cargando');

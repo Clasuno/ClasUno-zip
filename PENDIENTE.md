@@ -45,7 +45,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] Probar en un iPhone antiguo (iOS 15 o 16) el panel, los deberes y el chat de grupo: se han quitado las expresiones que esos iPhone no entendían, pero no se ha podido probar en un aparato de verdad.
 
 ### Buscador nuevo (25-dic-2026)
-- [x] Buscador rehecho: una caja (qué y dónde), asignaturas con icono, un botón por filtro y horas libres que se pulsan en cada tarjeta. Probado en local de 320 a 1440 px, con datos de ejemplo y con los profes de prueba. Detalle en `DISENO.md`. No necesita SQL.
+- [x] Buscador v9, como una aplicación: cuatro desplegables (asignatura, curso, dónde y cuándo), filtros a un toque, vista rápida del profe sin salir de la lista y mapa que busca donde se mueve. Probado en local de 320 a 1440 px, en claro y oscuro. Detalle en `DISENO.md`. No necesita SQL.
 - [ ] Verlo en un iPhone y un Android de verdad y en clasuno.com cuando se publique en Netlify.
 
 ### Estética nueva v7 (22-dic-2026)
