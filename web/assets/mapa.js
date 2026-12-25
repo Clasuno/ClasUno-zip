@@ -7,6 +7,7 @@
   if (document.getElementById('estilo-mapa')) return;
   const css = `
 .mapa-caja .leaflet-container{background:var(--papel-2);font-family:var(--f)}
+.mapa-caja path.leaflet-interactive:focus:not(:focus-visible){outline:none}
 .mapa-caja .leaflet-tile{transition:opacity .5s ease!important}
 /* En negro: el gris oscuro de Esri se apaga hasta casi negro y se le da un punto verde, como la web */
 :root[data-theme="dark"] .mapa-caja .leaflet-tile-pane{filter:brightness(.62) contrast(1.18) saturate(.6)}
@@ -204,9 +205,12 @@ const crearMapaYa = function (caja, op = {}) {
     const pts = Object.values(marcas).filter(({ p }) => visibles.has(p.id) && D.zona(p.zona).ciudad === ciudadAct).map(({ m }) => m.getLatLng());
     if (id) { const z = D.zona(id); pts.push(L.latLng(z.lat, z.lng)); }
     if (!pts.length) return zoom(null, 0, sinAnimar);
-    const o = { padding: [46, 46], maxZoom: 14 };
+    const o = { paddingTopLeft: [46, 46], paddingBottomRight: [46, 46], maxZoom: 14 };
+    if (op.abajo) o.paddingBottomRight = [46, 46 + op.abajo()];
     if (sinAnimar) mapa.fitBounds(L.latLngBounds(pts), { ...o, animate: false }); else mapa.flyToBounds(L.latLngBounds(pts), { ...o, duration: .8 });
   }
+  // Mueve el plano lo justo para que se vea a un profe (op.abajo: lo que tapan por abajo las tarjetas del móvil)
+  function ver(id) { const x = marcas[id]; if (x && !oculto()) mapa.panInside(x.m.getLatLng(), { paddingTopLeft: [60, 60], paddingBottomRight: [60, 60 + (op.abajo ? op.abajo() : 0)] }); }
   // op.onMover: aviso cuando la persona mueve o acerca el plano (no cuando se mueve solo al filtrar); dentro(): los profes que se ven en él
   let solo = 0;
   if (op.onMover) { mapa.on('dragend', () => op.onMover()); mapa.on('zoomend', () => { if (Date.now() > solo) op.onMover(); }); mapa.on('moveend', () => { if (solo) solo = Date.now() + 60; }); }
@@ -256,7 +260,7 @@ const crearMapaYa = function (caja, op = {}) {
     if (pendiente && !oculto()) { const p = pendiente; pendiente = null; typeof p[0] === 'function' ? p[0]() : zoom(...p); }
   }).observe(caja);
   filtrar(() => true);
-  return { filtrar, foco, zona, zoom, encuadrar, dentro, ciudad, contar: () => visibles.size, mapa, abrir, cerrar };
+  return { filtrar, foco, zona, zoom, encuadrar, ver, dentro, ciudad, contar: () => visibles.size, mapa, abrir, cerrar };
 };
 
 // La librería del plano (Leaflet, unos 150 KB) se carga solo cuando un plano va a verse en pantalla,
@@ -284,7 +288,7 @@ window.crearMapa = function (caja, op = {}) {
   const cola = [];
   let real = null;
   const plano = { contar: () => real ? real.contar() : 0, dentro: () => real ? real.dentro() : [] };
-  ['filtrar', 'foco', 'zona', 'zoom', 'encuadrar', 'ciudad', 'abrir', 'cerrar'].forEach(n => { plano[n] = (...a) => real ? real[n](...a) : cola.push([n, a]); });
+  ['filtrar', 'foco', 'zona', 'zoom', 'encuadrar', 'ver', 'ciudad', 'abrir', 'cerrar'].forEach(n => { plano[n] = (...a) => real ? real[n](...a) : cola.push([n, a]); });
   const arrancar = () => cargarLeaflet().then(() => {
     caja.classList.remove('mapa-cargando');
     real = crearMapaYa(caja, op); plano.mapa = real.mapa;

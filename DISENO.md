@@ -138,6 +138,13 @@ En el móvil, los 4 pasos y las funciones de la clase online van en fila y se pa
 - Fluidez (11-dic-2026): las animaciones que se repiten sin fin se pausan solas cuando no se ven; en pantallas táctiles no hay grano de fondo y el halo está quieto; en equipos modestos (o si hay tirones al hacer scroll) `movimiento.js` pone `html.ligero`: sin cristal difuminado y barras casi opacas. Una barra nueva que flote sobre el contenido con cristal difuminado necesita su línea en «FLUIDEZ» (final de `estilo.css`). Para probar el modo ligero: `document.documentElement.classList.add('ligero')`; para quitarlo de un aparato: `localStorage.removeItem('clasuno-ligero')`.
 
 ## Buscador y ficha del profe (v6)
+- **Buscador v10 (25-dic-2026), se suma al v9 de abajo:**
+  - **Paso a paso:** en el móvil, y desde el botón resumen de la barra pegada, `#panelF` lleva arriba los cuatro pasos (`.pasos-b`) con lo elegido, y abajo «Siguiente» y «Ver N profes». Elegir curso o sitio pasa solo al siguiente. El botón resumen ya no sube la página: abre los pasos ahí mismo.
+  - **Quitar de un toque:** cada campo elegido lleva su ✕ (`.campo-x[data-limpia]`).
+  - **Recientes:** las tres últimas búsquedas con asignatura o texto, en el panel Asignatura, con «Borrar». Solo en el navegador (`localStorage.busquedas`; dicho en `legal.html`, Cookies).
+  - **Casi encajan (`casiEncajan`):** con tres resultados o menos salen profes que fallan en una sola cosa, y se dice cuál («1 € más de lo que has puesto», «Ese día puede a otra hora»). Nunca se mezclan con los que sí cumplen.
+  - **Señales en la tarjeta:** «El precio más bajo» y «La mejor nota» (`destacados`) y «Visto» (mientras dura la pestaña). Número de profes en cada filtro y precios rápidos (hasta 15, 20 y 25 €).
+  - **Mapa del móvil:** tarjetas que se pasan con el dedo (`#tira`); la del centro marca su profe en el plano (`mapa.ver`) y al tocar un profe viene su tarjeta.
 - **Buscador v9 (25-dic-2026), manda sobre los dos puntos de abajo:** se usa como una aplicación, sin salir de la pantalla.
   1. **Barra de cuatro desplegables iguales (`.campo[data-panel]`):** Asignatura, Curso, Dónde y Cuándo; en el móvil, dos y dos. Cada uno enseña lo elegido y abre `#panelF` (debajo en el ordenador, desde abajo en el móvil). Los paneles están en `PANEL`, con cuántos profes salen en cada opción (`cuantos({…})`), y la lista cambia al momento.
      - Asignatura: se marcan hasta cuatro y arriba se puede escribir una frase, un tema o el nombre de un profe.
