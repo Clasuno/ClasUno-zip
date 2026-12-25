@@ -148,7 +148,12 @@ En el móvil, los 4 pasos y las funciones de la clase online van en fila y se pa
   - Las tarjetas (`tarjeta(p)`, `.pf`) siguen con tres horas libres, que van directas a la ficha. Sin resultados: qué filtro quitar y cuántos saldrían. Comparar: en «Guardados», con dos o más.
 - **Buscador:** los filtros puestos salen como píldoras encima de la lista y se quitan de uno en uno. **Comparar:** casilla en cada tarjeta, hasta 3 profes; una bandeja abajo (en el móvil lleva también el botón del plano) abre una tabla con sus datos de verdad: precio, primera clase, valoración, clases dadas, experiencia (si la ponen), asignaturas, cursos, modalidad, dónde, huecos, tiempo de respuesta, grupos y estudios. Se marca «mejor» solo en precio, nota y clases, y solo si hay diferencia. La elección se guarda mientras dura la pestaña.
 - **Más visual (dic-2026):** iconos de línea por asignatura en `ICO` de `comun.js` (`U.iconoAsig(id)`, claves `a-mat`, `a-ing`…; si una asignatura nueva no tiene, sale el birrete). Los usan la fila «asignaturas a un toque» del buscador y las píldoras de las tarjetas.
-- **Ficha:** índice de apartados debajo de las cifras (Sobre · Comprobado · Qué enseña · Dónde · Reseñas · Pedir clase). «Volver a la búsqueda» lleva a la misma búsqueda de antes. En el móvil, retrato pequeño al lado del nombre para que el precio y «Pedir clase» se vean sin bajar.
+- **Ficha v9 (25-dic-2026):** se usa igual que el buscador, con una sola tarjeta para reservar (`#pedir-clase`) en dos pasos.
+  1. **Elige una hora (`#paso1`):** solo las horas libres de la semana. Es la misma pantalla antes y después de abrir las reservas.
+  2. **La clase (`#paso2`):** la cita arriba, con «Cambiar», y lo habitual ya elegido: asignatura (si da varias), clase, duración (no sale en la primera, que es de 60 min) y dónde, con «Online» como un sitio más. El mensaje y «Qué pasa después» van plegados. El botón lleva el total y no se pierde de vista. Antes de abrir, este paso guarda la hora y ofrece el aviso y crear la cuenta.
+  - Compartir y guardar, arriba a la derecha. En móvil y tableta, una barra (`.pide-movil`) lleva siempre al siguiente paso: «Elegir hora» o el total con «Pedir clase».
+  - Pestañas pegadas al bajar (Sobre · Reseñas · Dónde · Comprobado), que marcan el apartado que se ve y no llenan el historial. Los cursos van dentro de «Sobre»; las asignaturas, solo en la cabecera. Se ven tres reseñas y un botón para el resto.
+  - «Volver a la búsqueda» lleva a la misma búsqueda de antes.
 
 ## Lo que falta unificar (auditoría del 8-dic-2026)
 Se repite con estilos distintos y conviene pasarlo a una sola pieza en `estilo.css`, página a página y probando cada una:

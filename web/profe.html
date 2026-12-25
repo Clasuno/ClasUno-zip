@@ -73,44 +73,29 @@ main{overflow-x:clip}
 .datos-rapidos .estrella{font-size:.72em;color:#E0A100;vertical-align:.09em}
 .mejora-ficha>b{color:var(--ok)}
 .solo-ancho{font-style:normal}
-/* Precio */
-.caja-precio{padding:22px 24px;border-radius:var(--r-gran);display:grid;gap:14px}
-.caja-precio .cifra-precio{display:flex;align-items:baseline;gap:8px}
-.caja-precio .cifra-precio b{font-family:var(--serif);font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
-.caja-precio .cifra-precio span{color:var(--tinta-2);font-size:16px}
-.caja-precio .primera-caja{display:flex;gap:11px;align-items:center;font-size:16px;font-weight:650;line-height:1.25}
-.caja-precio .primera-caja small{display:block;margin-top:2px;font-weight:450;color:var(--tinta-2);font-size:13.5px}
-.caja-precio .primera-caja .ico-primera{display:block;width:26px;height:26px;margin:0;color:var(--ok)}
-.caja-precio .acciones{display:grid;gap:10px}
-.compartir-ficha{border:0;background:transparent;color:var(--tinta-2);font:inherit;font-size:14px;padding:2px 0;display:inline-flex;align-items:center;gap:6px;cursor:pointer;justify-self:start}
-.compartir-ficha:hover{color:var(--tinta)}
-.caja-precio .fav-g{position:absolute;top:20px;right:20px;width:48px;height:48px;padding:0;justify-content:center}
-.caja-precio .fav-g .ico-fav{width:21px;height:21px}
-.caja-precio .fav-g[aria-pressed="true"]{color:var(--corazon);animation:latido .45s var(--rebote)}
+/* Arriba: volver, pasar la ficha y guardar */
+.ficha-alto{min-height:66px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.ficha-alto .pildora{order:5}
+.fa-boton{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--tinta);cursor:pointer;transition:background .15s}
+.fa-boton:hover{background:var(--caja)}
+.fa-boton svg{width:23px;height:23px}
+.fa-boton:first-of-type{margin-left:auto}
+.fa-boton[aria-pressed="true"]{color:var(--corazon);animation:latido .45s var(--rebote)}
 @keyframes latido{50%{transform:scale(1.25)}}
-.caja-precio>small{color:var(--tinta-2);font-size:13px;line-height:1.4}
-@media (min-width:981px){.caja-precio .ir-reservar{display:none}} /* al lado ya están los huecos */
-/* Los tres primeros huecos libres: se pulsan y quedan elegidos en el calendario */
-.prox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.prox button{display:grid;gap:3px;justify-items:center;padding:11px 4px 10px;border:0;border-radius:var(--r-med);background:color-mix(in srgb,var(--ok) 13%,var(--hoja));color:var(--ok);font:inherit;cursor:pointer;transition:background .2s,transform .25s var(--sal)}
-.prox button:hover{background:color-mix(in srgb,var(--ok) 22%,var(--hoja));transform:translateY(-1px)}
-.prox b{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
-.prox small{font-size:13px;font-weight:600}
 
-/* Índice de la ficha: saltos a cada apartado (en el móvil, se desliza de lado) */
-.ficha-indice{display:flex;gap:6px;margin-top:18px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px}
+/* Pestañas: pegadas arriba, dicen en qué apartado estás */
+.ficha-nav{position:sticky;top:var(--alto-cab,64px);z-index:20;margin:0 -6px;background:var(--papel)}
+.ficha-indice{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 6px}
 .ficha-indice::-webkit-scrollbar{display:none}
-.ficha-indice a{flex:none;font-size:14px;font-weight:600;color:var(--tinta-2);text-decoration:none;padding:8px 14px;border-radius:var(--r-pil);border:1px solid transparent;background:var(--caja);transition:color .2s,border-color .2s,background .2s;min-height:38px;display:inline-flex;align-items:center}
-.ficha-indice a:hover{color:var(--tinta);border-color:var(--linea-2);background:var(--papel-2)}
-.ficha-rej [id]{scroll-margin-top:90px}
+.ficha-indice a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--r-pil);font-size:15px;font-weight:600;color:var(--tinta-2);text-decoration:none;transition:background .2s,color .2s}
+.ficha-indice a:hover{color:var(--tinta)}
+.ficha-indice a[aria-current]{background:var(--placa);color:var(--placa-t)}
+.ficha-rej [id]{scroll-margin-top:calc(var(--alto-cab,64px) + 68px)}
+.ficha-rej #pedir-clase{scroll-margin-top:calc(var(--alto-cab,64px) + 12px)}
 
 /* ---------- Cuerpo ---------- */
-.bloque{padding:clamp(22px,2.6vw,30px)}
-.bloque{margin-top:16px}
-/* Qué enseña: cada asignatura con su dibujo; los cursos, de Primaria a Adultos, con los que da marcados */
-.ens-asig{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-.ens-asig li{display:flex;align-items:center;gap:13px;min-height:72px;padding:14px 18px;border-radius:var(--r-med);background:var(--papel-2);font-size:18px;font-weight:650;letter-spacing:-.015em;line-height:1.2}
-.ens-asig svg{width:32px;height:32px;flex:none;color:color-mix(in srgb,var(--c) 80%,var(--tinta));stroke-width:1.6}
+.bloque{margin-top:16px;padding:clamp(22px,2.6vw,30px)}
+.ficha-nav+.bloque{margin-top:6px}
 .ens-cursos{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:6px;text-align:center;font-size:14px;color:var(--tinta-2)}
 .ens-cursos li::before{content:"";display:block;height:8px;margin-bottom:9px;border-radius:99px;background:var(--linea)}
 .ens-cursos li.si{color:var(--tinta);font-weight:650}
@@ -132,10 +117,63 @@ main{overflow-x:clip}
 .resena .ini{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:650;font-size:15px;background:var(--papel-2);border:1px solid var(--linea-2);color:var(--tinta)}
 .resena .estrellas{color:var(--sol-t);font-size:13px;margin-left:6px}
 .resena p.texto{margin-top:6px;color:color-mix(in srgb,var(--tinta) 88%,var(--tinta-2))}
+.sobre-dato{margin-top:20px;font-size:15px;color:var(--tinta-2)}
+.resena[hidden]{display:none}
+.mas-resenas{margin-top:6px}
 
-/* ---------- Reserva ---------- */
-.reserva{position:sticky;top:min(86px,calc(100vh - var(--alto-res,0px) - 20px));padding:24px;border-radius:var(--r-gran)} /* si es más alta que la pantalla, se queda pegada por abajo */
-/* Barra con el precio y «Pedir clase» que sigue al bajar (solo móvil y tableta, encima de la barra de abajo) */
+/* ---------- Reserva: una tarjeta con dos pasos. 1, pulsar una hora; 2, lo justo para pedirla ---------- */
+.reserva{position:sticky;top:min(calc(var(--alto-cab,64px) + 16px),calc(100vh - var(--alto-res,0px) - 20px));display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:22px 24px;border-radius:var(--r-gran)} /* si es más alta que la pantalla, se queda pegada por abajo */
+.r-precio{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.r-precio>p:first-child{font-size:16px;color:var(--tinta-2)}
+.r-precio>p:first-child b{margin-right:4px;font-family:var(--serif);font-size:42px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--tinta);font-variant-numeric:tabular-nums}
+.r-primera{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;line-height:1.25}
+.r-primera svg{width:21px;height:21px;flex:none;margin:0;color:var(--ok)}
+.reserva h2{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;font-size:21px;letter-spacing:-.02em;outline:0}
+.reserva h2 small{font-family:var(--f);font-size:14px;font-weight:500;letter-spacing:0;color:var(--tinta-2)}
+.r-nota-p{font-size:13.5px;line-height:1.45;color:var(--tinta-2)}
+/* Paso 1: solo las horas libres de cada día */
+.semana-l{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:6px;align-items:start;margin-top:14px}
+.pre-dia{display:grid;gap:6px;min-width:0;text-align:center}
+.pre-dia-cab{padding-bottom:2px;font-size:13px;line-height:1.25;color:var(--tinta-2)}
+.pre-dia-cab b{display:block;font-size:17px;color:var(--tinta)}
+.pre-dia i{font-style:normal;line-height:44px;color:var(--tinta-2)}
+.pre-h{min-height:44px;padding:0;border:0;border-radius:var(--r-bot);background:color-mix(in srgb,var(--ok) 13%,var(--hoja));color:var(--ok);font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .15s,color .15s}
+.pre-h:hover,.pre-h:focus-visible{background:var(--butano);color:var(--butano-t)}
+/* Paso 2: la cita arriba, siempre con «Cambiar» */
+.paso2{display:flex;flex-direction:column;gap:18px;animation:pasoEntra .3s var(--sal)}
+.paso2[hidden],.paso1[hidden]{display:none}
+.paso1.vuelve{animation:pasoVuelve .3s var(--sal)}
+@keyframes pasoEntra{from{opacity:0;transform:translateX(18px)}}
+@keyframes pasoVuelve{from{opacity:0;transform:translateX(-18px)}}
+.r-cita{display:flex;align-items:center;gap:12px;padding:12px 6px 12px 16px;border-radius:var(--r-med);background:var(--butano-claro);outline:0}
+.r-cita>svg{width:24px;height:24px;flex:none;margin:0;color:var(--butano)}
+.r-cita p{flex:1;min-width:0;font-size:16.5px;font-weight:650;line-height:1.3}
+.r-cita p span{display:block;font-size:14.5px;font-weight:500}
+.r-cita button{min-height:44px;padding:0 12px;border:0;background:none;color:var(--butano);font-size:15px;font-weight:650;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.r-grupo>p:first-child{margin-bottom:8px;font-size:15px;font-weight:650}
+.r-dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.r-dos .eleccion{display:flex;flex-direction:column;justify-content:flex-start;min-height:48px}
+.r-grupo .entrada{margin-top:8px}
+.r-grupo .suave{margin-top:6px;font-size:13.5px}
+.r-abre summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:15px;font-weight:600;cursor:pointer;list-style:none}
+.r-abre summary::-webkit-details-marker{display:none}
+.r-abre summary::after{content:"";width:8px;height:8px;margin-right:4px;border-right:2px solid var(--tinta-2);border-bottom:2px solid var(--tinta-2);transform:translateY(-2px) rotate(45deg);transition:transform .2s var(--sal)}
+.r-abre[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.r-abre ol{margin:4px 0 8px;padding-left:20px;font-size:14.5px;line-height:1.5;color:var(--tinta-2)}
+.r-abre li+li{margin-top:6px}
+.r-abre a{font-size:14.5px;color:var(--butano)}
+.r-fin{display:grid;gap:10px}
+.r-fin .boton{min-height:52px;justify-content:center}
+@media (min-width:1081px){.r-pide{position:sticky;bottom:0;z-index:2;margin:0 -2px;padding:12px 2px;background:var(--hoja)}} /* en el ordenador, «Pedir clase» no se pierde de vista */
+.r-pide+.r-nota-p{margin-top:-8px}
+.asig-res{display:flex;flex-wrap:wrap;gap:8px}
+.asig-res button{--c:var(--butano);display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 4px;border-radius:var(--r-pil);border:1px solid var(--linea-2);background:var(--hoja);color:var(--tinta);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s,transform .25s var(--sal)}
+.asig-res button:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--c) 50%,var(--linea-2))}
+.asig-res .ar-ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,var(--hoja));color:var(--c)}
+.asig-res .ar-ico svg{width:18px;height:18px}
+.asig-res button[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 12%,var(--hoja));border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
+.asig-res button[aria-pressed="true"] .ar-ico{background:var(--c);color:#fff}
+/* Barra que sigue al bajar (móvil y tableta, encima de la de abajo): el precio o el total, y el siguiente paso */
 .pide-movil{display:none}
 @media (max-width:1080px){
   .pide-movil{display:flex;align-items:center;justify-content:space-between;gap:14px;position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:1001;max-width:536px;margin:0 auto;
@@ -149,58 +187,10 @@ main{overflow-x:clip}
   .pide-movil .boton{padding:11px 22px}
   .con-hoja .pide-movil{opacity:0;pointer-events:none}
 }
-.reserva>h2{font-size:var(--t-seccion);letter-spacing:-.02em}
-/* Pasos de la reserva: se van encendiendo al completarlos */
-.pasos-res{list-style:none;margin:14px 0 18px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;counter-reset:pr}
-.pasos-res li{counter-increment:pr;font-size:12.5px;font-weight:600;color:var(--tinta-2);display:grid;gap:7px}
-.pasos-res li::before{content:"";height:4px;border-radius:var(--r-pil);background:var(--linea-2);transition:background .5s var(--sal),box-shadow .5s}
-.pasos-res li.hecho{color:var(--tinta)}
-.pasos-res li.hecho::before{background:var(--butano);}
-.pasos-res li.ahora::before{background:linear-gradient(90deg,var(--butano) 0 30%,var(--linea-2) 30%);background-size:200% 100%;animation:cargaPaso 1.6s var(--suave) infinite alternate}
-@keyframes cargaPaso{from{background-position:100% 0}to{background-position:0 0}}
-.paso-t{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-weight:650;font-size:14px}
-.paso-t i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;background:var(--papel-2);border:1px solid var(--linea-2);color:var(--tinta-2);transition:background .3s,color .3s,border-color .3s}
-.paso-t.hecho i{background:var(--butano);border-color:var(--butano);color:var(--butano-t)}
-.paso-t .suave{font-weight:400}
-.tipos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-/* Asignatura de la clase (si el profe da varias): una por solicitud, cada una con su color */
-.asig-res{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.asig-res button{--c:var(--butano);display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 4px;border-radius:var(--r-pil);border:1px solid var(--linea-2);background:var(--hoja);color:var(--tinta);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s,transform .25s var(--sal)}
-.asig-res button:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--c) 50%,var(--linea-2))}
-.asig-res .ar-ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,var(--hoja));color:var(--c)}
-.asig-res .ar-ico svg{width:18px;height:18px}
-.asig-res button[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 12%,var(--hoja));border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
-.asig-res button[aria-pressed="true"] .ar-ico{background:var(--c);color:#fff}
-.ar-nota{font-size:12.5px;margin:0 0 12px}
-/* Selectores de duración y modalidad: la elegida va en una píldora que se desliza */
-/* Huecos de la semana */
-.sin-huecos{margin-top:8px;padding:16px;border-radius:var(--r-med);background:var(--papel);border:1px solid transparent;display:grid;gap:8px}
-/* Calendario de la semana, con fecha y hora en cada hueco (el mismo antes y después de abrir las reservas) */
-.pre-cal{margin-top:16px}
-.pre-cal-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-size:14px}
-.pre-cal-cab b{display:flex;align-items:center;gap:7px;font-weight:650}
-.pre-cal-cab span{flex:none;font-size:14px;font-weight:650;color:var(--ok)}
-.pre-cal-grid{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:5px}
-.pre-dia{display:flex;flex-direction:column;gap:5px;min-width:0}
-.pre-dia-cab{display:flex;flex-direction:column;align-items:center;padding:4px 0 6px;line-height:1.1}
-.pre-dia-cab small{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--tinta-2)}
-.pre-dia-cab b{font-size:18px;font-weight:700;letter-spacing:-.02em}
-.pre-h{display:flex;align-items:center;justify-content:center;height:40px;border-radius:10px;font-family:inherit;font-weight:450;font-size:13px;line-height:1;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--tinta-2) 70%,transparent);border:0;text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--tinta-2) 40%,transparent)}
-button.pre-h.libre{border:0;padding:0;cursor:pointer;color:var(--ok);font-size:14px;font-weight:700;text-decoration:none;background:color-mix(in srgb,var(--ok) 15%,var(--hoja));transition:transform .2s var(--rebote),background .2s,box-shadow .2s}
-button.pre-h.libre:hover{background:color-mix(in srgb,var(--ok) 24%,var(--hoja));transform:translateY(-1px)}
-button.pre-h.libre.elegido{background:var(--butano);border-color:var(--butano);color:var(--butano-t);box-shadow:0 0 0 3px color-mix(in srgb,var(--butano) 25%,transparent);animation:hueco .5s var(--rebote)}
-.pre-cal-ley{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:12px;font-size:12px;color:var(--tinta-2)}
-.pre-cal-ley i{width:12px;height:12px;border-radius:4px;flex:none}
-.pre-cal-ley i.l{background:color-mix(in srgb,var(--ok) 15%,var(--hoja));}
-.pre-cal-ley s{margin-left:8px}
-.pre-elegido{display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.45;background:var(--papel-2);}
-.pre-elegido .ico-txt{flex:none;margin-top:2px;color:var(--butano)}
-@media (max-width:400px){.pre-cal-grid{gap:4px}.pre-h{font-size:12px;border-radius:9px}button.pre-h.libre{font-size:13px}}
-@keyframes hueco{0%{transform:scale(.7)}60%{transform:scale(1.18)}}
-.desglose{margin:16px 0;font-size:14.5px;padding:14px 16px;border-radius:var(--r-med);background:var(--papel-2);border:1px solid transparent}
-.desglose div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;color:var(--tinta-2)}
+.desglose{font-size:14.5px}
+.desglose div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;color:var(--tinta-2)}
 .desglose div span:last-child{color:var(--tinta);font-variant-numeric:tabular-nums}
-.desglose .total{font-weight:650;font-size:19px;border-top:1px solid var(--linea);margin-top:6px;padding-top:10px;color:var(--tinta)}
+.desglose .total{margin-top:6px;padding-top:10px;border-top:1px solid var(--linea);font-size:20px;font-weight:700;color:var(--tinta)}
 .desglose .total.salta span:last-child{animation:salta .5s var(--rebote)}
 @keyframes salta{40%{transform:scale(1.12);color:var(--butano)}}
 .desglose .total span:last-child{display:inline-block}
@@ -208,30 +198,19 @@ button.pre-h.libre.elegido{background:var(--butano);border-color:var(--butano);c
 .desglose .cupon-fila label{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}
 .desglose .cupon-fila input{accent-color:var(--butano);width:16px;height:16px;margin:0}
 .desglose .cupon-fila.apagado,.desglose .cupon-fila.apagado span:last-child{color:var(--tinta-2)}
-#pedir{transition:box-shadow .4s var(--sal),background .2s,transform .25s var(--sal)}
 .completo-caja{padding:18px;border-radius:var(--r-med);background:var(--papel-2);border:1px solid transparent;margin:14px 0 4px}
 .avisame-ok{font-weight:600;color:var(--ok);animation:entraTxt .5s var(--sal)}
 /* Con cuenta de profe, en lugar de «Pedir clase» (no se piden clases entre profes) */
 .nota-profe-cuenta{margin:4px 0 2px;padding:12px 14px;border-radius:var(--r-peq);background:var(--caja);border:1px solid transparent;font-size:14px;line-height:1.45;color:var(--tinta-2)}
-.donde{margin-top:14px}
-.donde-t{font-size:13.5px;font-weight:600;margin:0 0 6px}
-.donde-nota{font-size:12.5px;margin-top:6px}
-.donde-online{font-size:14px;display:flex;gap:8px;align-items:center;margin:0}
-.cuando-elegido{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:var(--r-peq);background:var(--caja);border:1px solid transparent;font-size:14px;line-height:1.4}
-@keyframes entraTxt{from{opacity:0;transform:translateY(6px)}}
 .enlace-quitar{border:0;background:none;padding:6px 0 0;color:var(--tinta-2);font-size:14px;text-decoration:underline;cursor:pointer}
 .no-publicado{padding:90px 20px;text-align:center;position:relative}
 @media (max-width:980px){
   .ficha-rej{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
   .ficha-der{grid-column:1;grid-row:auto;margin-top:16px}
   .reserva{position:static}
-  /* Con las reservas abiertas el formulario es largo: va al final, y los primeros huecos, con el precio */
-  .ficha-rej.abierta .ficha-der{display:contents}
-  .ficha-rej.abierta .caja-precio{margin-top:16px}
-  .ficha-rej.abierta .reserva{order:3;margin-top:16px}
 }
 @media (max-width:560px){
-  .ficha-alto{padding-top:10px}
+  .ficha-alto{min-height:54px;padding-top:10px}
   .ficha-rej{padding-top:8px}
   .solo-ancho{display:none}
   .ficha-cab .fila{gap:16px;align-items:start}
@@ -241,23 +220,24 @@ button.pre-h.libre.elegido{background:var(--butano);border-color:var(--butano);c
   .ficha-cab h1{font-size:clamp(27px,8vw,34px)}
   .fc-asig{gap:2px 12px;margin-top:6px;font-size:14.5px}.fc-asig svg{width:17px;height:17px}.fc-asig span{gap:5px}
   .fc-dato{gap:6px;margin-top:4px;font-size:14px;line-height:1.35}.fc-dato svg{width:16px;height:16px}
-  .datos-rapidos{margin-top:18px;padding:18px 0 16px}
+  .fa-boton:last-of-type{margin-right:-10px}
+  .datos-rapidos{margin-top:14px;padding:14px 0 13px}
   .datos-rapidos>div{padding:0 12px}
-  .datos-rapidos>div:first-child{padding-left:18px}
-  .datos-rapidos .cifra>b{font-size:34px}
-  .datos-rapidos .cifra>span{margin-top:6px;font-size:13px;line-height:1.3}
+  .datos-rapidos>div:first-child{padding-left:16px}
+  .datos-rapidos .cifra>b{font-size:27px}
+  .datos-rapidos .cifra>span{margin-top:4px;font-size:13px;line-height:1.3}
   .datos-rapidos[style*="4"]{grid-template-columns:1fr 1fr;gap:18px 0}
   .datos-rapidos[style*="4"]>div{padding-left:18px}
   .datos-rapidos[style*="4"]>div:nth-child(3){border-left:0}
-  .caja-precio{padding:18px}
-  .caja-precio .fav-g{top:16px;right:16px}
-  .reserva{padding:18px}
+  .reserva{padding:18px 16px;gap:16px}
+  .r-precio>p:first-child b{font-size:36px}
+  .semana-l,.pre-dia{gap:5px}
+  .pre-h{font-size:13.5px}
+  .r-dos .eleccion{padding-right:8px}
   .bloque{padding:20px 18px}
-  .ens-asig{grid-template-columns:1fr}
-  .ens-asig li{min-height:60px}
   .ens-cursos{gap:4px;font-size:12px}
 }
-@media (prefers-reduced-motion:reduce){.pasos-res li.ahora::before{animation:none}.ok-dibujo circle,.ok-dibujo path{stroke-dashoffset:0}.pasos-ok li{animation:none}}
+@media (prefers-reduced-motion:reduce){.paso2,.paso1.vuelve{animation:none}}
 /* Lo que ha comprobado ClasUno: solo lo que se ha comprobado de verdad */
 .comprobado ul{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 24px}
 .comprobado li{text-wrap:balance;position:relative;padding-left:32px;font-size:15px;line-height:1.45}
@@ -265,13 +245,6 @@ button.pre-h.libre.elegido{background:var(--butano);border-color:var(--butano);c
 .comprobado li.si::after{content:"";position:absolute;left:7px;top:5px;width:5px;height:9px;border-right:2px solid var(--butano);border-bottom:2px solid var(--butano);transform:rotate(45deg)}
 .comprobado li.no{color:var(--tinta-2)}.comprobado li.no::before{background:transparent;border:1.5px dashed var(--linea-2)}
 .comprobado a{color:var(--butano)}
-/* Qué pasa después de pedir: sin sorpresas */
-.despues{margin-top:16px;padding-top:14px;border-top:1px solid var(--linea)}
-.despues-t{font-size:13.5px;font-weight:650;margin-bottom:8px}
-.despues ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:d}
-.despues li{counter-increment:d;position:relative;padding-left:28px;font-size:13.5px;line-height:1.45;color:var(--tinta-2)}
-.despues li::before{content:counter(d);position:absolute;left:0;top:0;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--butano-claro);color:var(--butano);}
-.despues-pie{font-size:12.5px;margin-top:10px}.despues-pie a{color:var(--butano)}
 /* En el teléfono, los sellos en una tira que se desliza: el precio y los huecos salen antes */
 @media (max-width:560px){
   .sellos{flex-wrap:nowrap;gap:18px;margin:14px -18px 0;padding:2px 18px;overflow-x:auto;scrollbar-width:none}
@@ -283,7 +256,7 @@ button.pre-h.libre.elegido{background:var(--butano);border-color:var(--butano);c
 <main id="ficha"><div class="envoltura ficha-alto" aria-hidden="true"><span class="volver-plano"><span>←</span> Volver a la búsqueda</span></div>
 <section class="envoltura ficha-rej" aria-hidden="true">
   <div class="ficha-cab"><div class="fila"><div class="retrato" id="esqCara"></div><div><h1 id="esqNombre"></h1><div class="esqueleto" style="margin-top:14px"><i></i><i></i></div></div></div></div>
-  <div class="ficha-der"><div class="hoja esqueleto caja-precio" style="min-height:240px;align-content:center"><i></i><i></i><i></i></div></div>
+  <div class="ficha-der"><div class="hoja esqueleto reserva" style="min-height:300px;align-content:center"><i></i><i></i><i></i></div></div>
   <div class="ficha-cuerpo"><div class="hoja esqueleto bloque" style="min-height:220px;align-content:center"><i></i><i></i><i></i></div></div>
 </section></main>
 <script>
@@ -358,9 +331,13 @@ D.listo.then(() => {
   }
   const ini = t => U.esc(String(t || '?').trim().charAt(0).toUpperCase() || '?');
 
+  const PRIMERA = { prueba: ['Primera a prueba', '60 min · si no encaja, no pagas'], descuento: [`Primera clase −${pr.pct} %`, `60 min · ${precioPrimera()} € en vez de ${p.precio} €`], gratis: ['Primera clase gratis', '60 min · no se paga'] }[pr.tipo];
+  const chat = 'panel.html?chat=' + encodeURIComponent(p.id), SITIOS = [...(p.modo === 'online' ? [] : [['casa', 'En mi casa'], ['profe', 'En casa del profe'], ['otro', 'Otro sitio']]), ...(p.modo === 'presencial' ? [] : [['online', 'Online']])];
   $('#ficha').innerHTML = `
-  <div class="envoltura ficha-alto"><a href="buscar.html" class="volver-plano" id="volverBuscar"><span aria-hidden="true">←</span> Volver a la búsqueda</a>${de ? `<p class="pildora" style="margin-top:10px">${U.esc(nom)} te ha pasado su ficha de ClasUno</p>` : ''}</div>
-  <section class="envoltura ficha-rej${cerrado ? '' : ' abierta'}">
+  <div class="envoltura ficha-alto"><a href="buscar.html" class="volver-plano" id="volverBuscar"><span aria-hidden="true">←</span> Volver a la búsqueda</a>
+    ${ejemplo ? '' : `<button type="button" class="fa-boton" id="compartirFicha" aria-label="Pasar la ficha a otra familia" title="Pasar la ficha"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7l4-3.5L16 7M6 11H5v9.5h14V11h-1"/></svg></button>`}
+    <button class="fa-boton" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="Guardar a ${nom}">${U.icoCorazon(fav)}</button>${de ? `<p class="pildora">${U.esc(nom)} te ha pasado su ficha de ClasUno</p>` : ''}</div>
+  <section class="envoltura ficha-rej">
     <div class="ficha-cab">
       <div class="fila">
         <div class="retrato">${U.cara(p, 'g')}</div>
@@ -389,83 +366,38 @@ D.listo.then(() => {
       </div>
     </div>
     <div class="ficha-der">
-      <div class="hoja caja-precio">
-        <div class="cifra-precio"><b>${p.precio} €</b><span>la hora</span></div>
-        <button class="boton sec fav-g" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="Guardar en favoritos">${U.icoCorazon(fav)}</button>
-        ${pr.titulo ? `<p class="primera-caja"><span aria-hidden="true">${U.icono(pr.tipo === 'prueba' ? 'prueba' : 'regalo', 'ico-txt ico-primera')}</span><span>${pr.titulo}<small>${pr.tipo === 'prueba' ? 'Si no encaja y avisas en 24 h, no la pagas' : 'Con familias nuevas · 60 min'}</small></span></p>` : ''}
-        <div class="prox" id="prox" role="group" aria-label="Sus primeros huecos libres" hidden></div>
-        <div class="acciones">
-          ${cuentaProfe ? `<p class="nota-profe-cuenta">${notaProfe}</p>` : `<a class="boton ir-reservar" href="#pedir-clase">${cerrado ? 'Ver cuándo reservar' : p.completo ? 'Ver disponibilidad' : 'Pedir clase'}</a>`}
-          <a class="boton sec" href="panel.html?chat=${p.id}">Escribir a ${nom}</a>
-        </div>
-        ${cuentaProfe ? '' : `<small>No se cobra nada hasta que ${nom} acepta.</small>`}
-        ${ejemplo ? '' : `<button type="button" class="compartir-ficha" id="compartirFicha">${U.icono('mensajes', 'ico-txt')}Pasar la ficha a otra familia</button>`}
-      </div>
     <aside class="hoja reserva" id="pedir-clase" aria-label="Reservar">
-      <h2 class="sin-degradado">Pedir clase</h2>
-      ${cuentaProfe ? `<p class="nota-profe-cuenta">${notaProfe}</p>` : ''}
-      ${p.completo && !cuentaProfe ? `<div class="completo-caja" id="completoCaja">
+      <div class="r-precio"><p><b>${p.precio} €</b> la hora</p>${pr.titulo ? `<p class="r-primera">${U.icono(pr.tipo === 'prueba' ? 'prueba' : 'regalo')}${pr.titulo}</p>` : ''}</div>
+      ${cuentaProfe ? `<p class="nota-profe-cuenta">${notaProfe}</p>`
+      : p.completo ? `<div class="completo-caja" id="completoCaja" style="margin:0">
         <p><b>Ahora mismo ${U.esc(nom)} tiene el horario completo.</b></p>
-        <p class="suave" style="margin-top:6px">Te avisamos en tu panel en cuanto tenga hueco.</p>
         <div id="avisameZona" style="margin-top:14px"><button class="boton" type="button" id="avisame" style="width:100%">Avísame cuando tenga hueco</button></div>
-        <p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><a class="boton sec peq" href="panel.html?chat=${p.id}">Escribirle igualmente</a><a class="boton sec peq" href="buscar.html?asig=${p.asig[0]}${p.zona ? '&zona=' + p.zona : ''}">Ver profes parecidos</a></p></div>` : ''}
-      <div id="formReserva" ${p.completo || cuentaProfe ? 'hidden' : ''}>
-      <ol class="pasos-res" id="pasosRes" aria-hidden="true"><li data-paso="1" class="hecho">Tipo de clase</li><li data-paso="2" class="hecho">Cómo y cuánto</li><li data-paso="3" class="ahora">Hueco</li></ol>
-      ${p.asig.length > 1 ? `<p class="paso-t hecho"><i>1</i>Asignatura y tipo de clase</p>
-      <div class="asig-res" id="asigRes" role="group" aria-label="Asignatura de esta clase">${p.asig.map(a => `<button type="button" data-a="${a}" aria-pressed="${a === asigIni}" style="--c:${U.esc(D.asig(a).c)}"><span class="ar-ico" aria-hidden="true">${U.iconoAsig(a)}</span>${U.esc(D.asig(a).nombre)}</button>`).join('')}</div>
-      <p class="suave ar-nota">¿Más de una? Pide cada asignatura en su día.</p>`
-      : `<p class="paso-t hecho"><i>1</i>Tipo de clase</p>`}
-      <div class="tipos" id="tipos">
-        ${pr.tipo === 'normal' ? '' : `<button class="tipo eleccion peq" type="button" aria-pressed="true" data-t="prueba"><b>${{ prueba: 'Primera a prueba', descuento: `1ª clase −${pr.pct} %`, gratis: '1ª clase gratis' }[pr.tipo]}</b><small>${{ prueba: '60 min · si no encaja, no pagas', descuento: `60 min · ${precioPrimera()} € en vez de ${p.precio} €`, gratis: '60 min · no se paga' }[pr.tipo]}</small></button>`}
-        <button class="tipo eleccion peq" type="button" aria-pressed="${pr.tipo === 'normal'}" data-t="suelta"><b>Clase suelta</b><small>${p.precio} € la hora</small></button>
-        <button class="tipo eleccion peq" type="button" aria-pressed="false" data-t="bono"><b>Bono de 10</b><small>5 % menos</small></button>
-        ${p.grupos ? `<button class="tipo eleccion peq" type="button" aria-pressed="false" data-t="grupo"><b>Grupo de estudio</b><small>${D.precioGrupo(p.precio, 3)} € por alumno</small></button>` : `<button class="tipo eleccion peq" type="button" disabled style="opacity:.4"><b>Grupo de estudio</b><small>No hace grupos</small></button>`}
-      </div>
-      <p class="paso-t hecho"><i>2</i>Cómo y cuánto</p>
-      <label class="campo"><span class="oculto">Duración</span>
-        <div class="selector" id="durSel" role="group" aria-label="Duración">
-          ${[60, 90, 120].map((d, i) => `<button type="button" data-d="${d}" aria-pressed="${i === 0}">${d} min</button>`).join('')}
-        </div></label>
-      <p class="suave" id="notaPrueba" style="font-size:13px;margin-top:6px">La primera clase es siempre de 60 minutos.</p>
-      <div class="campo" style="margin-top:12px">
-        ${p.modo === 'ambas'
-          ? `<div class="selector" id="modoSel" role="group" aria-label="Dónde">${[['presencial', 'En persona'], ['online', 'Online']].map(([k, t], i) => `<button type="button" data-m="${k}" aria-pressed="${i === 0}">${t}</button>`).join('')}</div>
-             <p class="suave" style="font-size:13px;margin-top:6px" id="notaModo">${z ? `En persona por la zona de ${z.nombre}.` : ''}</p>`
-          : `<p style="font-size:14.5px">${p.modo === 'online' ? U.icono('portatil') + ' <b>Online</b>, por videollamada: solo da clases online.' : `${U.icono('pin')} <b>En persona</b>${z ? ` por la zona de ${z.nombre}` : ''}: no da clases online.`}</p>`}</div>
-      <div class="donde" id="dondeCaja">
-        <p class="donde-t">Dónde sería la clase</p>
-        <div id="dondePresencial">
-          <div class="selector" id="sitioSel" role="group" aria-label="Dónde sería la clase">${[['casa', 'En mi casa'], ['profe', 'En casa del profe'], ['otro', 'Otro sitio']].map(([k, t], i) => `<button type="button" data-s="${k}" aria-pressed="${i === 0}">${t}</button>`).join('')}</div>
-          <label class="campo" id="sitioCampo" style="margin-top:8px"><span class="oculto">Dirección o sitio</span><input class="entrada" id="sitioTxt" maxlength="140" autocomplete="street-address" placeholder="Calle y número, o barrio"></label>
-          <p class="suave donde-nota" id="sitioNota">Solo lo ve ${nom}, con la solicitud.</p>
-        </div>
-        <p class="donde-online" id="dondeOnline" hidden>${U.icono('portatil')} Por videollamada desde ClasUno: no hace falta dirección.</p>
-      </div>
-      <p class="paso-t" id="pasoHueco"><i>3</i>Día y hora <span class="suave">(próximos 7 días)</span></p>
-      <div class="espera" id="semana"></div>
-      <p class="cuando-elegido" id="cuandoElegido" hidden></p>
-      <label class="campo" id="quienCampo" style="margin-top:12px" hidden><span style="font-size:13.5px">¿Para quién?</span><select class="entrada" id="quienSel" data-nativo></select></label>
-      <label class="campo" style="margin-top:12px"><span style="font-size:13.5px">Mensaje para ${nom} <span class="opcional">opcional</span></span><textarea class="entrada" id="notaSol" rows="2" maxlength="400" placeholder="Qué necesitáis, temas, examen próximo…"></textarea></label>
-      <div class="desglose" id="desglose"></div>
-      <button class="boton" type="button" id="pedir" style="width:100%" disabled>Elige un hueco</button>
-      <p class="suave" style="font-size:12.5px;margin-top:12px">No se cobra nada hasta que ${nom} acepta. Cancelación gratis hasta 24 h antes.</p>
-      <div class="despues"><p class="despues-t">Qué pasa después de pedir</p>
-        <ol>
-          <li>${nom} acepta o te propone otra hora. Lo ves en tu panel.</li>
-          <li>${p.modo === 'online' ? 'El día de la clase te sale «Entrar a la clase» en tu panel: vídeo y pizarra, sin instalar nada.' : p.modo === 'ambas' ? 'En persona, en el sitio que elijas al pedirla. Online, el día de la clase te sale «Entrar a la clase» en tu panel.' : 'El sitio lo eliges al pedir la clase y solo lo ve el profe. Tu dirección no se publica nunca.'}</li>
-          <li>Al acabar, te llega el resumen: qué ha ido bien, qué cuesta y qué toca después.</li>
-        </ol>
-        <p class="suave despues-pie"><a href="como-se-paga.html">Precios, pagos y cancelaciones</a></p></div>
-      </div>
+        <p style="margin-top:12px"><a href="buscar.html?asig=${p.asig[0]}${p.zona ? '&zona=' + p.zona : ''}">Ver profes parecidos</a></p></div>`
+      : `<div class="paso1" id="paso1"></div><div class="paso2" id="paso2" hidden></div>`}
+      ${suFicha ? '' : `<a class="boton sec" href="${chat}">Escribir a ${nom}</a>`}
     </aside>
     </div>
     <div class="ficha-cuerpo">
-      <nav aria-label="Apartados de la ficha"><div class="ficha-indice">
-        <a href="#sobre">Sobre ${nom}</a>${!p.real || p.verificado ? '<a href="#comprobado">Comprobado</a>' : ''}<a href="#ensena">Qué enseña</a><a href="#donde">Dónde</a><a href="#resenas">Reseñas${p.nota ? ` · ${U.coma(p.nota)} ★` : ''}</a><a href="#pedir-clase">${cerrado ? 'Reservar' : 'Pedir clase'}</a>
+      <nav class="ficha-nav" aria-label="Apartados de la ficha"><div class="ficha-indice" id="indice">
+        <a href="#sobre">Sobre ${nom}</a><a href="#resenas">Reseñas${p.nResenas ? ' · ' + p.nResenas : ''}</a><a href="#donde">Dónde</a>${!p.real || p.verificado ? '<a href="#comprobado">Comprobado</a>' : ''}
       </div></nav>
-      <div class="hoja bloque aparece" id="sobre"><h2>Sobre ${nom}</h2><p class="bio">${p.bio}</p>
-        <p class="suave" style="margin-top:14px">Idiomas: ${p.idiomas.join(', ')}</p></div>
-      ${!p.real || p.verificado ? `<div class="hoja bloque aparece comprobado" id="comprobado"><h2>Lo que ha comprobado ClasUno</h2>
+      <div class="hoja bloque" id="sobre"><h2>Sobre ${nom}</h2><p class="bio">${p.bio}</p>
+        <ul class="ens-cursos" style="--n:${D.NIVELES.length}" aria-label="Cursos: ${U.esc(p.niveles.join(', '))}">${D.NIVELES.map(n => `<li class="${p.niveles.includes(n) ? 'si' : ''}" aria-hidden="true">${({ Bachillerato: 'Bach.', Universidad: 'Univ.' })[n] || n}</li>`).join('')}</ul>
+        <p class="sobre-dato">Idiomas: ${p.idiomas.join(', ')}</p></div>
+      <div class="hoja bloque" id="resenas"><h2>Reseñas</h2>${p.nota ? `
+        <div class="resumen-notas">
+          <div><div class="nota-grande" ${p.nota ? `data-contar="${p.nota}" data-decimales="1"` : ''}>${U.coma(p.nota)}</div><div class="estrellas">${U.estrellas(p.nota)}</div></div>
+          <div id="barrasNota">${[5, 4, 3, 2, 1].map((n, i) => `<div class="barra-nota"><span>${n}★</span><i><span data-w="${Math.round(Math.max(0, reparto[i]) / totalRes * 100)}"></span></i><span class="mono">${Math.max(0, reparto[i])}</span></div>`).join('')}</div>
+        </div>
+        <p class="suave" style="font-size:13px;margin-bottom:6px">Solo opinan familias que han dado clase.</p>
+        <div id="listaResenas">${p.resenas.map((r, i) => `<div class="resena"${i > 2 ? ' hidden' : ''}><span class="ini" aria-hidden="true">${ini(r.autor)}</span><div><p><b>${U.esc(r.autor)}</b> <span class="estrellas" aria-label="${r.estrellas} de 5 estrellas">${U.estrellas(r.estrellas)}</span>${r.creada ? ` <span class="suave" style="font-size:13px">· ${new Date(r.creada).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</span>` : ''}</p>${r.texto ? `<p class="texto">${U.esc(r.texto)}</p>` : ''}</div></div>`).join('')}</div>
+        ${p.resenas.length > 3 ? `<button class="boton sec mas-resenas" type="button" id="masResenas">Ver las ${p.resenas.length}</button>` : ''}` : '<p class="suave">Aún sin reseñas.</p>'}
+      </div>
+      <div class="hoja bloque" id="donde"><h2>Dónde da clase</h2>
+        ${z ? `<p class="suave" style="margin-bottom:14px">Por la zona de <b style="color:var(--tinta)">${U.esc(lugarP)}</b>${p.modo === 'ambas' ? ' y online' : ''}. La dirección exacta no se publica.</p><div class="mini-mapa" id="miniMapa"></div>`
+             : `<p>Solo da clases <b>online</b>, por videollamada. El enlace llega con la reserva.</p>`}
+      </div>
+      ${!p.real || p.verificado ? `<div class="hoja bloque comprobado" id="comprobado"><h2>Lo que ha comprobado ClasUno</h2>
         <ul>
           <li class="si">Videollamada con el equipo</li>
           <li class="si">DNI visto en la videollamada</li>
@@ -473,26 +405,11 @@ D.listo.then(() => {
           ${!p.real || p.certificado ? '<li class="si">Certificado negativo de delitos sexuales</li>' : '<li class="no">Certificado negativo de delitos sexuales: todavía no lo hemos revisado</li>'}
         </ul>
         <p class="suave" style="font-size:13.5px;margin-top:12px"><a href="ayuda.html#seguridad">Cómo comprobamos a cada profe</a></p></div>` : ''}
-      <div class="hoja bloque aparece" id="ensena"><h2>Qué enseña</h2>
-        <ul class="ens-asig">${p.asig.map(a => `<li style="--c:${U.esc(D.asig(a).c)}">${U.iconoAsig(a)}${U.esc(D.asig(a).nombre)}</li>`).join('')}</ul>
-        <ul class="ens-cursos" style="--n:${D.NIVELES.length}" aria-label="Cursos: ${U.esc(p.niveles.join(', '))}">${D.NIVELES.map(n => `<li class="${p.niveles.includes(n) ? 'si' : ''}" aria-hidden="true">${({ Bachillerato: 'Bach.', Universidad: 'Univ.' })[n] || n}</li>`).join('')}</ul>
-      </div>
-      <div class="hoja bloque aparece" id="donde"><h2>Dónde da clase</h2>
-        ${z ? `<p class="suave" style="margin-bottom:14px">Por la zona de <b style="color:var(--tinta)">${U.esc(lugarP)}</b>${p.modo === 'ambas' ? ' y online' : ''}. La dirección exacta no se publica.</p><div class="mini-mapa" id="miniMapa"></div>`
-             : `<p>Solo da clases <b>online</b>, por videollamada. El enlace llega con la reserva.</p>`}
-      </div>
-      ${!p.nota ? `<div class="hoja bloque aparece" id="resenas"><h2>Reseñas</h2><p class="suave">Aún sin reseñas.</p></div>` : ''}<div class="hoja bloque aparece" ${p.nota ? 'id="resenas"' : 'hidden'}><h2>Reseñas</h2>
-        <div class="resumen-notas">
-          <div><div class="nota-grande" ${p.nota ? `data-contar="${p.nota}" data-decimales="1"` : ''}>${U.coma(p.nota)}</div><div class="estrellas">${U.estrellas(p.nota)}</div></div>
-          <div id="barrasNota">${[5, 4, 3, 2, 1].map((n, i) => `<div class="barra-nota"><span>${n}★</span><i><span data-w="${Math.round(Math.max(0, reparto[i]) / totalRes * 100)}"></span></i><span class="mono">${Math.max(0, reparto[i])}</span></div>`).join('')}</div>
-        </div>
-        <p class="suave" style="font-size:13px;margin-bottom:6px">Solo opinan familias que han dado clase.</p>
-        <div data-escalonado="90">${p.resenas.map(r => `<div class="resena"><span class="ini" aria-hidden="true">${ini(r.autor)}</span><div><p><b>${U.esc(r.autor)}</b> <span class="estrellas" aria-label="${r.estrellas} de 5 estrellas">${U.estrellas(r.estrellas)}</span>${r.creada ? ` <span class="suave" style="font-size:13px">· ${new Date(r.creada).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</span>` : ''}</p>${r.texto ? `<p class="texto">${U.esc(r.texto)}</p>` : ''}</div></div>`).join('')}</div>
-      </div>
     </div>
-
   </section>`;
   observarApariciones();
+  const cab = $('.cab'), altoCab = () => document.documentElement.style.setProperty('--alto-cab', cab.offsetHeight + 'px');
+  if (cab) { altoCab(); if (window.ResizeObserver) new ResizeObserver(altoCab).observe(cab); }
   // Lo alta que es la caja de reservar (para que, si no cabe en la pantalla, se quede pegada por abajo)
   if (window.ResizeObserver) new ResizeObserver(() => $('.reserva').style.setProperty('--alto-res', $('.reserva').offsetHeight + 'px')).observe($('.reserva'));
   // «Volver a la búsqueda»: si la búsqueda es la página de antes, se vuelve a ella tal como estaba (sitio incluido)
@@ -504,23 +421,30 @@ D.listo.then(() => {
   // Y si no, a la misma búsqueda (filtros incluidos) si viene del buscador
   try { const r = new URL(document.referrer); if (r.origin === location.origin && /\/buscar\.html$/.test(r.pathname)) $('#volverBuscar').href = 'buscar.html' + r.search; } catch (e) {}
 
-  // Móvil y tableta: al bajar por la ficha, el precio y «Pedir clase» siguen a mano, justo encima de la barra de abajo.
-  // Se esconde mientras se ve la caja del precio o el bloque de reservar (ahí ya están los botones).
-  const pideMovil = document.createElement('div');
-  pideMovil.className = 'pide-movil'; pideMovil.setAttribute('aria-hidden', 'true');
-  pideMovil.innerHTML = `<span class="pm-precio"><b>${p.precio} €</b><small>la hora</small></span><a class="boton" href="#pedir-clase" tabindex="-1">${cerrado ? 'Ver cuándo reservar' : p.completo ? 'Ver disponibilidad' : 'Pedir clase'}</a>`;
-  if (!cuentaProfe) document.body.append(pideMovil); // con cuenta de profe no se piden clases
-  if ('IntersectionObserver' in window) {
-    const vistos = new Set();
-    const io = new IntersectionObserver(es => {
-      es.forEach(e => e.isIntersecting ? vistos.add(e.target) : vistos.delete(e.target));
-      const ver = !vistos.size && $('.caja-precio').getBoundingClientRect().bottom < 0;
-      pideMovil.classList.toggle('ver', ver); pideMovil.setAttribute('aria-hidden', !ver);
-      pideMovil.querySelector('a').tabIndex = ver ? 0 : -1;
-    });
-    [$('.caja-precio'), $('#pedir-clase')].forEach(el => el && io.observe(el));
+  // ---------- Al bajar: la pestaña del apartado que se ve y, en móvil y tableta, la barra con el siguiente paso ----------
+  // La barra se esconde mientras se ve la tarjeta de reservar (o, en el segundo paso, su botón)
+  const barra = document.createElement('div'), tarjetaR = $('#pedir-clase'), bajar = (el, block) => el.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: block || 'start' });
+  barra.className = 'pide-movil'; barra.innerHTML = '<span class="pm-precio"><b></b><small></small></span><button class="boton" type="button"></button>';
+  let barraDe = { b: p.precio + ' €', s: 'la hora', t: p.completo ? 'Avísame' : 'Elegir hora', el: tarjetaR, al: () => bajar(tarjetaR) };
+  function pintarBarra(nueva) {
+    if (nueva) barraDe = nueva;
+    barra.querySelector('b').textContent = barraDe.b; barra.querySelector('small').textContent = barraDe.s; barra.querySelector('button').textContent = barraDe.t; alBajar();
   }
-
+  const enlaces = [...document.querySelectorAll('#indice a')], apartados = enlaces.map(a => $(a.getAttribute('href')));
+  let apartado = -1;
+  function alBajar() {
+    const alto = cab ? cab.offsetHeight : 64, r = barraDe.el.getBoundingClientRect(), ver = r.bottom < alto + 20 || r.top > innerHeight - 130;
+    barra.classList.toggle('ver', ver); barra.inert = !ver;
+    const linea = alto + 120; let i = 0; apartados.forEach((el, n) => { if (el.getBoundingClientRect().top <= linea) i = n; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = apartados.length - 1;
+    if (i !== apartado) { apartado = i; enlaces.forEach((a, n) => n === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); const c = $('#indice'), a = enlaces[i]; if (c.scrollWidth > c.clientWidth) c.scrollTo({ left: a.offsetLeft - 20, behavior: quieto ? 'auto' : 'smooth' }); }
+  }
+  barra.querySelector('button').onclick = () => barraDe.al();
+  // Las pestañas no llenan el historial: «atrás» vuelve a la búsqueda a la primera
+  $('#indice').onclick = e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); bajar($(a.getAttribute('href'))); };
+  if (!cuentaProfe) document.body.append(barra); // con cuenta de profe no se piden clases
+  addEventListener('scroll', alBajar, { passive: true }); addEventListener('resize', alBajar); pintarBarra();
+  if ($('#masResenas')) $('#masResenas').onclick = e => { document.querySelectorAll('.resena[hidden]').forEach(x => { x.hidden = false; }); e.target.remove(); };
   if (z) { const m = crearMapa($('#miniMapa'), { id: 'm', profes: [], sinOnline: true, sinTip: true }); m.zona(p.zona, true); m.zoom(p.zona, 1, true); } // nivel 13 y sin animar: se ve el círculo de la zona entero y nítido
   // Las barras de las reseñas se llenan cuando se ven
   const barras = $('#barrasNota');
@@ -542,61 +466,63 @@ D.listo.then(() => {
     catch (e) { prompt('Copia el enlace de la ficha', url); }
   };
 
-  // ---------- El calendario con sus huecos (el mismo antes y después de abrir las reservas) ----------
-  // Cada día con su fecha y sus horas, en la hora del profe (U.semanaHuecos): las libres se pueden elegir.
+  // ---------- Paso 1: sus horas libres (las mismas antes y después de abrir las reservas) ----------
+  // Cada día con su fecha y sus horas, en la hora del profe (U.semanaHuecos)
   const huso = U.husoDe(p), otraHora = U.avisoHuso(p);
-  const largoDe = d => d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: huso });
+  const largoDe = d => d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: huso }), mayus = t => t.replace(/^./, c => c.toUpperCase());
   const horaDe = d => d.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit', timeZone: huso });
-  function calendario(desde, id = '') {
+  const paso1 = $('#paso1'), paso2 = $('#paso2');
+  let hueco = null, fecha = null;
+  // Devuelve cuántas horas libres hay
+  function pintarHoras(desde, titulo, nota) {
     const dias = U.semanaHuecos(p, desde), libres = dias.reduce((n, x) => n + x.horas.filter(h => h.libre).length, 0);
     const mes = d => d.toLocaleDateString('es-ES', { month: 'long', timeZone: huso }), a = dias[0], b = dias[dias.length - 1], ma = mes(a.horas[0].fecha), mb = mes(b.horas[0].fecha);
-    return { libres, html: `<div class="pre-cal"${id ? ` id="${id}"` : ''}>
-        <div class="pre-cal-cab"><b>${U.icono('calendario')} Sus huecos ${ma === mb ? `del ${a.num} al ${b.num} de ${mb}` : `del ${a.num} de ${ma} al ${b.num} de ${mb}`}</b><span>${libres} libre${libres === 1 ? '' : 's'}</span></div>
-        <div class="pre-cal-grid" style="--n:${dias.length}" data-escalonado="40">${dias.map(x => `<div class="pre-dia">
-          <span class="pre-dia-cab"><small>${x.nombre}</small><b>${x.num}</b></span>
-          ${x.horas.map(h => h.libre
-            ? `<button type="button" class="pre-h libre" data-h="${x.letra + h.h}" data-f="${+h.fecha}" aria-pressed="false" aria-label="${U.esc(largoDe(h.fecha))} a las ${h.h}:00, libre">${h.h}:00</button>`
-            : `<span class="pre-h" aria-hidden="true">${h.h}:00</span>`).join('')}
-        </div>`).join('')}</div>
-        <p class="pre-cal-ley"><i class="l"></i>Libre: pulsa para elegirlo <s>16:00</s> Ocupado${otraHora ? ` · En ${otraHora}` : ''}</p>` };
+    paso1.innerHTML = `<h2 class="sin-degradado">${titulo}<small>${ma === mb ? `${a.num} al ${b.num} de ${mb}` : `${a.num} de ${ma} al ${b.num} de ${mb}`}</small></h2>
+      ${libres ? `<div class="semana-l" style="--n:${dias.length}">${dias.map(x => { const l = x.horas.filter(h => h.libre);
+        return `<div class="pre-dia"><p class="pre-dia-cab">${x.nombre}<b>${x.num}</b></p>${l.map(h => `<button type="button" class="pre-h" data-h="${x.letra + h.h}" data-f="${+h.fecha}" aria-label="${U.esc(largoDe(h.fecha))} a las ${h.h}:00">${h.h}:00</button>`).join('') || '<i aria-label="Sin huecos">–</i>'}</div>`; }).join('')}</div>`
+      : `<p class="suave" style="margin-top:10px">Sin huecos esta semana. Escríbele y acordáis el día y la hora.</p>`}
+      ${nota || (libres && otraHora) ? `<p class="r-nota-p" style="margin-top:12px">${[libres && otraHora ? mayus(otraHora) + '.' : '', nota].filter(Boolean).join(' ')}</p>` : ''}`;
+    return libres;
   }
+  const cita = () => `<div class="r-cita" tabindex="-1">${U.icono('calendario')}<p>${U.esc(mayus(largoDe(fecha)))}<span>A las ${horaDe(fecha)}${otraHora ? ` (${otraHora})` : ''}</span></p><button type="button" data-cambiar>Cambiar</button></div>`;
+  // Al cambiar de paso, si la tarjeta no se ve desde arriba, se sube hasta ella
+  function irAPaso(n, mover) {
+    paso1.hidden = n === 2; paso2.hidden = n === 1; paso1.classList.toggle('vuelve', n === 1 && !!mover);
+    if (mover) { const y = tarjetaR.getBoundingClientRect().top; if (y < (cab ? cab.offsetHeight : 64) || y > innerHeight * .4) bajar(tarjetaR); const f = n === 2 ? paso2.querySelector('.r-cita') : paso1.querySelector('.pre-h'); if (f) f.focus({ preventScroll: true }); }
+  }
+  const botonHora = (h, f) => paso1.querySelector(`.pre-h[data-h="${h}"]${f ? `[data-f="${f}"]` : ''}`);
+  const ponerHora = b => { hueco = b.dataset.h; fecha = new Date(+b.dataset.f); };
+  const leerPrevio = () => { try { const r = JSON.parse(localStorage.getItem('huecoPrevio') || 'null'); return r && r.id === p.id ? r : null; } catch (e) { return null; } };
+  const olvidarPrevio = () => { try { localStorage.removeItem('huecoPrevio'); } catch (e) {} };
 
-  if (cerrado) {
+  if (cerrado && paso1) {
     const nomE = U.esc(nom);
-    // La primera semana con reservas (desde el 3 de enero, o desde hoy si ya ha pasado); lo elegido se guarda para cuando abran
-    const cal0 = calendario(new Date(Math.max(+LANZA.ANTICIPADO, Date.now())), 'preCal');
-    const huecos = cal0.libres ? cal0.html + `<p class="pre-elegido" id="preElegido" hidden></p>
-      </div>` : `<p class="suave" style="margin-top:14px">${nomE} aún no ha puesto sus huecos: te avisamos en cuanto los tenga.</p>`;
-    $('.reserva').innerHTML = ejemplo
-      ? `<h2 class="sin-degradado">Perfil de ejemplo</h2>
+    if (ejemplo) {
+      paso1.innerHTML = `<h2 class="sin-degradado">Perfil de ejemplo</h2>
         <p style="margin-top:10px">Así será la ficha de cada profe.</p>
         <p class="suave" style="margin-top:10px">Los profes de verdad se publican antes del ${U.esc(LANZA.fechaCorta)}, después de la videollamada y de revisar su certificado.</p>
-        <p style="margin-top:18px;display:grid;gap:10px">${LANZA.abierto() ? '<a class="boton" href="buscar.html">Ver profes de verdad</a>' : '<button class="boton" type="button" data-apuntarme data-origen="profe · ejemplo">Avisadme cuando abráis</button>'}<a class="boton sec" href="alta-profe.html">¿Eres profe? Crea tu perfil</a></p>`
-      : `<h2 class="sin-degradado">Reservas desde el ${U.esc(LANZA.anticipadoCorto)}</h2>
-        <p class="suave" style="margin-top:6px">Con cuenta. Para todos, el ${U.esc(LANZA.fechaCorta)}.</p>
-        ${huecos}
-        <p style="margin-top:18px;display:grid;gap:10px"><button class="boton" type="button" data-apuntarme data-profe="${U.esc(p.id)}" data-origen="profe · reservar${de ? ' · ' + de : ''}">Avisadme para reservar con ${nomE}</button>
-        ${U.sesion() ? '' : `<a class="boton sec" href="entrar.html?alta=familia&volver=${encodeURIComponent('profe.html?id=' + p.id)}">Crear mi cuenta (1 minuto)</a>`}</p>
-        <p class="suave" style="font-size:12.5px;margin-top:12px">${pr.tipo === 'prueba' ? 'La primera clase es a prueba: si no encaja y avisas en 24 horas, no la pagas.' : pr.frase ? pr.frase + ' (60 minutos).' : 'No se cobra nada hasta que acepta.'}</p>`;
-    // Elegir un hueco: queda marcado y guardado; al abrir las reservas, la ficha lo trae ya elegido
-    const cal = $('#preCal');
-    if (cal) {
-      const elegir = (b, guardar) => {
-        cal.querySelectorAll('.pre-h.elegido').forEach(x => { x.classList.remove('elegido'); x.setAttribute('aria-pressed', 'false'); });
-        const txt = $('#preElegido');
-        if (!b) { txt.hidden = true; if (guardar) try { localStorage.removeItem('huecoPrevio'); } catch (e) {} return; }
-        b.classList.add('elegido'); b.setAttribute('aria-pressed', 'true');
-        const f = new Date(+b.dataset.f);
-        txt.innerHTML = `${U.icono('calendario')}<span><b>${U.esc(largoDe(f).replace(/^./, c => c.toUpperCase()))}, a las ${horaDe(f)}</b>. Te lo dejamos apuntado: el ${U.esc(LANZA.anticipadoCorto)}, ${U.sesion() ? 'al entrar en esta ficha' : 'con tu cuenta'}, lo tendrás ya elegido para pedir la clase.</span>`;
-        txt.hidden = false;
-        if (guardar) try { localStorage.setItem('huecoPrevio', JSON.stringify({ id: p.id, hueco: b.dataset.h, f: +b.dataset.f })); } catch (e) {}
-      };
-      cal.onclick = e => { const b = e.target.closest('.pre-h.libre'); if (!b) return; elegir(b.classList.contains('elegido') ? null : b, true); };
-      try { const r = JSON.parse(localStorage.getItem('huecoPrevio') || 'null'); if (r && r.id === p.id) { elegir(cal.querySelector(`.pre-h.libre[data-h="${r.hueco}"]`), !!r.de); if (r.de) setTimeout(() => cal.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'center' }), 500); } } catch (e) {}
+        <p style="margin-top:18px;display:grid;gap:10px">${LANZA.abierto() ? '<a class="boton" href="buscar.html">Ver profes de verdad</a>' : '<button class="boton" type="button" data-apuntarme data-origen="profe · ejemplo">Avisadme cuando abráis</button>'}<a class="boton sec" href="alta-profe.html">¿Eres profe? Crea tu perfil</a></p>`;
+      return;
     }
+    // Antes de abrir: la primera semana con reservas. La hora elegida se guarda y, al abrir, la ficha la trae ya puesta
+    const avisar = `<button class="boton" type="button" data-apuntarme data-profe="${U.esc(p.id)}" data-origen="profe · reservar${de ? ' · ' + de : ''}">Avisadme para reservar con ${nomE}</button>`;
+    const libres = pintarHoras(new Date(Math.max(+LANZA.ANTICIPADO, Date.now())), 'Elige una hora', `Reservas desde el ${U.esc(LANZA.anticipadoCorto)}, con cuenta. Para todos, el ${U.esc(LANZA.fechaCorta)}.`);
+    if (!libres) paso1.insertAdjacentHTML('beforeend', `<p style="margin-top:14px;display:grid">${avisar}</p>`);
+    const elegir = (b, mover) => {
+      ponerHora(b);
+      paso2.innerHTML = `${cita()}<p>Te guardamos esta hora en este navegador. El ${U.esc(LANZA.anticipadoCorto)}, ${U.sesion() ? 'al entrar en esta ficha' : 'con tu cuenta'}, la tendrás ya elegida para pedir la clase.</p>
+        <div class="r-fin">${avisar}${U.sesion() ? '' : `<a class="boton sec" href="entrar.html?alta=familia&volver=${encodeURIComponent('profe.html?id=' + p.id)}">Crear mi cuenta (1 minuto)</a>`}</div>
+        <p class="r-nota-p">${pr.tipo === 'prueba' ? 'La primera clase es a prueba: si no encaja y avisas en 24 horas, no la pagas.' : pr.frase ? pr.frase + ' (60 minutos).' : 'No se cobra nada hasta que acepta.'}</p>`;
+      try { localStorage.setItem('huecoPrevio', JSON.stringify({ id: p.id, hueco, f: +fecha })); } catch (e) {}
+      irAPaso(2, mover); pintarBarra({ ...barraDe, t: 'Ver mi hora' });
+    };
+    tarjetaR.addEventListener('click', e => {
+      const b = e.target.closest('.pre-h'); if (b) return elegir(b, true);
+      if (e.target.closest('[data-cambiar]')) { olvidarPrevio(); irAPaso(1, true); pintarBarra({ ...barraDe, t: 'Elegir hora' }); }
+    });
+    const r = leerPrevio(), b = r && botonHora(r.hueco); if (b) { elegir(b); if (r.de) setTimeout(() => bajar(tarjetaR), 400); }
     return;
   }
-
   // «Avísame cuando tenga hueco»
   if (p.completo && !cuentaProfe) {
     const zona = $('#avisameZona');
@@ -629,60 +555,51 @@ D.listo.then(() => {
       }
     };
   }
+  if (!paso1) return; // horario completo o cuenta de profe: aquí no se pide clase
 
-  // Reserva
-  let tipo = pr.tipo === 'normal' ? 'suelta' : 'prueba', dur = 60, hueco = null, modalidad = p.modo === 'online' ? 'online' : 'presencial', asigRes = asigIni;
-  if ($('#asigRes')) $('#asigRes').onclick = e => {
-    const b = e.target.closest('[data-a]'); if (!b) return; asigRes = b.dataset.a;
-    $('#asigRes').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); calc();
-  };
-  const MODO_TXT = { presencial: 'en persona', online: 'online' };
-  if ($('#modoSel')) $('#modoSel').onclick = e => {
-    const b = e.target.closest('[data-m]'); if (!b) return; modalidad = b.dataset.m;
-    $('#modoSel').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    $('#notaModo').textContent = modalidad === 'online' ? 'Por videollamada: el enlace te llega con la reserva.' : (z ? `En persona por la zona de ${z.nombre}.` : '');
-    ponerDonde(); calc();
-  };
-  // Dónde sería la clase: en persona, en casa del alumno, del profe u otro sitio (con la dirección, que solo ve el profe); online, nada que escribir
-  let sitio = 'casa';
+  // ---------- Paso 2: lo justo para pedirla, con lo habitual ya elegido ----------
+  const libres = pintarHoras(new Date(), 'Elige una hora', `No se cobra nada hasta que ${nom} acepta.`);
+  if (!libres) return pintarBarra({ ...barraDe, t: 'Escribir', al: () => { location.href = chat; } });
+  const opcion = (k, v, si, t, sub) => `<button class="${k === 't' ? 'tipo ' : ''}eleccion peq" type="button" aria-pressed="${si}" data-${k}="${v}"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
+  paso2.innerHTML = `<div id="cita"></div>
+    ${p.asig.length > 1 ? `<div class="r-grupo"><p>Asignatura</p><div class="asig-res" id="asigRes" role="group" aria-label="Asignatura de esta clase">${p.asig.map(a => `<button type="button" data-a="${a}" aria-pressed="${a === asigIni}" style="--c:${U.esc(D.asig(a).c)}"><span class="ar-ico" aria-hidden="true">${U.iconoAsig(a)}</span>${U.esc(D.asig(a).nombre)}</button>`).join('')}</div></div>` : ''}
+    <div class="r-grupo"><p>Clase</p><div class="r-dos" id="tipos" role="group" aria-label="Tipo de clase">${PRIMERA ? opcion('t', 'prueba', true, ...PRIMERA) : ''}${opcion('t', 'suelta', !PRIMERA, 'Clase suelta', `${p.precio} € la hora`)}${opcion('t', 'bono', false, 'Bono de 10', '5 % menos')}${p.grupos ? opcion('t', 'grupo', false, 'Grupo de estudio', `${D.precioGrupo(p.precio, 3)} € por alumno`) : ''}</div></div>
+    <div class="r-grupo" id="durCampo"><p>Duración</p><div class="selector" id="durSel" role="group" aria-label="Duración">${[60, 90, 120].map((d, i) => `<button type="button" data-d="${d}" aria-pressed="${i === 0}">${d} min</button>`).join('')}</div></div>
+    <div class="r-grupo"><p>Dónde</p>${SITIOS.length > 1 ? `<div class="r-dos" id="sitioSel" role="group" aria-label="Dónde sería la clase">${SITIOS.map(([k, t], i) => opcion('s', k, i === 0, t)).join('')}</div>` : ''}
+      <label id="sitioCampo"><span class="oculto">Dirección o sitio</span><input class="entrada" id="sitioTxt" maxlength="140" autocomplete="street-address"></label>
+      <p class="suave" id="sitioNota"></p></div>
+    <label class="r-grupo" id="quienCampo" hidden><p>¿Para quién?</p><select class="entrada" id="quienSel" data-nativo style="margin-top:0"></select></label>
+    <details class="r-abre" id="notaCaja"><summary>Añadir un mensaje</summary><textarea class="entrada" id="notaSol" rows="3" maxlength="400" aria-label="Mensaje para ${nom}" placeholder="Qué necesitáis, temas, examen próximo…"></textarea></details>
+    <div class="desglose" id="desglose"></div>
+    <div class="r-fin r-pide"><button class="boton" type="button" id="pedir"></button></div>
+    <p class="r-nota-p">Sin gastos de gestión. No se cobra nada hasta que ${nom} acepta. Cancelación gratis hasta 24 h antes.</p>
+    <details class="r-abre"><summary>Qué pasa después</summary><ol>
+        <li>${nom} acepta o te propone otra hora. Lo ves en tu panel.</li>
+        <li>${p.modo === 'online' ? 'El día de la clase te sale «Entrar a la clase» en tu panel: vídeo y pizarra, sin instalar nada.' : p.modo === 'ambas' ? 'En persona, en el sitio que elijas. Online, el día de la clase te sale «Entrar a la clase» en tu panel.' : 'El sitio solo lo ve el profe. Tu dirección no se publica nunca.'}</li>
+        <li>Al acabar, te llega el resumen: qué ha ido bien, qué cuesta y qué toca después.</li></ol><a href="como-se-paga.html">Precios, pagos y cancelaciones</a></details>`;
+  let tipo = PRIMERA ? 'prueba' : 'suelta', dur = 60, asigRes = asigIni, sitio = SITIOS[0][0];
+  const marcar = (caja, b) => $(caja).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const elegirHora = (b, mover) => { ponerHora(b); $('#cita').innerHTML = cita(); irAPaso(2, mover); calc(); };
+  tarjetaR.addEventListener('click', e => {
+    const b = e.target.closest('.pre-h'); if (b) return elegirHora(b, true);
+    if (e.target.closest('[data-cambiar]')) { hueco = fecha = null; irAPaso(1, true); calc(); }
+  });
+  if ($('#asigRes')) $('#asigRes').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; asigRes = b.dataset.a; marcar('#asigRes', b); calc(); };
+  // Dónde: en casa del alumno, del profe u otro sitio (con la dirección, que solo ve el profe), u online, sin nada que escribir
+  const enLinea = () => sitio === 'online', modalidad = () => enLinea() ? 'online' : 'presencial';
   const SITIO_TXT = { casa: 'En casa del alumno', profe: 'En casa del profe', otro: 'Otro sitio' };
   const sitioEscrito = () => ($('#sitioTxt').value || '').trim();
-  const faltaSitio = () => modalidad === 'presencial' && sitio !== 'profe' && sitioEscrito().length < 3;
-  const lugarTxt = () => modalidad === 'online' ? 'Online, por videollamada en ClasUno'
+  const faltaSitio = () => ['casa', 'otro'].includes(sitio) && sitioEscrito().length < 3;
+  const lugarTxt = () => enLinea() ? 'Online, por videollamada en ClasUno'
     : sitio === 'profe' ? SITIO_TXT.profe + (z ? ` (zona de ${z.nombre})` : '') : `${SITIO_TXT[sitio]}: ${sitioEscrito()}`;
   function ponerDonde() {
-    $('#dondePresencial').hidden = modalidad === 'online'; $('#dondeOnline').hidden = modalidad !== 'online';
-    $('#sitioSel').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.s === sitio));
-    $('#sitioCampo').hidden = sitio === 'profe';
+    if ($('#sitioSel')) marcar('#sitioSel', $(`#sitioSel [data-s="${sitio}"]`));
+    $('#sitioCampo').hidden = !['casa', 'otro'].includes(sitio);
     $('#sitioTxt').placeholder = sitio === 'otro' ? 'Biblioteca, academia, colegio… y la dirección' : 'Calle y número, o barrio';
-    $('#sitioNota').textContent = sitio === 'profe' ? `${nom} te dirá la dirección por mensaje.` : `Solo lo ve ${nom}, con la solicitud.`;
+    $('#sitioNota').textContent = enLinea() ? 'Por videollamada desde ClasUno, sin instalar nada.' : sitio === 'profe' ? `${nom} te dirá la dirección por mensaje.` : `Solo lo ve ${nom}. Da clase por la zona de ${z ? z.nombre : 'su barrio'}.`;
   }
-  $('#sitioSel').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; sitio = b.dataset.s; ponerDonde(); if (sitio !== 'profe') $('#sitioTxt').focus(); calc(); };
-  $('#sitioTxt').oninput = () => calc();
+  if ($('#sitioSel')) $('#sitioSel').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; sitio = b.dataset.s; ponerDonde(); if (faltaSitio()) $('#sitioTxt').focus(); calc(); };
   ponerDonde();
-  // El calendario: cada hora libre lleva su instante exacto
-  const sem = $('#semana'), cal1 = calendario(new Date());
-  sem.innerHTML = cal1.html + '</div>';
-  // Junto al precio, los tres primeros huecos: al pulsar uno queda elegido abajo
-  const prox = [...sem.querySelectorAll('.pre-h.libre')].sort((a, b) => a.dataset.f - b.dataset.f).slice(0, 3);
-  if (prox.length && !p.completo && !cuentaProfe) {
-    $('#prox').innerHTML = prox.map(b => { const d = new Date(+b.dataset.f); return `<button type="button" data-h="${b.dataset.h}" aria-label="${U.esc(largoDe(d))} a las ${horaDe(d)}"><small>${d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', timeZone: huso }).replace(',', '')}</small><b>${horaDe(d)}</b></button>`; }).join('');
-    $('#prox').hidden = false;
-    $('#prox').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; const h = sem.querySelector(`.pre-h.libre[data-h="${b.dataset.h}"]`); if (!h.classList.contains('elegido')) h.click(); $('#pasoHueco').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }); };
-  }
-  const fechaHueco = h => { const b = sem.querySelector(`.pre-h.libre[data-h="${h}"]`); return b ? new Date(+b.dataset.f) : null; };
-  const diaLargo = largoDe;
-  sem.onclick = e => {
-    const b = e.target.closest('.pre-h.libre'); if (!b) return;
-    sem.querySelectorAll('.elegido').forEach(x => { x.classList.remove('elegido'); x.setAttribute('aria-pressed', 'false'); });
-    b.classList.add('elegido'); b.setAttribute('aria-pressed', 'true'); hueco = b.dataset.h; calc();
-  };
-  // Sin ningún hueco puesto no hay nada que elegir: se le escribe para acordar la hora
-  if (!cal1.libres && !p.completo && !cuentaProfe) {
-    sem.classList.remove('espera');
-    sem.innerHTML = `<div class="sin-huecos"><p><b>${U.esc(nom)} no tiene huecos libres esta semana.</b></p><p class="suave">Escríbele y acordáis el día y la hora.</p><p><a class="boton" href="panel.html?chat=${encodeURIComponent(p.id)}">Escribir a ${U.esc(nom)}</a></p></div>`;
-    ['#desglose', '#pedir'].forEach(s => { $(s).style.display = 'none'; });
-  }
   // Con varios hijos se elige para quién es (viene puesto el primero cuyo curso da este profe)
   const hijosCuenta = () => ((U.sesion() || {}).hijos || []).filter(h => h && h.nombre);
   const ponerQuien = () => {
@@ -691,25 +608,13 @@ D.listo.then(() => {
     s.value = String(Math.max(0, l.findIndex(h => p.niveles.includes(U.nivelDeCurso(h.curso)))));
   };
   ponerQuien(); if (window.SUPA && SUPA.sesionLista) SUPA.sesionLista.then(ponerQuien).catch(() => {});
-  const marcarDur = d => {
-    dur = d;
-    $('#durSel').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.d === d));
-  };
-  // La clase de prueba solo puede ser de 60 minutos: 90 y 120 quedan bloqueados
-  const ajustarDur = () => {
-    const prueba = tipo === 'prueba';
-    $('#durSel').querySelectorAll('button').forEach(x => { const no = prueba && +x.dataset.d !== 60; x.disabled = no; x.style.opacity = no ? .35 : 1; x.style.cursor = no ? 'not-allowed' : ''; x.title = no ? 'La clase de prueba es de 60 minutos' : ''; });
-    $('#notaPrueba').hidden = !prueba;
-    if (prueba) marcarDur(60);
-  };
-  $('#tipos').onclick = e => { const b = e.target.closest('.tipo[data-t]'); if (!b) return; tipo = b.dataset.t; $('#tipos').querySelectorAll('.tipo').forEach(x => x.setAttribute('aria-pressed', x === b)); ajustarDur(); calc(); };
-  $('#durSel').onclick = e => {
-    const b = e.target.closest('button'); if (!b || b.disabled) return;
-    marcarDur(+b.dataset.d); calc();
-  };
+  const marcarDur = d => { dur = d; marcar('#durSel', $(`#durSel [data-d="${d}"]`)); };
+  // La primera clase es siempre de 60 minutos: no hay duración que elegir
+  const ajustarDur = () => { $('#durCampo').hidden = tipo === 'prueba'; if (tipo === 'prueba') marcarDur(60); };
+  $('#tipos').onclick = e => { const b = e.target.closest('.tipo[data-t]'); if (!b) return; tipo = b.dataset.t; marcar('#tipos', b); ajustarDur(); calc(); };
+  $('#durSel').onclick = e => { const b = e.target.closest('button'); if (!b) return; marcarDur(+b.dataset.d); calc(); };
   ajustarDur();
   const eur = n => n.toFixed(2).replace('.', ',') + ' €';
-  const DIAS_L = { L: 'lunes', M: 'martes', X: 'miércoles', J: 'jueves', V: 'viernes', S: 'sábado' };
   let totalAntes = null;
   // Cupón por invitar a otra familia (panel → Cupones): se descuenta en clases sueltas y de prueba
   let cupon = null, usarCupon = true;
@@ -741,7 +646,6 @@ D.listo.then(() => {
       if (tipo === 'prueba' && pr.tipo === 'prueba') filas.push(['Si no encaja (avisa en 24 h)', 'te lo devolvemos']);
       if (tipo === 'prueba' && pr.factor < 1) { const menos = Math.round(total * (1 - pr.factor) * 100) / 100; filas.push([pr.tipo === 'gratis' ? 'Primera clase gratis' : `Primera clase (−${pr.pct} %)`, '−' + eur(menos)]); total -= menos; }
     }
-    filas.push(['Gastos de gestión', '0,00 €']);
     let filaCupon = '';
     if (cupon) {
       const sirve = cuponSirve(), menos = Math.min(Number(cupon.importe) || 0, total);
@@ -750,64 +654,53 @@ D.listo.then(() => {
     }
     $('#desglose').innerHTML = filas.map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join('') + filaCupon + `<div class="total ${totalAntes != null && totalAntes !== total && !quieto ? 'salta' : ''}"><span>Total</span><span>${eur(total)}</span></div>`;
     totalAntes = total;
-    const btn = $('#pedir');
-    btn.disabled = !hueco;
-    btn.textContent = hueco ? `Pedir para el ${DIAS_L[hueco[0]]} ${fechaHueco(hueco).toLocaleDateString('es-ES', { day: 'numeric', timeZone: huso })} a las ${hueco.slice(1)}:00 · ${MODO_TXT[modalidad]}` : 'Elige un hueco';
-    // El día exacto, la hora y dónde, tal como le llegará al profe
-    const ce = $('#cuandoElegido'); ce.hidden = !hueco;
-    if (hueco) ce.innerHTML = `${U.icono('calendario')} <span>${p.asig.length > 1 ? `<b>${U.esc(D.asig(asigRes).nombre)}</b> · ` : ''}<b>${U.esc(diaLargo(fechaHueco(hueco)).replace(/^./, c => c.toUpperCase()))}</b>, a las ${hueco.slice(1)}:00${otraHora ? ` (${otraHora})` : ''} · ${modalidad === 'online' ? 'online' : faltaSitio() ? 'en persona: escribe dónde' : U.esc(lugarTxt())}</span>`;
-    // Pasos: el del hueco se enciende cuando se elige uno, y el botón se ilumina
-    const ph = $('#pasosRes [data-paso="3"]'); ph.classList.toggle('hecho', !!hueco); ph.classList.toggle('ahora', !hueco);
-    $('#pasoHueco').classList.toggle('hecho', !!hueco);
-    sem.classList.toggle('espera', !hueco);
-    $('.reserva').classList.toggle('lista', !!hueco);
+    const btn = $('#pedir'), cuanto = total ? eur(total) : 'gratis';
+    btn.disabled = !hueco; btn.textContent = `Pedir clase · ${cuanto}`;
+    pintarBarra(hueco ? { b: total ? cuanto : 'Gratis', s: total ? 'en total' : '', t: 'Pedir clase', el: btn, al: () => { if (faltaSitio()) bajar($('#sitioCampo'), 'center'); btn.click(); } } : { b: p.precio + ' €', s: 'la hora', t: 'Elegir hora', el: tarjetaR, al: () => bajar(tarjetaR) });
   }
   calc();
-  // Si pidió clase sin tener cuenta, al volver de crearla se encuentra la misma elección (tipo, duración, modo y hueco)
+  // Si pidió clase sin tener cuenta, al volver de crearla se encuentra la misma elección (asignatura, tipo, duración, sitio y hora)
   try {
     const r = JSON.parse(localStorage.getItem('reservaPendiente') || 'null');
     localStorage.removeItem('reservaPendiente');
     if (r && r.id === p.id && Date.now() - r.t < 2 * 864e5) {
       const ba = r.asig && $(`#asigRes [data-a="${r.asig}"]`); if (ba) ba.click();
       const bt = $(`#tipos .tipo[data-t="${r.tipo}"]`); if (bt) bt.click();
-      const bd = $(`#durSel button[data-d="${r.dur}"]`); if (bd && !bd.disabled) bd.click();
-      const bm = $('#modoSel') && $(`#modoSel [data-m="${r.modalidad}"]`); if (bm) bm.click();
-      if (r.sitio && SITIO_TXT[r.sitio]) { sitio = r.sitio; $('#sitioTxt').value = r.sitioTxt || ''; ponerDonde(); }
-      if (r.nota) $('#notaSol').value = r.nota;
-      const bh = r.hueco && sem.querySelector(`.pre-h.libre[data-h="${r.hueco}"]`); if (bh) bh.click();
-      if (bh) setTimeout(() => { $('#pedir').scrollIntoView({ behavior: 'smooth', block: 'center' }); U.tostada('Tu elección sigue aquí: ya puedes pedir la clase'); }, 600);
+      if (tipo !== 'prueba' && [60, 90, 120].includes(r.dur)) marcarDur(r.dur);
+      const s = r.modalidad === 'online' ? 'online' : r.sitio; if (SITIOS.some(x => x[0] === s)) { sitio = s; $('#sitioTxt').value = r.sitioTxt || ''; ponerDonde(); }
+      if (r.nota) { $('#notaSol').value = r.nota; $('#notaCaja').open = true; }
+      const bh = r.hueco && botonHora(r.hueco); if (bh) elegirHora(bh); else calc();
+      if (bh) setTimeout(() => { bajar($('#pedir'), 'center'); U.tostada('Tu elección sigue aquí: ya puedes pedir la clase'); }, 600);
     }
   } catch (e) {}
-  // El hueco que eligió antes de abrir las reservas (calendario de «Reservas desde el 3 de enero»): si sigue libre y es esa misma fecha, ya elegido
-  try {
-    const r = JSON.parse(localStorage.getItem('huecoPrevio') || 'null');
-    if (r && r.id === p.id && !hueco) {
-      const bh = r.f > Date.now() && sem.querySelector(`.pre-h.libre[data-h="${r.hueco}"][data-f="${r.f}"]`);
-      if (bh) { bh.click(); localStorage.removeItem('huecoPrevio'); if (r.de) setTimeout(() => $('#pasoHueco').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }), 500); else U.tostada('El hueco que elegiste sigue libre: ya puedes pedir la clase'); }
-      else if (r.f <= Date.now()) localStorage.removeItem('huecoPrevio');
-    }
-  } catch (e) {}
+  // La hora que pulsó en el buscador, o la que eligió antes de abrir las reservas: si sigue libre y es esa misma fecha, ya elegida
+  const previo = !hueco && leerPrevio();
+  if (previo) {
+    const bh = previo.f > Date.now() && botonHora(previo.hueco, previo.f);
+    if (bh) { elegirHora(bh); olvidarPrevio(); if (previo.de) setTimeout(() => bajar(tarjetaR), 400); else U.tostada('La hora que elegiste sigue libre: ya puedes pedir la clase'); }
+    else if (previo.f <= Date.now()) olvidarPrevio();
+  }
   // Pedir la clase: se guarda la solicitud (le llega al profe en Solicitudes), se le manda por el chat con el día, la hora, la modalidad y dónde, y se abre ese chat
   $('#pedir').onclick = async () => {
     if (!hueco) return;
     if (faltaSitio()) { U.tostada(sitio === 'otro' ? 'Escribe dónde sería la clase' : 'Escribe la dirección o el barrio de la clase'); $('#sitioTxt').focus(); return; }
     if (window.medir) medir('pedir_clase', tipo);
-    const fecha = fechaHueco(hueco), minutos = tipo === 'prueba' ? 60 : dur, lugar = lugarTxt(), nota = ($('#notaSol').value || '').trim();
+    const minutos = tipo === 'prueba' ? 60 : dur, lugar = lugarTxt(), nota = ($('#notaSol').value || '').trim();
     // Con varios hijos, el elegido en «¿Para quién?»
     const hijos = hijosCuenta(), hijo = (hijos.length > 1 ? hijos[+$('#quienSel').value] : hijos[0]) || null, alumno = hijo ? hijo.nombre : null;
     const TIPO = { prueba: pr.titulo || 'Primera clase', suelta: 'Clase suelta', bono: 'Bono de 10 clases', grupo: 'Plaza en grupo de estudio' }[tipo];
     // El mensaje del chat. La primera línea, «Solicitud de clase», hace que el panel lo enseñe como tarjeta
     const asignatura = D.asig(asigRes).nombre;
-    const mensaje = ['Solicitud de clase', `${TIPO} · ${minutos} min`, `Asignatura: ${asignatura}`, `Día: ${diaLargo(fecha)}`, `Hora: ${hueco.slice(1)}:00${otraHora ? ` (${otraHora})` : ''}`,
-      `Modalidad: ${modalidad === 'online' ? 'Online' : 'En persona'}`, `Dónde: ${lugar}`,
+    const mensaje = ['Solicitud de clase', `${TIPO} · ${minutos} min`, `Asignatura: ${asignatura}`, `Día: ${largoDe(fecha)}`, `Hora: ${hueco.slice(1)}:00${otraHora ? ` (${otraHora})` : ''}`,
+      `Modalidad: ${enLinea() ? 'Online' : 'En persona'}`, `Dónde: ${lugar}`,
       hijo ? `Alumno: ${hijo.nombre}${hijo.curso ? ' · ' + hijo.curso : ''}` : '', nota ? `Mensaje: ${nota}` : ''].filter(Boolean).join('\n');
     if (p.real && window.SUPA) {
       const u = SUPA.usuario();
-      if (!u) { try { localStorage.setItem('reservaPendiente', JSON.stringify({ id: p.id, asig: asigRes, tipo, dur, hueco, modalidad, sitio, sitioTxt: sitioEscrito(), nota: $('#notaSol').value, t: Date.now() })); } catch (e) {} return U.pideCuenta('pedir la clase', location.pathname.split('/').pop() + location.search); }
+      if (!u) { try { localStorage.setItem('reservaPendiente', JSON.stringify({ id: p.id, asig: asigRes, tipo, dur, hueco, modalidad: modalidad(), sitio, sitioTxt: sitioEscrito(), nota: $('#notaSol').value, t: Date.now() })); } catch (e) {} return U.pideCuenta('pedir la clase', location.pathname.split('/').pop() + location.search); }
       if (SUPA.rol() === 'profe') return U.tostada('Las clases las piden las familias desde su cuenta');
-      const btn = $('#pedir'); btn.disabled = true; btn.textContent = 'Enviando…';
-      try { await SUPA.pedirClase({ teacherId: p.id, tipo, empieza: fecha.toISOString(), minutos, alumno, modalidad, lugar, asignatura, cuponId: cuponVale() ? cupon.id : undefined }); }
-      catch (x) { if (/cup[oó]n/i.test(x.message)) cupon = null; U.tostada(x.message); btn.disabled = false; calc(); return; }
+      const btn = $('#pedir'); btn.disabled = true; btn.textContent = 'Enviando…'; barra.querySelector('button').disabled = true;
+      try { await SUPA.pedirClase({ teacherId: p.id, tipo, empieza: fecha.toISOString(), minutos, alumno, modalidad: modalidad(), lugar, asignatura, cuponId: cuponVale() ? cupon.id : undefined }); }
+      catch (x) { if (/cup[oó]n/i.test(x.message)) cupon = null; U.tostada(x.message); barra.querySelector('button').disabled = false; calc(); return; }
       if (window.medir) medir('solicitud', tipo);
       // Por el chat con el profe. Si esto fallara, la solicitud ya está guardada y le llega igual en Solicitudes
       try { const conv = await SUPA.abrirConversacion(p.id); await SUPA.enviar(conv, mensaje); }
@@ -817,7 +710,7 @@ D.listo.then(() => {
       try { sessionStorage.setItem('solicitudChat', JSON.stringify({ id: p.id, texto: mensaje, t: new Date().toISOString() })); } catch (x) {}
     }
     // Se abre el chat con el profe, con la solicitud dentro
-    location.href = 'panel.html?chat=' + encodeURIComponent(p.id) + '&solicitud=1' + (U.param('demo') ? '&demo=1' : '');
+    location.href = chat + '&solicitud=1' + (U.param('demo') ? '&demo=1' : '');
   };
 }).catch(e => { console.error(e); U.falloCarga('#ficha'); });
 </script>
