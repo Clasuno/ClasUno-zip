@@ -1,0 +1,211 @@
+/* El buscador de profes, igual en la portada y en buscar.html (lo pinta assets/buscador.js): la barra de cuatro desplegables,
+   sus paneles y la tarjeta del profe. Detalle en DISENO.md, «Buscador v10» y «v11». */
+
+/* ---------- La barra: cuatro desplegables ---------- */
+.barra-busca{display:grid;grid-template-columns:1.15fr .9fr 1.15fr 1.1fr;background:var(--hoja);border:1px solid var(--linea-2);border-radius:var(--r)}
+.barra-busca .campo{position:relative;display:flex;align-items:center;gap:13px;min-width:0;min-height:72px;padding:0 20px;border:0;border-radius:var(--r);background:none;color:var(--tinta);text-align:left;cursor:pointer;transition:background .15s}
+.barra-busca .campo+.campo::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:1px;background:var(--linea-2)}
+.barra-busca .campo:hover{background:var(--papel-2)}
+.barra-busca .campo[aria-expanded="true"]{background:var(--butano-claro)}
+.barra-busca .campo:focus-visible{outline:2px solid var(--butano);outline-offset:2px}
+.barra-busca .campo svg{width:24px;height:24px;flex:none;color:var(--butano);stroke-width:1.9}
+.barra-busca .campo span{flex:1;min-width:0}
+.barra-busca .campo small{display:block;font-size:13px;font-weight:500;line-height:1.3;color:var(--tinta-2)}
+.barra-busca .campo b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16.5px;font-weight:650;line-height:1.3}
+.barra-busca .campo.puesto b{color:var(--butano)}
+.barra-busca .campo .fl{transition:transform .2s var(--sal)}
+.barra-busca .campo[aria-expanded="true"] .fl{transform:translateY(2px) rotate(225deg)}
+/* La ✕ de cada desplegable con algo puesto: lo quita sin abrirlo */
+.barra-busca .campo[data-panel="que"],.campo-x[data-limpia="que"]{grid-area:1/1}
+.barra-busca .campo[data-panel="curso"],.campo-x[data-limpia="curso"]{grid-area:1/2}
+.barra-busca .campo[data-panel="donde"],.campo-x[data-limpia="donde"]{grid-area:1/3}
+.barra-busca .campo[data-panel="cuando"],.campo-x[data-limpia="cuando"]{grid-area:1/4}
+.campo-x{position:relative;z-index:1;justify-self:end;align-self:center;display:grid;place-items:center;width:44px;height:44px;margin-right:6px;border:0;border-radius:50%;background:none;color:var(--tinta-2);cursor:pointer}
+.campo-x[hidden]{display:none}
+.campo-x svg{width:18px;height:18px}
+.campo-x:hover{background:var(--caja);color:var(--tinta)}
+.barra-busca .campo.quitable .fl{visibility:hidden}
+/* Pasos dentro del panel (móvil, o al buscar desde la barra pegada): se va de uno a otro sin cerrar */
+.pasos-b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 16px;padding:4px;border-radius:var(--r-med);background:var(--papel-2)}
+.pasos-b button{min-width:0;min-height:48px;padding:4px 8px;border:0;border-radius:var(--r-bot);background:none;color:var(--tinta);text-align:left;cursor:pointer}
+.pasos-b small{display:block;font-size:12px;font-weight:500;line-height:1.3;color:var(--tinta-2)}
+.pasos-b b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:650;line-height:1.3}
+.pasos-b button.puesto b{color:var(--butano)}
+.pasos-b button[aria-current]{background:var(--hoja);box-shadow:var(--sombra)}
+:root[data-theme="dark"] .pasos-b button[aria-current]{background:color-mix(in srgb,var(--tinta) 14%,var(--hoja))}
+.panel-b .paso-entra{animation:pasoEntra .24s var(--sal)}
+@keyframes pasoEntra{from{opacity:0;transform:translateX(16px)}}
+/* Búsquedas recientes */
+.recientes{margin:14px -8px 0}
+.recientes p{display:flex;align-items:center;justify-content:space-between;padding:0 8px;font-size:14px;font-weight:650;color:var(--tinta-2)}
+.recientes p button{min-height:44px;padding:0 4px;border:0;background:none;color:var(--tinta-2);font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.recientes>button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:4px 8px;border:0;border-radius:var(--r-med);background:none;color:var(--tinta);font-size:15.5px;font-weight:600;text-align:left;cursor:pointer}
+.recientes>button:hover{background:var(--papel-2)}
+.recientes>button svg{width:20px;height:20px;flex:none;color:var(--tinta-2)}
+.recientes>button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recientes>button small{font-size:13.5px;font-weight:500;color:var(--tinta-2)}
+/* Flechita de lo que abre un panel */
+.fl{flex:none;width:7px;height:7px;margin-left:2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.75}
+/* Escribir dentro de «Asignatura»: sugerencias al momento */
+.sugiere{max-height:min(400px,50vh);overflow:auto;margin:10px -8px 0;padding:0;list-style:none}
+.sugiere li{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border-radius:var(--r-med);cursor:pointer}
+.sugiere li.activo,.sugiere li:hover{background:var(--papel-2)}
+.sugiere li>svg{width:22px;height:22px;flex:none;color:var(--tinta-2);stroke-width:1.9}
+.sugiere .cara{width:36px;height:36px;font-size:13px;flex:none}
+.sugiere .cara .v{display:none}
+.sugiere .sg-t{flex:1;min-width:0;font-weight:600;font-size:15.5px;line-height:1.25}
+.sugiere .sg-t small{display:block;font-weight:450;font-size:13.5px;color:var(--tinta-2)}
+.sugiere .sg-n{font-size:13.5px;color:var(--tinta-2);white-space:nowrap}
+/* Las asignaturas, en el desplegable: se marcan una o varias */
+.asigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}
+.asigs button{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 12px;border:1px solid var(--linea-2);border-radius:var(--r-med);background:none;color:var(--tinta);font-size:15px;font-weight:600;line-height:1.15;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.asigs svg{width:22px;height:22px;flex:none;stroke-width:1.9;color:color-mix(in srgb,var(--c) 60%,var(--tinta))}
+:root:not([data-theme="dark"]) .asigs svg{color:var(--c)}
+.asigs span{flex:1;min-width:0}
+.asigs small{font-size:13.5px;font-weight:500;color:var(--tinta-2)}
+.asigs button:hover{border-color:var(--tinta-2)}
+.asigs button.cero:not([aria-pressed="true"]){opacity:.5}
+.asigs button[aria-pressed="true"]{background:var(--butano);border-color:var(--butano);color:var(--butano-t)}
+.asigs button[aria-pressed="true"] :is(svg,small){color:inherit!important}
+
+/* ---------- El panel de cada botón ---------- */
+/* Panel de cada botón: en el ordenador se abre debajo; en el móvil sube desde abajo (estilo común de las ventanas) */
+.panel-b .pf-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.panel-b h2{font-size:21px;letter-spacing:-.02em;outline:0}
+.panel-b .dlg-cuerpo{padding:20px}
+.panel-b .pf-pie{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+.panel-b .pf-pie .boton{flex:1.4 0 auto;min-height:48px;padding-inline:14px;justify-content:center;white-space:nowrap}
+.panel-b .pf-pie .sig{flex:1 0 auto}
+.panel-b .pf-quita{min-height:44px;padding:0 6px;border:0;background:none;color:var(--tinta);font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (min-width:641px){
+  .panel-b{position:fixed;margin:0;width:380px;max-height:none;overflow:visible;border-radius:var(--r);box-shadow:var(--sombra-alta)}
+  .panel-b::backdrop,html.ligero .panel-b::backdrop{background:transparent;animation:none}
+  .panel-b[open]{animation:panelAbre .2s var(--sal)}
+  .panel-b .dlg-cerrar{display:none}
+  html:has(.panel-b[open]){overflow:auto}
+}
+@media (prefers-reduced-motion:reduce){.panel-b .paso-entra{animation:none}}
+@keyframes panelAbre{from{opacity:0;transform:translateY(-6px)}}
+/* Opciones en filas (curso, orden y sitio), con cuántos profes salen */
+.ops{display:grid;gap:2px;margin:0 -8px}
+.ops button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:6px 12px;border:0;border-radius:var(--r-med);background:none;color:var(--tinta);font-size:16px;font-weight:550;text-align:left;cursor:pointer}
+.ops button:hover{background:var(--papel-2)}
+.ops button[aria-pressed="true"]{background:var(--butano-claro);color:var(--butano);font-weight:700}
+.ops button.cero{color:var(--tinta-2)}
+.ops small{font-size:14px;font-weight:500;color:var(--tinta-2);white-space:nowrap}
+.ops button>span small{display:block;font-size:13px}
+.ops h3{padding:14px 12px 4px;font-family:var(--f);font-size:13.5px;font-weight:650;letter-spacing:0;color:var(--tinta-2)}
+/* Dónde */
+.donde-busca{display:flex;align-items:center;gap:10px;height:50px;padding:0 14px;border:1px solid var(--linea-2);border-radius:var(--r-med);margin-top:12px}
+.donde-busca:focus-within{border-color:var(--butano)}
+.donde-busca svg{width:20px;height:20px;flex:none;color:var(--tinta-2)}
+.donde-busca input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;color:var(--tinta)}
+.donde-aqui{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-top:6px;padding:0 4px;border:0;background:none;color:var(--butano);font-size:15.5px;font-weight:650;cursor:pointer}
+.donde-aqui svg{width:20px;height:20px}
+.donde-lista{height:min(290px,38vh);overflow:auto;overscroll-behavior:contain;margin-top:4px}
+/* Días */
+.dias-f{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.dias-f button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:62px;border:1px solid var(--linea-2);border-radius:var(--r-med);background:none;color:var(--tinta);font-size:15px;font-weight:650;cursor:pointer;transition:background .15s,color .15s}
+.dias-f small{font-size:12.5px;font-weight:500;color:var(--tinta-2)}
+.dias-f button:hover{border-color:var(--tinta-2)}
+.dias-f button[aria-pressed="true"]{background:var(--butano);border-color:var(--butano);color:var(--butano-t)}
+.dias-f button[aria-pressed="true"] small{color:inherit}
+/* Precio: cuántos profes hay a cada precio y la barra debajo */
+.pr-txt{font-family:var(--serif);font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pr-barras{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:end;gap:3px;height:76px;margin:14px 2px 0}
+.pr-barras i{border-radius:4px 4px 0 0;background:var(--linea-2);min-height:2px;transition:background .15s}
+.pr-barras i.si{background:var(--butano)}
+#precio{--p:100%;-webkit-appearance:none;appearance:none;display:block;width:100%;height:6px;border-radius:var(--r-pil);margin:0;cursor:pointer;background:linear-gradient(90deg,var(--butano) 0 var(--p),var(--linea-2) var(--p) 100%)}
+#precio::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--hoja);border:3px solid var(--butano);cursor:grab}
+#precio::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--hoja);border:3px solid var(--butano)}
+#precio:focus-visible{outline:2px solid var(--butano);outline-offset:14px}
+.pr-pie{display:flex;justify-content:space-between;margin-top:16px;font-size:13.5px;color:var(--tinta-2)}
+.pr-rap{margin-top:18px}
+/* Franjas, debajo de los días */
+.panel-b h3{margin:18px 0 8px;font-family:var(--f);font-size:14.5px;font-weight:650;letter-spacing:0}
+.dias-f.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (min-width:641px){.panel-b[data-p="que"]{width:470px}.panel-b[data-p="cuando"]{width:430px}}
+
+/* ---------- La tarjeta del profe ---------- */
+/* Tarjeta: quién es, qué da, dónde y sus próximas horas libres (se pulsan) */
+.lista .pf{grid-template-columns:88px minmax(0,1fr) auto;gap:0 14px;padding:16px;border-radius:var(--r-gran)}
+.pf .tp-foto{width:88px;height:88px}
+.pf .tp-foto .cara{font-size:30px}
+.pf .tp-nombre{font-size:20px}
+.pf-linea{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:3px;font-size:14.5px;line-height:1.4}
+.pf-linea b{font-weight:700}
+.pf-linea .estrellas{color:#E0A100;letter-spacing:0}
+.pf-linea .suave{color:var(--tinta-2)}
+.pf-linea .rapido,.pf-linea .oro{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--butano)}
+.pf-linea .oro{color:var(--sol-t)}
+.pf-linea svg{width:16px;height:16px;flex:none;stroke-width:2.1}
+.pf .tp-estudios{margin-top:3px}
+/* Lo que le distingue de los demás de la lista (precio más bajo, mejor nota, más cerca), y los que ya has abierto */
+.pf-dest{margin-bottom:2px;font-size:13.5px;font-weight:700;line-height:1.3;color:var(--butano)}
+.pf-visto{margin-left:8px;font-family:var(--f);font-size:13px;font-weight:500;letter-spacing:0;color:var(--tinta-2);white-space:nowrap}
+.pf:has(.pf-casi) .tp-foto{grid-row:2}
+.pf-casi{grid-column:1/-1;grid-row:1;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--linea);font-size:14.5px;font-weight:650;color:var(--tinta)}
+.pf-dcha{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;height:100%}
+.pf-precio{font-family:var(--serif);font-size:26px;font-weight:700;line-height:1;letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums}
+.pf-precio small{display:block;margin-top:4px;font-family:var(--f);font-size:13px;font-weight:450;letter-spacing:0;color:var(--tinta-2)}
+.pf-fav{position:relative;z-index:1;display:grid;place-items:center;width:44px;height:44px;margin:0 -10px -8px 0;border:0;border-radius:50%;background:none;color:var(--tinta-2);cursor:pointer}
+.pf-fav:hover{background:var(--papel-2);color:var(--tinta)}
+.pf-fav svg{width:23px;height:23px}
+.pf-fav[aria-pressed="true"]{color:var(--corazon)}
+.pf-datos{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px 18px;margin:12px 0 0;padding:0;list-style:none;font-size:14.5px;font-weight:550;line-height:1.35}
+.pf-datos li{display:inline-flex;align-items:center;gap:6px}
+.pf-datos li.menos{font-weight:450;color:var(--tinta-2)}
+.pf-datos svg{width:18px;height:18px;flex:none;stroke-width:1.9;color:var(--c,var(--tinta-2))}
+:root[data-theme="dark"] .pf-datos svg{color:color-mix(in srgb,var(--c,var(--tinta-2)) 60%,var(--tinta))}
+.pf-promo{grid-column:1/-1;display:flex;align-items:center;gap:7px;margin-top:8px;font-size:14.5px;font-weight:650;color:var(--tomate)}
+.pf-promo svg{width:18px;height:18px;flex:none}
+.pf-horas{grid-column:1/-1;position:relative;z-index:1;display:flex;align-items:stretch;gap:8px;margin-top:14px}
+.pf-h{display:grid;place-content:center;justify-items:center;flex:0 1 84px;min-width:0;min-height:48px;padding:4px 8px;border-radius:var(--r-bot);background:color-mix(in srgb,var(--ok) 13%,var(--hoja));color:var(--ok);text-decoration:none;line-height:1.2;white-space:nowrap;transition:background .15s,color .15s}
+.pf-h small{font-size:12.5px;font-weight:550}
+.pf-h b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.pf-h:hover,.pf-h:focus-visible{background:var(--butano);color:var(--butano-t)}
+.pf-horas .sin{align-self:center;font-size:14.5px;color:var(--tinta-2)}
+.pf-horas .boton{margin-left:auto;min-height:48px;padding-inline:18px;justify-content:center;white-space:nowrap}
+.lista .pf.entra{animation:tarjetaEntra .45s var(--sal) both;animation-delay:var(--d,0ms)}
+@keyframes tarjetaEntra{from{opacity:0;transform:translateY(12px)}}
+@media (min-width:861px) and (max-width:1080px){.pf-horas .pf-h:nth-of-type(3){display:none}}
+@media (prefers-reduced-motion:reduce){.lista .pf.entra{animation:none}}
+
+/* ---------- Móvil ---------- */
+@media (max-width:640px){
+  .donde-lista{height:30vh}
+  .barra-busca{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .barra-busca .campo{min-height:60px;padding:0 12px;gap:10px}
+  .barra-busca .campo>svg{display:none}
+  .barra-busca .campo[data-panel="donde"],.campo-x[data-limpia="donde"]{grid-area:2/1}
+  .barra-busca .campo[data-panel="cuando"],.campo-x[data-limpia="cuando"]{grid-area:2/2}
+  .campo-x{margin-right:0}
+  .barra-busca .campo.quitable{padding-right:40px}.barra-busca .campo.quitable .fl{display:none}
+  .barra-busca .campo small{font-size:12.5px}
+  .barra-busca .campo b{font-size:15.5px}
+  .barra-busca .campo:nth-child(3)::before{display:none}
+  .barra-busca .campo:nth-child(n+3)::after{content:"";position:absolute;top:0;left:12px;right:12px;height:1px;background:var(--linea)}
+  .barra-busca .campo+.campo::before{top:12px;bottom:12px}
+  .lista .pf{grid-template-columns:72px minmax(0,1fr) auto;gap:0 12px;padding:14px}
+  .pf .tp-foto{width:72px;height:72px}
+  .pf .tp-foto .cara{font-size:25px}
+  .pf .tp-nombre{font-size:18.5px}
+  .pf-precio{font-size:23px}
+  .pf-datos{margin-top:10px;gap:4px 14px;font-size:14px}
+  .pf-horas{gap:6px;margin-top:12px}
+  .pf-h{flex:1 1 0;padding-inline:4px}
+  .pf-horas .boton{flex:1.35 1 0;padding-inline:8px}
+}
+@media (max-width:359px){.barra-busca .campo b{font-size:15px}.asigs button{gap:6px;padding-inline:10px;font-size:14px}.asigs svg{display:none}.asigs small{font-size:13px}.panel-b .pf-pie{gap:8px}.panel-b .pf-pie .boton{padding-inline:8px;font-size:14.5px}.pf-horas .pf-h:nth-of-type(3){display:none}}
+
+/* ---------- En la portada (.dos): siempre dos y dos, con sus iconos si caben ---------- */
+.barra-busca.dos{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:var(--r-med)}
+.dos .campo[data-panel="donde"],.dos .campo-x[data-limpia="donde"]{grid-area:2/1}
+.dos .campo[data-panel="cuando"],.dos .campo-x[data-limpia="cuando"]{grid-area:2/2}
+.dos.barra-busca .campo{min-height:62px;padding:0 16px;border-radius:var(--r-med)}
+.dos.barra-busca .campo.quitable{padding-right:44px}
+.dos .campo-x{margin-right:0}
+.dos.barra-busca .campo:nth-child(3)::before{display:none}
+.dos.barra-busca .campo:nth-child(n+3)::after{content:"";position:absolute;top:0;left:14px;right:14px;height:1px;background:var(--linea-2)}
+.dos.barra-busca .campo+.campo::before{top:12px;bottom:12px}
+@media (max-width:640px){.dos.barra-busca .campo{min-height:60px;padding:0 12px}}
