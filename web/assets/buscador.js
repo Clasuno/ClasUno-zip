@@ -21,7 +21,7 @@ window.crearBuscador = op => {
     nivel: D.NIVELES.includes(P('nivel')) ? P('nivel') : '',
     zona: D.zona(P('zona')) ? P('zona') : '', ciudad: '', // sin zona ni ciudad: toda España
     ids: null, // ids: los profes que se ven en el plano al pulsar «Buscar en esta zona»
-    modo: ['online', 'presencial'].includes(P('modo')) ? P('modo') : '',
+    modo: ['online', 'presencial', 'ambas'].includes(P('modo')) ? P('modo') : '', // ambas: los que dan clase de las dos formas
     dias: lista('dias').map(d => d.toUpperCase()).filter(d => 'LMXJVS'.includes(d) && d.length === 1), horas: lista('horas').filter(h => 'mtn'.includes(h) && h.length === 1),
     precio: +P('precio') >= 10 && +P('precio') < TOPE ? +P('precio') : TOPE,
     grupos: P('grupos') === '1', promo: P('promo') === '1', favs: P('favs') === '1',
@@ -42,12 +42,16 @@ window.crearBuscador = op => {
   const franja = h => h < 15 ? 'm' : h < 20 ? 't' : 'n';
   const cuadra = h => (!f.dias.length || f.dias.includes(h[0])) && (!f.horas.length || f.horas.includes(franja(+h.slice(1)))); // h: 'L17'
 
+  // «En persona» y «Online» se marcan por separado; con las dos, solo los profes que dan de las dos formas
+  const enModo = k => f.modo === k || f.modo === 'ambas';
+  const conModo = k => { const otro = k === 'online' ? 'presencial' : 'online'; return enModo(k) ? (enModo(otro) ? otro : '') : enModo(otro) ? 'ambas' : k; };
+
   const cumpleTodo = p => {
     if (f.asigs.some(a => !p.asig.includes(a))) return false;
     if (f.nivel && !p.niveles.includes(f.nivel)) return false;
     if (f.precio < TOPE && p.precio > f.precio) return false;
-    if (f.modo === 'presencial' && p.modo === 'online') return false;
-    if (f.modo === 'online' && p.modo === 'presencial') return false;
+    if (enModo('presencial') && p.modo === 'online') return false;
+    if (enModo('online') && p.modo === 'presencial') return false;
     if ((f.dias.length || f.horas.length) && (p.completo || !(p.libre || []).some(cuadra))) return false;
     if (f.grupos && !p.grupos) return false;
     if (f.promo && !['gratis', 'descuento'].includes(D.primera(p).tipo)) return false;
@@ -58,8 +62,8 @@ window.crearBuscador = op => {
     }
     if (f.ids) return true; // en el plano manda lo que se ve, no la distancia
     // En persona: que no esté demasiado lejos (≈ 9 km) si se ha elegido barrio, ni en otra ciudad
-    if (f.zona && p.zona && f.modo !== 'online' && D.distancia(f.zona, p.zona) > 120 && (p.modo === 'presencial' || f.modo === 'presencial')) return false;
-    if (lejos(p) && (p.modo === 'presencial' || f.modo === 'presencial')) return false;
+    if (f.zona && p.zona && f.modo !== 'online' && D.distancia(f.zona, p.zona) > 120 && (p.modo === 'presencial' || enModo('presencial'))) return false;
+    if (lejos(p) && (p.modo === 'presencial' || enModo('presencial'))) return false;
     return true;
   };
   const cumple = p => op.cumple ? op.cumple(p, f, cuadra) : (!f.ids || f.ids.includes(p.id)) && cumpleTodo(p);
@@ -202,7 +206,7 @@ window.crearBuscador = op => {
     if (e.target.closest('[data-quitar-todo]')) return quitarTodo();
     const x = e.target.closest('[data-limpia]'); if (x) { limpiar(x.dataset.limpia); return $(`#campos [data-panel="${x.dataset.limpia}"]`).focus({ preventScroll: true }); }
     const t = e.target.closest('[data-toque]'); if (!t) return; const k = t.dataset.toque;
-    if (k === 'presencial' || k === 'online') f.modo = f.modo === k ? '' : k; else f[k] = !f[k];
+    if (k === 'presencial' || k === 'online') f.modo = conModo(k); else f[k] = !f[k];
     pintar();
   });
   cuerpo.addEventListener('click', async e => {
@@ -372,5 +376,5 @@ window.crearBuscador = op => {
   // La misma dirección con otros filtros, sin tocar los puestos (las respuestas de «con tus palabras»)
   function direccionCon(n) { const a = { ...f }; Object.assign(f, VACIO, { ciudad: '' }, cambioDe(n).cambio); const d = direccion(); Object.assign(f, a); return d; }
 
-  return { f, VACIO, TOPE, quitarTodo, DIA, HORA, ordenTxt, sitio, hayAlgo, FL, LUPA, juntar, quieto, esMovil, esc, profes, puesto, desde, lejos, cumple, cumpleTodo, cuantos, pintarCampos, pintarPie, ponerSitio, reanclar, buscar, apuntarBusqueda, semana, proximas, enlaceDe, vistos, tarjeta, direccion, direccionCon, moverDesde, dlg };
+  return { f, VACIO, TOPE, quitarTodo, DIA, HORA, ordenTxt, sitio, hayAlgo, FL, LUPA, juntar, quieto, esMovil, esc, profes, puesto, desde, lejos, cumple, cumpleTodo, enModo, conModo, cuantos, pintarCampos, pintarPie, ponerSitio, reanclar, buscar, apuntarBusqueda, semana, proximas, enlaceDe, vistos, tarjeta, direccion, direccionCon, moverDesde, dlg };
 };

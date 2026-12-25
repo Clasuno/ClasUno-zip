@@ -239,7 +239,7 @@ html:has(dialog.vista[open]:not(:modal)){overflow:auto}
 D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s);
   // La barra, los paneles, los filtros y la tarjeta: assets/buscador.js (los mismos que en la portada)
-  const { f, VACIO, TOPE, DIA, HORA, ordenTxt, sitio, FL, LUPA, juntar, quieto, esMovil, esc, profes, puesto, desde, cumple, cumpleTodo, cuantos, pintarCampos, pintarPie, ponerSitio, reanclar, buscar, apuntarBusqueda, semana, proximas, lejos, enlaceDe, vistos, tarjeta, direccion, moverDesde, dlg }
+  const { f, VACIO, TOPE, DIA, HORA, ordenTxt, sitio, FL, LUPA, juntar, quieto, esMovil, esc, profes, puesto, desde, cumple, cumpleTodo, enModo, conModo, cuantos, pintarCampos, pintarPie, ponerSitio, reanclar, buscar, apuntarBusqueda, semana, proximas, lejos, enlaceDe, vistos, tarjeta, direccion, moverDesde, dlg }
     = crearBuscador({ pintar: m => pintar(m), profe: id => abrirVista(id), ahora: () => ahora, casis: () => casis });
   let precioAntes = null;
   function pintarBotones() {
@@ -252,7 +252,7 @@ D.listo.then(() => {
     const act = document.activeElement, foco = act && act.closest && act.closest('#pasts') ? (act.dataset.panel ? `[data-panel="${act.dataset.panel}"]` : act.dataset.toque ? `[data-toque="${act.dataset.toque}"]` : '') : '', izq = $('#pasts').scrollLeft;
     const precio = f.precio < TOPE ? `Hasta ${f.precio} €` : 'Precio', resumen = ([que, f.nivel, f.zona && D.zona(f.zona).nombre].filter(Boolean).slice(0, 2).join(" · ") || c);
     $('#pasts').innerHTML = `<button type="button" class="past arriba" data-panel="que" data-pasos aria-haspopup="dialog" aria-label="Cambiar la búsqueda: ${esc(resumen)}">${LUPA}<span>${esc(resumen)}</span></button>`
-      + toque('presencial', 'En persona', f.modo === 'presencial', { modo: 'presencial' }) + toque('online', 'Online', f.modo === 'online', { modo: 'online' })
+      + toque('presencial', 'En persona', enModo('presencial'), { modo: conModo('presencial') }) + toque('online', 'Online', enModo('online'), { modo: conModo('online') })
       + `<button type="button" class="past${f.precio < TOPE ? ' puesto' : ''}${precioAntes && f.precio < TOPE && precio !== precioAntes ? ' nueva' : ''}" data-panel="precio" aria-haspopup="dialog">${precio}${FL}</button>`
       + toque('promo', 'Primera clase rebajada', f.promo, { promo: true }) + toque('grupos', 'En grupo', f.grupos, { grupos: true })
       + (nFavs || f.favs ? `<button type="button" class="past${f.favs ? ' puesto' : ''}" data-toque="favs" aria-pressed="${f.favs}" aria-label="Solo mis guardados (${nFavs})">${U.icoCorazon(f.favs)} Guardados</button>` : '')
@@ -380,7 +380,7 @@ D.listo.then(() => {
   // Título: cuántos, de qué y dónde
   function ponerTitulo(n) {
     const c = f.ciudad ? D.ciudad(f.ciudad).nombre : 'toda España', de = f.asigs.length ? ' de ' + juntar(f.asigs.map(a => D.asig(a).nombre)) : '';
-    $('#titulo').innerHTML = `<span class="num-res">${n}</span> ${esc((n === 1 ? 'profe' : 'profes') + de + (f.ids ? ' en esta zona del mapa' : f.modo === 'online' ? ' online' : f.zona ? ' cerca de ' + D.lugar(f.zona) : f.modo === 'presencial' ? ' en persona en ' + c : ' en ' + c + (f.ciudad ? ' y online' : '')))}`;
+    $('#titulo').innerHTML = `<span class="num-res">${n}</span> ${esc((n === 1 ? 'profe' : 'profes') + de + (f.ids ? ' en esta zona del mapa' : f.modo === 'online' ? ' online' : f.zona ? (f.modo === 'ambas' ? ' en persona y online' : '') + ' cerca de ' + D.lugar(f.zona) : f.modo === 'ambas' ? ' en persona y online en ' + c : f.modo === 'presencial' ? ' en persona en ' + c : ' en ' + c + (f.ciudad ? ' y online' : '')))}`;
   }
 
   // Buscadores (Google…): título, descripción y enlace canónico según la asignatura y el sitio. Sin resultados, que no lo indexen.
@@ -407,18 +407,20 @@ D.listo.then(() => {
     }, 1500);
   }
 
-  const NOMBRE = { texto: () => `«${f.texto}»`, asigs: () => juntar(f.asigs.map(a => D.asig(a).nombre)), nivel: () => f.nivel, zona: () => 'Cerca de ' + D.zona(f.zona).nombre, modo: () => f.modo === 'online' ? 'Online' : 'En persona',
+  const NOMBRE = { texto: () => `«${f.texto}»`, asigs: () => juntar(f.asigs.map(a => D.asig(a).nombre)), nivel: () => f.nivel, zona: () => 'Cerca de ' + D.zona(f.zona).nombre, modo: () => U.modoTxt(f.modo), 'modo:presencial': () => 'En persona', 'modo:online': () => 'Online',
     dias: () => f.dias.map(d => DIA[d]).join(', '), horas: () => f.horas.map(h => HORA[h][0]).join(' o '), ids: () => 'Zona del mapa', precio: () => `Hasta ${f.precio} €`, grupos: () => 'Hace grupos', promo: () => '1ª clase rebajada', favs: () => 'Solo guardados' };
   // Sin resultados: qué filtro quitar para que salga alguien, y cuántos saldrían
   function nadie() {
     // Con varias asignaturas, primero quitar solo una
     const una = f.asigs.length > 1 ? f.asigs.map(a => ['asig:' + a, cuantos({ asigs: f.asigs.filter(x => x !== a) })]) : [];
-    const l = [...una, ...Object.keys(VACIO).filter(k => puesto(k) && !(k === 'asigs' && una.some(x => x[1]))).map(k => [k, cuantos({ [k]: VACIO[k] })])].filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    // Con «En persona» y «Online» a la vez, quitar una de las dos
+    if (f.modo === 'ambas') ['presencial', 'online'].forEach(k => una.push(['modo:' + k, cuantos({ modo: conModo(k) })]));
+    const l = [...una, ...Object.keys(VACIO).filter(k => puesto(k) && !(k === 'asigs' && una.some(x => x[1] && x[0].startsWith('asig:'))) && !(k === 'modo' && una.some(x => x[1] && x[0].startsWith('modo:')))).map(k => [k, cuantos({ [k]: VACIO[k] })])].filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 4);
     return `<div class="hoja vacio"><h2>${f.favs && !U.favs().length ? 'Aún no has guardado a nadie' : 'Aún no hay nadie con todo eso'}</h2>
       <div class="quitar-uno">${l.map(([k, n]) => `<button type="button" data-sin="${k}">Sin «${esc((NOMBRE[k] ? NOMBRE[k]() : D.asig(k.slice(5)).nombre).replace(/[«»]/g, ''))}»<span>${profes(n)}</span></button>`).join('') || '<button type="button" data-quitar-todo>Quitar todos los filtros</button>'}</div>
       <button class="boton sec" type="button" data-apuntarme data-asig="${f.asigs[0] || ''}" data-zona="${f.zona}" data-origen="buscar · sin resultados">Avisadme cuando haya</button></div>`;
   }
-  $('#lista').addEventListener('click', e => { const b = e.target.closest('[data-sin]'); if (!b) return; const k = b.dataset.sin; if (k.startsWith('asig:')) { f.asigs = f.asigs.filter(a => a !== k.slice(5)); return pintar(); } f[k] = Array.isArray(VACIO[k]) ? [] : VACIO[k]; pintar(k === 'zona'); });
+  $('#lista').addEventListener('click', e => { const b = e.target.closest('[data-sin]'); if (!b) return; const k = b.dataset.sin; if (k.startsWith('asig:')) { f.asigs = f.asigs.filter(a => a !== k.slice(5)); return pintar(); } if (k.startsWith('modo:')) { f.modo = conModo(k.slice(5)); return pintar(); } f[k] = Array.isArray(VACIO[k]) ? [] : VACIO[k]; pintar(k === 'zona'); });
 
   // Con tres profes o menos, los que solo fallan en una cosa, diciendo en cuál (curso y texto no se tocan: ahí no valdrían)
   function casiEncajan(res) {
@@ -429,7 +431,7 @@ D.listo.then(() => {
     };
     if (f.precio < TOPE) prueba({ precio: TOPE }, p => `${p.precio - f.precio} € más de lo que has puesto`);
     if (f.dias.length || f.horas.length) prueba({ dias: [], horas: [] }, p => p.completo || !(p.libre || []).length ? 'Ahora no tiene huecos' : f.dias.length && f.horas.length && p.libre.some(h => f.dias.includes(h[0])) ? 'Ese día puede a otra hora' : f.dias.length ? 'Puede otros días' : 'Puede a otras horas');
-    if (f.modo) prueba({ modo: '' }, p => p.modo === 'online' ? 'Solo da clase online' : 'Solo da clase en persona');
+    if (f.modo) prueba({ modo: '' }, p => p.modo === 'online' ? 'Solo da clase online' : p.modo === 'ambas' ? 'Está lejos: contigo, solo online' : 'Solo da clase en persona');
     if (f.zona) prueba({ zona: '' }, () => 'Un poco más lejos');
     if (f.promo) prueba({ promo: false }, () => 'La primera clase, sin rebaja');
     if (f.grupos) prueba({ grupos: false }, () => 'No da clase en grupo');
