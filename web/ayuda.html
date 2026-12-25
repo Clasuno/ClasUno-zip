@@ -38,6 +38,10 @@
   transition:color .2s,border-color .2s,background .2s,transform .3s var(--rebote),opacity .9s var(--sal),filter .9s var(--sal);transition-delay:0s,0s,0s,0s,var(--retraso,0s),var(--retraso,0s)}
 .atajos button:hover{color:var(--tinta);border-color:var(--tinta-2);transform:translateY(-2px)}
 .atajos button[aria-pressed="true"]{background:var(--butano);border-color:var(--butano);color:var(--butano-t)}
+/* Sobre el verde, como los botones claros de la portada */
+.cab-ayuda .atajos button{min-height:40px;background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
+.cab-ayuda .atajos button:hover{background:rgba(255,255,255,.12);border-color:#fff}
+.cab-ayuda .atajos button[aria-pressed="true"]{background:#fff;border-color:#fff;color:#101A15}
 /* ---------- Preguntas ---------- */
 /* Sitio de las 5 primeras preguntas y su botón mientras se pintan: así nada salta */
 #faq:empty{min-height:390px}.ver-todas button:empty{min-height:47px;visibility:hidden}@media (max-width:560px){#faq:empty{min-height:453px}}
@@ -101,11 +105,11 @@
 </head>
 <body>
 <main>
-  <section class="cab-pagina centrada cab-ayuda">
+  <section class="cab-pagina centrada cab-ayuda bloque-verde">
     <div class="envoltura">
       <h1>¿En qué te echamos una mano?</h1>
       <p class="suave entra">Escribe una palabra o elige un tema.</p>
-      <div class="busca-ayuda aparece" style="--retraso:.35s">
+      <div class="busca-ayuda caja-clara aparece" style="--retraso:.35s">
         <svg class="lupa" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         <input class="entrada" type="search" id="q" placeholder="Busca: cancelar, pagos, grupos…" aria-label="Buscar en la ayuda" autocomplete="off">
         <span class="tecla" aria-hidden="true">/</span>

@@ -122,14 +122,13 @@
 @media (prefers-reduced-motion:reduce){.mes i{transform:none}}
 
 /* ---------- Pasos: el número, suelto y grande ---------- */
-.pasos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3vw,40px);counter-reset:p}
-.paso{counter-increment:p}
-.paso::before{content:counter(p);display:block;margin-bottom:14px;font-family:var(--serif);font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--butano)}
-.paso h3{font-size:22px;letter-spacing:-.02em}
-.paso p{margin-top:4px}
+.pasos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.paso{display:grid;align-content:start;padding:24px;border-radius:var(--r-gran);background:var(--caja)}
+.paso h3{margin-top:18px;font-size:22px;letter-spacing:-.02em}
+.paso p{margin-top:6px;line-height:1.4}
 @media (max-width:900px){
-  .pasos{grid-template-columns:1fr;gap:24px}
-  .paso{display:grid;grid-template-columns:36px 1fr;column-gap:16px;align-items:start}.paso::before{grid-row:span 2;margin:0}
+  .pasos{grid-template-columns:1fr;gap:10px}
+  .paso{grid-template-columns:30px 1fr;column-gap:16px;padding:18px}.paso-num{grid-row:span 2}.paso h3{margin-top:2px;font-size:20px}
 }
 /* Requisitos: una sola tarjeta con filas; la marca se dibuja al aparecer */
 .pide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,4vw,56px);align-items:start;margin-top:clamp(56px,6vw,88px)}
@@ -230,11 +229,6 @@
 }
 
 /* ---------- Final ---------- */
-.final{position:relative;overflow:hidden;border:0;display:grid;justify-items:start;align-content:center;min-height:380px;padding:clamp(28px,4.4vw,60px);padding-right:calc(38% + clamp(28px,3vw,44px));border-radius:var(--r-gran)}
-.final h2{font-size:clamp(40px,5vw,68px);letter-spacing:-.02em}
-.final p{margin:12px 0 26px;font-size:17px}
-.final-mapa{position:absolute;inset:0 0 0 auto;width:38%;background-size:125%;background-position:50% 40%}
-@media (max-width:760px){.final{min-height:0;padding:calc(210px + 26px) 22px 26px}.final .boton{width:100%;text-align:center}.final-mapa{inset:0 0 auto;width:auto;height:210px;background-position:50% 44%}}
 </style>
 </head>
 <body>
@@ -339,10 +333,10 @@
         <p>Empieza hoy y deja para luego lo que no tengas a mano.</p>
       </div>
       <div class="pasos" data-escalonado="120">
-        <div class="paso"><h3>Creas tu perfil</h3><p class="suave">En 5 minutos, desde el móvil o el ordenador.</p></div>
-        <div class="paso"><h3>Videollamada</h3><p class="suave">15 minutos para conocerte y resolver tus dudas.</p></div>
-        <div class="paso"><h3>Certificado</h3><p class="suave">De delitos sexuales. Gratis, se pide online.</p></div>
-        <div class="paso"><h3>Publicado</h3><p class="suave">Las familias de tu zona ya pueden escribirte.</p></div>
+        <div class="paso"><span class="paso-num" aria-hidden="true">1</span><h3>Creas tu perfil</h3><p class="suave">En 5 minutos, desde el móvil o el ordenador.</p></div>
+        <div class="paso"><span class="paso-num" aria-hidden="true">2</span><h3>Videollamada</h3><p class="suave">15 minutos para conocerte y resolver tus dudas.</p></div>
+        <div class="paso"><span class="paso-num" aria-hidden="true">3</span><h3>Certificado</h3><p class="suave">De delitos sexuales. Gratis, se pide online.</p></div>
+        <div class="paso"><span class="paso-num" aria-hidden="true">4</span><h3>Publicado</h3><p class="suave">Las familias de tu zona ya pueden escribirte.</p></div>
       </div>
       <div class="pide">
         <h3>Qué necesitas</h3>
@@ -379,7 +373,7 @@
     <div class="hoja final aparece" data-anim="escala">
       <div class="final-mapa barrio3d" aria-hidden="true"><i class="casa-pt" style="left:50%;top:56%"></i><span class="pin" style="left:50%;top:56%"><i class="cara">TÚ</i>Aquí</span></div>
       <h2>¿Empezamos?</h2><p class="suave">Crear el perfil es gratis y no te ata a nada: lo pausas cuando quieras.</p>
-      <a class="boton" href="alta-profe.html">Crear mi perfil de profe</a>
+      <p class="final-acc"><a class="boton" href="alta-profe.html">Crear mi perfil de profe</a></p>
     </div>
   </section>
 </main>

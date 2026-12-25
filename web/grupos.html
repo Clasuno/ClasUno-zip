@@ -18,16 +18,20 @@
 <link rel="icon" href="assets/marca/icono.svg" type="image/svg+xml"><link rel="icon" href="assets/marca/icono-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/marca/icono-apple.png"><meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
+<link rel="stylesheet" href="assets/buscador.css">
 <style>
 @view-transition{navigation:auto} /* repetido aquí: en la hoja común Chrome lo lee tarde y se pierde el fundido entre páginas */
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 main{overflow-x:clip}
 /* ---------- Cabecera ---------- */
-.cab-grupos{position:relative;display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(28px,5vw,80px);align-items:center;padding-top:clamp(36px,4.5vw,64px)!important;padding-bottom:clamp(48px,6vw,88px)!important}
-.cab-grupos h1{text-wrap:balance}
-.cab-grupos .cab-acc{margin-top:28px}
-.cab-grupos .entradilla{margin-top:18px;font-size:clamp(17px,1.5vw,19px);line-height:1.5}
-.cab-grupos .entradilla b{color:var(--tinta);font-weight:600}
+.cab-grupos{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(28px,5vw,80px);align-items:center}
+.cab-grupos>*{min-width:0}
+.cab-grupos h1{max-width:none;font-size:clamp(38px,4.3vw,64px);text-wrap:balance}
+.nw{white-space:nowrap}
+.sec-tablon{padding-top:var(--sec-pad)!important;scroll-margin-top:0}
+.cab-tablon .enlace-btn{min-height:44px;font-size:16px}
+.tab-mas{display:flex;justify-content:center;margin-top:24px}
+.tab-mas[hidden]{display:none}
 /* Escalera grande de la cabecera: el precio baja con cada alumno */
 .escalera-cab{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1vw,14px);align-items:end;height:clamp(340px,31vw,430px);padding:clamp(18px,2vw,28px);border-radius:var(--r-gran)}
 .escalera-cab .esc{position:relative;height:calc(var(--h) * 1%);border-radius:var(--r-med);background:color-mix(in srgb,var(--butano) calc(6% + var(--n) * 7%),var(--hoja));display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(14px,1.5vw,22px) 4px clamp(12px,1.3vw,18px);transform-origin:50% 100%;animation:creceEsc .9s var(--sal) both;animation-delay:calc(var(--n) * 110ms + .15s)}
@@ -54,20 +58,17 @@ main{overflow-x:clip}
 .cmp-cab{font-variant-numeric:tabular-nums;font-size:12px;color:var(--tinta-2)}
 .vida-grupo{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .vida-grupo li{display:grid;gap:12px;align-content:start;padding:22px;border-radius:var(--r-med);background:var(--caja)}
-.vida-grupo i{font:700 34px/1 var(--serif);letter-spacing:-.03em;color:var(--butano)}
 .vida-grupo b{font-size:17px;font-weight:650;letter-spacing:-.01em;line-height:1.25}
 @media (max-width:860px){.vida-grupo{grid-template-columns:1fr 1fr}}
 @media (max-width:620px){.cmp-fila{grid-template-columns:1fr 1fr;gap:6px 14px}.cmp-fila>span:first-child{grid-column:1/-1}.cmp-cab>span:first-child{display:none}.vida-grupo{gap:10px}.vida-grupo li{padding:18px}.vida-grupo b{font-size:16px}}
 
 /* ---------- Tablón ---------- */
 .cab-tablon{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:22px}
-.cab-tablon .filtros-g{display:flex;gap:10px;flex-wrap:wrap}
 .baja b{white-space:nowrap}
 /* Un solo botón fuerte por tarjeta: «Unirme». Invitar va en claro, con el icono en verde */
 .invitar .boton.wa{background:var(--hoja);color:var(--tinta);border-color:var(--linea-2)}
 .invitar .boton.wa:hover{background:var(--papel-2)}
 .invitar .boton.wa svg{color:#1FA855}
-.cab-tablon .filtros-g .entrada{border-radius:var(--r-bot);padding:10px 38px 10px 16px;font-size:15px}
 .tablon{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:18px}
 .grupo{padding:22px;position:relative;transition:transform .35s var(--sal),border-color .25s,box-shadow .35s var(--sal);border-radius:var(--r-gran)}
 .tablon .grupo:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--butano) 30%,var(--linea-2));box-shadow:var(--sombra-alta)}
@@ -138,10 +139,11 @@ main{overflow-x:clip}
 .proponer{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,4vw,56px);align-items:start}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .pasos-crear{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:0;counter-reset:paso}
-.pasos-crear li{position:relative;display:grid;grid-template-columns:38px 1fr;column-gap:14px;align-items:start;counter-increment:paso;padding-bottom:22px}
-.pasos-crear li::before{content:counter(paso);grid-row:span 2;width:38px;height:38px;border-radius:50%;border:1px solid var(--linea-2);color:var(--butano);display:grid;place-items:center;font-weight:700;position:relative;z-index:1}
+.pasos-crear li{position:relative;display:grid;grid-template-columns:30px 1fr;column-gap:14px;align-items:start;counter-increment:paso;padding-bottom:22px}
+.pasos-crear li::before{content:counter(paso);grid-row:span 2;width:30px;height:30px;margin-top:4px;border-radius:var(--r-xs);background:var(--tinta);color:var(--papel);display:grid;place-items:center;font-size:16px;font-weight:700;position:relative;z-index:1}
+:root:not([data-theme="dark"]) .pasos-crear li::before{color:#fff}
 .pasos-crear b{align-self:center;min-height:38px;display:flex;align-items:center;font-size:17px}
-.pasos-crear li:not(:last-child)::after{content:"";position:absolute;left:18.5px;top:40px;bottom:2px;width:1px;background:var(--linea-2);transform-origin:top;transform:scaleY(0);transition:transform 1s .5s var(--sal)}
+.pasos-crear li:not(:last-child)::after{content:"";position:absolute;left:14.5px;top:40px;bottom:2px;width:1px;background:var(--linea-2);transform-origin:top;transform:scaleY(0);transition:transform 1s .5s var(--sal)}
 .pasos-crear.visto li::after,.pasos-crear li.visto::after{transform:scaleY(1)}
 .pasos-crear span{color:var(--tinta-2);font-size:15px}
 .form-crear{padding:clamp(20px,2.6vw,28px);border-radius:var(--r-gran)}
@@ -160,16 +162,16 @@ main{overflow-x:clip}
 .enlace-inv input{flex:1;min-width:0;font-size:13.5px}
 /* Diálogos: el visto se dibuja */
 @media (max-width:900px){.cab-grupos,.proponer,.invita{grid-template-columns:1fr}.escalera-cab{height:300px}}
-@media (max-width:520px){.form-grid,.visibilidad{grid-template-columns:1fr}.tablon{grid-template-columns:1fr}.cab-tablon .filtros-g{width:100%;display:grid;grid-template-columns:1fr 1fr}.cab-tablon .filtros-g .combo,.cab-tablon .filtros-g .entrada{width:100%!important;display:block;min-width:0}.cab-tablon .filtros-g>:last-child{grid-column:1/-1}}
+@media (max-width:520px){.form-grid,.visibilidad{grid-template-columns:1fr}.tablon{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.escalera-cab .esc,.grupo.entra,.grupo.entra .escalon,.sin-profe{animation:none}.pasos-crear li::after{transform:none}.ok-dibujo circle,.ok-dibujo path{stroke-dashoffset:0;animation:none}.invita .wa-burbuja{animation:none}}
 .baja{margin-top:14px}
 .ok-dibujo{width:60px;height:60px;margin-bottom:14px}
 /* Móvil como una app (21-dic-2026): título corto arriba y el tablón antes */
 @media (max-width:760px){
-  .cab-grupos{padding-top:22px!important;padding-bottom:40px!important;gap:22px}
-  .cab-grupos h1.t-pagina{font-size:34px!important;letter-spacing:-.02em;line-height:1.05}
-  .cab-grupos .entradilla{margin-top:10px;font-size:16px;line-height:1.45}
-  .cab-grupos .cab-acc{display:none}
+  .cab-grupos{gap:26px}
+  .cab-grupos h1{font-size:36px;line-height:1.05}
+  .cab-grupos .entra{margin-top:12px;line-height:1.45}
+  .cab-grupos .buscador{margin-top:20px}
   .escalera-cab{height:236px;gap:7px;padding:14px}
   .escalera-cab .esc{padding:13px 2px 11px}
   .escalera-cab .esc b{font-size:clamp(17px,4.8vw,21px)}
@@ -199,30 +201,41 @@ main{overflow-x:clip}
 </head>
 <body>
 <main>
-  <section class="envoltura cab-grupos">
+  <!-- Como la portada: título, una línea y el mismo buscador (assets/buscador.js), aquí para grupos -->
+  <section class="cab-pagina bloque-verde"><div class="envoltura cab-grupos">
     <div>
-      <h1 class="t-pagina">Mismo barrio, mismo curso, <span class="clave">un profe para todos.</span></h1>
-      <p class="suave entradilla aparece">Entre 2 y 4 alumnos comparten profe y precio. Crear el grupo es gratis y no se paga nada hasta la primera clase.</p>
-      <p class="cab-acc aparece"><a class="boton" href="#crear">Crear un grupo</a></p>
+      <h1>Mismo barrio, mismo curso, un profe para <span class="nw">todos<i class="punto-h1" aria-hidden="true"></i></span></h1>
+      <p class="suave entra">Entre 2 y 4 alumnos comparten profe y pagáis hasta la mitad.</p>
+      <div class="buscador caja-clara"><div>
+            <div class="barra-busca dos" id="campos">
+              <button class="campo" type="button" data-panel="que" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span><small>Asignatura</small><b>Todas</b></span><i class="fl" aria-hidden="true"></i></button>
+              <button class="campo" type="button" data-panel="curso" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5 2.5 9.5 12 14l9.5-4.5z"/><path d="M6.5 11.6V16c1.6 1.4 3.4 2 5.5 2s3.9-.6 5.5-2v-4.4"/></svg><span><small>Curso</small><b>Todos</b></span><i class="fl" aria-hidden="true"></i></button>
+              <button class="campo" type="button" data-panel="donde" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span><small>Dónde</small><b>Toda España</b></span><i class="fl" aria-hidden="true"></i></button>
+              <button class="campo" type="button" data-panel="cuando" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span><small>Cuándo</small><b>Cualquier día</b></span><i class="fl" aria-hidden="true"></i></button>
+              <button class="campo-x" type="button" data-limpia="que" aria-label="Quitar la asignatura" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+              <button class="campo-x" type="button" data-limpia="curso" aria-label="Quitar el curso" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+              <button class="campo-x" type="button" data-limpia="donde" aria-label="Quitar el sitio" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+              <button class="campo-x" type="button" data-limpia="cuando" aria-label="Quitar los días y horas" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <button class="boton bus-ir" type="button" id="irGrupos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span aria-live="polite">Buscar grupo</span></button>
+      </div></div>
+      <p class="cab-lineas">¿No está el tuyo? <a href="#crear">Crea un grupo gratis</a></p>
     </div>
-    <div class="hoja escalera-cab" aria-label="Con un profe de 20 € la hora: 20 € solo, 14 € con dos, 11,60 € con tres y 10 € con cuatro alumnos" role="img">
+    <div class="hoja caja-clara escalera-cab" aria-label="Con un profe de 20 € la hora: 20 € solo, 14 € con dos, 11,60 € con tres y 10 € con cuatro alumnos" role="img">
         <div class="esc" style="--h:100;--n:0"><b>20 €</b><span><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4.4"/><path d="M3.6 21c0-4.7 3.6-7.4 8.4-7.4s8.4 2.7 8.4 7.4z"/></svg></span></div>
         <div class="esc" style="--h:70;--n:1"><b>14 €</b><span><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4.4"/><path d="M3.6 21c0-4.7 3.6-7.4 8.4-7.4s8.4 2.7 8.4 7.4z"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4.4"/><path d="M3.6 21c0-4.7 3.6-7.4 8.4-7.4s8.4 2.7 8.4 7.4z"/></svg></span></div>
         <div class="esc" style="--h:58;--n:2"><b>11,60 €</b><span><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4.4"/><path d="M3.6 21c0-4.7 3.6-7.4 8.4-7.4s8.4 2.7 8.4 7.4z"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4.4"/><path d="M3.6 21c0-4.7 3.6-7.4 8.4-7.4s8.4 2.7 8.4 7.4z"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4.4"/><path d="M3.6 21c0-4.7 3.6-7.4 8.4-7.4s8.4 2.7 8.4 7.4z"/></svg></span></div>
         <div class="esc" style="--h:50;--n:3"><b>10 €</b><span><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4.4"/><path d="M3.6 21c0-4.7 3.6-7.4 8.4-7.4s8.4 2.7 8.4 7.4z"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4.4"/><path d="M3.6 21c0-4.7 3.6-7.4 8.4-7.4s8.4 2.7 8.4 7.4z"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4.4"/><path d="M3.6 21c0-4.7 3.6-7.4 8.4-7.4s8.4 2.7 8.4 7.4z"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4.4"/><path d="M3.6 21c0-4.7 3.6-7.4 8.4-7.4s8.4 2.7 8.4 7.4z"/></svg></span></div>
     </div>
-  </section>
-  <section class="envoltura">
+  </div></section>
+  <section class="envoltura sec-tablon" id="abiertos">
     <div class="cab-tablon">
-      <div><h2>Grupos abiertos</h2><p class="suave">Elige tu zona y únete al que te encaje.</p></div>
-      <div class="filtros-g">
-        <select class="entrada" id="fCiudad" style="width:auto" aria-label="Ciudad"></select>
-        <select class="entrada" id="fZona" style="width:auto" aria-label="Barrio"><option value="">Todos los barrios</option></select>
-        <select class="entrada" id="fAsig" aria-label="Asignatura" style="width:auto"><option value="">Todas las asignaturas</option></select>
-      </div>
+      <div><h2 id="tabTit">Grupos abiertos</h2><p class="suave" id="tabSub">Únete al que te encaje: el precio baja también para los que ya están.</p></div>
+      <button type="button" class="enlace-btn" data-quitar-todo id="tabQuitar" hidden>Quitar todo</button>
     </div>
     <div class="caja-aviso marca aviso-invitado" id="avisoInvitado" hidden></div>
     <div class="tablon" id="tablon"></div>
+    <p class="tab-mas" id="tabMas" hidden><button class="boton sec" type="button"></button></p>
     <!-- Invitar a otra familia: así se ve el mensaje en WhatsApp, con la tarjeta del enlace -->
     <div class="hoja invita aparece" id="invita">
       <div>
@@ -263,10 +276,10 @@ main{overflow-x:clip}
         <div class="cmp-fila" role="row"><span role="rowheader">Las familias</span><span role="cell">Cada una por su lado</span><span role="cell"><b>Chat con el profe</b></span></div>
       </div>
       <ol class="vida-grupo" data-escalonado="110">
-        <li><i>1</i><b>Creas o te unes</b><small>Con tu asignatura, curso y barrio.</small></li>
-        <li><i>2</i><b>Lo pasas por WhatsApp</b><small>A compañeros de clase o vecinos.</small></li>
-        <li><i>3</i><b>Entra otra familia y baja el precio</b><small>Para todas, también para la tuya.</small></li>
-        <li><i>4</i><b>Clase cada semana</b><small>Con el mismo profe y su informe.</small></li>
+        <li><span class="paso-num" aria-hidden="true">1</span><b>Creas o te unes</b><small>Con tu asignatura, curso y barrio.</small></li>
+        <li><span class="paso-num" aria-hidden="true">2</span><b>Lo pasas por WhatsApp</b><small>A compañeros de clase o vecinos.</small></li>
+        <li><span class="paso-num" aria-hidden="true">3</span><b>Entra otra familia y baja el precio</b><small>Para todas, también para la tuya.</small></li>
+        <li><span class="paso-num" aria-hidden="true">4</span><b>Clase cada semana</b><small>Con el mismo profe y su informe.</small></li>
       </ol>
     </div>
   </section>
@@ -309,25 +322,27 @@ main{overflow-x:clip}
   </section>
 </main>
 
+<dialog class="panel-b" id="panelF" aria-labelledby="panelTit"><button class="dlg-cerrar" type="button" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button><div class="dlg-cuerpo" id="panelCuerpo"></div></dialog>
 <dialog id="dlg"><button class="dlg-cerrar" type="button" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button><div class="dlg-cuerpo" id="dlgCuerpo"></div></dialog>
 
 <script src="assets/datos.js"></script>
 <script src="assets/libs/supabase.js"></script>
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
+<script src="assets/ia.js"></script>
+<script src="assets/buscador.js"></script>
 <script>
 D.listo.then(async () => {
   const D = window.D, $ = s => document.querySelector(s), esc = U.esc;
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Ciudad y luego barrio: en el tablón (todos los de la ciudad o los de un barrio) y al crear un grupo
-  const FCZ = U.enlazarCiudad($('#fCiudad'), $('#fZona'), { vacia: 'Todos los barrios' });
+  // Ciudad y luego barrio, al crear un grupo
   const PCZ = U.enlazarCiudad($('#pCiudad'), $('#pZona'), { vacia: 'Elige tu barrio', recordar: false });
   if (U.miZona()) PCZ.poner(U.miZona());
   // El curso del formulario «Crear grupo» sale del perfil (si hay un solo hijo con curso), en vez de «3º ESO» fijo
   const cursoDelPerfil = () => { const sel = $('#formGrupo').curso, cp = U.cursoPerfil(); if (!sel.dataset.tocado && cp && cp.curso && [...sel.options].some(o => o.value === cp.curso)) sel.value = cp.curso; };
   $('#formGrupo').curso.addEventListener('change', e => { e.target.dataset.tocado = '1'; });
   cursoDelPerfil(); if (window.SUPA && SUPA.sesionLista) SUPA.sesionLista.then(cursoDelPerfil).catch(() => {});
-  D.ASIG.forEach(a => { $('#fAsig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`); $('#pAsig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`); });
+  D.ASIG.forEach(a => { $('#pAsig').insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nombre}</option>`); });
   const esReal = () => D.modo === 'real' && !!window.SUPA;
   // Los grupos son para familias y alumnos: con cuenta de profe no se entra ni se crea ninguno (la base de datos tampoco lo deja: supabase/20-profes-sin-grupos-de-alumno.sql)
   const cuentaProfe = () => !!(U.sesion() && U.sesion().rol === 'profe');
@@ -446,16 +461,44 @@ D.listo.then(async () => {
     setTimeout(() => card.classList.remove('baja-ya'), 2600);
   }
 
+  // ---------- El buscador: el mismo de la portada, con los grupos ----------
+  const DIA_L = { Lunes: 'L', Martes: 'M', 'Miércoles': 'X', Jueves: 'J', Viernes: 'V', 'Sábado': 'S', Domingo: 'D' }, TOPE_G = 9;
+  let todos = false;
+  const B = crearBuscador({ guiado: true, nombre: ['grupo', 'grupos'], lista: () => D.GRUPOS, ahora: () => [], pintar: () => { todos = false; pintar(); }, ver: irLista,
+    cumple: (g, f, cuadra) => {
+      if (f.asigs.length && !f.asigs.includes(g.asig)) return false;
+      if (f.nivel && U.nivelDeCurso(g.curso) !== f.nivel) return false;
+      const z = D.zona(g.zona);
+      if (f.zona ? !z || D.distancia(f.zona, g.zona) > 60 : f.ciudad && (!z || z.ciudad !== f.ciudad)) return false; // con barrio, también los de al lado (≈ 4 km)
+      // Sin día fijo hasta tener profe: esos encajan con cualquiera
+      if ((f.dias.length || f.horas.length) && DIA_L[g.dia]) { const h = parseInt(g.hora, 10); if (!(h ? cuadra(DIA_L[g.dia] + h) : !f.dias.length || f.dias.includes(DIA_L[g.dia]))) return false; }
+      if (f.texto) { const t = IA.normal([D.asig(g.asig).nombre, g.curso, D.lugar(g.zona)].join(' ')); if (!IA.normal(f.texto).split(/\s+/).every(w => t.includes(w))) return false; }
+      return true;
+    } });
+  const lejos = g => { const de = B.f.zona; return de && D.zona(g.zona) ? D.distancia(de, g.zona) : 0; };
+  const deQue = () => (B.f.asigs.length === 1 ? ' de ' + D.asig(B.f.asigs[0]).nombre : '') + (B.f.zona ? ' cerca de ' + D.zona(B.f.zona).nombre : B.f.ciudad ? ' en ' + D.ciudad(B.f.ciudad).nombre : '');
+  function irLista() { $('#abiertos').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }); }
+  $('#irGrupos').onclick = irLista;
+  $('#tabMas button').onclick = () => { todos = true; pintar(); };
+  // «Crear un grupo» sin resultados: el formulario ya lleva lo que se buscaba
+  document.addEventListener('click', e => { if (!e.target.closest('[data-crear-asi]')) return; if (B.f.asigs[0]) $('#pAsig').value = B.f.asigs[0]; if (B.f.zona) PCZ.poner(B.f.zona); $('#pAsig').dispatchEvent(new Event('change', { bubbles: true })); });
+
   function pintar() {
     pintarInvita();
-    const fz = $('#fZona').value, fa = $('#fAsig').value, fc = FCZ.ciudad();
+    B.pintarCampos(); B.pintarPie();
     // Cómo estaba cada grupo antes de volver a pintar: para animar solo lo que cambia
     const antes = {};
     document.querySelectorAll('#tablon .grupo').forEach(c => { antes[c.dataset.g] = { ocup: +c.dataset.ocup, ahora: +c.dataset.ahora, muestra: +c.dataset.muestra }; });
     // Primero el grupo de la invitación y luego los tuyos
     const orden = g => (g.id === invitado ? 2 : 0) + (estoy(g) ? 1 : 0);
-    const gs = D.GRUPOS.filter(g => g.id === invitado || ((fz ? g.zona === fz : (D.zona(g.zona) || {}).ciudad === fc) && (!fa || g.asig === fa))).sort((x, y) => orden(y) - orden(x));
-    $('#tablon').innerHTML = gs.length ? gs.map(g => {
+    const gs = D.GRUPOS.filter(g => g.id === invitado || B.cumple(g)).sort((x, y) => orden(y) - orden(x) || lejos(x) - lejos(y));
+    // Como en la portada: hasta que se filtra no se dice cuántos hay
+    const algo = B.hayAlgo(), n = B.cuantos({}), ver = todos ? gs : gs.slice(0, TOPE_G);
+    $('#irGrupos span').textContent = algo && n ? 'Ver ' + B.profes(n) : 'Buscar grupo';
+    $('#tabTit').textContent = !algo ? 'Grupos abiertos' : n ? B.profes(n) + deQue() : 'Aún no hay ninguno así';
+    $('#tabSub').hidden = algo; $('#tabQuitar').hidden = !algo;
+    $('#tabMas').hidden = ver.length === gs.length; $('#tabMas button').textContent = algo ? `Ver ${gs.length - ver.length} más` : 'Ver más grupos';
+    $('#tablon').innerHTML = ver.length ? ver.map(g => {
       const p = profeDe(g), a = D.asig(g.asig), z = zonaDe(g.zona), b = base(g), apr = p ? '' : '≈ ';
       const yo = estoy(g), ocup = g.ocupadas + (yo ? 1 : 0), completo = ocup >= g.plazas;
       const ahora = precio(b, Math.max(2, ocup)), siguiente = precio(b, Math.min(g.plazas, Math.max(2, ocup + 1)));
@@ -489,7 +532,7 @@ D.listo.then(async () => {
           : `<button class="boton" style="width:100%;margin-top:14px" data-g="${esc(g.id)}" ${completo ? 'disabled' : ''}>${completo ? 'Completo' : 'Unirme'}</button>`}
         ${puedeInvitar ? `<div class="invitar"><button class="boton peq wa" type="button" data-wa="${esc(g.id)}">${ICONO_WA} Invitar por WhatsApp</button><button class="boton sec peq" type="button" data-copiar="${esc(g.id)}" title="Copiar enlace de invitación" aria-label="Copiar enlace de invitación"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1.2-1.2"/></svg></button></div>` : ''}
       </article>`;
-    }).join('') : `<div class="hoja vacio-caja tablon-vacio"><span class="vacio-ico" aria-hidden="true">${U.icono('grupos', '')}</span><h3>No hay grupos con esos filtros</h3><p>Prueba otro barrio o asignatura, o crea el tuyo.</p><p class="acc"><a class="boton" href="#crear">Crea uno</a></p></div>`;
+    }).join('') : `<div class="hoja vacio-caja tablon-vacio"><span class="vacio-ico" aria-hidden="true">${U.icono('grupos', '')}</span><h3>Crea el primero</h3><p>Es gratis: lo pasas por WhatsApp y, en cuanto seáis dos, os proponemos profe.</p><p class="acc"><a class="boton" href="#crear" data-crear-asi>Crear un grupo</a><button class="boton sec" type="button" data-quitar-todo>Ver los demás</button></p></div>`;
     // Los grupos nuevos en pantalla entran uno detrás de otro; en los que ha entrado alguien, el precio baja
     let k = 0; const bajadas = [];
     document.querySelectorAll('#tablon .grupo').forEach(c => {
@@ -515,7 +558,6 @@ D.listo.then(async () => {
       ? `<span>Ya estás en este grupo${gInv.privado ? ' privado' : ''} de <b>${D.asig(gInv.asig).nombre} de ${esc(gInv.curso)}</b>.</span>`
       : `<span>Te han invitado al grupo${gInv.privado ? ' privado' : ''} de <b>${D.asig(gInv.asig).nombre} de ${esc(gInv.curso)}</b> en ${zonaDe(gInv.zona).nombre}. Si te unes, ${profeDe(gInv) ? '' : 'unos '}${eur(precio(base(gInv), Math.min(gInv.plazas, gInv.ocupadas + 1)))} la hora, y baja también para ellos.</span>`;
   }
-  $('#fZona').onchange = pintar; $('#fAsig').onchange = pintar;
   const cerradoGrupos = g => (D.ejemplo && !(g && g.real)) || (!LANZA.puedeReservar() && !(U.sesion() && U.sesion().rol === 'profe'));
   $('#tablon').onclick = async e => {
     const wa = e.target.closest('[data-wa]'); if (wa) return abrirWhatsApp(D.GRUPOS.find(x => x.id === wa.dataset.wa));
@@ -640,8 +682,7 @@ D.listo.then(async () => {
     }
     D.GRUPOS.unshift(g);
     fG.reset(); ponerCuandoCrear(''); PCZ.poner(g.zona); calcCrear();
-    FCZ.poner(g.zona); $('#fZona').value = ''; $('#fAsig').value = '';
-    pintar();
+    B.quitarTodo(); // y vuelve a pintar, con el nuevo el primero
     dlgCreado(g);
   };
 

@@ -23,7 +23,7 @@
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 /* ---------- Cabecera: el recibo manda ---------- */
 .cab-wrap{padding:0}
-.cab-pago{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(32px,5vw,72px);align-items:center;padding-top:clamp(40px,5vw,72px);padding-bottom:clamp(44px,5vw,72px)}
+.cab-pago{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(32px,5vw,72px);align-items:center;padding-top:clamp(32px,4.5vw,64px);padding-bottom:clamp(40px,4.5vw,64px)}
 .cab-pago h1{max-width:11ch}
 .cab-pago .entra{max-width:560px}
 /* Rótulo de un mando: nombre a la izquierda y valor a la derecha */
@@ -94,7 +94,6 @@
 /* ---------- Comparación ---------- */
 .cab-sec{max-width:820px;margin-bottom:clamp(32px,4vw,48px)}
 .cinco-txt .cinco-nota{margin:12px 0 0;max-width:56ch;font-size:17px;line-height:1.45}
-.pago-fin{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
 .tabla-caja{border:0;border-radius:var(--r-gran);overflow:hidden;background:var(--fondo-tabla,var(--hoja))}
 :root[data-theme="dark"] .tabla-caja{--fondo-tabla:#1E2622}
 .tabla{font-size:inherit}
@@ -131,13 +130,13 @@
 </head>
 <body>
 <main>
-  <div class="cab-pagina cab-wrap">
+  <div class="cab-pagina cab-wrap bloque-verde">
     <section class="envoltura cab-pago">
       <div>
         <h1>Sin cuotas. Pagas la clase y ya<i class="punto-h1" aria-hidden="true"></i></h1>
         <p class="suave entra aparece" style="--retraso:.3s">Cada profe pone su precio, y eso es lo que pagas. Sin gastos de gestión ni nada que se renueve solo.</p>
       </div>
-      <div class="recibo-caja aparece" data-anim="der" style="--retraso:.2s">
+      <div class="recibo-caja caja-clara aparece" data-anim="der" style="--retraso:.2s">
         <div class="recibo">
           <div class="recibo-cab"><h2>Ejemplo de una clase</h2><span id="fechaRec"></span></div>
           <p class="total" aria-live="polite"><b id="rTotal">20,00 €</b><span>Es todo lo que paga la familia</span></p>
@@ -222,7 +221,13 @@
         <h2>Dudas sobre el dinero.</h2>
       </div>
       <div class="acordeon" id="faq"></div>
-      <p class="pago-fin"><a class="boton" href="buscar.html">Buscar profe</a><a class="boton sec" href="ayuda.html#contacto">Tengo otra duda</a></p>
+    </div>
+  </section>
+  <section class="envoltura" style="padding-bottom:90px">
+    <div class="hoja final aparece" data-anim="escala"><div class="final-mapa barrio3d" aria-hidden="true"><span class="final-pin" style="left:24%;top:34%">20 €</span><span class="final-pin on" style="left:50%;top:56%">18 €</span><span class="final-pin" style="left:78%;top:40%">16 €</span></div>
+      <h2>¿Empezamos?</h2>
+      <p class="suave">Buscar es gratis y sin cuenta. Verás el precio de cada profe antes de escribirle.</p>
+      <p class="final-acc"><a class="boton" href="buscar.html">Buscar profe</a><a class="boton sec" href="ayuda.html#contacto">Tengo otra duda</a></p>
     </div>
   </section>
 </main>

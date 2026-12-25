@@ -97,29 +97,11 @@
 .lz-check a,.enlace-lz{color:var(--butano);font-weight:600;text-underline-offset:3px}
 
 /* ---------- Preguntas: el título a un lado y la lista al otro; se abren con suavidad ---------- */
-@media (min-width:981px){.lz-preg{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(32px,5vw,72px);align-items:start}.lz-preg .cab-sec{margin:0;position:sticky;top:104px}.lz-preg .lz-faq{max-width:none}}
-.lz-faq details{interpolate-size:allow-keywords;transition:border-color .3s,background .3s}
-.lz-faq details:hover{border-color:var(--linea-2)}
-.lz-faq details[open]{border-color:color-mix(in srgb,var(--butano) 35%,var(--linea-2));background:var(--hoja)}
-.lz-faq details::details-content{height:0;overflow:clip;transition:height .45s var(--sal),content-visibility .45s allow-discrete}
-.lz-faq details[open]::details-content{height:auto}
-.lz-faq summary{align-items:center}
-.lz-faq summary::-webkit-details-marker{display:none}
-.lz-faq summary::after{content:"+"!important;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--linea-2);font-size:18px!important;transition:transform .4s var(--rebote),background .3s,color .3s}
-.lz-faq details[open] summary::after{transform:rotate(45deg);background:var(--butano);color:var(--butano-t);border-color:var(--butano)}
-.lz-faq a{color:var(--butano)}
+@media (min-width:981px){.lz-preg{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(32px,5vw,72px);align-items:start}.lz-preg .cab-sec{margin:0;position:sticky;top:104px}}
 
-/* ---------- Invitar ---------- */
-.lz-invita{position:relative;overflow:hidden;isolation:isolate;display:grid;justify-items:start;align-content:center;gap:28px;min-height:400px;padding:clamp(28px,5vw,64px)!important;padding-right:calc(38% + clamp(28px,4vw,56px))!important}
-.lz-invita h2{font-size:clamp(34px,4.2vw,58px)!important;letter-spacing:-.025em!important;line-height:1.04;max-width:14ch;text-wrap:balance}
-/* El barrio en relieve, como en el cierre de la portada */
-.lz-mapa{position:absolute;inset:0 0 0 auto;width:38%;background-size:125%;background-position:50% 40%}
-.lz-pin{position:absolute;transform:translate(-50%,-50%);padding:6px 11px;border-radius:99px;background:var(--hoja);color:var(--tinta);font-size:14px;font-weight:700;white-space:nowrap}
-.lz-pin.on{background:var(--tinta);color:var(--papel)}
-@media (max-width:980px){.lz-invita{min-height:0;padding:calc(210px + 28px) clamp(22px,4vw,48px) clamp(24px,4vw,40px)!important}.lz-mapa{inset:0 0 auto;width:auto;height:210px;background-position:50% 44%}}
 @media (max-width:560px){.lz-hero .lz-cuenta{margin-top:34px}.lz-hero .lz-flip>div,.lz-hero .lz-flip>div:first-child{flex:1 1 0}.lz-hero .lz-ctas{margin-top:32px}.lz-hero .lz-ctas .boton{width:100%}.lz-hero .lz-sub{text-wrap:balance}
   .lz-camino{padding:26px 20px 14px}.lz-ventajas li{grid-template-columns:38px minmax(0,1fr);gap:14px;padding:15px 0}.lz-ventajas .ico-g{width:38px;height:38px}
-  .lz-invita .lz-acc-cam{width:100%}.lz-acc-cam .boton{flex:1 1 100%}}
+  }
 </style>
 </head>
 <body>
@@ -201,7 +183,7 @@
       <h2>Lo que nos preguntáis.</h2>
       <p class="suave">¿Falta la tuya? <a href="ayuda.html#contacto">Escríbenos</a>.</p>
     </div>
-    <div class="lz-faq" data-escalonado="60">
+    <div class="acordeon" data-escalonado="60">
       <details><summary>¿Por qué no se puede reservar ya?</summary><p>Queremos abrir con profes comprobados en todos los barrios a la vez. Hasta entonces hacemos videollamadas y revisamos certificados. Las familias que ya tienen cuenta reservan tres días antes.</p></details>
       <details><summary>¿Cuánto cuesta para las familias?</summary><p>Apuntarse, tener cuenta, buscar y escribir es gratis. Solo pagas cada clase, al precio del profe (sin gastos de gestión). La primera, a prueba, gratis o con descuento, según el profe. Bonos de 10 clases con un 5 % menos. <a href="como-se-paga.html">Cómo se paga</a>.</p></details>
       <details><summary>¿Qué es un profe fundador?</summary><p>El que está publicado el día que abrimos. Tiene la comisión más baja desde la primera clase durante los primeros meses, un sello en su ficha y sale primero en su barrio. Lo normal es que la comisión empiece más alta y baje con cada familia.</p></details>
@@ -214,10 +196,10 @@
   </section>
 
   <section class="envoltura lz-seccion" style="padding-bottom:90px">
-    <div class="hoja lz-invita aparece" data-anim="escala"><div class="lz-mapa barrio3d" aria-hidden="true"><span class="lz-pin" style="left:24%;top:34%">20 €</span><span class="lz-pin on" style="left:50%;top:56%">18 €</span><span class="lz-pin" style="left:78%;top:40%">16 €</span></div>
+    <div class="hoja final aparece" data-anim="escala"><div class="final-mapa barrio3d" aria-hidden="true"><span class="final-pin" style="left:24%;top:34%">20 €</span><span class="final-pin on" style="left:50%;top:56%">18 €</span><span class="final-pin" style="left:78%;top:40%">16 €</span></div>
       <h2>Cuantos más seamos, mejor.</h2>
       <p class="suave">Pásaselo a quien busque profe o dé clases cerca de ti.</p>
-      <p class="lz-acc-cam"><button class="boton" type="button" data-compartir-lz="familia">Invitar a una familia</button><button class="boton sec" type="button" data-compartir-lz="profe">Invitar a un profe</button></p>
+      <p class="final-acc"><button class="boton" type="button" data-compartir-lz="familia">Invitar a una familia</button><button class="boton sec" type="button" data-compartir-lz="profe">Invitar a un profe</button></p>
     </div>
   </section>
 </main>
@@ -236,7 +218,7 @@
     // Lo de «apúntate» y «el día que abramos» ya no toca: la lista pasa a buscar profe
     document.querySelectorAll('main [data-apuntarme]').forEach(b => { const a = document.createElement('a'); a.className = b.className; a.href = 'buscar.html'; a.textContent = 'Buscar profe'; b.replaceWith(a); });
     $('#familias h2').textContent = 'Busca, reserva y empieza.';
-    const f1 = document.querySelector('.lz-faq details'); if (f1) f1.remove();
+    const f1 = document.querySelector('.acordeon details'); if (f1) f1.remove();
   }
   // Fin de la ventaja de fundador: 30 de junio siguiente a la apertura
   const fin = new Date(L.APERTURA.getFullYear(), 5, 30);

@@ -62,11 +62,6 @@ main{overflow-x:clip}
 .portada-sub{font-size:clamp(17px,1.45vw,19.5px);color:var(--tinta-2);max-width:540px;margin-top:20px;line-height:1.6}
 .portada-sub b{color:var(--bloque-t);font-weight:600}
 
-/* El buscador: los cuatro desplegables de buscar.html (buscador.css) y, debajo, la opción de contarlo con tus palabras */
-.buscador{position:relative;z-index:5;margin-top:26px;padding:6px;border-radius:var(--r-gran);
-  background:var(--hoja)}
-.bus-ir{display:flex;justify-content:center;margin-top:6px;border-radius:var(--r-med);font-size:16.5px;min-height:54px}
-.bus-ir .ico{width:18px;height:18px;stroke-width:2.2}
 .bus-modo{display:block;width:100%;min-height:44px;border:0;border-radius:var(--r-med);background:none;color:var(--tinta);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .bus-modo:hover{color:var(--butano)}
 /* Los profes que encajan, al filtrar: en el sitio del iPhone o, en el móvil, debajo del buscador */
@@ -610,8 +605,6 @@ section[data-indice],#gratis{scroll-margin-top:40px}
 .paso-txt{display:flex;flex-direction:column;flex:1}
 .paso-txt h3{display:flex;align-items:center;gap:10px;font-size:19px;letter-spacing:-.02em}
 @media (min-width:901px){.paso-txt h3{flex-direction:column;align-items:flex-start;gap:14px}} /* el número encima: los cuatro títulos empiezan a la misma altura */
-.paso-num{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:var(--r-xs);background:var(--tinta);color:var(--papel);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
-:root:not([data-theme="dark"]) .paso-num{color:#fff}
 /* Toda la tarjeta lleva al enlace del paso */
 .paso-ir{margin-top:auto;padding-top:14px;min-height:44px;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-weight:600;color:var(--butano);text-decoration:none}
 .paso-ir::before{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit}
@@ -712,7 +705,6 @@ main p,main li{text-wrap:pretty}
 /* ===== Más llena, sin cambiar el estilo (19-dic-2026). La portada se veía vacía: títulos a lo ancho con su entradilla
    justo debajo (grande y en gris, como en las webs de producto), textos más grandes, iconos finos en los puntos de arriba
    y en Precios, y menos hueco entre apartados. Mismos colores de siempre. ===== */
-main{--sec-pad:clamp(52px,6vw,88px)}
 /* Cabecera de cada apartado: el título y debajo su entradilla, en vez de un hueco entre los dos */
 main .sec-cab.dos{grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 main .seccion>.envoltura>.sec-cab.dos h2{max-width:23ch}
