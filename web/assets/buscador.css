@@ -47,7 +47,7 @@
 /* Flechita de lo que abre un panel */
 .fl{flex:none;width:7px;height:7px;margin-left:2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.75}
 /* Escribir dentro de «Asignatura»: sugerencias al momento */
-.sugiere{max-height:min(400px,50vh);overflow:auto;margin:10px -8px 0;padding:0;list-style:none}
+.sugiere{margin:10px -8px 0;padding:0;list-style:none}
 .sugiere li{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border-radius:var(--r-med);cursor:pointer}
 .sugiere li.activo,.sugiere li:hover{background:var(--papel-2)}
 .sugiere li>svg{width:22px;height:22px;flex:none;color:var(--tinta-2);stroke-width:1.9}
@@ -72,13 +72,22 @@
 /* Panel de cada botón: en el ordenador se abre debajo; en el móvil sube desde abajo (estilo común de las ventanas) */
 .panel-b .pf-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .panel-b h2{font-size:21px;letter-spacing:-.02em;outline:0}
-.panel-b .dlg-cuerpo{padding:20px}
+.panel-b[open],.panel-b .dlg-cuerpo{display:flex;flex-direction:column}
+.panel-b .dlg-cuerpo{min-height:0;padding:20px}
+.panel-b .dlg-cuerpo>*{flex:none}
+/* Lo único que se mueve; llega a los bordes para que la barra no pise nada */
+.panel-b .pb-zona{flex:0 1 auto;min-height:0;margin:0 -20px;padding:2px 20px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--tinta) 38%,transparent) transparent}
+.panel-b[data-p="donde"] .pb-zona{flex-basis:430px;margin-top:4px}
+.mas-arriba .pb-zona{box-shadow:inset 0 1px var(--linea-2)}
+.mas-abajo .pb-zona{border-bottom:1px solid var(--linea-2)}
+.panel-b #pieVivo[hidden]{display:none}
+.ops button{scroll-margin:8px}
 .panel-b .pf-pie{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
 .panel-b .pf-pie .boton{flex:1.4 0 auto;min-height:48px;padding-inline:14px;justify-content:center;white-space:nowrap}
 .panel-b .pf-pie .sig{flex:1 0 auto}
 .panel-b .pf-quita{min-height:44px;padding:0 6px;border:0;background:none;color:var(--tinta);font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media (min-width:641px){
-  .panel-b{position:fixed;margin:0;width:380px;max-height:none;overflow:visible;border-radius:var(--r);box-shadow:var(--sombra-alta)}
+  .panel-b{position:fixed;margin:0;width:380px;overflow:visible;border-radius:var(--r);box-shadow:var(--sombra-alta)}
   .panel-b::backdrop,html.ligero .panel-b::backdrop{background:transparent;animation:none}
   .panel-b[open]{animation:panelAbre .2s var(--sal)}
   .panel-b .dlg-cerrar{display:none}
@@ -103,7 +112,6 @@
 .donde-busca input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;color:var(--tinta)}
 .donde-aqui{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-top:6px;padding:0 4px;border:0;background:none;color:var(--butano);font-size:15.5px;font-weight:650;cursor:pointer}
 .donde-aqui svg{width:20px;height:20px}
-.donde-lista{height:min(290px,38vh);overflow:auto;overscroll-behavior:contain;margin-top:4px}
 /* Días */
 .dias-f{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .dias-f button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:62px;border:1px solid var(--linea-2);border-radius:var(--r-med);background:none;color:var(--tinta);font-size:15px;font-weight:650;cursor:pointer;transition:background .15s,color .15s}
@@ -174,7 +182,7 @@
 
 /* ---------- Móvil ---------- */
 @media (max-width:640px){
-  .donde-lista{height:30vh}
+  :root dialog.panel-b:not(.cx-chat){overflow:hidden}
   .barra-busca{grid-template-columns:repeat(2,minmax(0,1fr))}
   .barra-busca .campo{min-height:60px;padding:0 12px;gap:10px}
   .barra-busca .campo>svg{display:none}

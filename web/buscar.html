@@ -109,7 +109,7 @@ html:has(dialog.vista[open]:not(:modal)){overflow:auto}
 .v-barra svg{width:22px;height:22px}
 .v-barra span{flex:1;font-size:14px;color:var(--tinta-2);font-variant-numeric:tabular-nums}
 .v-barra .pf-fav{margin:0}
-.v-cuerpo{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 20px 22px}
+.v-cuerpo{flex:1;min-height:0;overflow:auto;padding:18px 20px 22px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--tinta) 38%,transparent) transparent} /* al llegar al final, sigue la página */
 .v-cab{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center}
 .v-cab .cara{width:76px;height:76px;font-size:26px;border-radius:20px}
 .v-cab h2{font-size:23px;letter-spacing:-.02em;line-height:1.15;outline:0}
@@ -236,7 +236,7 @@ html:has(dialog.vista[open]:not(:modal)){overflow:auto}
 D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s);
   // La barra, los paneles, los filtros y la tarjeta: assets/buscador.js (los mismos que en la portada)
-  const { f, VACIO, TOPE, DIA, HORA, ordenTxt, sitio, FL, LUPA, juntar, quieto, esMovil, esc, profes, puesto, desde, cumple, cumpleTodo, cuantos, pintarCampos, pintarPie, ponerSitio, reanclar, buscar, apuntarBusqueda, semana, proximas, lejos, enlaceDe, vistos, tarjeta, direccion, dlg }
+  const { f, VACIO, TOPE, DIA, HORA, ordenTxt, sitio, FL, LUPA, juntar, quieto, esMovil, esc, profes, puesto, desde, cumple, cumpleTodo, cuantos, pintarCampos, pintarPie, ponerSitio, reanclar, buscar, apuntarBusqueda, semana, proximas, lejos, enlaceDe, vistos, tarjeta, direccion, moverDesde, dlg }
     = crearBuscador({ pintar: m => pintar(m), profe: id => abrirVista(id), ahora: () => ahora, casis: () => casis });
   let precioAntes = null;
   function pintarBotones() {
@@ -301,6 +301,7 @@ D.listo.then(() => {
   };
 
   // ---------- Vista rápida: el profe y sus horas, sin salir de la lista ----------
+  moverDesde($('#vista'), () => $('#vista .v-cuerpo')); // la rueda y el dedo, en cualquier parte de la ficha
   const vista = $('#vista'), FLECHA = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   let vId = '', vHora = null, casis = [];
   const enLista = () => [...ahora, ...casis.map(x => x[0])];
@@ -410,7 +411,7 @@ D.listo.then(() => {
     // Con varias asignaturas, primero quitar solo una
     const una = f.asigs.length > 1 ? f.asigs.map(a => ['asig:' + a, cuantos({ asigs: f.asigs.filter(x => x !== a) })]) : [];
     const l = [...una, ...Object.keys(VACIO).filter(k => puesto(k) && !(k === 'asigs' && una.some(x => x[1]))).map(k => [k, cuantos({ [k]: VACIO[k] })])].filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 4);
-    return `<div class="hoja vacio"><h2>${f.favs && !U.favs().length ? 'Aún no has guardado a nadie' : 'Nadie con todo eso, todavía'}</h2>
+    return `<div class="hoja vacio"><h2>${f.favs && !U.favs().length ? 'Aún no has guardado a nadie' : 'Aún no hay nadie con todo eso'}</h2>
       <div class="quitar-uno">${l.map(([k, n]) => `<button type="button" data-sin="${k}">Sin «${esc((NOMBRE[k] ? NOMBRE[k]() : D.asig(k.slice(5)).nombre).replace(/[«»]/g, ''))}»<span>${profes(n)}</span></button>`).join('') || '<button type="button" data-quitar-todo>Quitar todos los filtros</button>'}</div>
       <button class="boton sec" type="button" data-apuntarme data-asig="${f.asigs[0] || ''}" data-zona="${f.zona}" data-origen="buscar · sin resultados">Avisadme cuando haya</button></div>`;
   }

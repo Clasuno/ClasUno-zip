@@ -49,6 +49,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [x] Buscador v10: búsqueda paso a paso en el móvil, ✕ en cada campo, búsquedas recientes, profes que casi encajan, precio más bajo y mejor nota, y mapa del móvil con tarjetas que se pasan. Probado en local de 320 a 1440 px con datos de ejemplo. No necesita SQL.
 - [x] La portada lleva el mismo buscador que `buscar.html` (v11, pieza común `assets/buscador.js` y `buscador.css`). Arreglado de paso el asistente «con tus palabras», que contestaba en blanco sobre blanco. Probado en local de 320 a 1440 px. No necesita SQL.
 - [x] Portada sin sitio ni números de entrada, profes al momento al filtrar, «Toda España» en el buscador, ciudad y luego barrio, asistente sin barrios de Madrid por defecto y precios que se mueven (v12). Probado en local de 320 a 1440 px. No necesita SQL.
+- [x] Scroll de los desplegables, del mapa y de la vista rápida (la rueda y el dedo valen en cualquier parte), filas que se arrastran con el ratón y textos de la portada repasados (v13). Probado en local de 320 a 1440 px; falta un móvil de verdad. No necesita SQL.
 - [x] Ficha del profe v9: reservar en dos pasos (hora y clase), pestañas pegadas y barra con el siguiente paso en el móvil. Probada en local de 320 a 1440 px, en claro y oscuro, hasta enviar la solicitud con datos de ejemplo. No necesita SQL.
 - [ ] Pedir una clase de principio a fin con las cuentas de prueba (familia y profe), con la ficha nueva.
 - [ ] Verlo en un iPhone y un Android de verdad y en clasuno.com cuando se publique en Netlify.

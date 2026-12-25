@@ -97,9 +97,11 @@ const crearMapaYa = function (caja, op = {}) {
     teselas.addTo(mapa);
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   if (op.botonesZoom) mapa.zoomControl.setPosition('topright');
-  // La rueda solo hace zoom después de pulsar el mapa (para no atrapar el scroll de la página)
-  mapa.on('click', () => mapa.scrollWheelZoom.enable());
-  mapa.on('mouseout', () => mapa.scrollWheelZoom.disable());
+  // La rueda siempre mueve la página, también encima del mapa. Para acercar: los botones, Ctrl + rueda o el mapa en grande.
+  // Con el dedo, un mapa pequeño dentro de una página tampoco la frena: se mueve al abrirlo en grande.
+  caja.addEventListener('wheel', e => { mapa.scrollWheelZoom[grande() || e.ctrlKey || e.metaKey ? 'enable' : 'disable'](); }, { capture: true, passive: true });
+  // (El del buscador en el móvil ya ocupa la pantalla —op.ampliar dice que no— y se mueve siempre.)
+  const arrastre = () => { const fijo = !grande() && !op.botonesZoom && matchMedia('(pointer:coarse)').matches && (!op.ampliar || op.ampliar()); mapa.dragging[fijo ? 'disable' : 'enable'](); };
 
   // Ciudad que se ve: la que se pide, o la de la familia (U.miCiudad), o Madrid. El plano encuadra sus zonas
   // (las que están a menos de 15 km del centro: los municipios lejanos, como Alcalá, no alejan el plano).
@@ -234,7 +236,7 @@ const crearMapaYa = function (caja, op = {}) {
     hueco.style.height = caja.offsetHeight + 'px';
     caja.replaceWith(hueco); document.body.appendChild(caja);
     caja.classList.add('grande'); document.documentElement.classList.add('mapa-abierto');
-    mapa.scrollWheelZoom.enable();
+    arrastre();
     if (!op.botonesZoom) zoomGrande = L.control.zoom({ position: 'topright' }).addTo(mapa);
     pintarBoton(); boton.focus();
     requestAnimationFrame(() => { mapa.invalidateSize(); mapa.setView(centro, nivel, { animate: false }); });
@@ -245,7 +247,7 @@ const crearMapaYa = function (caja, op = {}) {
     mapa.closePopup();
     caja.classList.remove('grande'); document.documentElement.classList.remove('mapa-abierto');
     if (hueco) { hueco.replaceWith(caja); hueco = null; }
-    mapa.scrollWheelZoom.disable();
+    arrastre();
     if (zoomGrande) { zoomGrande.remove(); zoomGrande = null; }
     pintarBoton();
     requestAnimationFrame(() => { mapa.invalidateSize(); mapa.setView(centro, nivel, { animate: false }); });
@@ -256,8 +258,10 @@ const crearMapaYa = function (caja, op = {}) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && grande()) cerrar(); });
   pintarBoton();
 
+  arrastre();
   setTimeout(() => mapa.invalidateSize(), 50);
   new ResizeObserver(() => {
+    arrastre();
     mapa.invalidateSize();
     if (pendiente && !oculto()) { const p = pendiente; pendiente = null; typeof p[0] === 'function' ? p[0]() : zoom(...p); }
   }).observe(caja);

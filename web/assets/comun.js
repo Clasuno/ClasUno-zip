@@ -781,6 +781,23 @@
       if (dy > 90 && v.dispatchEvent(new Event('cancel', { cancelable: true }))) v.close();
     });
   }
+  // Las filas que siguen hacia un lado (tarjetas, filtros, pestañas) se mueven también con el ratón, arrastrando. Con el dedo ya iba.
+  {
+    const FILAS = '.carrusel-movil,.pasts,.tira-mapa,.conmutador,.ch-asig,.indice .envoltura,.ia-asigs,.tabla-caja', sobra = c => c.scrollWidth > c.clientWidth + 2;
+    const deFila = e => e.pointerType === 'mouse' && e.target.closest && !e.target.closest('input,textarea,select') ? e.target.closest(FILAS) : null;
+    let c = null, x0 = 0, s0 = 0, movida = false;
+    document.addEventListener('pointerover', e => { const f = deFila(e); if (f) f.classList.toggle('se-mueve', sobra(f)); });
+    document.addEventListener('pointerdown', e => { const f = e.button ? null : deFila(e); c = f && sobra(f) ? f : null; if (c) { x0 = e.clientX; s0 = c.scrollLeft; movida = false; } });
+    document.addEventListener('pointermove', e => { if (!c) return; const d = e.clientX - x0; if (!movida && Math.abs(d) < 6) return; if (!movida) { movida = true; c.classList.add('arrastra'); } c.scrollLeft = s0 - d; });
+    const soltar = () => {
+      const f = c; c = null; if (!f || !movida) return;
+      // El clic con el que se suelta no abre nada
+      const no = e => { e.preventDefault(); e.stopPropagation(); }; addEventListener('click', no, { capture: true, once: true }); setTimeout(() => removeEventListener('click', no, true), 60);
+      f.classList.remove('arrastra');
+    };
+    document.addEventListener('pointerup', soltar); document.addEventListener('pointercancel', soltar);
+    document.addEventListener('dragstart', e => { if (c) e.preventDefault(); }); // si no, el navegador arrastra el enlace
+  }
   // En la portada, quien ya tiene cuenta ve primero el camino a su panel
   function franjaPanel(s) {
     let f = document.querySelector('.franja-panel');

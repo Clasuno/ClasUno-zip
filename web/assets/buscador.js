@@ -97,26 +97,25 @@ window.crearBuscador = op => {
   // En gris lo que no tiene profes, pero se puede elegir: en la lista sale «Avisadme cuando haya»
   const fila = (k, v, si, txt, n, sub) => { if (!conNumeros()) n = null; return `<button type="button" data-${k}="${esc(v)}" aria-pressed="${si}"${n === 0 && !si ? ' class="cero"' : ''}><span>${esc(txt)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${n == null ? '' : `<small>${n}</small>`}</button>`; };
   const pie = () => `<div class="pf-pie">${(panel in campos ? campos[panel][1] : PANEL[panel].claves.some(puesto)) ? '<button type="button" class="pf-quita" data-quita-esto>Quitar</button>' : ''}${panel in PASOS && siguiente() ? `<button type="button" class="boton sec sig" data-paso="${siguiente()}" aria-label="Siguiente: ${PASOS[siguiente()]}">Siguiente</button>` : ''}<button type="button" class="boton" data-ver>${(n => !conNumeros() ? 'Buscar profe' : n ? `Ver ${profes(n)}` : op.casis && op.casis().length ? 'Ver parecidos' : op.guiado ? 'Buscar profe' : 'Ningún profe así')(cuantos({}))}</button></div>`;
-  const PIE = '<div id="pieVivo"></div>';
   const PANEL = {
-    que: { tit: '¿Qué necesitas?', claves: ['asigs', 'texto'], html: () => `<div class="donde-busca" style="margin-top:0">${U.icono('buscar')}<input id="textoIA" type="search" autocomplete="off" enterkeyhint="search" placeholder="Mates 3º ESO, PAU, Laura…" aria-label="Escribe una asignatura, un curso, un tema o el nombre de un profe" role="combobox" aria-expanded="false" aria-controls="sugiere" aria-autocomplete="list" value="${esc(f.texto)}"></div>
-        <ul class="sugiere" id="sugiere" role="listbox" aria-label="Sugerencias" hidden></ul>
-        <div id="queAsigs">${recientesHtml()}<div class="asigs" role="group" aria-label="Asignaturas (puedes elegir varias)">${asigsHtml()}</div>${PIE}</div>` },
-    curso: { tit: 'Curso', claves: ['nivel'], html: () => `<div class="ops">${fila('nivel', '', !f.nivel, 'Todos los cursos', cuantos({ nivel: '' }))}${D.NIVELES.map(n => fila('nivel', n, f.nivel === n, n, cuantos({ nivel: n }))).join('')}</div>${PIE}` },
+    que: { tit: '¿Qué asignatura?', claves: ['asigs', 'texto'], alto: () => `<div class="donde-busca" style="margin-top:0">${U.icono('buscar')}<input id="textoIA" type="search" autocomplete="off" enterkeyhint="search" placeholder="Mates 3º ESO, PAU o un nombre" aria-label="Escribe una asignatura, un curso, un tema o el nombre de un profe" role="combobox" aria-expanded="false" aria-controls="sugiere" aria-autocomplete="list" value="${esc(f.texto)}"></div>`,
+      html: () => `<ul class="sugiere" id="sugiere" role="listbox" aria-label="Sugerencias" hidden></ul>
+        <div id="queAsigs">${recientesHtml()}<div class="asigs" role="group" aria-label="Asignaturas (puedes elegir varias)">${asigsHtml()}</div></div>` },
+    curso: { tit: '¿Qué curso?', claves: ['nivel'], html: () => `<div class="ops">${fila('nivel', '', !f.nivel, 'Todos los cursos', cuantos({ nivel: '' }))}${D.NIVELES.map(n => fila('nivel', n, f.nivel === n, n, cuantos({ nivel: n }))).join('')}</div>` },
     cuando: { tit: '¿Cuándo os viene bien?', claves: ['dias', 'horas'], html: () => {
       const uno = (k, v, t, sub, si, n) => `<button type="button" data-${k}="${v}" aria-pressed="${si}" aria-label="${sub}${conNumeros() ? `: ${profes(n)} con hueco` : ''}">${t}${k === 'hora' ? `<small>${sub.split(', ')[1]}</small>` : conNumeros() ? `<small>${n}</small>` : ''}</button>`;
       return `<div class="dias-f" role="group" aria-label="Días">${Object.keys(DIA).map(d => uno('dia', d, DIA[d], IA.DIA_TXT[d], f.dias.includes(d), cuantos({ dias: [d] }))).join('')}</div>
-        <h3>A qué hora</h3><div class="dias-f tres" role="group" aria-label="A qué hora">${Object.entries(HORA).map(([h, [t, s]]) => uno('hora', h, t, t + ', ' + s, f.horas.includes(h), cuantos({ horas: [h] }))).join('')}</div>${PIE}`; } },
+        <h3>A qué hora</h3><div class="dias-f tres" role="group" aria-label="A qué hora">${Object.entries(HORA).map(([h, [t, s]]) => uno('hora', h, t, t + ', ' + s, f.horas.includes(h), cuantos({ horas: [h] }))).join('')}</div>`; } },
     precio: { tit: 'Precio por hora', claves: ['precio'], html: () => {
       const todos = f.precio; f.precio = TOPE; const ps = D.PROFES.filter(p => cumple(p)).map(p => Math.min(TOPE, Math.max(10, p.precio))); f.precio = todos;
       const n = Array.from({ length: TOPE - 9 }, (_, i) => ps.filter(x => x === i + 10).length), max = Math.max(1, ...n);
       return `<p class="pr-txt" id="precioTxt"></p><div class="pr-barras" aria-hidden="true">${n.map((x, i) => `<i data-e="${i + 10}" style="height:${x ? 14 + x / max * 86 : 3}%"></i>`).join('')}</div>
         <input type="range" id="precio" min="10" max="${TOPE}" value="${f.precio}" aria-label="Precio máximo por hora"><p class="pr-pie"><span>10 €</span><span>${TOPE} € o más</span></p>
-        <div class="dias-f tres pr-rap" role="group" aria-label="Precios a un toque">${[15, 20, 25].map(t => `<button type="button" data-tope="${t}" aria-pressed="${f.precio === t}">Hasta ${t} €<small>${profes(ps.filter(x => x <= t).length)}</small></button>`).join('')}</div>${PIE}`; }, al: pintarPrecio },
+        <div class="dias-f tres pr-rap" role="group" aria-label="Precios a un toque">${[15, 20, 25].map(t => `<button type="button" data-tope="${t}" aria-pressed="${f.precio === t}">Hasta ${t} €<small>${profes(ps.filter(x => x <= t).length)}</small></button>`).join('')}</div>`; }, al: pintarPrecio },
     orden: { tit: 'Ordenar', claves: [], html: () => `<div class="ops">${Object.entries(ORDEN).map(([k, t]) => fila('orden', k, f.orden === k, ordenTxt(k), null, op.ahora().length > 1 ? { nota: (x => x ? 'Hasta ' + U.coma(x) : '')(Math.max(...op.ahora().map(p => p.nResenas ? p.nota : 0))), precio: `Desde ${Math.min(...op.ahora().map(p => p.precio))} €` }[k] : '')).join('')}</div>` },
-    donde: { tit: '¿Dónde?', claves: ['zona'], html: () => `<div class="donde-busca" style="margin-top:0">${U.icono('buscar')}<input type="search" id="dondeTxt" autocomplete="off" placeholder="Barrio, municipio o ciudad" aria-label="Escribe tu barrio, municipio o ciudad"></div>
-        <button type="button" class="donde-aqui" data-aqui title="La ubicación no sale de este navegador">${U.icono('pin')}<span>Usar mi ubicación</span></button>
-        <div class="ops donde-lista" id="dondeLista"></div>${PIE}`, al: () => listaDonde('') }
+    donde: { tit: '¿Dónde?', claves: ['zona'], alto: () => `<div class="donde-busca" style="margin-top:0">${U.icono('buscar')}<input type="search" id="dondeTxt" autocomplete="off" placeholder="Barrio, municipio o ciudad" aria-label="Escribe tu barrio, municipio o ciudad"></div>
+        <button type="button" class="donde-aqui" data-aqui title="La ubicación no sale de este navegador">${U.icono('pin')}<span>Usar mi ubicación</span></button>`,
+      html: () => '<div class="ops" id="dondeLista"></div>', al: () => listaDonde('') }
   };
   const pintarPie = () => { const v = panel && $('#pieVivo'); if (v) v.innerHTML = pie(); const p = panel && cuerpo.querySelector('.pasos-b'); if (p) p.outerHTML = pasos(); };
   function pintarPrecio() {
@@ -129,40 +128,59 @@ window.crearBuscador = op => {
   // Sin ciudad, la lista de ciudades; con ella, sus barrios y, debajo, las demás. Al escribir, los de toda España
   function listaDonde(q) {
     const az = (a, b) => a.nombre.localeCompare(b.nombre, 'es'), n = normal(q).trim();
-    const zona = (z, sub) => fila('zona', z.id, f.zona === z.id, z.nombre, cuantos({ zona: z.id, ciudad: z.ciudad }), sub), ciudad = c => fila('ciudad', c.id, !f.zona && f.ciudad === c.id, 'Toda ' + c.nombre, cuantos({ zona: '', ciudad: c.id }));
+    const barrio = (z, sub) => fila('zona', z.id, f.zona === z.id, z.nombre, cuantos({ zona: z.id, ciudad: z.ciudad }), sub), ciudad = c => fila('ciudad', c.id, !f.zona && f.ciudad === c.id, 'Toda ' + c.nombre, cuantos({ zona: '', ciudad: c.id }));
     let h;
     if (!n) {
       const c = D.ciudad(f.ciudad), esp = fila('ciudad', '', !c, 'Toda España', cuantos({ zona: '', ciudad: '' }));
       const otras = [...D.CIUDADES].filter(x => x !== c).sort(az).map(x => fila('abre', x.id, false, x.nombre)).join('');
-      h = c ? ciudad(c) + D.zonasDe(c.id).sort(az).map(z => zona(z)).join('') + '<h3>Otras ciudades</h3>' + esp + otras : esp + '<h3>Ciudades</h3>' + otras;
+      h = c ? ciudad(c) + D.zonasDe(c.id).sort(az).map(z => barrio(z)).join('') + '<h3>Otras ciudades</h3>' + esp + otras : esp + '<h3>Ciudades</h3>' + otras;
     } else {
       const va = x => { const t = normal(x.nombre); return t.startsWith(n) ? 0 : t.split(/[\s-]+/).some(w => w.startsWith(n)) ? 1 : t.includes(n) ? 2 : 9; }, mejor = l => l.filter(x => va(x) < 9).sort((a, b) => va(a) - va(b) || (b.ciudad === f.ciudad) - (a.ciudad === f.ciudad) || az(a, b));
-      h = mejor(D.CIUDADES).slice(0, 6).map(ciudad).join('') + mejor(D.CIUDADES.flatMap(c => D.zonasDe(c.id))).slice(0, 25).map(z => zona(z, D.ciudad(z.ciudad).nombre)).join('');
+      h = mejor(D.CIUDADES).slice(0, 6).map(ciudad).join('') + mejor(D.CIUDADES.flatMap(c => D.zonasDe(c.id))).slice(0, 25).map(z => barrio(z, D.ciudad(z.ciudad).nombre)).join('');
     }
     $('#dondeLista').innerHTML = (h || '<h3>No encontramos ese sitio. Prueba con el municipio.</h3>').replace(/ class="cero"/g, '');
-    if (!n) { const a = $('#dondeLista [aria-pressed="true"]'); if (a) $('#dondeLista').scrollTop = Math.max(0, a.offsetTop - $('#dondeLista').offsetTop - 90); } else $('#dondeLista').scrollTop = 0;
+    // Al abrir se ve lo elegido; al escribir, desde el principio
+    const z = zona(), a = !n && $('#dondeLista [aria-pressed="true"]'); z.scrollTop = 0; if (a) z.scrollTop = Math.max(0, a.getBoundingClientRect().top - z.getBoundingClientRect().top - 90); bordes();
   }
   const ponerSitio = (zona, ciudad) => {
     f.zona = zona; f.ciudad = zona ? D.zona(zona).ciudad : ciudad; f.ids = null;
     if (zona) U.recordarZona(zona); else { const mia = U.miZona(); U.recordarZona(mia && D.zona(mia).ciudad === ciudad ? undefined : '', ciudad); }
   };
-  function colocar() {
-    if (innerWidth <= 640 || !ancla) { dlg.style.cssText = ''; return; }
+  // medir: al abrir o cambiar de tamaño se calcula el alto; al mover la página solo se recoloca
+  function colocar(medir) {
+    if (innerWidth <= 640 || !ancla) { dlg.style.cssText = ''; return bordes(); }
     if (op.guiado) { // en la portada, justo encima de la caja y con su ancho: parece que se despliega
-      const c = $('#campos').parentElement.parentElement.getBoundingClientRect(); dlg.style.maxWidth = 'none'; dlg.style.width = c.width + 'px';
-      dlg.style.left = c.left + 'px'; dlg.style.top = Math.max(12, Math.min(c.top, innerHeight - dlg.offsetHeight - 12)) + 'px'; return;
+      const c = $('#campos').parentElement.parentElement.getBoundingClientRect(); dlg.style.maxWidth = 'none'; dlg.style.width = c.width + 'px'; if (medir) dlg.style.maxHeight = Math.min(innerHeight - 24, 660) + 'px';
+      dlg.style.left = c.left + 'px'; dlg.style.top = Math.max(12, Math.min(c.top, innerHeight - dlg.offsetHeight - 12)) + 'px'; return bordes();
     }
     if (!ancla.isConnected || !ancla.offsetParent) ancla = (desdeBarra && $('.pegada .past.arriba')) || $(`[data-panel="${panel}"]`);
     const r = ancla.getBoundingClientRect(), w = dlg.offsetWidth;
+    if (medir) dlg.style.maxHeight = Math.min(innerHeight - 24, Math.max(innerHeight - r.bottom - 20, 460), 660) + 'px'; // debajo del botón si cabe
     dlg.style.left = Math.max(12, Math.min(panel === 'orden' ? r.right - w : r.left, document.documentElement.clientWidth - w - 12)) + 'px';
-    dlg.style.top = Math.max(12, Math.min(r.bottom + 8, innerHeight - dlg.offsetHeight - 12)) + 'px';
+    dlg.style.top = Math.max(12, Math.min(r.bottom + 8, innerHeight - dlg.offsetHeight - 12)) + 'px'; bordes();
   }
-  const rellenar = entra => { dlg.dataset.p = panel; cuerpo.innerHTML = `<div class="pf-cab"><h2 id="panelTit" tabindex="-1" autofocus>${PANEL[panel].tit}</h2></div>${conPasos() ? pasos() : ''}<div class="${entra ? 'paso-entra' : ''}">${PANEL[panel].html()}</div>`; if (PANEL[panel].al) PANEL[panel].al(); pintarPie(); };
+  // ---------- El scroll del panel: una sola zona se mueve; el título, el buscador y los botones se quedan ----------
+  const zona = () => cuerpo.querySelector('.pb-zona');
+  // Una línea arriba o abajo dice que hay más
+  const bordes = () => { const z = zona(); if (!z) return; cuerpo.classList.toggle('mas-arriba', z.scrollTop > 2); cuerpo.classList.toggle('mas-abajo', z.scrollTop + z.clientHeight < z.scrollHeight - 2); };
+  cuerpo.addEventListener('scroll', bordes, true);
+  // Con el ratón o el dedo en cualquier parte de la ventana se mueve su lista, no la página de detrás
+  function moverDesde(caja, z) {
+    const vale = e => { const x = z(); if (!x || x.scrollHeight <= x.clientHeight || x.contains(e.target)) return null; const r = caja.getBoundingClientRect(), p = e.touches ? e.touches[0] : e; return p.clientX >= r.left && p.clientX <= r.right && p.clientY >= r.top && p.clientY <= r.bottom ? x : null; };
+    caja.addEventListener('wheel', e => { const x = !e.ctrlKey && vale(e); if (!x) return;
+      if (!caja.matches(':modal') && (e.deltaY > 0 ? x.scrollTop + x.clientHeight >= x.scrollHeight - 1 : x.scrollTop <= 0)) return; // la ficha rápida, al llegar al final, deja seguir a la página
+      e.preventDefault(); x.scrollTop += e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? x.clientHeight : 1); }, { passive: false });
+    let y = null, x = null;
+    caja.addEventListener('touchstart', e => { x = vale(e); y = e.touches[0].clientY; if (y - caja.getBoundingClientRect().top < 64) x = null; }, { passive: true }); // de arriba se tira para cerrar
+    caja.addEventListener('touchmove', e => { if (!x) return; const n = e.touches[0].clientY; x.scrollTop += y - n; y = n; }, { passive: true });
+  }
+  moverDesde(dlg, zona);
+  const rellenar = entra => { const y = dlg.open && dlg.dataset.p === panel && zona() ? zona().scrollTop : 0, P = PANEL[panel]; dlg.dataset.p = panel; cuerpo.innerHTML = `<div class="pf-cab"><h2 id="panelTit" tabindex="-1" autofocus>${PANEL[panel].tit}</h2></div>${conPasos() ? pasos() : ''}${P.alto ? P.alto() : ''}<div class="pb-zona${entra ? ' paso-entra' : ''}">${P.html()}</div>${panel === 'orden' ? '' : '<div id="pieVivo"></div>'}`; if (P.al) P.al(); pintarPie(); if (y) zona().scrollTop = y; bordes(); };
   const marcarCampo = () => document.querySelectorAll('#campos .campo').forEach(b => b.setAttribute('aria-expanded', b.dataset.panel === panel));
   function abrirPanel(k, b, sigue) {
     const entra = dlg.open; if (!entra) { desdeBarra = !!op.guiado || !!b && 'pasos' in b.dataset; seguido = !!op.guiado || k === 'que'; } if (sigue) seguido = true;
     panel = k; rellenar(entra); if (!entra) dlg.showModal(); else $('#panelTit').focus({ preventScroll: true });
-    ancla = b; colocar(); marcarCampo(); if (k === 'donde') listaDonde('');
+    ancla = b; colocar(true); marcarCampo(); if (k === 'donde') listaDonde('');
     if (innerWidth > 640 && (k === 'donde' || k === 'que')) { const i = $(k === 'donde' ? '#dondeTxt' : '#textoIA'); i.focus(); i.select(); }
   }
   const irPaso = k => abrirPanel(k, desdeBarra ? ancla : $(`#campos [data-panel="${k}"]`), true);
@@ -177,7 +195,7 @@ window.crearBuscador = op => {
     if (b && b.dataset.panel !== de) abrirPanel(b.dataset.panel, b);
   });
   const reanclar = () => { if (dlg.open && innerWidth > 640) colocar(); };
-  addEventListener('scroll', reanclar, { passive: true }); addEventListener('resize', reanclar);
+  addEventListener('scroll', reanclar, { passive: true }); addEventListener('resize', () => { if (dlg.open) colocar(true); });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-panel]'); if (b) return abrirPanel(b.dataset.panel, b);
     if (e.target.closest('[data-quitar-todo]')) return quitarTodo();
@@ -225,6 +243,9 @@ window.crearBuscador = op => {
     if (e.target.id === 'textoIA') { if (e.target.value.trim()) sugerir(e.target.value); else { cerrarSug(); if (f.texto) { f.texto = ''; pintar(); cuerpo.querySelector('.asigs').innerHTML = asigsHtml(); } } reanclar(); }
   });
   cuerpo.addEventListener('keydown', e => {
+    // Con las flechas se recorren las opciones
+    const op1 = e.target.closest('.ops button'), fl = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    if (fl && (op1 || e.target.id === 'dondeTxt')) { e.preventDefault(); const l = [...cuerpo.querySelectorAll('.ops button')], i = l.indexOf(op1) + fl; if (i < 0) { const t = $('#dondeTxt'); if (t) t.focus(); } else if (l[i]) l[i].focus(); return; }
     if (e.key === 'Enter' && e.target.id === 'dondeTxt') { e.preventDefault(); const b = $('#dondeLista button'); if (b && e.target.value.trim()) b.click(); }
     if (e.target.id !== 'textoIA') return;
     if (e.key === 'Enter') { e.preventDefault(); const t = e.target.value.trim(); if (activa >= 0) elegirSug(ops[activa]); else if (t) buscar(t); else { dlg.close(); if (op.ver) op.ver(); } }
@@ -289,9 +310,9 @@ window.crearBuscador = op => {
     if (!l.length) l.push({ ico: U.icono('buscar'), t: `Buscar «${q.trim()}»`, sub: 'En nombres, temas y presentaciones', n: cuantos({ texto: q.trim() }), c: { texto: q.trim() } });
     ops = l.slice(0, 9); activa = -1;
     const s = $('#sugiere'), i = $('#textoIA'); s.innerHTML = ops.map((o, n) => `<li role="option" id="sg${n}" data-i="${n}" aria-selected="false">${o.ico}<span class="sg-t">${o.crudo ? o.t : esc(o.t)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span><span class="sg-n">${o.der || profes(o.n)}</span></li>`).join('');
-    s.hidden = false; $('#queAsigs').hidden = true; i.setAttribute('aria-expanded', 'true'); i.removeAttribute('aria-activedescendant');
+    s.hidden = false; $('#queAsigs').hidden = $('#pieVivo').hidden = true; zona().scrollTop = 0; bordes(); i.setAttribute('aria-expanded', 'true'); i.removeAttribute('aria-activedescendant');
   }
-  function cerrarSug() { ops = []; activa = -1; const s = $('#sugiere'), i = $('#textoIA'); if (!s) return; s.hidden = true; $('#queAsigs').hidden = false; i.setAttribute('aria-expanded', 'false'); i.removeAttribute('aria-activedescendant'); }
+  function cerrarSug() { ops = []; activa = -1; const s = $('#sugiere'), i = $('#textoIA'); if (!s) return; s.hidden = true; $('#queAsigs').hidden = $('#pieVivo').hidden = false; bordes(); i.setAttribute('aria-expanded', 'false'); i.removeAttribute('aria-activedescendant'); }
   const elegirSug = o => { if (o.ir) { dlg.close(); op.profe(o.ir); } else aplicar(o.c); };
 
   // ---------- Tarjeta del profe ----------
@@ -350,5 +371,5 @@ window.crearBuscador = op => {
   // La misma dirección con otros filtros, sin tocar los puestos (las respuestas de «con tus palabras»)
   function direccionCon(n) { const a = { ...f }; Object.assign(f, VACIO, { ciudad: '' }, cambioDe(n).cambio); const d = direccion(); Object.assign(f, a); return d; }
 
-  return { f, VACIO, TOPE, DIA, HORA, ordenTxt, sitio, hayAlgo, FL, LUPA, juntar, quieto, esMovil, esc, profes, puesto, desde, lejos, cumple, cumpleTodo, cuantos, pintarCampos, pintarPie, ponerSitio, reanclar, buscar, apuntarBusqueda, semana, proximas, enlaceDe, vistos, tarjeta, direccion, direccionCon, dlg };
+  return { f, VACIO, TOPE, DIA, HORA, ordenTxt, sitio, hayAlgo, FL, LUPA, juntar, quieto, esMovil, esc, profes, puesto, desde, lejos, cumple, cumpleTodo, cuantos, pintarCampos, pintarPie, ponerSitio, reanclar, buscar, apuntarBusqueda, semana, proximas, enlaceDe, vistos, tarjeta, direccion, direccionCon, moverDesde, dlg };
 };

@@ -138,6 +138,11 @@ En el móvil, los 4 pasos y las funciones de la clase online van en fila y se pa
 - Fluidez (11-dic-2026): las animaciones que se repiten sin fin se pausan solas cuando no se ven; en pantallas táctiles no hay grano de fondo y el halo está quieto; en equipos modestos (o si hay tirones al hacer scroll) `movimiento.js` pone `html.ligero`: sin cristal difuminado y barras casi opacas. Una barra nueva que flote sobre el contenido con cristal difuminado necesita su línea en «FLUIDEZ» (final de `estilo.css`). Para probar el modo ligero: `document.documentElement.classList.add('ligero')`; para quitarlo de un aparato: `localStorage.removeItem('clasuno-ligero')`.
 
 ## Buscador y ficha del profe (v6)
+- **Buscador v13 (25-dic-2026), scroll y textos:**
+  - **En cada desplegable se mueve una sola zona** (`.pb-zona`): el título, el buscador (`alto()` en `PANEL`) y los botones se quedan quietos. La ventana usa el alto que haya (hasta 660 px) y una línea arriba o abajo dice que hay más. No meter otra lista con scroll dentro.
+  - **La rueda y el dedo valen en toda la ventana** (`moverDesde(caja, zona)`), también en la vista rápida. Encima de un desplegable no se mueve la página; fuera, sí. Con ↑ y ↓ se recorren las opciones.
+  - **El mapa no atrapa el scroll:** la rueda siempre baja la página; para acercar, los botones, Ctrl + rueda o «Ver en grande». Con el dedo, un mapa pequeño dentro de una página no se arrastra hasta abrirlo en grande; el del buscador en el móvil, sí.
+  - **Las filas que siguen hacia un lado se arrastran también con el ratón** (`FILAS` en `comun.js`): añadir ahí la clase de una fila nueva.
 - **Buscador v12 (25-dic-2026):**
   - **La portada empieza en blanco:** «Toda España» en Dónde (ni Madrid ni el último barrio) y sin decir cuántos profes hay en ningún sitio. Los números salen al poner el primer filtro.
   - **Al filtrar, los profes salen en la propia portada** (`#vivo`): cinco en el sitio del iPhone o, en pantallas estrechas, tres debajo del buscador. Sin nadie, «Avisadme cuando haya». «Quitar todo» devuelve el iPhone.
