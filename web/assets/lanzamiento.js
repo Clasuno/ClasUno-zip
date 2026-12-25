@@ -249,13 +249,10 @@
   }
 
   // ---------- Franja de arriba ----------
-  const SIN_FRANJA = ['lanzamiento.html', 'admin.html', 'panel.html', 'alta-profe.html', 'sin-conexion.html', 'vista-app.html', 'confirmar.html'];
-  let franja;
+  let franja = document.querySelector('.franja-lz'); // el hueco que ya ha puesto comun.js, para que la página no dé un salto
   function pintarFranja() {
-    if (L.abierto() || SIN_FRANJA.includes(pagina)) { if (franja) franja.remove(); return; }
-    try { if (sessionStorage.getItem('franja-fuera')) return; } catch (e) {}
-    // La portada ya lo dice debajo del buscador y en la cuenta atrás: ahí no hace falta la franja (<body data-sin-franja>)
-    if (document.body.hasAttribute('data-sin-franja')) return;
+    // La portada ya lo dice debajo del buscador y en la cuenta atrás: ahí no hace falta (<body data-sin-franja>)
+    if (!L.conFranja(pagina)) { if (franja) { franja.remove(); franja = null; } return; }
     const s = ses(), dias = L.dias();
     const cuando = dias <= 1 ? (dias === 1 ? 'mañana' : 'hoy') : `en ${dias} días`;
     // Altas de profes: «mañana a las 12:00» o «el 2 de diciembre a las 12:00»
@@ -278,9 +275,10 @@
       acciones = `<a class="lz-boton" href="alta-profe.html">Date de alta ${flecha}</a>${apuntado ? '<a class="lz-boton lz-sec" href="lanzamiento.html">✓ En la lista</a>' : '<button class="lz-boton lz-sec" type="button" data-apuntarme data-elegir data-origen="franja">Avísame</button>'}`;
     }
     if (!franja) {
-      franja = document.createElement('div'); franja.className = 'franja-lz'; franja.setAttribute('role', 'region'); franja.setAttribute('aria-label', 'Lanzamiento');
+      franja = document.createElement('div'); franja.className = 'franja-lz';
       const cab = document.querySelector('.cab'); cab ? cab.before(franja) : document.body.prepend(franja);
     }
+    franja.setAttribute('role', 'region'); franja.setAttribute('aria-label', 'Lanzamiento');
     // Días enteros que faltan (hacia abajo), igual que la cuenta atrás de la portada («17 días 17 h» → 17 días)
     const diasEnteros = Math.max(0, Math.floor((L.APERTURA - Date.now()) / 864e5));
     franja.innerHTML = `<div class="envoltura"><a class="lz-txt" href="lanzamiento.html"><span class="punto-vivo" aria-hidden="true"></span><span class="lz-pill">Lanzamiento</span><span class="lz-msg">${msg}</span>${diasEnteros > 1 ? `<span class="lz-dias">${diasEnteros} días</span>` : ''}</a>

@@ -19,6 +19,8 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
+@view-transition{navigation:auto} /* repetido aquí: en la hoja común Chrome lo lee tarde y se pierde el fundido entre páginas */
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 /* ---------- Entrar / crear cuenta: el formulario y, en el ordenador, el barrio al lado ---------- */
 .acceso{background:var(--papel-2);min-height:calc(100vh - 64px);min-height:calc(100svh - 64px);display:grid;justify-items:center;align-content:start;padding:clamp(20px,5vh,56px) 16px 90px;overflow-x:clip}
 .acceso-col{position:relative;width:100%;max-width:520px;display:grid;gap:22px}
@@ -118,7 +120,7 @@
 
       <form id="fEntrar" novalidate>
         <h1 class="tit-acceso">Hola de nuevo.</h1>
-        <p class="sub-acceso">Tus clases y mensajes te esperan.</p>
+        <p class="sub-acceso">Tus clases, mensajes e informes, donde los dejaste.</p>
         <div class="campos">
           <label class="campo"><span>Correo electrónico</span><input class="entrada" type="email" name="correo" autocomplete="email" placeholder="tu@correo.com" required></label>
           <label class="campo"><span>Contraseña</span><input class="entrada" type="password" name="clave" autocomplete="current-password" required></label>
@@ -133,8 +135,8 @@
         <h1 class="tit-acceso">Crea tu cuenta.</h1>
         <p class="sub-acceso">Gratis y sin cuotas. Con la cuenta:</p>
         <ul class="para-que">
-          <li>Pides clases y escribes a los profes</li>
-          <li>Recibes el informe de cada clase</li>
+          <li>Escribes a los profes y pides clase</li>
+          <li>Recibes un informe después de cada clase</li>
           <li>Tienes un plan de estudio hasta cada examen</li>
         </ul>
         <div class="quien">
@@ -150,7 +152,7 @@
           <label class="campo"><span>Correo electrónico</span><input class="entrada" type="email" name="correo" autocomplete="email" placeholder="tu@correo.com" required></label>
           <label class="campo"><span>Contraseña</span><input class="entrada" type="password" name="clave" autocomplete="new-password" minlength="8" required><p class="ayuda">Mínimo 8 caracteres.</p></label>
           <div class="fila2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label class="campo"><span>Tu ciudad</span><select class="entrada" id="ciudad"></select></label>
-          <label class="campo"><span>Tu barrio <span class="opcional">opcional</span></span><select class="entrada" name="zona" id="zona"></select><p class="ayuda">Para enseñarte lo más cerca.</p></label></div>
+          <label class="campo"><span>Tu barrio <span class="opcional">opcional</span></span><select class="entrada" name="zona" id="zona"></select><p class="ayuda">Para enseñarte primero lo que tienes más cerca.</p></label></div>
         </div>
         <div id="bloqueAlumno" class="campos" style="margin-top:16px" hidden>
           <label class="campo"><span>Tu curso</span><select class="entrada" name="cursoAlumno" id="cursoAlumno"></select><p class="ayuda">Lo cambias en Ajustes.</p></label>

@@ -19,6 +19,8 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
+@view-transition{navigation:auto} /* repetido aquí: en la hoja común Chrome lo lee tarde y se pierde el fundido entre páginas */
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 /* ---------- Cabecera: el recibo manda ---------- */
 .cab-wrap{padding:0}
 .cab-pago{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(32px,5vw,72px);align-items:center;padding-top:clamp(40px,5vw,72px);padding-bottom:clamp(44px,5vw,72px)}
@@ -91,6 +93,8 @@
 @media (prefers-reduced-motion:reduce){.gr-barras i{transform:none!important}}
 /* ---------- Comparación ---------- */
 .cab-sec{max-width:820px;margin-bottom:clamp(32px,4vw,48px)}
+.cinco-txt .cinco-nota{margin:12px 0 0;max-width:56ch;font-size:17px;line-height:1.45}
+.pago-fin{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
 .tabla-caja{border:0;border-radius:var(--r-gran);overflow:hidden;background:var(--fondo-tabla,var(--hoja))}
 :root[data-theme="dark"] .tabla-caja{--fondo-tabla:#1E2622}
 .tabla{font-size:inherit}
@@ -131,7 +135,7 @@
     <section class="envoltura cab-pago">
       <div>
         <h1>Sin cuotas. Pagas la clase y ya<i class="punto-h1" aria-hidden="true"></i></h1>
-        <p class="suave entra aparece" style="--retraso:.3s">Al precio del profe y sin recargos.</p>
+        <p class="suave entra aparece" style="--retraso:.3s">Cada profe pone su precio, y eso es lo que pagas. Sin gastos de gestión ni nada que se renueve solo.</p>
       </div>
       <div class="recibo-caja aparece" data-anim="der" style="--retraso:.2s">
         <div class="recibo">
@@ -152,6 +156,7 @@
       <div class="cinco-num"><b aria-hidden="true">5<i>%</i></b><span>de comisión,<br>desde la clase 21</span></div>
       <div class="cinco-txt">
         <h2>Cuanto más seguís, más le llega.</h2>
+        <p class="suave cinco-nota">Nuestra comisión sale del precio del profe, no se suma. Y baja según dais clases juntos.</p>
         <label class="mando-tit" for="n">Clases con el mismo profe <b id="nTxt">1ª clase</b></label>
         <div class="escalera" id="escalera" aria-hidden="true">
           <div class="peldano" style="--h:100%;--i:0" data-n="1"><b>Al inicio</b></div>
@@ -165,8 +170,8 @@
     </div>
     <div class="principios">
       <div class="hoja principio aparece">
-        <div><h2>En grupo, hasta la mitad por familia.</h2></div>
-        <ul class="gr-barras" id="grBarras"><li style="--n:1;--i:0"><b>20 €</b><i></i><span>Solo</span></li><li style="--n:.7;--i:1"><b>14 €</b><i></i><span>2 alumnos</span></li><li style="--n:.6;--i:2"><b>12 €</b><i></i><span>3 alumnos</span></li><li style="--n:.5;--i:3"><b>10 €</b><i></i><span>4 alumnos</span></li></ul>
+        <div><h2>En grupo, hasta la mitad por familia.</h2><p class="suave">De 2 a 4 alumnos del mismo curso comparten profe y precio.</p></div>
+        <ul class="gr-barras" id="grBarras"><li style="--n:1;--i:0"><b>20 €</b><i></i><span>Solo</span></li><li style="--n:.7;--i:1"><b>14 €</b><i></i><span>2 alumnos</span></li><li style="--n:.58;--i:2"><b>11,60 €</b><i></i><span>3 alumnos</span></li><li style="--n:.5;--i:3"><b>10 €</b><i></i><span>4 alumnos</span></li></ul>
       </div>
       <div class="principio primera bloque-verde aparece" style="--retraso:.09s">
         <p class="ceros" style="margin:0"><small>Desde</small><b>0 €</b></p>
@@ -179,6 +184,7 @@
     <div class="envoltura">
       <div class="cab-sec">
         <h2>Mejor para las dos partes.</h2>
+        <p>Qué cambia para la familia y para el profe frente a lo habitual en otras webs.</p>
       </div>
       <div class="tabla-caja aparece">
         <table class="tabla">
@@ -200,10 +206,11 @@
     <div class="envoltura">
       <div class="cab-sec">
         <h2>Si hay que cancelar.</h2>
+        <p>Se cancela desde tu panel. Lo que pagas depende de cuánto falte para la clase.</p>
       </div>
       <div class="linea-tiempo aparece" data-escalonado="160">
-        <div class="hito"><b>0 €</b><h3>Más de 24 h antes</h3><p class="suave" style="margin-top:4px">Gratis.</p></div>
-        <div class="hito"><b>50 %</b><h3>Menos de 24 h</h3><p class="suave" style="margin-top:4px">Pagas la mitad.</p></div>
+        <div class="hito"><b>0 €</b><h3>Más de 24 h antes</h3><p class="suave" style="margin-top:4px">No pagas nada.</p></div>
+        <div class="hito"><b>50 %</b><h3>Menos de 24 h</h3><p class="suave" style="margin-top:4px">Pagas la mitad, que va para el profe.</p></div>
         <div class="hito"><b>100 %</b><h3>No te presentas</h3><p class="suave" style="margin-top:4px">Pagas la clase. Si falta el profe, te lo devolvemos todo.</p></div>
       </div>
     </div>
@@ -212,9 +219,10 @@
   <section class="seccion" style="padding-top:0">
     <div class="envoltura">
       <div class="cab-sec">
-        <h2>Sobre el dinero</h2>
+        <h2>Dudas sobre el dinero.</h2>
       </div>
       <div class="acordeon" id="faq"></div>
+      <p class="pago-fin"><a class="boton" href="buscar.html">Buscar profe</a><a class="boton sec" href="ayuda.html#contacto">Tengo otra duda</a></p>
     </div>
   </section>
 </main>
@@ -244,7 +252,7 @@
     const p = +$('#p').value;
     $('#pTxt').textContent = p + ' €'; relleno($('#p'));
     rodar($('#rPrecio'), p, eur); rodar($('#rTotal'), p, eur);
-    barras.forEach((li, i) => { const x = D.precioGrupo(p, i + 1); li.style.setProperty('--n', (x / p).toFixed(3)); li.querySelector('b').textContent = x + ' €'; });
+    barras.forEach((li, i) => { const x = D.precioGrupo(p, i + 1); li.style.setProperty('--n', (x / p).toFixed(3)); li.querySelector('b').textContent = (Number.isInteger(x) ? x : x.toFixed(2).replace('.', ',')) + ' €'; });
   };
   // La comisión: se enciende el peldaño de la clase elegida
   const pintarClases = () => {

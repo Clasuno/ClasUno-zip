@@ -19,6 +19,8 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
+@view-transition{navigation:auto} /* repetido aquí: en la hoja común Chrome lo lee tarde y se pierde el fundido entre páginas */
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 /* ---------- Cabecera negra ---------- */
 /* ---------- Texto largo, fácil de leer ---------- */
 .legal{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(32px,5vw,72px);padding:clamp(40px,6vw,72px) 0 90px;align-items:start}

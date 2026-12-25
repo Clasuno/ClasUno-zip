@@ -11,6 +11,8 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
+@view-transition{navigation:auto} /* repetido aquí: en la hoja común Chrome lo lee tarde y se pierde el fundido entre páginas */
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 /* ==========================================================
    Mi panel (v4 «negro», 2-dic-2026): un panel tranquilo, como Linear o Vercel.
    · Superficies: tokens de estilo.css (claro por defecto, negro con data-theme="dark").
@@ -1781,7 +1783,7 @@ D.listo.then(async () => {
     }).join('');
     const titDia = esHoy ? 'Hoy' : iniDia === isoD(manana) ? 'Mañana' : may(fmt(diaSel, { weekday: 'long', day: 'numeric', month: 'long' }));
     const sigHoy = esHoy && !delDia.length ? proximosEv(1)[0] : null;
-    const vacio = esHoy ? 'Nada en la agenda.' : iniDia < hoyF ? 'Ese día no tuviste clases.' : 'Ese día no tienes clases.';
+    const vacio = esHoy ? 'Hoy no tienes nada en la agenda.' : iniDia < hoyF ? 'Ese día no tuviste clases.' : 'Ese día no tienes clases.';
 
     // Por responder: se acepta o se rechaza aquí mismo
     const pend = SOLICITUDES.map((r, i) => [r, i]).filter(([r]) => !r.propuesta).slice(0, 4).map(([r, i]) => `<li><span><b>${U.esc(r.alumno.split(' · ')[0])}</b> ${U.esc(r.tipo.toLowerCase())}<small>${U.esc(r.cuando)}${r.modalidad ? (r.modalidad === 'online' ? ' · online' : ' · en persona') : ''}</small></span>
@@ -1810,7 +1812,7 @@ D.listo.then(async () => {
         </section>
         <div class="ini-tareas">
           <section><div class="ini-tit"><h2>Por responder</h2>${porResponder() > 4 ? `<button type="button" class="ag-accion" data-ir="solicitudes">Ver todas</button>` : ''}</div>
-            ${porResponder() ? `<ul class="ini-lista sol">${pend}</ul>` : '<p class="ini-vacio">Nada pendiente.</p>'}</section>
+            ${porResponder() ? `<ul class="ini-lista sol">${pend}</ul>` : '<p class="ini-vacio">Todo respondido. Las solicitudes nuevas salen aquí.</p>'}</section>
           ${infPend.length ? `<section><div class="ini-tit"><h2>Informes por escribir</h2></div>
             <ul class="ini-lista inf-pend">${infPend.slice(0, 4).map(e => `<li><span><b>¿Qué tal con ${U.esc(e.alumno)}?</b><small>${cuandoRel(e.d)} · ${U.esc(e.tipoNombre || 'Clase')}</small></span>
               <button type="button" class="boton peq" data-informe-de="${e.id}">${U.icono('micro')} Contarlo</button></li>`).join('')}</ul>
@@ -2172,7 +2174,7 @@ D.listo.then(async () => {
         <div class="hoja bono" ${REAL ? 'hidden' : ''}><p class="suave">Bono de 10 · Laura Martín</p><p class="bono-n"><b>${numero(6)}</b><span>clases te quedan</span></p>
           <div class="bono-c" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < 6 ? 'si' : ''}"></i>`).join('')}</div>
           <a class="boton" href="profe.html?id=laura">Renovar el bono</a></div>
-        ${PAGOS.length ? '' : cajaVacia('pagos', 'Aún no hay pagos', 'No se cobra nada hasta que el profe acepta.', '<a class="boton sec" href="como-se-paga.html">Cómo se paga</a>')}<div class="hoja" ${PAGOS.length ? '' : 'hidden'}>${PAGOS.slice().sort((a, b) => b[0] - a[0]).map(([d, t, e]) => `<div class="fila-clase" style="grid-template-columns:1fr auto"><div><b>${U.esc(t)}</b><p class="suave" style="font-size:14px">${fmt(dia(d), { day: 'numeric', month: 'long' })} · ${REAL ? 'pendiente de pago' : 'tarjeta ···· 4242'}</p></div><b>${e.toFixed(2).replace('.', ',')} €</b></div>`).join('')}</div>`,
+        ${PAGOS.length ? '' : cajaVacia('pagos', 'Aún no hay pagos', 'Aquí verás cada pago con su fecha. No se cobra nada hasta que el profe acepta.', '<a class="boton sec" href="como-se-paga.html">Cómo se paga</a>')}<div class="hoja" ${PAGOS.length ? '' : 'hidden'}>${PAGOS.slice().sort((a, b) => b[0] - a[0]).map(([d, t, e]) => `<div class="fila-clase" style="grid-template-columns:1fr auto"><div><b>${U.esc(t)}</b><p class="suave" style="font-size:14px">${fmt(dia(d), { day: 'numeric', month: 'long' })} · ${REAL ? 'pendiente de pago' : 'tarjeta ···· 4242'}</p></div><b>${e.toFixed(2).replace('.', ',')} €</b></div>`).join('')}</div>`,
       cupones: vistaCupones,
       ajustes: vistaAjustes
     },
@@ -2674,7 +2676,7 @@ D.listo.then(async () => {
           <div style="min-width:0"><p class="kicker">Tu próxima clase</p><p class="hero-falta">${faltaGrande(prox)}</p><h2>${U.esc(prox.titulo)}</h2>
             <p class="suave">${U.esc(may(cuandoEv(prox)))}${prox.lugar ? ' · ' + U.esc(prox.lugar) : ''}${ESTADO_EV[prox.estado] ? ' · ' + ESTADO_EV[prox.estado] : ''}</p>
             <p class="acciones-hero">${accionEv(prox, false)}${prox.tipo === 'grupo' ? `<a class="boton sec peq" href="grupo.html?id=${encodeURIComponent(prox.grupo.id)}#chat">Chat del grupo</a>` : (D.profe(prox.profe) || {}).sinFicha ? '' : `<a class="boton sec peq" href="profe.html?id=${prox.profe}">Ver ficha</a>`}</p></div></div>`
-      : `<div class="hoja hero-clase"><div><p class="kicker">Tu próxima clase</p><h2>Aún no tienes clases</h2><p class="suave">Busca profe o únete a un grupo.</p>
+      : `<div class="hoja hero-clase"><div><p class="kicker">Tu próxima clase</p><h2>Aún no tienes clases</h2><p class="suave">Busca profe cerca de casa u online, o comparte clase en un grupo.</p>
           <p class="acciones-hero"><a class="boton peq" href="buscar.html${s.zona ? '?zona=' + s.zona : ''}">Buscar profe</a><a class="boton sec peq" href="grupos.html">Grupos de estudio</a></p></div></div>`;
     const accesos = [['calendario', nSem, nSem === 1 ? 'clase' : 'clases', ' esta semana'], ['mensajes', convs, convs === 1 ? 'chat' : 'chats', ''],
       ['profes', MIS_PROFES.length, MIS_PROFES.length === 1 ? 'profe' : 'profes', ''], ['grupos', MIS_GRUPOS.length, MIS_GRUPOS.length === 1 ? 'grupo' : 'grupos', ' de estudio']]
@@ -2736,7 +2738,7 @@ D.listo.then(async () => {
     return `<h1>Mis grupos</h1>
       ${MIS_GRUPOS.length ? `<div class="grupos-p">${MIS_GRUPOS.map(tarjetaGrupo).join('')}</div>` : ''}
       <div class="hoja" style="padding:24px;margin-top:${MIS_GRUPOS.length ? 18 : 0}px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap">
-        <div><b>${MIS_GRUPOS.length ? '¿Otro grupo?' : 'Aún no estás en ningún grupo'}</b><p class="suave">Hasta la mitad de precio.</p></div>
+        <div><b>${MIS_GRUPOS.length ? '¿Otro grupo?' : 'Aún no estás en ningún grupo'}</b><p class="suave">Compartís profe entre 2 y 4 alumnos y pagáis hasta la mitad.</p></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="boton peq" href="grupos.html#crear">Crear un grupo</a><a class="boton sec peq" href="grupos.html">Ver grupos abiertos</a></div></div>`;
   }
 
@@ -3013,7 +3015,7 @@ D.listo.then(async () => {
     return '';
   }
   function vistaPerfilProfe() {
-    if (!MI_PERFIL) return `<h1>Mi perfil</h1>${cajaVacia('persona', 'Aún no tienes perfil de profe', 'Créalo para salir en el buscador.', '<a class="boton" href="alta-profe.html">Crear mi perfil</a>')}`;
+    if (!MI_PERFIL) return `<h1>Mi perfil</h1>${cajaVacia('persona', 'Aún no tienes perfil de profe', 'Son 5 minutos. Con él sales en el buscador y en el plano de tu barrio.', '<a class="boton" href="alta-profe.html">Crear mi perfil</a>')}`;
     if (!PF) nuevoPF();
     const e = MI_PERFIL.estado, v = x => U.esc(x == null ? '' : x), marca = c => c ? 'checked' : '';
     const fotoFondo = PF.foto || PF.avatar ? `background:url(${PF.foto || PF.avatar}) center/cover` : `background:${D.asig(PF.asig[0] || 'mat').c}`;
@@ -3080,7 +3082,7 @@ D.listo.then(async () => {
     const n = PF.bio.trim().length, b = $('#pfBio'); if (b) b.textContent = `${n} caracteres${n < 120 ? ' (mínimo 120)' : ' ✓'}`;
     const c = $('#pfCorta'); if (c) c.textContent = PF.corta.length + '/120';
     const p = $('#pfPrecio'); if (p) p.textContent = PF.precio + ' €';
-    const a = $('#pfPrecioAyuda'); if (a) a.textContent = `Te llegan ${(PF.precio * .85).toFixed(2).replace('.', ',')} € por hora al principio y ${(PF.precio * .95).toFixed(2).replace('.', ',')} € a partir de la clase 21 con cada familia.${PF.grupos ? ` En un grupo de 3, cada familia paga ${D.precioGrupo(+PF.precio, 3)} € y tú cobras ${D.precioGrupo(+PF.precio, 3) * 3} € por hora.` : ''}`;
+    const a = $('#pfPrecioAyuda'); if (a) a.textContent = `Te llegan ${(PF.precio * .85).toFixed(2).replace('.', ',')} € por hora al principio y ${(PF.precio * .95).toFixed(2).replace('.', ',')} € a partir de la clase 21 con cada familia.${PF.grupos ? ` En un grupo de 3, cada familia paga ${eurTxt(D.precioGrupo(+PF.precio, 3))} y tú cobras ${eurTxt(D.precioGrupo(+PF.precio, 3) * 3)} por hora.` : ''}`;
   }
   async function guardarPF(btn) {
     const err = validarPF(); if (err) return U.tostada(err);
@@ -3300,7 +3302,7 @@ D.listo.then(async () => {
       <div class="hilo hilo-vacio" data-abierto=""><p>${U.icono('grupos')}Elige el chat de uno de tus grupos</p></div></div>`;
     if (!abierto) return rol === 'profe'
       ? `<h1>Mensajes</h1>${cajaVacia('mensajes', 'Aún no tienes conversaciones', 'Cuando una familia te escriba o te pida clase, la verás aquí.', '<button class="boton sec" type="button" data-ir="perfil">Revisar mi perfil</button>')}`
-      : `<h1>Mensajes</h1>${cajaVacia('mensajes', 'Aún no tienes conversaciones', 'Escribe a un profe desde su ficha.', `<a class="boton" href="buscar.html">Buscar profe</a>${MIS_GRUPOS.length ? '<button class="boton sec" type="button" data-ir="grupos">Chats de mis grupos</button>' : ''}`)}`;
+      : `<h1>Mensajes</h1>${cajaVacia('mensajes', 'Aún no tienes conversaciones', 'Escribe a un profe desde su ficha y seguís hablando aquí.', `<a class="boton" href="buscar.html">Buscar profe</a>${MIS_GRUPOS.length ? '<button class="boton sec" type="button" data-ir="grupos">Chats de mis grupos</button>' : ''}`)}`;
     return `<h1>Mensajes</h1><div class="hoja chat">
       <div class="convs">${filasGrupos(ids.length > 0)}${filasChats(ids, enLista ? '' : abierto)}</div>
       <div class="hilo" data-abierto="${enLista ? '' : abierto}"></div></div>`;

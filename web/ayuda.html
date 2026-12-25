@@ -19,6 +19,8 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
+@view-transition{navigation:auto} /* repetido aquí: en la hoja común Chrome lo lee tarde y se pierde el fundido entre páginas */
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 /* ---------- Cabecera con el buscador en el centro ---------- */
 .cab-ayuda{border-bottom:0}
 .cab-ayuda h1{max-width:19ch;text-wrap:balance}
@@ -37,6 +39,8 @@
 .atajos button:hover{color:var(--tinta);border-color:var(--tinta-2);transform:translateY(-2px)}
 .atajos button[aria-pressed="true"]{background:var(--butano);border-color:var(--butano);color:var(--butano-t)}
 /* ---------- Preguntas ---------- */
+/* Sitio de las 5 primeras preguntas y su botón mientras se pintan: así nada salta */
+#faq:empty{min-height:390px}.ver-todas button:empty{min-height:47px;visibility:hidden}@media (max-width:560px){#faq:empty{min-height:453px}}
 .cuantas{margin:0;font-variant-numeric:tabular-nums;font-size:14px;color:var(--tinta-2)}
 .cuantas:not(:empty){margin:22px 0 8px}
 .ver-todas{display:flex;justify-content:center;margin-top:26px}
@@ -100,6 +104,7 @@
   <section class="cab-pagina centrada cab-ayuda">
     <div class="envoltura">
       <h1>¿En qué te echamos una mano?</h1>
+      <p class="suave entra">Escribe una palabra o elige un tema.</p>
       <div class="busca-ayuda aparece" style="--retraso:.35s">
         <svg class="lupa" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         <input class="entrada" type="search" id="q" placeholder="Busca: cancelar, pagos, grupos…" aria-label="Buscar en la ayuda" autocomplete="off">
@@ -128,6 +133,7 @@
     <div class="envoltura">
       <div class="cab-sec">
         <h2>Tu hijo, en buenas manos.</h2>
+        <p>Esto es lo que hacemos antes de que un profe dé clase y mientras la da. Pulsa cada tarjeta para ver el detalle.</p>
       </div>
       <div class="escudo" data-escalonado="80">
         <details class="hoja ficha" id="ficha-videollamada"><summary><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3z"/></svg><b>Videollamada con cada profe</b></summary><p class="suave">Hablamos con todos antes de publicarlos y comprobamos su titulación.</p></details>
@@ -144,6 +150,7 @@
     <div class="envoltura">
       <div class="cab-sec">
         <h2>Sin sorpresas.</h2>
+        <p>Qué se paga, cuándo se cobra y qué pasa si hay que cancelar.</p>
       </div>
       <div class="escudo" data-escalonado="80">
         <details class="hoja ficha" id="ficha-cuotas"><summary><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 6.5A7 7 0 1 0 17.5 17.5M3.5 10.5h9M3.5 13.5h8"/></svg><b>Sin cuotas</b></summary><p class="suave">Buscar, escribir a profes, el corrector y el plan de estudio: gratis. Solo pagas cada clase, al precio del profe, sin gastos de gestión.</p></details>

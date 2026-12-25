@@ -38,6 +38,8 @@
 })();
 </script>
 <style>
+@view-transition{navigation:auto} /* repetido aquí: en la hoja común Chrome lo lee tarde y se pierde el fundido entre páginas */
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 /* ==========================================================
    Portada. Lo común (colores, botones, tarjetas, .bloque-verde y las animaciones .aparece, data-escalonado, data-contar…)
    está en estilo.css y movimiento.js.

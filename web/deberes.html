@@ -19,6 +19,8 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
+@view-transition{navigation:auto} /* repetido aquí: en la hoja común Chrome lo lee tarde y se pierde el fundido entre páginas */
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 .deb-hero{padding:0;margin-bottom:clamp(20px,3vw,36px)}
 .deb-cab{padding:clamp(36px,4.4vw,64px) 0 clamp(24px,2.8vw,40px)}
 .deb-cab h1{max-width:21ch}
@@ -39,13 +41,15 @@
   .deb-sellos::-webkit-scrollbar{display:none}
   .deb-sellos span{flex:none;font-size:13.5px}
 }
+.deb-sub{margin-top:14px;max-width:46ch;font-size:clamp(16px,1.4vw,18px);line-height:1.45}
 </style>
 </head>
 <body>
 <main>
   <div class="cab-pagina deb-hero">
     <section class="envoltura deb-cab">
-      <h1>Una foto y te corrige los deberes.</h1>
+      <h1>Haz una foto y te corrige los deberes.</h1>
+      <p class="suave deb-sub">Señala en qué paso falla, explica por qué y te pone ejercicios parecidos.</p>
       <div class="deb-sellos" data-escalonado="80"><span>De Primaria a Bachillerato</span><span>Gratis</span><span>Las fotos no se guardan</span></div>
     </section>
   </div>

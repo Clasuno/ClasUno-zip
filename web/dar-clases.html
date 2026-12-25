@@ -19,6 +19,8 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
+@view-transition{navigation:auto} /* repetido aquí: en la hoja común Chrome lo lee tarde y se pierde el fundido entre páginas */
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 /* ---------- Cabecera: bloque verde, el iPhone con el panel de la profe y, delante, un aviso ---------- */
 .cab-lado{position:relative;isolation:isolate;display:grid;justify-items:center}
 /* El móvil se ajusta al alto de la ventana para que el aviso de debajo se vea entero sin bajar */
@@ -179,7 +181,7 @@
 /* Lo demás, desde ClasUno: tres dibujos grandes y tres iconos sueltos */
 .dibujos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
 .dibujos li{border-radius:var(--r-gran);background:var(--caja);overflow:hidden}
-.dibujos h3{padding:20px 24px 24px;font-size:22px;letter-spacing:-.02em}
+.dibujos h3{padding:20px 24px 0;font-size:22px;letter-spacing:-.02em}
 .dib{position:relative;height:210px;display:grid;place-items:center;overflow:hidden;background-color:color-mix(in srgb,var(--butano) 13%,var(--hoja))}
 .dib.barrio3d{background-color:var(--barrio-fondo);background-size:118%;background-position:50% 44%}
 .pin{position:absolute;display:flex;align-items:center;gap:8px;transform:translate(-50%,calc(-100% - 13px));padding:5px 14px 5px 5px;border-radius:99px;background:var(--tinta);color:var(--papel);font-size:16px;font-weight:700;white-space:nowrap}
@@ -202,6 +204,9 @@
 .dibujos .aparece .voz-inf>svg{transition:clip-path .7s linear .25s}.dibujos .aparece:not(.visto) .voz-inf>svg{clip-path:inset(0 100% 0 0)}
 .dibujos .aparece .voz-hoja i{transition:transform .4s var(--sal) calc(.75s + var(--i)*.1s)}.dibujos .aparece:not(.visto) .voz-hoja i{transform:scaleX(0)}
 .dibujos .aparece :is(.pin,.casa-pt){transition:opacity .3s .6s}.dibujos .aparece:not(.visto) :is(.pin,.casa-pt){opacity:0}
+.dibujos li>p{padding:6px 24px 24px;color:var(--tinta-2);font-size:16px;line-height:1.45}
+.cifra-tarj p{font-size:15.5px;line-height:1.4}
+.sueltos p{margin-top:-6px;font-size:15.5px;line-height:1.4}
 .sueltos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:clamp(32px,3.4vw,48px) 0 0;padding:0;list-style:none}
 .sueltos li{display:grid;gap:12px;padding:0 24px}
 .sueltos .ico-g{margin-left:-4px}
@@ -220,7 +225,7 @@
   .llega-filas{gap:18px}.llega-filas li{grid-template-columns:1fr auto;gap:7px 12px}.llega-filas div{grid-area:2/1/3/3;height:60px}.llega-filas b{padding-left:16px;font-size:30px}
   .cifra-tarj{align-content:start;padding:22px 18px}.cifra-tarj b{font-size:60px}.cifra-tarj h3{font-size:17px}
   .vistos{flex-direction:column;align-items:flex-start;gap:12px}
-  .dibujos{gap:12px}.dib{height:190px}.dibujos h3{padding:16px 20px 20px;font-size:20px}
+  .dibujos{gap:12px}.dib{height:190px}.dibujos h3{padding:16px 20px 0;font-size:20px}.dibujos li>p{padding:4px 20px 20px;font-size:15.5px}
   .sueltos{gap:14px}.sueltos li{padding:0;align-content:start}.sueltos h3{font-size:16px;line-height:1.25}
 }
 
@@ -238,7 +243,7 @@
     <div class="envoltura">
       <div>
         <h1>Da clases a cinco minutos de casa<i class="punto-h1" aria-hidden="true"></i></h1>
-        <p class="entra aparece" style="--retraso:.3s">Perfil gratis. Cobras a las 48 h.</p>
+        <p class="entra aparece" style="--retraso:.3s">Alumnos de tu barrio, el precio que tú pongas y el dinero en tu cuenta a las 48 h de cada clase.</p>
         <p class="ctas aparece" style="--retraso:.45s"><a class="boton" href="alta-profe.html">Crear mi perfil</a><a class="boton sec" href="#calculadora">¿Cuánto ganaría?</a></p>
       </div>
       <div class="cab-lado">
@@ -273,6 +278,7 @@
     <div class="envoltura">
       <div class="cab-sec">
         <h2>Lo que cuesta,<br>sin letra pequeña.</h2>
+        <p>Estar aquí es gratis. Solo hay comisión cuando das una clase, y baja con cada familia que sigue contigo.</p>
       </div>
       <div class="hoja fundador-banda aparece" id="bandaFundador" hidden>
         <strong>5 %</strong>
@@ -289,8 +295,8 @@
             <li style="--n:95%;--i:2"><span>Desde la 21</span><div><b>17,10 €</b></div><em>5 %</em></li>
           </ul>
         </div>
-        <div class="hoja cifra-tarj aparece" style="--retraso:.08s"><b>0 €</b><h3>Tu perfil</h3></div>
-        <div class="hoja cifra-tarj aparece" style="--retraso:.16s"><b>48 h</b><h3>Y cobras cada clase</h3></div>
+        <div class="hoja cifra-tarj aparece" style="--retraso:.08s"><b>0 €</b><h3>Tu perfil</h3><p class="suave">Sin cuotas y sin pagar por cada contacto.</p></div>
+        <div class="hoja cifra-tarj aparece" style="--retraso:.16s"><b>48 h</b><h3>Y cobras cada clase</h3><p class="suave">Paga la familia en la web. Tú no tienes que reclamar nada.</p></div>
       </div>
       <ul class="vistos">
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tú pones precio y horario</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Primera clase gratis, a prueba, con descuento o normal</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Sin permanencia</li>
@@ -303,6 +309,7 @@
     <div class="envoltura">
       <div class="cab-sec">
         <h2>Echa cuentas.</h2>
+        <p>Mueve los mandos y mira cuánto te llega al mes, ya sin la comisión.</p>
       </div>
       <div class="calc">
         <div class="hoja aparece" data-anim="izq">
@@ -329,17 +336,18 @@
     <div class="envoltura">
       <div class="cab-sec">
         <h2>Cuatro pasos y sales en el plano.</h2>
+        <p>Empieza hoy y deja para luego lo que no tengas a mano.</p>
       </div>
       <div class="pasos" data-escalonado="120">
-        <div class="paso"><h3>Creas tu perfil</h3><p class="suave">En 5 minutos.</p></div>
-        <div class="paso"><h3>Videollamada</h3><p class="suave">15 minutos.</p></div>
+        <div class="paso"><h3>Creas tu perfil</h3><p class="suave">En 5 minutos, desde el móvil o el ordenador.</p></div>
+        <div class="paso"><h3>Videollamada</h3><p class="suave">15 minutos para conocerte y resolver tus dudas.</p></div>
         <div class="paso"><h3>Certificado</h3><p class="suave">De delitos sexuales. Gratis, se pide online.</p></div>
-        <div class="paso"><h3>Publicado</h3><p class="suave">Te llegan mensajes.</p></div>
+        <div class="paso"><h3>Publicado</h3><p class="suave">Las familias de tu zona ya pueden escribirte.</p></div>
       </div>
       <div class="pide">
         <h3>Qué necesitas</h3>
         <div class="hoja requisitos" data-escalonado="90">
-          <div class="req"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Foto en la que se te vea la cara</b></div>
+          <div class="req"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Foto en la que se te vea la cara</b><p class="suave">De frente y con buena luz.</p></div>
           <div class="req"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Estudios de lo que enseñas</b><p class="suave">Acabados o en curso. Para <a href="kids.html">Kids</a>, la ESO.</p></div>
           <div class="req"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Mayor de 18 años</b><p class="suave">Con cuenta bancaria española.</p></div>
           <div class="req"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Un barrio aproximado</b><p class="suave">Nunca tu dirección.</p></div>
@@ -352,16 +360,17 @@
     <div class="envoltura">
       <div class="cab-sec">
         <h2>Tú das la clase.<br>Lo demás, desde ClasUno.</h2>
+        <p>Agenda, mensajes, informes y cobros en el mismo sitio.</p>
       </div>
       <ul class="dibujos" data-escalonado="110">
-        <li><div class="dib barrio3d" aria-hidden="true"><i class="casa-pt" style="left:50%;top:62%"></i><span class="pin" style="left:50%;top:62%"><i class="cara">LA</i>Laura · 18 €</span></div><h3>Te encuentran cerca</h3></li>
-        <li><div class="dib" aria-hidden="true"><div class="mini-solic"><i class="cara" style="--a:#6B4FA0">IK</i><span><b>Iker</b><small>Matemáticas · 3º ESO</small></span><strong>18 €</strong><span class="mini-bot"><i>Otra hora</i><i>Aceptar</i></span></div></div><h3>Solicitudes en tu panel</h3></li>
-        <li><div class="dib" aria-hidden="true"><div class="voz-inf"><svg viewBox="0 0 140 78"><path d="M4 32v14M16 24v30M28 10v58M40 28v22M52 18v42M64 4v70M76 22v34M88 30v18M100 12v54M112 25v28M124 33v12M136 36v6"/></svg><div class="voz-hoja"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i></div></div></div><h3>El informe, dictado</h3></li>
+        <li><div class="dib barrio3d" aria-hidden="true"><i class="casa-pt" style="left:50%;top:62%"></i><span class="pin" style="left:50%;top:62%"><i class="cara">LA</i>Laura · 18 €</span></div><h3>Te encuentran cerca</h3><p>Sales en el plano de tu barrio, con tu precio.</p></li>
+        <li><div class="dib" aria-hidden="true"><div class="mini-solic"><i class="cara" style="--a:#6B4FA0">IK</i><span><b>Iker</b><small>Matemáticas · 3º ESO</small></span><strong>18 €</strong><span class="mini-bot"><i>Otra hora</i><i>Aceptar</i></span></div></div><h3>Solicitudes en tu panel</h3><p>Aceptas o propones otra hora, sin cruzar veinte mensajes.</p></li>
+        <li><div class="dib" aria-hidden="true"><div class="voz-inf"><svg viewBox="0 0 140 78"><path d="M4 32v14M16 24v30M28 10v58M40 28v22M52 18v42M64 4v70M76 22v34M88 30v18M100 12v54M112 25v28M124 33v12M136 36v6"/></svg><div class="voz-hoja"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i></div></div></div><h3>El informe, dictado</h3><p>Lo cuentas en voz alta y a la familia le llega escrito.</p></li>
       </ul>
       <ul class="sueltos">
-        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="2.8"/><circle cx="16" cy="9" r="2.2"/><path d="M3.5 19c.4-3 2.4-5 5-5s4.6 2 5 5M13.5 19c.3-2.3 1.5-3.8 3-3.8s2.7 1.5 3 3.8"/></svg><h3>Grupos de 2 a 4</h3></li>
-        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg><h3>Tu enlace y tu cartel</h3></li>
-        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3z"/></svg><h3>Clase online sin instalar nada</h3></li>
+        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="2.8"/><circle cx="16" cy="9" r="2.2"/><path d="M3.5 19c.4-3 2.4-5 5-5s4.6 2 5 5M13.5 19c.3-2.3 1.5-3.8 3-3.8s2.7 1.5 3 3.8"/></svg><h3>Grupos de 2 a 4</h3><p class="suave">Cobras más por la misma hora.</p></li>
+        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg><h3>Tu enlace y tu cartel</h3><p class="suave">Para WhatsApp o para colgarlo en el barrio.</p></li>
+        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3z"/></svg><h3>Clase online sin instalar nada</h3><p class="suave">Vídeo y pizarra desde el navegador.</p></li>
       </ul>
     </div>
   </section>
@@ -369,7 +378,7 @@
   <section class="envoltura" style="padding-bottom:90px">
     <div class="hoja final aparece" data-anim="escala">
       <div class="final-mapa barrio3d" aria-hidden="true"><i class="casa-pt" style="left:50%;top:56%"></i><span class="pin" style="left:50%;top:56%"><i class="cara">TÚ</i>Aquí</span></div>
-      <h2>¿Empezamos?</h2><p class="suave">Sin permanencia. Pausa tu perfil cuando quieras.</p>
+      <h2>¿Empezamos?</h2><p class="suave">Crear el perfil es gratis y no te ata a nada: lo pausas cuando quieras.</p>
       <a class="boton" href="alta-profe.html">Crear mi perfil de profe</a>
     </div>
   </section>

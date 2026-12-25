@@ -19,6 +19,8 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
+@view-transition{navigation:auto} /* repetido aquí: en la hoja común Chrome lo lee tarde y se pierde el fundido entre páginas */
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 /* ---------- Alta de profe: 7 pasos con la ficha en vivo al lado ---------- */
 .alta{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:clamp(28px,4vw,56px);padding:clamp(28px,5vw,56px) 0 90px;align-items:start}
 .alta>div{overflow-x:clip;min-width:0;padding-inline:24px;margin-inline:-24px} /* el margen de 24px deja ver entero el brillo del paso 1 (y del 7) sin mover nada */
@@ -442,9 +444,10 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
   $('#semana').innerHTML = '<span></span>' + D.DIAS.map(d => `<span class="d">${d}</span>`).join('') + D.HORAS.map(h => `<span class="h">${h}h</span>` + D.DIAS.map(d => `<button type="button" class="hueco" aria-pressed="false" data-h="${d + h}" aria-label="${d} ${h}h"></button>`).join('')).join('');
   $('#semana').onclick = e => { const b = e.target.closest('.hueco'); if (!b) return; const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); est.libre = [...$('#semana').querySelectorAll('[aria-pressed="true"]')].map(x => x.dataset.h); };
 
-  // Videollamada: próximos 3 días laborables
+  // Videollamada: próximos 5 días laborables, sin los festivos de toda España (día-mes)
+  const FESTIVOS = ['1-1', '6-1', '1-5', '15-8', '12-10', '1-11', '6-12', '8-12', '25-12'];
   const vs = []; const d0 = new Date();
-  for (let i = 1; vs.length < 10; i++) { const d = new Date(d0); d.setDate(d0.getDate() + i); if (d.getDay() === 0 || d.getDay() === 6) continue; ['10:00', '18:30'].forEach(h => vs.push(d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + h)); }
+  for (let i = 1; vs.length < 10; i++) { const d = new Date(d0); d.setDate(d0.getDate() + i); if (d.getDay() === 0 || d.getDay() === 6 || FESTIVOS.includes(d.getDate() + '-' + (d.getMonth() + 1))) continue; ['10:00', '18:30'].forEach(h => vs.push(d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + h)); }
   $('#videollamada').innerHTML = vs.map(v => `<label class="casilla"><input type="radio" name="video" value="${v}"><span>${v}</span></label>`).join('');
 
   // Vista previa en vivo: la misma tarjeta que verán las familias en el buscador, con lo que se lleva escrito

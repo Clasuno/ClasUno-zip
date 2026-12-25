@@ -13,6 +13,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/assets/estilo.css">
 <style>
+@view-transition{navigation:auto} /* repetido aquí: en la hoja común Chrome lo lee tarde y se pierde el fundido entre páginas */
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 /* ---------- Página que no existe: el barrio a pantalla completa y un cartel, como en un mapa ---------- */
 .perdida{position:relative;display:grid;align-items:end;min-height:calc(100vh - 64px);min-height:calc(100svh - 64px);overflow:hidden}
 .pd-mapa{position:absolute;inset:0;background-size:max(100%,900px);background-position:50% 42%}
@@ -23,7 +25,8 @@
 .pd-caja{position:relative;justify-self:center;width:100%;padding-block:clamp(24px,5vw,72px)}
 .pd-hoja{max-width:560px;padding:clamp(26px,3.6vw,48px);border-radius:var(--r-gran);background:var(--hoja)}
 .pd-hoja h1{font-size:clamp(40px,5.2vw,72px);letter-spacing:-.03em;line-height:.98;text-wrap:balance}
-.pd-hoja p{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(22px,2.6vw,34px)}
+.pd-hoja .pd-txt{margin-top:16px;font-size:17px;line-height:1.45}
+.pd-hoja p:not(.pd-txt){display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(22px,2.6vw,34px)}
 @media (min-width:761px) and (max-width:1140px){.pd-caja{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
 @media (max-width:760px){
   .perdida{min-height:calc(100svh - 60px);padding-bottom:calc(64px + env(safe-area-inset-bottom))}
@@ -41,6 +44,7 @@
   <div class="envoltura pd-caja">
     <div class="pd-hoja">
       <h1>Esta calle no existe.</h1>
+      <p class="suave pd-txt">El enlace está mal escrito o la página ya no está. Desde aquí sigues sin perderte.</p>
       <p><a class="boton" href="/buscar.html">Buscar profe</a><a class="boton sec" href="/index.html">Ir al inicio</a></p>
     </div>
   </div>

@@ -18,6 +18,8 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
+@view-transition{navigation:auto} /* repetido aquí: en la hoja común Chrome lo lee tarde y se pierde el fundido entre páginas */
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 .cab-g{position:relative;padding:34px 0 26px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end}
 .volver{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:550;color:var(--tinta-2);text-decoration:none;margin:0 0 18px -8px;padding:6px 12px 6px 8px;border-radius:var(--r-pil);border:1px solid transparent;transition:color .2s,border-color .2s,background .2s}
 .volver:hover{color:var(--tinta);border-color:var(--linea-2);background:var(--papel-2)}

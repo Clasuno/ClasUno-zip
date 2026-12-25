@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Abrimos pronto · ClasUno</title>
-<meta name="description" content="ClasUno abre en toda España: clases particulares en tu barrio con profes comprobados en persona. Profes: date de alta como fundador. Familias: apúntate y reserva antes que nadie.">
+<meta name="description" content="ClasUno abre en toda España: clases particulares en tu barrio con profes comprobados uno a uno. Profes: date de alta como fundador. Familias: apúntate y reserva antes que nadie.">
 <!-- Lo que enseñan WhatsApp, Instagram, Telegram… al compartir el enlace (imágenes: marca/vista-previa) -->
 <meta property="og:type" content="website"><meta property="og:site_name" content="ClasUno"><meta property="og:locale" content="es_ES">
 <meta property="og:title" content="ClasUno abre el 6 de enero">
-<meta property="og:description" content="Clases particulares en tu barrio con profes comprobados en persona. Apúntate y reserva antes que nadie.">
+<meta property="og:description" content="Clases particulares en tu barrio con profes comprobados uno a uno. Apúntate y reserva antes que nadie.">
 <meta property="og:url" content="https://clasuno.com/lanzamiento.html">
 <link rel="canonical" href="https://clasuno.com/lanzamiento.html">
 <meta property="og:image" content="https://clasuno.com/assets/marca/compartir-general.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -19,6 +19,8 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
+@view-transition{navigation:auto} /* repetido aquí: en la hoja común Chrome lo lee tarde y se pierde el fundido entre páginas */
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 /* ---------- Cabecera: bloque verde con el titular y la cuenta atrás ---------- */
 .bloque-verde.lz-hero{background:linear-gradient(color-mix(in srgb,var(--bloque) 84%,transparent),color-mix(in srgb,var(--bloque) 84%,transparent)),url(assets/barrio-oscuro.svg) 50% 38%/max(100%,900px)}
 .lz-hero h1{max-width:12.5ch}
@@ -42,6 +44,8 @@
 .cab-sec p.suave{margin-top:14px;font-size:18px}
 
 /* ---------- Calendario: la línea se dibuja hasta donde estamos ---------- */
+/* Sitio de la cuenta atrás y del calendario mientras se pintan: así nada salta */
+.lz-cuenta:empty{min-height:70px}.lz-linea:empty{min-height:577px}@media (min-width:981px){.lz-cuenta:empty{min-height:108px}.lz-linea:empty{min-height:195px}}
 .lz-linea{position:relative;padding-top:38px!important}
 .lz-linea.aparece{opacity:1;transform:none;filter:none}
 .lz-linea::before,.lz-linea::after{content:"";position:absolute;top:9px;left:10px;right:10px;height:2px;border-radius:2px;pointer-events:none}
@@ -123,7 +127,7 @@
   <section class="cab-pagina bloque-verde centrada lz-hero">
     <div class="envoltura">
       <h1 id="titular">Abrimos pronto<i class="punto-h1" aria-hidden="true"></i></h1>
-      <p class="lz-sub aparece" style="--retraso:.35s">Clases particulares en tu barrio, en toda España.</p>
+      <p class="lz-sub aparece" style="--retraso:.35s">Clases particulares en tu barrio u online, en toda España.</p>
       <div class="lz-cuenta" data-cuenta-atras aria-label="Tiempo que falta para abrir"></div>
       <p class="lz-ctas aparece" style="--retraso:.55s"><a class="boton" href="alta-profe.html">Soy profe: crear mi perfil</a><button class="boton sec" type="button" data-apuntarme data-origen="lanzamiento · arriba">Soy familia: avisadme</button></p>
       <div class="lz-cifras" data-cifras hidden>
@@ -138,6 +142,7 @@
   <section class="envoltura lz-seccion" id="calendario">
     <div class="cab-sec">
       <h2>Así lo vamos a hacer.</h2>
+      <p class="suave">Primero los profes. Después, las familias con cuenta. Y tres días más tarde, todo el mundo.</p>
     </div>
     <ol class="lz-linea aparece" id="linea" data-escalonado="120"></ol>
   </section>
@@ -145,11 +150,11 @@
   <section class="envoltura lz-seccion lz-dos" data-escalonado="140">
     <article class="hoja lz-camino" id="profes">
       <h2>Sé profe fundador.</h2>
-      <p class="suave">Si estás publicado el día que abramos:</p>
+      <p class="suave">Si tu ficha está publicada el día que abramos, te llevas:</p>
       <ul class="lz-ventajas">
         <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.2" cy="7.2" r="3"/><circle cx="16.8" cy="16.8" r="3"/><path d="M18.5 5.5l-13 13"/></svg><span><b>5&#8239;% de comisión</b><small>Hasta el <span data-fin-fundador>30 de junio</span></small></span></li>
-        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.2" r="6.2"/><path d="m8.2 14.2-1.5 7 5.3-2.8 5.3 2.8-1.5-7"/><path d="m9.4 9.4 1.8 1.8 3.4-3.6"/></svg><span><b>Sello «Fundador»</b><small>En tu ficha</small></span></li>
-        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c4.5-4.8 6.8-8.3 6.8-11.2a6.8 6.8 0 0 0-13.6 0C5.2 12.7 7.5 16.2 12 21z"/><path d="m10.6 8.2 1.7-1.1v5.6"/></svg><span><b>Sales primero</b><small>En tu barrio</small></span></li>
+        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.2" r="6.2"/><path d="m8.2 14.2-1.5 7 5.3-2.8 5.3 2.8-1.5-7"/><path d="m9.4 9.4 1.8 1.8 3.4-3.6"/></svg><span><b>Sello «Fundador»</b><small>En tu ficha, a la vista de las familias</small></span></li>
+        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c4.5-4.8 6.8-8.3 6.8-11.2a6.8 6.8 0 0 0-13.6 0C5.2 12.7 7.5 16.2 12 21z"/><path d="m10.6 8.2 1.7-1.1v5.6"/></svg><span><b>Sales primero</b><small>En las búsquedas de tu barrio</small></span></li>
       </ul>
       <a class="boton" href="alta-profe.html">Crear mi perfil de profe</a>
       <details class="lz-pasos"><summary>Paso a paso</summary><div class="lz-pasos-dentro">
@@ -166,11 +171,11 @@
 
     <article class="hoja lz-camino" id="familias">
       <h2>Reserva antes que nadie.</h2>
-      <p class="suave">Con tu cuenta creada:</p>
+      <p class="suave">Crear la cuenta es gratis y te da:</p>
       <ul class="lz-ventajas">
-        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20.2c.6-4.1 3.5-6.4 7.2-6.4s6.6 2.3 7.2 6.4"/></svg><span><b>Cuenta gratis</b><small>Solo pagas cada clase</small></span></li>
+        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20.2c.6-4.1 3.5-6.4 7.2-6.4s6.6 2.3 7.2 6.4"/></svg><span><b>Ninguna cuota</b><small>Solo pagas las clases que des</small></span></li>
         <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M3.5 9.8h17M8 2.8v4M16 2.8v4"/><path d="m9 15 2.1 2.1 4-4.3"/></svg><span><b id="famReserva">Reservas el 3 de enero</b><small id="famReservaDet">Tres días antes que el resto</small></span></li>
-        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20.5H6.3a1.8 1.8 0 0 1-1.8-1.8V5.3a1.8 1.8 0 0 1 1.8-1.8h9.4a1.8 1.8 0 0 1 1.8 1.8V10"/><path d="M8 8h6M8 12h4"/><path d="m13 17 2.7 2.7 5.3-6"/></svg><span><b>Corrector de deberes</b><small>Ya lo puedes usar</small></span></li>
+        <li><svg class="ico-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20.5H6.3a1.8 1.8 0 0 1-1.8-1.8V5.3a1.8 1.8 0 0 1 1.8-1.8h9.4a1.8 1.8 0 0 1 1.8 1.8V10"/><path d="M8 8h6M8 12h4"/><path d="m13 17 2.7 2.7 5.3-6"/></svg><span><b>Corrector de deberes</b><small>Con una foto. Ya lo puedes usar</small></span></li>
       </ul>
       <a class="boton" href="entrar.html?alta=familia">Crear mi cuenta</a>
       <details class="lz-pasos"><summary>Paso a paso</summary><div class="lz-pasos-dentro">
@@ -194,6 +199,7 @@
   <section class="envoltura lz-seccion lz-preg">
     <div class="cab-sec">
       <h2>Lo que nos preguntáis.</h2>
+      <p class="suave">¿Falta la tuya? <a href="ayuda.html#contacto">Escríbenos</a>.</p>
     </div>
     <div class="lz-faq" data-escalonado="60">
       <details><summary>¿Por qué no se puede reservar ya?</summary><p>Queremos abrir con profes comprobados en todos los barrios a la vez. Hasta entonces hacemos videollamadas y revisamos certificados. Las familias que ya tienen cuenta reservan tres días antes.</p></details>
@@ -210,6 +216,7 @@
   <section class="envoltura lz-seccion" style="padding-bottom:90px">
     <div class="hoja lz-invita aparece" data-anim="escala"><div class="lz-mapa barrio3d" aria-hidden="true"><span class="lz-pin" style="left:24%;top:34%">20 €</span><span class="lz-pin on" style="left:50%;top:56%">18 €</span><span class="lz-pin" style="left:78%;top:40%">16 €</span></div>
       <h2>Cuantos más seamos, mejor.</h2>
+      <p class="suave">Pásaselo a quien busque profe o dé clases cerca de ti.</p>
       <p class="lz-acc-cam"><button class="boton" type="button" data-compartir-lz="familia">Invitar a una familia</button><button class="boton sec" type="button" data-compartir-lz="profe">Invitar a un profe</button></p>
     </div>
   </section>
@@ -234,16 +241,16 @@
   // Fin de la ventaja de fundador: 30 de junio siguiente a la apertura
   const fin = new Date(L.APERTURA.getFullYear(), 5, 30);
   document.querySelectorAll('[data-fin-fundador]').forEach(x => x.textContent = fin.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }));
-  if (!L.altasAbiertas()) $('.lz-sub').textContent = `Clases particulares en tu barrio, en toda España. Profes comprobados en persona y primera clase a prueba, gratis o con descuento (según el profe). Las altas de profes abren el ${L.altas}.`;
+  if (!L.altasAbiertas()) $('.lz-sub').textContent = `Clases particulares en tu barrio, en toda España. Profes comprobados uno a uno y primera clase a prueba, gratis o con descuento (según el profe). Las altas de profes abren el ${L.altas}.`;
   $('#famReserva').textContent = abierto ? 'Reservas ya' : `Reservas el ${L.anticipadoCorto}`;
   if (abierto) $('#famReservaDet').textContent = 'En tu barrio u online';
   $('#tituloDia').textContent = abierto ? 'Cómo va' : `Desde el ${L.anticipadoCorto} (con cuenta) o el ${L.fechaCorta}`;
   const hoy = Date.now(), quince = new Date(L.APERTURA - 14 * 864e5);
   const pasos = [
-    [hoy < L.ALTA_PROFES ? may(L.altas) : hoy < quince ? 'Desde el ' + L.altasCorto : 'Hecho', 'Altas de profes', 'Profes y familias se apuntan.', hoy < quince],
-    ['Las dos semanas antes', 'Revisión', 'Títulos y certificados, uno a uno.', hoy >= quince && hoy < L.ANTICIPADO],
-    [may(L.anticipado), 'Acceso anticipado', 'Reservan las familias con cuenta.', hoy >= L.ANTICIPADO && hoy < L.APERTURA],
-    [may(L.fecha), 'Abrimos a todos', 'En toda España.', hoy >= L.APERTURA]
+    [hoy < L.ALTA_PROFES ? may(L.altas) : 'Desde el ' + L.altasCorto, 'Altas de profes', 'Los profes crean su perfil y las familias se apuntan.', hoy < quince],
+    ['Las dos semanas antes', 'Revisión', 'Videollamada, títulos y certificados, uno a uno.', hoy >= quince && hoy < L.ANTICIPADO],
+    [may(L.anticipado), 'Acceso anticipado', 'Las familias con cuenta reservan primero.', hoy >= L.ANTICIPADO && hoy < L.APERTURA],
+    [may(L.fecha), 'Abrimos a todos', 'Cualquier familia puede reservar.', hoy >= L.APERTURA]
   ];
   // La línea verde se dibuja hasta el paso en el que estamos (los anteriores quedan rellenos)
   const k = pasos.findIndex(p => p[3]), hasta = k < 0 ? pasos.length : k;

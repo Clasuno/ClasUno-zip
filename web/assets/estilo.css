@@ -121,6 +121,11 @@ p{margin:0}
    Logo a la izquierda, secciones al lado, y a la derecha el tema, «Dar clases» y «Entrar» */
 .cab{position:sticky;top:0;z-index:1000;background:var(--papel);border-bottom:1px solid var(--linea);view-transition-name:cabecera;transition:background .3s,border-color .3s}
 .cab .envoltura{display:flex;align-items:center;gap:28px;height:64px}
+/* Sin saltos al cargar: mientras llega la cabecera (la pinta comun.js) se le guarda el sitio, y el pie empieza siempre fuera de la pantalla */
+body:not([class]):not(:has(>.cab))::before{content:"";display:block;height:calc(65px + env(safe-area-inset-top))}
+:where(body:not([class]))>main{min-height:calc(100svh - 65px)}
+/* Una línea debajo del título de cada apartado */
+.cab-sec>h2+p{margin-top:14px;max-width:58ch;font-size:clamp(16px,1.4vw,18px);line-height:1.5;color:var(--tinta-2)}
 .logo{display:flex;align-items:center;gap:9px;text-decoration:none;flex:none;color:var(--tinta);border-radius:var(--r-xs)}
 .logo svg{height:20px;width:auto;margin-top:2px}
 .logo-icono,.logo svg.logo-icono{width:28px;height:28px;margin-top:0;border-radius:var(--r-xs);flex:none;display:block}
@@ -199,6 +204,7 @@ p{margin:0}
 @media (max-width:1080px){
   .menu-btn,.cab .nav,.cab .atajo-panel{display:none!important}
   .cab .envoltura{height:60px}
+  body:not([class]):not(:has(>.cab))::before{height:calc(61px + env(safe-area-inset-top))}
   .acciones-app{display:flex;align-items:center;gap:8px;margin-left:auto}
   .campana-app{position:relative;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;color:var(--tinta)}
   .campana-app:hover{background:var(--papel-2)}

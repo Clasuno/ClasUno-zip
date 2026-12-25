@@ -35,7 +35,7 @@
   });
   addEventListener('pageswap', e => {
     const vt = e.viewTransition; if (!vt) return;
-    vt.finished.catch(() => {});
+    vt.ready.catch(() => {}); vt.finished.catch(() => {});
     const a = e.activation && e.activation.entry ? e.activation.entry.url : '', id = fichaDe(a);
     if (fichaDe(location.href)) { if (/\/(buscar|panel)(\.html)?([?#]|$)/.test(a)) nombrarVT(document.querySelector('.retrato .cara'), document.querySelector('.ficha-cab h1')); }
     else if (id) nombrarTarjeta(id);
@@ -123,6 +123,8 @@
       <a class="boton sec peq boton-entrar" href="${sesion() ? 'panel.html' : 'entrar.html'}">${sesion() ? 'Mi panel' : 'Entrar'}</a>
     </nav></div>`;
   document.body.prepend(cab);
+  // El sitio de la franja del lanzamiento, desde el principio: la rellena lanzamiento.js, que llega un poco después
+  if (window.LANZA && LANZA.conFranja && LANZA.conFranja(pagina)) { const h = document.createElement('div'); h.className = 'franja-lz'; h.innerHTML = '<div class="envoltura"></div>'; cab.before(h); }
   // Enlace «Saltar al contenido»: solo se ve al llegar con el tabulador (teclado y lectores de pantalla)
   const principal = document.querySelector('main');
   if (principal) { const s = document.createElement('a'); s.className = 'saltar'; s.href = '#'; s.textContent = 'Saltar al contenido'; s.onclick = e => { e.preventDefault(); if (!principal.hasAttribute('tabindex')) principal.tabIndex = -1; principal.focus(); }; document.body.prepend(s); }
@@ -205,7 +207,7 @@
 
   const iniciales = n => n.split(' ').map(s => s[0]).join('').slice(0, 2);
   const colorProfe = p => { const a = p.asig && p.asig[0] && D.asig(p.asig[0]); return a ? a.c : '#0B6B4C'; };
-  const cara = (p, tam = '') => `<span class="cara ${tam}" style="background:${p.avatar ? `url(${p.avatar}) center/cover` : colorProfe(p)}">${p.avatar ? '' : iniciales(p.nombre)}${p.verificado ? '<span class="v" title="Comprobado en persona"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" stroke="#fff" stroke-width="2" fill="none"/></svg></span>' : ''}</span>`;
+  const cara = (p, tam = '') => `<span class="cara ${tam}" style="background:${p.avatar ? `url(${p.avatar}) center/cover` : colorProfe(p)}">${p.avatar ? '' : iniciales(p.nombre)}${p.verificado ? '<span class="v" title="Comprobado por ClasUno"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" stroke="#fff" stroke-width="2" fill="none"/></svg></span>' : ''}</span>`;
   const estrellas = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
   const coma = n => String(n).replace('.', ',');
   const modoTxt = m => ({ presencial: 'En persona', online: 'Online', ambas: 'En persona y online' })[m];
@@ -1011,6 +1013,24 @@
       if (b) medir('invitar', b.id === 'compartirFicha' ? 'pasar ficha de profe' : b.dataset.df ? 'profe difunde: ' + b.dataset.df : 'cupones: ' + b.dataset.invitar);
     }, true);
   } catch (e) {}
+
+  // Como en una app, la página siguiente se abre al momento: el navegador la prepara al acercar el ratón o al tocar el enlace
+  // (Chrome, Edge y Android; los demás no hacen caso). Solo páginas de lectura: ni el panel, ni altas, ni enlaces con datos detrás.
+  if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+    const preparar = () => {
+    const r = document.createElement('script'); r.type = 'speculationrules';
+    r.textContent = JSON.stringify({ prerender: [{ where: { and: [
+      { href_matches: ['index', 'buscar', 'dar-clases', 'como-se-paga', 'ayuda', 'grupos', 'kids', 'lanzamiento', 'legal', 'juegos'].map(p => '/' + p + '.html').concat('/', '/profe.html\\?id=*') },
+      { not: { selector_matches: '[target=_blank],[download],.franja-lz a' } }] }, eagerness: 'moderate' }] });
+    document.head.append(r);
+    };
+    if (document.prerendering) {
+      // Entre que se prepara y se abre puede cambiar el tema, la zona, un favorito o la cuenta: entonces se carga de nuevo
+      const huella = () => { try { return Object.keys(localStorage).filter(k => /^(tema|favs|clasuno-zona|clasuno-ciudad|busquedas|sesion|avisame)$/.test(k) || /^sb-.*auth-token$/.test(k)).sort().map(k => k + (/^sb-/.test(k) ? '' : localStorage.getItem(k))).join('|') + (sessionStorage.getItem('franja-fuera') || ''); } catch (e) { return ''; } };
+      const antes = huella();
+      document.addEventListener('prerenderingchange', () => { if (huella() !== antes) location.reload(); else preparar(); }, { once: true });
+    } else preparar();
+  }
 
   // La web como app instalable (service worker, «Instalar la app», arranque): assets/app.js
   const app = document.createElement('script'); app.src = 'assets/app.js'; document.body.append(app);

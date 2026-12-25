@@ -352,7 +352,7 @@ D.listo.then(() => {
       <div class="sellos">
         ${/* Solo lo que de verdad está comprobado (en los datos de ejemplo se da por hecho) */ ''}
         ${p.ranking && z ? `<a class="etiqueta top" href="buscar.html?zona=${p.zona}" title="Según las reseñas de los últimos 30 días: ${U.coma(p.ranking.nota)} ★ con ${p.ranking.n} reseñas. Ver el ranking de ${U.esc(z.nombre)}">Nº ${p.ranking.puesto} de ${U.esc(z.nombre)} · ${D.mesRanking()}</a>` : ''}
-        ${!p.real || p.verificado ? `<span>${U.icono('prueba')}Comprobado en persona</span>` : ''}
+        ${!p.real || p.verificado ? `<span>${U.icono('prueba')}Comprobado por ClasUno</span>` : ''}
         ${!p.real || p.certificado ? `<span>${U.icono('prueba')}Certificado para menores</span>` : '<span class="etiqueta">Certificado para menores: pendiente de revisar</span>'}
         ${p.responde ? `<span title="${p.real ? 'Lo que suele tardar en contestar, medido en sus mensajes de los últimos 90 días' : ''}">${U.icono('rayo')}Responde en ${p.responde}</span>` : ''}
         ${p.grupos ? `<span>${U.icono('grupos')}Grupos de estudio</span>` : ''}
@@ -563,7 +563,7 @@ D.listo.then(() => {
   const opcion = (k, v, si, t, sub) => `<button class="${k === 't' ? 'tipo ' : ''}eleccion peq" type="button" aria-pressed="${si}" data-${k}="${v}"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
   paso2.innerHTML = `<div id="cita"></div>
     ${p.asig.length > 1 ? `<div class="r-grupo"><p>Asignatura</p><div class="asig-res" id="asigRes" role="group" aria-label="Asignatura de esta clase">${p.asig.map(a => `<button type="button" data-a="${a}" aria-pressed="${a === asigIni}" style="--c:${U.esc(D.asig(a).c)}"><span class="ar-ico" aria-hidden="true">${U.iconoAsig(a)}</span>${U.esc(D.asig(a).nombre)}</button>`).join('')}</div></div>` : ''}
-    <div class="r-grupo"><p>Clase</p><div class="r-dos" id="tipos" role="group" aria-label="Tipo de clase">${PRIMERA ? opcion('t', 'prueba', true, ...PRIMERA) : ''}${opcion('t', 'suelta', !PRIMERA, 'Clase suelta', `${p.precio} € la hora`)}${opcion('t', 'bono', false, 'Bono de 10', '5 % menos')}${p.grupos ? opcion('t', 'grupo', false, 'Grupo de estudio', `${D.precioGrupo(p.precio, 3)} € por alumno`) : ''}</div></div>
+    <div class="r-grupo"><p>Clase</p><div class="r-dos" id="tipos" role="group" aria-label="Tipo de clase">${PRIMERA ? opcion('t', 'prueba', true, ...PRIMERA) : ''}${opcion('t', 'suelta', !PRIMERA, 'Clase suelta', `${p.precio} € la hora`)}${opcion('t', 'bono', false, 'Bono de 10', '5 % menos')}${p.grupos ? opcion('t', 'grupo', false, 'Grupo de estudio', `${D.precioGrupo(p.precio, 3).toFixed(2).replace('.', ',').replace(',00', '')} € por alumno`) : ''}</div></div>
     <div class="r-grupo" id="durCampo"><p>Duración</p><div class="selector" id="durSel" role="group" aria-label="Duración">${[60, 90, 120].map((d, i) => `<button type="button" data-d="${d}" aria-pressed="${i === 0}">${d} min</button>`).join('')}</div></div>
     <div class="r-grupo"><p>Dónde</p>${SITIOS.length > 1 ? `<div class="r-dos" id="sitioSel" role="group" aria-label="Dónde sería la clase">${SITIOS.map(([k, t], i) => opcion('s', k, i === 0, t)).join('')}</div>` : ''}
       <label id="sitioCampo"><span class="oculto">Dirección o sitio</span><input class="entrada" id="sitioTxt" maxlength="140" autocomplete="street-address"></label>

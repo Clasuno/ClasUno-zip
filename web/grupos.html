@@ -19,6 +19,8 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
+@view-transition{navigation:auto} /* repetido aquí: en la hoja común Chrome lo lee tarde y se pierde el fundido entre páginas */
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 main{overflow-x:clip}
 /* ---------- Cabecera ---------- */
 .cab-grupos{position:relative;display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(28px,5vw,80px);align-items:center;padding-top:clamp(36px,4.5vw,64px)!important;padding-bottom:clamp(48px,6vw,88px)!important}
@@ -41,6 +43,8 @@ main{overflow-x:clip}
 
 /* Academia frente a grupo de ClasUno */
 .cab-sec-g{margin-bottom:24px}
+.cab-sec-g p,.cab-tablon h2+p{margin-top:8px;font-size:17px}
+.vida-grupo small{margin-top:-6px;font-size:15px;line-height:1.4;color:var(--tinta-2)}
 .comparativa{padding:6px 0;overflow:hidden}
 .cmp-fila{display:grid;grid-template-columns:1fr 1.2fr 1.4fr;gap:16px;padding:14px 22px;border-top:1px solid var(--linea);font-size:15px;align-items:baseline}
 .cmp-fila:first-child{border-top:0}
@@ -198,7 +202,7 @@ main{overflow-x:clip}
   <section class="envoltura cab-grupos">
     <div>
       <h1 class="t-pagina">Mismo barrio, mismo curso, <span class="clave">un profe para todos.</span></h1>
-      <p class="suave entradilla aparece">De 2 a 4 alumnos. 0 € hasta que seáis dos.</p>
+      <p class="suave entradilla aparece">Entre 2 y 4 alumnos comparten profe y precio. Crear el grupo es gratis y no se paga nada hasta la primera clase.</p>
       <p class="cab-acc aparece"><a class="boton" href="#crear">Crear un grupo</a></p>
     </div>
     <div class="hoja escalera-cab" aria-label="Con un profe de 20 € la hora: 20 € solo, 14 € con dos, 11,60 € con tres y 10 € con cuatro alumnos" role="img">
@@ -210,7 +214,7 @@ main{overflow-x:clip}
   </section>
   <section class="envoltura">
     <div class="cab-tablon">
-      <div><h2>Grupos abiertos</h2></div>
+      <div><h2>Grupos abiertos</h2><p class="suave">Elige tu zona y únete al que te encaje.</p></div>
       <div class="filtros-g">
         <select class="entrada" id="fCiudad" style="width:auto" aria-label="Ciudad"></select>
         <select class="entrada" id="fZona" style="width:auto" aria-label="Barrio"><option value="">Todos los barrios</option></select>
@@ -248,6 +252,7 @@ main{overflow-x:clip}
     <div class="envoltura">
       <div class="cab-sec-g">
         <h2>Como una academia, pero de 4 como mucho.</h2>
+        <p class="suave">Más atención para cada uno, sin matrícula y sin cambiar de barrio.</p>
       </div>
       <div class="hoja comparativa aparece" role="table" aria-label="Academia de barrio frente a grupo de estudio de ClasUno">
         <div class="cmp-fila cmp-cab" role="row"><span role="columnheader"></span><span role="columnheader">Academia</span><span role="columnheader">Grupo de ClasUno</span></div>
@@ -258,10 +263,10 @@ main{overflow-x:clip}
         <div class="cmp-fila" role="row"><span role="rowheader">Las familias</span><span role="cell">Cada una por su lado</span><span role="cell"><b>Chat con el profe</b></span></div>
       </div>
       <ol class="vida-grupo" data-escalonado="110">
-        <li><i>1</i><b>Creas o te unes</b></li>
-        <li><i>2</i><b>Lo pasas por WhatsApp</b></li>
-        <li><i>3</i><b>Entra otra familia y baja el precio</b></li>
-        <li><i>4</i><b>Clase cada semana</b></li>
+        <li><i>1</i><b>Creas o te unes</b><small>Con tu asignatura, curso y barrio.</small></li>
+        <li><i>2</i><b>Lo pasas por WhatsApp</b><small>A compañeros de clase o vecinos.</small></li>
+        <li><i>3</i><b>Entra otra familia y baja el precio</b><small>Para todas, también para la tuya.</small></li>
+        <li><i>4</i><b>Clase cada semana</b><small>Con el mismo profe y su informe.</small></li>
       </ol>
     </div>
   </section>
@@ -270,11 +275,11 @@ main{overflow-x:clip}
     <div class="envoltura proponer">
       <div>
         <h2>Crea tu grupo y pagad todos menos.</h2>
-        <p class="suave aparece" style="margin-top:16px;font-size:18px">Gratis hasta la primera clase.</p>
+        <p class="suave aparece" style="margin-top:16px;font-size:18px">Se tarda un minuto y no pagas nada hasta la primera clase.</p>
         <ol class="pasos-crear" data-escalonado="140">
-          <li><b>Creas el grupo</b></li>
-          <li><b>Invitas por WhatsApp</b></li>
-          <li><b>Siendo dos, os proponemos profe</b></li>
+          <li><b>Creas el grupo</b><span>Sin fijar día: marcáis cuándo os viene bien.</span></li>
+          <li><b>Invitas por WhatsApp</b><span>Te damos el mensaje y el enlace.</span></li>
+          <li><b>Siendo dos, os proponemos profe</b><span>Y la hora, para que solo tengáis que decir que sí.</span></li>
         </ol>
       </div>
       <form class="hoja form-crear aparece" data-anim="escala" id="formGrupo">

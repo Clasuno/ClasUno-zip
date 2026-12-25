@@ -55,8 +55,11 @@ window.LANZA = (() => {
   const ui = () => window.LANZA_UI ? Promise.resolve(window.LANZA_UI) : new Promise(ok => addEventListener('lanza-ui', () => ok(window.LANZA_UI), { once: true }));
   const apuntarme = (o = {}) => ui().then(u => u.apuntarme(o));
   const altasAbiertas = () => Date.now() >= ALTA_PROFES || probando();
+  // Páginas sin la franja de arriba. La usan comun.js (le guarda el sitio) y lanzamiento.js (la rellena)
+  const SIN_FRANJA = ['lanzamiento.html', 'admin.html', 'panel.html', 'alta-profe.html', 'sin-conexion.html', 'vista-app.html', 'confirmar.html'];
+  const conFranja = pagina => { try { if (sessionStorage.getItem('franja-fuera')) return false; } catch (e) {} return !abierto() && !SIN_FRANJA.includes(pagina) && !document.body.hasAttribute('data-sin-franja'); };
   const horaAltas = ALTA_PROFES.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-  return { APERTURA, ANTICIPADO, ALTA_PROFES, abierto, puedeReservar, probando, dias, ref, apuntarme, altasAbiertas,
+  return { APERTURA, ANTICIPADO, ALTA_PROFES, conFranja, abierto, puedeReservar, probando, dias, ref, apuntarme, altasAbiertas,
     altas: `${largo(ALTA_PROFES)} a las ${horaAltas}`, altasCorto: `${corto(ALTA_PROFES)} a las ${horaAltas}`, horaAltas,
     fecha: largo(APERTURA), fechaCorta: corto(APERTURA), anticipado: largo(ANTICIPADO), anticipadoCorto: corto(ANTICIPADO),
     cerrado: `Abrimos las reservas el ${largo(APERTURA)}. Apúntate y te avisamos antes que a nadie.` };
@@ -622,6 +625,8 @@ window.SUPA = (() => {
   // a quien tiene activado «No rastrear», ni en localhost (salvo con ?medir=1; la app nativa sí, aunque por dentro también sea localhost).
   // Va con keepalive para que llegue aunque se cambie de página al momento. Si aún falta el SQL 17, se deja de intentar durante un día.
   function medir(evento, dato) {
+    // Página preparada por adelantado (comun.js): no cuenta como visita hasta que se abre de verdad
+    if (document.prerendering) { document.addEventListener('prerenderingchange', () => medir(evento, dato), { once: true }); return; }
     try {
       if (new URLSearchParams(location.search).get('medir') === '1') sessionStorage.setItem('medir', '1');
       const app = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());

@@ -18,6 +18,12 @@ Encargo: que no se note la IA y seguir el estilo de webs actuales. Referencia pr
   - Asignaturas y «Grupos de estudio» en la tarjeta de profe: fondo gris y el color solo en el icono. Sin puntitos de color delante de los textos.
   - Cuenta atrás: cifras grandes separadas por líneas, sin cajas; toma el color del texto de donde esté.
 - **Poco texto (23-dic-2026), regla para todo:** un título, un dibujo o una cifra y, como mucho, una línea corta. Si algo ya se ve (una barra, un calendario, un icono), no se explica al lado. Lo largo vive en Ayuda, en «Cómo se paga» o en un `<details>`.
+- **Una línea que diga algo (v14, 25-dic-2026):** la mayoría de títulos y tarjetas llevan debajo esa línea corta, con un dato o una acción concreta («Pagas la mitad, que va para el profe», no «Pagas la mitad»). Una por título, nunca dos, y sin repetir el título con otras palabras. El estilo es común: `.cab-sec > h2 + p`. Los vacíos del panel dicen qué saldrá ahí o qué hacer.
+- **Los profes se comprueban por videollamada:** se dice «uno a uno» o «por ClasUno», nunca «en persona».
+- **Que cargue como una app (v14):**
+  - **Nada salta al cargar.** La cabecera y la franja del lanzamiento tienen su sitio guardado desde el principio (`estilo.css` y `comun.js`; las páginas sin franja se apuntan en `SIN_FRANJA`, `supa.js`). Lo que se pinte con JS al principio de una página lleva un alto con `:empty` (ver `#faq` en `ayuda.html`).
+  - **La página siguiente se prepara antes de abrirla** al acercar el ratón o tocar el enlace (`speculationrules` en `comun.js`; Chrome, Edge y Android). Solo páginas de lectura: una página que gaste algo al abrirse, como `deberes.html` con la foto de la portada, no puede estar en esa lista. Las visitas se cuentan al abrirla de verdad.
+  - **El fundido entre páginas** (`@view-transition`) va repetido en el `<style>` de cada página: en la hoja común Chrome lo lee tarde. Una página nueva tiene que llevarlo.
   - Sin párrafo debajo del título en las pantallas del panel. Los estados vacíos, una frase.
   - Piezas: `.ficha` (tarjeta `<details>` con icono grande y título; el texto sale al pulsar, en Ayuda) e `.ico-g` (icono grande suelto). En la portada: barras de precio (`#epFilas`), tarjetas de seguridad dibujadas (`.seg-tarj`) y barras de comisión (`.pp-barra`).
   - Una fecha no se repite: si está en el cuadradito (día, número y mes), al lado va solo la hora. En el calendario salen cuatro clases y «Ver más» (`.mas-clases`). En el móvil, «Los próximos 7 días» enseña solo los días con algo.

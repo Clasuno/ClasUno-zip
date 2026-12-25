@@ -19,6 +19,8 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClasUno"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
+@view-transition{navigation:auto} /* repetido aquí: en la hoja común Chrome lo lee tarde y se pierde el fundido entre páginas */
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 /* ClasUno Kids: la letra, el negro y el movimiento de la web, con los colores Kids (--k-sol, --k-coral, --k-cielo, --k-menta, --k-lila)
    y Uno, la mascota (assets/uno.js). Colores vivos en luces y detalles; los textos, siempre en tinta para que se lean bien. */
 .k-logo{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-bottom:22px}
@@ -100,6 +102,7 @@
   transition:transform .45s var(--rebote),box-shadow .35s,border-color .3s,opacity .9s var(--sal),filter .9s var(--sal);transition-delay:0s,0s,0s,var(--retraso,0s),var(--retraso,0s)}
 .k-caja:hover{transform:translateY(-3px)}
 .k-caja h3{line-height:1.2}
+.k-caja p{margin-top:6px;color:var(--tinta-2);line-height:1.4}
 .k-ico{width:64px;height:64px;border-radius:var(--r-med);display:grid;place-items:center;margin-bottom:18px;background:var(--c);color:var(--k-tinta);border-radius:50%;transition:transform .5s var(--rebote)}
 .k-caja:hover .k-ico{transform:rotate(-12deg) scale(1.1)}
 .k-ico svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -222,7 +225,7 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
       <div>
         <p class="k-logo"><svg class="estrella" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.1 6 20.4l1.3-6.7-5-4.7 6.8-.8z"/></svg>ClasUno <span class="kids" aria-label="Kids"><span>K</span><span>i</span><span>d</span><span>s</span></span></p>
         <h1>Clases para niños de <span class="k-subraya">Primaria</span>, con profes jóvenes.</h1>
-        <p class="entra aparece" style="--retraso:.35s">Deberes, lectura, mates e inglés con jóvenes del barrio.</p>
+        <p class="entra aparece" style="--retraso:.35s">Deberes, lectura, mates e inglés en casa, con jóvenes del barrio que se acuerdan de cómo se aprende.</p>
         <p class="k-botones aparece" style="--retraso:.5s"><a class="boton" href="alta-profe.html?kids=1">Quiero dar clases Kids</a><a class="boton sec" href="entrar.html?alta=kids">Busco clases para mi hijo</a></p>
         <div class="k-cursos" aria-label="Cursos de ClasUno Kids" data-escalonado="60"><span style="--c:var(--k-coral)">1º</span><span style="--c:var(--k-sol)">2º</span><span style="--c:var(--k-menta)">3º</span><span style="--c:var(--k-cielo)">4º</span><span style="--c:var(--k-lila)">5º</span><span style="--c:var(--k-coral)">6º de Primaria</span></div>
       </div>
@@ -245,12 +248,13 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
     <div class="envoltura">
       <div class="k-titulo">
         <h2>Lo que más ayuda <span class="clave">a esa edad</span>.</h2>
+        <p>Una hora tranquila al salir del cole, a su ritmo.</p>
       </div>
       <div class="k-que" data-escalonado="90">
-        <div class="k-caja" style="--c:var(--k-cielo)"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg></span><h3>Deberes del día</h3></div>
-        <div class="k-caja" style="--c:var(--k-coral)"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></span><h3>Leer y escribir</h3></div>
-        <div class="k-caja" style="--c:var(--k-menta)"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="M5 7h6M8 4v6M14 7h5M5 17h6M14 15l5 5M19 15l-5 5"/></svg></span><h3>Mates e inglés</h3></div>
-        <div class="k-caja" style="--c:var(--k-lila)"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></svg></span><h3>Hábitos de estudio</h3></div>
+        <div class="k-caja" style="--c:var(--k-cielo)"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg></span><h3>Deberes del día</h3><p>Se hacen juntos y se entienden.</p></div>
+        <div class="k-caja" style="--c:var(--k-coral)"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></span><h3>Leer y escribir</h3><p>Lectura en voz alta y menos faltas.</p></div>
+        <div class="k-caja" style="--c:var(--k-menta)"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="M5 7h6M8 4v6M14 7h5M5 17h6M14 15l5 5M19 15l-5 5"/></svg></span><h3>Mates e inglés</h3><p>Cuentas, tablas y primeras frases.</p></div>
+        <div class="k-caja" style="--c:var(--k-lila)"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></svg></span><h3>Hábitos de estudio</h3><p>Agenda al día y mochila lista.</p></div>
       </div>
     </div>
   </section>
@@ -261,7 +265,7 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
       <div class="k-juegos aparece">
         <div>
           <h2>Los juegos de Uno: <span class="clave">repasar jugando</span>.</h2>
-          <p class="suave" style="font-size:18px">Gratis y sin cuenta.</p>
+          <p class="suave" style="font-size:18px">De 1º a 6º, gratis y sin cuenta. Cinco juegos por asignatura para repasar sin que parezca estudiar.</p>
           <p class="k-botones"><a class="boton" href="juegos.html">Jugar con Uno</a></p>
         </div>
         <div class="k-juegos-asig">
@@ -283,14 +287,14 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
       <div class="k-titulo">
         <p class="k-logo">Para jóvenes · ClasUno <span class="kids" aria-label="Kids"><span>K</span><span>i</span><span>d</span><span>s</span></span></p>
         <h2>¿Tienes 18 años y la ESO? <span class="clave">Ya puedes dar clases.</span></h2>
-        <p class="aparece">Eliges los días y pones tu precio.</p>
+        <p class="aparece">Eliges los días, pones tu precio y das clase cerca de casa.</p>
       </div>
       <div class="k-joven-cols">
         <div class="k-requisitos" data-escalonado="90">
-          <div class="k-req" style="--c:var(--k-sol)"><span class="ck">✓</span><div><b>El título de la ESO</b></div></div>
+          <div class="k-req" style="--c:var(--k-sol)"><span class="ck">✓</span><div><b>El título de la ESO</b><p>No hace falta carrera ni experiencia.</p></div></div>
           <div class="k-req" style="--c:var(--k-coral)"><span class="ck">✓</span><div><b>Mayor de 18 años</b><p>Con cuenta bancaria española.</p></div></div>
           <div class="k-req" style="--c:var(--k-cielo)"><span class="ck">✓</span><div><b>Certificado de delitos sexuales</b><p>Gratis y online.</p></div></div>
-          <div class="k-req" style="--c:var(--k-menta)"><span class="ck">✓</span><div><b>Paciencia y ganas</b></div></div>
+          <div class="k-req" style="--c:var(--k-menta)"><span class="ck">✓</span><div><b>Paciencia y ganas</b><p>En la videollamada te damos ideas para empezar.</p></div></div>
         </div>
         <div class="k-calc aparece" data-anim="der">
           <p class="kicker">Echa cuentas</p>
@@ -311,9 +315,9 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
         <h2>En tres pasos estás <span class="clave">dando clases</span>.</h2>
       </div>
       <div class="k-pasos" data-escalonado="120">
-        <div class="hoja k-paso" style="--c:var(--k-sol)"><h3>Creas tu perfil</h3><p>Marca «ClasUno Kids».</p></div>
-        <div class="hoja k-paso" style="--c:var(--k-coral)"><h3>Te conocemos</h3><p>Videollamada de 15 minutos.</p></div>
-        <div class="hoja k-paso" style="--c:var(--k-cielo)"><h3>Te escriben familias</h3></div>
+        <div class="hoja k-paso" style="--c:var(--k-sol)"><h3>Creas tu perfil</h3><p>Marca «ClasUno Kids» y elige tus días.</p></div>
+        <div class="hoja k-paso" style="--c:var(--k-coral)"><h3>Te conocemos</h3><p>Una videollamada de 15 minutos.</p></div>
+        <div class="hoja k-paso" style="--c:var(--k-cielo)"><h3>Te escriben familias</h3><p>Aceptas solo lo que te venga bien.</p></div>
       </div>
     </div>
   </section>
@@ -321,23 +325,23 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
   <section class="seccion" style="padding-top:0">
     <div class="envoltura">
       <div class="k-titulo">
-        <h2>Profes jóvenes, <span class="clave">comprobados en persona</span>.</h2>
+        <h2>Profes jóvenes, <span class="clave">comprobados uno a uno</span>.</h2>
       </div>
       <div class="k-familias" data-escalonado="120">
         <div class="hoja" style="--c:var(--k-sol)">
           <h3>Por qué funciona</h3>
           <ul class="k-lista">
-            <li>Como un hermano mayor.</li>
-            <li>En casa, a la salida del cole.</li>
-            <li>Precios de Primaria.</li>
+            <li>Es como un hermano mayor: explica cerca y con paciencia.</li>
+            <li>En casa, a la salida del cole, sin más viajes.</li>
+            <li>Precios de Primaria: recomendamos entre 10 y 15 € la hora.</li>
           </ul>
         </div>
         <div class="hoja" style="--c:var(--k-menta)">
           <h3>Tu tranquilidad</h3>
           <ul class="k-lista">
-            <li>Profes comprobados uno a uno.</li>
+            <li>Hablamos con cada profe por videollamada.</li>
             <li>Certificado de delitos sexuales, siempre.</li>
-            <li>Un informe tras cada clase.</li>
+            <li>Un informe tras cada clase: qué han hecho y qué toca.</li>
           </ul>
           <p class="k-botones" style="margin-top:22px"><a class="boton" href="entrar.html?alta=kids">Crear cuenta Kids</a><a class="boton sec" href="buscar.html?nivel=Primaria">Ver profes de Primaria</a></p>
         </div>

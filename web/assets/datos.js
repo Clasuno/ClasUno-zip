@@ -368,7 +368,7 @@ window.D = (() => {
   // Cupón para la familia que invita a otra, cuando la invitada hace su primera clase (lo da la base de datos: supabase/12-invitaciones-cupones.sql)
   const CUPON_INVITAR = 5;
   // Precio por alumno en grupo: el profe cobra más por hora y cada familia paga menos
-  const precioGrupo = (base, alumnos) => alumnos <= 1 ? base : Math.round(base * (alumnos === 2 ? 0.7 : alumnos === 3 ? 0.58 : 0.5));
+  const precioGrupo = (base, alumnos) => alumnos <= 1 ? base : Math.round(base * (alumnos === 2 ? 70 : alumnos === 3 ? 58 : 50)) / 100; // con céntimos, igual que lo guarda la base de datos
 
   const TITULACIONES = [
     'Grado en Matemáticas', 'Grado en Física', 'Grado en Química', 'Grado en Biología', 'Grado en Biotecnología', 'Grado en Bioquímica',
