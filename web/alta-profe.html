@@ -194,7 +194,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     <div class="recorrido" id="recorrido"><i class="avance" id="avance"></i></div>
     <form id="form" novalidate>
       <section class="hoja paso-alta ver" data-paso="1">
-        <h2>Empecemos por ti</h2><p class="suave">Tu correo y tu fecha de nacimiento no se ven.</p>
+        <h2>Empecemos por ti</h2><p class="suave">Con esto creamos tu cuenta. Tu correo y tu fecha de nacimiento no los ve nadie.</p>
         <div class="campos">
           <label class="campo"><span>Nombre</span><input class="entrada" name="nombre" autocomplete="given-name" required></label>
           <label class="campo"><span>Apellidos</span><input class="entrada" name="apellidos" autocomplete="family-name" required></label>
@@ -205,7 +205,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       </section>
 
       <section class="hoja paso-alta" data-paso="2">
-        <h2>Tu foto <span class="opcional">puedes subirla luego</span></h2><p class="suave">Que se te vea la cara.</p>
+        <h2>Tu foto <span class="opcional">puedes subirla luego</span></h2><p class="suave">Es lo primero que ven las familias: que se te vea bien la cara.</p>
         <div class="subir-foto">
           <label class="foto-circulo" id="fotoCirculo" tabindex="0">Pulsa para subir<br>una foto tuya<input type="file" accept="image/*" id="foto" class="oculto"></label>
           <div class="pila">
@@ -216,7 +216,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       </section>
 
       <section class="hoja paso-alta" data-paso="3">
-        <h2>Tus estudios</h2><p class="suave">Los comprobaremos en la videollamada.</p>
+        <h2>Tus estudios</h2><p class="suave">Valen los acabados y los que tienes en curso. Los comprobaremos en la videollamada.</p>
         <div class="campos">
           <div class="campo ancho"><label for="titInput" style="display:block;margin-bottom:6px">Titulación</label>
             <input class="entrada" id="titInput" name="titulacion" autocomplete="off" placeholder="Escribe para buscar: «matemáticas», «DAM», «conservatorio»…" required>
@@ -228,7 +228,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       </section>
 
       <section class="hoja paso-alta" data-paso="4">
-        <h2>Qué enseñas</h2><p class="suave">Asignaturas y cursos.</p>
+        <h2>Qué enseñas</h2><p class="suave">Marca las asignaturas y los cursos que dominas: saldrás en esas búsquedas.</p>
         <label class="opcion eleccion centro kids op-kids" style="margin-top:20px"><input type="checkbox" id="kids"><span class="mini-uno" id="miniUno"></span><span><b>Quiero dar clases ClasUno Kids</b> <span class="etiqueta kids">Kids</span><br><span class="suave">De 1º a 6º de Primaria. Basta con 18 años y la ESO.</span></span></label>
         <p class="etq-sec">Asignaturas</p>
         <div class="placas" id="asigs"></div>
@@ -242,7 +242,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       </section>
 
       <section class="hoja paso-alta" data-paso="5">
-        <h2>Dónde das clase</h2><p class="suave">Solo se ve la zona, nunca tu dirección.</p>
+        <h2>Dónde das clase</h2><p class="suave">Así te encuentran las familias de cerca. Solo se ve la zona, nunca tu dirección.</p>
         <div class="selector grande" id="modo" role="group" aria-label="Modalidad" style="margin:22px 0 18px"><button type="button" data-m="presencial" aria-pressed="false">En persona</button><button type="button" data-m="online" aria-pressed="false">Online</button><button type="button" data-m="ambas" aria-pressed="true">Las dos</button></div>
         <div id="zonaBloque">
           <div class="dos" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
@@ -253,7 +253,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       </section>
 
       <section class="hoja paso-alta" data-paso="6">
-        <h2>Precio y horario</h2><p class="suave">Puedes cambiarlo cuando quieras.</p>
+        <h2>Precio y horario</h2><p class="suave">Es lo que paga la familia; nuestra comisión sale de ahí. Puedes cambiarlo cuando quieras.</p>
         <label class="campo"><span class="precio-cab"><span>Precio por hora</span><b id="tPrecio">18 €</b></span><input type="range" name="precio" id="precio" min="10" max="40" value="18"></label>
         <p class="ayuda" id="precioAyuda"></p>
         <label class="marca-grupos"><input type="checkbox" name="grupos" id="grupos" checked> Acepto grupos de estudio (2–4 alumnos de la misma zona y curso)</label>
@@ -265,7 +265,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       </section>
 
       <section class="hoja paso-alta" data-paso="7">
-        <h2>Lo último</h2><p class="suave">Si no sabes qué marcar, déjalo: te escribimos.</p>
+        <h2>Lo último</h2><p class="suave">El certificado y la videollamada son lo que falta para publicarte. Si no sabes qué marcar, déjalo: te escribimos.</p>
         <p class="etq-sec">Certificado negativo de delitos de naturaleza sexual <span class="opcional">opcional ahora</span></p>
         <label class="opcion eleccion"><input type="radio" name="cert" value="tengo"> <span><b>Ya lo tengo</b><span class="suave">Al terminar el alta nos lo mandas a <b>gestion@clasuno.com</b>. Lo revisamos y borramos el correo.</span></span></label>
         <label class="opcion eleccion"><input type="radio" name="cert" value="pedir"> <span><b>Lo pido ahora</b><span class="suave">Gratis, en la sede electrónica del Ministerio de Justicia. Suele llegar al momento.</span></span></label>

@@ -374,7 +374,7 @@ window.PanelGrupo = (() => {
       </div>
       <div style="display:grid;gap:18px">
         <div class="hoja detalle-dia" id="detalleDia">${detalleDia()}</div>
-        <div class="hoja detalle-dia"><h3 style="font-size:var(--t-tarjeta)">Próximas clases</h3>${lista.length ? lista.map(filaSesion).join('') : '<p class="suave" style="margin-top:10px">No hay clases previstas.</p>'}</div>
+        <div class="hoja detalle-dia"><h3 style="font-size:var(--t-tarjeta)">Próximas clases</h3>${lista.length ? lista.map(filaSesion).join('') : '<p class="suave" style="margin-top:10px">Todavía no hay clases previstas. Cuando tengáis día fijo, saldrán aquí.</p>'}</div>
       </div></div></div>`;
   }
   function filaSesion(c) {

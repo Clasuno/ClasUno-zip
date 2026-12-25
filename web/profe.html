@@ -389,15 +389,16 @@ D.listo.then(() => {
           <div><div class="nota-grande" ${p.nota ? `data-contar="${p.nota}" data-decimales="1"` : ''}>${U.coma(p.nota)}</div><div class="estrellas">${U.estrellas(p.nota)}</div></div>
           <div id="barrasNota">${[5, 4, 3, 2, 1].map((n, i) => `<div class="barra-nota"><span>${n}★</span><i><span data-w="${Math.round(Math.max(0, reparto[i]) / totalRes * 100)}"></span></i><span class="mono">${Math.max(0, reparto[i])}</span></div>`).join('')}</div>
         </div>
-        <p class="suave" style="font-size:13px;margin-bottom:6px">Solo opinan familias que han dado clase.</p>
+        <p class="suave" style="font-size:13px;margin-bottom:6px">Solo opinan familias que han dado clase con ${nom}.</p>
         <div id="listaResenas">${p.resenas.map((r, i) => `<div class="resena"${i > 2 ? ' hidden' : ''}><span class="ini" aria-hidden="true">${ini(r.autor)}</span><div><p><b>${U.esc(r.autor)}</b> <span class="estrellas" aria-label="${r.estrellas} de 5 estrellas">${U.estrellas(r.estrellas)}</span>${r.creada ? ` <span class="suave" style="font-size:13px">· ${new Date(r.creada).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</span>` : ''}</p>${r.texto ? `<p class="texto">${U.esc(r.texto)}</p>` : ''}</div></div>`).join('')}</div>
-        ${p.resenas.length > 3 ? `<button class="boton sec mas-resenas" type="button" id="masResenas">Ver las ${p.resenas.length}</button>` : ''}` : '<p class="suave">Aún sin reseñas.</p>'}
+        ${p.resenas.length > 3 ? `<button class="boton sec mas-resenas" type="button" id="masResenas">Ver las ${p.resenas.length}</button>` : ''}` : `<p class="suave">Aún no tiene reseñas. Solo opina quien ha dado clase con ${nom}, así que las primeras llegarán con sus primeros alumnos.</p>`}
       </div>
       <div class="hoja bloque" id="donde"><h2>Dónde da clase</h2>
         ${z ? `<p class="suave" style="margin-bottom:14px">Por la zona de <b style="color:var(--tinta)">${U.esc(lugarP)}</b>${p.modo === 'ambas' ? ' y online' : ''}. La dirección exacta no se publica.</p><div class="mini-mapa" id="miniMapa"></div>`
              : `<p>Solo da clases <b>online</b>, por videollamada. El enlace llega con la reserva.</p>`}
       </div>
       ${!p.real || p.verificado ? `<div class="hoja bloque comprobado" id="comprobado"><h2>Lo que ha comprobado ClasUno</h2>
+        <p class="suave" style="margin-bottom:12px">Lo revisa nuestro equipo, profe a profe. El DNI solo lo vemos, no lo guardamos.</p>
         <ul>
           <li class="si">Videollamada con el equipo</li>
           <li class="si">DNI visto en la videollamada</li>

@@ -67,6 +67,11 @@
 /* ---------- Vista: entrada al abrir una sección ----------
    ir() pone .recien en la vista nueva: cada bloque sube un poco después del anterior. Al repintar (cada minuto, al marcar algo) no se repite. */
 .vista h1{font-size:var(--t-app);margin-bottom:22px;letter-spacing:-.02em}
+/* La línea de debajo del título de cada pantalla y de cada apartado de Mi perfil */
+.vista .sub-vista{margin:-14px 0 22px;max-width:62ch;font-size:16px;line-height:1.45}
+.vista .sub-cal{margin-top:-10px}
+.vista .sub-pf{margin:-8px 0 14px;font-size:14.5px;line-height:1.45}
+@media (max-width:760px){.vista .sub-vista{margin-bottom:18px;font-size:15px}}
 @keyframes entraBloque{from{opacity:0;transform:translateY(16px)}}
 .vista.recien>*,.vista.recien .ini-profe>*{animation:entraBloque .7s var(--sal) both;animation-delay:calc(var(--n,0) * 55ms)}
 .vista.recien>:nth-child(2),.vista.recien .ini-profe>:nth-child(2){--n:1}.vista.recien>:nth-child(3),.vista.recien .ini-profe>:nth-child(3){--n:2}
@@ -2150,7 +2155,7 @@ D.listo.then(async () => {
       profes: vistaMisProfes,
       grupos: vistaMisGrupos,
       mensajes: vistaChat,
-      informes: () => `<h1>Informes de clase</h1>
+      informes: () => `<h1>Informes de clase</h1><p class="suave sub-vista">Lo que escribe el profe al terminar: qué se ha visto, qué cuesta y qué toca para el próximo día.</p>
         <div class="hoja resumen-mes" ${REAL ? 'hidden' : ''}><p style="font-size:14px;font-weight:600;color:var(--butano)"><span class="punto-ia"></span>Resumen del mes</p>
           <p id="resMes" style="font-size:18px;margin-top:8px;letter-spacing:-.01em;min-height:54px"></p></div>
         ${INFORMES.length || NOTAS.length ? `<h2 class="prog-h2">${titProgreso()}</h2>${notaProgreso()}${bloqueProgreso()}` : ''}
@@ -2161,16 +2166,16 @@ D.listo.then(async () => {
           : '<p class="suave" style="margin-bottom:28px">Apunta sus notas y verás cómo suben.</p>'}
         ${PIZARRAS.length ? `<div class="cab-seccion"><h2>Lo trabajado en la pizarra</h2></div>${bloquePizarras(PIZARRAS)}` : ''}
         ${INFORMES.length ? '<h2 class="prog-h2">Todos los informes</h2>' : ''}
-        ${INFORMES.length ? INFORMES.map(tarjetaInforme).join('') : cajaVacia('informes', 'Todavía no hay informes', 'El profe escribe uno al acabar cada clase. Aquí verás cómo avanza.', '<button class="boton sec" type="button" data-ir="calendario">Ver el calendario</button>')}`,
+        ${INFORMES.length ? INFORMES.map(tarjetaInforme).join('') : cajaVacia('informes', 'Todavía no hay informes', 'El primero llegará después de la primera clase. Con varios, verás aquí cómo avanza.', '<button class="boton sec" type="button" data-ir="calendario">Ver el calendario</button>')}`,
       // Asistente IA: el corrector de deberes (assets/corrector.js), con el curso del hijo ya elegido
-      corrector: () => `<h1>Corregir deberes</h1>
+      corrector: () => `<h1>Corregir deberes</h1><p class="suave sub-vista">Haz una foto a la hoja y te dice en qué paso falla y por qué. Las fotos no se guardan.</p>
         <div id="corrPanel" aria-label="Corrector de deberes"></div>`,
       asistente: () => `<h1>Seguimiento</h1><p class="suave" style="margin:-10px 0 20px">Responde con lo que han escrito sus profes.</p>
         <div class="hoja asis"><div class="asis-msjs" id="asisMsjs"></div>
           <div class="sugerencias" id="asisSug">${[`¿Cómo va ${hijo.nombre}?`, '¿Qué le cuesta más?', '¿Cuándo es la próxima clase?', '¿Cuánto llevamos gastado este mes?', (() => { const x = EXAMENES.filter(y => y.fecha >= isoD(new Date())).sort((a, b) => a.fecha < b.fecha ? -1 : 1)[0];
             return x ? `Hazme un plan para el examen de ${asigNom(x.asignatura).toLowerCase()} del día ${deIso(x.fecha).getDate()}` : 'Hazme un plan para su próximo examen'; })()].map(q => `<button type="button">${U.esc(q)}</button>`).join('')}</div>
           <form id="fAsis"><input class="entrada" placeholder="Escribe tu pregunta…" aria-label="Pregunta" autocomplete="off"><button class="boton">Preguntar</button></form></div>`,
-      pagos: () => `<h1>Pagos y bonos</h1>
+      pagos: () => `<h1>Pagos y bonos</h1><p class="suave sub-vista">Cada clase pagada, con su fecha, y lo que queda de los bonos.</p>
         <div class="hoja bono" ${REAL ? 'hidden' : ''}><p class="suave">Bono de 10 · Laura Martín</p><p class="bono-n"><b>${numero(6)}</b><span>clases te quedan</span></p>
           <div class="bono-c" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < 6 ? 'si' : ''}"></i>`).join('')}</div>
           <a class="boton" href="profe.html?id=laura">Renovar el bono</a></div>
@@ -2181,9 +2186,9 @@ D.listo.then(async () => {
     profe: {
       inicio: vistaInicioProfe,
       estadisticas: vistaEstadisticas,
-      solicitudes: () => `<h1>Solicitudes</h1>${vistaSolicitudes()}`,
+      solicitudes: () => `<h1>Solicitudes</h1><p class="suave sub-vista">Acepta o propón otra hora. A la familia no se le cobra nada hasta que aceptas.</p>${vistaSolicitudes()}`,
       perfil: vistaPerfilProfe,
-      preparar: () => `<h1>Preparar clase</h1>
+      preparar: () => `<h1>Preparar clase</h1><p class="suave sub-vista">Quién viene, qué le cuesta y ejercicios para llevar, con soluciones si las quieres.</p>
         ${gestorAlumnos()}
         <div class="hoja" style="padding:24px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h3>Ejercicios de ecuaciones, para practicar</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="conSol"> Con soluciones</label><button class="boton sec peq" type="button" id="otrosEj">Otros ejercicios</button>
@@ -2192,7 +2197,7 @@ D.listo.then(async () => {
       mensajes: vistaChat,
       informe: () => { const lista = REAL ? clasesParaInforme() : [], sel = lista.find(c => c.id === infSel) || lista.find(c => !tieneInforme(c.id)) || lista[0];
         const demo = !REAL ? informesPendientes().find(e => e.id === infSel) || informesPendientes()[0] : null;
-        return `<h1>Informe de la clase</h1><form class="hoja" style="padding:26px" id="fInforme">
+        return `<h1>Informe de la clase</h1><p class="suave sub-vista">Cuéntalo en voz alta o escríbelo en dos minutos. A la familia le llega ordenado.</p><form class="hoja" style="padding:26px" id="fInforme">
         ${REAL ? `<label class="campo" style="margin-top:6px"><span>Clase</span><select class="entrada" id="infClase">${lista.map(c => `<option value="${c.id}" ${c === sel ? 'selected' : ''}>${fmt(new Date(c.empieza), { weekday: 'short', day: 'numeric', month: 'short' })} · ${hora(new Date(c.empieza))} · ${U.esc(c.alumno || 'Alumno')}${tieneInforme(c.id) ? ' · ya tiene informe' : ' · falta el informe'}</option>`).join('') || '<option value="">Todavía no has dado ninguna clase</option>'}</select></label>`
           : `<p class="suave" id="infDemo" data-id="${demo ? demo.id : ''}">${demo ? `${cuandoRel(demo.d)} · ${U.esc(demo.alumno)} · ${U.esc(demo.tipoNombre)}` : 'Clase de ayer · Lucas · 4º ESO · Matemáticas'}</p>`}
         <div class="grabadora">${Dictado ? '<button class="grabar" type="button" id="grabar" aria-label="Grabar nota de voz"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' : ''}
@@ -2208,8 +2213,8 @@ D.listo.then(async () => {
         <p style="font-weight:650;margin-top:16px">¿Qué seguridad tiene en el tema?</p>
         <div style="display:flex;gap:8px;margin-top:8px" id="nivelInf">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="boton sec peq" aria-pressed="false">${n}</button>`).join('')}</div>
         <button class="boton" style="margin-top:22px">Enviar a la familia</button></form>`; },
-      alumnos: () => `<h1>Mis alumnos</h1>
-        ${ALUMNOS.length ? '' : cajaVacia('grupos', 'Aquí saldrán tus familias', 'Cuando aceptes la primera clase.')}<div class="alums">${ALUMNOS.map(([n, c]) => { const pct = D.comision(c + 1), sig = c < 5 ? 5 : c < 20 ? 20 : null, [fam, alu] = n.includes(' · ') ? n.split(' · ') : ['', n];
+      alumnos: () => `<h1>Mis alumnos</h1><p class="suave sub-vista">Cuántas clases lleváis juntos y qué comisión pagas con cada uno: baja según seguís.</p>
+        ${ALUMNOS.length ? '' : cajaVacia('grupos', 'Aquí saldrán tus familias', 'En cuanto aceptes la primera clase, con lo que lleváis hecho.')}<div class="alums">${ALUMNOS.map(([n, c]) => { const pct = D.comision(c + 1), sig = c < 5 ? 5 : c < 20 ? 20 : null, [fam, alu] = n.includes(' · ') ? n.split(' · ') : ['', n];
           const tramos = [[15, Math.min(c, 5) / 5], [10, Math.max(0, Math.min(c, 20) - 5) / 15], [5, c >= 20 ? 1 : 0]];
           return `<article class="hoja alum"><div class="alum-cab"><span class="ges-cara" aria-hidden="true">${U.esc(alu.trim().charAt(0).toUpperCase())}</span><div><h2>${U.esc(alu)}</h2><p>${fam ? U.esc(fam) + ' · ' : ''}${c} ${c === 1 ? 'clase' : 'clases'}</p></div><p class="alum-pct"><b>${pct} %</b><small>comisión</small></p></div>
           <div class="alum-tr" role="img" aria-label="Comisión: ${tramos.map(([p]) => p + ' %').join(', ')}. Ahora, ${pct} %">${tramos.map(([p, v]) => `<span class="${p === pct ? 'ya' : ''}"><i style="--v:${v.toFixed(3)}"></i><small>${p} %</small></span>`).join('')}</div>
@@ -2362,7 +2367,7 @@ D.listo.then(async () => {
     : checkPlan(ex, s.id, hechas) + (s.tipo === 'simulacro' || s.fase === 'practicar' ? '<button type="button" class="enlace-sec" data-ir="corrector">Corregir los ejercicios</button>' : '');
   function vistaPlan() {
     const futuros = examenesFuturos(), tuSu = esAlumno ? 'tu' : 'su';
-    const intro = `<h1>Plan de estudio</h1>`;
+    const intro = `<h1>Plan de estudio</h1><p class="suave sub-vista">Qué estudiar cada día hasta el examen, repartido según el tiempo que queda.</p>`;
     if (!futuros.length) return `${intro}${cajaVacia('calendario', 'Apunta un examen y te hacemos el plan', `Con la fecha, la asignatura y lo que ${esAlumno ? 'te' : 'le'} cuesta, el plan sale solo, día a día. Lo puedes pasar a tu calendario.`, '<button class="boton" type="button" data-nuevo-examen>+ Apuntar un examen</button>', 'izq pl-vacio')}`;
     const ex = futuros.find(x => x.id === planEx) || futuros[0]; planEx = ex.id;
     const pl = planDe(ex), a = ajPlan(ex), hechas = a.hechas || {}, r = pl.resumen, n = r.dias;
@@ -2735,7 +2740,7 @@ D.listo.then(async () => {
   }
 
   function vistaMisGrupos() {
-    return `<h1>Mis grupos</h1>
+    return `<h1>Mis grupos</h1><p class="suave sub-vista">Los grupos en los que estáis, con su día, su chat y lo que paga cada uno.</p>
       ${MIS_GRUPOS.length ? `<div class="grupos-p">${MIS_GRUPOS.map(tarjetaGrupo).join('')}</div>` : ''}
       <div class="hoja" style="padding:24px;margin-top:${MIS_GRUPOS.length ? 18 : 0}px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap">
         <div><b>${MIS_GRUPOS.length ? '¿Otro grupo?' : 'Aún no estás en ningún grupo'}</b><p class="suave">Compartís profe entre 2 y 4 alumnos y pagáis hasta la mitad.</p></div>
@@ -2751,7 +2756,7 @@ D.listo.then(async () => {
         ${gr.length || MIS_RESENAS[id] ? `<p class="mp-mas">${[gr.length ? `Profe de tu grupo de ${gr.map(g => U.esc(g.curso)).join(', ')}` : '', MIS_RESENAS[id] ? `Tu valoración: <span class="estrellas" aria-label="${MIS_RESENAS[id].estrellas} de 5 estrellas">${U.estrellas(MIS_RESENAS[id].estrellas)}</span>` : ''].filter(Boolean).join(' · ')}</p>` : ''}
         <p class="botonera" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="boton peq" type="button" data-chat="${id}">Escribir</button>${D.profe(id).sinFicha ? '' : `<a class="boton sec peq" href="profe.html?id=${id}">Pedir clase</a>`}${nInf ? '<button class="boton sec peq" type="button" data-ir="informes">' + nInf + (nInf === 1 ? ' informe' : ' informes') + '</button>' : ''}${yaHuboClase(id) ? `<button class="boton sec peq" type="button" data-valorar="${id}">${MIS_RESENAS[id] ? 'Cambiar valoración' : '★ Valorar'}</button>` : ''}</p></article>`;
     };
-    return `<h1>Mis profes</h1>
+    return `<h1>Mis profes</h1><p class="suave sub-vista">Con quién tenéis clase y los que has guardado para más adelante.</p>
       ${MIS_PROFES.length ? `<div class="profes-p">${MIS_PROFES.map(tarjeta).join('')}</div>` : cajaVacia('persona', 'Todavía no tienes profes', 'Escribe a un profe o reserva una primera clase y saldrá aquí.', '<a class="boton" href="buscar.html">Buscar profe</a>')}
       <h2 style="font-size:var(--t-seccion);margin:34px 0 12px">♥ Guardados</h2>
       ${favs.length ? `<div style="display:grid;gap:14px">${favs.map(p => U.tarjetaProfe(p, s.zona)).join('')}</div>` : U.favs().length ? '<p class="suave">Tus profes guardados ya están arriba.</p>' : cajaVacia('buscar', 'Guarda los que te gusten', 'Pulsa ♡ en cualquier profe y saldrá aquí.', '<a class="boton sec" href="buscar.html">Buscar profe</a>')}`;
@@ -2782,7 +2787,7 @@ D.listo.then(async () => {
     const filasPlan = planDelDia.map(y => `<div class="fila-clase fila-plan ${y.tipo}"><span class="pl-barra"></span>
         <div><b>${U.esc(y.titulo)}</b><p class="suave" style="font-size:14px">${[y.hora ? 'a las ' + y.hora : '', y.min ? Plan.durTxt(y.min) : '', y.tema, 'plan de ' + asigNom(y.ex.asignatura).toLowerCase()].filter(Boolean).map(U.esc).join(' · ')}</p></div>
         <div><button type="button" class="boton sec peq" data-abrir-plan="${y.ex.id}" data-pl-f="${calDia}">Ver en el plan</button></div></div>`).join('');
-    return `<div class="cal-tit"><h1>Calendario</h1><button type="button" class="boton peq" data-nuevo-marca>+ Añadir</button></div>
+    return `<div class="cal-tit"><h1>Calendario</h1><button type="button" class="boton peq" data-nuevo-marca>+ Añadir</button></div><p class="suave sub-vista sub-cal">${rol === 'profe' ? 'Todas tus clases, día a día.' : 'Clases, exámenes y estudio en el mismo sitio.'} Pulsa un día para ver qué toca.</p>
       <div class="cal-p">
         <div class="hoja cal-mes"><div class="cal-cab"><button type="button" data-cmes="-1" aria-label="Mes anterior">‹</button><h3>${may(fmt(m, { month: 'long', year: 'numeric' }))}</h3><button type="button" data-cmes="1" aria-label="Mes siguiente">›</button></div>
           <div class="cal-sem">${['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map(x => `<span>${x}</span>`).join('')}</div>
@@ -3021,7 +3026,7 @@ D.listo.then(async () => {
     const fotoFondo = PF.foto || PF.avatar ? `background:url(${PF.foto || PF.avatar}) center/cover` : `background:${D.asig(PF.asig[0] || 'mat').c}`;
     const casillas = (lista, elegidos, attr) => lista.map(n => `<label class="casilla-ed"><input type="checkbox" ${attr} value="${v(n)}" ${marca(elegidos.includes(n))}> ${v(n)}</label>`).join('');
     const horario = `<div class="horario-ed"><span></span>${D.DIAS.map(d => `<span class="d">${d}</span>`).join('')}${D.HORAS.map(h => `<span class="h">${h}h</span>` + D.DIAS.map(d => `<button type="button" class="hueco-ed" data-pf-hueco="${d + h}" aria-pressed="${PF.libre.includes(d + h)}" aria-label="${d} ${h}h"></button>`).join('')).join('')}</div>`;
-    return `<h1>Mi perfil</h1>
+    return `<h1>Mi perfil</h1><p class="suave sub-vista">Es lo que ven las familias. Cuanto más completo esté, más fácil es que te elijan.</p>
     <div class="perfil-p">
       <form id="fPerfil" class="perfil-form" novalidate>
         <section class="hoja sec-pf"><h3>Foto y nombre</h3>
@@ -3031,34 +3036,34 @@ D.listo.then(async () => {
           <div class="campos-2"><label class="campo"><span>Nombre</span><input class="entrada" name="nombrePila" value="${v(PF.nombrePila)}" maxlength="60" autocomplete="given-name"></label>
             <label class="campo"><span>Apellidos</span><input class="entrada" name="apellidos" value="${v(PF.apellidos)}" maxlength="80" autocomplete="family-name"></label></div></section>
 
-        <section class="hoja sec-pf"><h3>Estudios y experiencia</h3>
+        <section class="hoja sec-pf"><h3>Estudios y experiencia</h3><p class="suave sub-pf">Lo que has estudiado y desde cuándo das clase.</p>
           <div class="campos-2"><label class="campo ancho"><span>Titulación</span><input class="entrada" name="titulacion" value="${v(PF.titulacion)}" maxlength="160" list="titulaciones" autocomplete="off"></label>
             <label class="campo"><span>Centro <span class="suave">(opcional)</span></span><input class="entrada" name="centro" value="${v(PF.centro)}" maxlength="160"></label>
             <label class="campo"><span>Años dando clase</span><input class="entrada" type="number" name="experiencia" min="0" max="60" value="${v(PF.experiencia)}"></label></div>
           <datalist id="titulaciones">${D.TITULACIONES.map(t => `<option>${v(t)}</option>`).join('')}</datalist>
           ${e === 'approved' ? '<p class="caja-aviso atencion aviso-pf">Si cambias la titulación, tu perfil vuelve a revisión.</p>' : ''}</section>
 
-        <section class="hoja sec-pf"><h3>Qué enseñas</h3>
+        <section class="hoja sec-pf"><h3>Qué enseñas</h3><p class="suave sub-pf">Sales en las búsquedas de estas asignaturas y cursos.</p>
           <p class="etq-pf">Asignaturas</p><div class="chips-ed">${D.ASIG.map(a => `<button type="button" class="chip-ed" data-pf-asig="${a.id}" aria-pressed="${PF.asig.includes(a.id)}" style="--c:${a.c}">${a.nombre}</button>`).join('')}</div>
           <p class="etq-pf">Cursos</p><div class="casillas-ed">${casillas(D.NIVELES, PF.niveles, 'data-pf-nivel')}</div>
           <p class="suave nota-niveles-pf" id="pfNotaNiveles" aria-live="polite" hidden></p>
           <label class="eleccion kids" style="margin-top:14px"><input type="checkbox" data-pf-kids ${marca(PF.niveles.includes('Primaria'))}><span><b>Dar también clases ClasUno Kids</b> <span class="etiqueta kids">Kids</span><br><span class="suave" style="font-size:13.5px">De 1º a 6º de Primaria.</span></span></label></section>
 
-        <section class="hoja sec-pf"><h3>Cómo te presentas</h3>
+        <section class="hoja sec-pf"><h3>Cómo te presentas</h3><p class="suave sub-pf">Cuenta cómo das la clase y con qué alumnos te entiendes mejor.</p>
           <label class="campo"><span>Frase de presentación <span class="suave" id="pfCorta">${PF.corta.length}/120</span></span><input class="entrada" name="corta" value="${v(PF.corta)}" maxlength="120"></label>
           <label class="campo" style="margin-top:14px"><span>Sobre ti <span class="suave" id="pfBio"></span></span><textarea class="entrada" name="bio" maxlength="3000" style="min-height:150px">${v(PF.bio)}</textarea></label></section>
 
-        <section class="hoja sec-pf"><h3>Dónde das clase</h3>
+        <section class="hoja sec-pf"><h3>Dónde das clase</h3><p class="suave sub-pf">Las familias ven el barrio, nunca tu dirección.</p>
           <div class="selector" role="group" aria-label="Modalidad">${[['presencial', 'En persona'], ['online', 'Online'], ['ambas', 'Las dos']].map(([k, t]) => `<button type="button" data-pf-modo="${k}" aria-pressed="${PF.modo === k}">${t}</button>`).join('')}</div>
           <div id="pfZonaCampo" style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px" ${PF.modo === 'online' ? 'hidden' : ''}><label class="campo"><span>Tu ciudad</span><select class="entrada" data-ciudad data-vacia="Elige tu barrio…"></select></label><label class="campo"><span>Tu barrio</span><select class="entrada" name="zona" data-valor="${v(PF.zona || '')}"><option value="">Elige tu barrio…</option></select><p class="ayuda">Las familias solo ven la zona aproximada y a cuántos km les pillas.</p></label></div></section>
 
-        <section class="hoja sec-pf"><h3>Precio, primera clase y grupos</h3>
+        <section class="hoja sec-pf"><h3>Precio, primera clase y grupos</h3><p class="suave sub-pf">El precio es lo que paga la familia; nuestra comisión sale de ahí.</p>
           <label class="campo"><span>Precio por hora: <b id="pfPrecio">${PF.precio} €</b></span><input type="range" name="precio" min="10" max="60" value="${v(PF.precio)}"></label>
           <p class="suave" style="font-size:13px;margin-top:6px" id="pfPrecioAyuda"></p>
           <label class="casilla-ed" style="margin-top:14px"><input type="checkbox" name="grupos" ${marca(PF.grupos)}> Acepto grupos de estudio (2–4 alumnos de la misma zona y curso)</label>
           <p class="etq-pf">Tu primera clase con cada familia nueva</p><div id="pfPrimera"></div></section>
 
-        <section class="hoja sec-pf"><h3>Cuándo estás libre</h3><p class="suave" style="font-size:14px;margin-bottom:12px">Pulsa tus huecos.</p>${horario}</section>
+        <section class="hoja sec-pf"><h3>Cuándo estás libre</h3><p class="suave" style="font-size:14px;margin-bottom:12px">Pulsa tus huecos: son las horas que podrán pedirte las familias.</p>${horario}</section>
 
         <section class="hoja sec-pf"><h3>Idiomas en los que das clase</h3><div class="casillas-ed">${casillas(IDIOMAS, PF.idiomas, 'data-pf-idioma')}</div></section>
 
@@ -3138,7 +3143,7 @@ D.listo.then(async () => {
     const opcCurso = sel => CURSOS.map(x => `<option ${x === sel ? 'selected' : ''}>${x}</option>`).join('');
     const filaHijo = h => `<div class="hijo-aj"><input class="entrada" data-hijo-nombre value="${v(h.nombre)}" placeholder="Nombre" maxlength="40" aria-label="Nombre"><select class="entrada" data-hijo-curso aria-label="Curso">${CURSOS.includes(h.curso) ? '' : '<option value="">Elige el curso…</option>'}${opcCurso(h.curso)}</select><button type="button" class="boton sec peq" data-quitar-hijo>Quitar</button></div>`;
     const sec = (id, titulo, cuerpo, sub = '') => `<section class="hoja sec-aj" id="aj-${id}"><h3>${titulo}</h3>${sub ? `<p class="suave sub-aj">${sub}</p>` : ''}${cuerpo}</section>`;
-    return `<h1>Ajustes</h1>
+    return `<h1>Ajustes</h1><p class="suave sub-vista">Tus datos, los avisos que recibes y cómo se ve ClasUno.</p>
     <nav class="indice-aj" aria-label="Apartados">${[['cuenta', 'Tu cuenta'], ...(esProfe ? [['perfil', 'Perfil y cobros']] : [['alumnos', esProfe ? '' : 'Quién da clase']]), ['acceso', 'Correo y contraseña'], ['avisos', 'Avisos'], ['aspecto', 'Apariencia'], ['datos', 'Privacidad y datos'], ['sesion', 'Sesión']]
       .map(([k, t]) => `<a href="#aj-${k}" data-ancla="aj-${k}">${t}</a>`).join('')}</nav>
     <div class="ajustes-p">
@@ -3170,10 +3175,10 @@ D.listo.then(async () => {
         'A tu correo. Los de tus clases y tu cuenta llegan siempre; las ofertas, solo si las marcas.')}
 
       ${sec('aspecto', 'Apariencia', `<div class="seg-tema" role="radiogroup" aria-label="Tema">${[['auto', 'Claro (predeterminado)'], ['dark', 'Negro']].map(([k, t]) => `<button type="button" data-tema="${k}" aria-pressed="${tema === k}"><span class="muestra ${k}" aria-hidden="true"></span>${t}</button>`).join('')}</div>`,
-        'En este dispositivo.')}
+        'Elige cómo se ve ClasUno en este dispositivo.')}
 
       ${sec('datos', 'Privacidad y datos', `<div class="acciones-aj">
-          <div><b>Descargar mis datos</b><p class="suave">En un archivo.</p></div><button type="button" class="boton sec peq" id="ajDescargar">Descargar</button></div>
+          <div><b>Descargar mis datos</b><p class="suave">Una copia de lo que hay en tu cuenta, en un archivo.</p></div><button type="button" class="boton sec peq" id="ajDescargar">Descargar</button></div>
         <div class="acciones-aj"><div><b>Política de privacidad</b></div><a class="boton sec peq" href="legal.html#privacidad">Leer</a></div>
         <div class="acciones-aj"><div><b>Borrar mi cuenta</b><p class="suave">Las facturas se guardan el tiempo que obliga la ley.</p></div><button type="button" class="boton rojo peq" id="ajBorrar">Borrar cuenta</button></div>`)}
 
