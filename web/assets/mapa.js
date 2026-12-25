@@ -103,8 +103,10 @@ const crearMapaYa = function (caja, op = {}) {
 
   // Ciudad que se ve: la que se pide, o la de la familia (U.miCiudad), o Madrid. El plano encuadra sus zonas
   // (las que están a menos de 15 km del centro: los municipios lejanos, como Alcalá, no alejan el plano).
-  let ciudadAct = op.ciudad && D.ciudad(op.ciudad) ? op.ciudad : window.U && U.miCiudad ? U.miCiudad() : 'madrid';
+  // Con ciudad '' (toda España), el plano encuadra a todos los profes y no enseña barrios.
+  let ciudadAct = op.ciudad === '' || (op.ciudad && D.ciudad(op.ciudad)) ? op.ciudad : window.U && U.miCiudad ? U.miCiudad() : 'madrid';
   const limitesDe = cid => {
+    if (cid === '') { const ps = (op.profes || D.PROFES).filter(p => p.zona).map(p => D.zona(p.zona)); return (ps.length > 1 ? L.latLngBounds(ps.map(z => [z.lat, z.lng])) : L.latLngBounds([[36, -9.3], [43.8, 3.3]])).pad(.05); }
     const c = D.ciudad(cid) || D.ciudad('madrid');
     const zs = D.zonasDe(c.id).filter(z => D.kmEntre(c, z) < 15);
     return (zs.length > 1 ? L.latLngBounds(zs.map(z => [z.lat, z.lng])) : L.latLng(c.lat, c.lng).toBounds(4000)).pad(.05);
@@ -172,7 +174,7 @@ const crearMapaYa = function (caja, op = {}) {
     Object.values(marcas).forEach(({ m, p }) => { const e = m.getElement(); if (e) e.classList.toggle('apagado', !visibles.has(p.id)); });
     if (nube) {
       const n = online.filter(p => visibles.has(p.id)).length;
-      nube.innerHTML = `<b>+ ${n} online</b> para toda la ciudad`;
+      nube.innerHTML = `<b>+ ${n} online</b>${ciudadAct ? ' para toda la ciudad' : ''}`;
       nube.hidden = !n;
     }
     return visibles.size;
@@ -187,7 +189,7 @@ const crearMapaYa = function (caja, op = {}) {
   }
   // Cambiar de ciudad: sus zonas y su encuadre (mover: false para no mover el plano todavía)
   function ciudad(cid, mover) {
-    if (!cid || !D.ciudad(cid) || cid === ciudadAct) return;
+    if ((cid !== '' && !D.ciudad(cid)) || cid === ciudadAct) return;
     ciudadAct = cid; limites = limitesDe(cid); pintarZonas();
     if (mover) zoom(null, 0, true);
   }
@@ -202,7 +204,7 @@ const crearMapaYa = function (caja, op = {}) {
   function encuadrar(id, sinAnimar) {
     if (oculto()) { pendiente = [() => encuadrar(id, true)]; return; }
     solo = Date.now() + 3000;
-    const pts = Object.values(marcas).filter(({ p }) => visibles.has(p.id) && D.zona(p.zona).ciudad === ciudadAct).map(({ m }) => m.getLatLng());
+    const pts = Object.values(marcas).filter(({ p }) => visibles.has(p.id) && (!ciudadAct || D.zona(p.zona).ciudad === ciudadAct)).map(({ m }) => m.getLatLng());
     if (id) { const z = D.zona(id); pts.push(L.latLng(z.lat, z.lng)); }
     if (!pts.length) return zoom(null, 0, sinAnimar);
     const o = { paddingTopLeft: [46, 46], paddingBottomRight: [46, 46], maxZoom: 14 };

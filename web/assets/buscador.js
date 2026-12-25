@@ -3,7 +3,7 @@
      pintar(moverMapa)  se ha cambiado algo: la página vuelve a pintar lo suyo
      profe(id)          se ha elegido un profe en las sugerencias
      ver()              «Ver N profes» (opcional: si la lista está en otra página)
-     guiado             los cuatro pasos siempre a la vista (la portada)
+     guiado             los cuatro pasos siempre a la vista, sin nada puesto al empezar y sin números hasta que se filtra (la portada)
      ahora(), casis()   los profes de la lista y los que casi encajan (solo buscar.html) */
 window.crearBuscador = op => {
   const D = window.D, $ = s => document.querySelector(s), MAX_ASIG = 4, TOPE = 30; // TOPE: el precio de arriba del todo quiere decir «cualquier precio»
@@ -18,23 +18,26 @@ window.crearBuscador = op => {
   const f = {
     texto: '', asigs: lista('asig').filter(a => D.asig(a)).slice(0, MAX_ASIG), // con varias, salen los profes que las dan todas
     nivel: D.NIVELES.includes(P('nivel')) ? P('nivel') : '',
-    zona: D.zona(P('zona')) ? P('zona') : '', ciudad: '', ids: null, // ids: los profes que se ven en el plano al pulsar «Buscar en esta zona»
+    zona: D.zona(P('zona')) ? P('zona') : '', ciudad: '', // sin zona ni ciudad: toda España
+    ids: null, // ids: los profes que se ven en el plano al pulsar «Buscar en esta zona»
     modo: ['online', 'presencial'].includes(P('modo')) ? P('modo') : '',
     dias: lista('dias').map(d => d.toUpperCase()).filter(d => 'LMXJVS'.includes(d) && d.length === 1), horas: lista('horas').filter(h => 'mtn'.includes(h) && h.length === 1),
     precio: +P('precio') >= 10 && +P('precio') < TOPE ? +P('precio') : TOPE,
     grupos: P('grupos') === '1', promo: P('promo') === '1', favs: P('favs') === '1',
     orden: ['nota', 'precio', 'clases'].includes(P('orden')) ? P('orden') : 'cerca'
   };
-  f.ciudad = f.zona ? D.zona(f.zona).ciudad : D.ciudad(P('ciudad')) ? P('ciudad') : U.miCiudad();
+  f.ciudad = f.zona ? D.zona(f.zona).ciudad : op.guiado || P('ciudad') === 'todas' ? '' : D.ciudad(P('ciudad')) ? P('ciudad') : U.miCiudad();
   const VACIO = { texto: '', asigs: [], nivel: '', zona: '', ids: null, modo: '', dias: [], horas: [], precio: TOPE, grupos: false, promo: false, favs: false };
   const puesto = k => Array.isArray(VACIO[k]) ? f[k].length > 0 : f[k] !== VACIO[k];
-  // El curso del perfil se pone solo al entrar (se quita en «Curso»)
+  // ¿Se ha filtrado algo? En la portada, hasta entonces no se dice cuántos profes hay
+  const hayAlgo = () => Object.keys(VACIO).some(puesto) || !!(op.guiado && f.ciudad), conNumeros = () => !op.guiado || hayAlgo();
+  // El curso del perfil se pone solo al entrar en la lista (se quita en «Curso»)
   const perfil = U.cursoPerfil();
-  if (perfil && perfil.nivel && !P('nivel')) f.nivel = perfil.nivel;
+  if (perfil && perfil.nivel && !P('nivel') && !op.guiado) f.nivel = perfil.nivel;
 
   // Desde dónde se mide «Más cerca»: la zona elegida; si no, su ubicación o su zona (si son de esta ciudad) o el centro
-  const desde = () => { if (f.zona) return f.zona; const u = U.miUbicacion(); if (u && U.ciudadDeRef(u) === f.ciudad) return u; const z = U.miZona(); return z && D.zona(z).ciudad === f.ciudad ? z : D.ciudad(f.ciudad); };
-  const lejos = p => p.zona && D.zona(p.zona) && D.zona(p.zona).ciudad !== f.ciudad;
+  const desde = () => { if (f.zona) return f.zona; const u = U.miUbicacion(); if (u && (!f.ciudad || U.ciudadDeRef(u) === f.ciudad)) return u; const z = U.miZona(); return z && (!f.ciudad || D.zona(z).ciudad === f.ciudad) ? z : D.ciudad(f.ciudad); };
+  const lejos = p => f.ciudad && p.zona && D.zona(p.zona) && D.zona(p.zona).ciudad !== f.ciudad;
   const franja = h => h < 15 ? 'm' : h < 20 ? 't' : 'n';
   const cuadra = h => (!f.dias.length || f.dias.includes(h[0])) && (!f.horas.length || f.horas.includes(franja(+h.slice(1)))); // h: 'L17'
 
@@ -64,22 +67,24 @@ window.crearBuscador = op => {
 
   // ---------- Asignaturas (en su desplegable) ----------
   const CORTA = { eco: 'Economía' };
-  const asigsHtml = () => D.ASIG.map(a => { const si = f.asigs.includes(a.id), n = cuantos({ asigs: si ? f.asigs : [...f.asigs, a.id] });
-    return `<button type="button" data-asig="${a.id}" class="${n ? '' : 'cero'}" aria-pressed="${si}" aria-label="${esc(a.nombre)}: ${profes(n)}${!si && f.asigs.length ? ' que también la dan' : ''}" style="--c:${esc(a.c)}">${U.iconoAsig(a.id)}<span>${esc(CORTA[a.id] || a.nombre)}</span><small>${n}</small></button>`; }).join('');
+  const asigsHtml = () => D.ASIG.map(a => { const si = f.asigs.includes(a.id), n = cuantos({ asigs: si ? f.asigs : [...f.asigs, a.id] }), num = conNumeros();
+    return `<button type="button" data-asig="${a.id}" class="${n || !num ? '' : 'cero'}" aria-pressed="${si}" aria-label="${esc(a.nombre)}${num ? ': ' + profes(n) : ''}${!si && f.asigs.length ? ' que también la dan' : ''}" style="--c:${esc(a.c)}">${U.iconoAsig(a.id)}<span>${esc(CORTA[a.id] || a.nombre)}</span>${num ? `<small>${n}</small>` : ''}</button>`; }).join('');
 
   // ---------- Los desplegables y los filtros: cada uno dice lo que hay puesto ----------
   const DIA = { L: 'Lun', M: 'Mar', X: 'Mié', J: 'Jue', V: 'Vie', S: 'Sáb' }, ORDEN = { cerca: 'Más cerca', nota: 'Mejor nota', precio: 'Más barato', clases: 'Más clases dadas' };
   const HORA = { m: ['Mañana', 'hasta las 15 h'], t: ['Tarde', '15 a 20 h'], n: ['Noche', 'desde las 20 h'] };
   const FL = '<i class="fl" aria-hidden="true"></i>', LUPA = '<svg class="lupa" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>';
+  const ordenTxt = k => k === 'cerca' && !desde() ? 'Recomendados' : ORDEN[k]; // sin saber dónde está, no hay «más cerca»
+  const sitio = () => f.zona ? D.lugar(f.zona) : f.ciudad ? D.ciudad(f.ciudad).nombre : 'Toda España';
   const cuandoTxt = () => [f.dias.map(d => DIA[d]).join(', '), f.horas.map(h => HORA[h][0].toLowerCase()).join(' o ')].filter(Boolean).join(' · ');
   // Lo que dice cada desplegable
   let campos = {};
   function pintarCampos() {
     const que = f.texto ? `«${f.texto}»` : f.asigs.length ? D.asig(f.asigs[0]).nombre + (f.asigs.length > 1 ? ` +${f.asigs.length - 1}` : '') : '';
-    campos = { que: [que || 'Todas', !!que], curso: [f.nivel || 'Todos', !!f.nivel], donde: [f.ids ? 'Zona del mapa' : f.zona ? D.lugar(f.zona) : D.ciudad(f.ciudad).nombre, !!(f.zona || f.ids)], cuando: [cuandoTxt() || 'Cualquier día', !!cuandoTxt()] };
+    campos = { que: [que || 'Todas', !!que], curso: [f.nivel || 'Todos', !!f.nivel], donde: [f.ids ? 'Zona del mapa' : sitio(), !!(f.zona || f.ids || (op.guiado && f.ciudad))], cuando: [cuandoTxt() || 'Cualquier día', !!cuandoTxt()] };
     for (const k in campos) { const b = $(`#campos [data-panel="${k}"]`); b.querySelector('b').textContent = campos[k][0]; b.classList.toggle('puesto', campos[k][1]); b.classList.toggle('quitable', campos[k][1]); $(`#campos [data-limpia="${k}"]`).hidden = !campos[k][1]; }
   }
-  const quitarTodo = () => { Object.assign(f, VACIO, { asigs: [], dias: [], horas: [] }); pintar(true); };
+  const quitarTodo = () => { Object.assign(f, VACIO, { asigs: [], dias: [], horas: [] }); if (op.guiado) f.ciudad = ''; pintar(true); };
 
   // ---------- El panel de cada botón ----------
   const dlg = $('#panelF'), cuerpo = $('#panelCuerpo');
@@ -88,10 +93,10 @@ window.crearBuscador = op => {
   const siguiente = () => ORDEN_P[ORDEN_P.indexOf(panel) + 1], conPasos = () => panel in PASOS && (hojaAbajo() || desdeBarra);
   const corto = k => k === 'que' && f.asigs[0] === 'mat' ? 'Mates' + campos.que[0].slice(11) : k === 'cuando' && !campos.cuando[1] ? 'Da igual' : campos[k][0]; // caben cuatro en el móvil
   const pasos = () => `<div class="pasos-b" role="group" aria-label="Tu búsqueda">${ORDEN_P.map(k => `<button type="button" data-paso="${k}"${k === panel ? ' aria-current="step"' : ''} class="${campos[k][1] ? 'puesto' : ''}"><small>${PASOS[k]}</small><b>${esc(corto(k))}</b></button>`).join('')}</div>`;
-  const limpiar = k => { PANEL[k].claves.forEach(c => { f[c] = Array.isArray(VACIO[c]) ? [] : VACIO[c]; }); if (k === 'donde') { f.ids = null; ponerSitio('', f.ciudad); } pintar(k === 'donde'); };
+  const limpiar = k => { PANEL[k].claves.forEach(c => { f[c] = Array.isArray(VACIO[c]) ? [] : VACIO[c]; }); if (k === 'donde') { f.ids = null; ponerSitio('', op.guiado ? '' : f.ciudad); } pintar(k === 'donde'); };
   // En gris lo que no tiene profes, pero se puede elegir: en la lista sale «Avisadme cuando haya»
-  const fila = (k, v, si, txt, n, sub) => `<button type="button" data-${k}="${esc(v)}" aria-pressed="${si}"${n === 0 && !si ? ' class="cero"' : ''}><span>${esc(txt)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${n == null ? '' : `<small>${n}</small>`}</button>`;
-  const pie = () => `<div class="pf-pie">${PANEL[panel].claves.some(puesto) ? '<button type="button" class="pf-quita" data-quita-esto>Quitar</button>' : ''}${panel in PASOS && siguiente() ? `<button type="button" class="boton sec sig" data-paso="${siguiente()}" aria-label="Siguiente: ${PASOS[siguiente()]}">Siguiente</button>` : ''}<button type="button" class="boton" data-ver>${(n => n ? `Ver ${profes(n)}` : op.casis && op.casis().length ? 'Ver parecidos' : op.guiado ? 'Buscar profe' : 'Ningún profe así')(cuantos({}))}</button></div>`;
+  const fila = (k, v, si, txt, n, sub) => { if (!conNumeros()) n = null; return `<button type="button" data-${k}="${esc(v)}" aria-pressed="${si}"${n === 0 && !si ? ' class="cero"' : ''}><span>${esc(txt)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${n == null ? '' : `<small>${n}</small>`}</button>`; };
+  const pie = () => `<div class="pf-pie">${(panel in campos ? campos[panel][1] : PANEL[panel].claves.some(puesto)) ? '<button type="button" class="pf-quita" data-quita-esto>Quitar</button>' : ''}${panel in PASOS && siguiente() ? `<button type="button" class="boton sec sig" data-paso="${siguiente()}" aria-label="Siguiente: ${PASOS[siguiente()]}">Siguiente</button>` : ''}<button type="button" class="boton" data-ver>${(n => !conNumeros() ? 'Buscar profe' : n ? `Ver ${profes(n)}` : op.casis && op.casis().length ? 'Ver parecidos' : op.guiado ? 'Buscar profe' : 'Ningún profe así')(cuantos({}))}</button></div>`;
   const PIE = '<div id="pieVivo"></div>';
   const PANEL = {
     que: { tit: '¿Qué necesitas?', claves: ['asigs', 'texto'], html: () => `<div class="donde-busca" style="margin-top:0">${U.icono('buscar')}<input id="textoIA" type="search" autocomplete="off" enterkeyhint="search" placeholder="Mates 3º ESO, PAU, Laura…" aria-label="Escribe una asignatura, un curso, un tema o el nombre de un profe" role="combobox" aria-expanded="false" aria-controls="sugiere" aria-autocomplete="list" value="${esc(f.texto)}"></div>
@@ -99,7 +104,7 @@ window.crearBuscador = op => {
         <div id="queAsigs">${recientesHtml()}<div class="asigs" role="group" aria-label="Asignaturas (puedes elegir varias)">${asigsHtml()}</div>${PIE}</div>` },
     curso: { tit: 'Curso', claves: ['nivel'], html: () => `<div class="ops">${fila('nivel', '', !f.nivel, 'Todos los cursos', cuantos({ nivel: '' }))}${D.NIVELES.map(n => fila('nivel', n, f.nivel === n, n, cuantos({ nivel: n }))).join('')}</div>${PIE}` },
     cuando: { tit: '¿Cuándo os viene bien?', claves: ['dias', 'horas'], html: () => {
-      const uno = (k, v, t, sub, si, n) => `<button type="button" data-${k}="${v}" aria-pressed="${si}" aria-label="${sub}: ${profes(n)} con hueco">${t}<small>${k === 'dia' ? n : sub.split(', ')[1]}</small></button>`;
+      const uno = (k, v, t, sub, si, n) => `<button type="button" data-${k}="${v}" aria-pressed="${si}" aria-label="${sub}${conNumeros() ? `: ${profes(n)} con hueco` : ''}">${t}${k === 'hora' ? `<small>${sub.split(', ')[1]}</small>` : conNumeros() ? `<small>${n}</small>` : ''}</button>`;
       return `<div class="dias-f" role="group" aria-label="Días">${Object.keys(DIA).map(d => uno('dia', d, DIA[d], IA.DIA_TXT[d], f.dias.includes(d), cuantos({ dias: [d] }))).join('')}</div>
         <h3>A qué hora</h3><div class="dias-f tres" role="group" aria-label="A qué hora">${Object.entries(HORA).map(([h, [t, s]]) => uno('hora', h, t, t + ', ' + s, f.horas.includes(h), cuantos({ horas: [h] }))).join('')}</div>${PIE}`; } },
     precio: { tit: 'Precio por hora', claves: ['precio'], html: () => {
@@ -108,7 +113,7 @@ window.crearBuscador = op => {
       return `<p class="pr-txt" id="precioTxt"></p><div class="pr-barras" aria-hidden="true">${n.map((x, i) => `<i data-e="${i + 10}" style="height:${x ? 14 + x / max * 86 : 3}%"></i>`).join('')}</div>
         <input type="range" id="precio" min="10" max="${TOPE}" value="${f.precio}" aria-label="Precio máximo por hora"><p class="pr-pie"><span>10 €</span><span>${TOPE} € o más</span></p>
         <div class="dias-f tres pr-rap" role="group" aria-label="Precios a un toque">${[15, 20, 25].map(t => `<button type="button" data-tope="${t}" aria-pressed="${f.precio === t}">Hasta ${t} €<small>${profes(ps.filter(x => x <= t).length)}</small></button>`).join('')}</div>${PIE}`; }, al: pintarPrecio },
-    orden: { tit: 'Ordenar', claves: [], html: () => `<div class="ops">${Object.entries(ORDEN).map(([k, t]) => fila('orden', k, f.orden === k, t, null, op.ahora().length > 1 ? { nota: (x => x ? 'Hasta ' + U.coma(x) : '')(Math.max(...op.ahora().map(p => p.nResenas ? p.nota : 0))), precio: `Desde ${Math.min(...op.ahora().map(p => p.precio))} €` }[k] : '')).join('')}</div>` },
+    orden: { tit: 'Ordenar', claves: [], html: () => `<div class="ops">${Object.entries(ORDEN).map(([k, t]) => fila('orden', k, f.orden === k, ordenTxt(k), null, op.ahora().length > 1 ? { nota: (x => x ? 'Hasta ' + U.coma(x) : '')(Math.max(...op.ahora().map(p => p.nResenas ? p.nota : 0))), precio: `Desde ${Math.min(...op.ahora().map(p => p.precio))} €` }[k] : '')).join('')}</div>` },
     donde: { tit: '¿Dónde?', claves: ['zona'], html: () => `<div class="donde-busca" style="margin-top:0">${U.icono('buscar')}<input type="search" id="dondeTxt" autocomplete="off" placeholder="Barrio, municipio o ciudad" aria-label="Escribe tu barrio, municipio o ciudad"></div>
         <button type="button" class="donde-aqui" data-aqui title="La ubicación no sale de este navegador">${U.icono('pin')}<span>Usar mi ubicación</span></button>
         <div class="ops donde-lista" id="dondeLista"></div>${PIE}`, al: () => listaDonde('') }
@@ -121,14 +126,15 @@ window.crearBuscador = op => {
     cuerpo.querySelectorAll('.pr-barras i').forEach(i => i.classList.toggle('si', +i.dataset.e <= f.precio));
     cuerpo.querySelectorAll('[data-tope]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.tope === f.precio));
   }
-  // Barrios de la ciudad y, debajo, las demás ciudades; al escribir, los de toda España
+  // Sin ciudad, la lista de ciudades; con ella, sus barrios y, debajo, las demás. Al escribir, los de toda España
   function listaDonde(q) {
     const az = (a, b) => a.nombre.localeCompare(b.nombre, 'es'), n = normal(q).trim();
     const zona = (z, sub) => fila('zona', z.id, f.zona === z.id, z.nombre, cuantos({ zona: z.id, ciudad: z.ciudad }), sub), ciudad = c => fila('ciudad', c.id, !f.zona && f.ciudad === c.id, 'Toda ' + c.nombre, cuantos({ zona: '', ciudad: c.id }));
     let h;
     if (!n) {
-      const c = D.ciudad(f.ciudad);
-      h = ciudad(c) + D.zonasDe(c.id).sort(az).map(z => zona(z)).join('') + '<h3>Otras ciudades</h3>' + [...D.CIUDADES].filter(x => x.id !== c.id).sort(az).map(x => fila('ciudad', x.id, false, x.nombre)).join('');
+      const c = D.ciudad(f.ciudad), esp = fila('ciudad', '', !c, 'Toda España', cuantos({ zona: '', ciudad: '' }));
+      const otras = [...D.CIUDADES].filter(x => x !== c).sort(az).map(x => fila('abre', x.id, false, x.nombre)).join('');
+      h = c ? ciudad(c) + D.zonasDe(c.id).sort(az).map(z => zona(z)).join('') + '<h3>Otras ciudades</h3>' + esp + otras : esp + '<h3>Ciudades</h3>' + otras;
     } else {
       const va = x => { const t = normal(x.nombre); return t.startsWith(n) ? 0 : t.split(/[\s-]+/).some(w => w.startsWith(n)) ? 1 : t.includes(n) ? 2 : 9; }, mejor = l => l.filter(x => va(x) < 9).sort((a, b) => va(a) - va(b) || (b.ciudad === f.ciudad) - (a.ciudad === f.ciudad) || az(a, b));
       h = mejor(D.CIUDADES).slice(0, 6).map(ciudad).join('') + mejor(D.CIUDADES.flatMap(c => D.zonasDe(c.id))).slice(0, 25).map(z => zona(z, D.ciudad(z.ciudad).nombre)).join('');
@@ -197,6 +203,8 @@ window.crearBuscador = op => {
     if ('orden' in d) { f.orden = d.orden; pintar(); return dlg.close(); }
     if ('zona' in d) { ponerSitio(d.zona); if (f.modo === 'online') f.modo = ''; pintar(true); return elegido(); }
     if ('ciudad' in d) { ponerSitio('', d.ciudad); pintar(true); return elegido(); }
+    // Una ciudad de la lista: se queda puesta y salen sus barrios, por si quiere afinar
+    if ('abre' in d) { ponerSitio('', d.abre); pintar(true); $('#dondeTxt').value = ''; listaDonde(''); reanclar(); return cuerpo.querySelector('#dondeLista button').focus({ preventScroll: true }); }
     if ('dia' in d || 'hora' in d) {
       const k = 'dia' in d ? 'dias' : 'horas', v = d.dia || d.hora; f[k] = Object.keys(k === 'dias' ? DIA : HORA).filter(x => (x === v) !== f[k].includes(x));
       pintar(); rellenar(); return cuerpo.querySelector(k === 'dias' ? `[data-dia="${v}"]` : `[data-hora="${v}"]`).focus();
@@ -230,8 +238,8 @@ window.crearBuscador = op => {
 
   // ---------- Búsquedas recientes: las tres últimas, solo en este navegador ----------
   const REC = 'busquedas', CLAVES_R = ['texto', 'asigs', 'nivel', 'zona', 'ciudad', 'modo', 'dias', 'horas', 'precio', 'grupos', 'promo'];
-  const recientes = () => { try { return (JSON.parse(localStorage.getItem(REC)) || []).filter(x => x && x.c && D.ciudad(x.c.ciudad) && (x.c.asigs || []).every(a => D.asig(a))); } catch (e) { return []; } };
-  const textoDe = () => [f.texto ? `«${f.texto}»` : juntar(f.asigs.map(a => D.asig(a).nombre)), f.nivel, f.zona ? D.zona(f.zona).nombre : D.ciudad(f.ciudad).nombre, cuandoTxt()].filter(Boolean).join(' · ');
+  const recientes = () => { try { return (JSON.parse(localStorage.getItem(REC)) || []).filter(x => x && x.c && (x.c.ciudad === '' || D.ciudad(x.c.ciudad)) && (x.c.asigs || []).every(a => D.asig(a))); } catch (e) { return []; } };
+  const textoDe = () => [f.texto ? `«${f.texto}»` : juntar(f.asigs.map(a => D.asig(a).nombre)), f.nivel, f.zona ? D.zona(f.zona).nombre : f.ciudad && D.ciudad(f.ciudad).nombre, cuandoTxt()].filter(Boolean).join(' · ');
   function apuntarBusqueda() {
     if (!f.asigs.length && !f.texto) return;
     const c = {}; CLAVES_R.forEach(k => { c[k] = f[k]; });
@@ -239,13 +247,14 @@ window.crearBuscador = op => {
     const igual = o => (o.asigs || []).join() === f.asigs.join() && (o.texto || '') === f.texto && (!o.nivel || o.nivel === f.nivel);
     try { localStorage.setItem(REC, JSON.stringify([{ t: textoDe(), c }, ...recientes().filter(x => !igual(x.c))].slice(0, 3))); } catch (e) {}
   }
-  const recientesHtml = () => { const l = f.asigs.length || f.texto ? [] : recientes(); return l.length ? `<div class="recientes"><p>Recientes<button type="button" data-olvidar>Borrar</button></p>${l.map((x, i) => `<button type="button" data-reciente="${i}">${U.icono('reloj')}<span>${esc(x.t)}</span><small>${profes(cuantos({ ...VACIO, ...x.c }))}</small></button>`).join('')}</div>` : ''; };
+  const recientesHtml = () => { const l = f.asigs.length || f.texto ? [] : recientes(); return l.length ? `<div class="recientes"><p>Recientes<button type="button" data-olvidar>Borrar</button></p>${l.map((x, i) => `<button type="button" data-reciente="${i}">${U.icono('reloj')}<span>${esc(x.t)}</span>${conNumeros() ? `<small>${profes(cuantos({ ...VACIO, ...x.c }))}</small>` : ''}</button>`).join('')}</div>` : ''; };
 
   // ---------- Escribir lo que se busca: sugerencias al momento ----------
   let ops = [], activa = -1;
   // Lo que se entiende de la frase, como cambios en los filtros («mates 3º ESO en Chamberí por menos de 20»)
-  function entender(txt) {
-    const n = IA.interpretar(txt), c = {}, t = [];
+  const entender = txt => cambioDe(IA.interpretar(txt));
+  function cambioDe(n) {
+    const c = {}, t = [];
     const as = [...new Set(n.asig)].filter(a => D.asig(a)).slice(0, MAX_ASIG);
     if (as.length) { c.asigs = as; t.push(as.map(a => D.asig(a).nombre).join(' y ')); }
     if (n.nivel) { c.nivel = n.nivel; t.push(n.nivel); }
@@ -269,7 +278,7 @@ window.crearBuscador = op => {
     const empieza = s => empiezaPor(s, n), l = [], { cambio, t } = entender(q);
     if (t.length > 1) l.push({ ico: U.icono('buscar'), t: t.join(' · '), n: cuantos({ texto: '', ...cambio }), c: cambio });
     // El barrio a medio escribir («mates 3º eso cham») también cuenta
-    const pal = n.split(/\s+/), ult = pal[pal.length - 1], zm = t.length && !cambio.zona && pal.length > 1 && ult.length > 2 && !D.ASIG.some(a => empiezaPor(a.nombre, ult)) && D.zonasDe(f.ciudad).find(z => empiezaPor(z.nombre, ult));
+    const pal = n.split(/\s+/), ult = pal[pal.length - 1], zm = t.length && !cambio.zona && pal.length > 1 && ult.length > 2 && !D.ASIG.some(a => empiezaPor(a.nombre, ult)) && (f.ciudad ? D.zonasDe(f.ciudad) : D.ZONAS).find(z => empiezaPor(z.nombre, ult));
     if (zm) l.unshift({ ico: U.icono('buscar'), t: [...t, D.lugar(zm.id)].join(' · '), n: cuantos({ texto: '', ...cambio, zona: zm.id }), c: { ...cambio, zona: zm.id, ciudad: zm.ciudad } });
     const as = D.ASIG.filter(a => empieza(a.nombre) || (t.length === 1 && cambio.asigs && cambio.asigs.includes(a.id)));
     as.forEach(a => l.push({ ico: `<svg style="color:${esc(a.c)}"${U.iconoAsig(a.id).slice(4)}`, t: a.nombre, n: cuantos({ texto: '', asigs: [a.id] }), c: { asigs: [a.id] } }));
@@ -301,7 +310,7 @@ window.crearBuscador = op => {
   const vistos = new Set((() => { try { return JSON.parse(sessionStorage.getItem('vistos')) || []; } catch (e) { return []; } })());
   // motivo: en «Casi encajan», lo que no cumple. destaca: en qué gana a los demás de la lista
   function tarjeta(p, motivo, destaca) {
-    const z = p.zona ? D.zona(p.zona) : null, fuera = z && z.ciudad !== f.ciudad, ref = U.refKm(f.zona), km = z && !fuera && ref ? U.kmDeTi(ref, p.zona) : '';
+    const z = p.zona ? D.zona(p.zona) : null, fuera = z && f.ciudad && z.ciudad !== f.ciudad, ref = U.refKm(f.zona), km = z && !fuera && ref ? U.kmDeTi(ref, p.zona) : '';
     const donde = !z ? 'Online' : fuera ? `Online, desde ${D.ciudad(z.ciudad).nombre}` : `${D.lugar(p.zona, f.ciudad)}${km ? ' · ' + km : ''} · ${U.modoTxt(p.modo).toLowerCase()}`;
     const enlace = enlaceDe(p), nom = p.nombre.split(' ')[0], fav = U.favs().includes(p.id), pr = D.primera(p), tz = U.husoDe(p);
     const rapido = p.responde && (p.respondeMin != null ? p.respondeMin < 120 : /^(1 h|menos de una hora|una o dos horas)$/.test(p.responde));
@@ -332,12 +341,14 @@ window.crearBuscador = op => {
   // ---------- La búsqueda, en una dirección ----------
   function direccion() {
     // Todo en la dirección: al volver de un perfil o al compartir el enlace, sale igual
-    const qs = new URLSearchParams(); if (f.asigs.length) qs.set('asig', f.asigs.join(',')); if (f.zona) qs.set('zona', f.zona); else qs.set('ciudad', f.ciudad); if (f.modo) qs.set('modo', f.modo);
+    const qs = new URLSearchParams(); if (f.asigs.length) qs.set('asig', f.asigs.join(',')); if (f.zona) qs.set('zona', f.zona); else qs.set('ciudad', f.ciudad || 'todas'); if (f.modo) qs.set('modo', f.modo);
     if (f.nivel) qs.set('nivel', f.nivel); else if (perfil && perfil.nivel) qs.set('nivel', 'todos'); // si ha quitado el curso de su perfil, que no vuelva a salir
     if (f.precio < TOPE) qs.set('precio', f.precio); if (f.orden !== 'cerca') qs.set('orden', f.orden); if (f.dias.length) qs.set('dias', f.dias.join(',')); if (f.horas.length) qs.set('horas', f.horas.join(','));
     if (f.promo) qs.set('promo', '1'); if (f.grupos) qs.set('grupos', '1'); if (f.favs) qs.set('favs', '1'); if (f.texto) qs.set('q', f.texto);
     return 'buscar.html?' + qs;
   }
+  // La misma dirección con otros filtros, sin tocar los puestos (las respuestas de «con tus palabras»)
+  function direccionCon(n) { const a = { ...f }; Object.assign(f, VACIO, { ciudad: '' }, cambioDe(n).cambio); const d = direccion(); Object.assign(f, a); return d; }
 
-  return { f, VACIO, TOPE, DIA, HORA, ORDEN, FL, LUPA, juntar, quieto, esMovil, esc, profes, puesto, desde, lejos, cumple, cumpleTodo, cuantos, pintarCampos, pintarPie, ponerSitio, reanclar, buscar, apuntarBusqueda, semana, proximas, enlaceDe, vistos, tarjeta, direccion, dlg };
+  return { f, VACIO, TOPE, DIA, HORA, ordenTxt, sitio, hayAlgo, FL, LUPA, juntar, quieto, esMovil, esc, profes, puesto, desde, lejos, cumple, cumpleTodo, cuantos, pintarCampos, pintarPie, ponerSitio, reanclar, buscar, apuntarBusqueda, semana, proximas, enlaceDe, vistos, tarjeta, direccion, direccionCon, dlg };
 };

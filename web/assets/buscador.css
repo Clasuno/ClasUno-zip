@@ -92,6 +92,7 @@
 .ops button:hover{background:var(--papel-2)}
 .ops button[aria-pressed="true"]{background:var(--butano-claro);color:var(--butano);font-weight:700}
 .ops button.cero{color:var(--tinta-2)}
+.ops [data-abre]::after{content:"";width:8px;height:8px;margin-right:4px;border:solid var(--tinta-2);border-width:2px 2px 0 0;transform:rotate(45deg)}
 .ops small{font-size:14px;font-weight:500;color:var(--tinta-2);white-space:nowrap}
 .ops button>span small{display:block;font-size:13px}
 .ops h3{padding:14px 12px 4px;font-family:var(--f);font-size:13.5px;font-weight:650;letter-spacing:0;color:var(--tinta-2)}

@@ -67,6 +67,39 @@ main{overflow-x:clip}
 .bus-ir .ico{width:18px;height:18px;stroke-width:2.2}
 .bus-modo{display:block;width:100%;min-height:44px;border:0;border-radius:var(--r-med);background:none;color:var(--tinta);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .bus-modo:hover{color:var(--butano)}
+/* Los profes que encajan, al filtrar: en el sitio del iPhone o, en el móvil, debajo del buscador */
+.vivo{padding:18px;border-radius:var(--r-gran);background:var(--hoja)}
+.vivo[hidden]{display:none}
+.portada-media.con-vivo>:is(.pm-movil,.pm-nota){display:none}
+.portada-media.con-vivo{align-self:start}
+.vivo-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.vivo-cab h2{font-size:20px;letter-spacing:-.02em}
+.vivo-cab button{min-height:44px;font-size:15px}
+.vivo-ej{margin:0 0 8px;font-size:14.5px;color:var(--tinta-2)}
+.vivo ul{list-style:none;margin:0;padding:0}
+.vivo li+li{border-top:1px solid var(--linea)}
+.vv{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:14px;align-items:center;margin:0 -8px;padding:12px 8px;border-radius:var(--r-med);color:var(--tinta);text-decoration:none}
+.vv:hover{background:var(--papel-2)}
+.vv .cara{width:60px;height:60px;border-radius:var(--r-med);font-size:21px}
+.vv-t{display:grid;gap:2px;min-width:0;font-size:14.5px;line-height:1.35;color:var(--tinta-2)}
+.vv-t>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vv-t b{font-size:17px;font-weight:700;color:var(--tinta)}
+.vv-t i{color:#E0A100;font-style:normal}
+.vv-t .vv-h{font-weight:600;color:var(--butano)}
+.vv strong{font-size:21px;font-weight:700;letter-spacing:-.02em;text-align:right;line-height:1.1}
+.vv small{display:block;margin-top:3px;font-size:13px;font-weight:450;letter-spacing:0;color:var(--tinta-2)}
+.vv.entra{animation:vvEntra .4s var(--sal) both}
+@keyframes vvEntra{from{opacity:0;transform:translateY(8px)}}
+.bloque-verde .vivo .vivo-mas{width:100%;justify-content:center;margin-top:10px;background:var(--papel-2);color:var(--tinta)}
+.bloque-verde .vivo .vivo-mas:hover{background:var(--linea)}
+@media (max-width:960px){.portada-txt .vivo{margin-top:10px}.portada-media.con-vivo{display:none}}
+@media (prefers-reduced-motion:reduce){.vv.entra{animation:none}}
+/* Precios que se mueven */
+.mueve{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:6px 28px;align-items:center}
+.mueve output{font-weight:750;color:var(--butano);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pp-datos .mueve{grid-template-columns:1fr;margin-bottom:18px}
+.pp-tu{margin:0;font-size:19px;font-weight:650;letter-spacing:-.01em}
+@media (max-width:640px){.mueve{grid-template-columns:1fr}}
 .lista{display:grid;gap:12px;align-content:start}
 #matches .pf{background:var(--hoja)}
 #matches>p,#matches>p :is(a,button){color:var(--bloque-t)}
@@ -844,11 +877,11 @@ main .entradilla b{color:var(--tinta);font-weight:600}
             <div class="barra-busca dos" id="campos">
               <button class="campo" type="button" data-panel="que" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span><small>Asignatura</small><b>Todas</b></span><i class="fl" aria-hidden="true"></i></button>
               <button class="campo" type="button" data-panel="curso" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5 2.5 9.5 12 14l9.5-4.5z"/><path d="M6.5 11.6V16c1.6 1.4 3.4 2 5.5 2s3.9-.6 5.5-2v-4.4"/></svg><span><small>Curso</small><b>Todos</b></span><i class="fl" aria-hidden="true"></i></button>
-              <button class="campo" type="button" data-panel="donde" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span><small>Dónde</small><b>Madrid</b></span><i class="fl" aria-hidden="true"></i></button>
+              <button class="campo" type="button" data-panel="donde" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span><small>Dónde</small><b>Toda España</b></span><i class="fl" aria-hidden="true"></i></button>
               <button class="campo" type="button" data-panel="cuando" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span><small>Cuándo</small><b>Cualquier día</b></span><i class="fl" aria-hidden="true"></i></button>
               <button class="campo-x" type="button" data-limpia="que" aria-label="Quitar la asignatura" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
               <button class="campo-x" type="button" data-limpia="curso" aria-label="Quitar el curso" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-              <button class="campo-x" type="button" data-limpia="donde" aria-label="Quitar el barrio" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+              <button class="campo-x" type="button" data-limpia="donde" aria-label="Quitar el sitio" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
               <button class="campo-x" type="button" data-limpia="cuando" aria-label="Quitar los días y horas" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             </div>
             <a class="boton bus-ir" id="irBuscar" href="buscar.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span aria-live="polite">Buscar profe</span></a>
@@ -887,6 +920,8 @@ main .entradilla b{color:var(--tinta);font-weight:600}
         </ul>
       </div>
       <div class="portada-media">
+        <!-- Al filtrar, aquí salen los profes que encajan, en vez del iPhone (en el móvil, justo debajo del buscador) -->
+        <div class="vivo caja-clara" id="vivo" aria-live="polite" hidden></div>
         <div class="pm-movil"><div class="iphone ip-llega" data-pasa="4800" role="img" aria-label="Ejemplo de la app de ClasUno en un iPhone: buscar profe en el mapa del barrio, ver su ficha con precio y huecos, la próxima clase en el inicio, el resumen de la clase en el chat y los deberes corregidos con una pista"><div class="ip-pantalla"><div class="ip-estado"><b>9:41</b><span><svg viewBox="0 0 18 12"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.7 9.1a3.3 3.3 0 0 1 4.6 0zM3.6 7a6.3 6.3 0 0 1 8.8 0l1.4-1.4a8.3 8.3 0 0 0-11.6 0zM.8 4.2a10.3 10.3 0 0 1 14.4 0L16 3.4a11.5 11.5 0 0 0-16 0z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="18" height="8" rx="1.8"/><path d="M25 4.2v3.6c.8-.3 1.3-1 1.3-1.8s-.5-1.5-1.3-1.8z" opacity=".5"/></svg></span></div><i class="ip-isla"></i>
           <div class="ip-vista ip-buscar activa" data-pestana="1" data-dura="6000">
             <div class="ip-barrio"><i class="ip-ciudad barrio3d"></i><svg viewBox="0 0 300 560"><path class="zona" d="M262.6 292.6L265.6 283.5L267.5 274.3L268.3 265.1L268.2 256L267.2 247.1L265.2 238.4L262.3 229.9L258.7 221.8L254.2 214L249 206.7L243.2 199.8L236.8 193.3L229.8 187.4L222.3 182L214.4 177.1L206.1 172.8L197.4 169L188.4 165.9L179.2 163.3L169.9 161.3L160.3 159.9L150.7 159.1L141 158.9L131.4 159.4L121.8 160.4L112.3 162L102.9 164.2L93.7 167.1L84.8 170.5L76.2 174.5L67.9 179L60.1 184.1L52.7 189.7L45.8 195.9L39.4 202.5L33.7 209.6L28.7 217.1L24.4 225L20.9 233.3L18.2 241.8L16.4 250.6L15.5 259.7L15.6 268.8L16.7 278L18.8 287.1L22 296.2L26.2 305.1L31.4 313.7L37.7 321.9L45 329.7L53.2 337L62.4 343.6L72.3 349.5L83 354.6L94.3 358.8L106.1 362.1L118.3 364.4L130.8 365.7L143.4 366L155.9 365.3L168.4 363.6L180.5 360.9L192.2 357.2L203.3 352.6L213.8 347.2L223.6 341L232.5 334.2L240.5 326.7L247.6 318.7L253.6 310.3L258.7 301.6z"/><path class="zona onda" d="M262.6 292.6L265.6 283.5L267.5 274.3L268.3 265.1L268.2 256L267.2 247.1L265.2 238.4L262.3 229.9L258.7 221.8L254.2 214L249 206.7L243.2 199.8L236.8 193.3L229.8 187.4L222.3 182L214.4 177.1L206.1 172.8L197.4 169L188.4 165.9L179.2 163.3L169.9 161.3L160.3 159.9L150.7 159.1L141 158.9L131.4 159.4L121.8 160.4L112.3 162L102.9 164.2L93.7 167.1L84.8 170.5L76.2 174.5L67.9 179L60.1 184.1L52.7 189.7L45.8 195.9L39.4 202.5L33.7 209.6L28.7 217.1L24.4 225L20.9 233.3L18.2 241.8L16.4 250.6L15.5 259.7L15.6 268.8L16.7 278L18.8 287.1L22 296.2L26.2 305.1L31.4 313.7L37.7 321.9L45 329.7L53.2 337L62.4 343.6L72.3 349.5L83 354.6L94.3 358.8L106.1 362.1L118.3 364.4L130.8 365.7L143.4 366L155.9 365.3L168.4 363.6L180.5 360.9L192.2 357.2L203.3 352.6L213.8 347.2L223.6 341L232.5 334.2L240.5 326.7L247.6 318.7L253.6 310.3L258.7 301.6z"/><circle class="aqui" cx="142" cy="249" r="6.5"/></svg>
@@ -1137,7 +1172,7 @@ main .entradilla b{color:var(--tinta);font-weight:600}
         <li><strong class="con-signo">−50 %</strong><b>En grupo de 4</b></li>
       </ul>
       <div class="hoja ejemplo-precio aparece">
-        <h3 class="ep-t">Lo que pagas por hora con un profe de 18&#8239;€</h3>
+        <div class="mueve"><h3 class="ep-t">Lo que pagas por hora con un profe de <output id="epPrecio" for="epRango">18&#8239;€</output></h3><input type="range" class="rango" id="epRango" min="10" max="40" value="18" aria-label="Precio del profe por hora"></div>
         <div class="ep-filas" id="epFilas"></div>
         <p class="ep-pie"><a href="grupos.html">Ver grupos</a></p>
       </div>
@@ -1173,12 +1208,13 @@ main .entradilla b{color:var(--tinta);font-weight:600}
           <p class="suave pp-duda">¿Dudas? Escríbenos a <a href="mailto:gestion@clasuno.com">gestion@clasuno.com</a></p></div>
         <div class="pp-datos caja-clara">
           <p class="pp-fund" id="ppFundador"><strong>5&#8239;%</strong><span><b>Profe fundador</b><span id="ppFundadorTxt">Si estás publicado el día que abrimos.</span></span></p>
+          <div class="mueve"><p class="pp-tu">Si cobras <output id="ppPrecio" for="ppRango">18&#8239;€</output> la hora</p><input type="range" class="rango" id="ppRango" min="10" max="40" value="18" aria-label="Tu precio por hora"></div>
           <table class="pp-cobro">
-            <caption id="ppCaption">De 18&#8239;€ te llegan, con cada familia:</caption>
+            <caption id="ppCaption">Te llegan, con cada familia:</caption>
             <tbody>
-              <tr><th scope="row">Clases 1 a 5</th><td class="pp-barra"><i style="--n:.85"></i></td><td><b>15,30&#8239;€</b></td></tr>
-              <tr><th scope="row">6 a 20</th><td class="pp-barra"><i style="--n:.9"></i></td><td><b>16,20&#8239;€</b></td></tr>
-              <tr><th scope="row">Desde la 21</th><td class="pp-barra"><i style="--n:.95"></i></td><td><b>17,10&#8239;€</b></td></tr>
+              <tr><th scope="row">Clases 1 a 5</th><td class="pp-barra"><i style="--n:.85"></i></td><td><b data-pct="15">15,30&#8239;€</b></td></tr>
+              <tr><th scope="row">6 a 20</th><td class="pp-barra"><i style="--n:.9"></i></td><td><b data-pct="10">16,20&#8239;€</b></td></tr>
+              <tr><th scope="row">Desde la 21</th><td class="pp-barra"><i style="--n:.95"></i></td><td><b data-pct="5">17,10&#8239;€</b></td></tr>
             </tbody>
           </table>
         </div>
@@ -1296,15 +1332,31 @@ D.listo.then(() => {
   function verProfes() { if (window.medir) medir('clic_buscar', 'buscador de la portada'); location.href = B.direccion(); }
   function pintarBuscador() {
     B.pintarCampos(); B.pintarPie();
-    // Con algo elegido, el botón dice cuántos hay
-    const n = B.cuantos({}), algo = Object.keys(B.VACIO).some(B.puesto);
+    // Al empezar no hay nada puesto ni se dice cuántos hay; con algo elegido, sí
+    const n = B.cuantos({}), algo = B.hayAlgo();
     $('#irBuscar span').textContent = algo && n ? 'Ver ' + B.profes(n) : 'Buscar profe'; $('#irBuscar').href = B.direccion();
+    pintarVivo();
   }
-  const z0 = U.miZona(); if (z0 && D.zona(z0).ciudad === B.f.ciudad) B.f.zona = z0; // su barrio (el de su cuenta o el último que eligió), ya puesto
+  // Los que mejor encajan, sin salir de la portada: cinco en el ordenador y tres en el móvil
+  const vivo = $('#vivo'), media = vivo.parentElement, estrecha = matchMedia('(max-width:960px)');
+  const colocarVivo = () => estrecha.matches ? $('.portada .buscador').after(vivo) : media.prepend(vivo);
+  estrecha.addEventListener('change', () => { colocarVivo(); pintarVivo(); }); colocarVivo();
+  function pintarVivo() {
+    const tope = estrecha.matches ? 3 : 5, si = B.hayAlgo() && !$('#fBus').hidden; vivo.hidden = !si; media.classList.toggle('con-vivo', si); if (!si) { vivo.innerHTML = ''; return; }
+    const de = B.desde(), lejos = p => !de ? 0 : p.zona ? D.distancia(de, p.zona) : 60, l = D.PROFES.filter(B.cumple).sort((a, b) => lejos(a) - lejos(b) || b.nota - a.nota);
+    const antes = new Set([...vivo.querySelectorAll('[data-id]')].map(x => x.dataset.id));
+    const fila = p => { const h = B.proximas(p)[0], z = p.zona && D.zona(p.zona);
+      return `<li><a class="vv${antes.has(p.id) ? '' : ' entra'}" href="${B.enlaceDe(p)}" data-id="${p.id}">${U.cara(p)}<span class="vv-t"><b>${p.nombre}</b><span>${p.nota && p.nResenas ? `<i aria-hidden="true">★</i> ${U.coma(p.nota)} · ` : ''}${z ? U.esc(z.nombre) : 'Online'}</span><span class="${h ? 'vv-h' : ''}">${h ? `Libre ${h.d.nombre} ${h.d.num}, ${h.h.h}:00` : 'Sin huecos ahora'}</span></span><strong>${p.precio} €<small>la hora</small></strong></a></li>`; };
+    vivo.innerHTML = `<div class="vivo-cab"><h2>${l.length ? 'Encajan contigo' : 'Nadie así, todavía'}</h2><button type="button" class="enlace-btn" data-quitar-todo>Quitar todo</button></div>`
+      + (l.length && D.ejemplo ? `<p class="vivo-ej">Son profes de ejemplo. Los de verdad, antes del ${U.esc(LANZA.fechaCorta)}.</p>` : '')
+      + (l.length ? `<ul>${l.slice(0, tope).map(fila).join('')}</ul>` + (l.length > tope ? `<a class="boton sec vivo-mas" href="${B.direccion()}">Ver ${l.length - tope} más</a>` : '')
+        : `<p class="suave">Quita algún filtro o te escribimos cuando haya.</p><button class="boton sec vivo-mas" type="button" data-apuntarme data-asig="${B.f.asigs[0] || ''}" data-zona="${B.f.zona}" data-origen="portada · sin resultados">Avisadme cuando haya</button>`);
+  }
+  vivo.addEventListener('click', e => { if (e.target.closest('[data-quitar-todo]')) $('#campos .campo').focus({ preventScroll: true }); });
   pintarBuscador();
   $('#irBuscar').addEventListener('click', () => { if (window.medir) medir('clic_buscar', 'buscador de la portada'); });
   // Por asignatura o con tus palabras (lo interpreta el asistente)
-  const modo = ia => { $('#fBus').hidden = ia; $('#fIA').hidden = !ia; $('#busModo').textContent = ia ? 'Elegir asignatura, curso y barrio' : 'O cuéntalo con tus palabras'; $('#busModo').setAttribute('aria-expanded', ia); };
+  const modo = ia => { $('#fBus').hidden = ia; $('#fIA').hidden = !ia; $('#busModo').textContent = ia ? 'Elegir asignatura, curso y barrio' : 'O cuéntalo con tus palabras'; $('#busModo').setAttribute('aria-expanded', ia); pintarVivo(); };
   $('#busModo').onclick = () => { const ia = $('#fIA').hidden; modo(ia); if (ia) ta.focus(); };
 
   /* ---------- Con tus palabras: el asistente ---------- */
@@ -1353,10 +1405,11 @@ D.listo.then(() => {
   function pregunta(n) {
     if (!n.asig.length) return { t: '¿De qué asignatura?', op: ['mat', 'ing', 'fyq', 'len', 'bio', 'his'].filter(id => D.asig(id)).map(id => ({ t: D.asig(id).nombre, f: x => { x.asig = [id]; } })) };
     if (!n.nivel) return { t: '¿En qué curso está?', op: ['Primaria', 'ESO', 'Bachillerato', 'FP', 'Universidad', 'Adultos'].map(v => ({ t: v, f: x => { x.nivel = v; x.curso = ''; } })) };
-    if (!n.zona && n.modo !== 'online') {
-      const s = U.sesion(), cerca = ['chamberi', 'salamanca', 'retiro', 'chamartin', 'moncloa'].filter(id => D.zona(id));
-      const z = s && s.zona && D.zona(s.zona) ? [s.zona, ...cerca.filter(x => x !== s.zona)].slice(0, 4) : cerca.slice(0, 4);
-      return { t: '¿Por qué zona? Así te enseño los de cerca.', op: [...z.map(id => ({ t: D.zona(id).nombre, f: x => { x.zona = id; } })), { t: 'Online me vale', f: x => { x.modo = 'online'; } }] };
+    if (!n.zona && n.modo !== 'online' && !n.daIgual) {
+      const z = U.miZona(); // la de su cuenta o la última que eligió
+      return { t: '¿Por qué zona? Así te enseño los de cerca.', op: [...(z ? [{ t: D.lugar(z), f: x => { x.zona = z; } }] : []),
+        { t: 'Usar mi ubicación', f: async x => { const u = await U.usarUbicacion(); if (u.zona) x.zona = u.zona; else { x.modo = 'online'; U.tostada('Aún no tenemos zonas cerca de ti: te enseñamos los profes online'); } } },
+        { t: 'Online me vale', f: x => { x.modo = 'online'; } }, { t: 'Me da igual', f: x => { x.daIgual = true; } }] };
     }
     return null;
   }
@@ -1370,7 +1423,7 @@ D.listo.then(() => {
         ${p ? `<div class="as-preg"><p>${p.t}</p><div class="as-op">${p.op.map((o, i) => `<button type="button" data-op="${i}">${U.esc(o.t)}</button>`).join('')}</div></div>` : ''}
         <button class="enlace-btn as-cambiar" type="button" id="corregir">Cambiar lo que he escrito</button>`}
       </div>`;
-    $('#asConv').querySelectorAll('[data-op]').forEach(b => b.onclick = () => { p.op[+b.dataset.op].f(N); recomendar(false); });
+    $('#asConv').querySelectorAll('[data-op]').forEach(b => b.onclick = async () => { b.disabled = true; try { await p.op[+b.dataset.op].f(N); recomendar(false); } catch (x) { U.tostada(x.message); b.disabled = false; } });
     $('#asConv').querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => { quitar(N, b.dataset.quitar); recomendar(false); });
     const c = $('#corregir'); if (c) c.onclick = () => { ta.focus(); ta.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   }
@@ -1415,7 +1468,7 @@ D.listo.then(() => {
       if (n.zona) { mapaRes.zona(n.zona, true); mapaRes.zoom(n.zona); }
     }
     // Las mismas tarjetas que en buscar.html, con el porqué de cada uno arriba
-    $('#matches').innerHTML = recs.map(r => B.tarjeta(r.p, r.por.filter(x => x[0] !== '★').join(' · ')) ).join('') + `<p class="suave" style="font-size:14px">${LANZA.puedeReservar() ? '' : `${U.sesion() ? `Con tu cuenta, reservas desde el ${U.esc(LANZA.anticipadoCorto)}.` : `Con cuenta (gratis), reservas desde el ${U.esc(LANZA.anticipadoCorto)}. <a href="entrar.html?alta=familia">Crear cuenta</a> ·`} <button type="button" class="enlace-lz" data-apuntarme data-origen="portada · asistente">Avísame</button> · `}<a href="buscar.html${n.asig[0] || n.zona ? '?' + new URLSearchParams(Object.assign({}, n.asig[0] ? { asig: n.asig[0] } : {}, n.zona ? { zona: n.zona } : {})) : ''}">Ver todos los que encajan en el mapa</a></p>`;
+    $('#matches').innerHTML = recs.map(r => B.tarjeta(r.p, r.por.filter(x => x[0] !== '★').join(' · ')) ).join('') + `<p class="suave" style="font-size:14px">${LANZA.puedeReservar() ? '' : `${U.sesion() ? `Con tu cuenta, reservas desde el ${U.esc(LANZA.anticipadoCorto)}.` : `Con cuenta (gratis), reservas desde el ${U.esc(LANZA.anticipadoCorto)}. <a href="entrar.html?alta=familia">Crear cuenta</a> ·`} <button type="button" class="enlace-lz" data-apuntarme data-origen="portada · asistente">Avísame</button> · `}<a href="${B.direccionCon(n)}">Ver todos los que encajan en el mapa</a></p>`;
     await espera(animar ? 50 : 10);
     document.querySelectorAll('#matches .pf').forEach((m, i) => { m.classList.add('entra'); m.style.setProperty('--d', i * 80 + 'ms'); });
   }
@@ -1672,7 +1725,7 @@ if (window.LANZA && !LANZA.abierto()) {
   id('cierreProfe').textContent = `Publicado el ${LANZA.fechaCorta}: 5\u202F% de comisión hasta el 30 de junio de 2027.`;
   id('ppFundadorTxt').textContent = `En todas las clases hasta el 30 de junio de 2027, si estás publicado el ${LANZA.fechaCorta}.`;
   // El fundador va encima de la tabla; la tabla es lo de después (o si no eres fundador)
-  id('ppCaption').textContent = 'Después, de 18\u202F€ te llegan, con cada familia:';
+  id('ppCaption').textContent = 'Después te llegan, con cada familia:';
 } else document.getElementById('ppFundador')?.remove();
 // Con sesión, el cierre y los botones de alta no hablan como a un visitante
 {
@@ -1690,8 +1743,15 @@ if (window.LANZA && !LANZA.abierto()) {
 if (window.SUPA && SUPA.usuario && SUPA.usuario()) document.getElementById('planCuenta').innerHTML = 'Tu plan, con exámenes y clases, está en <a href="panel.html#plan">Mi panel → Plan de estudio</a>.';
 // Precios: ejemplo con un profe de 18 €/h
 // Con céntimos, como la escalera de grupos.html: 70 %, 58 % y 50 % del precio por alumno
-document.getElementById('epFilas').innerHTML = [['Individual', 1], ['Grupo de 2', .7], ['Grupo de 3', .58], ['Grupo de 4', .5]]
-  .map(([t, f]) => `<div style="--n:${f}"><b>${(18 * f).toLocaleString('es-ES', { minimumFractionDigits: 18 * f % 1 ? 2 : 0, maximumFractionDigits: 2 })} €</b><i aria-hidden="true"></i><span>${t}</span></div>`).join('');
+// Empieza en 18 €/h y se mueve con el dedo, igual que lo que le llega al profe (comisión: D.TRAMOS)
+{
+  const id = x => document.getElementById(x), eur = n => n.toLocaleString('es-ES', { minimumFractionDigits: Math.round(n * 100) % 100 ? 2 : 0, maximumFractionDigits: 2 }) + '\u202F€';
+  id('epFilas').innerHTML = [['Individual', 1], ['Grupo de 2', .7], ['Grupo de 3', .58], ['Grupo de 4', .5]]
+    .map(([t, f]) => `<div style="--n:${f}"><b data-f="${f}">${eur(18 * f)}</b><i aria-hidden="true"></i><span>${t}</span></div>`).join('');
+  const mover = (rango, salida, pinta) => { const r = id(rango); const ya = () => { r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%'); r.setAttribute('aria-valuetext', r.value + ' euros'); id(salida).textContent = r.value + '\u202F€'; pinta(+r.value); }; r.addEventListener('input', ya); ya(); };
+  mover('epRango', 'epPrecio', p => document.querySelectorAll('#epFilas [data-f]').forEach(b => { b.textContent = eur(p * b.dataset.f); }));
+  mover('ppRango', 'ppPrecio', p => document.querySelectorAll('.pp-cobro [data-pct]').forEach(b => { b.textContent = eur(p * (100 - b.dataset.pct) / 100); }));
+}
 </script>
 <script>
 /* Brillo suave que sigue al ratón en las tarjetas de los pasos y de Precios (solo con ratón) */

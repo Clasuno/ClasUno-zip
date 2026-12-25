@@ -236,14 +236,14 @@ html:has(dialog.vista[open]:not(:modal)){overflow:auto}
 D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s);
   // La barra, los paneles, los filtros y la tarjeta: assets/buscador.js (los mismos que en la portada)
-  const { f, VACIO, TOPE, DIA, HORA, ORDEN, FL, LUPA, juntar, quieto, esMovil, esc, profes, puesto, desde, cumple, cumpleTodo, cuantos, pintarCampos, pintarPie, ponerSitio, reanclar, buscar, apuntarBusqueda, semana, proximas, lejos, enlaceDe, vistos, tarjeta, direccion, dlg }
+  const { f, VACIO, TOPE, DIA, HORA, ordenTxt, sitio, FL, LUPA, juntar, quieto, esMovil, esc, profes, puesto, desde, cumple, cumpleTodo, cuantos, pintarCampos, pintarPie, ponerSitio, reanclar, buscar, apuntarBusqueda, semana, proximas, lejos, enlaceDe, vistos, tarjeta, direccion, dlg }
     = crearBuscador({ pintar: m => pintar(m), profe: id => abrirVista(id), ahora: () => ahora, casis: () => casis });
   let precioAntes = null;
   function pintarBotones() {
-    const c = D.ciudad(f.ciudad).nombre, nFavs = U.favs().filter(id => D.profe(id)).length;
+    const c = sitio(), nFavs = U.favs().filter(id => D.profe(id)).length;
     const que = f.texto ? `«${f.texto}»` : f.asigs.length ? D.asig(f.asigs[0]).nombre + (f.asigs.length > 1 ? ` +${f.asigs.length - 1}` : '') : '';
     pintarCampos();
-    $('#ordenTxt').textContent = ORDEN[f.orden];
+    $('#ordenTxt').textContent = ordenTxt(f.orden);
     // Los de sí o no se ponen y se quitan con un toque; en gris, los que dejarían la lista vacía
     const toque = (k, t, si, cambio) => { const n = si ? 1 : cuantos(cambio); return `<button type="button" class="past${si ? ' puesto' : n ? '' : ' cero'}" data-toque="${k}" aria-pressed="${si}">${t}${si || !n ? '' : `<small>${n}</small>`}</button>`; };
     const act = document.activeElement, foco = act && act.closest && act.closest('#pasts') ? (act.dataset.panel ? `[data-panel="${act.dataset.panel}"]` : act.dataset.toque ? `[data-toque="${act.dataset.toque}"]` : '') : '', izq = $('#pasts').scrollLeft;
@@ -375,18 +375,18 @@ D.listo.then(() => {
   let anchoMovil = esMovil(); addEventListener('resize', () => { if (anchoMovil !== esMovil()) { anchoMovil = esMovil(); cerrarVista(); } });
   // Título: cuántos, de qué y dónde
   function ponerTitulo(n) {
-    const c = D.ciudad(f.ciudad).nombre, de = f.asigs.length ? ' de ' + juntar(f.asigs.map(a => D.asig(a).nombre)) : '';
-    $('#titulo').innerHTML = `<span class="num-res">${n}</span> ${esc((n === 1 ? 'profe' : 'profes') + de + (f.ids ? ' en esta zona del mapa' : f.modo === 'online' ? ' online' : f.zona ? ' cerca de ' + D.lugar(f.zona) : f.modo === 'presencial' ? ' en persona en ' + c : ' en ' + c + ' y online'))}`;
+    const c = f.ciudad ? D.ciudad(f.ciudad).nombre : 'toda España', de = f.asigs.length ? ' de ' + juntar(f.asigs.map(a => D.asig(a).nombre)) : '';
+    $('#titulo').innerHTML = `<span class="num-res">${n}</span> ${esc((n === 1 ? 'profe' : 'profes') + de + (f.ids ? ' en esta zona del mapa' : f.modo === 'online' ? ' online' : f.zona ? ' cerca de ' + D.lugar(f.zona) : f.modo === 'presencial' ? ' en persona en ' + c : ' en ' + c + (f.ciudad ? ' y online' : '')))}`;
   }
 
   // Buscadores (Google…): título, descripción y enlace canónico según la asignatura y el sitio. Sin resultados, que no lo indexen.
   const ciudadEnUrl = !!U.param('ciudad'), metaDesc = document.querySelector('meta[name="description"]'), canon = document.querySelector('link[rel="canonical"]');
   let robots = document.querySelector('meta[name="robots"]');
   function seo(n) {
-    const a = f.asigs.length ? juntar(f.asigs.map(x => D.asig(x).nombre)) : '', lugar = f.zona ? D.lugar(f.zona) : (D.ciudad(f.ciudad) || {}).nombre || 'tu ciudad';
+    const a = f.asigs.length ? juntar(f.asigs.map(x => D.asig(x).nombre)) : '', lugar = f.zona ? D.lugar(f.zona) : (D.ciudad(f.ciudad) || {}).nombre || 'toda España';
     document.title = (a ? `Profes de ${a} en ${lugar}` : `Profes particulares en ${lugar}`) + ' · ClasUno';
     metaDesc.content = `${a ? 'Clases particulares de ' + a : 'Clases particulares'} en ${lugar} y online: profes revisados por ClasUno, con su precio, sus horarios y las opiniones de otras familias. Primaria, ESO, Bachillerato y universidad.`;
-    const qs = new URLSearchParams(); if ((f.asigs[0] || '')) qs.set('asig', (f.asigs[0] || '')); if (f.zona) qs.set('zona', f.zona); else if ((f.asigs[0] || '') || ciudadEnUrl) qs.set('ciudad', f.ciudad);
+    const qs = new URLSearchParams(); if ((f.asigs[0] || '')) qs.set('asig', (f.asigs[0] || '')); if (f.zona) qs.set('zona', f.zona); else if (f.ciudad && ((f.asigs[0] || '') || ciudadEnUrl)) qs.set('ciudad', f.ciudad);
     canon.href = WEB_PUBLICA + 'buscar.html' + (qs.toString() ? '?' + qs : '');
     if (!robots) { robots = document.createElement('meta'); robots.name = 'robots'; document.head.append(robots); }
     robots.content = n ? 'index,follow' : 'noindex,follow';
@@ -396,7 +396,7 @@ D.listo.then(() => {
   function medirBusqueda(n) {
     clearTimeout(tMedir);
     tMedir = setTimeout(() => {
-      const d = [f.asigs.join('+') || '-', f.zona || f.ciudad, f.nivel || '-', f.modo || '-'].join('|') + (f.texto ? '|texto' : '');
+      const d = [f.asigs.join('+') || '-', f.zona || f.ciudad || 'todas', f.nivel || '-', f.modo || '-'].join('|') + (f.texto ? '|texto' : '');
       const k = d + (n ? '' : '|0');
       apuntarBusqueda(); if (k === ultimaMedida || !window.medir) return; ultimaMedida = k;
       medir('busqueda', d); if (!n) medir('sin_resultados', d);
@@ -441,7 +441,7 @@ D.listo.then(() => {
   }
 
   function pintar(moverMapa) {
-    const res = ahora = D.PROFES.filter(cumple), r = desde(), d = p => p.zona ? D.distancia(r, p.zona) : 60;
+    const res = ahora = D.PROFES.filter(cumple), r = desde(), d = p => !r ? 0 : p.zona ? D.distancia(r, p.zona) : 60; // sin sitio, por nota
     res.sort(({
       cerca: (a, b) => d(a) - d(b) || b.nota - a.nota, // los de solo online, como si estuvieran a ~4,5 km
       nota: (a, b) => b.nota - a.nota || b.clases - a.clases, precio: (a, b) => a.precio - b.precio, clases: (a, b) => b.clases - a.clases })[f.orden]);
