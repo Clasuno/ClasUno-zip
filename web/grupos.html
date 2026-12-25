@@ -136,9 +136,8 @@ main{overflow-x:clip}
 @keyframes leido{to{color:#53BDEB}}
 
 /* ---------- Crear un grupo ---------- */
-.proponer{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,4vw,56px);align-items:start}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.pasos-crear{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:0;counter-reset:paso}
+.pasos-crear{list-style:none;padding:0;margin:28px 0 6px;display:grid;gap:0;counter-reset:paso}
 .pasos-crear li{position:relative;display:grid;grid-template-columns:30px 1fr;column-gap:14px;align-items:start;counter-increment:paso;padding-bottom:22px}
 .pasos-crear li::before{content:counter(paso);grid-row:span 2;width:30px;height:30px;margin-top:4px;border-radius:var(--r-xs);background:var(--tinta);color:var(--papel);display:grid;place-items:center;font-size:16px;font-weight:700;position:relative;z-index:1}
 :root:not([data-theme="dark"]) .pasos-crear li::before{color:#fff}
@@ -146,7 +145,17 @@ main{overflow-x:clip}
 .pasos-crear li:not(:last-child)::after{content:"";position:absolute;left:14.5px;top:40px;bottom:2px;width:1px;background:var(--linea-2);transform-origin:top;transform:scaleY(0);transition:transform 1s .5s var(--sal)}
 .pasos-crear.visto li::after,.pasos-crear li.visto::after{transform:scaleY(1)}
 .pasos-crear span{color:var(--tinta-2);font-size:15px}
-.form-crear{padding:clamp(20px,2.6vw,28px);border-radius:var(--r-gran)}
+/* Crear un grupo: el botón está arriba y junto a la lista; el formulario, en una ventana */
+.cab-crear{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-top:16px;font-size:16px;color:var(--tinta-2)}
+.tab-acc{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.dlg-crear{max-width:min(600px,calc(100vw - 32px))}
+.dlg-crear h2{font-size:var(--t-seccion);padding-right:48px;outline:0}
+.dlg-crear h2+p{margin:6px 0 20px}
+.error-crear{margin:0 0 10px;font-size:15px;font-weight:600;color:var(--tomate)}
+.dlg-crear .campo:last-child{grid-column:1/-1}
+/* El botón, siempre a la vista aunque el formulario no quepa entero */
+.dlg-crear .pie-crear{position:sticky;bottom:0;z-index:2;margin:0 -28px -28px;padding:14px 28px 22px;background:var(--hoja)}
+.dlg-crear .calc-crear{margin-top:14px}
 .visibilidad{border:0;padding:0;margin:18px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .visibilidad legend{font-size:14px;font-weight:600;margin-bottom:8px;padding:0}
 .calc-crear{margin-top:16px;font-size:14.5px;color:var(--tinta-2);padding:12px 14px;border-radius:var(--r-med);background:var(--papel-2);border:1px solid transparent}
@@ -161,8 +170,11 @@ main{overflow-x:clip}
 .enlace-inv{display:flex;gap:8px;margin-top:14px}
 .enlace-inv input{flex:1;min-width:0;font-size:13.5px}
 /* Diálogos: el visto se dibuja */
-@media (max-width:900px){.cab-grupos,.proponer,.invita{grid-template-columns:1fr}.escalera-cab{height:300px}}
-@media (max-width:520px){.form-grid,.visibilidad{grid-template-columns:1fr}.tablon{grid-template-columns:1fr}}
+@media (max-width:900px){.cab-grupos,.invita{grid-template-columns:1fr}.escalera-cab{height:300px}}
+@media (min-width:861px){.pasos-crear{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}.pasos-crear li:not(:last-child)::after{display:none}}
+@media (max-width:640px){.sec-tablon{scroll-margin-top:20px}.dlg-crear .pie-crear{margin:0 -20px -22px;padding:12px 20px 18px}.dlg-crear .form-grid{gap:12px 10px}.tab-acc .boton{min-height:46px}}
+@media (max-width:359px){.dlg-crear .form-grid{grid-template-columns:1fr}}
+@media (max-width:520px){.visibilidad{grid-template-columns:1fr}.tablon{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.escalera-cab .esc,.grupo.entra,.grupo.entra .escalon,.sin-profe{animation:none}.pasos-crear li::after{transform:none}.ok-dibujo circle,.ok-dibujo path{stroke-dashoffset:0;animation:none}.invita .wa-burbuja{animation:none}}
 .baja{margin-top:14px}
 .ok-dibujo{width:60px;height:60px;margin-bottom:14px}
@@ -219,7 +231,7 @@ main{overflow-x:clip}
             </div>
             <button class="boton bus-ir" type="button" id="irGrupos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span aria-live="polite">Buscar grupo</span></button>
       </div></div>
-      <p class="cab-lineas">¿No está el tuyo? <a href="#crear">Crea un grupo gratis</a></p>
+      <p class="cab-crear"><span>¿No está el tuyo?</span><button class="boton sec" type="button" data-crear aria-haspopup="dialog">+ Crear un grupo</button></p>
     </div>
     <div class="hoja caja-clara escalera-cab" aria-label="Con un profe de 20 € la hora: 20 € solo, 14 € con dos, 11,60 € con tres y 10 € con cuatro alumnos" role="img">
         <div class="esc" style="--h:100;--n:0"><b>20 €</b><span><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4.4"/><path d="M3.6 21c0-4.7 3.6-7.4 8.4-7.4s8.4 2.7 8.4 7.4z"/></svg></span></div>
@@ -231,7 +243,7 @@ main{overflow-x:clip}
   <section class="envoltura sec-tablon" id="abiertos">
     <div class="cab-tablon">
       <div><h2 id="tabTit">Grupos abiertos</h2><p class="suave" id="tabSub">Únete al que te encaje: el precio baja también para los que ya están.</p></div>
-      <button type="button" class="enlace-btn" data-quitar-todo id="tabQuitar" hidden>Quitar todo</button>
+      <div class="tab-acc"><button type="button" class="enlace-btn" data-quitar-todo id="tabQuitar" hidden>Quitar todo</button><button class="boton" type="button" data-crear aria-haspopup="dialog">+ Crear un grupo</button></div>
     </div>
     <div class="caja-aviso marca aviso-invitado" id="avisoInvitado" hidden></div>
     <div class="tablon" id="tablon"></div>
@@ -284,9 +296,8 @@ main{overflow-x:clip}
     </div>
   </section>
 
-  <section class="seccion" id="crear">
-    <div class="envoltura proponer">
-      <div>
+  <section class="seccion" id="como-crear">
+    <div class="envoltura">
         <h2>Crea tu grupo y pagad todos menos.</h2>
         <p class="suave aparece" style="margin-top:16px;font-size:18px">Se tarda un minuto y no pagas nada hasta la primera clase.</p>
         <ol class="pasos-crear" data-escalonado="140">
@@ -294,35 +305,41 @@ main{overflow-x:clip}
           <li><b>Invitas por WhatsApp</b><span>Te damos el mensaje y el enlace.</span></li>
           <li><b>Siendo dos, os proponemos profe</b><span>Y la hora, para que solo tengáis que decir que sí.</span></li>
         </ol>
-      </div>
-      <form class="hoja form-crear aparece" data-anim="escala" id="formGrupo">
-        <div class="form-grid">
-          <label class="campo"><span>Asignatura</span><select class="entrada" name="asig" required id="pAsig"></select></label>
-          <label class="campo"><span>Curso</span><select class="entrada" name="curso" required>
-            <optgroup label="Primaria"><option>1º Primaria</option><option>2º Primaria</option><option>3º Primaria</option><option>4º Primaria</option><option>5º Primaria</option><option>6º Primaria</option></optgroup>
-            <optgroup label="ESO"><option>1º ESO</option><option>2º ESO</option><option selected>3º ESO</option><option>4º ESO</option></optgroup>
-            <optgroup label="Bachillerato"><option>1º Bachillerato</option><option>2º Bachillerato</option></optgroup>
-            <optgroup label="FP y otros"><option>FP Grado medio</option><option>FP Grado superior</option><option>Universidad</option><option>Adultos</option></optgroup>
-          </select></label>
-          <label class="campo"><span>Ciudad</span><select class="entrada" id="pCiudad"></select></label>
-          <label class="campo"><span>Barrio</span><select class="entrada" name="zona" required id="pZona"></select></label>
-          <label class="campo"><span>Alumnos como mucho</span><select class="entrada" name="plazas"><option value="2">2</option><option value="3">3</option><option value="4" selected>4 (más barato)</option></select></label>
-        </div>
-        <!-- Sin día ni hora fijos: cada profe tiene sus huecos. Se marcan, si se quiere, los días y franjas que os vienen bien (comun.js → selectorCuando) -->
-        <div id="cuandoCrear"></div>
-        <fieldset class="visibilidad">
-          <legend>¿Quién puede unirse?</legend>
-          <label class="eleccion"><input type="radio" name="privado" value="0" checked><span><b><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/></svg> Público</b><small>Sale en el tablón. Puede unirse cualquiera.</small></span></label>
-          <label class="eleccion"><input type="radio" name="privado" value="1"><span><b><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg> Privado</b><small>Solo entra quien tenga tu enlace. No sale en el tablón.</small></span></label>
-        </fieldset>
-        <p class="calc-crear" id="calcCrear"></p>
-        <button class="boton" style="margin-top:14px;width:100%" id="btnCrear">Crear grupo</button>
-      </form>
+        <p><button class="boton" type="button" data-crear aria-haspopup="dialog">Crear mi grupo</button></p>
     </div>
   </section>
 </main>
 
 <dialog class="panel-b" id="panelF" aria-labelledby="panelTit"><button class="dlg-cerrar" type="button" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button><div class="dlg-cuerpo" id="panelCuerpo"></div></dialog>
+<!-- Crear un grupo: se abre desde cualquier punto de la página ([data-crear]) y con grupos.html#crear -->
+<dialog class="dlg-crear" id="dlgCrear" aria-labelledby="crearTit"><button class="dlg-cerrar" type="button" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button><div class="dlg-cuerpo">
+  <h2 id="crearTit" tabindex="-1">Crear un grupo</h2>
+  <p class="suave" id="crearSub">Es gratis y no pagas nada hasta la primera clase.</p>
+  <form class="form-crear" id="formGrupo">
+    <div class="form-grid">
+      <label class="campo"><span>Asignatura</span><select class="entrada" name="asig" required id="pAsig"></select></label>
+      <label class="campo"><span>Curso</span><select class="entrada" name="curso" required>
+        <optgroup label="Primaria"><option>1º Primaria</option><option>2º Primaria</option><option>3º Primaria</option><option>4º Primaria</option><option>5º Primaria</option><option>6º Primaria</option></optgroup>
+        <optgroup label="ESO"><option>1º ESO</option><option>2º ESO</option><option selected>3º ESO</option><option>4º ESO</option></optgroup>
+        <optgroup label="Bachillerato"><option>1º Bachillerato</option><option>2º Bachillerato</option></optgroup>
+        <optgroup label="FP y otros"><option>FP Grado medio</option><option>FP Grado superior</option><option>Universidad</option><option>Adultos</option></optgroup>
+      </select></label>
+      <label class="campo"><span>Ciudad</span><select class="entrada" id="pCiudad"></select></label>
+      <label class="campo"><span>Barrio</span><select class="entrada" name="zona" required id="pZona"></select></label>
+      <label class="campo"><span>Alumnos como mucho</span><select class="entrada" name="plazas"><option value="2">2</option><option value="3">3</option><option value="4" selected>4 (más barato)</option></select></label>
+    </div>
+    <!-- Sin día ni hora fijos: cada profe tiene sus huecos. Se marcan, si se quiere, los días y franjas que os vienen bien (comun.js → selectorCuando) -->
+    <div id="cuandoCrear"></div>
+    <fieldset class="visibilidad">
+      <legend>¿Quién puede unirse?</legend>
+      <label class="eleccion"><input type="radio" name="privado" value="0" checked><span><b><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/></svg> Público</b><small>Sale en el tablón. Puede unirse cualquiera.</small></span></label>
+      <label class="eleccion"><input type="radio" name="privado" value="1"><span><b><svg class="ico-txt" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg> Privado</b><small>Solo entra quien tenga tu enlace. No sale en el tablón.</small></span></label>
+    </fieldset>
+    <p class="calc-crear" id="calcCrear"></p>
+    <div class="pie-crear"><p class="error-crear" id="errorCrear" role="alert" hidden></p>
+    <button class="boton" style="width:100%" id="btnCrear">Crear grupo</button></div>
+  </form>
+</div></dialog>
 <dialog id="dlg"><button class="dlg-cerrar" type="button" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button><div class="dlg-cuerpo" id="dlgCuerpo"></div></dialog>
 
 <script src="assets/datos.js"></script>
@@ -404,9 +421,17 @@ D.listo.then(async () => {
   }
   const grupoParaInvitar = () => D.GRUPOS.find(g => estoy(g) && g.ocupadas + 1 < g.plazas && (!g.privado || g.codigo));
   function irACrear() {
-    $('#crear').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(() => { fG.asig.focus({ preventScroll: true }); U.tostada('Crea tu grupo y te damos el enlace'); }, 500);
+    if (cuentaProfe()) return U.tostada(NO_PROFE);
+    const d = $('#dlgCrear'); if (d.open) return;
+    // Lo que ya se ha puesto en el buscador va al formulario, salvo lo que se haya tocado a mano
+    if (!fG.dataset.tocado) {
+      if (B.f.asigs[0]) fG.asig.value = B.f.asigs[0];
+      if (B.f.zona) PCZ.poner(B.f.zona);
+      calcCrear(); delete fG.dataset.tocado;
+    }
+    errorCrear(''); d.showModal(); d.scrollTop = 0; $('#crearTit').focus({ preventScroll: true });
   }
+  const errorCrear = t => { $('#errorCrear').textContent = t; $('#errorCrear').hidden = !t; };
   function pintarInvita() {
     const g = grupoParaInvitar(), t = g ? mensaje(g) : mensajeEjemplo();
     // El enlace del final se pinta en azul, como en WhatsApp
@@ -480,8 +505,9 @@ D.listo.then(async () => {
   function irLista() { $('#abiertos').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }); }
   $('#irGrupos').onclick = irLista;
   $('#tabMas button').onclick = () => { todos = true; pintar(); };
-  // «Crear un grupo» sin resultados: el formulario ya lleva lo que se buscaba
-  document.addEventListener('click', e => { if (!e.target.closest('[data-crear-asi]')) return; if (B.f.asigs[0]) $('#pAsig').value = B.f.asigs[0]; if (B.f.zona) PCZ.poner(B.f.zona); $('#pAsig').dispatchEvent(new Event('change', { bubbles: true })); });
+  // «Crear un grupo», desde arriba, desde la lista o desde un enlace a #crear: se abre la ventana sin moverse del sitio
+  document.addEventListener('click', e => { if (e.target.closest('[data-crear]')) { e.preventDefault(); irACrear(); } });
+  $('#dlgCrear').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
   function pintar() {
     pintarInvita();
@@ -532,7 +558,7 @@ D.listo.then(async () => {
           : `<button class="boton" style="width:100%;margin-top:14px" data-g="${esc(g.id)}" ${completo ? 'disabled' : ''}>${completo ? 'Completo' : 'Unirme'}</button>`}
         ${puedeInvitar ? `<div class="invitar"><button class="boton peq wa" type="button" data-wa="${esc(g.id)}">${ICONO_WA} Invitar por WhatsApp</button><button class="boton sec peq" type="button" data-copiar="${esc(g.id)}" title="Copiar enlace de invitación" aria-label="Copiar enlace de invitación"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1.2-1.2"/></svg></button></div>` : ''}
       </article>`;
-    }).join('') : `<div class="hoja vacio-caja tablon-vacio"><span class="vacio-ico" aria-hidden="true">${U.icono('grupos', '')}</span><h3>Crea el primero</h3><p>Es gratis: lo pasas por WhatsApp y, en cuanto seáis dos, os proponemos profe.</p><p class="acc"><a class="boton" href="#crear" data-crear-asi>Crear un grupo</a><button class="boton sec" type="button" data-quitar-todo>Ver los demás</button></p></div>`;
+    }).join('') : `<div class="hoja vacio-caja tablon-vacio"><span class="vacio-ico" aria-hidden="true">${U.icono('grupos', '')}</span><h3>Crea el primero</h3><p>Es gratis: lo pasas por WhatsApp y, en cuanto seáis dos, os proponemos profe.</p><p class="acc"><button class="boton" type="button" data-crear aria-haspopup="dialog">Crear un grupo</button><button class="boton sec" type="button" data-quitar-todo>Ver los demás</button></p></div>`;
     // Los grupos nuevos en pantalla entran uno detrás de otro; en los que ha entrado alguien, el precio baja
     let k = 0; const bajadas = [];
     document.querySelectorAll('#tablon .grupo').forEach(c => {
@@ -612,7 +638,8 @@ D.listo.then(async () => {
     $('#btnCrear').textContent = priv ? 'Crear grupo privado' : 'Crear grupo público';
     if (cuentaProfe()) { $('#btnCrear').textContent = 'Solo las familias y los alumnos crean grupos'; $('#btnCrear').disabled = true; }
   }
-  fG.onchange = calcCrear;
+  fG.onchange = () => { fG.dataset.tocado = '1'; calcCrear(); };
+  let pendiente = false;
   // Si alguien empezó a crear un grupo sin haber entrado en su cuenta, se le deja el formulario como lo tenía
   try {
     const pend = JSON.parse((localStorage.getItem('grupoPendiente') || sessionStorage.getItem('grupoPendiente')) || 'null');
@@ -622,7 +649,7 @@ D.listo.then(async () => {
       if (pend.cuando) ponerCuandoCrear(pend.cuando);
       if (pend.zona) PCZ.poner(pend.zona);
       fG.querySelector(`input[name="privado"][value="${pend.privado ? 1 : 0}"]`).checked = true;
-      setTimeout(() => { $('#crear').scrollIntoView({ behavior: 'smooth' }); U.tostada('Revisa los datos y pulsa «Crear grupo»'); }, 400);
+      fG.dataset.tocado = '1'; $('#crearSub').textContent = 'Está como lo dejaste. Revisa los datos y créalo.'; pendiente = true;
     }
   } catch (e) {}
   calcCrear();
@@ -647,7 +674,7 @@ D.listo.then(async () => {
     // Día y hora fijos, cuando haya profe (en Ajustes del grupo). Ahora solo lo que os viene bien, si lo habéis marcado.
     const datos = { asig: a.id, curso: String(fd.get('curso') || '').trim(), zona: z.id, dia: 'Por decidir', hora: 'Por decidir', cuando: String(fd.get('cuando') || ''), plazas: Number(fd.get('plazas')), privado: fd.get('privado') === '1' };
     if (cuentaProfe()) return U.tostada(NO_PROFE);
-    if (!datos.curso) return U.tostada('Escribe el curso');
+    errorCrear('');
     // Sin cuenta, solo se mira: se guarda lo que ha elegido y, al volver de crear la cuenta, el formulario sigue igual
     if (U.vistaPrevia()) { try { localStorage.setItem('grupoPendiente', JSON.stringify(datos)); } catch (x) {} return U.pideCuenta('crear tu grupo', 'grupos.html#crear'); }
     if (cerradoGrupos()) { U.tostada(`Podrás crear grupos desde el ${U.sesion() ? LANZA.anticipadoCorto : LANZA.fechaCorta}`); return LANZA.apuntarme({ asig: datos.asig, zona: datos.zona, origen: 'grupos · crear' }); }
@@ -665,7 +692,7 @@ D.listo.then(async () => {
         g = await SUPA.crearGrupo({ asignatura: a.nombre, curso: datos.curso, zona: SUPA.nombreZonaBD(z.id), dia: datos.dia, hora: datos.hora,
           plazas: datos.plazas, privado: datos.privado, alumno });
         if (!g) throw new Error('No se ha podido crear el grupo. Vuelve a intentarlo.');
-      } catch (x) { btn.disabled = false; calcCrear(); return U.tostada(x.message); }
+      } catch (x) { btn.disabled = false; calcCrear(); return errorCrear(x.message); }
       // Lo que les viene bien: en el grupo (supabase/25) o, si aún no se puede, como primer mensaje del chat del grupo
       if (datos.cuando) {
         g.cuando = datos.cuando;
@@ -681,12 +708,17 @@ D.listo.then(async () => {
       unidos.push(g.id); guardarUnidos();
     }
     D.GRUPOS.unshift(g);
-    fG.reset(); ponerCuandoCrear(''); PCZ.poner(g.zona); calcCrear();
+    $('#dlgCrear').close(); $('#crearSub').textContent = 'Es gratis y no pagas nada hasta la primera clase.';
+    fG.reset(); delete fG.dataset.tocado; ponerCuandoCrear(''); PCZ.poner(g.zona); calcCrear();
     B.quitarTodo(); // y vuelve a pintar, con el nuevo el primero
     dlgCreado(g);
   };
 
   pintar();
+  if (pendiente || location.hash === '#crear') irACrear();
+  addEventListener('hashchange', () => { if (location.hash === '#crear') irACrear(); });
+  // Al cerrar se quita «#crear» de la dirección, para que el enlace vuelva a abrirla
+  $('#dlgCrear').addEventListener('close', () => { if (location.hash === '#crear') history.replaceState(null, '', location.pathname + location.search); });
   if (gInv) setTimeout(() => $('#avisoInvitado').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
 }).catch(e => { console.error(e); U.falloCarga('#tablon'); });
 </script>
