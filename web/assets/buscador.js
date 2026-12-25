@@ -27,11 +27,11 @@ window.crearBuscador = op => {
     grupos: P('grupos') === '1', promo: P('promo') === '1', favs: P('favs') === '1',
     orden: ['nota', 'precio', 'clases'].includes(P('orden')) ? P('orden') : 'cerca'
   };
-  f.ciudad = f.zona ? D.zona(f.zona).ciudad : op.guiado || P('ciudad') === 'todas' ? '' : D.ciudad(P('ciudad')) ? P('ciudad') : U.miCiudad();
+  f.ciudad = f.zona ? D.zona(f.zona).ciudad : D.ciudad(P('ciudad')) && !op.guiado ? P('ciudad') : ''; // sin elegir sitio, toda España
   const VACIO = { texto: '', asigs: [], nivel: '', zona: '', ids: null, modo: '', dias: [], horas: [], precio: TOPE, grupos: false, promo: false, favs: false };
   const puesto = k => Array.isArray(VACIO[k]) ? f[k].length > 0 : f[k] !== VACIO[k];
   // ¿Se ha filtrado algo? En la portada, hasta entonces no se dice cuántos profes hay
-  const hayAlgo = () => Object.keys(VACIO).some(puesto) || !!(op.guiado && f.ciudad), conNumeros = () => !op.guiado || hayAlgo();
+  const hayAlgo = () => Object.keys(VACIO).some(puesto) || !!f.ciudad, conNumeros = () => !op.guiado || hayAlgo();
   // El curso del perfil se pone solo al entrar en la lista (se quita en «Curso»)
   const perfil = U.cursoPerfil();
   if (perfil && perfil.nivel && !P('nivel') && !op.guiado) f.nivel = perfil.nivel;
@@ -82,10 +82,10 @@ window.crearBuscador = op => {
   let campos = {};
   function pintarCampos() {
     const que = f.texto ? `«${f.texto}»` : f.asigs.length ? D.asig(f.asigs[0]).nombre + (f.asigs.length > 1 ? ` +${f.asigs.length - 1}` : '') : '';
-    campos = { que: [que || 'Todas', !!que], curso: [f.nivel || 'Todos', !!f.nivel], donde: [f.ids ? 'Zona del mapa' : sitio(), !!(f.zona || f.ids || (op.guiado && f.ciudad))], cuando: [cuandoTxt() || 'Cualquier día', !!cuandoTxt()] };
+    campos = { que: [que || 'Todas', !!que], curso: [f.nivel || 'Todos', !!f.nivel], donde: [f.ids ? 'Zona del mapa' : sitio(), !!(f.zona || f.ids || f.ciudad)], cuando: [cuandoTxt() || 'Cualquier día', !!cuandoTxt()] };
     for (const k in campos) { const b = $(`#campos [data-panel="${k}"]`); b.querySelector('b').textContent = campos[k][0]; b.classList.toggle('puesto', campos[k][1]); b.classList.toggle('quitable', campos[k][1]); $(`#campos [data-limpia="${k}"]`).hidden = !campos[k][1]; }
   }
-  const quitarTodo = () => { Object.assign(f, VACIO, { asigs: [], dias: [], horas: [] }); if (op.guiado) f.ciudad = ''; pintar(true); };
+  const quitarTodo = () => { Object.assign(f, VACIO, { asigs: [], dias: [], horas: [] }); f.ciudad = ''; pintar(true); };
 
   // ---------- El panel de cada botón ----------
   const dlg = $('#panelF'), cuerpo = $('#panelCuerpo');
@@ -94,7 +94,7 @@ window.crearBuscador = op => {
   const siguiente = () => ORDEN_P[ORDEN_P.indexOf(panel) + 1], conPasos = () => panel in PASOS && (hojaAbajo() || desdeBarra);
   const corto = k => k === 'que' && f.asigs[0] === 'mat' ? 'Mates' + campos.que[0].slice(11) : k === 'cuando' && !campos.cuando[1] ? 'Da igual' : campos[k][0]; // caben cuatro en el móvil
   const pasos = () => `<div class="pasos-b" role="group" aria-label="Tu búsqueda">${ORDEN_P.map(k => `<button type="button" data-paso="${k}"${k === panel ? ' aria-current="step"' : ''} class="${campos[k][1] ? 'puesto' : ''}"><small>${PASOS[k]}</small><b>${esc(corto(k))}</b></button>`).join('')}</div>`;
-  const limpiar = k => { PANEL[k].claves.forEach(c => { f[c] = Array.isArray(VACIO[c]) ? [] : VACIO[c]; }); if (k === 'donde') { f.ids = null; ponerSitio('', op.guiado ? '' : f.ciudad); } pintar(k === 'donde'); };
+  const limpiar = k => { PANEL[k].claves.forEach(c => { f[c] = Array.isArray(VACIO[c]) ? [] : VACIO[c]; }); if (k === 'donde') { f.ids = null; ponerSitio('', ''); } pintar(k === 'donde'); };
   // En gris lo que no tiene profes, pero se puede elegir: en la lista sale «Avisadme cuando haya»
   const fila = (k, v, si, txt, n, sub) => { if (!conNumeros()) n = null; return `<button type="button" data-${k}="${esc(v)}" aria-pressed="${si}"${n === 0 && !si ? ' class="cero"' : ''}><span>${esc(txt)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${n == null ? '' : `<small>${n}</small>`}</button>`; };
   const pie = () => `<div class="pf-pie">${(panel in campos ? campos[panel][1] : PANEL[panel].claves.some(puesto)) ? '<button type="button" class="pf-quita" data-quita-esto>Quitar</button>' : ''}${panel in PASOS && siguiente() ? `<button type="button" class="boton sec sig" data-paso="${siguiente()}" aria-label="Siguiente: ${PASOS[siguiente()]}">Siguiente</button>` : ''}<button type="button" class="boton" data-ver>${(n => !conNumeros() ? 'Buscar ' + UNO : n ? `Ver ${profes(n)}` : op.casis && op.casis().length ? 'Ver parecidos' : op.lista ? 'Ningún grupo así' : op.guiado ? 'Buscar profe' : 'Ningún profe así')(cuantos({}))}</button></div>`;

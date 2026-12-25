@@ -58,6 +58,8 @@ main{overflow-x:clip}
 .past.arriba{display:none;max-width:230px;background:var(--placa);border-color:var(--placa);color:var(--placa-t)}
 .past.arriba span{overflow:hidden;text-overflow:ellipsis}
 .pegada .past.arriba{display:inline-flex}
+/* La línea de debajo del título */
+.lista-sub{margin:-4px 0 14px;font-size:15px;line-height:1.45}
 #titulo .num-res{font-variant-numeric:tabular-nums;color:var(--butano)}
 .lista{display:grid;gap:12px;align-content:start}
 .pegado{position:sticky;top:calc(var(--alto-cab,64px) + 76px);align-self:start}
@@ -214,6 +216,7 @@ html:has(dialog.vista[open]:not(:modal)){overflow:auto}
         <h1 class="sin-degradado" id="titulo" aria-live="polite">Buscando profes…</h1>
         <span class="cl-botones"><button class="orden-btn" type="button" id="abrirComparar" hidden>Comparar</button><button class="orden-btn" type="button" data-panel="orden" aria-haspopup="dialog"><span id="ordenTxt">Más cerca</span><i class="fl" aria-hidden="true"></i></button></span>
       </div>
+      <p class="suave lista-sub">Todos comprobados por ClasUno. No se cobra nada hasta que el profe acepta la clase.</p>
       <div class="lista" id="lista"><div class="hueso"></div><div class="hueso"></div><div class="hueso"></div></div>
     </div>
     <div class="pegado" id="pegado"><div id="mapa"></div><button class="buscar-aqui" type="button" id="buscarAqui" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Buscar en esta zona</button></div>
