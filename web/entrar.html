@@ -101,7 +101,7 @@
 .ventajas-acceso li{display:inline-flex;align-items:center;gap:7px}
 .ventajas-acceso svg{width:15px;height:15px;fill:none;stroke:var(--butano);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* En el móvil, quién eres en dos columnas cortas para llegar antes a los campos */
-@media (max-width:480px){.acceso{padding-top:14px}.acceso-col{gap:16px}.tarjeta-acceso{padding:18px 18px 24px}.pestanas.pestanas{margin-bottom:22px}
+@media (max-width:480px){.hijo{grid-template-columns:1fr minmax(148px,1.35fr) 42px}.hijo .quitar{width:42px}.hijo .combo-input{padding-left:12px;padding-right:28px!important}.hijo .combo::after{right:13px}.acceso{padding-top:14px}.acceso-col{gap:16px}.tarjeta-acceso{padding:18px 18px 24px}.pestanas.pestanas{margin-bottom:22px}
   .para-que li:nth-child(n+2){display:none}.quien{margin-top:16px;gap:8px}.quien .eleccion:not(.quien-kids){--e-x:12px;--e-y:13px;padding:11px 10px 11px 38px}.quien .eleccion:not(.quien-kids) .det{display:none}.quien .quien-kids{padding-block:6px}.quien .quien-kids .det{font-size:12.5px}
   .dos{gap:10px}.hijo{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.hijo .quitar{width:44px}.hijo:only-child{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hijo:only-child .quitar{display:none}.tarjeta-acceso{border-radius:var(--r-gran)}.olvido{text-align:left}}
 @media (prefers-reduced-motion:reduce){.sobre svg :is(path,rect){stroke-dashoffset:0}}
@@ -146,8 +146,8 @@
         </div>
         <div class="campos">
           <div class="dos">
-            <label class="campo"><span>Nombre</span><input class="entrada" name="nombre" autocomplete="given-name" required></label>
-            <label class="campo"><span>Apellidos</span><input class="entrada" name="apellidos" autocomplete="family-name" required></label>
+            <label class="campo"><span>Tu nombre</span><input class="entrada" name="nombre" autocomplete="given-name" required></label>
+            <label class="campo"><span>Tus apellidos</span><input class="entrada" name="apellidos" autocomplete="family-name" required></label>
           </div>
           <label class="campo"><span>Correo electrónico</span><input class="entrada" type="email" name="correo" autocomplete="email" placeholder="tu@correo.com" required></label>
           <label class="campo"><span>Contraseña</span><input class="entrada" type="password" name="clave" autocomplete="new-password" minlength="8" required><p class="ayuda">Mínimo 8 caracteres.</p></label>
@@ -156,9 +156,11 @@
         </div>
         <div id="bloqueAlumno" class="campos" style="margin-top:16px" hidden>
           <label class="campo"><span>Tu curso</span><select class="entrada" name="cursoAlumno" id="cursoAlumno"></select><p class="ayuda">Lo cambias en Ajustes.</p></label>
+          <label class="acepto" style="margin-top:0"><input type="checkbox" name="mayor"> <span>Tengo 18 años o más. Si no, la cuenta la crea tu madre, padre o tutor.</span></label>
         </div>
         <div id="bloqueHijos" style="margin-top:24px">
           <p class="titulo-hijos" id="tituloHijos">Tus hijos <span class="suave">— los mensajes con profes llegan a tu cuenta</span></p>
+          <p class="suave" id="notaKids" style="margin-top:4px;font-size:14px" hidden>Solo cursos de Primaria. Si alguno va a la ESO o más, elige «Soy madre, padre o tutor»: vale para todos.</p>
           <div id="hijos" class="campos" style="margin-top:10px"></div>
           <button type="button" class="enlace-btn otro-hijo" id="otroHijo">Añadir otro hijo</button>
         </div>
@@ -204,30 +206,34 @@
   if (/^[a-z-]+\.html/.test(U.param('volver') || '') && !/^panel\.html/.test(U.param('volver'))) document.querySelectorAll('.sub-acceso').forEach(p => p.insertAdjacentHTML('beforeend', ' <span class="vuelves">Después vuelves justo donde estabas.</span>'));
 
   // El curso se elige siempre (no viene uno puesto por defecto) y se guarda en el perfil
-  // ClasUno Kids: solo cursos de Primaria; alumno adulto: sin Primaria
-  const opcCursos = (modo = '') => '<option value="">Elige…</option>' + U.CURSOS.filter(c => modo === 'adulto' ? !/primaria/i.test(c) : modo === 'kids' ? /primaria/i.test(c) : true).map(c => `<option>${c}</option>`).join('');
-  $('#cursoAlumno').innerHTML = opcCursos('adulto');
+  // Qué cursos salen según la cuenta (Kids, familia o adulto): U.cursosDe, en comun.js
+  const opcCursos = tipo => '<option value="">Elige…</option>' + U.cursosDe(tipo).map(c => `<option>${c}</option>`).join('');
+  $('#cursoAlumno').innerHTML = opcCursos('alumno');
   // Medición: empieza a rellenar el alta (una vez por visita)
   fA.addEventListener('input', () => window.medirUnaVez && medirUnaVez('registro_inicio', fA.tipo.value), { once: true });
-  const esKids = () => fA.tipo.value === 'kids';
+  const esAdulto = () => fA.tipo.value === 'alumno';
   const anadirHijo = () => {
     const d = document.createElement('div'); d.className = 'hijo';
     d.innerHTML = `<label class="campo"><span>Nombre</span><input class="entrada" name="hijo"></label>
-      <label class="campo"><span>Curso</span><select class="entrada" name="curso">${opcCursos(esKids() ? 'kids' : '')}</select></label>
+      <label class="campo"><span>Curso</span><select class="entrada" name="curso">${opcCursos(esAdulto() ? 'familia' : fA.tipo.value)}</select></label>
       <button type="button" class="quitar" aria-label="Quitar">×</button>`;
-    d.querySelector('.quitar').onclick = () => { if ($('#hijos').children.length > 1) d.remove(); };
+    d.querySelector('.quitar').onclick = () => { if ($('#hijos').children.length > 1) { d.remove(); guardarB(); } };
     $('#hijos').append(d);
   };
   anadirHijo();
   $('#otroHijo').onclick = anadirHijo;
   // Al cambiar de tipo: el alumno adulto pone su curso; la familia y Kids, sus hijos (en Kids, solo cursos de Primaria)
   const ponerTipo = t => {
-    const adulto = t === 'alumno'; $('#bloqueHijos').hidden = adulto; $('#bloqueAlumno').hidden = !adulto;
+    const adulto = t === 'alumno'; $('#bloqueHijos').hidden = adulto; $('#bloqueAlumno').hidden = !adulto; $('#notaKids').hidden = t !== 'kids';
     $('#tituloHijos').innerHTML = t === 'kids' ? 'Tus hijos de Primaria <span class="suave">— los mensajes con profes llegan a tu cuenta</span>' : 'Tus hijos <span class="suave">— los mensajes con profes llegan a tu cuenta</span>';
-    document.querySelectorAll('.hijo [name=curso]').forEach(s => { const v = s.value; s.innerHTML = opcCursos(t === 'kids' ? 'kids' : ''); if ([...s.options].some(o => o.value === v)) s.value = v; });
+    // El curso que ya no vale se quita, pero se recuerda por si vuelve a la opción de antes
+    if (!adulto) document.querySelectorAll('.hijo [name=curso]').forEach(s => { const v = s.value || s.dataset.antes || ''; s.innerHTML = opcCursos(t); if (U.cursosDe(t).includes(v)) s.value = v; else s.dataset.antes = v; });
   };
   fA.addEventListener('change', e => { fA.querySelector('.error').textContent = ''; if (e.target.name === 'tipo') ponerTipo(e.target.value); });
-  if (U.param('alta') === 'kids') { fA.querySelector('input[name=tipo][value=kids]').checked = true; ponerTipo('kids'); }
+  const pedido = ['kids', 'alumno'].includes(U.param('alta')) ? U.param('alta') : '';
+  if (pedido) { fA.querySelector(`input[name=tipo][value=${pedido}]`).checked = true; ponerTipo(pedido); }
+  // Al recargar o volver atrás, el navegador puede dejar marcada otra opción: los cursos, siempre los de la que se ve marcada
+  addEventListener('pageshow', () => ponerTipo(fA.tipo.value));
 
   // Antes del acceso anticipado, la cuenta sirve también para reservar antes que nadie
   if (window.LANZA && Date.now() < LANZA.ANTICIPADO) fA.querySelector('.para-que').insertAdjacentHTML('afterbegin', `<li><b>Reservas desde el ${U.esc(LANZA.anticipadoCorto)}</b>, tres días antes que nadie</li>`);
@@ -248,10 +254,10 @@
     let b = null; try { b = JSON.parse(localStorage.getItem(CLAVE_B) || 'null'); } catch (x) {}
     if (!b || Date.now() - b.t > 7 * 864e5) return borrarB();
     const tipo = fA.querySelector(`input[name=tipo][value="${b.tipo}"]`);
-    if (tipo && !U.param('alta')?.match(/kids/)) { tipo.checked = true; ponerTipo(b.tipo); }
+    if (tipo && !pedido) { tipo.checked = true; ponerTipo(b.tipo); }
     ['nombre', 'apellidos', 'correo'].forEach(k => { if (b[k]) fA[k].value = b[k]; });
     if (b.zona && D.zona(b.zona)) CZ.poner(b.zona); else if (b.ciudad) CZ.ponerCiudad(b.ciudad);
-    if (b.cursoAlumno) fA.cursoAlumno.value = b.cursoAlumno;
+    if (U.cursosDe('alumno').includes(b.cursoAlumno)) fA.cursoAlumno.value = b.cursoAlumno;
     (b.hijos || []).filter(h => h.nombre || h.curso).forEach((h, i) => {
       if (i) anadirHijo();
       const fila = $('#hijos').children[i]; fila.querySelector('[name=hijo]').value = h.nombre || ''; const s = fila.querySelector('[name=curso]'); if ([...s.options].some(o => o.value === h.curso)) s.value = h.curso;
@@ -259,7 +265,7 @@
     // Se abre en «Crear cuenta» y se avisa, con la opción de empezar de cero
     pestana('alta');
     fA.querySelector('.quien').insertAdjacentHTML('beforebegin', `<p class="borrador-aviso" id="borradorAviso">Hemos recuperado lo que habías escrito. La contraseña no se guarda. <button type="button" class="enlace-btn" id="borradorBorrar">Empezar de cero</button></p>`);
-    $('#borradorBorrar').onclick = () => { borrarB(); location.href = 'entrar.html?alta=1' + (U.param('volver') ? '&volver=' + encodeURIComponent(U.param('volver')) : ''); };
+    $('#borradorBorrar').onclick = () => { borrarB(); location.href = 'entrar.html?alta=' + (pedido || 1) + (U.param('volver') ? '&volver=' + encodeURIComponent(U.param('volver')) : ''); };
   })();
 
   // El aviso sale junto al botón; en el móvil, si queda fuera de la vista (o tapado por la barra de abajo), se lleva la vista hasta él
@@ -293,13 +299,12 @@
     let hijos;
     if (tipo === 'alumno') {
       // El alumno adulto se guarda como su propio «alumno», con su curso: así lo usan el buscador, los planes y los profes
-      if (!fA.cursoAlumno.value) return err(fA, 'Elige tu curso.');
+      if (!U.cursosDe('alumno').includes(fA.cursoAlumno.value)) return err(fA, 'Elige tu curso.');
+      if (!fA.mayor.checked) return err(fA, 'Confirma que tienes 18 años o más. Si no, la cuenta la crea tu madre, padre o tutor.');
       hijos = [{ nombre: v('nombre'), curso: fA.cursoAlumno.value }];
     } else {
-      hijos = [...document.querySelectorAll('.hijo')].map(h => ({ nombre: h.querySelector('[name=hijo]').value.trim(), curso: h.querySelector('[name=curso]').value })).filter(h => h.nombre);
-      if (!hijos.length) return err(fA, 'Añade al menos el nombre de un hijo.');
-      const sinCurso = hijos.find(h => !h.curso);
-      if (sinCurso) return err(fA, `Elige el curso de ${sinCurso.nombre}.`);
+      hijos = [...document.querySelectorAll('.hijo')].map(h => ({ nombre: h.querySelector('[name=hijo]').value.trim(), curso: h.querySelector('[name=curso]').value })).filter(h => h.nombre || h.curso);
+      const fallo = U.revisarHijos(hijos, tipo); if (fallo) return err(fA, fallo);
     }
     if (!fA.terminos.checked) return err(fA, 'Acepta los términos y la política de privacidad.');
     if (U.sesion()) return err(fA, 'Ya tienes la sesión abierta: cierra sesión antes de crear otra cuenta.');

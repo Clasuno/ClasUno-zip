@@ -179,6 +179,30 @@
   // «3º ESO» → «ESO» (el nivel con el que filtra el buscador)
   const nivelDeCurso = c => !c ? '' : /primaria/i.test(c) ? 'Primaria' : /\beso\b/i.test(c) ? 'ESO' : /bach/i.test(c) ? 'Bachillerato'
     : /^fp\b/i.test(c) ? 'FP' : /universidad/i.test(c) ? 'Universidad' : /adult/i.test(c) ? 'Adultos' : '';
+  // Qué cursos se pueden elegir según la cuenta: Kids, solo Primaria; alumno adulto, sin Primaria; familia, todos menos «Adultos».
+  // Es la única regla: la usan «Crear cuenta», Ajustes y «Avísame».
+  const cursosDe = tipo => CURSOS.filter(c => tipo === 'kids' ? /primaria/i.test(c) : tipo === 'alumno' ? !/primaria/i.test(c) : c !== 'Adultos');
+  const opcionesCurso = (tipo, sel = '') => { const l = cursosDe(tipo); return (l.includes(sel) ? '' : '<option value="">Elige el curso…</option>') + l.map(c => `<option ${c === sel ? 'selected' : ''}>${c}</option>`).join(''); };
+  // ¿La cuenta es de Kids? Si alguno de los hijos ya pasó de Primaria, cuenta como familia normal
+  const esKids = c => !!(c && c.kids) && (c.hijos || []).every(h => !h || !h.curso || /primaria/i.test(h.curso));
+  // Lo que falla en la lista de hijos (o ''): nombre, curso, curso que no toca y nombres repetidos (las clases y los informes van por el nombre)
+  function revisarHijos(hijos, tipo) {
+    const l = hijos.filter(h => h.nombre || h.curso), sin = l.find(h => !h.nombre);
+    if (!l.some(h => h.nombre)) return 'Escribe el nombre de al menos un hijo.';
+    if (sin) return `Falta el nombre de tu hijo de ${sin.curso}.`;
+    const falta = l.find(h => !h.curso); if (falta) return `Elige el curso de ${falta.nombre}.`;
+    const mal = l.find(h => !cursosDe(tipo).includes(h.curso));
+    if (mal) return tipo === 'kids' ? `ClasUno Kids es solo para Primaria y ${mal.nombre} va a ${mal.curso}. Elige «Soy madre, padre o tutor».` : `Elige otro curso para ${mal.nombre}: ${mal.curso} no vale aquí.`;
+    const rep = l.find((h, i) => l.findIndex(x => x.nombre.toLowerCase() === h.nombre.toLowerCase()) !== i);
+    return rep ? `Tienes dos hijos con el nombre ${rep.nombre}: añade una inicial para distinguirlos.` : '';
+  }
+  // Grupos: ¿hay alguien en la cuenta de ese nivel? Devuelve el motivo si no (o '' si encaja o no se sabe el curso)
+  const delNivel = (h, curso) => !nivelDeCurso(curso) || !CURSOS.includes(h.curso) || nivelDeCurso(h.curso) === nivelDeCurso(curso);
+  function noEncaja(curso) {
+    const s = sesion() || {}, hijos = (s.hijos || []).filter(h => h && h.nombre);
+    if (!hijos.length || hijos.some(h => delNivel(h, curso))) return '';
+    return `El grupo es de ${curso} y ${s.rol === 'alumno' ? 'tú estás en ' + hijos[0].curso : hijos.length > 1 ? 'ninguno de tus hijos está en ese nivel' : hijos[0].nombre + ' va a ' + hijos[0].curso}. El curso se cambia en Ajustes.`;
+  }
   // El curso guardado en el perfil: el del alumno o, en una familia, el de sus hijos (nivel solo si todos van al mismo)
   function cursoPerfil() {
     const s = sesion(); if (!s || s.rol === 'profe') return null;
@@ -495,7 +519,7 @@
 
   // Con varios hijos, ¿para cuál es? Si solo hay uno (o solo uno va a ese curso), ese. Devuelve su nombre, null (sin hijos) o undefined si se cierra sin elegir.
   function elegirHijo(curso) {
-    const hijos = ((sesion() || {}).hijos || []).filter(h => h && h.nombre), del = curso ? hijos.filter(h => h.curso === curso) : [];
+    const hijos = ((sesion() || {}).hijos || []).filter(h => h && h.nombre && (!curso || delNivel(h, curso))), del = curso ? hijos.filter(h => h.curso === curso) : [];
     if (hijos.length < 2) return Promise.resolve(hijos[0] ? hijos[0].nombre : null);
     if (del.length === 1) return Promise.resolve(del[0].nombre);
     return new Promise(si => {
@@ -983,7 +1007,7 @@
   // Teléfonos y correos en un mensaje (también «arroba» y «punto»): por los chats no se comparten contactos (panel.html y grupo.html)
   const RE_TEL = /(?:(?:\+|00)\s*34[\s.-]*|\b34[\s.-]?|(^|\D))[6789](?:[\s.-]?\d){8}(?!\d)/g;
   const RE_MAIL = /[\w.+-]+\s*(?:@|\(?\barroba\b\)?)\s*[\w-]+(?:\s*(?:\.|\bpunto\b)\s*[a-z]{2,})+/gi;
-  window.U = { husoDe, semanaHuecos, avisoHuso, elegirHijo, descargar, conCuenta, vistaPrevia, pideCuenta, cuandoGrupo, selectorCuando, icoCorazon, textoFav, falloCarga, icono, iconoAsig, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), cajaOtraCuenta, RE_TEL, RE_MAIL, avisos: ponerAvisos };
+  window.U = { cursosDe, opcionesCurso, esKids, revisarHijos, noEncaja, husoDe, semanaHuecos, avisoHuso, elegirHijo, descargar, conCuenta, vistaPrevia, pideCuenta, cuandoGrupo, selectorCuando, icoCorazon, textoFav, falloCarga, icono, iconoAsig, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), cajaOtraCuenta, RE_TEL, RE_MAIL, avisos: ponerAvisos };
 
   // Llega alguien con el enlace para invitar de otra familia (?ref=…, lo guarda supa.js y va con el alta): bienvenida, una vez
   try {

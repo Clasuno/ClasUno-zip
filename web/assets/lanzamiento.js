@@ -114,6 +114,8 @@
     const asigSel = new Set(o.asig ? [o.asig] : profe ? profe.asig.slice(0, 1) : []);
     // Profes que llegan antes de que abran las altas: solo correo, barrio y lo que dan
     const esProfe = o.tipo === 'profe';
+    // Para quién es: decide los cursos que se pueden elegir (U.cursosDe)
+    const tipoIni = s.rol === 'alumno' ? 'alumno' : ['alumno', 'kids'].includes(o.tipo) ? o.tipo : U.esKids(s) ? 'kids' : 'familia';
     const zonaIni = o.zona || s.zona || (profe && profe.zona) || '';
     dlg.innerHTML = `<button class="dlg-cerrar" type="button" aria-label="Cerrar">×</button>
       <form class="dlg-cuerpo lanza-form" novalidate>
@@ -122,7 +124,7 @@
         <h2>${esProfe ? 'Te avisamos en cuanto abran las altas.' : profe ? `Te avisamos para reservar con ${esc(profe.nombre.split(' ')[0])}.` : 'Te avisamos antes que a nadie.'}</h2>
         <p class="lz-sub-dlg">${esProfe ? `Abren el <b>${esc(L.altas)}</b>.` : L.abierto() ? 'Te escribimos cuando haya un profe así en tu barrio.' : `Con tu cuenta creada reservas desde el <b>${esc(L.anticipadoCorto)}</b>, tres días antes que el resto. La primera clase, a prueba, gratis o con descuento según el profe.`}</p>
         ${esProfe ? '<input type="hidden" name="tipo" value="profe">' : `<div class="lz-seg" role="radiogroup" aria-label="Para quién es">
-          ${[['familia', 'Para mi hijo o hija'], ['alumno', 'Para mí'], ['kids', 'Primaria (Kids)']].map(([v, t]) => `<label><input type="radio" name="tipo" value="${v}" ${(s.rol === 'alumno' ? v === 'alumno' : (o.tipo || 'familia') === v) ? 'checked' : ''}><span>${t}</span></label>`).join('')}
+          ${[['familia', 'Para mi hijo o hija'], ['alumno', 'Para mí'], ['kids', 'Primaria (Kids)']].map(([v, t]) => `<label><input type="radio" name="tipo" value="${v}" ${v === tipoIni ? 'checked' : ''}><span>${t}</span></label>`).join('')}
         </div>`}
         <label class="campo"><span>Tu correo</span><input class="entrada" type="email" name="email" autocomplete="email" inputmode="email" required value="${esc(s.email || yaEmail || '')}" placeholder="nombre@correo.com"></label>
         <div class="lanza-2">
@@ -130,7 +132,7 @@
           <label class="campo"><span>Barrio</span><select class="entrada" name="zona" data-nativo data-valor="${esc(zonaIni)}"><option value="">Elige tu zona</option><option value="online">Me vale online</option></select></label>
         </div>
         <div class="lanza-2">
-          ${esProfe ? '' : `<label class="campo"><span>Curso</span><select class="entrada" name="curso" data-nativo><option value="">Elige el curso</option>${U.CURSOS.map(c => `<option ${hijo.curso === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>`}
+          ${esProfe ? '' : `<label class="campo"><span>Curso</span><select class="entrada" name="curso" data-nativo>${U.opcionesCurso(tipoIni, hijo.curso)}</select></label>`}
         </div>
         <details class="lz-mas" ${asigSel.size ? 'open' : ''}><summary>${esProfe ? 'Qué das' : 'Asignaturas'} <small>(opcional)</small></summary>
           <div class="lanza-asig">${D.ASIG.map(a => `<button type="button" class="placa-calle" style="--c:${a.c}" data-a="${a.id}" aria-pressed="${asigSel.has(a.id)}">${esc(a.nombre)}</button>`).join('')}</div></details>
@@ -141,6 +143,8 @@
     const f = dlg.querySelector('form'), err = f.querySelector('.error');
     dlg.querySelector('.dlg-cerrar').onclick = () => dlg.close();
     f.querySelector('.lanza-asig').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); on ? asigSel.add(b.dataset.a) : asigSel.delete(b.dataset.a); };
+    // Al cambiar para quién es, cambian los cursos: Kids, solo Primaria; adulto, sin Primaria
+    f.addEventListener('change', e => { if (e.target.name === 'tipo' && f.curso) f.curso.innerHTML = U.opcionesCurso(e.target.value, f.curso.value); });
     // El error se sacude un poco para que se vea qué falta
     const fallo = msj => { err.textContent = msj; err.classList.remove('lz-sacude'); void err.offsetWidth; err.classList.add('lz-sacude'); };
     f.onsubmit = async e => {
@@ -154,6 +158,7 @@
         await SUPA.apuntarme({ email, nombre: s.nombre || '', tipo: f.tipo.value, zona: f.zona.value === 'online' ? 'Online' : f.zona.value ? SUPA.nombreZonaBD(f.zona.value) : null,
           curso: f.curso ? f.curso.value : null, asignaturas: [...asigSel].map(id => D.asig(id).nombre), profe: profe && profe.real ? profe.id : null, origen: o.origen || pagina });
       } catch (x) { fallo(x.message); btn.disabled = false; btn.textContent = txt; return; }
+      const tipoAlta = f.tipo.value;
       const zonaTxt = f.zona.value && f.zona.value !== 'online' ? D.zona(f.zona.value).nombre : '';
       if (esProfe) {
         dlg.querySelector('.dlg-cuerpo').outerHTML = `<div class="dlg-cuerpo lanza-hecho"><div class="sello-ok">${CHECK}</div><h2>¡Hecho!</h2>
@@ -172,7 +177,7 @@
           <li><b>Mientras tanto, gratis:</b> el <a href="deberes.html">corrector de deberes</a> y el plan de estudio para los exámenes.</li>
           <li><b>Pásaselo a otra familia</b> del cole: en grupo de estudio (2–4 del mismo curso) sale hasta un 50 % más barato.</li>
         </ol>
-        <p style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap">${ses() ? '' : '<a class="boton" href="entrar.html?alta=familia">Crear mi cuenta</a>'}
+        <p style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap">${ses() ? '' : '<a class="boton" href="entrar.html?alta=' + tipoAlta + '">Crear mi cuenta</a>'}
           <button class="boton sec" type="button" data-compartir>Pasárselo a otra familia</button></p>
       </div>`;
       dlg.querySelector('[data-compartir]').onclick = () => compartir('familia');

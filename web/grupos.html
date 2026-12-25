@@ -596,6 +596,8 @@ D.listo.then(async () => {
     if (!salir && U.vistaPrevia()) return U.pideCuenta('unirte a este grupo', 'grupos.html' + (g.privado && g.codigo ? '?invitacion=' + g.codigo : '?grupo=' + g.id));
     // Antes de abrir (o con grupos de ejemplo en la web publicada) no se entra en grupos: se apunta a la lista
     if (!salir && cerradoGrupos(g)) { U.tostada(D.ejemplo && !g.real ? 'Es un grupo de ejemplo' : `Los grupos se abren el ${U.sesion() ? LANZA.anticipadoCorto : LANZA.fechaCorta}`); return LANZA.apuntarme({ asig: g.asig, zona: g.zona, origen: 'grupos · unirme' }); }
+    // Un grupo es de un curso: si en la cuenta no hay nadie de ese nivel, no se entra
+    const noVa = salir ? '' : U.noEncaja(g.curso); if (noVa) return U.tostada(noVa);
     if (g.real && window.SUPA) {
       if (!SUPA.usuario()) { location.href = 'entrar.html?volver=' + encodeURIComponent('grupos.html' + (g.privado && g.codigo ? '?invitacion=' + g.codigo : '?grupo=' + g.id)); return; }
       // El hijo que va a ese curso; si hay varios y no está claro, se pregunta
@@ -678,6 +680,7 @@ D.listo.then(async () => {
     // Sin cuenta, solo se mira: se guarda lo que ha elegido y, al volver de crear la cuenta, el formulario sigue igual
     if (U.vistaPrevia()) { try { localStorage.setItem('grupoPendiente', JSON.stringify(datos)); } catch (x) {} return U.pideCuenta('crear tu grupo', 'grupos.html#crear'); }
     if (cerradoGrupos()) { U.tostada(`Podrás crear grupos desde el ${U.sesion() ? LANZA.anticipadoCorto : LANZA.fechaCorta}`); return LANZA.apuntarme({ asig: datos.asig, zona: datos.zona, origen: 'grupos · crear' }); }
+    const noVa = U.noEncaja(datos.curso); if (noVa) return errorCrear(noVa);
     const btn = $('#btnCrear');
     let g;
     if (esReal()) {

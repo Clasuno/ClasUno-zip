@@ -185,7 +185,7 @@ window.SUPA = (() => {
         const avatar = antes && antes.id === usuario.id ? antes.avatar || null : null;
         localStorage.setItem('sesion', JSON.stringify({ id: usuario.id, real: true, email: usuario.email,
           nombre: m.first_name || (usuario.email || '').split('@')[0], apellidos: m.last_name || '',
-          rol: m.role === 'teacher' ? 'profe' : (m.tipo || 'familia'), hijos: m.hijos || [], zona: m.zona || '', avatar }));
+          rol: m.role === 'teacher' ? 'profe' : (m.tipo || 'familia'), hijos: m.hijos || [], kids: !!m.kids, zona: m.zona || '', avatar }));
         if (avatarPedido !== usuario.id) { avatarPedido = usuario.id; cargarAvatar(); }
       } else {
         const s = JSON.parse(localStorage.getItem('sesion') || 'null');

@@ -3113,7 +3113,6 @@ D.listo.then(async () => {
   }
 
   // ---------- Ajustes (familia y profe) ----------
-  const CURSOS = U.CURSOS;
   const AVISOS = {
     familia: [['informe', 'Informe después de cada clase'], ['recordatorio', 'Recordatorio el día antes de cada clase'], ['mensajes', 'Mensajes nuevos de profes'], ['grupos', 'Grupos de estudio nuevos en mi zona'], ['novedades', 'Novedades y ofertas de ClasUno (como mucho una vez al mes)']],
     profe: [['solicitudes', 'Solicitudes de clase nuevas'], ['mensajes', 'Mensajes nuevos de familias'], ['recordatorio', 'Recordatorio el día antes de cada clase'], ['resumen', 'Resumen semanal de clases e ingresos (los lunes)'], ['novedades', 'Novedades y ofertas de ClasUno (como mucho una vez al mes)']]
@@ -3130,18 +3129,19 @@ D.listo.then(async () => {
     if (MI_PERFIL && 'first_name' in datos) { Object.assign(MI_PERFIL, { nombrePila: datos.first_name, apellidos: datos.last_name || '', nombre: `${datos.first_name} ${datos.last_name || ''}`.trim() }); if (actual !== 'perfil') PF = null; }
     if ('hijos' in datos) { s.hijos = datos.hijos; hijo = s.hijos[0] || { nombre: s.nombre, curso: '' }; }
     if ('zona' in datos) s.zona = datos.zona;
+    if ('kids' in datos) s.kids = datos.kids;
     if ('tipo' in datos && rol !== 'profe') { s.rol = datos.tipo; esAlumno = datos.tipo === 'alumno'; }
-    try { const ss = JSON.parse(localStorage.getItem('sesion') || 'null'); if (ss) { Object.assign(ss, { nombre: s.nombre, apellidos: s.apellidos, hijos: s.hijos, zona: s.zona }, ss.rol === 'profe' ? {} : { rol: s.rol }); localStorage.setItem('sesion', JSON.stringify(ss)); } } catch (x) {}
+    try { const ss = JSON.parse(localStorage.getItem('sesion') || 'null'); if (ss) { Object.assign(ss, { nombre: s.nombre, apellidos: s.apellidos, hijos: s.hijos, kids: !!s.kids, zona: s.zona }, ss.rol === 'profe' ? {} : { rol: s.rol }); localStorage.setItem('sesion', JSON.stringify(ss)); } } catch (x) {}
     U.pintarCuenta();
   }
+  // Una fila de «Tus hijos»: los cursos son los de su tipo de cuenta (U.cursosDe)
+  const filaHijo = (h, tipo) => `<div class="hijo-aj"><input class="entrada" data-hijo-nombre value="${U.esc(h.nombre || '')}" placeholder="Nombre" maxlength="40" aria-label="Nombre"><select class="entrada" data-hijo-curso aria-label="Curso">${U.opcionesCurso(tipo, h.curso)}</select><button type="button" class="boton sec peq" data-quitar-hijo>Quitar</button></div>`;
   function vistaAjustes() {
-    const c = cuenta(), esProfe = rol === 'profe', tipo = c.tipo === 'alumno' ? 'alumno' : 'familia';
-    const hijos = c.hijos && c.hijos.length ? c.hijos : [{ nombre: '', curso: '3º ESO' }];
+    const c = cuenta(), esProfe = rol === 'profe', tipo = c.tipo === 'alumno' ? 'alumno' : U.esKids(c) ? 'kids' : 'familia';
+    const hijos = c.hijos && c.hijos.length ? c.hijos : [{ nombre: '', curso: '' }], cursoYo = tipo === 'alumno' && hijos[0].curso;
     const av = Object.assign({}, ...AVISOS[rol].map(([k]) => ({ [k]: !['resumen', 'novedades'].includes(k) })), c.avisos || {});
     let tema = 'auto'; try { tema = localStorage.getItem('tema') === 'dark' ? 'dark' : 'auto'; } catch (x) {} // claro por defecto («light» guardado también es claro)
     const v = x => U.esc(x == null ? '' : x);
-    const opcCurso = sel => CURSOS.map(x => `<option ${x === sel ? 'selected' : ''}>${x}</option>`).join('');
-    const filaHijo = h => `<div class="hijo-aj"><input class="entrada" data-hijo-nombre value="${v(h.nombre)}" placeholder="Nombre" maxlength="40" aria-label="Nombre"><select class="entrada" data-hijo-curso aria-label="Curso">${CURSOS.includes(h.curso) ? '' : '<option value="">Elige el curso…</option>'}${opcCurso(h.curso)}</select><button type="button" class="boton sec peq" data-quitar-hijo>Quitar</button></div>`;
     const sec = (id, titulo, cuerpo, sub = '') => `<section class="hoja sec-aj" id="aj-${id}"><h3>${titulo}</h3>${sub ? `<p class="suave sub-aj">${sub}</p>` : ''}${cuerpo}</section>`;
     return `<h1>Ajustes</h1><p class="suave sub-vista">Tus datos, los avisos que recibes y cómo se ve ClasUno.</p>
     <nav class="indice-aj" aria-label="Apartados">${[['cuenta', 'Tu cuenta'], ...(esProfe ? [['perfil', 'Perfil y cobros']] : [['alumnos', esProfe ? '' : 'Quién da clase']]), ['acceso', 'Correo y contraseña'], ['avisos', 'Avisos'], ['aspecto', 'Apariencia'], ['datos', 'Privacidad y datos'], ['sesion', 'Sesión']]
@@ -3157,10 +3157,11 @@ D.listo.then(async () => {
           <p style="margin-top:12px"><button class="boton sec peq" type="button" data-ir="perfil">Ir a Mi perfil</button></p>
           <hr class="regla" style="margin:18px 0"><p><b>Cobros</b></p><p class="suave" style="margin-top:4px">Se activan con la apertura. Nunca te pediremos el número de cuenta por correo ni por chat.</p>`)
       : sec('alumnos', 'Quién da clase', `<form id="ajAlumnos">
-          <div class="seg-aj" role="radiogroup">${[['familia', 'Soy madre, padre o tutor'], ['alumno', 'Soy alumno adulto']].map(([k, t]) => `<label class="eleccion"><input type="radio" name="tipo" value="${k}" ${tipo === k ? 'checked' : ''}><b>${t}</b></label>`).join('')}</div>
-          <div id="ajHijos" ${tipo === 'alumno' ? 'hidden' : ''}><p class="etq-aj">Tus hijos</p><div id="listaHijos">${hijos.map(filaHijo).join('')}</div>
+          <div class="seg-aj" role="radiogroup">${[['familia', 'Soy madre, padre o tutor'], ['kids', 'ClasUno Kids (Primaria)'], ['alumno', 'Soy alumno adulto']].map(([k, t]) => `<label class="eleccion"><input type="radio" name="tipo" value="${k}" ${tipo === k ? 'checked' : ''}><b>${t}</b></label>`).join('')}</div>
+          <div id="ajHijos" ${tipo === 'alumno' ? 'hidden' : ''}><p class="etq-aj">Tus hijos</p><p class="suave" id="ajNotaKids" style="font-size:14px" ${tipo === 'kids' ? '' : 'hidden'}>Solo cursos de Primaria. Si alguno pasa a la ESO, elige «Soy madre, padre o tutor»: vale para todos.</p><div id="listaHijos">${hijos.map(h => filaHijo(h, tipo === 'alumno' ? 'familia' : tipo)).join('')}</div>
             <p style="margin-top:10px"><button type="button" class="boton sec peq" id="masHijo">+ Añadir otro hijo</button></p></div>
-          <div id="ajAdulto" ${tipo === 'alumno' ? '' : 'hidden'}><label class="campo" style="margin-top:12px"><span>Tu curso</span><select class="entrada" name="cursoAdulto">${tipo === 'alumno' && c.hijos && c.hijos[0] && CURSOS.includes(c.hijos[0].curso) ? '' : '<option value="">Elige…</option>'}${opcCurso(tipo === 'alumno' && c.hijos && c.hijos[0] && c.hijos[0].curso)}</select></label></div>
+          <div id="ajAdulto" ${tipo === 'alumno' ? '' : 'hidden'}><label class="campo" style="margin-top:12px"><span>Tu curso</span><select class="entrada" name="cursoAdulto">${U.opcionesCurso('alumno', cursoYo || '')}</select></label>
+            ${tipo === 'alumno' ? '' : '<label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px"><input type="checkbox" name="mayor" style="margin-top:3px"> <span>Tengo 18 años o más.</span></label>'}</div>
           <p style="margin-top:16px"><button class="boton">Guardar</button></p></form>`, 'Tus profes ven el nombre y el curso.')}
 
       ${sec('acceso', 'Correo y contraseña', REAL ? `<p>Entras con <b>${v(SUPA.correo())}</b>.</p>
@@ -3885,19 +3886,21 @@ D.listo.then(async () => {
         conBoton(f, async () => { const d = { first_name: f.nombre.value.trim(), last_name: f.apellidos.value.trim() }; if (f.zona) d.zona = f.zona.value; await guardarCuenta(d); U.tostada('Cuenta guardada'); }); };
       const fa = $('#ajAlumnos');
       if (fa) {
-        fa.addEventListener('change', e => { if (e.target.name === 'tipo') { const adulto = e.target.value === 'alumno'; $('#ajHijos').hidden = adulto; $('#ajAdulto').hidden = !adulto; } });
+        fa.addEventListener('change', e => { if (e.target.name === 'tipo') { const t = e.target.value, adulto = t === 'alumno'; $('#ajHijos').hidden = adulto; $('#ajAdulto').hidden = !adulto; $('#ajNotaKids').hidden = t !== 'kids';
+          // Los cursos, los de ese tipo de cuenta; el que ya no vale se recuerda por si vuelve atrás
+          if (!adulto) fa.querySelectorAll('[data-hijo-curso]').forEach(x => { const antes = x.value || x.dataset.antes || ''; x.innerHTML = U.opcionesCurso(t, antes); if (!x.value) x.dataset.antes = antes; }); } });
         fa.addEventListener('click', e => {
           if (e.target.closest('[data-quitar-hijo]')) { const filas = fa.querySelectorAll('.hijo-aj'); if (filas.length > 1) e.target.closest('.hijo-aj').remove(); else U.tostada('Tiene que quedar al menos un hijo'); }
-          if (e.target.closest('#masHijo')) $('#listaHijos').insertAdjacentHTML('beforeend', `<div class="hijo-aj"><input class="entrada" data-hijo-nombre placeholder="Nombre" maxlength="40" aria-label="Nombre"><select class="entrada" data-hijo-curso aria-label="Curso">${CURSOS.map(x => `<option ${x === '3º ESO' ? 'selected' : ''}>${x}</option>`).join('')}</select><button type="button" class="boton sec peq" data-quitar-hijo>Quitar</button></div>`);
+          if (e.target.closest('#masHijo')) $('#listaHijos').insertAdjacentHTML('beforeend', filaHijo({}, fa.tipo.value));
         });
         fa.onsubmit = e => { e.preventDefault();
           const tipo = fa.tipo.value, nombreYo = (cuenta().first_name || s.nombre || '').trim();
           const hijos = tipo === 'alumno' ? [{ nombre: nombreYo, curso: fa.cursoAdulto.value }]
-            : [...fa.querySelectorAll('.hijo-aj')].map(r => ({ nombre: r.querySelector('[data-hijo-nombre]').value.trim(), curso: r.querySelector('[data-hijo-curso]').value })).filter(h => h.nombre);
-          if (tipo === 'familia' && !hijos.length) return U.tostada('Escribe el nombre de al menos un hijo');
-          const sinCurso = hijos.find(h => !h.curso);
-          if (sinCurso) return U.tostada(tipo === 'alumno' ? 'Elige tu curso' : `Elige el curso de ${sinCurso.nombre}`);
-          conBoton(fa, async () => { await guardarCuenta({ tipo, hijos }); U.tostada('Guardado'); });
+            : [...fa.querySelectorAll('.hijo-aj')].map(r => ({ nombre: r.querySelector('[data-hijo-nombre]').value.trim(), curso: r.querySelector('[data-hijo-curso]').value })).filter(h => h.nombre || h.curso);
+          const fallo = tipo !== 'alumno' ? U.revisarHijos(hijos, tipo) : !fa.cursoAdulto.value ? 'Elige tu curso' : fa.mayor && !fa.mayor.checked ? 'Confirma que tienes 18 años o más' : '';
+          if (fallo) return U.tostada(fallo);
+          // Kids se guarda como familia y se marca aparte, igual que al crear la cuenta
+          conBoton(fa, async () => { await guardarCuenta({ tipo: tipo === 'kids' ? 'familia' : tipo, kids: tipo === 'kids', hijos }); U.tostada('Guardado'); });
         };
       }
       const fc = $('#ajCorreo');

@@ -570,6 +570,7 @@ D.listo.then(() => {
       <label id="sitioCampo"><span class="oculto">Dirección o sitio</span><input class="entrada" id="sitioTxt" maxlength="140" autocomplete="street-address"></label>
       <p class="suave" id="sitioNota"></p></div>
     <label class="r-grupo" id="quienCampo" hidden><p>¿Para quién?</p><select class="entrada" id="quienSel" data-nativo style="margin-top:0"></select></label>
+    <p class="caja-aviso" id="nivelNota" role="status" hidden></p>
     <details class="r-abre" id="notaCaja"><summary>Añadir un mensaje</summary><textarea class="entrada" id="notaSol" rows="3" maxlength="400" aria-label="Mensaje para ${nom}" placeholder="Qué necesitáis, temas, examen próximo…"></textarea></details>
     <div class="desglose" id="desglose"></div>
     <div class="r-fin r-pide"><button class="boton" type="button" id="pedir"></button></div>
@@ -608,7 +609,16 @@ D.listo.then(() => {
     s.innerHTML = l.map((h, i) => `<option value="${i}">${U.esc(h.nombre)}${h.curso ? ' · ' + U.esc(h.curso) : ''}</option>`).join('');
     s.value = String(Math.max(0, l.findIndex(h => p.niveles.includes(U.nivelDeCurso(h.curso)))));
   };
-  ponerQuien(); if (window.SUPA && SUPA.sesionLista) SUPA.sesionLista.then(ponerQuien).catch(() => {});
+  // Si el profe no da el nivel de quien va a dar la clase, se dice y no se pide (el buscador tampoco lo enseñaría)
+  const quienDa = () => { const l = hijosCuenta(); return (l.length > 1 ? l[+$('#quienSel').value] : l[0]) || null; };
+  const nivelQueNoDa = () => { const h = quienDa(), n = h && U.nivelDeCurso(h.curso); return n && p.niveles.length && !p.niveles.includes(n) ? n : ''; };
+  const ponerNivel = () => {
+    const n = nivelQueNoDa(), h = quienDa(), yo = (U.sesion() || {}).rol === 'alumno'; $('#nivelNota').hidden = !n;
+    $('#nivelNota').innerHTML = n ? `<span>${U.esc(nom)} no da clase de ${n}, y ${yo ? 'tú estás en' : U.esc(h.nombre) + ' va a'} ${U.esc(h.curso)}. <a href="buscar.html?nivel=${encodeURIComponent(n)}">Ver profes de ${n}</a></span>` : '';
+  };
+  const ponerHijo = () => { ponerQuien(); ponerNivel(); };
+  $('#quienSel').onchange = ponerNivel;
+  ponerHijo(); if (window.SUPA && SUPA.sesionLista) SUPA.sesionLista.then(ponerHijo).catch(() => {});
   const marcarDur = d => { dur = d; marcar('#durSel', $(`#durSel [data-d="${d}"]`)); };
   // La primera clase es siempre de 60 minutos: no hay duración que elegir
   const ajustarDur = () => { $('#durCampo').hidden = tipo === 'prueba'; if (tipo === 'prueba') marcarDur(60); };
@@ -684,11 +694,12 @@ D.listo.then(() => {
   // Pedir la clase: se guarda la solicitud (le llega al profe en Solicitudes), se le manda por el chat con el día, la hora, la modalidad y dónde, y se abre ese chat
   $('#pedir').onclick = async () => {
     if (!hueco) return;
+    if (nivelQueNoDa()) { U.tostada(`${nom} no da clase de ${nivelQueNoDa()}`); bajar($('#nivelNota'), 'center'); return; }
     if (faltaSitio()) { U.tostada(sitio === 'otro' ? 'Escribe dónde sería la clase' : 'Escribe la dirección o el barrio de la clase'); $('#sitioTxt').focus(); return; }
     if (window.medir) medir('pedir_clase', tipo);
     const minutos = tipo === 'prueba' ? 60 : dur, lugar = lugarTxt(), nota = ($('#notaSol').value || '').trim();
     // Con varios hijos, el elegido en «¿Para quién?»
-    const hijos = hijosCuenta(), hijo = (hijos.length > 1 ? hijos[+$('#quienSel').value] : hijos[0]) || null, alumno = hijo ? hijo.nombre : null;
+    const hijo = quienDa(), alumno = hijo ? hijo.nombre : null;
     const TIPO = { prueba: pr.titulo || 'Primera clase', suelta: 'Clase suelta', bono: 'Bono de 10 clases', grupo: 'Plaza en grupo de estudio' }[tipo];
     // El mensaje del chat. La primera línea, «Solicitud de clase», hace que el panel lo enseñe como tarjeta
     const asignatura = D.asig(asigRes).nombre;
