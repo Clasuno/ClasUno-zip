@@ -662,12 +662,11 @@
     'a-eco': '<path d="M4 20h16"/><rect x="5.5" y="12" width="3" height="6" rx=".6"/><rect x="10.5" y="8" width="3" height="10" rx=".6"/><rect x="15.5" y="4.5" width="3" height="13.5" rx=".6"/>',
     'a-fra': '<path d="M12 3v3M9.5 6h5l1.2 6H8.3zM8.3 12 5.5 21M15.7 12l2.8 9M7 16.5h10"/>'
   };
+  // Mensajes, siempre en el centro. Los grupos de estudio y el calendario, en «Más» (y en el Inicio)
   const BARRA = {
-    // Sin cuenta, como la familia y el alumno. En el centro, la cámara de los deberes: es lo que se usa cualquier tarde. Los grupos de estudio, en «Más»
-    visita: [['index.html', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['deberes.html', 'Deberes', 'foto', 'centro'], ['entrar.html?volver=panel.html%23mensajes', 'Mensajes', 'mensajes'], ['#mas', 'Más', 'mas']],
-    // Familia y alumno, con cuenta: la semana entera está en el Inicio (lleva al Calendario, que además es lo primero de «Más»)
-    familia: [['panel.html#inicio', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['panel.html#corrector', 'Deberes', 'foto', 'centro'], ['panel.html#mensajes', 'Mensajes', 'mensajes'], ['#mas', 'Más', 'mas']],
-    profe: [['panel.html#inicio', 'Inicio', 'inicio'], ['panel.html#mensajes', 'Mensajes', 'mensajes'], ['panel.html#calendario', 'Calendario', 'calendario'], ['panel.html#solicitudes', 'Solicitudes', 'solicitudes'], ['#mas', 'Más', 'mas']]
+    visita: [['index.html', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['entrar.html?volver=panel.html%23mensajes', 'Mensajes', 'mensajes', 'centro'], ['deberes.html', 'Deberes', 'foto'], ['#mas', 'Más', 'mas']],
+    familia: [['panel.html#inicio', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['panel.html#mensajes', 'Mensajes', 'mensajes', 'centro'], ['panel.html#corrector', 'Deberes', 'foto'], ['#mas', 'Más', 'mas']],
+    profe: [['panel.html#inicio', 'Inicio', 'inicio'], ['panel.html#calendario', 'Calendario', 'calendario'], ['panel.html#mensajes', 'Mensajes', 'mensajes', 'centro'], ['panel.html#solicitudes', 'Solicitudes', 'solicitudes'], ['#mas', 'Más', 'mas']]
   };
   // La hoja «Más», por grupos: cada texto suelto es el título del grupo que le sigue
   const MAS = {
@@ -681,10 +680,6 @@
     profe: ['Tus clases', ['panel.html#preparar', 'Preparar clase', 'preparar'], ['panel.html#informe', 'Escribir informe', 'escribir'], ['panel.html#alumnos', 'Mis alumnos', 'grupos'], ['panel.html#estadisticas', 'Estadísticas', 'informes'],
       'Tu cuenta', ['panel.html#perfil', 'Mi perfil', 'persona'], ['panel.html#ingresos', 'Ingresos', 'ingresos'], ['panel.html#ajustes', 'Ajustes', 'ajustes'], ['ayuda.html', 'Ayuda', 'ayuda']]
   };
-  // Cada destino, de su color (los mismos que la cabecera de esa pantalla): panel.html → SECCION
-  const COLOR_MAS = { 'panel.html#calendario': 'cielo', 'panel.html#profes': 'menta', 'panel.html#informes': 'cielo', 'panel.html#asistente': 'lila', 'panel.html#grupos': 'lila', 'grupos.html': 'lila', 'panel.html#plan': 'sol', 'index.html#plan': 'sol', 'panel.html#corrector': 'coral',
-    'juegos.html': 'cielo', 'kids.html': 'sol', 'panel.html#pagos': 'sol', 'como-se-paga.html': 'sol', 'panel.html#cupones': 'coral', 'panel.html#preparar': 'sol', 'panel.html#informe': 'cielo', 'panel.html#alumnos': 'lila', 'panel.html#estadisticas': 'lila',
-    'panel.html#perfil': 'menta', 'panel.html#ingresos': 'sol', 'dar-clases.html': 'coral', 'entrar.html': 'menta', 'entrar.html?alta=familia': 'menta' };
   const enlacesMas = t => MAS[t].filter(Array.isArray);
   const tipoCuenta = () => { const s = sesion(); return !s ? 'visita' : s.rol === 'profe' ? 'profe' : 'familia'; };
   // ¿Es esta la sección en la que estás? (el panel sin «#» es su Inicio)
@@ -761,15 +756,14 @@
          <a class="cuenta-app" href="${t === 'profe' ? 'panel.html#perfil' : 'panel.html#ajustes'}" aria-label="${t === 'profe' ? 'Mi perfil' : 'Mi cuenta'}">${avatarHtml(s, 'ava-app')}</a>`;
   }
   function pintarMas() {
-    const t = tipoCuenta(), s = sesion(), enMovil = matchMedia('(max-width:760px)').matches; // en el móvil, rejilla de colores (movil.css)
+    const t = tipoCuenta(), s = sesion();
     const cuenta = s ? `<a class="cuenta-mas" href="${t === 'profe' ? 'panel.html#perfil' : 'panel.html#ajustes'}">${avatarHtml(s, 'ava-app grande')}<span><b>${esc(s.nombre || 'Mi cuenta')}</b><small>${t === 'profe' ? 'Ver y editar mi perfil' : 'Mi cuenta y ajustes'}</small></span>${ico(ICO.flecha, 'ico-app chev')}</a>` : '';
     hojaMas.innerHTML = `<div class="hoja-app-fondo" data-cerrar></div>
       <div class="hoja-app-caja" role="dialog" aria-modal="true" aria-label="Más secciones">
         <div class="hoja-app-cab"><span class="asa" aria-hidden="true"></span><b>Más</b><button type="button" class="cerrar-app" data-cerrar aria-label="Cerrar">${ico(ICO.cerrar)}</button></div>
         ${cuenta}
         ${MAS[t].filter(x => x[0] !== 'juegos.html' || t === 'visita' || (s.hijos || []).some(h => /Primaria/.test((h || {}).curso || ''))).map(x => typeof x === 'string'
-          ? `${x === MAS[t][0] ? '' : '</div>'}<p class="lista-app-tit">${x}</p><div class="${enMovil ? 'm-mas' : 'lista-app'}">`
-          : enMovil ? `<a href="${x[0]}" data-color="${COLOR_MAS[x[0]] || 'gris'}"${esActual(x[0]) ? ' aria-current="page"' : ''}>${ico(ICO[x[2]])}<span>${x[1]}</span></a>`
+          ? `${x === MAS[t][0] ? '' : '</div>'}<p class="lista-app-tit">${x}</p><div class="lista-app">`
           : `<a href="${x[0]}"${esActual(x[0]) ? ' aria-current="page"' : ''}><span class="ico-fila">${ico(ICO[x[2]])}</span><span>${x[1]}</span>${ico(ICO.flecha, 'ico-app chev')}</a>`).join('')}</div>
         <p class="lista-app-tit">Esta pantalla</p><div class="lista-app">
           <button type="button" data-tema><span class="ico-fila">${ico(ICO.tema)}</span><span>Tema claro u oscuro</span></button>

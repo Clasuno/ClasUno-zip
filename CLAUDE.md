@@ -17,7 +17,7 @@ Plataforma de clases particulares (profes y familias, Madrid). Web estática en 
 
 ## Estructura
 - `web/` — la web (HTML + `assets/` con CSS y JS). Es lo que se publica.
-- Estilo del móvil (hasta 760 px): `web/assets/movil.css` y `web/assets/movil.js` (cabeceras de color); ver `DISENO.md` → «El móvil, rediseñado (v35)».
+- Estilo del móvil (hasta 760 px): `web/assets/movil.css` y `web/assets/movil.js` (cabeceras); un solo color, el verde: ver `DISENO.md` → «El móvil, segunda fase (v36)». El chat: `web/assets/chat.js` (fotos, documentos, visor) y `web/panel.html`.
 - Estilo: `web/assets/estilo.css` (colores en variables; claro por defecto y negro con `data-theme="dark"`). Piezas comunes (cabecera de página, pestañas, menú desplegable, carrusel del móvil…) y orden de la navegación y de la portada: `DISENO.md`. Animaciones: `web/assets/movimiento.js`, que `comun.js` carga solo en todas las páginas; se usan con clases y atributos (`aparece`, `data-escalonado`, `data-contar`, `data-movil-vivo`…, lista al final de `estilo.css`; el iPhone de muestra con la app dentro es `.iphone`). No uses `data-cuenta` para cifras: ese atributo ya lo pone `comun.js` en `<html>`.
 - `PRODUCT.md` — usuarios, propuesta y tono, para el diseño. Lo usa `/impeccable` (herramientas de diseño en `.claude/skills/impeccable`; hace falta Node.js).
 - `soon/` — página «próximamente».

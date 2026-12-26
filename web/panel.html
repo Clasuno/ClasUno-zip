@@ -117,105 +117,179 @@ html.vt-panel::view-transition-group(vista){animation-duration:.32s;animation-ti
 @keyframes traza{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes puntoSale{from{transform:scale(0);opacity:0}}
 
-/* ---------- Mensajes, como WhatsApp: lista de chats a la izquierda y la conversación a la derecha.
+/* ---------- Mensajes: la lista a la izquierda y la conversación a la derecha.
    En el móvil (hasta 760 px) primero se ve la lista y, al tocar un chat, la conversación ocupa toda la pantalla (con «‹» para volver) ---------- */
-.chat{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);height:min(760px,calc(100vh - 190px));height:min(760px,calc(100dvh - 190px));min-height:480px;overflow:hidden;padding:0}
-.convs{border-right:1px solid var(--linea);overflow:auto;display:flex;flex-direction:column;background:var(--hoja)}
-.convs button{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;width:100%;border:0;background:transparent;padding:11px 16px;text-align:left;transition:background .15s;color:var(--tinta)}
-.convs button .cara{grid-row:1/3;width:50px;height:50px;font-size:17px}
-.convs button+button::before{content:"";position:absolute;left:78px;right:0;top:0;border-top:1px solid var(--linea)}
-.convs button:hover{background:color-mix(in srgb,var(--tinta) 4%,transparent)}
-.convs button[aria-current="true"]{background:var(--hoja-2)}
-.conv-nom{font-weight:620;font-size:15.5px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.conv-hora{font-size:12px;color:var(--tinta-2);white-space:nowrap}
-.conv-ult{grid-column:2/4;font-size:14px;color:var(--tinta-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.conv-ult b{font-weight:500;color:var(--tinta-2)}
+.chat{display:grid;grid-template-columns:minmax(270px,350px) minmax(0,1fr);height:min(780px,calc(100vh - 190px));height:min(780px,calc(100dvh - 190px));min-height:480px;overflow:hidden;padding:0}
+.convs-col{display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid var(--linea);background:var(--hoja)}
+.convs-cab{display:grid;gap:10px;padding:14px 14px 8px}
+.convs-busca{display:flex;align-items:center;gap:9px;height:44px;padding:0 14px;border-radius:12px;background:var(--papel-2);color:var(--tinta-2);cursor:text}
+.convs-busca svg{width:19px;height:19px;flex:none}
+.convs-busca input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--tinta);font-size:16px;-webkit-appearance:none;appearance:none}
+.convs-busca input::placeholder{color:var(--tinta-2)}
+.convs-busca:focus-within{box-shadow:inset 0 0 0 1.5px var(--butano)}
+.convs-filtros{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.convs-filtros::-webkit-scrollbar{display:none}
+.convs-filtros button{flex:none;min-height:34px;padding:0 13px;border:0;border-radius:99px;background:transparent;color:var(--tinta-2);font-size:14px;font-weight:600;white-space:nowrap}
+.convs-filtros button[aria-pressed="true"]{background:var(--butano-claro);color:var(--butano)}
+.convs{flex:1;min-height:0;overflow:auto;padding:4px 8px 12px;display:flex;flex-direction:column;overscroll-behavior:contain}
+.conv{position:relative;flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:13px;row-gap:3px;align-items:center;width:100%;padding:11px 10px;border:0;border-radius:14px;background:transparent;color:var(--tinta);text-align:left;text-decoration:none;transition:background .15s}
+.conv:hover{background:color-mix(in srgb,var(--tinta) 4%,transparent)}
+.conv[aria-current="true"]{background:var(--papel-2)}
+.conv>.cara,.cara-grupo{grid-row:1/3;width:52px;height:52px;font-size:17px;border-radius:50%}
+.conv-nom{align-self:end;font-weight:620;font-size:16px;letter-spacing:-.01em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-hora{align-self:end;font-size:12.5px;color:var(--tinta-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.conv-ult{align-self:start;min-width:0;font-size:14.5px;line-height:1.35;color:var(--tinta-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-ult .tic{margin-right:4px}.conv-ult mark{background:var(--butano-claro);color:var(--butano);border-radius:3px}
+.conv-borr{font-style:normal;color:var(--tomate)}
+.conv-adj{display:inline-block;vertical-align:-3px;margin-right:4px}.conv-adj svg{width:16px;height:16px}
+.conv-mas{align-self:start;justify-self:end;display:flex;align-items:center;gap:6px;min-height:20px}
+.conv-fijo{color:var(--tinta-2)}.conv-fijo svg{width:15px;height:15px}
+.conv-num,.num-chat{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--butano);color:var(--butano-t);font-size:12px;font-weight:700;line-height:1}
+.num-chat{min-width:18px;height:18px;padding:0 5px;font-size:11px;margin-left:2px}
+.con-num .conv-nom{font-weight:700}.con-num .conv-ult{color:var(--tinta);font-weight:550}.con-num .conv-hora{color:var(--butano);font-weight:650}
+.cara-grupo{display:grid;place-items:center;color:var(--butano);background:var(--butano-claro)}
+.cara-grupo .ico-txt{width:24px;height:24px}
+.convs-tit{padding:14px 10px 4px;font-size:13.5px;font-weight:650;color:var(--tinta-2)}
+.convs-vacio{padding:18px 10px;font-size:15px;color:var(--tinta-2)}
+.chat-nadie{display:grid;justify-items:center;gap:8px;padding:44px 24px 40px;text-align:center}
+.chat-nadie h2{font-size:22px;letter-spacing:-.02em;margin-top:10px}.chat-nadie p{max-width:34ch;color:var(--tinta-2);line-height:1.5}.chat-nadie .boton{margin-top:14px}
+.uno-peque{display:block;width:92px}.uno-peque svg{width:100%;height:auto}
+
+/* La conversación */
 .hilo{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--papel)}
-.hilo-cab{display:flex;gap:12px;align-items:center;padding:10px 16px;min-height:64px;border-bottom:1px solid var(--linea);background:var(--hoja)}
-.hilo-cab .cara{width:42px;height:42px;font-size:15px}
-.hilo-quien{min-width:0;flex:1}
-.hilo-quien b{display:block;font-size:16px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-ico{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:0;border-radius:50%;background:transparent;color:var(--tinta);transition:background .15s,transform .15s}
+.ch-ico svg{width:24px;height:24px}
+.ch-ico:hover{background:color-mix(in srgb,var(--tinta) 6%,transparent)}.ch-ico:active{transform:scale(.92)}
+.ch-ico[hidden]{display:none}
+.hilo-cab{display:flex;gap:6px;align-items:center;padding:8px 10px 8px 14px;min-height:64px;border-bottom:1px solid var(--linea);background:var(--hoja)}
+.hilo-volver{display:none}
+.hilo-quien{display:flex;align-items:center;gap:11px;flex:1;min-width:0;padding:3px 6px 3px 0;border:0;border-radius:12px;background:none;color:inherit;text-align:left}
+.hilo-quien .cara{width:42px;height:42px;font-size:15px;flex:none;border-radius:50%}
+.hilo-quien>span:last-child{min-width:0;line-height:1.25}
+.hilo-quien b{display:block;font-size:16px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hilo-quien small{display:block;font-size:13px;color:var(--tinta-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hilo-volver{display:none;place-items:center;width:38px;height:38px;margin-left:-8px;border:0;border-radius:50%;background:transparent;color:var(--tinta);flex:none}
-.hilo-volver svg{width:24px;height:24px}
-.hilo-volver:active{background:color-mix(in srgb,var(--tinta) 8%,transparent)}
-.mensajes{flex:1;min-height:0;overflow:auto;padding:14px clamp(12px,5%,56px) 10px;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain;
-  background:var(--papel-2)}
+.hilo-quien small.vivo{color:var(--butano);font-weight:600}
+.mensajes{flex:1;min-height:0;overflow:auto;padding:14px clamp(12px,4%,44px) 12px;display:flex;flex-direction:column;gap:3px;overscroll-behavior:contain;background:var(--papel);-webkit-overflow-scrolling:touch}
 .mensajes>:first-child{margin-top:auto}
-.msj{max-width:min(78%,560px);padding:7px 10px 6px 12px;border-radius:18px;background:var(--hoja);color:var(--tinta);line-height:1.4;font-size:15.5px;overflow-wrap:anywhere;white-space:pre-wrap;transform-origin:0 100%;box-shadow:0 1px 1.5px color-mix(in srgb,var(--tinta) 13%,transparent)}
-.msj.mio{align-self:flex-end;background:var(--butano);color:var(--butano-t);transform-origin:100% 100%}
-.msj.cola{border-bottom-left-radius:5px;margin-bottom:6px}
-.msj.mio.cola{border-bottom-left-radius:18px;border-bottom-right-radius:5px}
-.msj-hora{float:right;font-size:11px;line-height:1;opacity:.8;margin:9px 0 -2px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.msj{position:relative;align-self:flex-start;max-width:min(78%,540px);padding:9px 13px;border-radius:19px;background:var(--hoja);box-shadow:inset 0 0 0 1px var(--linea);color:var(--tinta);line-height:1.42;font-size:16px;overflow-wrap:anywhere;transform-origin:0 100%}
+.msj-txt{white-space:pre-wrap}
+.msj.mio{align-self:flex-end;background:var(--m-propio,#0B5A41);box-shadow:none;color:#fff;transform-origin:100% 100%}
+.msj.cola{border-bottom-left-radius:6px;margin-bottom:8px}
+.msj.mio.cola{border-bottom-left-radius:19px;border-bottom-right-radius:6px}
+.msj-hora{float:right;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;line-height:1;opacity:.72;margin:9px 0 -1px 12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tic{display:inline-block;vertical-align:-1px;font-style:normal}.tic svg{width:16px;height:12px}
+.msj .tic.leido{color:#7FE3BB}.conv-ult .tic.leido{color:var(--butano)}.tic.mal{color:var(--tomate)}.msj.mio .tic.mal{color:#FFC2B3}
+.mensajes.nuevo .msj:last-child{animation:msj .32s var(--sal) both}
+@keyframes msj{from{opacity:0;transform:scale(.94) translateY(8px)}}
+.msj.hallado{animation:hallado 2s}
+@keyframes hallado{0%,60%{outline:3px solid color-mix(in srgb,var(--butano) 45%,transparent);outline-offset:2px}}
+.msj-mal{align-self:flex-end;margin:-4px 2px 10px;font-size:13px;line-height:1.4;color:var(--tomate);text-align:right;max-width:84%}
+.msj-mal button{min-height:36px;padding:0 0 0 8px;border:0;background:none;font-weight:650;color:var(--tinta);text-decoration:underline;text-underline-offset:3px}
+.msj-dia{align-self:center;margin:14px 0 8px;font-size:12.5px;font-weight:600;color:var(--tinta-2)}
+.aviso-chat{align-self:center;display:flex;gap:7px;align-items:center;margin:2px 0 6px;font-size:12.5px;line-height:1.4;color:var(--tinta-2)}
+.aviso-chat .ico-txt{flex:none;width:14px;height:14px}
+.ver-antes{align-self:center;min-height:40px;padding:0 16px;border:1px solid var(--linea);border-radius:99px;background:var(--hoja);font-size:14px;font-weight:600;color:var(--butano)}
+.mensajes-vacio{align-self:center;margin:auto 0;display:grid;justify-items:center;gap:4px;max-width:300px;text-align:center;font-size:15px;color:var(--tinta-2)}
+.mensajes-vacio .cara{width:84px;height:84px;font-size:28px;margin-bottom:10px;border-radius:50%}
+.mensajes-vacio b{font-size:19px;letter-spacing:-.015em;color:var(--tinta)}
+/* Fotos y documentos */
+.msj.con-foto{padding:4px;width:min(270px,74%)}
+.msj.con-foto .msj-txt{display:block;padding:7px 9px 0}.msj.con-foto .msj-hora{margin:5px 8px 5px 12px}
+.adj-foto{position:relative;display:block;width:100%;padding:0;border:0;border-radius:15px;overflow:hidden;background:color-mix(in srgb,var(--tinta) 8%,var(--hoja));color:var(--tinta-2)}
+.adj-foto img{width:100%;height:100%;object-fit:cover}
+.adj-foto>.adj-ico{position:absolute;inset:0;display:grid;place-items:center}.adj-foto>.adj-ico svg{width:30px;height:30px}
+.adj-carga{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--hoja) 55%,transparent) 50%,transparent 70%) 0 0/220% 100%;animation:adjCarga 1.3s linear infinite}
+@keyframes adjCarga{from{background-position:180% 0}to{background-position:-40% 0}}
+.adj-foto.rota .adj-carga{animation:none;background:none}.adj-foto.rota::after{content:"No se ha podido cargar. Toca para verla.";position:absolute;inset:0;display:grid;place-items:center;padding:14px;font-size:13px;text-align:center}
+.msj.solo-adj.con-foto .msj-hora{position:absolute;right:10px;bottom:10px;margin:0;padding:5px 8px;border-radius:99px;background:rgba(8,16,12,.55);color:#fff;opacity:1}
+.adj-doc{position:relative;display:flex;align-items:center;gap:11px;width:100%;padding:2px 0;border:0;background:none;color:inherit;text-align:left;overflow:hidden}
+.adj-ico{flex:none;display:grid;place-items:center}.adj-doc>.adj-ico{width:42px;height:46px;border-radius:10px;background:color-mix(in srgb,currentColor 11%,transparent)}.adj-doc svg{width:23px;height:23px}
+.adj-doc>span:nth-child(2){min-width:0;line-height:1.3}.adj-doc b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.adj-doc small{font-size:13px;opacity:.75}
+.msj.con-doc .msj-txt{display:block;margin-top:6px}
+.adj-sube{position:absolute;left:10px;right:10px;bottom:10px;height:4px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden}.adj-doc .adj-sube{left:0;right:0;bottom:0}
+.adj-sube i{display:block;width:var(--p);height:100%;border-radius:4px;background:#fff;transition:width .2s}
 /* Solicitud de clase dentro del chat (la manda la familia al pedir clase): una tarjeta con el día, la hora, la modalidad y dónde */
-.msj.msj-sol{white-space:normal;width:min(340px,84%);padding:12px 14px 8px}
-.sol-tit{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;opacity:.85}
+.msj.msj-sol{width:min(340px,86%);padding:14px 15px 10px}
+.sol-tit{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:650;opacity:.85}
 .sol-tit .ico-txt{width:16px;height:16px}
-.sol-tipo{display:block;font-size:16.5px;font-weight:700;margin:4px 0 8px}
-.sol-datos{display:grid;gap:5px;font-size:14px}
+.sol-tipo{display:block;font-size:17px;font-weight:700;margin:4px 0 9px}
+.sol-datos{display:grid;gap:5px;font-size:14.5px}
 .sol-datos>span{display:grid;grid-template-columns:82px 1fr;gap:8px}
 .sol-datos i{font-style:normal;opacity:.7}
 .sol-datos b{font-weight:600;overflow-wrap:anywhere}
 .sol-ver{margin-top:12px;width:100%}
-.sol-pie{display:block;margin-top:10px;font-size:12.5px;opacity:.75}
-.msj:last-child{animation:msj .4s var(--rebote) both}
-@keyframes msj{from{opacity:0;transform:scale(.88) translateY(8px)}}
-.msj-dia{align-self:center;margin:8px 0;padding:4px 12px;border-radius:var(--r-pil);font-size:12.5px;font-weight:550;color:var(--tinta-2);background:var(--hoja);box-shadow:0 1px 1.5px color-mix(in srgb,var(--tinta) 10%,transparent)}
-.aviso-chat{align-self:center;display:flex;gap:8px;align-items:flex-start;max-width:440px;margin:4px 0 10px;padding:9px 13px;border-radius:12px;font-size:12.5px;line-height:1.45;text-align:left;color:var(--tinta-2);background:var(--caja);border:1px solid transparent}
-.aviso-chat b{color:var(--tinta)}
-.aviso-chat .ico-txt{flex:none;width:14px;height:14px;margin-top:2px}
-.mensajes-vacio{align-self:center;margin:auto 0;max-width:340px;text-align:center;font-size:14px;color:var(--tinta-2)}
-/* Respuestas de un toque, encima de donde se escribe */
-.rapidas{display:flex;gap:8px;padding:8px 12px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;background:var(--hoja)}
+.sol-pie{display:block;margin-top:10px;font-size:13px;opacity:.8}
+/* Escribir */
+.rapidas{display:flex;gap:7px;padding:8px 12px 2px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;background:var(--papel)}
 .rapidas[hidden]{display:none}.rapidas::-webkit-scrollbar{display:none}
-.rapidas button{flex:none;min-height:40px;padding:0 15px;border:1px solid var(--linea-2);border-radius:var(--r-pil);background:var(--hoja);color:var(--butano);font-size:14.5px;font-weight:600;white-space:nowrap;cursor:pointer}
-.rapidas button:active{background:var(--butano-claro)}
+.rapidas button{flex:none;min-height:38px;padding:0 14px;border:1px solid var(--linea);border-radius:99px;background:var(--hoja);color:var(--tinta);font-size:14.5px;font-weight:550;white-space:nowrap;cursor:pointer}
+.rapidas button:active{background:var(--butano-claro)}.rapidas [data-sugiere]{color:var(--butano);font-weight:650}
+.escribe{display:flex;gap:6px;align-items:flex-end;padding:9px 12px 10px;background:var(--papel)}
+.escribe textarea.entrada{flex:1;min-width:0;min-height:46px;height:46px;max-height:132px;margin:0;padding:11px 16px;border:1px solid var(--linea-2);border-radius:23px;background:var(--hoja);font-size:16px;line-height:1.4;resize:none;overflow-y:auto;scrollbar-width:none}
+.escribe textarea.entrada:focus{border-color:var(--butano);outline:0}
+.escribe-mas{transition:transform .2s}.escribe.adjuntando .escribe-mas svg{transform:rotate(45deg)}.escribe-mas svg{transition:transform .2s var(--sal)}
+.escribe-enviar{width:44px;height:44px;margin:1px 0 1px 2px;flex:none;border-radius:50%;display:grid;place-items:center;border:0;padding:0;background:var(--papel-2);color:var(--tinta-2);transition:transform .15s,background .2s,color .2s}
+.escribe-enviar svg{width:22px;height:22px;stroke-width:2.2}
+.con-texto .escribe-enviar,.ch-previa .escribe-enviar{background:var(--butano);color:var(--butano-t)}
+.escribe-enviar:active{transform:scale(.92)}
+.adjuntar{display:flex;gap:8px;padding:10px 12px 2px}
+.adjuntar[hidden]{display:none}
+.adjuntar label{position:relative;flex:1 1 0;display:grid;justify-items:center;gap:7px;padding:14px 6px 12px;border:1px solid var(--linea);border-radius:16px;background:var(--hoja);font-size:14px;font-weight:600;cursor:pointer;animation:msj .22s var(--sal)}
+.adjuntar label span{color:var(--butano)}.adjuntar svg{width:25px;height:25px}
+.adjuntar input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.adjuntar label:focus-within{outline:2px solid var(--butano)}
+.hilo-vacio{display:grid;place-items:center;text-align:center;color:var(--tinta-2);font-size:15px}
+.hilo-vacio p{display:grid;justify-items:center;gap:10px}
+.hilo-vacio .ico-txt{width:34px;height:34px;opacity:.5}
+/* Antes de mandar un archivo y la foto a pantalla completa */
+dialog.ch-previa,dialog.ch-visor{inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;background:#0A100D;color:#fff}
+dialog:is(.ch-previa,.ch-visor)[open]{display:flex;flex-direction:column;animation:aparece .2s}
+@keyframes aparece{from{opacity:0}}
+.ch-previa-cab{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
+.ch-previa-cab b{flex:1;font-size:17px}.ch-previa-cab .ch-ico,.ch-previa-z .adj-ico{color:#fff}
+.ch-previa-z{flex:1;min-height:0;display:flex;gap:12px;align-items:center;overflow:auto;padding:8px 16px;scroll-snap-type:x mandatory}
+.ch-previa-z figure{position:relative;flex:0 0 100%;height:100%;margin:0;display:grid;place-items:center;scroll-snap-align:center;min-height:0}
+.ch-previa-z figure:not(:only-child){flex-basis:86%}
+.ch-previa-z img{max-width:100%;max-height:100%;border-radius:14px;object-fit:contain}
+.ch-previa-z .doc{align-content:center;gap:16px;text-align:center}.ch-previa-z .doc svg{width:64px;height:64px;stroke-width:1.2}.ch-previa-z figcaption b,.ch-previa-z figcaption small{display:block;overflow-wrap:anywhere}.ch-previa-z figcaption small{opacity:.7;margin-top:4px}
+.ch-previa-z [data-quita]{position:absolute;top:10px;right:10px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff}.ch-previa-z [data-quita] svg{width:20px;height:20px}
+.ch-previa .escribe{background:none;padding-bottom:calc(14px + env(safe-area-inset-bottom));max-width:720px;width:100%;margin:0 auto}
+.ch-previa .escribe textarea.entrada{background:#1B2420;border-color:#33403A;color:#fff}
+.ch-visor img{flex:1;min-height:0;width:100%;object-fit:contain;touch-action:pinch-zoom;cursor:zoom-in}.ch-visor.cerca{overflow:auto}.ch-visor.cerca img{flex:none;width:220%;max-width:none;cursor:zoom-out}
+.dlg-info{width:min(440px,calc(100vw - 32px));border-radius:24px}
+.dlg-info .dlg-cierra{position:absolute;top:12px;right:12px;z-index:1}
+.info-quien{display:grid;justify-items:center;text-align:center;padding:8px 0 16px}.info-quien .cara{width:88px;height:88px;font-size:30px;border-radius:50%}.info-quien h2{margin-top:12px;font-size:23px;letter-spacing:-.02em}.info-quien p{color:var(--tinta-2);margin-top:2px}
+.info-acc{display:flex;gap:8px}.info-acc .boton,.dlg-info .dlg-cuerpo>.boton{flex:1;width:100%}
+.info-ops{margin-top:14px;border:1px solid var(--linea);border-radius:16px;overflow:hidden}
+.info-ops button{display:flex;align-items:center;gap:13px;width:100%;min-height:52px;padding:0 15px;border:0;background:var(--hoja);color:var(--tinta);font-size:16px;text-align:left}.info-ops button+button{border-top:1px solid var(--linea)}.info-ops svg{width:22px;height:22px;color:var(--tinta-2)}.info-ops button:active{background:var(--papel-2)}
+.dlg-info h3{margin:20px 0 9px;font-size:16px}
+.info-fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.info-fotos .adj-foto{aspect-ratio:1!important;border-radius:10px}
+.info-docs{display:grid;gap:10px}
 .num-tit{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;margin-left:4px;border-radius:12px;background:var(--tomate);color:#fff;font-size:14px;font-weight:700;font-style:normal;vertical-align:.12em}
 .ini-urge{margin:0 0 22px}
 .sol-choque{display:flex;gap:7px;align-items:center;margin-top:8px;font-size:14px;font-weight:600;color:var(--tomate)}.sol-choque svg{width:17px;height:17px;flex:none}
 .cal-acc{display:flex;gap:8px;flex-wrap:wrap}.motivos{display:grid;gap:6px}.alum-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .dlg-en .horario-ed{gap:6px}.dlg-en .hueco-ed{min-height:38px}
-.escribe{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--linea);background:var(--hoja)}
-.escribe input{flex:1;min-width:0;height:44px;border-radius:var(--r-pil);padding:0 16px;font-size:16px}
-.escribe-ia,.escribe-enviar{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;border:0;padding:0;transition:transform .15s,background .2s}
-.escribe-ia{background:transparent;border:1px solid var(--linea-2)}
-.escribe-ia svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.escribe-enviar{background:var(--butano);color:var(--butano-t);}
-.escribe-enviar svg{width:20px;height:20px;margin-left:2px}
-.escribe-enviar:active,.escribe-ia:active{transform:scale(.92)}
-.escribe-enviar:disabled{opacity:.55}
-.escribiendo{font-size:13px;color:var(--tinta-2);padding:0 18px;height:0;display:flex;align-items:center;gap:8px;overflow:hidden;transition:height .2s;background:color-mix(in srgb,var(--hoja-2) 55%,var(--papel))}
-.escribiendo:not(:empty){height:26px}
-/* «… está escribiendo»: tres puntitos */
-.escribiendo:not(:empty)::before{content:"";width:22px;height:6px;flex:none;background:radial-gradient(circle,currentColor 2.4px,transparent 3px) 0 50%/7.3px 6px repeat-x;animation:pt 1s steps(2) infinite}
-/* Chats de los grupos de estudio dentro de la lista de Mensajes */
-.convs-tit{display:flex;align-items:center;gap:6px;padding:12px 16px 4px;font-size:12px;font-weight:700;color:var(--tinta-2)}
-.convs-tit .ico-txt{width:14px;height:14px}
-.convs .conv-grupo{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;padding:11px 16px;color:var(--tinta);text-decoration:none;transition:background .15s}
-.convs .conv-grupo:hover{background:color-mix(in srgb,var(--tinta) 4%,transparent)}
-.convs .conv-grupo+.conv-grupo::before{content:"";position:absolute;left:78px;right:0;top:0;border-top:1px solid var(--linea)}
-.cara-grupo{grid-row:1/3;width:50px;height:50px;border-radius:16px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--hoja));border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
-.cara-grupo .ico-txt{width:24px;height:24px}
-.convs .con-num .conv-ult{padding-right:30px;color:var(--tinta)}
-.num-chat{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--butano);color:var(--butano-t);font-size:11px;font-weight:700;margin-left:2px}
-.conv-num{position:absolute;right:16px;bottom:13px;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--butano);color:var(--butano-t);font-size:12px;font-weight:700;display:grid;place-items:center}
-.convs-vacio{padding:14px 16px;font-size:14px;color:var(--tinta-2)}
-.hilo-vacio{display:grid;place-items:center;text-align:center;color:var(--tinta-2);font-size:15px}
-.hilo-vacio p{display:grid;justify-items:center;gap:10px}
-.hilo-vacio .ico-txt{width:34px;height:34px;opacity:.6}
 @media (max-width:760px){
-  .chat{display:block;height:auto;min-height:0}
-  .chat .hilo{display:none}
-  .convs{border-right:0}
+  .vista:has(>.chat){display:flex;flex-direction:column}
+  .chat{display:block;height:auto;min-height:0;overflow:visible}
+  .chat>.hilo{display:none}
+  .convs-col{border-right:0;background:none}
+  .convs{overflow:visible;padding:4px 0 12px}
+  .conv{padding:11px 8px}.conv[aria-current="true"]{background:none}.conv:active{background:color-mix(in srgb,var(--tinta) 5%,transparent)}
+  .conv>.cara,.cara-grupo{width:56px;height:56px}
   /* Conversación abierta en el móvil: a pantalla completa, por encima de la cabecera y de la barra de abajo (se lleva al <body> para que nada la recorte) */
   html.chat-abierto,html.chat-abierto body{overflow:hidden}
-  .hilo.movil-abierto{display:flex;position:fixed;left:0;right:0;top:var(--vv-top,0px);height:var(--vv-alto,100dvh);z-index:1100;animation:hiloEntra .28s var(--sal) both}
+  .hilo.movil-abierto{display:flex;position:fixed;left:0;right:0;top:var(--vv-top,0px);height:var(--vv-alto,100dvh);z-index:1100;animation:hiloEntra .26s var(--sal) both}
   .hilo.movil-abierto .hilo-volver{display:grid}
-  .hilo-cab{padding:8px 12px calc(8px) 12px;padding-top:calc(8px + env(safe-area-inset-top))}
-  .escribe{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
-  .msj{max-width:84%}
+  .hilo-cab{gap:2px;padding:6px 6px 6px 4px;padding-top:calc(6px + env(safe-area-inset-top))}
+  .hilo-cab .boton.peq{min-height:38px;padding:0 13px;font-size:14px;border-radius:11px}
+  .escribe{padding:8px 10px calc(9px + env(safe-area-inset-bottom)) 6px}.escribe.sin-clip{padding-left:12px}
+  html.con-teclado .escribe{padding-bottom:9px}
+  .msj{max-width:82%}
 }
-@keyframes hiloEntra{from{transform:translateX(24px);opacity:0}}
+@keyframes hiloEntra{from{transform:translateX(40px)}}
+@media (prefers-reduced-motion:reduce){.mensajes.nuevo .msj:last-child,.hilo.movil-abierto,.adjuntar label,.adj-carga{animation:none}}
 
 /* ---------- Barras de comisión y de ingresos ---------- */
 .tramo{margin-top:12px}
@@ -1350,6 +1424,7 @@ button.mp-sig{cursor:pointer}
 <script src="assets/objetos.js"></script>
 <script src="assets/uno.js"></script>
 <script src="assets/movil.js"></script>
+<script src="assets/chat.js"></script>
 <script src="assets/plan.js"></script>
 <script src="assets/ejemplos/deberes-ejemplos.js"></script>
 <script src="assets/deberes.js"></script>
@@ -1371,7 +1446,7 @@ D.listo.then(async () => {
   const fmt = (d, o) => d.toLocaleDateString('es-ES', o);
   // Estado vacío común (estilo.css → .vacio-caja): icono, título, frase y los botones del siguiente paso
   const OBJ_VACIO = { regalo: 'cupones', persona: 'profes' };
-  const cajaVacia = (ico, tit, txt, acc = '', cls = '') => `<div class="hoja vacio-caja ${cls}">${OBJ(OBJ_VACIO[ico] || ico, 'obj-g') || `<span class="vacio-ico" aria-hidden="true">${U.icono(ico, '')}</span>`}<h3>${tit}</h3>${txt ? `<p>${txt}</p>` : ''}${acc ? `<p class="acc">${acc}</p>` : ''}</div>`;
+  const cajaVacia = (ico, tit, txt, acc = '', cls = '') => `<div class="hoja vacio-caja ${cls}">${(!matchMedia('(max-width:760px)').matches && OBJ(OBJ_VACIO[ico] || ico, 'obj-g')) || `<span class="vacio-ico" aria-hidden="true">${U.icono(ico, '')}</span>`}<h3>${tit}</h3>${txt ? `<p>${txt}</p>` : ''}${acc ? `<p class="acc">${acc}</p>` : ''}</div>`;
 
   // ---------- Datos simulados ----------
   // Las clases de los grupos de estudio no van aquí: salen del calendario de cada grupo (MIS_GRUPOS)
@@ -1397,9 +1472,19 @@ D.listo.then(async () => {
     daniel: [['ella', 'Te confirmo la clase del jueves a las 17:00. El enlace de la videollamada te llega una hora antes.', haceMin(2 * 24 * 60 + 90)]]
   };
   try { const g = JSON.parse(localStorage.getItem('chats') || 'null'); if (g) CHATS = g; } catch (e) {}
-  const guardarChats = () => { try { localStorage.setItem('chats', JSON.stringify(CHATS)); } catch (e) {} };
+  const guardarChats = () => { try { localStorage.setItem('chats', JSON.stringify(Object.fromEntries(Object.entries(CHATS).map(([k, l]) => [k, l.filter(m => !(m[3] && m[3].archivo))])))); } catch (e) {} };
   // Solicitud recién pedida desde la ficha de un profe (en la maqueta): pasa al chat con ese profe. Con cuenta real ya está en la base de datos
   try { const s = JSON.parse(sessionStorage.getItem('solicitudChat') || 'null'); sessionStorage.removeItem('solicitudChat'); if (s && s.id && s.texto) { (CHATS[s.id] = CHATS[s.id] || []).push(['yo', s.texto, s.t]); guardarChats(); } } catch (e) {}
+  const HAY_ANTES = {}; // conversaciones de las que quedan mensajes más antiguos por traer
+  // Con cuenta, un mensaje lleva detrás lo suyo: { id, en (entregado), le (leído), adj (foto o documento), clave } y, si aún no ha salido, est ('va' o 'mal')
+  function deFila(m) { const a = m.adjunto; return [m.sender_id === yo ? 'yo' : 'ella', m.body, m.created_at, { id: m.id, en: !!(m.entregado_en || m.read_at), le: !!m.read_at, clave: m.clave || '', adj: a && typeof a.ruta === 'string' ? { ruta: a.ruta, nombre: String(a.nombre || 'archivo'), tipo: String(a.tipo || ''), peso: +a.peso || 0, w: +a.w || 0, h: +a.h || 0 } : null }]; }
+  // Lo que llega de la base de datos con lo que ya había aquí: los más antiguos que se hayan traído, lo que acaba de entrar y lo que está por salir
+  function juntarMsj(frescos, antes) {
+    const ids = new Set(frescos.map(m => m[3].id)), claves = new Set(frescos.map(m => m[3].clave).filter(Boolean)), ini = frescos.length ? frescos[0][2] : '', fin = frescos.length ? frescos[frescos.length - 1][2] : '';
+    const suyos = (antes || []).filter(m => m[3]), sueltos = suyos.filter(m => m[3].id && !m[3].est && !ids.has(m[3].id));
+    frescos.forEach(m => { const v = suyos.find(y => y[3].id === m[3].id); if (v && v[3].url) { m[3].url = v[3].url; m[3].archivo = v[3].archivo; } }); // la foto que acabas de mandar no se vuelve a descargar
+    return [...sueltos.filter(m => ini && m[2] < ini), ...frescos, ...sueltos.filter(m => m[2] > fin), ...suyos.filter(m => m[3].est && !claves.has(m[3].clave))];
+  }
   let chatAbiertoMovil = null; // chat abierto a pantalla completa en el móvil (Mensajes)
   // Maqueta: el próximo lunes, martes… a esa hora
   const proxDia = (dow, h) => { const d = new Date(); d.setDate(d.getDate() + ((dow - d.getDay() + 6) % 7) + 1); d.setHours(h, 0, 0, 0); return d; };
@@ -1507,8 +1592,11 @@ D.listo.then(async () => {
         const otro = c.student_id === yo ? c.teacher_id : c.student_id;
         CONV[otro] = c.id;
         const ms = await suave(pide('chat:' + c.id, () => SUPA.mensajes(c.id)), null);
-        chats[otro] = !ms ? (yaCargado && antes[otro]) || [] : ms.map(m => [m.sender_id === yo ? 'yo' : 'ella', m.body, m.created_at]);
+        if (ms && !(yaCargado && (antes[otro] || []).length > ms.length)) HAY_ANTES[otro] = ms.length >= SUPA.TANDA_MSJ;
+        chats[otro] = !ms ? (yaCargado && antes[otro]) || [] : juntarMsj(ms.map(deFila), yaCargado ? antes[otro] : []);
       }));
+      if (!yaCargado) lsLeer('porEnviar:' + yo, []).forEach(([id, t, w, clave]) => { if (chats[id] && !chats[id].some(m => m[3] && m[3].clave && m[3].clave === clave)) chats[id].push(['yo', t, w, { est: 'mal', motivo: 'Se quedó sin enviar.', clave, veces: 1 }]); });
+      if (!deCopia && CONVS.length) SUPA.chatEntregado().catch(() => {});
       if (yaCargado) Object.keys(antes).forEach(k => { if (!chats[k] && !antes[k].length) chats[k] = []; }); // un chat recién abierto, aún sin mensajes
       if (!yaCargado && window.AVISOS_PUSH) { AVISOS_PUSH.alDia(); if (Object.keys(chats).length) setTimeout(() => { if (!document.querySelector('dialog[open]')) AVISOS_PUSH.ofrecer(); }, 4000); }
       CHATS = chats; yaCargado = true;
@@ -1870,26 +1958,23 @@ D.listo.then(async () => {
     const lado = checklistProfe() + (MI_PERFIL && MI_PERFIL.estado === 'approved' && window.DIFUNDIR ? DIFUNDIR.tarjeta(MI_PERFIL) : '');
 
     if (matchMedia('(max-width:760px)').matches) {
-      // En el móvil: cabecera verde con lo siguiente, cifras, accesos de color, lo que espera respuesta y la agenda (movil.css)
-      const sig = proximosEv(1)[0], nR = porResponder(), nI = infPend.length, falta = sig ? faltaGrande(sig) : '';
-      return `<div class="ini-profe"><header class="m-cab" data-titulo="Inicio">${saludoMovil(REAL ? s.nombre : 'Laura', 'perfil', 'solicitudes', nR)}
-          <div class="m-prox">${sig ? `<button type="button" class="m-ver" data-ini-dia="${sig.f}"><span class="kicker">Tu próxima clase</span><span class="m-falta${falta.length > 9 ? ' texto' : ''}">${falta}</span><b>${U.esc(sig.alumno || 'Tu alumno')}</b><span class="m-datos">${U.esc([cuandoEv(sig), sig.tipoNombre].filter(Boolean).join(', '))}${sig.lugar ? '<br>' + U.esc(sig.lugar) : ''}</span></button><p class="acciones-hero">${accionEv(sig, false)}</p>`
-            : `<p class="m-falta texto">${porResponder() ? 'Tienes solicitudes esperando' : 'Agenda libre'}</p><p class="m-datos">${MI_PERFIL && MI_PERFIL.estado === 'approved' ? 'Con más huecos en tu horario sales en más búsquedas.' : 'Completa tu ficha para que te encuentren.'}</p><p class="acciones-hero"><button type="button" class="boton peq" data-ir="${porResponder() ? 'solicitudes' : 'perfil'}">${porResponder() ? 'Ver solicitudes' : 'Mi perfil'}</button></p>`}
-            <span class="m-uno" aria-hidden="true">${UNO.svg()}</span></div></header>
+      // En el móvil: las cifras, lo que espera respuesta, las próximas clases, los accesos y la agenda (movil.css)
+      const nR = porResponder(), nI = infPend.length, prox = proximasMovil();
+      return `<div class="ini-profe">${saludoMovil(REAL ? s.nombre : 'Laura', 'perfil', 'solicitudes', nR)}
         <h1 class="oculto">${saludo}, ${nombre}</h1>
-        <div class="m-cifras"><button type="button" data-ir="ingresos"><b>${STATS.mes}</b><small>este mes</small></button><button type="button" data-ir="calendario"><b>${numero(clasesSemana)}</b><small>${clasesSemana === 1 ? 'clase' : 'clases'} esta semana</small></button><button type="button" data-ir="estadisticas"><b>${STATS.nota === 'Nuevo' ? '—' : STATS.nota}</b><small>${STATS.nota === 'Nuevo' ? 'sin reseñas' : 'valoración'}</small></button></div>
+        <div class="m-cifras"><button type="button" data-ir="ingresos"><b>${STATS.mes}</b><small>este mes</small></button><button type="button" data-ir="calendario"><b>${numero(clasesSemana)}</b><small>${clasesSemana === 1 ? 'clase' : 'clases'} esta semana</small></button><button type="button" data-ir="estadisticas"><b>${STATS.nota === 'Nuevo' ? '—' : STATS.nota.replace('★ ', '')}</b><small>${STATS.nota === 'Nuevo' ? 'sin reseñas' : 'valoración'}</small></button></div>
         ${nR ? `<section class="ini-urge">${secResponder}</section>` : ''}
-        <div class="m-tiles">
-          <button type="button" class="m-tile" data-color="cielo" data-ir="informe"><b>Contar una clase</b><small>${nI ? `${nI} ${nI === 1 ? 'informe pendiente' : 'informes pendientes'}` : 'Dictas y se escribe solo'}</small>${OBJ('informes')}</button>
-          <button type="button" class="m-tile" data-color="lila" data-ir="alumnos"><b>Mis alumnos</b><span class="m-num">${numero(misAlumnos().length)}</span>${OBJ('grupos')}</button>
-          <button type="button" class="m-tile" data-color="sol" data-ir="preparar"><b>Preparar clase</b><small>Ejercicios con soluciones</small>${OBJ('plan')}</button>
-          <button type="button" class="m-tile" data-color="menta" data-ir="perfil"><b>Mi ficha</b><small>${estadoPerfil ? may(estadoPerfil) : 'Sin crear'}</small>${OBJ('profes')}</button></div>
-        <div class="ini-tit m-aire"><h2>${titDia}</h2>${esHoy ? `<button type="button" class="ag-accion" data-ir="calendario">Ver el mes</button>` : `<button type="button" class="ag-accion" data-ini-dia="${hoyF}">Volver a hoy</button>`}</div>
+        ${cabSeccion('Próximas clases', 'calendario', 'Calendario')}
+        ${prox || `<div class="m-lista m-nada"><p><b>Agenda libre</b><span>${MI_PERFIL && MI_PERFIL.estado === 'approved' ? 'Con más huecos en tu horario sales en más búsquedas.' : 'Completa tu ficha para que te encuentren.'}</span></p><button type="button" class="boton sec peq" data-ir="perfil">Mi perfil</button></div>`}
+        ${cabSeccion('Herramientas')}
+        ${herramientas([['data-ir="informe"', 'escribir', 'Contar una clase', nI ? `${nI} ${nI === 1 ? 'informe pendiente' : 'informes pendientes'}` : 'Se dicta y se escribe solo'], ['data-ir="preparar"', 'preparar', 'Preparar clase', 'Ejercicios con soluciones'],
+          ['data-ir="alumnos"', 'grupos', 'Mis alumnos', misAlumnos().length ? `${misAlumnos().length} ${misAlumnos().length === 1 ? 'alumno' : 'alumnos'}` : 'Aún ninguno'], ['data-ir="perfil"', 'persona', 'Mi ficha', estadoPerfil ? may(estadoPerfil) : 'Sin crear']])}
+        <div class="cab-seccion"><h2>${titDia}</h2>${esHoy ? '' : `<button type="button" class="enlace-sec" data-ini-dia="${hoyF}">Volver a hoy</button>`}</div>
         <div class="semana-ini"><button type="button" class="sem-flecha" data-ini-sem="-1" aria-label="Semana anterior">‹</button><div class="sem-dias">${chips}</div><button type="button" class="sem-flecha" data-ini-sem="1" aria-label="Semana siguiente">›</button></div>
         <section class="ini-agenda" aria-label="Clases del día">${delDia.length ? `<ol class="agenda">${filas}</ol>` : `<p class="ini-vacio">${vacio}</p>`}</section>
-        ${nI ? `<section class="ini-tareas"><div class="ini-tit"><h2>Informes por escribir</h2></div>
+        ${nI ? `<section class="ini-tareas"><div class="cab-seccion"><h2>Informes por escribir</h2></div>
             <ul class="ini-lista inf-pend">${infPend.slice(0, 4).map(e => `<li><span><b>¿Qué tal con ${U.esc(e.alumno)}?</b><small>${cuandoRel(e.d)} · ${U.esc(e.tipoNombre || 'Clase')}</small></span>
-              <button type="button" class="boton peq" data-informe-de="${e.id}">${U.icono('micro')} Contarlo</button></li>`).join('')}</ul></section>` : ''}
+              <button type="button" class="boton sec peq" data-informe-de="${e.id}">${U.icono('micro')} Contarlo</button></li>`).join('')}</ul></section>` : ''}
         ${lado.trim() ? `<aside class="ini-lado">${lado}</aside>` : ''}</div>`;
     }
     return `<div class="ini-profe">${cabApp()}
@@ -2288,7 +2373,7 @@ D.listo.then(async () => {
     if (grabando) pararGrabar(false); // al salir del informe se apaga el micrófono
     actual = v;
     menu(); v = actual; // menu() corrige pestañas que ya no existen
-    if (v !== 'mensajes') { chatAbiertoMovil = null; document.documentElement.classList.remove('chat-abierto'); document.querySelectorAll('body > .hilo').forEach(x => x.remove()); } // al salir de Mensajes se cierra el chat a pantalla completa
+    if (v !== 'mensajes') { chatAbiertoMovil = null; dejarCanal(); document.documentElement.classList.remove('chat-abierto'); document.querySelectorAll('body > .hilo').forEach(x => x.remove()); } // al salir de Mensajes se cierra el chat a pantalla completa
     // Inicio, Calendario, Mensajes y Perfil del profe se ven solos, sin el menú lateral
     document.querySelector('.panel').classList.toggle('sin-lateral', soloProfe(v));
     const url = `panel.html${rol === 'profe' && !REAL ? '?rol=profe' : ''}#${v}`;
@@ -2316,11 +2401,8 @@ D.listo.then(async () => {
       setTimeout(una, 350);
     } else pintar();
   }
-  // Color y dibujo de la cabecera de cada sección en el móvil (assets/movil.js y movil.css). Los mismos colores que en «Más» (comun.js → COLOR_MAS)
-  const SECCION = { calendario: ['cielo', 'calendario'], plan: ['sol', 'plan'], corrector: ['coral', 'camara'], profes: ['menta', 'profes'], grupos: ['lila', 'grupos'], mensajes: ['menta', 'mensajes'], informes: ['cielo', 'informes'],
-    asistente: ['lila', 'buscar'], pagos: ['sol', 'pagos'], cupones: ['coral', 'cupones'], ajustes: ['gris', ''], estadisticas: ['lila', 'informes'], solicitudes: ['coral', 'solicitudes'], perfil: ['menta', 'profes'], preparar: ['sol', 'plan'],
-    informe: ['cielo', 'informes'], alumnos: ['lila', 'grupos'], ingresos: ['sol', 'pagos'] };
-  const vestir = v => { const [color, obj] = SECCION[v] || []; if (color) MOVIL.cabecera($('#vista .vista'), { color, obj, atras: !(v === 'mensajes' || v === 'corrector' || (rol === 'profe' && ['calendario', 'solicitudes'].includes(v))) }); MOVIL.mirar(); };
+  // Cabecera de cada sección en el móvil (assets/movil.js y movil.css): con «‹» en las que no están en la barra de abajo
+  const vestir = v => { if (v !== 'inicio') MOVIL.cabecera($('#vista .vista'), { atras: !(v === 'mensajes' || (rol === 'profe' ? ['calendario', 'solicitudes'] : ['corrector']).includes(v)) }); MOVIL.mirar(); };
   let yaPintado = false, animar = false, tRecien = null;
   // Cifra que cuenta desde 0 al abrir la sección (movimiento.js → data-contar); al repintar, el número sin más
   const miles = (n, dec = 0) => typeof n === 'number' ? n.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always' }) : n;
@@ -2445,12 +2527,28 @@ D.listo.then(async () => {
       <a class="campana-app" href="#${profe ? 'solicitudes' : 'mensajes'}" aria-label="Avisos${n ? ': ' + n + ' sin responder' : ''}"><svg class="ico-app" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>${n ? '<i class="punto-campana"></i>' : ''}</a></div>`;
   }
 
-  // La misma cabecera, dentro del verde del Inicio en el móvil
+  // Cabecera del Inicio en el móvil: la fecha, tu nombre, los avisos y tu foto
   function saludoMovil(nombre, cuenta, avisos, n) {
     const ava = s.avatar && /^https:\/\//.test(s.avatar) ? `<span class="ava-app foto" style="background-image:url('${U.esc(s.avatar)}')"></span>` : `<span class="ava-app">${U.esc((nombre || '?').trim().charAt(0).toUpperCase() || '?')}</span>`;
-    return `<div class="m-hola"><a class="cuenta-app" href="#${cuenta}" aria-label="${cuenta === 'perfil' ? 'Mi perfil' : 'Mi cuenta'}">${ava}</a><div><b>Hola, ${U.esc(nombre || '')}</b><small>${may(fmt(new Date(), { weekday: 'long', day: 'numeric', month: 'long' }))}</small></div>
-      <a class="campana-app" href="#${avisos}" aria-label="Avisos${n ? ': ' + n + ' sin responder' : ''}"><svg class="ico-app" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 20.500a2 2 0 0 0 4 0"/></svg>${n || (avisos === 'mensajes' && REAL && sinLeer()) ? '<i class="punto-campana"></i>' : ''}</a></div>`;
+    return `<header class="m-cab" data-titulo="Inicio"><div><small>${may(fmt(new Date(), { weekday: 'long', day: 'numeric', month: 'long' }))}</small><b>Hola, ${U.esc(nombre || '')}</b></div>
+      <a class="campana-app" href="#${avisos}" aria-label="Avisos${n ? ': ' + n + ' sin responder' : ''}">${U.icono('campana', 'ico-app')}${n || (avisos === 'mensajes' && REAL && sinLeer()) ? '<i class="punto-campana"></i>' : ''}</a>
+      <a class="cuenta-app" href="#${cuenta}" aria-label="${cuenta === 'perfil' ? 'Mi perfil' : 'Mi cuenta'}">${ava}</a></header>`;
   }
+  // Próximas clases: con quién, de qué, cuándo y cómo está. Al tocar una se abre en el calendario; la primera lleva a mano lo que se puede hacer ya
+  const ESTADO_CORTO = { clase: ['Confirmada', 'si'], extra: ['Clase extra', 'si'], pedida: ['Pendiente', 'esp'], sinAceptar: ['Por aceptar', 'esp'], propuesta: ['Cambio propuesto', 'esp'], propuestaFam: ['Te proponen otra hora', 'esp'], prevista: ['Sin profe aún', 'esp'], sinRespuesta: ['Sin respuesta', ''], hecha: ['Hecha', 'si'] };
+  function proximasMovil(n = 3) {
+    const l = proximosEv(n); if (!l.length) return '';
+    return `<div class="m-lista m-prox">${l.map((e, i) => {
+      const p = e.profe && D.profe(e.profe), gr = e.tipo === 'grupo' && e.grupo, aId = gr ? gr.asig : e.asig || (p && p.asig[0]), a = aId && D.asig(aId), [est, cls] = ESTADO_CORTO[e.estado] || ['', ''];
+      const cara = rol === 'profe' ? `<span class="ava-app">${U.esc((e.alumno || '?').trim().charAt(0).toUpperCase())}</span>` : p ? U.cara(p, 'p') : `<span class="cara-grupo">${U.iconoAsig(aId || '')}</span>`;
+      const quien = rol === 'profe' ? e.alumno || 'Tu alumno' : p ? p.nombre : 'Grupo de estudio', que = [gr ? `${a ? a.nombre : 'Clase'} en grupo` : rol === 'profe' ? e.tipoNombre || (a && a.nombre) || 'Clase' : a ? a.nombre : e.titulo, rol !== 'profe' && e.alumno && variosHijos() ? e.alumno : ''].filter(Boolean).join(', ');
+      const f = isoD(e.d), dia = f === isoD(hoy) ? 'Hoy' : f === isoD(new Date(hoy.getTime() + 864e5)) ? 'Mañana' : may(fmt(e.d, { weekday: 'long', day: 'numeric' }));
+      const acc = i ? '' : [accionEv(e, true), gr ? `<a class="boton sec peq" href="grupo.html?id=${encodeURIComponent(gr.id)}#chat">Chat</a>` : ''].join('');
+      return `<div class="m-clase"><button type="button" ${rol === 'profe' ? `data-ini-dia="${e.f}"` : `data-ev-dia="${e.f}" data-ev-clave="${U.esc(claveEv(e))}"`} aria-label="${U.esc(`${quien}, ${que}, ${dia} ${cuandoEv(e)}. Ver los detalles`)}">${cara}<span class="mc-txt"><b>${U.esc(quien)}</b><small>${U.esc(que)}</small></span><span class="mc-cuando"><b>${U.esc(e.hora && e.hora !== 'Por decidir' ? e.hora : 'Sin hora')}</b><small>${dia}</small></span></button>
+        ${est || e.lugar ? `<p class="mc-pie">${est ? `<span class="m-est ${cls}">${est}</span>` : ''}${e.lugar ? `<span>${U.esc(e.lugar)}</span>` : ''}</p>` : ''}${acc.trim() ? `<p class="mc-acc">${acc}</p>` : ''}</div>`; }).join('')}</div>`;
+  }
+  // Accesos: una sola tarjeta partida en cuatro, con icono de línea y un dato de verdad
+  const herramientas = l => `<div class="m-herr">${l.map(([at, ico, t, dato]) => { const et = /^href/.test(at) ? 'a' : 'button type="button"'; return `<${et} ${at}>${U.icono(ico, 'ico-app')}<b>${t}</b><small>${dato}</small></${et.split(' ')[0]}>`; }).join('')}</div>`;
 
   // «Hoy»: las clases de hoy (o que no hay ninguna) y un atajo al Asistente IA
   const icoHoy = d => `<svg class="ico-hoy" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -2937,31 +3035,27 @@ D.listo.then(async () => {
         <span class="duo-anillo"><svg viewBox="0 0 80 80" aria-hidden="true">${anilloRatos(totP, okP)}</svg><span><b>${okP}</b><small>de ${totP}</small></span></span></button>` : ''}
       <button type="button" class="hoja duo-c" data-ir="plan" aria-label="Examen de ${U.esc(asigNom(exP.asignatura))}: ${faltan === 0 ? 'es hoy' : faltan === 1 ? 'mañana' : 'en ' + faltan + ' días'}"><span>Examen de ${U.esc(asigNom(exP.asignatura))}</span>
         <b class="duo-dias">${faltan === 0 ? 'Hoy' : faltan}${faltan ? `<small>${faltan === 1 ? 'día' : 'días'}</small>` : ''}</b>${faltan && faltan <= 14 ? `<span class="duo-puntos" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i${i < 14 - faltan ? '' : ' class="q"'}></i>`).join('')}</span>` : ''}</button></div>` : '';
-    // En el móvil, su propia pantalla: cabecera verde con la próxima clase y Uno, buscador, accesos de color y la semana (movil.css)
+    // En el móvil, su propia pantalla: saludo, buscador, próximas clases, accesos y la semana con el plan y el examen (movil.css)
     if (matchMedia('(max-width:760px)').matches) {
-      const h0 = hijosLista()[0], peque = !esAlumno && hijosLista().find(x => /Primaria/.test(x.curso || '')), cPeque = peque ? parseInt(peque.curso, 10) : 0, falta = prox ? faltaGrande(prox) : '';
-      const cab = `<header class="m-cab" data-titulo="Inicio">${saludoMovil(s.nombre, 'ajustes', 'mensajes', 0)}
-        <div class="m-prox">${prox ? `<button type="button" class="m-ver" data-ev-dia="${prox.f}" data-ev-clave="${U.esc(claveEv(prox))}"><span class="kicker">Tu próxima clase</span><span class="m-falta${falta.length > 9 ? ' texto' : ''}">${falta}</span><b>${U.esc(prox.titulo + deQuien(prox))}</b>
-            <span class="m-datos">${may(fmt(prox.d, { weekday: 'long', day: 'numeric' }))}, ${U.esc(cuandoEv(prox))}${prox.lugar ? '<br>' + U.esc(prox.lugar) : ''}${ESTADO_EV[prox.estado] ? ' · ' + ESTADO_EV[prox.estado] : ''}</span></button>
-            <p class="acciones-hero">${accionEv(prox, false)}${prox.tipo === 'grupo' ? `<a class="boton sec peq" href="grupo.html?id=${encodeURIComponent(prox.grupo.id)}#chat">Chat</a>` : ''}</p>`
-          : repite ? `<p class="kicker">No tienes clases reservadas</p><p class="m-falta texto">¿Repetimos con ${U.esc(repite.nombre.split(' ')[0])}?</p><p class="m-datos">Con lo mismo de la última vez. Solo eliges la hora.</p>
-            <p class="acciones-hero"><button class="boton peq" type="button" data-repetir="${repite.id}">Repetir clase</button></p>`
-          : `<p class="m-falta texto">Tu primera clase empieza aquí</p><p class="m-datos">Elige profe, día y hora. No se cobra nada hasta que acepta.</p>`}
-          <span class="m-uno" aria-hidden="true">${UNO.svg()}</span></div></header>`;
-      const buscar = `<a class="m-buscar" href="buscar.html${s.zona ? '?zona=' + s.zona : ''}">${U.icono('buscar', '')}<span><b>Buscar profe</b><small>${h0 && h0.curso && !esAlumno ? `Para ${U.esc(h0.nombre)}, ${U.esc(h0.curso)}` : 'Asignatura, curso, sitio y hora'}</small></span><i aria-hidden="true">${U.icono('flecha', '') || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m9.500 5 7 7-7 7"/></svg>'}</i></a>`;
-      const pct = totP ? Math.round(okP / totP * 100) : 0;
-      const tiles = `<div class="m-tiles">
-        <button type="button" class="m-tile ancho" data-color="coral" data-ir="corrector"><b>Corregir deberes</b><small>Haz una foto y ves en qué paso ${esAlumno ? 'fallas' : 'falla'}</small>${OBJ('camara')}</button>
-        <button type="button" class="m-tile" data-color="sol" data-ir="plan"><b>Plan de estudio</b><small>${totP ? `${okP} de ${totP} ratos` : 'Qué estudiar cada día'}</small>${totP ? `<span class="m-aro" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="33"/>${okP ? `<circle class="va" pathLength="100" cx="40" cy="40" r="33" style="--v:${pct}"/>` : ''}</svg><span>${pct}%</span></span>` : OBJ('plan')}</button>
-        ${exP ? `<button type="button" class="m-tile" data-color="cielo" data-ir="plan"><b>Examen de ${U.esc(asigNom(exP.asignatura))}</b><span class="m-num">${faltan === 0 ? 'Hoy' : faltan}${faltan ? `<small>${faltan === 1 ? 'día' : 'días'}</small>` : ''}</span></button>`
-          : `<button type="button" class="m-tile" data-color="cielo" data-nuevo-examen><b>Apuntar un examen</b><small>Te avisamos a tiempo</small>${OBJ('informes')}</button>`}
-        ${peque ? `<a class="m-tile" data-color="cielo" href="juegos.html${cPeque >= 1 && cPeque <= 6 ? '?curso=' + cPeque : ''}"><b>Juegos de Uno</b><small>Para ${U.esc(peque.nombre)}</small><span class="m-uno" aria-hidden="true">${UNO.svg()}</span></a>` : ''}
-        <${MIS_GRUPOS.length ? 'button type="button" data-ir="grupos"' : 'a href="grupos.html"'} class="m-tile${peque ? '' : ' ancho bajo'}" data-color="lila"><b>${MIS_GRUPOS.length ? 'Mis grupos' : 'Grupos de estudio'}</b><small>${MIS_GRUPOS.length ? U.esc(D.asig(MIS_GRUPOS[0].asig).nombre + ', ' + MIS_GRUPOS[0].curso) + (MIS_GRUPOS.length > 1 ? ` y ${MIS_GRUPOS.length - 1} más` : '') : 'Compartid profe y pagáis menos'}</small>${OBJ('grupos')}</${MIS_GRUPOS.length ? 'button' : 'a'}></div>`;
-      const sem = `<button type="button" class="m-semana" data-ir="calendario" aria-label="Ver el calendario: ${nSem} ${nSem === 1 ? 'clase' : 'clases'} en los próximos 7 días"><p><b>Tu semana</b><span>${nSem ? `${nSem} ${nSem === 1 ? 'clase' : 'clases'}` : 'Sin clases'}</span></p>
-        <span class="m-dias">${dias.map(d => { const f = isoD(d), ev = evSem.filter(e => e.f === f && e.estado !== 'cancelada'); return `<span class="${f === isoD(hoy) ? 'hoy' : ''}">${fmt(d, { weekday: 'short' }).replace('.', '')}<b>${d.getDate()}</b><i>${ev.slice(0, 3).map(e => { const a = D.asig(e.tipo === 'grupo' ? e.grupo.asig : e.asig || (D.profe(e.profe) || { asig: [] }).asig[0]); return `<em${a ? ` style="--ac:${U.esc(a.c)}"` : ''}></em>`; }).join('')}</i></span>`; }).join('')}</span></button>`;
-      return `${cab}<h1 class="oculto">Hola, ${U.esc(s.nombre)}</h1>${buscar}${bloquePropuestas()}${tiles}${sem}${bloqueHoy(true)}${bloqueExamenes()}
-        ${MIS_PROFES.length ? cabSeccion('Tus profes', 'profes', 'Ver todos') + profes : ''}
-        ${INFORMES.length || NOTAS.length ? cabSeccion(titProgreso(), 'informes', 'Ver informes') + bloqueProgreso() : ''}
+      const h0 = hijosLista()[0], peque = !esAlumno && hijosLista().find(x => /Primaria/.test(x.curso || '')), cPeque = peque ? parseInt(peque.curso, 10) : 0, dBus = 'buscar.html' + (s.zona ? '?zona=' + s.zona : '');
+      const buscar = `<a class="m-buscar" href="${dBus}">${U.icono('buscar', 'ico-app')}<span>Buscar profe</span><small>${h0 && h0.curso && !esAlumno ? U.esc(`${h0.nombre}, ${h0.curso}`) : 'Asignatura y zona'}</small></a>`;
+      const prox3 = proximasMovil(), proximas = prox3 || (repite
+        ? `<div class="m-lista m-nada">${U.cara(repite, 'p')}<p><b>¿Repetimos con ${U.esc(repite.nombre.split(' ')[0])}?</b><span>Con lo mismo de la última vez. Solo eliges la hora.</span></p><button class="boton sec peq" type="button" data-repetir="${repite.id}">Repetir</button></div>`
+        : `<div class="m-lista m-nada"><p><b>Aún no tienes clases</b><span>Elige profe, día y hora. No se cobra nada hasta que acepta.</span></p><a class="boton sec peq" href="${dBus}">Buscar</a></div>`);
+      const nGr = MIS_GRUPOS.length, tools = herramientas([
+        ['data-ir="corrector"', 'foto', 'Corregir deberes', 'Con una foto'],
+        ['data-ir="plan"', 'plan', 'Plan de estudio', totP ? `${okP} de ${totP} ratos hechos` : 'Qué estudiar cada día'],
+        [nGr ? 'data-ir="grupos"' : 'href="grupos.html"', 'grupos', 'Grupos de estudio', nGr ? `${nGr} ${nGr === 1 ? 'grupo tuyo' : 'grupos tuyos'}` : 'Compartid profe'],
+        peque ? [`href="juegos.html${cPeque >= 1 && cPeque <= 6 ? '?curso=' + cPeque : ''}"`, 'juego', 'Juegos de repaso', `Para ${U.esc(peque.nombre)}`] : ['data-nuevo-examen', 'calendario', 'Apuntar un examen', 'Te avisamos a tiempo']]);
+      const pct = totP ? Math.round(okP / totP * 100) : 0, dMes = exP ? may(fmt(deIso(exP.fecha), { weekday: 'long', day: 'numeric', month: 'long' })) : '';
+      const sem = `<div class="m-lista m-semana"><button type="button" class="m-dias" data-ir="calendario" aria-label="Ver el calendario: ${nSem} ${nSem === 1 ? 'clase' : 'clases'} en los próximos 7 días">${dias.map(d => { const f = isoD(d), n = evSem.filter(e => e.f === f && e.estado !== 'cancelada').length; return `<span class="${f === isoD(hoy) ? 'hoy' : ''}"><small>${fmt(d, { weekday: 'short' }).replace('.', '')}</small><b>${d.getDate()}</b><i>${'<em></em>'.repeat(Math.min(n, 3))}</i></span>`; }).join('')}</button>
+        ${totP ? `<button type="button" class="m-dato" data-ir="plan"><span><b>Plan de ${U.esc(asigNom(exP.asignatura))}</b><small>${okP} de ${totP} ratos</small></span><i class="m-barra" role="img" aria-label="${pct} % hecho"><i style="width:${pct}%"></i></i></button>` : ''}
+        ${exP ? `<button type="button" class="m-dato fila" data-ir="plan"><span><b>Examen de ${U.esc(asigNom(exP.asignatura))}</b><small>${dMes}</small></span><strong${faltan <= 3 ? ' class="ya"' : ''}>${faltan === 0 ? 'Hoy' : faltan === 1 ? 'Mañana' : `${faltan} días`}</strong></button>` : ''}</div>`;
+      return `${saludoMovil(s.nombre, 'ajustes', 'mensajes', 0)}<h1 class="oculto">Hola, ${U.esc(s.nombre)}</h1>${buscar}${bloquePropuestas()}
+        ${cabSeccion('Próximas clases', 'calendario', 'Calendario')}${proximas}${cabSeccion('Herramientas')}${tools}${cabSeccion('Tu semana')}${sem}
+        ${bloqueHoy(true)}
+        ${INFORMES.length || NOTAS.length ? cabSeccion(titProgreso(), 'informes', 'Informes') + bloqueProgreso() : ''}
+        ${bloqueExamenes()}${MIS_PROFES.length ? cabSeccion('Tus profes', 'profes', 'Ver todos') + profes : ''}
         ${INFORMES[0] ? cabSeccion('Último informe', 'informes', 'Ver todos') + tarjetaInforme(INFORMES[0]) : ''}${antes}`;
     }
     const arriba = `<div class="inicio-f">${hero}<div class="accesos">${accesos}</div>${duo}</div>`;
@@ -2983,7 +3077,7 @@ D.listo.then(async () => {
     const sig = sesionesGrupo(g, desde, hasta).find(e => e.estado !== 'cancelada');
     const url = 'grupo.html?id=' + encodeURIComponent(g.id);
     return `<article class="hoja tarjeta-grupo" style="--ca:${a.c}">
-      <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><p style="color:${a.c};font-weight:600;font-size:14px">${a.nombre}</p><h3>${U.esc(g.curso)}</h3></div><span class="etiqueta-p ${g.privado ? 'priv' : ''}">${g.privado ? U.icono('candado') + ' Privado' : 'Público'}</span></div>
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><p class="tg-asig" style="color:${a.c};font-weight:600;font-size:14px">${a.nombre}</p><h3>${U.esc(g.curso)}</h3></div><span class="etiqueta-p ${g.privado ? 'priv' : ''}">${g.privado ? U.icono('candado') + ' Privado' : 'Público'}</span></div>
       <p class="suave" style="font-size:14px;margin-top:6px">${U.icono('pin')} ${z ? z.nombre : ''} · ${U.esc(!g.dia || g.dia === 'Por decidir' ? (U.cuandoGrupo(g.cuando) ? 'les viene bien ' + U.cuandoGrupo(g.cuando) : 'día y hora, con el profe') : g.dia + (g.hora && g.hora !== 'Por decidir' ? ' ' + g.hora : ''))} · ${n} de ${g.plazas} alumnos</p>
       <p style="font-size:14px;margin-top:8px">${n < 2 ? '<span class="suave">Empieza cuando entre otra familia</span>' : `${nombreProfeGrupo(g) ? 'Con ' + U.esc(nombreProfeGrupo(g)) : '<span class="suave">Profe por asignar</span>'}`}${sig ? ` · próxima: <b>${fmt(sig.d, { weekday: 'long', day: 'numeric' })}</b>` : ''}</p>
       <p style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><a class="boton peq" href="${url}">Abrir el grupo</a><a class="boton sec peq" href="${url}#chat">${U.icono('mensajes')} Chat${noLeidosGrupo(g) ? ` <span class="num-chat">${noLeidosGrupo(g)}</span>` : ''}</a><a class="boton sec peq" href="${url}#calendario">Calendario</a></p></article>`;
@@ -3583,53 +3677,53 @@ D.listo.then(async () => {
     if (pedido && rol === 'profe' && !CHATS[pedido] && D.profe(pedido)) { U.tostada('Con una cuenta de profe no se puede escribir a otros profes'); }
     else if (pedido && D.profe(pedido) && !CHATS[pedido]) { CHATS[pedido] = []; ids.unshift(pedido); }
     ordenarChats(ids, pedido);
-    // En el móvil se empieza por la lista (como WhatsApp), salvo que vengas a escribir a alguien o ya tuvieras un chat abierto
+    // En el móvil se empieza por la lista, salvo que vengas a escribir a alguien o ya tuvieras un chat abierto
     const enLista = ids.length && chatMovil() && !(pedido && CHATS[pedido]) && !(chatAbiertoMovil && CHATS[chatAbiertoMovil]);
     const abierto = (pedido && CHATS[pedido]) ? pedido : (chatMovil() && chatAbiertoMovil && CHATS[chatAbiertoMovil]) ? chatAbiertoMovil : ids[0];
-    // Familia sin chats con profes pero con grupos: la lista con sus grupos
-    if (!abierto && rol !== 'profe' && MIS_GRUPOS.length) return `<h1>Mensajes</h1><div class="hoja chat">
-      <div class="convs">${filasGrupos(false)}<p class="convs-vacio">Para hablar con un profe, escríbele desde su ficha. <a href="buscar.html">Buscar profe</a></p></div>
-      <div class="hilo hilo-vacio" data-abierto=""><p>${U.icono('grupos')}Elige el chat de uno de tus grupos</p></div></div>`;
-    if (!abierto) return rol === 'profe'
-      ? `<h1>Mensajes</h1>${cajaVacia('mensajes', 'Aún no tienes conversaciones', 'Cuando una familia te escriba o te pida clase, la verás aquí.', '<button class="boton sec" type="button" data-ir="perfil">Revisar mi perfil</button>')}`
-      : `<h1>Mensajes</h1>${cajaVacia('mensajes', 'Aún no tienes conversaciones', 'Escribe a un profe desde su ficha y seguís hablando aquí.', `<a class="boton" href="buscar.html">Buscar profe</a>${MIS_GRUPOS.length ? '<button class="boton sec" type="button" data-ir="grupos">Chats de mis grupos</button>' : ''}`)}`;
+    const conGrupos = rol !== 'profe' && MIS_GRUPOS.length;
+    if (!abierto && !conGrupos) return `<h1>Mensajes</h1><div class="hoja chat-nadie"><span class="uno-peque" aria-hidden="true">${UNO.svg()}</span><h2>Aún no tienes conversaciones</h2>${rol === 'profe'
+      ? '<p>Cuando una familia te escriba o te pida clase, la verás aquí.</p><button class="boton" type="button" data-ir="perfil">Revisar mi perfil</button>'
+      : '<p>Escribe a un profe desde su ficha para preguntarle lo que quieras antes de reservar.</p><a class="boton" href="buscar.html">Buscar profe</a>'}</div>`;
+    const sel = enLista || !abierto ? '' : abierto;
     return `<h1>Mensajes</h1><div class="hoja chat">
-      <div class="convs">${filasGrupos(ids.length > 0)}${filasChats(ids, enLista ? '' : abierto)}</div>
-      <div class="hilo" data-abierto="${enLista ? '' : abierto}"></div></div>`;
+      <div class="convs-col"><div class="convs-cab"><label class="convs-busca">${CHAT.ICO.lupa}<input type="search" id="buscaChat" value="${U.esc(buscaChat)}" placeholder="Buscar" aria-label="Buscar en tus conversaciones" autocomplete="off" enterkeyhint="search"></label><div class="convs-filtros" id="filtrosChat" role="group" aria-label="Ver"></div></div>
+        <div class="convs" id="convs"></div></div>
+      <div class="hilo${sel ? '' : ' hilo-vacio'}" data-abierto="${sel}">${sel ? '' : `<p>${U.icono('mensajes')}Elige una conversación</p>`}</div></div>`;
   }
-  // ---------- Chats de los grupos de estudio, arriba de la lista de Mensajes (como los grupos de WhatsApp): llevan al chat del grupo ----------
-  function filasGrupos(hayChats) {
-    if (rol === 'profe' || !MIS_GRUPOS.length) return '';
-    const filas = MIS_GRUPOS.map(g => {
-      const a = D.asig(g.asig), l = CHAT_GRUPOS[g.id] || [], u = l[l.length - 1], n = noLeidosGrupo(g), p = u && D.profe(u.autor_id);
-      const quien = !u ? '' : u.autor_id === yoGrupo() ? 'Tú' : p ? p.nombre.split(' ')[0] : '';
-      const ult = u ? `${quien ? `<b>${U.esc(quien)}:</b> ` : ''}${U.esc(u.texto)}` : 'Chat del grupo: escribe a todos';
-      return `<a class="conv-grupo${n ? ' con-num' : ''}" href="grupo.html?id=${encodeURIComponent(g.id)}#chat" aria-label="Chat del grupo de ${U.esc(a.nombre)}, ${U.esc(g.curso)}${n ? `, ${n} sin leer` : ''}"><span class="cara-grupo" style="--c:${U.esc(a.c)}">${U.iconoAsig(g.asig)}</span><span class="conv-nom">${U.esc(a.nombre)} · ${U.esc(g.curso)}</span><span class="conv-hora">${u && u.creado ? horaLista(u.creado) : ''}</span><span class="conv-ult">${ult}</span>${n ? `<span class="conv-num">${n}</span>` : ''}</a>`;
-    }).join('');
-    return `<p class="convs-tit">${U.icono('grupos')}Grupos de estudio</p>${filas}${hayChats ? `<p class="convs-tit">${U.icono('mensajes')}Profes</p>` : ''}`;
-  }
-  // ---------- Lista de chats (como WhatsApp: foto, nombre, hora del último mensaje y lo último que se dijo) ----------
+  // ---------- La lista: grupos y personas juntos, lo más reciente arriba (lo fijado, antes) ----------
+  let buscaChat = '', filtroChat = 'todas';
   const chatMovil = () => matchMedia('(max-width:760px)').matches;
   const cuandoUlt = id => { const u = CHATS[id] && CHATS[id][CHATS[id].length - 1]; return u && u[2] ? new Date(u[2]).getTime() : 0; };
+  // Lo que cada uno ordena en su dispositivo: fijadas, archivadas y marcadas como no leídas
+  const deChat = k => leerLS(`${k}:${yo || ''}`, []), enChat = (k, id) => deChat(k).includes(id);
+  const ponerChat = (k, id, si) => ponerLS(`${k}:${yo || ''}`, si ? [...new Set([...deChat(k), id])] : deChat(k).filter(x => x !== id));
   // Lo más reciente arriba; un chat nuevo (aún sin mensajes) al que vas a escribir, el primero
   function ordenarChats(ids, pedido) {
-    ids.sort((a, b) => cuandoUlt(b) - cuandoUlt(a));
+    ids.sort((a, b) => enChat('chatFijos', b) - enChat('chatFijos', a) || cuandoUlt(b) - cuandoUlt(a));
     if (pedido && ids.includes(pedido) && !CHATS[pedido].length) { ids.splice(ids.indexOf(pedido), 1); ids.unshift(pedido); }
     return ids;
   }
-  // Sin leer: lo que te han escrito después de la última vez que abriste ese chat (se guarda en este dispositivo, por cuenta)
+  // Sin leer: lo que te han escrito después de la última vez que abriste ese chat. En la base de datos (SQL 30), para todos tus dispositivos; si no, en este
   const claveVisto = id => `chatVisto:${yo || ''}:${id}`;
   function noLeidos(id) {
-    if (!REAL) return 0;
-    const l = CHATS[id] || [], visto = leerLS(claveVisto(id), null);
-    if (visto) return l.filter(m => m[0] === 'ella' && m[2] > visto).length;
-    let n = 0; for (let i = l.length - 1; i >= 0 && l[i][0] === 'ella'; i--) n++; return n; // nunca abierto aquí: lo que falta por contestar
+    const marcada = enChat('chatSin', id) ? 1 : 0; if (!REAL) return marcada;
+    const l = CHATS[id] || [], visto = leerLS(claveVisto(id), null), falta = m => m[0] === 'ella' && !(m[3] && m[3].le);
+    if (visto) return l.filter(m => falta(m) && m[2] > visto).length || marcada;
+    let n = 0; for (let i = l.length - 1; i >= 0 && falta(l[i]); i--) n++; return n || marcada; // nunca abierto aquí: lo que falta por contestar
   }
-  function marcarLeido(id) { const l = CHATS[id] || [], u = l[l.length - 1]; if (REAL && u && !document.hidden && leerLS(claveVisto(id), '') !== u[2]) { ponerLS(claveVisto(id), u[2]); menu(); } }
+  function marcarLeido(id) {
+    if (document.hidden) return;
+    const l = CHATS[id] || [], u = l[l.length - 1], tenia = noLeidos(id);
+    if (enChat('chatSin', id)) ponerChat('chatSin', id, false);
+    if (REAL && u && leerLS(claveVisto(id), '') !== u[2]) ponerLS(claveVisto(id), u[2]);
+    const porLeer = l.filter(m => m[0] === 'ella' && m[3] && m[3].le === false);
+    if (REAL && porLeer.length && CONV[id]) { porLeer.forEach(m => { m[3].le = true; }); SUPA.chatLeido(CONV[id]).catch(() => {}); }
+    if (tenia) menu();
+  }
   function sinLeer() { return Object.keys(CHATS).reduce((n, id) => n + noLeidos(id), 0) + MIS_GRUPOS.reduce((n, g) => n + noLeidosGrupo(g), 0); }
   const nombreChat = id => rol === 'profe' ? nombreFam(id) : persona(id).nombre;
   // El profe ve la cara de la familia (no la ficha de un profe); la familia, la del profe
-  const caraChat = id => rol === 'profe' ? U.cara({ id, nombre: nombreFam(id), avatar: FAMILIAS[id] && FAMILIAS[id].avatar }, 'p') : U.cara(persona(id), 'p');
+  const caraChat = (id, t = 'p') => rol === 'profe' ? U.cara({ id, nombre: nombreFam(id), avatar: FAMILIAS[id] && FAMILIAS[id].avatar }, t) : U.cara(persona(id), t);
   const mismoDia = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
   const ayerDe = d => new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
   const horaMsj = iso => new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
@@ -3651,40 +3745,69 @@ D.listo.then(async () => {
     if (ahora - d < 6 * 864e5) return mayus(d.toLocaleDateString('es-ES', { weekday: 'long' }));
     return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', ...(d.getFullYear() !== ahora.getFullYear() ? { year: 'numeric' } : {}) });
   }
-  function filasChats(ids, abierto) {
-    return ids.map(id => {
-      const u = CHATS[id][CHATS[id].length - 1];
-      // Las tarjetas (solicitud y cambio de hora) salen resumidas en la lista
-      const resumen = t => esSolicitud(t) ? 'Solicitud de clase' : esCambio(t) ? 'Otra hora propuesta' : t;
-      const ult = u ? `${u[0] === 'yo' ? '<b>Tú:</b> ' : ''}${U.esc(resumen(u[1]))}` : 'Nueva conversación';
-      const n = id === abierto ? 0 : noLeidos(id);
-      return `<button type="button" data-conv="${id}" aria-current="${id === abierto}"${n ? ` class="con-num" aria-label="${U.esc(nombreChat(id))}, ${n} sin leer"` : ''}>${caraChat(id)}<span class="conv-nom">${U.esc(nombreChat(id))}</span><span class="conv-hora">${u && u[2] ? horaLista(u[2]) : ''}</span><span class="conv-ult">${ult}</span>${n ? `<span class="conv-num">${n}</span>` : ''}</button>`;
-    }).join('');
+  // Estado de un mensaje tuyo. Los tics de entregado y leído solo salen si la base de datos los lleva (SQL 30); si no, «enviado»
+  const ESTADO_MSJ = { va: 'Enviando', mal: 'No enviado', dos: 'Entregado', leido: 'Leído', uno: 'Enviado' };
+  const estadoMsj = m => { const x = m[3] || {}; return x.est ? x.est : x.le ? 'leido' : x.en ? 'dos' : 'uno'; };
+  const ticMsj = m => { const e = estadoMsj(m); return `<i class="tic ${e}" role="img" aria-label="${ESTADO_MSJ[e]}">${CHAT.ICO[e === 'leido' ? 'dos' : e]}</i>`; };
+  const adjDe = m => m && m[3] && (m[3].adj || m[3].archivo) || null;
+  // Lo que se dice de un mensaje en una línea. Las tarjetas (solicitud y cambio de hora) salen resumidas
+  const resumenMsj = m => { const a = adjDe(m), t = m[1]; return esSolicitud(t) ? 'Solicitud de clase' : esCambio(t) ? 'Otra hora propuesta' : a ? (CHAT.esFoto(a) ? (t === 'Foto' ? 'Foto' : t) : t === 'Documento' ? a.nombre : t) : t; };
+  function filaChat(id, abierto) {
+    const l = CHATS[id], u = l[l.length - 1], n = id === abierto ? 0 : noLeidos(id), a = adjDe(u), bor = id !== abierto && (borradores[id] || '').trim();
+    const ult = bor ? `<em class="conv-borr">Borrador:</em> ${U.esc(bor)}` : u ? `${u[0] === 'yo' ? ticMsj(u) : ''}${a ? `<i class="conv-adj">${CHAT.ICO[CHAT.esFoto(a) ? 'foto' : 'doc']}</i>` : ''}${U.esc(resumenMsj(u))}` : 'Escribe el primer mensaje';
+    return `<button type="button" class="conv${n ? ' con-num' : ''}" data-conv="${id}" aria-current="${id === abierto}"${n ? ` aria-label="${U.esc(nombreChat(id))}, ${n} sin leer"` : ''}>${caraChat(id)}<span class="conv-nom">${U.esc(nombreChat(id))}</span><span class="conv-hora">${u && u[2] ? horaLista(u[2]) : ''}</span><span class="conv-ult">${ult}</span><span class="conv-mas">${enChat('chatFijos', id) ? `<i class="conv-fijo" role="img" aria-label="Fijada">${CHAT.ICO.fijar}</i>` : ''}${n ? `<span class="conv-num">${n > 99 ? '99+' : n}</span>` : ''}</span></button>`;
+  }
+  // El chat de un grupo se abre en la página del grupo
+  function filaGrupo(g) {
+    const a = D.asig(g.asig), l = CHAT_GRUPOS[g.id] || [], u = l[l.length - 1], n = noLeidosGrupo(g), p = u && D.profe(u.autor_id);
+    const quien = !u ? '' : u.autor_id === yoGrupo() ? 'Tú' : p ? p.nombre.split(' ')[0] : '';
+    return `<a class="conv conv-grupo${n ? ' con-num' : ''}" href="grupo.html?id=${encodeURIComponent(g.id)}#chat" aria-label="Chat del grupo de ${U.esc(a.nombre)}, ${U.esc(g.curso)}${n ? `, ${n} sin leer` : ''}"><span class="cara-grupo" style="--c:${U.esc(a.c)}">${U.iconoAsig(g.asig)}</span><span class="conv-nom">${U.esc(a.nombre)}, ${U.esc(g.curso)}</span><span class="conv-hora">${u && u.creado ? horaLista(u.creado) : ''}</span><span class="conv-ult">${u ? `${quien ? U.esc(quien) + ': ' : ''}${U.esc(u.texto)}` : 'Grupo de estudio'}</span><span class="conv-mas">${n ? `<span class="conv-num">${n}</span>` : ''}</span></a>`;
+  }
+  // Los mensajes que llevan lo que se busca, con el trozo donde sale
+  function buscarEnMensajes(q) {
+    const res = [];
+    Object.keys(CHATS).forEach(id => CHATS[id].forEach((m, i) => { const t = resumenMsj(m), k = IA.normal(t).indexOf(q); if (k >= 0) res.push({ id, i, m, t, k }); }));
+    return res.sort((a, b) => a.m[2] < b.m[2] ? 1 : -1).slice(0, 25).map(({ id, i, m, t, k }) => { const ini = Math.max(0, k - 24);
+      return `<button type="button" class="conv" data-conv="${id}" data-msj="${i}">${caraChat(id)}<span class="conv-nom">${U.esc(nombreChat(id))}</span><span class="conv-hora">${horaLista(m[2])}</span><span class="conv-ult">${ini ? '…' : ''}${U.esc(t.slice(ini, k))}<mark>${U.esc(t.slice(k, k + q.length))}</mark>${U.esc(t.slice(k + q.length, k + q.length + 60))}</span></button>`; }).join('');
   }
   function pintarListaChats(abierto) {
-    const c = document.querySelector('.convs'); if (!c) return;
-    const ids = ordenarChats(Object.keys(CHATS));
-    c.innerHTML = filasGrupos(ids.length > 0) + filasChats(ids, abierto);
+    const c = document.getElementById('convs'); if (!c) return;
+    const ids = ordenarChats(Object.keys(CHATS)), gr = rol === 'profe' ? [] : MIS_GRUPOS, arch = ids.filter(id => enChat('chatArch', id));
+    const nSin = ids.filter(id => !arch.includes(id) && noLeidos(id)).length + gr.filter(noLeidosGrupo).length;
+    const filtros = [['todas', 'Todas'], ['sinleer', `Sin leer${nSin ? ' ' + nSin : ''}`], ...(gr.length ? [['grupos', 'Grupos']] : []), ...(arch.length ? [['archivo', `Archivadas ${arch.length}`]] : [])];
+    if (!filtros.some(([k]) => k === filtroChat)) filtroChat = 'todas';
+    const f = document.getElementById('filtrosChat'); if (f) f.innerHTML = filtros.map(([k, t]) => `<button type="button" data-filtro="${k}" aria-pressed="${k === filtroChat}">${t}</button>`).join('');
+    const q = IA.normal(buscaChat.trim()), va = t => !q || IA.normal(t).includes(q);
+    const filas = [
+      ...ids.filter(id => (q || (filtroChat === 'archivo') === arch.includes(id)) && filtroChat !== 'grupos' && (filtroChat !== 'sinleer' || noLeidos(id) || id === abierto) && va(nombreChat(id) + (rol === 'profe' ? ' ' + hijosFam(id) : ''))).map(id => ({ t: cuandoUlt(id), fijo: enChat('chatFijos', id), h: filaChat(id, abierto) })),
+      ...gr.filter(g => ['todas', 'grupos'].includes(filtroChat) || (filtroChat === 'sinleer' && noLeidosGrupo(g))).filter(g => va(`${D.asig(g.asig).nombre} ${g.curso} grupo`)).map(g => { const l = CHAT_GRUPOS[g.id] || [], u = l[l.length - 1]; return { t: u ? new Date(u.creado).getTime() : 0, h: filaGrupo(g) }; })
+    ].sort((a, b) => !!b.fijo - !!a.fijo || (q ? 0 : b.t - a.t));
+    const dentro = q.length > 1 ? buscarEnMensajes(q) : '';
+    const nada = q ? `Nada con «${U.esc(buscaChat.trim())}»` : filtroChat === 'sinleer' ? 'Todo leído' : filtroChat === 'todas' && arch.length ? 'Todas están archivadas' : '';
+    c.innerHTML = filas.map(x => x.h).join('') + (dentro ? `<p class="convs-tit">Mensajes</p>${dentro}` : '') + (!filas.length && !dentro && nada ? `<p class="convs-vacio">${nada}</p>` : '')
+      + (!ids.length && !q ? '<p class="convs-vacio">Para hablar con un profe, escríbele desde su ficha. <a href="buscar.html">Buscar profe</a></p>' : '');
   }
-  // Abrir un chat: en el ordenador se pinta a la derecha; en el móvil ocupa toda la pantalla y «Atrás» vuelve a la lista
-  function abrirChat(id, conHistorial = true) {
+  // Abrir un chat: en el ordenador se pinta a la derecha; en el móvil ocupa toda la pantalla y «Atrás» vuelve a la lista. «msj»: el que se buscaba
+  function abrirChat(id, conHistorial = true, msj) {
     if (!id || !CHATS[id]) return;
     pintarHilo(id);
-    if (!chatMovil()) return;
-    const ch = document.querySelector('.chat'); if (!ch) return;
-    chatAbiertoMovil = id;
-    // La conversación se lleva al <body>: dentro del panel, las animaciones de entrada la encerrarían en su caja
-    const h = ch.querySelector('.hilo') || document.querySelector('body > .hilo');
-    document.querySelectorAll('body > .hilo').forEach(x => { if (x !== h) x.remove(); });
-    if (h) { h.classList.add('movil-abierto'); if (h.parentElement !== document.body) document.body.append(h); }
-    ch.classList.add('con-hilo');
-    document.documentElement.classList.add('chat-abierto');
-    if (conHistorial && !(history.state && history.state.chat)) history.pushState({ chat: id }, '', location.href);
-    ajustarVisor();
-    if (window.visualViewport) { visualViewport.addEventListener('resize', ajustarVisor); visualViewport.addEventListener('scroll', ajustarVisor); }
+    if (chatMovil()) {
+      const ch = document.querySelector('.chat'); if (!ch) return;
+      chatAbiertoMovil = id;
+      // La conversación se lleva al <body>: dentro del panel, las animaciones de entrada la encerrarían en su caja
+      const h = ch.querySelector('.hilo') || document.querySelector('body > .hilo');
+      document.querySelectorAll('body > .hilo').forEach(x => { if (x !== h) x.remove(); });
+      if (h) { h.classList.add('movil-abierto'); if (h.parentElement !== document.body) document.body.append(h); const m = h.querySelector('.mensajes'); if (m) m.scrollTop = m.scrollHeight; }
+      ch.classList.add('con-hilo');
+      document.documentElement.classList.add('chat-abierto');
+      if (conHistorial && !(history.state && history.state.chat)) history.pushState({ chat: id }, '', location.href);
+      ajustarVisor();
+      if (window.visualViewport) { visualViewport.addEventListener('resize', ajustarVisor); visualViewport.addEventListener('scroll', ajustarVisor); }
+    }
+    if (msj != null) { const b = document.querySelector(`#msjs [data-i="${msj}"]`); if (b) { b.scrollIntoView({ block: 'center', behavior: 'instant' }); b.classList.add('hallado'); setTimeout(() => b.classList.remove('hallado'), 2200); } }
   }
   function cerrarChat() {
-    chatAbiertoMovil = null;
+    chatAbiertoMovil = null; dejarCanal();
     document.documentElement.classList.remove('chat-abierto');
     document.documentElement.style.removeProperty('--vv-alto'); document.documentElement.style.removeProperty('--vv-top');
     if (window.visualViewport) { visualViewport.removeEventListener('resize', ajustarVisor); visualViewport.removeEventListener('scroll', ajustarVisor); }
@@ -3692,7 +3815,7 @@ D.listo.then(async () => {
     if (h) { h.classList.remove('movil-abierto'); h.dataset.abierto = ''; if (ch) ch.append(h); else h.remove(); }
     if (!ch) return;
     ch.classList.remove('con-hilo');
-    pintarListaChats('');
+    pintarListaChats(''); // la lista no se ha movido: sigue donde estaba
   }
   // Con el teclado del móvil abierto, la conversación se ajusta a lo que queda de pantalla (la barra de escribir queda justo encima del teclado)
   function ajustarVisor() {
@@ -3738,24 +3861,48 @@ D.listo.then(async () => {
     dlgContacto.querySelector('[data-r="cambiar"]').focus();
     return new Promise(res => dlgContacto.addEventListener('close', () => res(dlgContacto.returnValue || 'cambiar'), { once: true }));
   }
-  // Burbujas como en WhatsApp: separador de día, hora dentro de cada mensaje y «colita» en el último de cada tanda
+  // Una foto o un documento dentro de su burbuja. La foto guarda su sitio (ancho y alto) para que nada salte al cargar
+  const FOTOS_URL = {}; // ruta → enlace que ya se ha pedido
+  function htmlAdjunto(m, i) {
+    const x = m[3], a = adjDe(m); if (!a) return '';
+    const sube = x.est === 'va' && x.archivo ? `<span class="adj-sube" style="--p:${Math.round((x.pct || 0) * 100)}%"><i></i></span>` : '';
+    if (!CHAT.esFoto(a)) return `<button type="button" class="adj-doc" data-adj="${i}"><span class="adj-ico">${CHAT.ICO.doc}</span><span><b>${U.esc(a.nombre)}</b><small>${U.esc(CHAT.detalle(a))}</small></span>${sube}</button>`;
+    const w = +a.w > 0 ? +a.w : 4, h = +a.h > 0 ? +a.h : 3, url = x.url || FOTOS_URL[a.ruta] || '';
+    return `<button type="button" class="adj-foto" data-adj="${i}" style="aspect-ratio:${Math.max(.6, Math.min(1.9, w / h)).toFixed(3)}" aria-label="Ver la foto">${url ? `<img src="${U.esc(url)}" alt="">` : a.ruta ? `<img data-ruta="${U.esc(a.ruta)}" alt="" hidden><span class="adj-carga"></span>` : `<span class="adj-ico">${CHAT.ICO.foto}</span>`}${sube}</button>`;
+  }
+  // Las fotos se piden cuando la conversación está pintada: el almacén es privado y cada una necesita su enlace
+  function cargarFotos(caja) {
+    caja.querySelectorAll('img[data-ruta]').forEach(async im => { const r = im.dataset.ruta, b = im.parentElement, abajo = U.alFondo(caja);
+      try { FOTOS_URL[r] = await SUPA.urlAdjunto(r); im.onload = () => { im.hidden = false; const c = b.querySelector('.adj-carga'); if (c) c.remove(); if (abajo && U.alFondo(caja)) caja.scrollTop = caja.scrollHeight; }; im.onerror = () => { delete FOTOS_URL[r]; b.classList.add('rota'); }; im.src = FOTOS_URL[r]; }
+      catch (e) { b.classList.add('rota'); } });
+  }
+  async function abrirAdjunto(id, m) {
+    const a = adjDe(m), x = m[3]; if (!a) return;
+    const guardar = async () => { try { await U.descargar(x.archivo ? x.archivo.blob : await SUPA.bajarAdjunto(a.ruta), a.nombre); } catch (e) { U.tostada(e.message); } };
+    if (!x.archivo && !a.ruta) return U.tostada('Este archivo solo estaba en la prueba');
+    if (!CHAT.esFoto(a)) { U.tostada('Abriendo ' + a.nombre); return guardar(); }
+    try { CHAT.ver({ url: x.url || await SUPA.urlAdjunto(a.ruta), nombre: a.nombre, guardar }); } catch (e) { U.tostada(e.message); pintarHilo(id); }
+  }
+  // Burbujas: separador de día, hora dentro de cada mensaje, estado en los tuyos y esquina marcada en el último de cada tanda
+
   function htmlMensajes(id) {
     const lista = CHATS[id] || [];
     // Siempre arriba del chat: por aquí no se comparten contactos (si un mensaje lleva un teléfono o un correo, se avisa al enviarlo)
-    let out = `<p class="aviso-chat">${U.icono('candado')}<span><b>No se pueden compartir contactos por el chat.</b> Ni teléfonos, ni correos, ni redes.</span></p>`;
-    if (!lista.length) return out + `<p class="mensajes-vacio">${rol === 'profe' ? 'Preséntate y confirma día y hora.' : 'Cuéntale qué necesitas y para qué curso.'}</p>`;
+    let out = HAY_ANTES[id] ? '<button type="button" class="ver-antes" data-ver-antes>Ver mensajes anteriores</button>' : `<p class="aviso-chat">${U.icono('candado')}<span>Por el chat no se comparten teléfonos, correos ni redes.</span></p>`;
+    if (!lista.length) return out + `<div class="mensajes-vacio">${caraChat(id, 'g')}<b>${U.esc(nombreChat(id))}</b><p>${rol === 'profe' ? 'Preséntate y confirma día y hora.' : 'Cuéntale qué necesitas y para qué curso.'}</p></div>`;
     // La familia responde al cambio desde la última tarjeta de cambio del chat, si sigue pendiente
     // Cada tarjeta con su propuesta (por el día y la hora que dice): con dos pendientes del mismo profe no se puede aceptar la otra
     const deTarjeta = t => rol !== 'profe' && PROPUESTAS.find(r => r.profe === id && t.includes(`\nDía: ${fmt(r.d, { weekday: 'long', day: 'numeric', month: 'long' })}\nHora: ${hora(r.d)}`));
     const ultima = {}; lista.forEach((m, k) => { const r = esCambio(m[1]) && deTarjeta(m[1]); if (r) ultima[r.id] = k; });
     let diaAnt = '';
-    lista.forEach(([q, t, w], i) => {
-      const dia = w ? new Date(w).toDateString() : '';
+    lista.forEach((m, i) => {
+      const [q, t, w, x = {}] = m, dia = w ? new Date(w).toDateString() : '';
       if (dia && dia !== diaAnt) { out += `<div class="msj-dia">${diaMsj(w)}</div>`; diaAnt = dia; }
       const sig = lista[i + 1];
-      const cola = !sig || sig[0] !== q || (dia && sig[2] && new Date(sig[2]).toDateString() !== dia);
-      const sol = esSolicitud(t) || esCambio(t);
-      out += `<div class="msj${q === 'yo' ? ' mio' : ''}${cola ? ' cola' : ''}${sol ? ' msj-sol' : ''}">${sol ? tarjetaSolicitud(t, (r => r && ultima[r.id] === i ? r : null)(esCambio(t) && deTarjeta(t)), id) : U.esc(t)}${w ? `<span class="msj-hora">${horaMsj(w)}</span>` : ''}</div>`;
+      const cola = !sig || sig[0] !== q || (dia && sig[2] && new Date(sig[2]).toDateString() !== dia) || (w && sig[2] && new Date(sig[2]) - new Date(w) > 10 * 60e3);
+      const sol = esSolicitud(t) || esCambio(t), a = adjDe(m), solo = a && (t === 'Foto' || t === 'Documento');
+      out += `<div class="msj${q === 'yo' ? ' mio' : ''}${cola ? ' cola' : ''}${sol ? ' msj-sol' : ''}${a ? CHAT.esFoto(a) ? ' con-foto' : ' con-doc' : ''}${solo ? ' solo-adj' : ''}" data-i="${i}">${htmlAdjunto(m, i)}${sol ? tarjetaSolicitud(t, (r => r && ultima[r.id] === i ? r : null)(esCambio(t) && deTarjeta(t)), id) : solo ? '' : `<span class="msj-txt">${U.esc(t)}</span>`}${w ? `<span class="msj-hora">${horaMsj(w)}${q === 'yo' ? ticMsj(m) : ''}</span>` : ''}</div>`;
+      if (x.est === 'mal') out += `<p class="msj-mal">${U.esc(x.motivo || 'No se ha enviado.')} <button type="button" data-reintenta="${i}">Reintentar</button><button type="button" data-descarta="${i}">Quitar</button></p>`;
     });
     return out;
   }
@@ -3848,89 +3995,188 @@ D.listo.then(async () => {
     const a = e.target.closest('[data-prop-acepta],[data-prop-rechaza]'); if (!a) return;
     responderCambio(a.dataset.propAcepta || a.dataset.propRechaza, a.hasAttribute('data-prop-acepta'));
   });
-  // Tras un mensaje nuevo: se repintan solo las burbujas y la lista (la barra de escribir no se toca y el teclado sigue abierto)
+  // Tras un mensaje nuevo o un cambio de estado: se repintan solo las burbujas y la lista (la barra de escribir no se toca y el teclado sigue abierto)
   function refrescarHilo(id) {
     const h = document.querySelector('.hilo');
     if (h && h.dataset.abierto === id) {
       const m = $('#msjs'), l = CHATS[id] || [], mas = l.length > (+m?.dataset.n || 0);
-      if (m) { U.pintarChat(m, htmlMensajes(id), mas && l.length && l[l.length - 1][0] === 'yo', mas); m.dataset.n = l.length; }
-      const e2 = $('#escribiendo'); if (e2) e2.textContent = '';
+      if (m) { m.classList.toggle('nuevo', mas); U.pintarChat(m, htmlMensajes(id), mas && l.length && l[l.length - 1][0] === 'yo', mas); m.dataset.n = l.length; cargarFotos(m); }
+      if (mas && l[l.length - 1][0] !== 'yo') ponerEstado({ esc: false });
       marcarLeido(id);
     }
     pintarListaChats(h ? h.dataset.abierto : '');
   }
-  const ICO_VOLVER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
-  const ICO_ENVIAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>';
+  // ---------- «Está escribiendo» y «En línea» (canal privado de la conversación abierta; SQL 30) ----------
+  let canalAb = null, estadoOtro = { esc: false, linea: false }, tEsc = 0;
+  function ponerEstado(c) {
+    Object.assign(estadoOtro, c); clearTimeout(tEsc);
+    if (estadoOtro.esc) tEsc = setTimeout(() => ponerEstado({ esc: false }), 6000);
+    const e = document.getElementById('hiloSub'); if (!e) return;
+    e.classList.toggle('vivo', estadoOtro.esc || estadoOtro.linea);
+    e.textContent = estadoOtro.esc ? 'Está escribiendo…' : estadoOtro.linea ? 'En línea' : e.dataset.sub;
+  }
+  function dejarCanal() { if (canalAb) canalAb.c.cerrar(); canalAb = null; estadoOtro = { esc: false, linea: false }; }
+  function oirCanal(id) {
+    if (!REAL || !CONV[id] || (canalAb && canalAb.id === id)) return;
+    dejarCanal();
+    canalAb = { id, c: SUPA.canalChat(CONV[id], { alEscribir: si => ponerEstado({ esc: si }), alEstar: si => ponerEstado({ linea: si, ...(si ? {} : { esc: false }) }) }) };
+  }
+  document.addEventListener('visibilitychange', () => {
+    const h = document.querySelector('.hilo'), id = h && h.dataset.abierto; if (!id || actual !== 'mensajes') return;
+    if (document.hidden) { dejarCanal(); ponerEstado({}); } else { oirCanal(id); marcarLeido(id); }
+  });
+  // ---------- Mandar: el mensaje sale en la conversación en el acto, con su estado; si falla, se queda ahí para reintentarlo ----------
+  const colaChat = {};
+  // Los de texto que no han salido se guardan en este dispositivo por si se cierra la app
+  const guardarPorEnviar = () => { if (REAL) ponerLS('porEnviar:' + yo, Object.entries(CHATS).flatMap(([id, l]) => l.filter(m => m[3] && m[3].est && !m[3].archivo).map(m => [id, m[1], m[2], m[3].clave]))); };
+  function mandar(id, texto, archivo) {
+    const m = ['yo', texto, new Date().toISOString(), { est: 'va', clave: REAL ? SUPA.uuid() : '', archivo, url: archivo ? archivo.url : '', veces: 0 }];
+    CHATS[id].push(m); if (enChat('chatArch', id)) ponerChat('chatArch', id, false);
+    refrescarHilo(id); guardarPorEnviar();
+    return enviarMsj(id, m);
+  }
+  function enviarMsj(id, m) {
+    // De uno en uno en cada conversación, para que lleguen en orden
+    return colaChat[id] = (colaChat[id] || Promise.resolve()).then(() => entregarMsj(id, m));
+  }
+  async function entregarMsj(id, m) {
+    const x = m[3]; x.est = 'va'; x.motivo = '';
+    if (!REAL) { await IA.espera(350); x.est = ''; x.en = true; guardarChats(); return refrescarHilo(id); }
+    try {
+      if (!CONV[id]) { CONV[id] = await (rol === 'profe' ? SUPA.abrirChatFamilia(id) : SUPA.abrirConversacion(id)); oirCanal(id); }
+      if (x.archivo && !x.adj) {
+        const a = x.archivo, ruta = await SUPA.subirAdjunto(CONV[id], a.blob, a.ext, p => { x.pct = p; const i = CHATS[id].indexOf(m), b = document.querySelector(`#msjs [data-i="${i}"] .adj-sube`); if (b) b.style.setProperty('--p', Math.round(p * 100) + '%'); });
+        x.adj = { ruta, nombre: a.nombre, tipo: a.tipo, peso: a.peso, ...(a.w ? { w: a.w, h: a.h } : {}) };
+      }
+      const conocidos = new Set(CHATS[id].map(y => y[3] && y[3].id).filter(Boolean));
+      const ya = x.veces++ && !await SUPA.chatPlus() ? await SUPA.yaEnviado(CONV[id], m[1], m[2], conocidos) : null;
+      const r = ya || await SUPA.enviar(CONV[id], m[1], { clave: x.clave, adjunto: x.adj });
+      // Si mientras tanto ha llegado por el otro lado (o al ponerse al día), se queda uno solo
+      CHATS[id] = CHATS[id].filter(y => y === m || !y[3] || y[3].id !== r.id);
+      Object.assign(x, { id: r.id, est: '', en: !!x.en, le: !!x.le }); m[2] = r.created_at || m[2];
+      if (!CHATS[id].includes(m)) CHATS[id].push(m);
+    } catch (e) { x.est = x.id ? '' : 'mal'; x.motivo = e.message; if (x.adj && /archivo|adjunto/i.test(e.message)) x.adj = null; }
+    refrescarHilo(id); guardarPorEnviar();
+  }
+  // Vuelve la conexión: lo que se quedó sin salir por eso, sale solo
+  const reintentarTodo = () => Object.entries(CHATS).forEach(([id, l]) => l.filter(m => m[3] && m[3].est === 'mal' && /conexión|internet/i.test(m[3].motivo || '')).forEach(m => enviarMsj(id, m)));
+  addEventListener('online', () => setTimeout(reintentarTodo, 800));
+
   // Frases de un toque: se ponen en el campo para poder cambiarlas, no se mandan solas
   function respuestasRapidas(id) {
     if (!(CHATS[id] || []).length) return rol === 'profe' ? ['Hola, ¿en qué puedo ayudaros?', '¿Qué temas está viendo ahora?'] : ['Hola, ¿tienes hueco esta semana?', '¿Cómo es la primera clase?', '¿Das clase online?'];
     return rol === 'profe' ? ['Perfecto, gracias', 'Confirmado, nos vemos en clase', 'Llego 5 minutos tarde', '¿Qué temas está viendo ahora?', '¿Podemos cambiar la hora?']
       : ['Perfecto, gracias', '¿Podemos cambiar la hora?', 'Llegamos 5 minutos tarde', '¿Qué tiene que preparar?', '¿Cómo ha ido la clase?'];
   }
+  // Sugerir el primer mensaje: con cuentas de verdad, frases neutras (las de la maqueta hablan de Lucas y de ecuaciones)
+  function textoSugerido(id) {
+    const p = persona(id), d0 = p.libre[0] ? IA.DIA_TXT[p.libre[0][0]] : null, asig = D.asig(p.asig[0]).nombre.toLowerCase();
+    if (rol === 'profe') return 'Hola, gracias por escribir. ¿Qué día y a qué hora os vendría bien la primera clase? ¿La preferís online o en persona?';
+    return `Hola, ${p.nombre.split(' ')[0]}. ${esAlumno ? (hijo.curso ? `Estoy en ${hijo.curso} y me cuesta` : 'Me cuesta') : (hijo.curso ? `Mi hijo está en ${hijo.curso} y le cuesta` : 'A mi hijo le cuesta')} ${asig}. ¿Tendrías hueco ${d0 ? 'el ' + d0 : 'esta semana'} por la tarde para una primera clase?`;
+  }
   function pintarHilo(id) {
     const p = persona(id), h = document.querySelector('.hilo'); if (!h) return;
-    h.dataset.abierto = id;
-    document.querySelectorAll('.convs button').forEach(b => b.setAttribute('aria-current', b.dataset.conv === id));
-    const sub = rol === 'profe' ? hijosFam(id) : p.responde && p.responde !== '—' ? 'Suele responder en ' + p.responde : 'Profe de ClasUno';
-    h.innerHTML = `<div class="hilo-cab"><button type="button" class="hilo-volver" data-volver-chats aria-label="Volver a los chats">${ICO_VOLVER}</button>${caraChat(id)}<div class="hilo-quien"><b>${U.esc(nombreChat(id))}</b><small>${U.esc(sub)}</small></div>${rol === 'profe' && (FAMILIAS[id] || !REAL) ? `<button class="boton sec peq" type="button" data-perfil-fam="${id}">Ver perfil</button>` : ''}${rol === 'familia' && !p.sinFicha ? `<a class="boton peq" href="profe.html?id=${p.id}">Pedir clase</a>` : ''}</div>
+    dejarCanal();
+    h.dataset.abierto = id; h.classList.remove('hilo-vacio');
+    document.querySelectorAll('.convs [data-conv]').forEach(b => b.setAttribute('aria-current', b.dataset.conv === id));
+    const sub = rol === 'profe' ? hijosFam(id) : p.responde && p.responde !== '—' ? (chatMovil() ? 'Responde en ' : 'Suele responder en ') + p.responde : 'Profe de ClasUno', nada = !(CHATS[id] || []).length;
+    h.innerHTML = `<div class="hilo-cab"><button type="button" class="ch-ico hilo-volver" data-volver-chats aria-label="Volver a los chats">${CHAT.ICO.volver}</button>
+        <button type="button" class="hilo-quien" data-info-chat aria-label="Ver los datos de ${U.esc(nombreChat(id))}">${caraChat(id)}<span><b>${U.esc(nombreChat(id))}</b><small id="hiloSub" data-sub="${U.esc(sub)}" aria-live="polite">${U.esc(sub)}</small></span></button>
+        ${rol === 'familia' && !p.sinFicha ? `<a class="boton peq" href="profe.html?id=${p.id}">Pedir clase</a>` : ''}<button type="button" class="ch-ico" data-info-chat aria-label="Más opciones">${CHAT.ICO.puntos}</button></div>
       <div class="mensajes" id="msjs">${htmlMensajes(id)}</div>
-      <div class="escribiendo" id="escribiendo"></div>
-      <div class="rapidas" id="rapidas" role="group" aria-label="Respuestas rápidas">${respuestasRapidas(id).map(t => `<button type="button">${U.esc(t)}</button>`).join('')}</div>
-      <form class="escribe" id="fMsj"><button class="escribe-ia" type="button" ${(CHATS[id] || []).length ? 'hidden' : ''} id="sugerir" title="Sugerir respuesta" aria-label="Sugerir respuesta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5z"/><path d="M8.500 9h7M8.500 12.300h4.500"/></svg></button><input class="entrada" placeholder="Escribe un mensaje" aria-label="Mensaje" autocomplete="off" enterkeyhint="send"><button class="escribe-enviar" aria-label="Enviar">${ICO_ENVIAR}</button></form>`;
+      <div class="rapidas" id="rapidas" role="group" aria-label="Respuestas rápidas">${nada ? '<button type="button" data-sugiere>Sugerir un mensaje</button>' : ''}${respuestasRapidas(id).map(t => `<button type="button">${U.esc(t)}</button>`).join('')}</div>
+      <div class="adjuntar" id="adjuntar" hidden></div>
+      <form class="escribe" id="fMsj"><button type="button" class="ch-ico escribe-mas" id="masMsj" aria-label="Enviar una foto o un documento" aria-expanded="false" hidden>${CHAT.ICO.clip}</button><textarea class="entrada" rows="1" maxlength="4000" placeholder="Mensaje" aria-label="Mensaje" autocomplete="off"></textarea><button class="escribe-enviar" aria-label="Enviar">${CHAT.ICO.enviar}</button></form>`;
     // Lo que estabas escribiendo sigue ahí al volver al chat; las respuestas rápidas se apartan en cuanto hay texto
-    const campo = $('#fMsj input'), rap = $('#rapidas'), verRapidas = () => { rap.hidden = !!campo.value.trim(); };
+    const f = $('#fMsj'), campo = f.querySelector('textarea'), rap = $('#rapidas'), m = $('#msjs');
+    const alDia = () => { const hay = !!campo.value.trim(); rap.hidden = hay; f.classList.toggle('con-texto', hay); campo.style.height = 'auto'; campo.style.height = Math.min(campo.scrollHeight + 2, 132) + 'px'; };
     if (borradores[id]) campo.value = borradores[id];
-    campo.addEventListener('input', () => { borradores[id] = campo.value; verRapidas(); });
-    rap.onclick = e => { const b = e.target.closest('button'); if (!b) return; campo.value = borradores[id] = b.textContent; verRapidas(); campo.focus(); };
-    verRapidas();
-    const m = $('#msjs'); m.dataset.n = (CHATS[id] || []).length; m.scrollTop = m.scrollHeight;
-    marcarLeido(id);
+    campo.addEventListener('input', () => { const abajo = U.alFondo(m); borradores[id] = campo.value; alDia(); if (abajo) m.scrollTop = m.scrollHeight; if (canalAb) canalAb.c.escribe(!!campo.value.trim()); });
+    // Con teclado de ordenador, Intro envía y Mayús+Intro salta de línea; en el móvil Intro salta de línea y se envía con el botón
+    campo.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); f.requestSubmit(); } });
+    const poner = t => { campo.value = borradores[id] = t; alDia(); campo.focus(); };
+    rap.onclick = e => { const b = e.target.closest('button'); if (b) poner('sugiere' in b.dataset ? textoSugerido(id) : b.textContent); };
+    m.dataset.n = (CHATS[id] || []).length; m.scrollTop = m.scrollHeight; alDia(); cargarFotos(m);
+    marcarLeido(id); oirCanal(id);
     const fila = document.querySelector(`.convs [data-conv="${CSS.escape(id)}"]`); if (fila) { fila.classList.remove('con-num'); const nn = fila.querySelector('.conv-num'); if (nn) nn.remove(); }
     h.querySelector('[data-volver-chats]').onclick = () => { if (history.state && history.state.chat) history.back(); else cerrarChat(); };
-    const verPf = h.querySelector('[data-perfil-fam]'); if (verPf) verPf.onclick = e => { e.stopPropagation(); abrirPerfilFamilia(id); }; // también fuera del panel (chat a pantalla completa en el móvil)
-    $('#sugerir').onclick = async () => {
-      if (campo.value.trim()) return U.tostada('Borra lo que has escrito para que te sugiramos un mensaje');
-      const ult = [...CHATS[id]].reverse().find(x => x[0] !== 'yo');
-      const d0 = p.libre[0] ? IA.DIA_TXT[p.libre[0][0]] : null;
-      // Con cuentas de verdad, frases neutras (las de la maqueta hablan de Lucas y de ecuaciones)
-      const t = REAL && (rol === 'profe' || ult)
-        ? (rol === 'profe'
-          ? (CHATS[id].length ? 'Perfecto, gracias. Lo apunto y lo vemos en la clase.' : 'Hola, gracias por escribir. ¿Qué día y a qué hora os vendría bien la primera clase? ¿La preferís online o en persona?')
-          : '¡Perfecto, gracias! Nos vemos en la próxima clase.')
-        : rol === 'profe'
-        ? (ult && /problema|martes/i.test(ult[1]) ? 'Claro que sí. El martes empezamos con 10 minutos de signos y luego problemas con enunciado. Le llevo ejercicios preparados.' : '¡Gracias! Lucas va mejorando mucho. El martes seguimos con problemas con enunciado.')
-        : (ult ? (/ejercicio|deberes/i.test(ult[1]) ? '¡Muchas gracias! Le recuerdo que los haga. ¿Te parece si el martes veis también problemas con enunciado?' : '¡Perfecto, gracias! Nos vemos en la próxima clase.')
-          : `Hola, ${p.nombre.split(' ')[0]}. ${esAlumno ? (hijo.curso ? `Estoy en ${hijo.curso} y me cuesta` : 'Me cuesta') : (hijo.curso ? `Mi hijo está en ${hijo.curso} y le cuesta` : 'A mi hijo le cuesta')} ${D.asig(p.asig[0]).nombre.toLowerCase()}. ¿Tendrías hueco ${d0 ? 'el ' + d0 : 'esta semana'} por la tarde para una primera clase?`);
-      const inp = $('#fMsj input'); inp.value = ''; inp.focus();
-      for (let i = 1; i <= t.length; i += 2) { inp.value = t.slice(0, i); await IA.espera(8); }
-      inp.value = borradores[id] = t; verRapidas();
+    h.querySelectorAll('[data-info-chat]').forEach(b => { b.onclick = () => infoChat(id); });
+    // Más antiguos: con el botón o al llegar arriba del todo; se sigue viendo lo mismo que se estaba leyendo
+    let trayendo = false;
+    const traerAntes = async () => {
+      if (trayendo || !HAY_ANTES[id] || !CONV[id]) return; trayendo = true; const b = m.querySelector('[data-ver-antes]'); if (b) b.textContent = 'Cargando…';
+      try { const ant = await SUPA.mensajes(CONV[id], CHATS[id].find(y => y[3] && y[3].id)[2]); HAY_ANTES[id] = ant.length >= SUPA.TANDA_MSJ; CHATS[id] = [...ant.map(deFila), ...CHATS[id]];
+        const deFondo = m.scrollHeight - m.scrollTop; m.classList.remove('nuevo'); m.innerHTML = htmlMensajes(id); m.dataset.n = CHATS[id].length; m.scrollTop = m.scrollHeight - deFondo; cargarFotos(m); }
+      catch (e) { U.tostada(e.message); if (b) b.textContent = 'Ver mensajes anteriores'; } finally { trayendo = false; }
     };
-    $('#fMsj').onsubmit = async e => {
-      e.preventDefault(); const inp = e.target.querySelector('input'); const t = inp.value.trim(); if (!t) return;
-      // Por el chat no se comparten contactos: si el mensaje lleva un teléfono o un correo, se avisa y se puede mandar sin ellos
-      let texto = t;
-      const dato = datoContacto(t);
-      if (dato) {
-        const r = await avisoContacto(dato, rol === 'profe' ? nombreFam(id) : p.nombre.split(' ')[0]);
-        if (r !== 'ocultar') { inp.focus(); return; }
-        texto = ocultarContacto(t);
-      }
-      if (REAL) {
-        const bEnv = e.target.querySelector('button:not([type=button])');
-        if (bEnv.disabled) return; bEnv.disabled = true;
-        try { if (!CONV[id]) CONV[id] = await SUPA.abrirConversacion(id); await SUPA.enviar(CONV[id], texto); }
-        catch (x) { bEnv.disabled = false; return U.tostada(x.message); }
-        bEnv.disabled = false;
-        CHATS[id].push(['yo', texto, new Date().toISOString()]); inp.value = ''; delete borradores[id]; verRapidas(); inp.focus(); refrescarHilo(id); return;
-      }
-      CHATS[id].push(['yo', texto, new Date().toISOString()]); guardarChats(); inp.value = ''; delete borradores[id]; verRapidas(); inp.focus();
-      refrescarHilo(id);
-      setTimeout(() => { const e2 = $('#escribiendo'); if (e2 && document.querySelector('.hilo')?.dataset.abierto === id) e2.textContent = `${rol === 'profe' ? 'La familia' : p.nombre.split(' ')[0]} está escribiendo…`; }, 600);
-      setTimeout(() => {
-        CHATS[id].push(['ella', rol === 'profe' ? '¡Perfecto, muchas gracias!' : `¡Hola! Encantada. Si te parece, empezamos con ${D.primera(p).tipo === 'normal' ? 'una primera clase' : 'una ' + D.primera(p).titulo.toLowerCase()} y vemos el nivel. Tengo hueco ${p.libre[0] ? 'el ' + ({ L: 'lunes', M: 'martes', X: 'miércoles', J: 'jueves', V: 'viernes', S: 'sábado' })[p.libre[0][0]] + ' a las ' + p.libre[0].slice(1) : 'esta semana'}.`, new Date().toISOString()]);
-        guardarChats(); refrescarHilo(id);
-      }, 2000);
+    m.addEventListener('scroll', () => { if (m.scrollTop < 40) traerAntes(); }, { passive: true });
+    m.onclick = e => {
+      if (e.target.closest('[data-ver-antes]')) return traerAntes();
+      const a = e.target.closest('[data-adj]'), r = e.target.closest('[data-reintenta]'), q = e.target.closest('[data-descarta]');
+      if (a) return void abrirAdjunto(id, CHATS[id][+a.dataset.adj]);
+      if (r) { const y = CHATS[id][+r.dataset.reintenta]; y[3].est = 'va'; refrescarHilo(id); return void enviarMsj(id, y); }
+      if (q) { CHATS[id].splice(+q.dataset.descarta, 1); refrescarHilo(id); guardarPorEnviar(); }
     };
+    // Por el chat no se comparten contactos: si el mensaje lleva un teléfono o un correo, se avisa y se puede mandar sin ellos
+    const sinContactos = async t => { const dato = datoContacto(t); if (!dato) return t; return await avisoContacto(dato, rol === 'profe' ? nombreFam(id) : p.nombre.split(' ')[0]) === 'ocultar' ? ocultarContacto(t) : null; };
+    // El clip sale si se pueden mandar archivos (SQL 30 puesto) o en la prueba
+    const mas = $('#masMsj'), hoja = $('#adjuntar'), abrirHoja = si => { hoja.hidden = !si; mas.setAttribute('aria-expanded', si); f.classList.toggle('adjuntando', si); if (si && U.alFondo(m)) m.scrollTop = m.scrollHeight; };
+    (REAL ? SUPA.chatPlus() : Promise.resolve(true)).then(si => { mas.hidden = !si; f.classList.toggle('sin-clip', !si); });
+    const tactil = matchMedia('(pointer:coarse)').matches || chatMovil();
+    hoja.innerHTML = [...(tactil ? [['camara', 'Cámara', 'accept="image/*" capture="environment"']] : []), ['foto', 'Fotos', 'accept="image/*" multiple'], ['doc', 'Documento', `accept="${CHAT.ACEPTA_DOC}" multiple`]]
+      .map(([k, t, at]) => `<label><span>${CHAT.ICO[k]}</span>${t}<input type="file" ${at} tabindex="0"></label>`).join('');
+    mas.onclick = () => abrirHoja(hoja.hidden);
+    const mandarArchivos = async archivos => {
+      if (!archivos.length) return; abrirHoja(false);
+      const r = await CHAT.previa(archivos, nombreChat(id).split(' ')[0]); if (!r || !r.lista.length) return;
+      const texto = r.texto ? await sinContactos(r.texto) : ''; if (texto === null) return U.tostada('No se ha enviado');
+      r.lista.forEach((a, i) => { a.nombre = ocultarContacto(a.nombre); mandar(id, i === 0 && texto ? texto : CHAT.esFoto(a) ? 'Foto' : 'Documento', a); });
+      if (!REAL) responderPrueba(id);
+    };
+    hoja.onchange = e => { const l = [...e.target.files]; e.target.value = ''; mandarArchivos(l); };
+    campo.addEventListener('paste', e => { const l = [...(e.clipboardData && e.clipboardData.files || [])]; if (l.length && !mas.hidden) { e.preventDefault(); mandarArchivos(l); } });
+    // El botón no quita el foco del campo: el teclado del móvil sigue abierto entre mensaje y mensaje
+    f.querySelector('.escribe-enviar').addEventListener('pointerdown', e => e.preventDefault());
+    f.onsubmit = async e => {
+      e.preventDefault(); const t = campo.value.trim(); if (!t || f.dataset.revisa) return;
+      f.dataset.revisa = '1'; const texto = await sinContactos(t); delete f.dataset.revisa;
+      if (texto === null) return campo.focus();
+      campo.value = ''; delete borradores[id]; alDia(); campo.focus(); if (canalAb) canalAb.c.escribe(false);
+      mandar(id, texto); if (!REAL) responderPrueba(id);
+    };
+  }
+  // Solo en la prueba (datos de ejemplo, sin cuenta): la otra persona contesta sola
+  let tPrueba = 0;
+  function responderPrueba(id) {
+    const p = persona(id), ab = () => document.querySelector('.hilo')?.dataset.abierto === id; clearTimeout(tPrueba);
+    setTimeout(() => { CHATS[id].forEach(m => { if (m[0] === 'yo' && m[3] && !m[3].est) m[3].le = true; }); refrescarHilo(id); if (ab()) ponerEstado({ esc: true }); }, 1300);
+    tPrueba = setTimeout(() => {
+      CHATS[id].push(['ella', rol === 'profe' ? '¡Perfecto, muchas gracias!' : `¡Hola! Encantada. Si te parece, empezamos con ${D.primera(p).tipo === 'normal' ? 'una primera clase' : 'una ' + D.primera(p).titulo.toLowerCase()} y vemos el nivel. Tengo hueco ${p.libre[0] ? 'el ' + ({ L: 'lunes', M: 'martes', X: 'miércoles', J: 'jueves', V: 'viernes', S: 'sábado' })[p.libre[0][0]] + ' a las ' + p.libre[0].slice(1) : 'esta semana'}.`, new Date().toISOString()]);
+      if (ab()) ponerEstado({ esc: false }); guardarChats(); refrescarHilo(id);
+    }, 3200);
+  }
+  // Datos de la conversación: perfil, fotos y documentos que os habéis mandado, y ordenar la lista
+  let dlgInfo = null;
+  function infoChat(id) {
+    if (!dlgInfo) { dlgInfo = document.createElement('dialog'); dlgInfo.className = 'dlg-info'; document.body.append(dlgInfo); dlgInfo.addEventListener('click', e => { if (e.target === dlgInfo || e.target.closest('[data-cierra]')) dlgInfo.close(); }); }
+    const p = persona(id), adj = CHATS[id].map((m, i) => [m, i]).filter(([m]) => adjDe(m)), fotos = adj.filter(([m]) => CHAT.esFoto(adjDe(m))).reverse(), docs = adj.filter(([m]) => !CHAT.esFoto(adjDe(m))).reverse();
+    const fijo = enChat('chatFijos', id), arch = enChat('chatArch', id), op = (k, ico, t) => `<button type="button" data-op="${k}">${CHAT.ICO[ico]}<span>${t}</span></button>`;
+    dlgInfo.innerHTML = `<div class="dlg-cuerpo"><button type="button" class="ch-ico dlg-cierra" data-cierra aria-label="Cerrar">${CHAT.ICO.cerrar}</button><div class="info-quien">${caraChat(id, 'g')}<h2>${U.esc(nombreChat(id))}</h2><p>${U.esc(rol === 'profe' ? hijosFam(id) : [...new Set(p.asig)].map(a => D.asig(a).nombre).join(', '))}</p></div>
+      ${rol === 'profe' ? (FAMILIAS[id] || !REAL ? '<button type="button" class="boton sec" data-op="perfil">Ver perfil</button>' : '') : p.sinFicha ? '' : `<p class="info-acc"><a class="boton sec" href="profe.html?id=${p.id}">Ver perfil</a><a class="boton" href="profe.html?id=${p.id}#reserva">Pedir clase</a></p>`}
+      <div class="info-ops">${op('fijar', 'fijar', fijo ? 'Dejar de fijar' : 'Fijar arriba')}${op('sinleer', 'sinLeer', 'Marcar como no leída')}${op('archivar', 'archivar', arch ? 'Sacar de archivadas' : 'Archivar')}</div>
+      ${fotos.length ? `<h3>Fotos</h3><div class="info-fotos">${fotos.slice(0, 12).map(([m, i]) => htmlAdjunto(m, i)).join('')}</div>` : ''}${docs.length ? `<h3>Documentos</h3><div class="info-docs">${docs.slice(0, 12).map(([m, i]) => htmlAdjunto(m, i)).join('')}</div>` : ''}</div>`;
+    dlgInfo.onclick = e => {
+      const a = e.target.closest('[data-adj]'); if (a) return void abrirAdjunto(id, CHATS[id][+a.dataset.adj]);
+      const b = e.target.closest('[data-op]'); if (!b) return; const k = b.dataset.op; dlgInfo.close();
+      if (k === 'perfil') return void abrirPerfilFamilia(id);
+      if (k === 'fijar') { ponerChat('chatFijos', id, !fijo); U.tostada(fijo ? 'Ya no está fijada' : 'Fijada arriba'); }
+      if (k === 'archivar') { ponerChat('chatArch', id, !arch); if (!arch) ponerChat('chatFijos', id, false); U.tostada(arch ? 'De vuelta en tus conversaciones' : 'Archivada. Vuelve sola si le escribes'); }
+      const fuera = k === 'sinleer' || (k === 'archivar' && !arch);
+      if (k === 'sinleer') { if (REAL || CHATS[id].length) ponerChat('chatSin', id, true); menu(); }
+      if (fuera && chatAbiertoMovil) { if (history.state && history.state.chat) history.back(); else cerrarChat(); }
+      else pintarListaChats(fuera ? '' : id);
+    };
+    dlgInfo.showModal(); cargarFotos(dlgInfo.querySelector('.dlg-cuerpo'));
   }
   /* ---------- Asistente de la familia (responde con los datos del panel) ---------- */
   const INFORMES_TODOS = () => INFORMES;
@@ -4206,7 +4452,11 @@ D.listo.then(async () => {
         try { await navigator.clipboard.writeText(txt); U.tostada('Ejercicios copiados: pégalos en el chat con la familia'); } catch (x) { prompt('Copia los ejercicios:', txt); }
       };
     },
-    mensajes: () => { const h = document.querySelector('.hilo'); if (!h) return; if (h.dataset.abierto) abrirChat(h.dataset.abierto, !chatAbiertoMovil); document.querySelector('.convs').onclick = e => { const b = e.target.closest('[data-conv]'); if (b) abrirChat(b.dataset.conv); }; },
+    mensajes: () => { const h = document.querySelector('.hilo'); if (!h) return; pintarListaChats(h.dataset.abierto); if (h.dataset.abierto) abrirChat(h.dataset.abierto, !chatAbiertoMovil);
+      document.getElementById('convs').onclick = e => { const b = e.target.closest('[data-conv]'); if (b) abrirChat(b.dataset.conv, true, b.dataset.msj); };
+      const ab = () => (document.querySelector('.chat > .hilo') || { dataset: {} }).dataset.abierto || '';
+      $('#buscaChat').oninput = e => { buscaChat = e.target.value; pintarListaChats(ab()); };
+      $('#filtrosChat').onclick = e => { const b = e.target.closest('[data-filtro]'); if (b) { filtroChat = b.dataset.filtro; pintarListaChats(ab()); } }; },
     ingresos: () => setTimeout(() => document.querySelectorAll('.ingresos i').forEach(i => i.style.height = i.dataset.h + '%'), 60),
     informe: () => {
       if (!$('#fInforme')) return;
@@ -4244,10 +4494,10 @@ D.listo.then(async () => {
       // Índice: ir al apartado sin cambiar el #ajustes de la dirección
       document.querySelector('.indice-aj').onclick = e => { const a = e.target.closest('[data-ancla]'); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.ancla).scrollIntoView({ behavior: 'smooth', block: 'start' }); };
       // En el móvil, cada apartado se abre al pulsar su título; si vienes de «he olvidado la contraseña», ese ya está abierto
-      const ICO_AJ = { cuenta: 'persona', perfil: 'persona', alumnos: 'grupos', acceso: 'candado', avisos: 'campana', aspecto: 'ajustes', datos: 'informes', sesion: 'flecha' }, COL_AJ = { cuenta: 'menta', perfil: 'menta', alumnos: 'lila', acceso: 'sol', avisos: 'coral', aspecto: 'cielo', datos: 'gris', sesion: 'gris' };
+      const ICO_AJ = { cuenta: 'persona', perfil: 'persona', alumnos: 'grupos', acceso: 'candado', avisos: 'campana', aspecto: 'ajustes', datos: 'informes', sesion: 'flecha' };
       if (matchMedia('(max-width:760px)').matches) document.querySelectorAll('.sec-aj').forEach(sc => {
         const k = sc.id.slice(3), h = sc.querySelector('h3'), abre = si => { sc.classList.toggle('abierta', si); h.setAttribute('aria-expanded', si); };
-        h.dataset.color = COL_AJ[k] || 'gris'; h.insertAdjacentHTML('afterbegin', `<span class="aj-ico" aria-hidden="true">${U.icono(ICO_AJ[k] || 'ajustes', '')}</span>`);
+        h.insertAdjacentHTML('afterbegin', `<span class="aj-ico" aria-hidden="true">${U.icono(ICO_AJ[k] || 'ajustes', '')}</span>`);
         h.setAttribute('role', 'button'); h.tabIndex = 0; sc.classList.add('plega'); abre(k === 'acceso' && (() => { try { return sessionStorage.getItem('cambiarClave') === '1'; } catch (x) { return false; } })());
         h.onclick = () => abre(!sc.classList.contains('abierta')); h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); } };
       });
@@ -4573,17 +4823,35 @@ D.listo.then(async () => {
   if (deCopia) ponerAlDia(); else guardarCopia();
   if (sinRedYo) U.tostada('Sin conexión: esto es lo último que se guardó en tu dispositivo');
   // Mensajes al momento, de cualquier conversación
+  const chatDe = conv => Object.keys(CONV).find(k => CONV[k] === conv);
+  let tEntregado = 0, tTics = 0, seCorto = false;
   if (REAL && SUPA.usuario()) SUPA.escucharMensajes(m => {
-    if (m.sender_id === yo) return;
-    const id = Object.keys(CONV).find(k => CONV[k] === m.conversation_id);
-    if (!id || !CHATS[id]) return void ponerAlDia(); // alguien que te escribe por primera vez
-    if (CHATS[id].some(x => x[2] === m.created_at && x[1] === m.body)) return;
-    CHATS[id].push(['ella', m.body, m.created_at || new Date().toISOString()]);
+    const id = chatDe(m.conversation_id);
+    if (!id || !CHATS[id]) return void (m.sender_id === yo || ponerAlDia()); // alguien que te escribe por primera vez
+    if (CHATS[id].some(x => x[3] && x[3].id === m.id)) return;
+    if (m.sender_id === yo) {
+      // Lo que acabas de mandar desde aquí ya está en la conversación (por su clave o por el texto); si no está, lo has mandado desde otro dispositivo
+      const mio = CHATS[id].find(x => x[0] === 'yo' && !(x[3] && x[3].id) && (x[3] && x[3].clave && m.clave ? x[3].clave === m.clave : x[1] === m.body));
+      if (mio) { mio[3] = Object.assign(mio[3] || {}, { id: m.id }); return; }
+      CHATS[id].push(deFila(m)); if (document.querySelector('.hilo')) refrescarHilo(id); return;
+    }
+    CHATS[id].push(deFila(m));
+    clearTimeout(tEntregado); tEntregado = setTimeout(() => SUPA.chatEntregado().catch(() => {}), 400);
     if (document.querySelector('.hilo')) refrescarHilo(id);
     menu();
     // Si el mensaje trae novedades de una clase (la piden, la aceptan o la cancelan), se ponen al día las clases
     if (/^(Solicitud de clase|Cambio de clase propuesto)\n|^He (aceptado|cancelado|tenido que cancelar)|cancelo esta solicitud/.test(m.body)) { clearTimeout(tDia); tDia = setTimeout(ponerAlDia, 1200); }
-    if (actual !== 'mensajes') U.tostada(`${nombreChat(id)}: ${m.body.length > 70 ? m.body.slice(0, 70) + '…' : m.body}`);
+    if (actual !== 'mensajes') U.tostada(`${nombreChat(id)}: ${m.body.length > 70 ? m.body.slice(0, 70) + '…' : m.body}`, { texto: 'Abrir', al: () => { chatPedido = id; ir('mensajes', false, true); } });
+  }, m => {
+    // Entregado o leído: cambia el tic
+    const id = chatDe(m.conversation_id), x = id && (CHATS[id] || []).find(y => y[3] && y[3].id === m.id); if (!x) return;
+    const en = !!(m.entregado_en || m.read_at), le = !!m.read_at; if (x[3].en === en && x[3].le === le) return;
+    x[3].en = en; x[3].le = le;
+    clearTimeout(tTics); tTics = setTimeout(() => { if (document.querySelector('.hilo')) refrescarHilo(id); }, 60);
+  }, si => {
+    // El canal se cortó y ha vuelto: lo que llegara entretanto y lo que se quedó sin salir
+    if (!si) { seCorto = true; return; }
+    if (seCorto) { seCorto = false; ponerAlDia(); reintentarTodo(); }
   });
 }).catch(e => { console.error(e); U.falloCarga('#vista'); });
 </script>

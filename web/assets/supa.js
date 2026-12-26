@@ -214,7 +214,7 @@ window.SUPA = (() => {
   // Al salir de la cuenta a propósito, además, lo que pertenece a esa familia: favoritos, últimos vistos, búsquedas y la reserva a medias (con su dirección)
   // Al salir no queda nada de la cuenta en el móvil: ni borradores de informes, ni nombres de los hijos, ni fotos a medias, ni avisos de clases
   // (las correcciones de deberes, solo si se dice: U.antesDeSalir en comun.js)
-  const DE_LA_CUENTA = /^(clasuno-corrige-a$|informe:|plan:|chatVisto:|grupoVisto:|borradorProfe$|altaProfeBorrador$|altaFamiliaBorrador$|grupoPendiente$|avisame$)/;
+  const DE_LA_CUENTA = /^(clasuno-corrige-a$|informe:|plan:|chatVisto:|chatSin:|chatFijos:|chatArch:|porEnviar:|grupoVisto:|borradorProfe$|altaProfeBorrador$|altaFamiliaBorrador$|grupoPendiente$|avisame$)/;
   const limpiarCuenta = () => { olvidarCopias(); if (window.ClasNativo) ClasNativo.recordatorios([]); try { indexedDB.deleteDatabase('clasuno-deberes'); } catch (e) {} try { Object.keys(localStorage).filter(k => DE_LA_CUENTA.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {} try { ['sesion', 'favs', 'profes-vistos', 'busquedas', 'huecoPrevio', 'reservaPendiente', 'volverTras'].forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('favs-de'); sessionStorage.removeItem('busqueda'); } catch (e) {} };
   function sincronizar(session) {
     usuario = session ? session.user : null;
@@ -316,7 +316,7 @@ window.SUPA = (() => {
     const { error } = await sb.rpc('borrar_mi_cuenta', { confirmar: 'COMPROBAR' });
     if (error && error.code === 'PGRST202') { await soporte(correo, `Solicitud de borrado de cuenta (${rolActual()}) · id ${id}`); return 'pedida'; }
     if (error && !/Escribe BORRAR/.test(error.message)) throw new Error(errorBonito(error)); // clases por delante, cuenta del equipo, sin conexión…
-    await borrarFotos();
+    await borrarFotos(); await borrarAdjuntos();
     const r = await sb.rpc('borrar_mi_cuenta', { confirmar: 'BORRAR' });
     if (r.error) throw new Error(errorBonito(r.error));
     await salir();
@@ -604,16 +604,86 @@ window.SUPA = (() => {
     if (r.error) throw new Error(errorBonito(r.error));
     return r.data.id;
   }
-  const mensajes = async convId => (await filas(sb.from('messages').select('id, sender_id, body, created_at').eq('conversation_id', convId).order('created_at', { ascending: false }).limit(500))).reverse();
-  async function enviar(convId, body) { const { error } = await sb.from('messages').insert({ conversation_id: convId, sender_id: usuario.id, body }); if (error) throw new Error(errorBonito(error)); }
-  // Todos los mensajes que te llegan, de cualquier conversación (las reglas RLS solo dejan pasar los tuyos)
-  function escucharMensajes(alLlegar) {
-    const canal = sb.channel('mis-mensajes').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, p => alLlegar(p.new)).subscribe();
+  // ¿Está puesto supabase/30-mensajes.sql? Hasta entonces, solo texto: ni archivos, ni tics, ni «está escribiendo» (no se enseña lo que no funciona)
+  let plusP = null;
+  const chatPlus = () => plusP || (plusP = sb.from('messages').select('adjunto, entregado_en, clave').limit(1).then(({ error }) => { if (!error) return true; if (error.code !== '42703') plusP = null; return false; }));
+  const uuid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+  const TANDA_MSJ = 200;
+  // Los últimos mensajes de una conversación; con «antes» (fecha), los anteriores a ese
+  async function mensajes(convId, antes) {
+    let q = sb.from('messages').select('id, sender_id, body, created_at' + (await chatPlus() ? ', read_at, entregado_en, clave, adjunto' : '')).eq('conversation_id', convId);
+    if (antes) q = q.lt('created_at', antes);
+    return (await filas(q.order('created_at', { ascending: false }).limit(TANDA_MSJ))).reverse();
+  }
+  // Devuelve { id, created_at }. «clave» identifica el mensaje: si se reintenta y ya había llegado, no entra dos veces
+  async function enviar(convId, body, { clave, adjunto } = {}) {
+    const fila = { conversation_id: convId, sender_id: usuario.id, body }, plus = await chatPlus();
+    if (plus && clave) fila.clave = clave;
+    if (plus && adjunto) fila.adjunto = adjunto;
+    const { data, error } = await sb.from('messages').insert(fila).select('id, created_at').single();
+    if (!error) return data;
+    if (error.code === '23505' && clave) { const r = await sb.from('messages').select('id, created_at').eq('sender_id', usuario.id).eq('clave', clave).maybeSingle(); if (r.data) return r.data; }
+    throw new Error(errorBonito(error));
+  }
+  // Sin el SQL 30 no hay «clave»: antes de reintentar se mira si el mensaje llegó aunque se cortara la respuesta
+  async function yaEnviado(convId, body, desde, conocidos) {
+    const { data } = await sb.from('messages').select('id, created_at').eq('conversation_id', convId).eq('sender_id', usuario.id).eq('body', body).gte('created_at', new Date(new Date(desde) - 60e3).toISOString()).order('created_at', { ascending: false }).limit(10);
+    return (data || []).find(m => !conocidos.has(m.id)) || null;
+  }
+  const chatLeido = async convId => { if (await chatPlus()) await sb.rpc('chat_leido', { conv: convId }); };
+  const chatEntregado = async () => { if (await chatPlus()) await sb.rpc('chat_entregado'); };
+  // Fotos y documentos: almacén privado «chat», en conversación/quien-lo-manda/archivo. Con XMLHttpRequest, que es lo que dice cuánto lleva subido
+  async function subirAdjunto(convId, blob, ext, alAvanzar) {
+    const { data } = await sb.auth.getSession(); if (!data.session) throw new Error('Entra en tu cuenta para mandar archivos');
+    const ruta = `${convId}/${usuario.id}/${uuid()}.${ext}`;
+    await new Promise((si, no) => {
+      const x = new XMLHttpRequest(); x.open('POST', `${URL_SB}/storage/v1/object/chat/${ruta}`); x.timeout = 120e3;
+      x.setRequestHeader('apikey', KEY); x.setRequestHeader('Authorization', 'Bearer ' + data.session.access_token); x.setRequestHeader('Content-Type', blob.type);
+      x.upload.onprogress = e => { if (e.lengthComputable && alAvanzar) alAvanzar(e.loaded / e.total); };
+      x.onload = () => x.status < 300 ? si() : no(new Error(x.status === 413 ? 'El archivo pesa demasiado (máximo 10 MB)' : 'No se ha podido subir el archivo'));
+      x.onerror = x.ontimeout = () => no(new Error('Sin conexión: no se ha podido subir el archivo'));
+      x.send(blob);
+    });
+    return ruta;
+  }
+  // Enlace que caduca en una hora (el almacén es privado); se guarda mientras vale para no pedirlo en cada repintado
+  const firmas = new Map();
+  function urlAdjunto(ruta) {
+    const f = firmas.get(ruta); if (f && f.hasta > Date.now()) return f.p;
+    const p = sb.storage.from('chat').createSignedUrl(ruta, 3600).then(({ data, error }) => { if (error) { firmas.delete(ruta); throw new Error('No se ha podido abrir el archivo'); } return data.signedUrl; });
+    firmas.set(ruta, { p, hasta: Date.now() + 50 * 60e3 }); return p;
+  }
+  async function bajarAdjunto(ruta) { const { data, error } = await sb.storage.from('chat').download(ruta); if (error) throw new Error('No se ha podido descargar el archivo'); return data; }
+  // Al borrar la cuenta: los archivos que ha mandado, de cada conversación
+  async function borrarAdjuntos() {
+    try {
+      if (!await chatPlus()) return;
+      for (const c of await conversaciones()) {
+        const { data } = await sb.storage.from('chat').list(`${c.id}/${usuario.id}`, { limit: 1000 });
+        if (data && data.length) await sb.storage.from('chat').remove(data.map(f => `${c.id}/${usuario.id}/${f.name}`));
+      }
+    } catch (e) {}
+  }
+  // Todos los mensajes que te llegan, de cualquier conversación (las reglas RLS solo dejan pasar los tuyos). alCambiar: entregado o leído.
+  // alConectar(true|false): si se corta el canal y vuelve, el panel se pone al día con lo que llegó mientras tanto
+  function escucharMensajes(alLlegar, alCambiar, alConectar) {
+    const canal = sb.channel('mis-mensajes').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, p => alLlegar(p.new));
+    if (alCambiar) canal.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages' }, p => alCambiar(p.new));
+    canal.subscribe(e => { if (alConectar) alConectar(e === 'SUBSCRIBED'); });
     return () => sb.removeChannel(canal);
   }
-  function escuchar(convId, alLlegar) {
-    const canal = sb.channel('chat-' + convId).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${convId}` }, p => alLlegar(p.new)).subscribe();
-    return () => sb.removeChannel(canal);
+  // «Está escribiendo» y «En línea» en la conversación abierta: canal privado (SQL 30), no se guarda nada
+  function canalChat(convId, { alEscribir, alEstar }) {
+    let canal = null, fuera = false, listo = false, ultimo = 0;
+    const cerrar = () => { fuera = true; listo = false; if (canal) { const c = canal; canal = null; sb.removeChannel(c); } };
+    chatPlus().then(si => {
+      if (!si || fuera) return;
+      canal = sb.channel('conv:' + convId, { config: { private: true, broadcast: { self: false }, presence: { key: usuario.id } } })
+        .on('broadcast', { event: 'escribe' }, p => { if (p.payload && p.payload.de !== usuario.id) alEscribir(!!p.payload.si); })
+        .on('presence', { event: 'sync' }, () => { if (canal) alEstar(Object.keys(canal.presenceState()).some(k => k !== usuario.id)); })
+        .subscribe(e => { listo = e === 'SUBSCRIBED'; if (listo && canal) canal.track({}); else if (e === 'CHANNEL_ERROR') { alEstar(false); if (!fuera) cerrar(); } });
+    });
+    return { cerrar, escribe: si => { if (!listo || (si && Date.now() - ultimo < 2500)) return; ultimo = si ? Date.now() : 0; canal.send({ type: 'broadcast', event: 'escribe', payload: { de: usuario.id, si } }); } };
   }
 
   // ---------- Ajustes de la cuenta ----------
@@ -720,7 +790,7 @@ window.SUPA = (() => {
     perfilAlumno, abrirChatFamilia, misResenas, resenar, guardarAjustes,
     cerrarClases, marcarLlegada, marcarHecha, misExamenes, guardarExamen, borrarExamen, misNotas, guardarNota, borrarNota,
     contarVisita, misEstadisticas, ponerCompleto, misAvisos, pedirAviso, quitarAviso, avisoVisto, FALTA_8, datosCuenta, correo, cambiarCorreo, cambiarClave, salirDeTodo, misDatos,
-    conversaciones, abrirConversacion, mensajes, enviar, escuchar, escucharMensajes, soporte, nombreZonaBD, errorBonito,
+    conversaciones, abrirConversacion, mensajes, TANDA_MSJ, uuid, chatPlus, enviar, yaEnviado, chatLeido, chatEntregado, subirAdjunto, urlAdjunto, bajarAdjunto, canalChat, escucharMensajes, soporte, nombreZonaBD, errorBonito,
     confirmarEnlace, confirmarCodigo, reenviarConfirmacion, preferenciaNovedades, correosPrueba, correosEstado, sincronizarListaBrevo,
     apuntarme, cifras, medir, adminMedicion, esAdmin, adminProfes, adminLista, adminEstado, adminNombre, adminCertificado, adminAvisados };
 })();

@@ -2199,5 +2199,4 @@ main .hoja:is(.final,.cierre-caja){border:var(--raya)}
    la cabecera de color (.cab-v, assets/movil.js) no pinta nada y deja el título y su línea donde estaban. */
 .cab-v,.pf-cab{display:contents}
 .cab-v>.obj,.m-atras,.m-mini,.solo-movil{display:none}
-/* Tableta: el botón del centro de la barra (la cámara) */
-@media (min-width:761px) and (max-width:1080px){.item-app.centro .ico-caja{color:var(--butano)}}
+

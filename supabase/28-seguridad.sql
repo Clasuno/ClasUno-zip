@@ -1,6 +1,6 @@
 -- ClasUno · 28 · Seguridad (revisión del 26-dic-2026)
 -- Se pega entero en Supabase → SQL Editor → Run, DESPUÉS de los SQL 11 a 27. Se puede volver a ejecutar. No borra ningún dato.
--- (Más cómodo: supabase/todo-junto-28-y-29.sql lleva este y el de los avisos en el móvil.)
+-- (Más cómodo: supabase/todo-junto-28-a-30.sql lleva este, el de los avisos en el móvil y el de los mensajes.)
 --
 -- Todo lo de aquí CIERRA cosas que se podían hacer llamando a la base de datos por fuera de la web; ninguna regla de antes se abre.
 --   1. Un profe que el equipo ha puesto en pausa no se puede volver a publicar él solo, ni aceptar clases nuevas.
@@ -209,6 +209,12 @@ create trigger olvidar_correo before delete on auth.users for each row execute f
 -- ---------- 7. Lo que se puede escribir en mensajes y reseñas (las fechas las pone la base de datos) ----------
 revoke insert on public.messages from anon, authenticated;
 grant insert (conversation_id, sender_id, body) on public.messages to authenticated;
+-- Si el SQL 30 (fotos y documentos en el chat) ya está puesto, sus dos columnas siguen pudiéndose escribir
+do $$ begin
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'messages' and column_name = 'adjunto') then
+    execute 'grant insert (clave, adjunto) on public.messages to authenticated';
+  end if;
+end $$;
 revoke insert, update on public.resenas from anon, authenticated;
 grant insert (teacher_id, familia_id, estrellas, texto), update (teacher_id, familia_id, estrellas, texto) on public.resenas to authenticated;
 

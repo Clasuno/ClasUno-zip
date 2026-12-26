@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Junta los SQL 11 a 27 en supabase/todo-junto-11-a-27.sql y el 28 y el 29 en todo-junto-28-y-29.sql. Si se cambia alguno de ellos, volver a ejecutar:  bash supabase/juntar.sh
+# Junta los SQL 11 a 27 en supabase/todo-junto-11-a-27.sql y del 28 al 30 en todo-junto-28-a-30.sql. Si se cambia alguno de ellos, volver a ejecutar:  bash supabase/juntar.sh
 cd "$(dirname "$0")" || exit 1
 sal=todo-junto-11-a-27.sql
 {
@@ -64,13 +64,13 @@ SQL
 } > "$sal"
 echo "$sal: $(wc -c < "$sal") bytes"
 
-sal=todo-junto-28-y-29.sql
+sal=todo-junto-28-a-30.sql
 {
 cat <<'SQL'
 -- =====================================================================
---  ClasUno · Todo junto: los SQL 28 (seguridad) y 29 (avisos en el móvil)
+--  ClasUno · Todo junto: los SQL 28 (seguridad), 29 (avisos en el móvil) y 30 (mensajes)
 --  Supabase → SQL Editor → pegar ENTERO → Run. No borra ningún dato y se puede ejecutar más de una vez.
---  Al terminar sale una tabla con 10 filas: todas tienen que decir «Hecho».
+--  Al terminar sale una tabla con 14 filas: todas tienen que decir «Hecho».
 --  Si sale un error, no se guarda nada a medias: se corrige y se vuelve a ejecutar entero.
 --
 --  Lo genera supabase/juntar.sh a partir de los archivos sueltos: los cambios se hacen en ellos, no aquí.
@@ -82,7 +82,7 @@ do $$ begin
   end if;
 end $$;
 SQL
-for n in 28 29; do
+for n in 28 29 30; do
   f=$(ls "$n"-*.sql) || exit 1
   printf '\n\n-- #####################################################################\n-- ##  %s\n-- #####################################################################\n' "$f"
   tr -d '\r' < "$f"
@@ -90,7 +90,7 @@ done
 cat <<'SQL'
 
 
--- Comprobación: tienen que salir 10 filas y todas «Hecho»
+-- Comprobación: tienen que salir 14 filas y todas «Hecho»
 with dis(n) as (select tgname::text from pg_trigger where not tgisinternal), pol(n) as (select policyname::text from pg_policies)
 select que, case when bien then 'Hecho' else 'FALTA' end as estado
 from (values
@@ -103,7 +103,11 @@ from (values
   (7, '29 · Clave de los avisos', exists (select 1 from vault.secrets where name = 'push_clave')),
   (8, '29 · Disparadores (5)', (select count(*) from dis where n in ('push_clase', 'push_informe', 'push_mensaje', 'push_grupo_mensaje', 'push_grupo_sesion')) = 5),
   (9, '29 · Recordatorios programados', exists (select 1 from cron.job where jobname = 'clasuno-push-recordatorios')),
-  (10, '28 · Cambio de nombre de un profe verificado', exists (select 1 from dis where n = 'nombre_cambiado') and to_regprocedure('public.admin_nombre(uuid)') is not null)
+  (10, '28 · Cambio de nombre de un profe verificado', exists (select 1 from dis where n = 'nombre_cambiado') and to_regprocedure('public.admin_nombre(uuid)') is not null),
+  (11, '30 · Entregado y leído', to_regprocedure('public.chat_leido(uuid)') is not null and to_regprocedure('public.chat_entregado()') is not null),
+  (12, '30 · Fotos y documentos', has_column_privilege('authenticated', 'public.messages', 'adjunto', 'insert')),
+  (13, '30 · Almacén privado', exists (select 1 from storage.buckets where id = 'chat' and not public) and (select count(*) from pol where n in ('chat_ver', 'chat_subir', 'chat_borrar')) = 3),
+  (14, '30 · «Está escribiendo»', (select count(*) from pol where n in ('chat_canal_oir', 'chat_canal_decir')) = 2)
 ) as v(n, que, bien) order by n;
 SQL
 } > "$sal"
