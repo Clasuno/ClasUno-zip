@@ -66,11 +66,11 @@
 
   // ---------- Barra de estado del color del tema elegido ----------
   function colorBarra() {
-    const c = getComputedStyle(document.body).backgroundColor;
+    const c = html.dataset.tope || getComputedStyle(document.body).backgroundColor; // data-tope: el color de la cabecera (movil.js)
     document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', c));
   }
   colorBarra(); // claro por defecto; si se eligió el negro, la barra del navegador también va en negro
-  new MutationObserver(() => requestAnimationFrame(colorBarra)).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(() => requestAnimationFrame(colorBarra)).observe(html, { attributes: true, attributeFilter: ['data-theme', 'data-tope'] });
 
   // ---------- Service worker ----------
   if (!nativa && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

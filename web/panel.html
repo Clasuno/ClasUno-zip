@@ -1329,6 +1329,7 @@ button.mp-sig{cursor:pointer}
 @media (min-height:620px){@container vista (min-width:860.1px){.cal-p>.cal-mes{position:sticky;top:88px}}}
 @container (min-width:1180px){.pl-detalle{max-height:var(--alto-col);overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--raya-col)}}
 </style>
+<link rel="stylesheet" href="assets/movil.css" media="(max-width:760px)">
 </head>
 <body>
 <main class="envoltura panel">
@@ -1347,6 +1348,8 @@ button.mp-sig{cursor:pointer}
 <script src="assets/avisos.js"></script>
 <script src="assets/ia.js"></script>
 <script src="assets/objetos.js"></script>
+<script src="assets/uno.js"></script>
+<script src="assets/movil.js"></script>
 <script src="assets/plan.js"></script>
 <script src="assets/ejemplos/deberes-ejemplos.js"></script>
 <script src="assets/deberes.js"></script>
@@ -1866,6 +1869,29 @@ D.listo.then(async () => {
     // Columna de al lado: lo de preparar la apertura y conseguir familias. Lo del día a día va debajo de la agenda, para que no quede un hueco cuando hoy no hay clases
     const lado = checklistProfe() + (MI_PERFIL && MI_PERFIL.estado === 'approved' && window.DIFUNDIR ? DIFUNDIR.tarjeta(MI_PERFIL) : '');
 
+    if (matchMedia('(max-width:760px)').matches) {
+      // En el móvil: cabecera verde con lo siguiente, cifras, accesos de color, lo que espera respuesta y la agenda (movil.css)
+      const sig = proximosEv(1)[0], nR = porResponder(), nI = infPend.length, falta = sig ? faltaGrande(sig) : '';
+      return `<div class="ini-profe"><header class="m-cab" data-titulo="Inicio">${saludoMovil(REAL ? s.nombre : 'Laura', 'perfil', 'solicitudes', nR)}
+          <div class="m-prox">${sig ? `<button type="button" class="m-ver" data-ini-dia="${sig.f}"><span class="kicker">Tu próxima clase</span><span class="m-falta${falta.length > 9 ? ' texto' : ''}">${falta}</span><b>${U.esc(sig.alumno || 'Tu alumno')}</b><span class="m-datos">${U.esc([cuandoEv(sig), sig.tipoNombre].filter(Boolean).join(', '))}${sig.lugar ? '<br>' + U.esc(sig.lugar) : ''}</span></button><p class="acciones-hero">${accionEv(sig, false)}</p>`
+            : `<p class="m-falta texto">${porResponder() ? 'Tienes solicitudes esperando' : 'Agenda libre'}</p><p class="m-datos">${MI_PERFIL && MI_PERFIL.estado === 'approved' ? 'Con más huecos en tu horario sales en más búsquedas.' : 'Completa tu ficha para que te encuentren.'}</p><p class="acciones-hero"><button type="button" class="boton peq" data-ir="${porResponder() ? 'solicitudes' : 'perfil'}">${porResponder() ? 'Ver solicitudes' : 'Mi perfil'}</button></p>`}
+            <span class="m-uno" aria-hidden="true">${UNO.svg()}</span></div></header>
+        <h1 class="oculto">${saludo}, ${nombre}</h1>
+        <div class="m-cifras"><button type="button" data-ir="ingresos"><b>${STATS.mes}</b><small>este mes</small></button><button type="button" data-ir="calendario"><b>${numero(clasesSemana)}</b><small>${clasesSemana === 1 ? 'clase' : 'clases'} esta semana</small></button><button type="button" data-ir="estadisticas"><b>${STATS.nota === 'Nuevo' ? '—' : STATS.nota}</b><small>${STATS.nota === 'Nuevo' ? 'sin reseñas' : 'valoración'}</small></button></div>
+        ${nR ? `<section class="ini-urge">${secResponder}</section>` : ''}
+        <div class="m-tiles">
+          <button type="button" class="m-tile" data-color="cielo" data-ir="informe"><b>Contar una clase</b><small>${nI ? `${nI} ${nI === 1 ? 'informe pendiente' : 'informes pendientes'}` : 'Dictas y se escribe solo'}</small>${OBJ('informes')}</button>
+          <button type="button" class="m-tile" data-color="lila" data-ir="alumnos"><b>Mis alumnos</b><span class="m-num">${numero(misAlumnos().length)}</span>${OBJ('grupos')}</button>
+          <button type="button" class="m-tile" data-color="sol" data-ir="preparar"><b>Preparar clase</b><small>Ejercicios con soluciones</small>${OBJ('plan')}</button>
+          <button type="button" class="m-tile" data-color="menta" data-ir="perfil"><b>Mi ficha</b><small>${estadoPerfil ? may(estadoPerfil) : 'Sin crear'}</small>${OBJ('profes')}</button></div>
+        <div class="ini-tit m-aire"><h2>${titDia}</h2>${esHoy ? `<button type="button" class="ag-accion" data-ir="calendario">Ver el mes</button>` : `<button type="button" class="ag-accion" data-ini-dia="${hoyF}">Volver a hoy</button>`}</div>
+        <div class="semana-ini"><button type="button" class="sem-flecha" data-ini-sem="-1" aria-label="Semana anterior">‹</button><div class="sem-dias">${chips}</div><button type="button" class="sem-flecha" data-ini-sem="1" aria-label="Semana siguiente">›</button></div>
+        <section class="ini-agenda" aria-label="Clases del día">${delDia.length ? `<ol class="agenda">${filas}</ol>` : `<p class="ini-vacio">${vacio}</p>`}</section>
+        ${nI ? `<section class="ini-tareas"><div class="ini-tit"><h2>Informes por escribir</h2></div>
+            <ul class="ini-lista inf-pend">${infPend.slice(0, 4).map(e => `<li><span><b>¿Qué tal con ${U.esc(e.alumno)}?</b><small>${cuandoRel(e.d)} · ${U.esc(e.tipoNombre || 'Clase')}</small></span>
+              <button type="button" class="boton peq" data-informe-de="${e.id}">${U.icono('micro')} Contarlo</button></li>`).join('')}</ul></section>` : ''}
+        ${lado.trim() ? `<aside class="ini-lado">${lado}</aside>` : ''}</div>`;
+    }
     return `<div class="ini-profe">${cabApp()}
       <header class="ini-cab"><p>${may(fmt(ahora, { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>${saludo}, ${nombre}</h1>${sigHoy ? '' : `<p class="ini-frase" id="iniFrase">${fraseDelDia(ahora)}</p>`}</header>
       ${porResponder() && matchMedia('(max-width:760px)').matches ? `<section class="ini-urge">${secResponder}</section>` : ''}
@@ -2110,7 +2136,8 @@ D.listo.then(async () => {
       : e.vistaProfe ? `<button type="button" class="fila-ev-abrir" data-ev-agenda="${U.esc(k)}" data-ev-f="${e.f}" title="Ver la clase en tu agenda">${info}${flecha}</button>`
       : e.tipo === 'grupo' ? `<a class="fila-ev-abrir" href="grupo.html?id=${encodeURIComponent(e.grupo.id)}#calendario" title="Ver en el calendario del grupo">${info}${flecha}</a>`
       : `<button type="button" class="fila-ev-abrir" data-ev-abrir="${U.esc(k)}" aria-expanded="${abierta}">${info}${flecha}</button>`;
-    return `<div class="fila-clase fila-ev ${e.estado === 'cancelada' ? 'tachada' : ''} ${abierta ? 'abierta' : ''}">
+    const aEv = D.asig(e.tipo === 'grupo' ? e.grupo.asig : e.asig || (D.profe(e.profe) || { asig: [] }).asig[0]); // su color, para el móvil
+    return `<div class="fila-clase fila-ev ${e.estado === 'cancelada' ? 'tachada' : ''} ${abierta ? 'abierta' : ''}"${aEv ? ` style="--ca:${U.esc(aEv.c)}"` : ''}>
       <div class="fecha"><span>${fmt(e.d, { weekday: 'short' })}</span><b>${e.d.getDate()}</b><small>${fmt(e.d, { month: 'short' })}</small></div>
       ${abrir}
       ${i && e.estado !== 'cancelada' ? (botonSala(e, false) ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${botonSala(e, false)}</div>` : '') : `<div style="display:flex;gap:8px;flex-wrap:wrap">${accionEv(e)}</div>`}${desplegable ? `<div class="ag-det fila-ev-det"><div>${detalleClaseFam(e)}</div></div>` : ''}</div>`;
@@ -2274,7 +2301,7 @@ D.listo.then(async () => {
     const entra = !sinAnim || !yaPintado; yaPintado = true;
     const pintar = () => {
       animar = entra;
-      const pon = () => { $('#vista').innerHTML = `<div class="vista${entra ? ' recien' : ''}">${VISTAS[rol][v]()}</div>`; };
+      const pon = () => { $('#vista').innerHTML = `<div class="vista${entra ? ' recien' : ''}">${VISTAS[rol][v]()}</div>`; vestir(v); };
       if (entra) pon(); else conColumnas(pon); animar = false;
       // Al abrir otra sección se empieza por arriba (si no, desde abajo de Ajustes, «Mis grupos» se abría enseñando solo el pie)
       if (entra && !sinAnim && scrollY > 0) scrollTo(0, 0);
@@ -2289,6 +2316,11 @@ D.listo.then(async () => {
       setTimeout(una, 350);
     } else pintar();
   }
+  // Color y dibujo de la cabecera de cada sección en el móvil (assets/movil.js y movil.css). Los mismos colores que en «Más» (comun.js → COLOR_MAS)
+  const SECCION = { calendario: ['cielo', 'calendario'], plan: ['sol', 'plan'], corrector: ['coral', 'camara'], profes: ['menta', 'profes'], grupos: ['lila', 'grupos'], mensajes: ['menta', 'mensajes'], informes: ['cielo', 'informes'],
+    asistente: ['lila', 'buscar'], pagos: ['sol', 'pagos'], cupones: ['coral', 'cupones'], ajustes: ['gris', ''], estadisticas: ['lila', 'informes'], solicitudes: ['coral', 'solicitudes'], perfil: ['menta', 'profes'], preparar: ['sol', 'plan'],
+    informe: ['cielo', 'informes'], alumnos: ['lila', 'grupos'], ingresos: ['sol', 'pagos'] };
+  const vestir = v => { const [color, obj] = SECCION[v] || []; if (color) MOVIL.cabecera($('#vista .vista'), { color, obj, atras: !(v === 'mensajes' || v === 'corrector' || (rol === 'profe' && ['calendario', 'solicitudes'].includes(v))) }); MOVIL.mirar(); };
   let yaPintado = false, animar = false, tRecien = null;
   // Cifra que cuenta desde 0 al abrir la sección (movimiento.js → data-contar); al repintar, el número sin más
   const miles = (n, dec = 0) => typeof n === 'number' ? n.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always' }) : n;
@@ -2413,9 +2445,16 @@ D.listo.then(async () => {
       <a class="campana-app" href="#${profe ? 'solicitudes' : 'mensajes'}" aria-label="Avisos${n ? ': ' + n + ' sin responder' : ''}"><svg class="ico-app" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>${n ? '<i class="punto-campana"></i>' : ''}</a></div>`;
   }
 
+  // La misma cabecera, dentro del verde del Inicio en el móvil
+  function saludoMovil(nombre, cuenta, avisos, n) {
+    const ava = s.avatar && /^https:\/\//.test(s.avatar) ? `<span class="ava-app foto" style="background-image:url('${U.esc(s.avatar)}')"></span>` : `<span class="ava-app">${U.esc((nombre || '?').trim().charAt(0).toUpperCase() || '?')}</span>`;
+    return `<div class="m-hola"><a class="cuenta-app" href="#${cuenta}" aria-label="${cuenta === 'perfil' ? 'Mi perfil' : 'Mi cuenta'}">${ava}</a><div><b>Hola, ${U.esc(nombre || '')}</b><small>${may(fmt(new Date(), { weekday: 'long', day: 'numeric', month: 'long' }))}</small></div>
+      <a class="campana-app" href="#${avisos}" aria-label="Avisos${n ? ': ' + n + ' sin responder' : ''}"><svg class="ico-app" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 20.500a2 2 0 0 0 4 0"/></svg>${n || (avisos === 'mensajes' && REAL && sinLeer()) ? '<i class="punto-campana"></i>' : ''}</a></div>`;
+  }
+
   // «Hoy»: las clases de hoy (o que no hay ninguna) y un atajo al Asistente IA
   const icoHoy = d => `<svg class="ico-hoy" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-  function bloqueHoy() {
+  function bloqueHoy(enMovil) {
     const hoy0 = new Date(hoy); hoy0.setHours(0, 0, 0, 0); // desde las 00:00, para que salgan también las clases de hoy que ya han empezado
     const deHoy = eventos(hoy0, hoy0).filter(e => e.estado !== 'cancelada');
     const clases = deHoy.length
@@ -2424,6 +2463,9 @@ D.listo.then(async () => {
         return `<button type="button" class="hoy-c" data-ev-dia="${e.f}" data-ev-clave="${U.esc(claveEv(e))}">${icoHoy('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')}<span><b>${U.esc(e.titulo + deQuien(e))}</b><small>Hoy a las ${U.esc(cuandoEv(e))}${e.lugar ? ' · ' + U.esc(e.lugar) : ''}${ESTADO_EV[e.estado] ? ' · ' + ESTADO_EV[e.estado] : ''}</small>${vivo}</span></button>`; }).join('')
       : `<div class="hoy-c">${icoHoy('<path d="M3 15c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2M3 19c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2"/><circle cx="12" cy="8" r="3"/>')}<span><b>No tienes clases hoy</b></span></div>`;
     const quien = !esAlumno && s.hijos && s.hijos.length ? `los deberes de ${U.esc(hijo.nombre)}` : 'tus deberes';
+    // En el móvil, el corrector y los juegos ya son dos accesos grandes de arriba
+    if (enMovil) { const mas = tarjetasPlanHoy() + tarjetaFaltaCurso() + (porValorar()[0] ? tarjetaValora(porValorar()[0]) : '') + tarjetasHueco();
+      return deHoy.length || mas ? `<h2 class="hoy-tit">Hoy</h2><div class="hoy-lista">${deHoy.length ? clases : ''}${mas}</div>` : ''; }
     return `<h2 class="hoy-tit">Hoy</h2><div class="hoy-lista">${clases}${tarjetasPlanHoy()}${tarjetaFaltaCurso()}
       <button type="button" class="hoy-c blanca hoy-corr" data-ir="corrector">${icoHoy('<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/>')}<span><b>Corrige ${quien}</b><small>Con una foto</small></span></button>
       ${tarjetaJuegos()}${porValorar()[0] ? tarjetaValora(porValorar()[0]) : ''}${tarjetasHueco()}</div>`;
@@ -2837,7 +2879,7 @@ D.listo.then(async () => {
 
   // Si se gira el móvil o se estrecha la ventana, el Inicio se vuelve a pintar con su orden
   matchMedia('(max-width:760px)').addEventListener('change', () => {
-    if (actual === 'inicio' && rol !== 'profe') ir('inicio', true);
+    if (actual === 'inicio') ir('inicio', true);
     // El chat abierto a pantalla completa vive fuera del panel: se cierra y se pinta como toca en el tamaño nuevo
     if (actual === 'mensajes') { const id = chatAbiertoMovil || (document.querySelector('.hilo') || { dataset: {} }).dataset.abierto; cerrarChat(); document.querySelectorAll('body > .hilo').forEach(x => x.remove()); if (id) chatPedido = id; ir('mensajes', true); }
   });
@@ -2895,16 +2937,39 @@ D.listo.then(async () => {
         <span class="duo-anillo"><svg viewBox="0 0 80 80" aria-hidden="true">${anilloRatos(totP, okP)}</svg><span><b>${okP}</b><small>de ${totP}</small></span></span></button>` : ''}
       <button type="button" class="hoja duo-c" data-ir="plan" aria-label="Examen de ${U.esc(asigNom(exP.asignatura))}: ${faltan === 0 ? 'es hoy' : faltan === 1 ? 'mañana' : 'en ' + faltan + ' días'}"><span>Examen de ${U.esc(asigNom(exP.asignatura))}</span>
         <b class="duo-dias">${faltan === 0 ? 'Hoy' : faltan}${faltan ? `<small>${faltan === 1 ? 'día' : 'días'}</small>` : ''}</b>${faltan && faltan <= 14 ? `<span class="duo-puntos" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i${i < 14 - faltan ? '' : ' class="q"'}></i>`).join('')}</span>` : ''}</button></div>` : '';
-    // En el móvil, como en una app: arriba la próxima clase y los cuatro accesos; en el ordenador, como estaba
-    const movil = matchMedia('(max-width:760px)').matches;
-    // El corrector es lo que se usa cualquier tarde: en el móvil, a un toque desde arriba (en el ordenador sigue en «Hoy»)
-    const corregir = movil ? `<button type="button" class="hoja ini-corr" data-ir="corrector"><span class="ini-corr-i">${U.icono('camara')}</span><span><b>Corregir deberes</b><small>Con una foto ves dónde ${esAlumno ? 'fallas' : 'falla'}</small></span></button>` : '';
-    const arriba = `<div class="inicio-f">${hero}${corregir}<div class="accesos">${accesos}</div>${duo}</div>`;
-    // Lo que espera tu respuesta (el profe propone otra hora) va lo primero; en el móvil, por encima de la próxima clase
-    return `${cabApp()}<h1>Hola, ${U.esc(s.nombre)}.</h1>${bloquePropuestas()}${movil ? arriba : ''}${movil && prox ? '' : antes}${bloqueHoy()}${bloqueExamenes()}${movil && prox ? antes : ''}
+    // En el móvil, su propia pantalla: cabecera verde con la próxima clase y Uno, buscador, accesos de color y la semana (movil.css)
+    if (matchMedia('(max-width:760px)').matches) {
+      const h0 = hijosLista()[0], peque = !esAlumno && hijosLista().find(x => /Primaria/.test(x.curso || '')), cPeque = peque ? parseInt(peque.curso, 10) : 0, falta = prox ? faltaGrande(prox) : '';
+      const cab = `<header class="m-cab" data-titulo="Inicio">${saludoMovil(s.nombre, 'ajustes', 'mensajes', 0)}
+        <div class="m-prox">${prox ? `<button type="button" class="m-ver" data-ev-dia="${prox.f}" data-ev-clave="${U.esc(claveEv(prox))}"><span class="kicker">Tu próxima clase</span><span class="m-falta${falta.length > 9 ? ' texto' : ''}">${falta}</span><b>${U.esc(prox.titulo + deQuien(prox))}</b>
+            <span class="m-datos">${may(fmt(prox.d, { weekday: 'long', day: 'numeric' }))}, ${U.esc(cuandoEv(prox))}${prox.lugar ? '<br>' + U.esc(prox.lugar) : ''}${ESTADO_EV[prox.estado] ? ' · ' + ESTADO_EV[prox.estado] : ''}</span></button>
+            <p class="acciones-hero">${accionEv(prox, false)}${prox.tipo === 'grupo' ? `<a class="boton sec peq" href="grupo.html?id=${encodeURIComponent(prox.grupo.id)}#chat">Chat</a>` : ''}</p>`
+          : repite ? `<p class="kicker">No tienes clases reservadas</p><p class="m-falta texto">¿Repetimos con ${U.esc(repite.nombre.split(' ')[0])}?</p><p class="m-datos">Con lo mismo de la última vez. Solo eliges la hora.</p>
+            <p class="acciones-hero"><button class="boton peq" type="button" data-repetir="${repite.id}">Repetir clase</button></p>`
+          : `<p class="m-falta texto">Tu primera clase empieza aquí</p><p class="m-datos">Elige profe, día y hora. No se cobra nada hasta que acepta.</p>`}
+          <span class="m-uno" aria-hidden="true">${UNO.svg()}</span></div></header>`;
+      const buscar = `<a class="m-buscar" href="buscar.html${s.zona ? '?zona=' + s.zona : ''}">${U.icono('buscar', '')}<span><b>Buscar profe</b><small>${h0 && h0.curso && !esAlumno ? `Para ${U.esc(h0.nombre)}, ${U.esc(h0.curso)}` : 'Asignatura, curso, sitio y hora'}</small></span><i aria-hidden="true">${U.icono('flecha', '') || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m9.500 5 7 7-7 7"/></svg>'}</i></a>`;
+      const pct = totP ? Math.round(okP / totP * 100) : 0;
+      const tiles = `<div class="m-tiles">
+        <button type="button" class="m-tile ancho" data-color="coral" data-ir="corrector"><b>Corregir deberes</b><small>Haz una foto y ves en qué paso ${esAlumno ? 'fallas' : 'falla'}</small>${OBJ('camara')}</button>
+        <button type="button" class="m-tile" data-color="sol" data-ir="plan"><b>Plan de estudio</b><small>${totP ? `${okP} de ${totP} ratos` : 'Qué estudiar cada día'}</small>${totP ? `<span class="m-aro" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="33"/>${okP ? `<circle class="va" pathLength="100" cx="40" cy="40" r="33" style="--v:${pct}"/>` : ''}</svg><span>${pct}%</span></span>` : OBJ('plan')}</button>
+        ${exP ? `<button type="button" class="m-tile" data-color="cielo" data-ir="plan"><b>Examen de ${U.esc(asigNom(exP.asignatura))}</b><span class="m-num">${faltan === 0 ? 'Hoy' : faltan}${faltan ? `<small>${faltan === 1 ? 'día' : 'días'}</small>` : ''}</span></button>`
+          : `<button type="button" class="m-tile" data-color="cielo" data-nuevo-examen><b>Apuntar un examen</b><small>Te avisamos a tiempo</small>${OBJ('informes')}</button>`}
+        ${peque ? `<a class="m-tile" data-color="cielo" href="juegos.html${cPeque >= 1 && cPeque <= 6 ? '?curso=' + cPeque : ''}"><b>Juegos de Uno</b><small>Para ${U.esc(peque.nombre)}</small><span class="m-uno" aria-hidden="true">${UNO.svg()}</span></a>` : ''}
+        <${MIS_GRUPOS.length ? 'button type="button" data-ir="grupos"' : 'a href="grupos.html"'} class="m-tile${peque ? '' : ' ancho bajo'}" data-color="lila"><b>${MIS_GRUPOS.length ? 'Mis grupos' : 'Grupos de estudio'}</b><small>${MIS_GRUPOS.length ? U.esc(D.asig(MIS_GRUPOS[0].asig).nombre + ', ' + MIS_GRUPOS[0].curso) + (MIS_GRUPOS.length > 1 ? ` y ${MIS_GRUPOS.length - 1} más` : '') : 'Compartid profe y pagáis menos'}</small>${OBJ('grupos')}</${MIS_GRUPOS.length ? 'button' : 'a'}></div>`;
+      const sem = `<button type="button" class="m-semana" data-ir="calendario" aria-label="Ver el calendario: ${nSem} ${nSem === 1 ? 'clase' : 'clases'} en los próximos 7 días"><p><b>Tu semana</b><span>${nSem ? `${nSem} ${nSem === 1 ? 'clase' : 'clases'}` : 'Sin clases'}</span></p>
+        <span class="m-dias">${dias.map(d => { const f = isoD(d), ev = evSem.filter(e => e.f === f && e.estado !== 'cancelada'); return `<span class="${f === isoD(hoy) ? 'hoy' : ''}">${fmt(d, { weekday: 'short' }).replace('.', '')}<b>${d.getDate()}</b><i>${ev.slice(0, 3).map(e => { const a = D.asig(e.tipo === 'grupo' ? e.grupo.asig : e.asig || (D.profe(e.profe) || { asig: [] }).asig[0]); return `<em${a ? ` style="--ac:${U.esc(a.c)}"` : ''}></em>`; }).join('')}</i></span>`; }).join('')}</span></button>`;
+      return `${cab}<h1 class="oculto">Hola, ${U.esc(s.nombre)}</h1>${buscar}${bloquePropuestas()}${tiles}${sem}${bloqueHoy(true)}${bloqueExamenes()}
+        ${MIS_PROFES.length ? cabSeccion('Tus profes', 'profes', 'Ver todos') + profes : ''}
+        ${INFORMES.length || NOTAS.length ? cabSeccion(titProgreso(), 'informes', 'Ver informes') + bloqueProgreso() : ''}
+        ${INFORMES[0] ? cabSeccion('Último informe', 'informes', 'Ver todos') + tarjetaInforme(INFORMES[0]) : ''}${antes}`;
+    }
+    const arriba = `<div class="inicio-f">${hero}<div class="accesos">${accesos}</div>${duo}</div>`;
+    // Lo que espera tu respuesta (el profe propone otra hora) va lo primero
+    return `${cabApp()}<h1>Hola, ${U.esc(s.nombre)}.</h1>${bloquePropuestas()}${antes}${bloqueHoy()}${bloqueExamenes()}
       <div class="hoja aviso-ia" ${REAL ? 'hidden' : ''}><div><b><span class="punto-ia"></span>${U.esc(hijo.nombre)} repite el mismo fallo en dos clases seguidas</b><p>Los signos al despejar, en Matemáticas.</p></div>
         <button class="boton peq" type="button" data-pregunta="¿Qué le cuesta más a ${U.esc(hijo.nombre)}?">Ver detalles</button></div>
-      ${movil ? '' : arriba}
+      ${arriba}
       ${cabSeccion('Los próximos 7 días', 'calendario', 'Ver calendario')}${semana}
       ${cabSeccion('Tus profes', 'profes', 'Ver todos')}${profes}
       ${cabSeccion('Tus grupos de estudio', MIS_GRUPOS.length ? 'grupos' : '', 'Ver todos')}${grupos}
@@ -2917,7 +2982,7 @@ D.listo.then(async () => {
     const desde = deIso(isoD(hoy)), hasta = new Date(desde); hasta.setDate(hasta.getDate() + 60);
     const sig = sesionesGrupo(g, desde, hasta).find(e => e.estado !== 'cancelada');
     const url = 'grupo.html?id=' + encodeURIComponent(g.id);
-    return `<article class="hoja tarjeta-grupo">
+    return `<article class="hoja tarjeta-grupo" style="--ca:${a.c}">
       <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><p style="color:${a.c};font-weight:600;font-size:14px">${a.nombre}</p><h3>${U.esc(g.curso)}</h3></div><span class="etiqueta-p ${g.privado ? 'priv' : ''}">${g.privado ? U.icono('candado') + ' Privado' : 'Público'}</span></div>
       <p class="suave" style="font-size:14px;margin-top:6px">${U.icono('pin')} ${z ? z.nombre : ''} · ${U.esc(!g.dia || g.dia === 'Por decidir' ? (U.cuandoGrupo(g.cuando) ? 'les viene bien ' + U.cuandoGrupo(g.cuando) : 'día y hora, con el profe') : g.dia + (g.hora && g.hora !== 'Por decidir' ? ' ' + g.hora : ''))} · ${n} de ${g.plazas} alumnos</p>
       <p style="font-size:14px;margin-top:8px">${n < 2 ? '<span class="suave">Empieza cuando entre otra familia</span>' : `${nombreProfeGrupo(g) ? 'Con ' + U.esc(nombreProfeGrupo(g)) : '<span class="suave">Profe por asignar</span>'}`}${sig ? ` · próxima: <b>${fmt(sig.d, { weekday: 'long', day: 'numeric' })}</b>` : ''}</p>
@@ -3356,7 +3421,10 @@ D.listo.then(async () => {
     let tema = 'auto'; try { tema = localStorage.getItem('tema') === 'dark' ? 'dark' : 'auto'; } catch (x) {} // claro por defecto («light» guardado también es claro)
     const v = x => U.esc(x == null ? '' : x);
     const sec = (id, titulo, cuerpo, sub = '') => `<section class="hoja sec-aj" id="aj-${id}"><h3>${titulo}</h3>${sub ? `<p class="suave sub-aj">${sub}</p>` : ''}${cuerpo}</section>`;
+    // .aj-quien: en el móvil, tu tarjeta arriba y cada apartado plegado con su icono, como los ajustes del teléfono (movil.css)
+    const nomC = [c.first_name || s.nombre, c.last_name].filter(Boolean).join(' ');
     return `<h1>Ajustes</h1><p class="suave sub-vista">Tus datos, los avisos que recibes y cómo se ve ClasUno.</p>
+    <div class="solo-movil"><div class="aj-quien">${s.avatar && /^https:\/\//.test(s.avatar) ? `<span class="ava-app foto" style="background-image:url('${v(s.avatar)}')"></span>` : `<span class="ava-app">${v((nomC || '?').charAt(0).toUpperCase())}</span>`}<div><b>${v(nomC)}</b><small>${esProfe ? 'Profe' : tipo === 'alumno' ? 'Alumno' : hijos.map(h => h.nombre).filter(Boolean).length ? 'Familia de ' + v(hijos.map(h => h.nombre).filter(Boolean).join(' y ')) : 'Familia'}</small></div></div></div>
     <nav class="indice-aj" aria-label="Apartados">${[['cuenta', 'Tu cuenta'], ...(esProfe ? [['perfil', 'Perfil y cobros']] : [['alumnos', esProfe ? '' : 'Quién da clase']]), ['acceso', 'Correo y contraseña'], ['avisos', 'Avisos'], ['aspecto', 'Apariencia'], ['datos', 'Privacidad y datos'], ['sesion', 'Sesión']]
       .map(([k, t]) => `<a href="#aj-${k}" data-ancla="aj-${k}">${t}</a>`).join('')}</nav>
     <div class="ajustes-p">
@@ -4175,6 +4243,14 @@ D.listo.then(async () => {
         try { await fn(); } catch (x) { U.tostada(x.message); } finally { b.disabled = false; b.textContent = t; } };
       // Índice: ir al apartado sin cambiar el #ajustes de la dirección
       document.querySelector('.indice-aj').onclick = e => { const a = e.target.closest('[data-ancla]'); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.ancla).scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      // En el móvil, cada apartado se abre al pulsar su título; si vienes de «he olvidado la contraseña», ese ya está abierto
+      const ICO_AJ = { cuenta: 'persona', perfil: 'persona', alumnos: 'grupos', acceso: 'candado', avisos: 'campana', aspecto: 'ajustes', datos: 'informes', sesion: 'flecha' }, COL_AJ = { cuenta: 'menta', perfil: 'menta', alumnos: 'lila', acceso: 'sol', avisos: 'coral', aspecto: 'cielo', datos: 'gris', sesion: 'gris' };
+      if (matchMedia('(max-width:760px)').matches) document.querySelectorAll('.sec-aj').forEach(sc => {
+        const k = sc.id.slice(3), h = sc.querySelector('h3'), abre = si => { sc.classList.toggle('abierta', si); h.setAttribute('aria-expanded', si); };
+        h.dataset.color = COL_AJ[k] || 'gris'; h.insertAdjacentHTML('afterbegin', `<span class="aj-ico" aria-hidden="true">${U.icono(ICO_AJ[k] || 'ajustes', '')}</span>`);
+        h.setAttribute('role', 'button'); h.tabIndex = 0; sc.classList.add('plega'); abre(k === 'acceso' && (() => { try { return sessionStorage.getItem('cambiarClave') === '1'; } catch (x) { return false; } })());
+        h.onclick = () => abre(!sc.classList.contains('abierta')); h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); } };
+      });
       $('#ajCuenta').onsubmit = e => { e.preventDefault(); const f = e.target; if (!f.nombre.value.trim()) return U.tostada('Escribe tu nombre');
         conBoton(f, async () => { const d = { first_name: f.nombre.value.trim(), last_name: f.apellidos.value.trim() }; if (f.zona) d.zona = f.zona.value; await guardarCuenta(d);
           const era = REAL && rol === 'profe' && MI_PERFIL && MI_PERFIL.verificado; if (era) MI_PERFIL = (await SUPA.miPerfilProfe().catch(() => null)) || MI_PERFIL;

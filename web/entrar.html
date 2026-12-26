@@ -108,10 +108,12 @@
 .borrador-aviso{margin:14px 0 0;padding:10px 14px;font-size:14px}
 .pestanas{margin-bottom:28px}
 </style>
+<link rel="stylesheet" href="assets/movil.css" media="(max-width:760px)">
 </head>
 <body>
 <main class="acceso">
   <div class="acceso-col">
+    <div class="solo-movil acc-uno" aria-hidden="true"><span class="m-uno" id="accUno"></span></div>
     <div class="hoja tarjeta-acceso aparece" data-anim="escala">
       <div class="pestanas selector grande" role="tablist" aria-label="Entrar o crear cuenta">
         <button type="button" role="tab" aria-selected="true" data-t="entrar">Entrar</button>
@@ -187,7 +189,7 @@
 (() => {
   const D = window.D, $ = s => document.querySelector(s);
   const fE = $('#fEntrar'), fA = $('#fAlta');
-  UNO.vivo($('#miniUno'));
+  UNO.vivo($('#miniUno')); if ($('#accUno')) $('#accUno').innerHTML = UNO.svg();
   const CZ = U.enlazarCiudad($('#ciudad'), $('#zona'), { vacia: 'Elige…' });
   // Con la sesión abierta (de familia o de profe) no se crea otra cuenta: en «Crear cuenta» sale un aviso para cerrar sesión primero
   fA.insertAdjacentHTML('afterend', '<div id="yaDentro" hidden></div>');

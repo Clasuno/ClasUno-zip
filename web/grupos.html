@@ -213,6 +213,7 @@ main{overflow-x:clip}
 @media (min-width:1000px){.crea-rej{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:clamp(40px,6vw,96px);align-items:start}.crea-rej>*{grid-column:1}.crea-rej>.dibujo{grid-column:2;grid-row:1/span 6;align-self:center}.crea-rej .pasos-crear{grid-template-columns:minmax(0,1fr)}.crea-rej .pasos-crear li:not(:last-child)::after{display:block}}
 @media (max-width:999px){.crea-rej>.dibujo{margin-top:28px}}
 </style>
+<link rel="stylesheet" href="assets/movil.css" media="(max-width:760px)">
 </head>
 <body>
 <main>
@@ -547,7 +548,7 @@ D.listo.then(async () => {
         ? `<p style="display:flex;gap:10px;align-items:center">${U.cara(p, 'p')}<span><a href="profe.html?id=${p.id}" style="text-decoration:none"><b>${p.nombre}</b></a><br><span class="suave" style="font-size:13px">${p.nota ? '★ ' + U.coma(p.nota) + ' · ' : ''}${p.clases ? p.clases + ' clases' : 'Nuevo'}</span></span></p>`
         : `<p style="display:flex;gap:10px;align-items:center"><span class="sin-profe" aria-hidden="true">?</span><span><b>Profe por asignar</b><br><span class="suave" style="font-size:13px">Os proponemos uno cuando seáis dos</span></span></p>`;
       const puedeInvitar = !completo && (!g.privado || g.codigo);
-      return `<article class="hoja grupo ${g.id === invitado ? 'invitado borde-vivo' : ''}" id="g-${esc(g.id)}" data-g="${esc(g.id)}" data-ocup="${ocup}" data-ahora="${ahora}" data-muestra="${muestra}" data-dentro="${yo ? 1 : ''}" data-apr="${apr}">
+      return `<article style="--ca:${a.c}" class="hoja grupo ${g.id === invitado ? 'invitado borde-vivo' : ''}" id="g-${esc(g.id)}" data-g="${esc(g.id)}" data-ocup="${ocup}" data-ahora="${ahora}" data-muestra="${muestra}" data-dentro="${yo ? 1 : ''}" data-apr="${apr}">
         ${etiquetas ? `<div class="etiquetas">${etiquetas}</div>` : ''}
         <p class="asig-g" style="--c:${a.c}">${U.iconoAsig(a.id)}${a.nombre}</p>
         <h3 style="margin-top:6px">${esc(g.curso)}</h3>

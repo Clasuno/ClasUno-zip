@@ -373,13 +373,14 @@ window.crearBuscador = op => {
     const hoy = diaMes(new Date(), tz), man = diaMes(new Date(Date.now() + 864e5), tz);
     const horas = proximas(p, !!motivo).map(({ d, h }) => { const x = diaMes(h.fecha, tz), dia = x === hoy ? 'hoy' : x === man ? 'mañana' : `${d.nombre} ${d.num}`;
       return `<a class="pf-h" href="${enlace}" data-id="${p.id}" data-h="${d.letra + h.h}" data-f="${+h.fecha}" aria-label="${dia} a las ${h.h}:00 con ${nom}"><small>${dia}</small><b>${h.h}:00</b></a>`; }).join('');
-    return `<article class="hoja tarjeta-profe compacta pf" data-id="${p.id}">${motivo ? `<p class="pf-casi">${esc(motivo)}</p>` : ''}
-      <span class="tp-foto">${U.cara(p)}</span>
+    // .pf-cab agrupa foto y nombre: en el móvil es la franja del color de su asignatura (movil.css); en el ordenador no se nota
+    return `<article class="hoja tarjeta-profe compacta pf" data-id="${p.id}" style="--ca:${(D.asig((p.asig || [])[0]) || { c: '#0B6B4C' }).c}">${motivo ? `<p class="pf-casi">${esc(motivo)}</p>` : ''}
+      <div class="pf-cab"><span class="tp-foto">${U.cara(p)}</span>
       <div class="tp-cuerpo">
         ${destaca ? `<p class="pf-dest">${destaca}</p>` : ''}<h2 class="tp-nombre"><a class="enlace-tarjeta" href="${enlace}">${p.nombre}</a><small class="pf-visto"${vistos.has(p.id) ? '' : ' hidden'}>Visto</small></h2>
         <p class="pf-linea">${p.nota && p.nResenas ? `<span><span class="estrellas" aria-hidden="true">★</span> <b>${U.coma(p.nota)}</b> <span class="suave">(${p.nResenas})</span></span>` : '<b>Nuevo</b>'}${p.ranking && f.zona === p.zona ? `<span class="oro" title="Entre los 3 mejor valorados de ${z.nombre} en los últimos 30 días">${U.icono('trofeo')}Nº ${p.ranking.puesto} del barrio</span>` : rapido ? `<span class="rapido">${U.icono('rayo')}Responde en ${p.responde}</span>` : ''}</p>
         <p class="tp-estudios">${p.estudios}</p>
-      </div>
+      </div></div>
       <div class="pf-dcha"><p class="pf-precio">${p.precio} €<small>la hora</small></p>
         <button class="pf-fav" type="button" aria-label="Guardar a ${nom}" data-fav="${p.id}" aria-pressed="${fav}">${U.icoCorazon(fav)}</button></div>
       <ul class="pf-datos">${p.asig.map(a => D.asig(a)).filter(Boolean).map(a => `<li style="--c:${a.c}">${U.iconoAsig(a.id)}${esc(a.nombre)}</li>`).join('')}

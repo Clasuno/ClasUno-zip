@@ -2193,3 +2193,11 @@ main .hoja:is(.final,.cierre-caja){border:var(--raya)}
 }
 /* Chats: llega algo mientras se lee lo de antes (U.pintarChat) */
 .chat-nuevos{align-self:center;position:relative;z-index:3;flex:none;min-height:44px;margin:-54px 0 10px;padding:0 18px;border:0;border-radius:var(--r-pil);background:var(--butano);color:var(--butano-t);font:inherit;font-size:14.5px;font-weight:650;box-shadow:var(--sombra-alta);cursor:pointer;animation:sube .25s both}
+
+/* ---------- v35 · El móvil (26-dic-2026) ----------
+   Lo del móvil vive en assets/movil.css (solo hasta 760 px). Aquí, lo mínimo para que esas piezas no se noten en el ordenador:
+   la cabecera de color (.cab-v, assets/movil.js) no pinta nada y deja el título y su línea donde estaban. */
+.cab-v,.pf-cab{display:contents}
+.cab-v>.obj,.m-atras,.m-mini,.solo-movil{display:none}
+/* Tableta: el botón del centro de la barra (la cámara) */
+@media (min-width:761px) and (max-width:1080px){.item-app.centro .ico-caja{color:var(--butano)}}

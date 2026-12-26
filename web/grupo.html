@@ -139,6 +139,7 @@
 @media (prefers-reduced-motion:reduce){.miembro .ava.libre{animation:none}}
 .baja{margin-top:12px}
 </style>
+<link rel="stylesheet" href="assets/movil.css" media="(max-width:760px)">
 </head>
 <body>
 <main class="envoltura" id="app">
@@ -300,7 +301,7 @@ window.PanelGrupo = (() => {
   // ---------- Pintar ----------
   function cabecera() {
     const a = D.asig(G.asig), z = D.zona(G.zona), hueco = enGrupo() < G.plazas;
-    return `<section class="cab-g">
+    return `<section class="cab-g" style="--ca:${a.c}">
       <div>
         <a class="volver" href="grupos.html">← Grupos de estudio</a>
         <p class="asig-cab" style="color:${a.c}"><i style="background:${a.c}"></i><span style="color:var(--tinta-2)">${a.nombre} · grupo de estudio</span></p>

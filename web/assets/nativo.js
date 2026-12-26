@@ -26,15 +26,18 @@
     // Los juegos de Uno van a pantalla completa (sin barra de estado); en las demás páginas se vuelve a enseñar
     if (html.classList.contains('jg-inmersivo')) { P.StatusBar.hide().catch(() => {}); return; }
     P.StatusBar.show().catch(() => {});
-    const oscuro = getComputedStyle(html).colorScheme === 'dark';
+    // Con una cabecera de color arriba del todo (movil.js → html[data-tope]), la barra de la hora va de ese color
+    const fondo = html.dataset.tope || '', rgb = fondo.match(/[\da-f]{2}/gi);
+    const oscuro = rgb ? rgb.map(x => parseInt(x, 16)).reduce((s, v, i) => s + v * [.3, .59, .11][i], 0) < 140 : getComputedStyle(html).colorScheme === 'dark';
     P.StatusBar.setStyle({ style: oscuro ? 'DARK' : 'LIGHT' }).catch(() => {}); // DARK = letras claras sobre fondo oscuro
     // La web no se mete debajo de la barra: va aparte, del color del fondo de la página (sin esto, en el iPhone salía negra con las letras negras)
     P.StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
     const m = getComputedStyle(document.body).backgroundColor.match(/\d+/g);
-    if (m) P.StatusBar.setBackgroundColor({ color: '#' + m.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('') }).catch(() => {});
+    if (fondo) P.StatusBar.setBackgroundColor({ color: fondo }).catch(() => {});
+    else if (m) P.StatusBar.setBackgroundColor({ color: '#' + m.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('') }).catch(() => {});
   }
   barraEstado();
-  new MutationObserver(barraEstado).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(barraEstado).observe(html, { attributes: true, attributeFilter: ['data-theme', 'data-tope'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', barraEstado);
 
   // ---------- Vibración suave ----------
