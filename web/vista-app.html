@@ -174,7 +174,8 @@ body{margin:0;min-height:100vh;background:var(--fondo);color:var(--tinta);font-f
   function colorEstado() {
     try {
       const doc = marco.contentDocument, cab = doc.querySelector('.cab') || doc.body;
-      const f = getComputedStyle(cab).backgroundColor, oscuro = doc.defaultView.getComputedStyle(doc.documentElement).colorScheme === 'dark';
+      const tope = doc.documentElement.dataset.tope || '', rgb = tope.match(/[0-9a-f]{2}/gi); // el color de la cabecera (movil.js)
+      const f = tope || getComputedStyle(cab).backgroundColor, oscuro = rgb ? rgb.reduce((s, v, i) => s + parseInt(v, 16) * [.3, .59, .11][i], 0) < 140 : doc.defaultView.getComputedStyle(doc.documentElement).colorScheme === 'dark';
       pantalla.style.setProperty('--f-estado', f); pantalla.style.setProperty('--c-estado', oscuro ? '#fff' : '#000');
     } catch (e) {}
   }
@@ -190,7 +191,7 @@ body{margin:0;min-height:100vh;background:var(--fondo);color:var(--tinta);font-f
       doc.head.append(st);
       // Quita la fila «Instalar la app» de «Más»: ya está instalada
       if (doc.defaultView.ClasApp) doc.defaultView.ClasApp.puedeInstalar = () => false;
-      new doc.defaultView.MutationObserver(colorEstado).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      new doc.defaultView.MutationObserver(colorEstado).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-tope'] });
       pagina = doc.location.pathname.split('/').pop() || 'index.html';
       marcarPantalla();
     } catch (e) {}
