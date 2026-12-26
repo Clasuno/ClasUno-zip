@@ -1436,20 +1436,35 @@ D.listo.then(async () => {
   const TIPO_TXT = { prueba: 'Primera a prueba', suelta: 'Clase suelta', bono: 'Bono de 10', grupo: 'Grupo de estudio' };
   const persona = id => D.profe(id) || { id, nombre: FAMILIAS[id] ? nombreFam(id) : 'Familia', avatar: FAMILIAS[id] ? FAMILIAS[id].avatar : null, asig: ['mat'], libre: [], responde: '—', precio: 0 };
   const hora = d => d.toTimeString().slice(0, 5);
-  if (window.SUPA && (await SUPA.sesionLista) && SUPA.usuario()) {
-    REAL = true; rol = SUPA.rol(); yo = SUPA.usuario().id; PROPUESTAS = [];
+  // Copia de lo último que se vio, en este dispositivo (v28): el panel se abre con ella al instante y por detrás se pone al día. Sin conexión, es lo
+  // que se enseña. «pide» lee de la copia o de la red según «deCopia»; al salir de la cuenta se borra (supa.js).
+  let COPIA = null, deCopia = false;
+  const pide = (k, fn) => deCopia ? (k in COPIA.d ? Promise.resolve(COPIA.d[k]) : Promise.reject(new Error('Sin copia de ' + k)))
+    : fn().then(r => { if (COPIA) COPIA.d[k] = r; return r; });
+  const ultimos = ms => Array.isArray(ms) ? ms.slice(-40) : ms; // de cada chat, los últimos: el resto llega de la red
+  function guardarCopia() {
+    if (!REAL || !COPIA || deCopia || !yaCargado || !U.sesion()) return; // sin sesión (acabas de salir), nada
+    try { localStorage.setItem('panel-copia', JSON.stringify({ v: 1, yo, t: Date.now(), d: Object.fromEntries(Object.entries(COPIA.d).map(([k, v]) => [k, /^g?chat:/.test(k) ? ultimos(v) : v])) })); }
+    catch (e) { try { localStorage.removeItem('panel-copia'); } catch (x) {} }
+  }
+  const sesionReal = window.SUPA && (await SUPA.sesionLista) && SUPA.usuario();
+  const sinRedYo = !sesionReal && window.SUPA && SUPA.sinRed() ? (U.sesion() || {}).id : null; // sin conexión y con la sesión por renovar
+  const copiaDe = id => { const c = lsLeer('panel-copia', null); return c && c.v === 1 && c.yo === id && c.d && Date.now() - c.t < 14 * 864e5 ? c : null; };
+  if (sesionReal || (sinRedYo && copiaDe(sinRedYo))) {
+    REAL = true; rol = sesionReal ? SUPA.rol() : (U.sesion().rol === 'profe' ? 'profe' : 'familia'); yo = sesionReal ? SUPA.usuario().id : sinRedYo; PROPUESTAS = [];
     Object.assign(s, U.sesion() || {}); // la copia de la sesión puede haberse puesto al día mientras tanto
+    const famFrescas = new Set(); // familias ya pedidas a la red
     cargarDatos = async () => {
-      await SUPA.cerrarClases(); // las clases aceptadas que acabaron hace más de 6 horas pasan a «hecha»
+      if (!deCopia) await SUPA.cerrarClases(); // las clases aceptadas que acabaron hace más de 6 horas pasan a «hecha»
       // Las clases y los chats son imprescindibles; lo demás se pide a la vez y, si algo falla, se queda lo que había y se avisa
       let fallos = 0;
       const suave = (p, antes) => p.catch(e => { console.warn(e); fallos++; return antes; }), fam = rol === 'familia';
-      const pInf = suave(SUPA.misInformes(), null), pResto = Promise.all([suave(SUPA.misExamenes(), EXAMENES_REAL()), suave(SUPA.misNotas(), yaCargado ? NOTAS : []), fam ? suave(SUPA.misAvisos(), yaCargado ? HUECOS : []) : [],
-        suave(SUPA.misMarcadores(), yaCargado ? MARCADORES : []), fam ? suave(SUPA.misCupones(), yaCargado ? CUPONES : []) : [], fam ? suave(SUPA.misInvitaciones(), yaCargado ? INVITADOS : []) : [], suave(SUPA.misPizarras(), yaCargado ? PIZARRAS : [])]);
-      const [cls, CONVS] = await Promise.all([SUPA.misClases(), SUPA.conversaciones()]); CLASES = cls;
+      const pInf = suave(pide('informes', SUPA.misInformes), null), pResto = Promise.all([suave(pide('examenes', SUPA.misExamenes), EXAMENES_REAL()), suave(pide('notas', SUPA.misNotas), yaCargado ? NOTAS : []), fam ? suave(pide('avisos', SUPA.misAvisos), yaCargado ? HUECOS : []) : [],
+        suave(pide('marcadores', SUPA.misMarcadores), yaCargado ? MARCADORES : []), fam ? suave(pide('cupones', SUPA.misCupones), yaCargado ? CUPONES : []) : [], fam ? suave(pide('invitaciones', SUPA.misInvitaciones), yaCargado ? INVITADOS : []) : [], deCopia ? [] : suave(SUPA.misPizarras(), yaCargado ? PIZARRAS : [])]); // las pizarras llevan imagen: no se copian
+      const [cls, CONVS] = await Promise.all([pide('clases', SUPA.misClases), pide('conversaciones', SUPA.conversaciones)]); CLASES = cls;
       // Los profes en pausa no están entre los publicados, pero tus clases y chats con ellos siguen aquí
       const sinPublicar = rol === 'profe' ? [] : [...new Set([...CLASES.map(c => c.teacher_id), ...CONVS.map(c => c.teacher_id)])].filter(id => id && !D.PROFES.some(p => p.id === id));
-      if (sinPublicar.length) { const nom = await SUPA.misProfes(); sinPublicar.forEach(id => D.sinFicha(id, { ...(nom.find(p => p.id === id) || {}), asig: [...new Set(CLASES.filter(c => c.teacher_id === id).map(asigDeClase))] })); }
+      if (sinPublicar.length) { const nom = await pide('misprofes', SUPA.misProfes); sinPublicar.forEach(id => D.sinFicha(id, { ...(nom.find(p => p.id === id) || {}), asig: [...new Set(CLASES.filter(c => c.teacher_id === id).map(asigDeClase))] })); }
       PROXIMAS = CLASES.filter(c => c.familia_id === yo && new Date(c.empieza) >= hoy && ['pedida', 'aceptada'].includes(c.estado)).map(c => {
         const p = persona(c.teacher_id), d = new Date(c.empieza);
         return { profe: c.teacher_id, quien: c.alumno || hijo.nombre, asig: asigDeClase(c), d, hora: hora(d), tipo: `${asigTxt(c)}${tipoClase(c)} · ${c.minutos} min${c.estado === 'pedida' ? (c.propuesta_en ? ' · el profe propone otra hora' : ' · esperando respuesta') : ''}`, lugar: c.lugar || (p.zona ? D.zona(p.zona).nombre : 'Online') };
@@ -1474,16 +1489,16 @@ D.listo.then(async () => {
       await Promise.all(CONVS.map(async c => {
         const otro = c.student_id === yo ? c.teacher_id : c.student_id;
         CONV[otro] = c.id;
-        const ms = await suave(SUPA.mensajes(c.id), null);
+        const ms = await suave(pide('chat:' + c.id, () => SUPA.mensajes(c.id)), null);
         chats[otro] = !ms ? (yaCargado && antes[otro]) || [] : ms.map(m => [m.sender_id === yo ? 'yo' : 'ella', m.body, m.created_at]);
       }));
       if (yaCargado) Object.keys(antes).forEach(k => { if (!chats[k] && !antes[k].length) chats[k] = []; }); // un chat recién abierto, aún sin mensajes
       CHATS = chats; yaCargado = true;
-      if (fallos) U.tostada('No se ha podido cargar todo. Revisa la conexión y vuelve a abrir el panel.');
+      if (fallos && !deCopia) U.tostada('No se ha podido cargar todo. Revisa la conexión y vuelve a abrir el panel.');
       // Profe: quién es cada familia (para las solicitudes, el chat y su perfil)
       if (rol === 'profe') {
         const ids = [...new Set([...CLASES.filter(c => c.teacher_id === yo).map(c => c.familia_id), ...Object.keys(CONV)])];
-        (await Promise.all(ids.filter(id => !FAMILIAS[id]).map(id => SUPA.perfilAlumno(id).catch(() => null)))).forEach(f => { if (f) FAMILIAS[f.id] = f; });
+        (await Promise.all(ids.filter(id => !famFrescas.has(id)).map(id => pide('fam:' + id, () => SUPA.perfilAlumno(id)).then(f => { if (f && !deCopia) famFrescas.add(id); return f; }).catch(() => null)))).forEach(f => { if (f) FAMILIAS[f.id] = f; });
         SOLICITUDES.forEach(r => {
           if (!FAMILIAS[r.fam]) return;
           r.familia = nombreFam(r.fam);
@@ -1494,7 +1509,9 @@ D.listo.then(async () => {
     };
     $('#rol').hidden = true; $('#rol').nextElementSibling.hidden = true;
     // Si no se puede leer, se dice y se ofrece reintentar: una cuenta con clases no puede salir como vacía por un corte de red
-    try { await cargarDatos(); } catch (e) { console.warn(e); return U.falloCarga('#vista'); }
+    COPIA = copiaDe(yo);
+    if (COPIA) { deCopia = true; try { await cargarDatos(); } catch (e) { console.info(e.message); deCopia = false; } }
+    if (!deCopia) { COPIA = { d: {} }; try { await cargarDatos(); } catch (e) { console.warn(e); return U.falloCarga('#vista'); } }
   } else if (window.SUPA && SUPA.sinRed()) {
     return U.falloCarga('#vista'); // sin conexión, pero la sesión sigue guardada
   } else if (D.modo === 'real' || !window.MAQUETA) {
@@ -1505,7 +1522,8 @@ D.listo.then(async () => {
 
   // ---------- Mi perfil (profe) ----------
   let MI_PERFIL = null;
-  if (REAL && rol === 'profe') { try { MI_PERFIL = await SUPA.miPerfilProfe(); } catch (e) { console.warn(e); U.tostada('No se ha podido cargar tu perfil: ' + e.message); } }
+  const cargarPerfil = () => pide('perfil', SUPA.miPerfilProfe);
+  if (REAL && rol === 'profe') { try { MI_PERFIL = await cargarPerfil().catch(e => { if (!deCopia || !sesionReal) throw e; return SUPA.miPerfilProfe(); }); } catch (e) { console.warn(e); U.tostada('No se ha podido cargar tu perfil: ' + e.message); } }
   else if (!REAL) {
     // Maqueta: el perfil de Laura
     const p = D.profe('laura') || D.PROFES[0];
@@ -1527,7 +1545,7 @@ D.listo.then(async () => {
 
   // ---------- Reseñas: la familia puntúa al profe después de clase ----------
   let MIS_RESENAS = {};
-  if (rol === 'familia') MIS_RESENAS = REAL ? await SUPA.misResenas().catch(() => ({})) : leerLS('resenas', {});
+  if (rol === 'familia') MIS_RESENAS = REAL ? await pide('resenas', SUPA.misResenas).catch(() => ({})) : leerLS('resenas', {});
   // Profes con clase ya terminada a los que aún no has puntuado (el más reciente primero), sin los que dejaste para luego
   function porValorar() {
     if (rol !== 'familia') return [];
@@ -1585,10 +1603,11 @@ D.listo.then(async () => {
     if (!REAL) ponerLS('resenas', MIS_RESENAS);
   }
   let MIS_GRUPOS = [];
-  if (REAL) {
-    // Con su calendario (clases canceladas y extra) para pintarlo todo junto
-    MIS_GRUPOS = (await Promise.all(D.GRUPOS.filter(g => g.dentro).map(g => SUPA.grupoDetalle(g.id).catch(() => null)))).filter(Boolean);
-  } else {
+  // Con su calendario (clases canceladas y extra) para pintarlo todo junto. Si uno falla, se queda como estaba
+  const cargarGrupos = async () => { MIS_GRUPOS = (await Promise.all(D.GRUPOS.filter(g => g.dentro).map(g => pide('grupo:' + g.id, () => SUPA.grupoDetalle(g.id)).catch(() => MIS_GRUPOS.find(x => x.id === g.id) || null)))).filter(Boolean); };
+  const cargarChatsGrupos = () => Promise.all(MIS_GRUPOS.map(async g => { try { CHAT_GRUPOS[g.id] = await pide('gchat:' + g.id, () => SUPA.mensajesGrupo(g.id)); } catch (e) { CHAT_GRUPOS[g.id] = CHAT_GRUPOS[g.id] || []; } }));
+  if (REAL) await cargarGrupos();
+  else {
     let unidos = leerLS('grupos', null);
     if (unidos === null) { unidos = D.GRUPOS[0] ? [D.GRUPOS[0].id] : []; try { localStorage.setItem('grupos', JSON.stringify(unidos)); } catch (e) {} }
     const locales = leerLS('gruposCreados', []);
@@ -1597,7 +1616,7 @@ D.listo.then(async () => {
   }
   // Los chats de tus grupos, para tenerlos en Mensajes con su último mensaje y los no leídos (el chat entero está en grupo.html#chat)
   const CHAT_GRUPOS = {};
-  if (REAL) await Promise.all(MIS_GRUPOS.map(async g => { try { CHAT_GRUPOS[g.id] = await SUPA.mensajesGrupo(g.id); } catch (e) { CHAT_GRUPOS[g.id] = []; } }));
+  if (REAL) await cargarChatsGrupos();
   else MIS_GRUPOS.forEach(g => { CHAT_GRUPOS[g.id] = leerLS('grupoChat:' + g.id, []); });
   const yoGrupo = () => REAL ? yo : 'yo';
   const noLeidosGrupo = g => { const visto = leerLS('grupoVisto:' + g.id, ''); return (CHAT_GRUPOS[g.id] || []).filter(m => m.autor_id !== yoGrupo() && m.creado > visto).length; };
@@ -2265,7 +2284,7 @@ D.listo.then(async () => {
   const icoInf = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const tarjetaInforme = r => { const p = D.profe(r.profe); return `<article class="hoja informe">
       <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
-        <div style="display:flex;gap:12px;align-items:center">${U.cara(p, 'p')}<div><b>${U.esc(r.tema)}</b><p class="suave" style="font-size:14px">${U.esc(p.nombre)} · ${fmt(r.d, { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></div>
+        <div style="display:flex;gap:12px;align-items:center">${U.cara(p, 'p')}<div><b>${U.esc(r.tema)}</b><p class="suave" style="font-size:14px">${U.esc(p.nombre)}${quienEx(r)} · ${fmt(r.d, { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></div>
         ${nivelInf(r.nivel)}</div>
       <div class="tres"><div class="bien"><p>${icoInf('<path d="M5 12.5l4.5 4.5L19 7.500"/>')}Qué ha ido bien</p><p>${U.esc(r.bien)}</p></div><div><p>${icoInf('<path d="M4 20h4L19 9a2.100 2.100 0 0 0-3-3L5 17z"/>')}Qué cuesta</p><p>${U.esc(r.cuesta)}</p></div><div><p>${icoInf('<path d="M5 12h14M13 6l6 6-6 6"/>')}Qué toca después</p><p>${U.esc(r.luego)}</p></div></div></article>`; };
 
@@ -2454,32 +2473,38 @@ D.listo.then(async () => {
   const inicioPlan = ex => { const a = ajPlan(ex); if (!a.inicio) { a.inicio = isoD(new Date()); ponerAjPlan(ex, { inicio: a.inicio }); } return a.inicio; };
   const alumnoDeEx = ex => (ex && ex.alumno && (s.hijos || []).find(h => h && h.nombre === ex.alumno)) || hijo;
   // Temas: el del examen, lo que más cuesta según los informes de sus profes y, si faltan, los típicos de su curso
-  const informesDe = asig => INFORMES.filter(r => { const p = D.profe(r.profe); return r.asig ? r.asig === asig : p && p.asig.includes(asig); }).sort((a, b) => b.d - a.d);
+  const mismoAlumno = (a, b) => !a || !b || a === b; // con varios hijos, lo de cada uno (sin nombre, vale para todos)
+  const informesDe = (asig, alumno) => INFORMES.filter(r => { const p = D.profe(r.profe); return mismoAlumno(r.alumno, alumno) && (r.asig ? r.asig === asig : p && p.asig.includes(asig)); }).sort((a, b) => b.d - a.d);
   function temasPlan(ex) {
     const asig = ex.asignatura, al = alumnoDeEx(ex), curso = al && U.CURSOS.includes(al.curso) ? al.curso : '';
     // Sin repetir temas que dicen lo mismo con otras palabras («Factorización de polinomios» y «Polinomios y factorización»)
     const palabras = t => new Set(IA.normal(t).split(/[^a-z0-9]+/).filter(w => w.length > 3));
     const out = [];
-    [ex.tema, ...informesDe(asig).slice(0, 3).map(r => r.tema), ...IA.temasDeCurso(asig, curso)].filter(Boolean).map(t => t.trim()).filter(t => t.length <= 80).forEach(t => {
+    [ex.tema, ...informesDe(asig, ex.alumno).slice(0, 3).map(r => r.tema), ...IA.temasDeCurso(asig, curso)].filter(Boolean).map(t => t.trim()).filter(t => t.length <= 80).forEach(t => {
       const w = palabras(t);
       if (!out.some(o => { const ow = palabras(o); return o.toLowerCase() === t.toLowerCase() || [...w].filter(x => ow.has(x)).length >= 2; })) out.push(t);
     });
     return out.slice(0, 4);
   }
   // Lo que más cuesta según los últimos informes de esa asignatura (se usa como aviso, no como tema)
-  const cuestaPlan = ex => [...new Set(informesDe(ex.asignatura).slice(0, 3).map(r => (r.cuesta || '').trim().replace(/\.$/, '')).filter(Boolean))];
+  const cuestaPlan = ex => [...new Set(informesDe(ex.asignatura, ex.alumno).slice(0, 3).map(r => (r.cuesta || '').trim().replace(/\.$/, '')).filter(Boolean))];
   // El profe de esa asignatura: primero el que escribe informes, luego cualquiera de los tuyos
   const profePlan = asig => { const id = [...INFORMES.map(i => i.profe), ...MIS_PROFES].find(i => D.profe(i) && !D.profe(i).sinFicha && D.profe(i).asig.includes(asig)); return id ? D.profe(id) : null; };
   // Clases ya reservadas de esa asignatura hasta el examen (sueltas y de grupo)
   function reservadasPlan(ex) {
     const desde = deIso(inicioPlan(ex)), hoyF = isoD(new Date());
-    return eventos(desde, deIso(ex.fecha)).filter(e => e.estado !== 'cancelada' && (!e.hecha || e.f < hoyF) && (e.tipo === 'grupo' ? e.grupo.asig === ex.asignatura : (D.profe(e.profe) || { asig: [] }).asig.includes(ex.asignatura)))
+    return eventos(desde, deIso(ex.fecha)).filter(e => !['cancelada', 'sinRespuesta'].includes(e.estado) && (!e.hecha || e.f < hoyF) && (e.tipo === 'grupo' ? e.grupo.asig : e.asig) === ex.asignatura && mismoAlumno(e.alumno, ex.alumno))
       .map(e => ({ f: e.f, hora: e.hora && e.hora !== 'Por decidir' ? e.hora : null, titulo: e.titulo, detalle: e.tipo === 'grupo' ? 'Tu grupo de estudio. Lleva las dudas que te hayan salido estudiando.' : (e.estado === 'pedida' ? 'Esperando a que el profe la acepte. ' : '') + 'Lleva apuntadas las dudas de tus ratos de estudio.' }));
   }
   function planDe(ex) {
     const a = ajPlan(ex);
     return Plan.crear({ asig: ex.asignatura, asigNombre: asigNom(ex.asignatura), examen: ex.fecha, tema: ex.tema, temas: a.temas && a.temas.length ? a.temas : temasPlan(ex), cuesta: cuestaPlan(ex),
-      dias: a.dias, horas: a.horas, clasesSemana: a.clases, profe: profePlan(ex.asignatura), reservadas: reservadasPlan(ex), hoy: new Date(), inicio: inicioPlan(ex) });
+      dias: a.dias, horas: a.horas, clasesSemana: a.clases, profe: profePlan(ex.asignatura), reservadas: reservadasPlan(ex), hoy: new Date(), inicio: inicioPlan(ex), pasado: a.pasado });
+  }
+  // Antes de cambiar los días, las horas o las clases, se guarda cómo eran los días que ya pasaron (y hoy, si ya se ha hecho algo)
+  function congelarPasado(ex) {
+    const pl = planDe(ex), hoyF = isoD(new Date()), h = ajPlan(ex).hechas || {}; if (!pl) return undefined;
+    return Object.fromEntries(pl.dias.filter(x => x.f < hoyF || (x.f === hoyF && x.ses.some(y => h[y.id]))).map(x => [x.f, x.ses]));
   }
   const checkPlan = (ex, sId, hechas) => Plan.check(sId, hechas[sId], `data-pl-exid="${ex.id}"`);
   const accionPlan = (ex, hechas) => s => s.tipo === 'clase'
@@ -2547,12 +2572,21 @@ D.listo.then(async () => {
   }
   // Inicio → «Hoy»: lo que toca hoy según el plan del examen más cercano
   function tarjetasPlanHoy() {
-    const ex = examenesFuturos().find(x => diasHasta(x.fecha) >= 1 && diasHasta(x.fecha) <= 60); if (!ex) return '';
+    // El examen más cercano de cada hijo
+    const exs = examenesFuturos().filter(x => diasHasta(x.fecha) >= 1 && diasHasta(x.fecha) <= 60);
+    return exs.filter((x, i) => exs.findIndex(y => (y.alumno || '') === (x.alumno || '')) === i).map(tarjetaPlanHoy).join('') + tarjetasRepaso();
+  }
+  // Los fallos del corrector que toca volver a hacer hoy (assets/repaso.js), sin tener que entrar a mirarlo
+  function tarjetasRepaso() {
+    if (!window.Repaso || !U.sesion()) return '';
+    return hijosLista().map(h => [h.nombre, Repaso.cuantosDe(Repaso.claveDe(h.nombre))]).filter(x => x[1]).map(([nom, n]) => `<button type="button" class="hoy-c blanca" data-repasar-de="${U.esc(nom)}">${icoHoy('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>')}<span><b>${n === 1 ? '1 ejercicio' : n + ' ejercicios'} para repasar${variosHijos() ? ' · ' + U.esc(nom) : ''}</b><small>Los que falló. Un par de minutos</small></span></button>`).join('');
+  }
+  function tarjetaPlanHoy(ex) {
     const pl = planDe(ex); if (!pl) return '';
     const x = pl.dias.find(d => d.f === isoD(new Date())); if (!x) return '';
     const hechas = ajPlan(ex).hechas || {};
     return x.ses.filter(y => ['estudio', 'simulacro', 'repaso'].includes(y.tipo)).map(y => `<div class="hoy-c blanca pl-hoy${hechas[y.id] ? ' hecha' : ''}">${icoHoy('<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>')}
-        <span><b>Hoy toca ${y.tipo === 'simulacro' ? 'simulacro' : y.tipo === 'repaso' ? 'repaso final' : y.fase === 'clase' ? 'repasar la clase' : 'estudiar'} · ${Plan.durTxt(y.min)}</b><small>${y.tema ? U.esc(y.tema) + ' · ' : ''}examen de ${U.esc(asigNom(ex.asignatura).toLowerCase())} ${cuandoExamen(ex.fecha)}</small></span>
+        <span><b>Hoy toca ${y.tipo === 'simulacro' ? 'simulacro' : y.tipo === 'repaso' ? 'repaso final' : y.fase === 'clase' ? 'repasar la clase' : 'estudiar'} · ${Plan.durTxt(y.min)}</b><small>${y.tema ? U.esc(y.tema) + ' · ' : ''}examen de ${U.esc(asigNom(ex.asignatura).toLowerCase())} ${cuandoExamen(ex.fecha)}${quienEx(ex)}</small></span>
         <span class="pl-hoy-acc">${checkPlan(ex, y.id, hechas)}<button type="button" class="enlace-sec" data-abrir-plan="${ex.id}">Ver el plan</button></span></div>`).join('');
   }
   // Calendario del mes: lo que toca cada día según los planes de los exámenes que vienen
@@ -3825,7 +3859,7 @@ D.listo.then(async () => {
       const asig = ex.asignatura;
       if (diasHasta(ex.fecha) === 0) return { txt: `El examen de ${asigNom(asig).toLowerCase()} es hoy. Ya no toca estudiar: repaso ligero, buen desayuno y confianza. ¡Mucho ánimo!` };
       const pl = planDe(ex), r = pl.resumen;
-      const porQue = informesDe(asig).length ? `con lo que han visto ${esAlumno ? 'tus' : 'sus'} profes y lo que más ${esAlumno ? 'te' : 'le'} cuesta` : `con los temas de ${U.esc(alumnoDeEx(ex).curso || 'su curso')}`;
+      const porQue = informesDe(asig, ex.alumno).length ? `con lo que han visto ${esAlumno ? 'tus' : 'sus'} profes y lo que más ${esAlumno ? 'te' : 'le'} cuesta` : `con los temas de ${U.esc(alumnoDeEx(ex).curso || 'su curso')}`;
       const prox = pl.dias.filter(x => x.ses.length).slice(0, 4);
       return { txt: `Hasta el examen de ${asigNom(asig).toLowerCase()} del ${DIAS_L(deIso(ex.fecha))} ${r.dias === 1 ? 'queda 1 día' : `quedan ${r.dias} días`}. Te he hecho un plan ${porQue}: ${r.clases ? `${r.clases} ${r.clases === 1 ? 'clase' : 'clases'} con ${pl.profe ? pl.profe.nombre.split(' ')[0] : 'un profe'}, ` : ''}${Plan.durTxt(r.estudioMin)} de estudio en ${r.sesiones} ratos${r.simulacro ? ' y un simulacro' : ''}. Lo primero:`,
         extra: `<table class="mini-tabla pl-mini">${prox.map(x => `<tr><td>${may(fmt(x.d, { weekday: 'long', day: 'numeric' }))}</td><td>${x.ses.filter(y => y.tipo !== 'examen').map(y => U.esc(y.titulo.replace(/^Estudio: /, 'Estudiar: ') + (y.min ? ' · ' + Plan.durTxt(y.min) : '') + (y.tema ? ' · ' + y.tema : ''))).join('<br>') || 'Examen'}</td></tr>`).join('')}</table>
@@ -3984,7 +4018,7 @@ D.listo.then(async () => {
       const aj = $('#plAjustes'); if (aj) aj.addEventListener('toggle', () => { planAjAbierto = aj.open; });
       const ex = EXAMENES.find(y => y.id === planEx); if (!ex) return;
       const rango = $('#plHoras');
-      if (rango) { rango.oninput = () => { $('#plHorasTxt').textContent = rango.value + ' h'; }; rango.onchange = () => { ponerAjPlan(ex, { horas: +rango.value }); repintarPlan('#plHoras'); }; }
+      if (rango) { rango.oninput = () => { $('#plHorasTxt').textContent = rango.value + ' h'; }; rango.onchange = () => { ponerAjPlan(ex, { pasado: congelarPasado(ex), horas: +rango.value }); repintarPlan('#plHoras'); }; }
       const ft = $('#plTemaForm');
       if (ft) ft.onsubmit = e => { e.preventDefault(); const t = $('#plTemaNuevo').value.trim().replace(/\s+/g, ' '); if (!t) return;
         const ts = ajPlan(ex).temas && ajPlan(ex).temas.length ? ajPlan(ex).temas : temasPlan(ex);
@@ -4274,6 +4308,8 @@ D.listo.then(async () => {
       return setTimeout(() => { const li = document.querySelector('.ag-item.abierta'); if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 450);
     }
     // Exámenes y notas
+    const rpd = e.target.closest('[data-repasar-de]');
+    if (rpd) { try { localStorage.setItem('clasuno-corrige-a', rpd.dataset.repasarDe); } catch (x) {} ir('corrector', false, true); let n = 0; const t = setInterval(() => { const b = document.querySelector('#corrPanel [data-repasar]:not([hidden]):not([disabled])'); if (b) b.click(); if (b || ++n > 25) clearInterval(t); }, 80); return; }
     if (e.target.closest('[data-nuevo-examen]')) return formExamen();
     if (e.target.closest('[data-nueva-nota]')) return formNota(null);
     // Plan de estudio
@@ -4289,9 +4325,9 @@ D.listo.then(async () => {
     const pde = e.target.closest('[data-pl-diaest]');
     if (pde) { const ex = EXAMENES.find(y => y.id === planEx); if (!ex) return; const a = ajPlan(ex), l = pde.dataset.plDiaest;
       const dias = a.dias.includes(l) ? a.dias.filter(x => x !== l) : [...a.dias, l]; if (!dias.length) return U.tostada('Deja al menos un día para estudiar');
-      ponerAjPlan(ex, { dias: Plan.SEMANA.filter(x => dias.includes(x)) }); return repintarPlan(`[data-pl-diaest="${l}"]`); }
+      ponerAjPlan(ex, { pasado: congelarPasado(ex), dias: Plan.SEMANA.filter(x => dias.includes(x)) }); return repintarPlan(`[data-pl-diaest="${l}"]`); }
     const pcl = e.target.closest('[data-pl-clases]');
-    if (pcl) { const ex = EXAMENES.find(y => y.id === planEx); if (!ex) return; ponerAjPlan(ex, { clases: +pcl.dataset.plClases }); return repintarPlan(`[data-pl-clases="${pcl.dataset.plClases}"]`); }
+    if (pcl) { const ex = EXAMENES.find(y => y.id === planEx); if (!ex) return; ponerAjPlan(ex, { pasado: congelarPasado(ex), clases: +pcl.dataset.plClases }); return repintarPlan(`[data-pl-clases="${pcl.dataset.plClases}"]`); }
     const pqt = e.target.closest('[data-pl-quitar-tema]');
     if (pqt) { const ex = EXAMENES.find(y => y.id === planEx); if (!ex) return; const ts = (ajPlan(ex).temas || temasPlan(ex)).filter(t => t !== pqt.dataset.plQuitarTema);
       if (!ts.length) return U.tostada('Deja al menos un tema'); ponerAjPlan(ex, { temas: ts }); return repintarPlan('#plTemaNuevo'); }
@@ -4386,28 +4422,34 @@ D.listo.then(async () => {
   const SE_REPINTAN = ['inicio', 'calendario', 'profes', 'grupos', 'informes', 'pagos', 'cupones', 'solicitudes', 'alumnos', 'ingresos'];
   let poniendo = false, ocultoEn = 0, tDia = 0;
   async function ponerAlDia() {
-    if (!REAL || poniendo || navigator.onLine === false) return;
+    if (!REAL || poniendo || navigator.onLine === false || !SUPA.usuario()) return;
     poniendo = true;
+    const primera = deCopia; // el panel se acaba de abrir con la copia: ahora, todo de la red
     try {
+      if (primera) { await D.fresco.catch(() => {}); deCopia = false; }
       if (new Date().toDateString() !== hoy.toDateString()) iniDia = null;
       hoy = new Date();
       await cargarDatos();
+      if (primera) await Promise.all([rol === 'profe' ? cargarPerfil().then(p => { MI_PERFIL = p; }).catch(() => {}) : pide('resenas', SUPA.misResenas).then(r => { MIS_RESENAS = r; }).catch(() => {}), cargarGrupos()]);
       SUELTAS = montarSueltas(); MIS_PROFES = misProfes();
-      await Promise.all(MIS_GRUPOS.map(async g => { try { CHAT_GRUPOS[g.id] = await SUPA.mensajesGrupo(g.id); } catch (e) {} }));
+      await cargarChatsGrupos();
+      guardarCopia();
       menu();
       const h = document.querySelector('.hilo');
       if (actual === 'mensajes' && h) { if (h.dataset.abierto && CHATS[h.dataset.abierto]) refrescarHilo(h.dataset.abierto); else pintarListaChats(''); }
-      else if (actual === 'mensajes' || (SE_REPINTAN.includes(actual) && !aMedias())) { const y = scrollY; ir(actual, true); scrollTo(0, y); }
+      else if (actual === 'mensajes' || ((SE_REPINTAN.includes(actual) || (primera && actual === 'perfil')) && !aMedias())) { const y = scrollY; ir(actual, true); scrollTo(0, y); }
     } catch (e) { console.info('Sin actualizar:', e.message); } finally { poniendo = false; }
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { ocultoEn = Date.now(); return; }
+    if (document.hidden) { ocultoEn = Date.now(); guardarCopia(); return; }
     if (ocultoEn && Date.now() - ocultoEn > 10e3) ponerAlDia();
   });
   addEventListener('online', ponerAlDia);
   setInterval(() => { if (!document.hidden) ponerAlDia(); }, 3 * 60e3);
+  if (deCopia) ponerAlDia(); else guardarCopia();
+  if (sinRedYo) U.tostada('Sin conexión: esto es lo último que se guardó en tu dispositivo');
   // Mensajes al momento, de cualquier conversación
-  if (REAL) SUPA.escucharMensajes(m => {
+  if (REAL && SUPA.usuario()) SUPA.escucharMensajes(m => {
     if (m.sender_id === yo) return;
     const id = Object.keys(CONV).find(k => CONV[k] === m.conversation_id);
     if (!id || !CHATS[id]) return void ponerAlDia(); // alguien que te escribe por primera vez

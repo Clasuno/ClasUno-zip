@@ -181,6 +181,7 @@ window.PanelGrupo = (() => {
   let mesVista = null;     // primer día del mes que enseña el calendario
   let diaSel = null;       // 'AAAA-MM-DD'
   let MSJ = [];            // mensajes del chat
+  let chatEstado = 'cargando', borrador = ''; // cargando · fallo · listo; y lo que se está escribiendo, para no perderlo al cambiar de pestaña
   let dejarDeEscuchar = null;
   // Solo para el movimiento: mensajes ya pintados, pestaña, mes y día de la vez anterior, y si es la primera vez que se pinta
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -263,7 +264,7 @@ window.PanelGrupo = (() => {
     cargarChat().catch(chatFallo);
   }
   // El chat no se ha podido leer: se dice y se vuelve a probar al volver la conexión (nunca un chat vacío que no lo está)
-  const chatFallo = e => { console.warn(e); U.tostada('No hemos podido cargar el chat. Comprueba la conexión.'); };
+  const chatFallo = e => { console.warn(e); if (chatEstado !== 'listo') chatEstado = 'fallo'; refrescarChat(); };
   // Al volver a la app o recuperar la conexión, el chat se pone al día (el tiempo real no guarda lo que llega mientras tanto)
   let tVolver = 0;
   const alVolver = () => { if (!G || !real || document.hidden || Date.now() - tVolver < 4000) return; tVolver = Date.now(); cargarChat().catch(() => {}); };
@@ -406,10 +407,12 @@ window.PanelGrupo = (() => {
       <div class="chat-cab"><b><span class="punto-vivo" aria-hidden="true"></span>Chat del grupo</b><small>${quien} ${quien === 1 ? 'persona' : 'personas'}: ${hayProfe() ? 'las familias y ' + esc(nombreProfe().split(' ')[0]) : 'las familias; el profe entrará cuando lo haya'}</small></div>
       <div class="mensajes-g" id="mensajes" aria-live="polite">${htmlMensajes()}</div>
       <p class="aviso-chat">${U.icono('candado')}<span><b>No se pueden compartir contactos por el chat.</b> Ni teléfonos, ni correos, ni redes sociales: todo se habla aquí, dentro de ClasUno.</span></p>
-      <form class="escribe-g" id="fChat"><textarea class="entrada" name="texto" rows="1" maxlength="2000" placeholder="Escribe al grupo…" aria-label="Mensaje" required></textarea><button class="boton">Enviar</button></form>
+      <form class="escribe-g" id="fChat"><textarea class="entrada" name="texto" rows="1" maxlength="2000" placeholder="Escribe al grupo…" aria-label="Mensaje" required>${esc(borrador)}</textarea><button class="boton">Enviar</button></form>
     </div></div>`;
   }
   function htmlMensajes() {
+    if (!MSJ.length && chatEstado === 'cargando') return `<p class="sistema">Cargando el chat…</p>`;
+    if (!MSJ.length && chatEstado === 'fallo') return `<p class="sistema">No hemos podido cargar el chat. <button type="button" class="enlace-btn" data-accion="chat-otra">Reintentar</button></p>`;
     if (!MSJ.length) return `<p class="sistema">Aún no hay mensajes. ¡Saluda al grupo!</p>`;
     let ultimoDia = '';
     // Solo entran con animación los mensajes que no estaban ya en pantalla (al abrir el chat, los últimos, uno detrás de otro)
@@ -511,6 +514,7 @@ window.PanelGrupo = (() => {
         if (p) G.profe = p.id;
       }
     }
+    chatEstado = 'listo';
     refrescarChat();
   }
   function refrescarChat() {
@@ -542,14 +546,17 @@ window.PanelGrupo = (() => {
   async function recargarDetalle() { if (real) { const g = await SUPA.grupoDetalle(G.id); if (g) G = g; } }
 
   async function cambiarSesion(tipo) {
-    const cs = clasesEntre(deIso(diaSel), deIso(diaSel));
+    const cs = clasesEntre(deIso(diaSel), deIso(diaSel)), cuando = deIso(diaSel).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    const bs = [...document.querySelectorAll('[data-ses]')]; if (bs.some(b => b.disabled)) return;
+    bs.forEach(b => { b.disabled = true; });
     try {
       if (real) {
         if (tipo === 'cancelar') await SUPA.marcarSesion(G.id, { fecha: diaSel, estado: 'cancelada' });
         if (tipo === 'extra') await SUPA.marcarSesion(G.id, { fecha: diaSel, estado: 'extra', hora: G.hora !== 'Por decidir' ? G.hora : null });
         if (tipo === 'recuperar') await SUPA.quitarSesion(cs.find(c => c.estado === 'cancelada').sesion.id);
         if (tipo === 'quitar-extra') await SUPA.quitarSesion(cs.find(c => c.estado === 'extra').sesion.id);
-        await recargarDetalle();
+        // Ya está guardado: si ahora falla la lectura, se apunta aquí y no se enseña como un error
+        await recargarDetalle().catch(() => { G.sesiones = tipo === 'cancelar' || tipo === 'extra' ? [...(G.sesiones || []), { id: 'tmp' + Date.now(), fecha: diaSel, estado: tipo === 'extra' ? 'extra' : 'cancelada', hora: G.hora }] : (G.sesiones || []).filter(s => !(s.fecha === diaSel && s.estado === (tipo === 'recuperar' ? 'cancelada' : 'extra'))); });
       } else {
         let ses = G.sesiones || [];
         if (tipo === 'cancelar') ses.push({ id: 's' + Date.now(), fecha: diaSel, estado: 'cancelada' });
@@ -558,8 +565,11 @@ window.PanelGrupo = (() => {
         if (tipo === 'quitar-extra') ses = ses.filter(s => !(s.fecha === diaSel && s.estado === 'extra'));
         G.sesiones = ses; guardar('grupoSesiones:' + G.id, ses);
       }
-    } catch (e) { return U.tostada(e.message); }
-    U.tostada({ cancelar: 'Clase cancelada. Avisa al grupo por el chat.', extra: 'Clase extra añadida', recuperar: 'Clase recuperada', 'quitar-extra': 'Clase extra quitada' }[tipo]);
+    } catch (e) { bs.forEach(b => { b.disabled = false; }); return U.tostada(e.message); }
+    // El aviso al grupo se deja escrito en el chat; lo manda la persona
+    const aviso = { cancelar: `La clase del ${cuando} se cancela.`, extra: `Hay clase extra el ${cuando}.`, recuperar: `Al final sí hay clase el ${cuando}.`, 'quitar-extra': `Al final no hay clase extra el ${cuando}.` }[tipo];
+    U.tostada({ cancelar: 'Clase cancelada', extra: 'Clase extra añadida', recuperar: 'Clase recuperada', 'quitar-extra': 'Clase extra quitada' }[tipo],
+      { texto: 'Avisar al grupo', al: () => { borrador = borrador ? borrador + '\n' + aviso : aviso; irA('chat'); const t = document.querySelector('#fChat textarea'); if (t) t.focus({ preventScroll: true }); } });
     pintar();
   }
 
@@ -574,7 +584,7 @@ window.PanelGrupo = (() => {
         if (pasaAPrivado) await SUPA.nuevoEnlaceGrupo(G.id).catch(() => {}); // el enlace de cuando era público deja de servir
         // Cuándo os viene bien (supabase/25). Sin ese SQL, no se guarda: se avisa y lo demás sí queda guardado
         if (a.cuando != null && a.cuando !== (G.cuando || '')) { try { await SUPA.ponerCuandoGrupo(G.id, a.cuando); } catch (x) { U.tostada('Lo demás está guardado; lo de cuándo os viene bien, escríbelo en el chat'); } }
-        await recargarDetalle();
+        await recargarDetalle().catch(() => Object.assign(G, a));
       }
       else {
         Object.assign(G, a);
@@ -629,6 +639,7 @@ window.PanelGrupo = (() => {
     if (a === 'whatsapp') window.open('https://wa.me/?text=' + encodeURIComponent(mensajeWhatsApp()), '_blank', 'noopener');
     if (a === 'copiar') copiar(enlaceGrupo(), 'Enlace copiado: pégalo donde quieras');
     if (a === 'salir') salir();
+    if (a === 'chat-otra') { chatEstado = 'cargando'; refrescarChat(); cargarChat().catch(chatFallo); }
     if (a === 'borrar') borrar();
     if (a === 'nuevo-enlace') nuevoEnlace();
   });
@@ -639,13 +650,15 @@ window.PanelGrupo = (() => {
       e.preventDefault();
       // Por el chat no se comparten contactos: si el mensaje lleva un teléfono o un correo, no se envía y se queda escrito para quitarlo
       if (e.target.texto.value.search(U.RE_TEL) >= 0 || e.target.texto.value.search(U.RE_MAIL) >= 0) { U.tostada('Por el chat no se comparten contactos: quita el teléfono o el correo'); return e.target.texto.focus(); }
-      const ta = e.target.texto, t = ta.value; ta.value = '';
+      if (e.target.classList.contains('enviando')) return;
+      const ta = e.target.texto, t = ta.value; ta.value = ''; borrador = '';
       e.target.classList.add('enviando');
-      try { await enviarMensaje(t); } catch (x) { ta.value = t; U.tostada(x.message); }
+      try { await enviarMensaje(t); } catch (x) { borrador = t; const v = document.querySelector('#fChat textarea'); if (v && !v.value) v.value = t; U.tostada(x.message); }
       finally { e.target.classList.remove('enviando'); }
       ta.focus();
     }
   });
+  document.addEventListener('input', e => { if (e.target.closest('#fChat')) borrador = e.target.value; });
   // Intro envía; Mayúsculas+Intro hace salto de línea
   document.addEventListener('keydown', e => {
     if (e.target.name === 'texto' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.form.requestSubmit(); }

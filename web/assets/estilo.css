@@ -319,6 +319,9 @@ textarea.entrada{min-height:110px;resize:vertical}
 .cx-escrito textarea{margin-top:10px}
 .cx-opciones{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 @container (max-width:460px){.cx-opciones{grid-template-columns:1fr}}
+.cx-quien{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.cx-quien button{min-height:44px;padding:0 18px;border:1px solid var(--linea);border-radius:99px;background:var(--hoja);color:var(--tinta);font:inherit;font-weight:600;cursor:pointer}
+.cx-quien button[aria-pressed="true"]{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
 .cx-modo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .cx-ir-btn{width:100%;margin-top:16px;padding:16px;font-size:17px}
 .cx-estado-txt{margin-top:10px;font-size:15px;min-height:4px}
@@ -1087,6 +1090,8 @@ dialog[open]{animation:abre .5s var(--sal)}
 .tostada{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);background:var(--tinta);color:var(--papel);padding:12px 18px;border-radius:var(--r-peq);font-size:15px;box-shadow:var(--sombra-alta);font-weight:500;
   z-index:2000;transition:transform .4s cubic-bezier(.2,1.2,.4,1);max-width:calc(100vw - 32px)}
 .tostada.ver{transform:translate(-50%,0)}
+.tostada[popover]{top:auto;right:auto;margin:0;border:0;height:auto}
+.tostada button{min-height:36px;margin:-6px -8px -6px 8px;padding:0 10px;border:0;border-radius:var(--r-peq);background:transparent;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* Con cuenta de profe no se escribe a otros profes: fuera los botones «Escribir a…» (ver comun.js y supabase/18-profes-no-se-escriben.sql) */
 html[data-cuenta="profe"] a[href*="panel.html?chat="]{display:none!important}
 

@@ -139,22 +139,42 @@ window.SUPA = (() => {
 
   // ---------- Profes aprobados ----------
   const conTiempo = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('Supabase no responde')), ms))]);
+  // Profes, grupos y ranking se piden a la vez y se guarda una copia en el dispositivo (v28): si la red tarda más de un segundo (o no hay),
+  // se enseña la copia y la red la deja al día para la próxima vez. El panel la usa al instante y se repinta solo (D.fresco).
+  const COPIA_PROFES = 'profes-copia', deQuienEs = () => { try { return (JSON.parse(localStorage.getItem('sesion') || 'null') || {}).id || ''; } catch (e) { return ''; } };
+  const leerCopia = () => { try { const c = JSON.parse(localStorage.getItem(COPIA_PROFES) || 'null'); return c && c.v === 1 && c.de === deQuienEs() && c.profes && c.profes.length ? c : null; } catch (e) { return null; } };
+  function ponerPublicos({ profes, grupos, ranking }) {
+    // Las cuentas de prueba del equipo («… Prueba …») solo las ve el equipo (?probar=1 o cuenta @clasuno.com)
+    const reales = (profes || []).map(aProfe).filter(p => p.asig.length && (LANZA.probando() || !/\bprueba\b/i.test(p.nombre)));
+    if (!reales.length) return;
+    D.PROFES.splice(0, D.PROFES.length, ...reales); D.modo = 'real';
+    // Si los grupos fallan, ninguno: los de ejemplo no pueden salir mezclados con profes de verdad
+    D.GRUPOS.splice(0, D.GRUPOS.length, ...(grupos || []).map(aGrupo).filter(Boolean));
+    // Ranking del barrio (si ya está supabase/13-ranking-pizarras.sql)
+    (ranking || []).forEach(x => { const p = D.profe(x.id); if (p && p.zona) p.ranking = { puesto: x.puesto, nota: Number(x.nota), n: x.n }; });
+  }
+  const EN_PANEL = /panel\.html$/.test(location.pathname);
+
+  // Lo recién pedido a la red. Si falla del todo, se rechaza
+  D.fresco = (async () => {
+    const pedir = n => conTiempo(sb.rpc(n), 5000).catch(e => ({ error: e }));
+    const [p, g, rk] = await Promise.all([pedir('profes_publicos'), pedir('grupos_abiertos'), pedir('ranking_barrios')]);
+    if (p.error) throw p.error;
+    const antes = leerCopia(), datos = { profes: p.data || [], grupos: g.error ? (antes ? antes.grupos : []) : g.data || [], ranking: rk.error ? [] : rk.data || [] };
+    try { if (datos.profes.length) localStorage.setItem(COPIA_PROFES, JSON.stringify({ v: 1, t: Date.now(), de: deQuienEs(), ...datos })); else localStorage.removeItem(COPIA_PROFES); } catch (e) {}
+    return datos;
+  })();
+  D.fresco.catch(() => {});
   D.listo = (async () => {
     try {
-      const { data, error } = await conTiempo(sb.rpc('profes_publicos'), 5000);
-      if (error) throw error;
-      // Las cuentas de prueba del equipo («… Prueba …») solo las ve el equipo (?probar=1 o cuenta @clasuno.com)
-      const reales = (data || []).map(aProfe).filter(p => p.asig.length && (LANZA.probando() || !/\bprueba\b/i.test(p.nombre)));
-      if (reales.length) { D.PROFES.splice(0, D.PROFES.length, ...reales); D.modo = 'real'; }
-      // Grupos de verdad (si la tabla existe)
-      // Con tiempo máximo, como los profes: si Supabase se queda colgado, la página no se queda esperando (y un fallo aquí no quita los profes)
-      const g = await conTiempo(sb.rpc('grupos_abiertos'), 5000).catch(e => ({ error: e }));
-      // Si fallan, ninguno: los de ejemplo no pueden salir mezclados con profes de verdad
-      if (D.modo === 'real') D.GRUPOS.splice(0, D.GRUPOS.length, ...(g.error ? [] : (g.data || []).map(aGrupo).filter(Boolean)));
-      // Ranking del barrio (si ya está supabase/13-ranking-pizarras.sql)
-      if (D.modo === 'real') {
-        const rk = await conTiempo(sb.rpc('ranking_barrios'), 5000).catch(e => ({ error: e }));
-        if (!rk.error) (rk.data || []).forEach(x => { const p = D.profe(x.id); if (p && p.zona) p.ranking = { puesto: x.puesto, nota: Number(x.nota), n: x.n }; });
+      const copia = leerCopia(), edad = copia ? Date.now() - copia.t : Infinity;
+      const espera = EN_PANEL ? 0 : 1200; // en las demás páginas se prefiere lo recién pedido, si llega enseguida
+      const datos = await (edad < 864e5 ? Promise.race([D.fresco, new Promise(si => setTimeout(() => si(null), espera))]) : D.fresco).catch(e => { if (edad < 7 * 864e5) return null; throw e; });
+      if (datos) ponerPublicos(datos);
+      else {
+        ponerPublicos(copia);
+        if (EN_PANEL) D.fresco = D.fresco.then(d => { ponerPublicos(d); return d; });
+        D.fresco.catch(() => {});
       }
     } catch (e) { D.supaError = e.message || String(e); console.info('Supabase: se usan datos de ejemplo —', D.supaError); }
     document.documentElement.dataset.datos = D.modo;
@@ -175,8 +195,13 @@ window.SUPA = (() => {
     try { const s = JSON.parse(localStorage.getItem('sesion') || 'null'); if (s && s.id === id && s.avatar !== url) { s.avatar = url; localStorage.setItem('sesion', JSON.stringify(s)); } } catch (e) {}
     if (window.U && U.pintarCuenta) U.pintarCuenta();
   }
+  // Lo tuyo guardado en este dispositivo para abrir al instante: se borra al salir de la cuenta
+  const olvidarCopias = () => { try { ['panel-copia', 'profes-copia'].forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('avisos'); } catch (e) {} };
+  // Al salir de la cuenta a propósito, además, lo que pertenece a esa familia: favoritos, últimos vistos, búsquedas y la reserva a medias (con su dirección)
+  const limpiarCuenta = () => { olvidarCopias(); try { ['sesion', 'favs', 'profes-vistos', 'busquedas', 'huecoPrevio', 'reservaPendiente', 'volverTras'].forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('favs-de'); sessionStorage.removeItem('busqueda'); } catch (e) {} };
   function sincronizar(session) {
     usuario = session ? session.user : null;
+    if (usuario) sinRed = false;
     try {
       if (usuario) {
         const m = usuario.user_metadata || {};
@@ -185,11 +210,11 @@ window.SUPA = (() => {
         const avatar = antes && antes.id === usuario.id ? antes.avatar || null : null;
         localStorage.setItem('sesion', JSON.stringify({ id: usuario.id, real: true, email: usuario.email,
           nombre: m.first_name || (usuario.email || '').split('@')[0], apellidos: m.last_name || '',
-          rol: m.role === 'teacher' ? 'profe' : (m.tipo || 'familia'), hijos: m.hijos || [], kids: !!m.kids, zona: m.zona || '', avatar }));
+          rol: m.role === 'teacher' ? 'profe' : (m.tipo || 'familia'), hijos: m.hijos || [], kids: !!m.kids, zona: m.zona || '', ciudad: m.ciudad || '', avatar }));
         if (avatarPedido !== usuario.id) { avatarPedido = usuario.id; cargarAvatar(); }
       } else {
         const s = JSON.parse(localStorage.getItem('sesion') || 'null');
-        if (s && s.real) localStorage.removeItem('sesion');
+        if (s && s.real) { localStorage.removeItem('sesion'); olvidarCopias(); }
       }
     } catch (e) {}
     if (window.U && U.pintarCuenta) { U.pintarCuenta(); return; }
@@ -201,7 +226,7 @@ window.SUPA = (() => {
   // así que no se borra nada y las páginas lo saben (SUPA.sinRed) para decir «sin conexión» en vez de mandarte a entrar.
   let sinRed = false, borradorListo = Promise.resolve(); // confirmar.html espera a que la ficha a medias esté guardada
   const haySesionGuardada = () => { try { const s = JSON.parse(localStorage.getItem('sesion') || 'null'); return !!(s && s.real); } catch (e) { return false; } };
-  const sesionLista = Promise.race([sb.auth.getSession(), new Promise(si => setTimeout(() => si({ data: { session: null }, error: { name: 'AuthRetryableFetchError' } }), 8000))])
+  const sesionLista = Promise.race([sb.auth.getSession(), new Promise(si => setTimeout(() => si({ data: { session: null }, error: { name: 'AuthRetryableFetchError' } }), navigator.onLine === false ? 1500 : 8000))])
     .then(({ data, error }) => {
       if (!data.session && haySesionGuardada() && (navigator.onLine === false || (error && error.name === 'AuthRetryableFetchError'))) { sinRed = true; return null; }
       sincronizar(data.session); return data.session;
@@ -252,7 +277,8 @@ window.SUPA = (() => {
   // Solo en este dispositivo (en todos: salirDeTodo). Sin conexión también sale: se borra la sesión guardada aquí.
   async function salir() {
     let e1 = null; try { e1 = (await sb.auth.signOut({ scope: 'local' })).error; } catch (e) { e1 = e; }
-    try { if (e1) localStorage.removeItem(sb.auth.storageKey || 'sb-zlugjjcoatjdvvepilhx-auth-token'); localStorage.removeItem('sesion'); localStorage.removeItem('favs'); localStorage.removeItem('profes-vistos'); } catch (e) {}
+    try { if (e1) localStorage.removeItem(sb.auth.storageKey || 'sb-zlugjjcoatjdvvepilhx-auth-token'); } catch (e) {}
+    limpiarCuenta();
   }
   // Borrar la cuenta propia (supabase/27). Devuelve 'borrada' o, si aún no está ese SQL, 'pedida' (la petición le llega al equipo)
   async function borrarCuenta() {
@@ -348,8 +374,9 @@ window.SUPA = (() => {
   Promise.all([sesionLista, D.listo]).then(() => rolActual() !== 'profe' && sincronizarFavs()).catch(() => {});
   async function fav(teacherId, on) {
     if (!usuario || !D.profe(teacherId) || !D.profe(teacherId).real) return;
-    if (on) await sb.from('favorites').insert({ student_id: usuario.id, teacher_id: teacherId });
-    else await sb.from('favorites').delete().eq('student_id', usuario.id).eq('teacher_id', teacherId);
+    const { error } = on ? await sb.from('favorites').insert({ student_id: usuario.id, teacher_id: teacherId })
+      : await sb.from('favorites').delete().eq('student_id', usuario.id).eq('teacher_id', teacherId);
+    if (error && error.code !== '23505') throw new Error(errorBonito(error)); // 23505: ya estaba guardado
   }
 
   // ---------- Clases, informes y grupos ----------
@@ -573,7 +600,7 @@ window.SUPA = (() => {
     if (error) throw new Error(errorBonito(error));
   }
   async function cambiarClave(nueva) { const { error } = await sb.auth.updateUser({ password: nueva }); if (error) throw new Error(errorBonito(error)); }
-  async function salirDeTodo() { await sb.auth.signOut({ scope: 'global' }); try { localStorage.removeItem('sesion'); } catch (e) {} }
+  async function salirDeTodo() { await sb.auth.signOut({ scope: 'global' }); limpiarCuenta(); }
   // Todo lo que la web guarda de ti, para descargarlo (las reglas RLS solo devuelven lo tuyo)
   async function misDatos() {
     const u = (await sb.auth.getUser()).data.user;

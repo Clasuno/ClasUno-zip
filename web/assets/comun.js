@@ -215,7 +215,7 @@
   }
 
   const favs = () => { try { return JSON.parse(localStorage.getItem('favs') || '[]'); } catch (e) { return []; } };
-  const alternarFav = id => { const f = favs(); const i = f.indexOf(id); i < 0 ? f.push(id) : f.splice(i, 1); try { localStorage.setItem('favs', JSON.stringify(f)); } catch (e) {} if (window.SUPA) SUPA.fav(id, i < 0).catch(() => {}); contarFavs(); return i < 0; };
+  const alternarFav = id => { const f = favs(); const i = f.indexOf(id); i < 0 ? f.push(id) : f.splice(i, 1); try { localStorage.setItem('favs', JSON.stringify(f)); } catch (e) {} if (window.SUPA) SUPA.fav(id, i < 0).catch(e => tostada(i < 0 ? 'Guardado solo en este dispositivo: ' + e.message : e.message)); contarFavs(); return i < 0; };
   // Los últimos profes que ha mirado (solo en este navegador, 30 días): para «Sigue donde lo dejaste»
   const leerVistos = () => { try { return (JSON.parse(localStorage.getItem('profes-vistos')) || []).filter(x => x && x.id && Date.now() - x.t < 30 * 864e5); } catch (e) { return []; } };
   const ultimosVistos = () => leerVistos().map(x => x.id);
@@ -224,14 +224,24 @@
   const contarFavs = () => {};
 
   let tTost;
-  const tostada = txt => {
+  // accion: { texto, al } pone un botón en el aviso («Deshacer»). Con una ventana abierta, el aviso va dentro de ella: si no, quedaría detrás
+  const tostada = (txt, accion) => {
+    if (window.SUPA && SUPA.sinRed() && /\b(null|undefined)\b/.test(txt)) txt = 'Sin conexión. Revisa internet y vuelve a intentarlo.';
     let t = document.querySelector('.tostada');
-    if (!t) { t = document.createElement('div'); t.className = 'tostada'; t.setAttribute('role', 'status'); document.body.append(t); }
+    if (!t) { t = document.createElement('div'); t.className = 'tostada'; t.setAttribute('role', 'status'); }
+    const encima = [...document.querySelectorAll('dialog[open]')].filter(d => { try { return d.matches(':modal'); } catch (e) { return true; } }).pop() || document.body;
+    if (t.parentNode !== encima) {
+      t.classList.remove('ver'); encima.append(t);
+      if (encima !== document.body) encima.addEventListener('close', () => { if (t.parentNode !== encima) return; const v = t.classList.contains('ver'); document.body.append(t); arriba(t); t.classList.toggle('ver', v); }, { once: true });
+    }
+    arriba(t);
     t.textContent = txt; requestAnimationFrame(() => t.classList.add('ver'));
+    if (accion) { const b = document.createElement('button'); b.type = 'button'; b.textContent = accion.texto; b.onclick = e => { e.stopPropagation(); t.classList.remove('ver'); accion.al(); }; t.append(' ', b); }
     t.onclick = () => t.classList.remove('ver');
     // Cuanto más largo el aviso, más rato se queda (para que dé tiempo a leerlo); se quita tocándolo
-    clearTimeout(tTost); tTost = setTimeout(() => t.classList.remove('ver'), Math.min(9000, Math.max(2800, String(txt).length * 75)));
+    clearTimeout(tTost); tTost = setTimeout(() => t.classList.remove('ver'), Math.min(9000, Math.max(accion ? 6000 : 2800, String(txt).length * 75)));
   };
+  function arriba(t) { if (!t.showPopover) return; t.popover = 'manual'; try { if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); } catch (e) {} }
 
   const iniciales = n => n.split(' ').map(s => s[0]).join('').slice(0, 2);
   const colorProfe = p => { const a = p.asig && p.asig[0] && D.asig(p.asig[0]); return a ? a.c : '#0B6B4C'; };
@@ -249,7 +259,7 @@
   const miUbicacion = () => { const u = leerLS('clasuno-ubicacion'); return u && typeof u.lat === 'number' && typeof u.lng === 'number' && Date.now() - (u.t || 0) < 30 * 864e5 ? u : null; };
   // Su zona: la última que eligió en el buscador o la de su cuenta
   const miZona = () => [leerLS('clasuno-zona'), (sesion() || {}).zona].find(z => z && window.D && D.zona(z)) || '';
-  const miCiudad = () => { const z = miZona(), u = miUbicacion(), c = leerLS('clasuno-ciudad');
+  const miCiudad = () => { const z = miZona(), u = miUbicacion(), c = leerLS('clasuno-ciudad') || (sesion() || {}).ciudad;
     return z ? D.zona(z).ciudad : c && D.ciudad(c) ? c : u ? (D.zonaCercana(u.lat, u.lng) || {}).ciudad || 'madrid' : 'madrid'; };
   const recordarZona = (zona, ciudad) => { if (zona !== undefined) guardarLS('clasuno-zona', zona && D.zona(zona) ? zona : null); const c = zona && D.zona(zona) ? D.zona(zona).ciudad : ciudad; if (c && D.ciudad(c)) guardarLS('clasuno-ciudad', c); };
   // Desde dónde se cuentan los km: la zona elegida en el buscador; si no hay, su ubicación o su zona.
@@ -462,8 +472,11 @@
     if (!vistaPrevia()) return;
     const a = e.target.closest('[data-con-cuenta],a[href*="chat="],a[href^="grupo.html"]');
     if (!a || a.closest('.iphone,.portatil,[aria-hidden="true"]') || a.disabled) return;
+    // Para escribir a un profe antes de que se pueda, crear la cuenta no basta: lo explica lanzamiento.js. Después, al volver, se abre ese chat
+    const chat = /chat=/.test(a.getAttribute('href') || '');
+    if (chat && window.LANZA && !LANZA.abierto() && Date.now() < LANZA.ANTICIPADO) { e.preventDefault(); return; }
     e.preventDefault(); e.stopImmediatePropagation();
-    pideCuenta(QUE_CUENTA(a));
+    pideCuenta(QUE_CUENTA(a), chat ? a.getAttribute('href') : undefined);
   }, true);
   document.addEventListener('submit', e => {
     const f = e.target.closest('form[data-con-cuenta]');
@@ -486,14 +499,16 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-fav]'); if (!b) return;
     e.preventDefault();
-    const on = alternarFav(b.dataset.fav);
+    const id = b.dataset.fav, on = alternarFav(id);
     // Todos los botones de ese profe en la página (corazón y botón «Guardar») a la vez
-    document.querySelectorAll(`[data-fav="${b.dataset.fav}"]`).forEach(x => {
+    const pintarFav = on => document.querySelectorAll(`[data-fav="${id}"]`).forEach(x => {
       x.setAttribute('aria-pressed', on);
       x.innerHTML = x.hasAttribute('data-fav-txt') ? textoFav(on) : icoCorazon(on);
     });
+    pintarFav(on);
     b.animate([{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 350, easing: 'cubic-bezier(.3,1.6,.5,1)' });
-    tostada(on ? 'Guardado en Mi panel › Mis profes' : 'Quitado de tus profes guardados');
+    if (on) tostada('Guardado en Mi panel › Mis profes');
+    else tostada('Quitado de tus guardados', { texto: 'Deshacer', al: () => { if (!favs().includes(id)) alternarFav(id); pintarFav(true); document.dispatchEvent(new CustomEvent('favs')); } });
   });
 
   // Favoritos traídos de la cuenta (supa.js → sincronizarFavs): los corazones que ya están en la página se ponen al día
@@ -667,7 +682,9 @@
     if (h === 'grupos.html') return pagina === 'grupos.html' || pagina === 'grupo.html';
     return pagina === h.split('?')[0] && !(tipoCuenta() === 'visita' && pagina === 'entrar.html' && h !== 'entrar.html');
   };
+  // Los números de la barra y la campana los calcula el panel; se recuerdan mientras la app está abierta para verlos en todas las páginas
   const avisos = { mensajes: 0, solicitudes: 0 };
+  try { const a = JSON.parse(sessionStorage.getItem('avisos') || 'null'), s = sesion(); if (a && s && a.de === (s.id || '')) { avisos.mensajes = a.mensajes | 0; avisos.solicitudes = a.solicitudes | 0; } } catch (e) {}
   const avatarHtml = (s, cls) => s.avatar && /^https:\/\//.test(s.avatar)
     ? `<span class="${cls} foto" aria-hidden="true" style="background-image:url('${esc(s.avatar)}')"></span>`
     : `<span class="${cls}" aria-hidden="true">${esc((s.nombre || '?').trim().charAt(0).toUpperCase() || '?')}</span>`;
@@ -726,7 +743,7 @@
     // Arriba a la derecha: avisos y tu foto (con cuenta) o «Entrar»
     accionesApp.innerHTML = !s
       ? `<a class="boton sec peq" href="entrar.html">Entrar</a>`
-      : `<a class="campana-app" href="${t === 'profe' ? 'panel.html#solicitudes' : 'panel.html#mensajes'}" aria-label="${avisos.mensajes + avisos.solicitudes ? `Avisos: ${avisos.mensajes + avisos.solicitudes} sin ver` : 'Avisos'}">${ico(ICO.campana)}${avisos.mensajes + avisos.solicitudes ? '<i class="punto-campana"></i>' : ''}</a>
+      : `<a class="campana-app" href="${avisos.solicitudes ? (t === 'profe' ? 'panel.html#solicitudes' : 'panel.html#inicio') : 'panel.html#mensajes'}" aria-label="${avisos.mensajes + avisos.solicitudes ? `Avisos: ${avisos.mensajes + avisos.solicitudes} sin ver` : 'Avisos'}">${ico(ICO.campana)}${avisos.mensajes + avisos.solicitudes ? '<i class="punto-campana"></i>' : ''}</a>
          <a class="cuenta-app" href="${t === 'profe' ? 'panel.html#perfil' : 'panel.html#ajustes'}" aria-label="${t === 'profe' ? 'Mi perfil' : 'Mi cuenta'}">${avatarHtml(s, 'ava-app')}</a>`;
   }
   function pintarMas() {
@@ -807,7 +824,8 @@
   hojaMas.addEventListener('touchend', e => { if (y0 === null) return; const caja = hojaMas.querySelector('.hoja-app-caja'), dy = e.changedTouches[0].clientY - y0; y0 = null; caja.style.transform = ''; if (dy > 80) cerrarMas(); });
   // El panel avisa de mensajes o solicitudes nuevas para poner el número en la barra
   const ponerAvisos = (a = {}) => {
-    Object.assign(avisos, a); pintarBarra();
+    Object.assign(avisos, a); try { sessionStorage.setItem('avisos', JSON.stringify({ de: (sesion() || {}).id || '', ...avisos })); } catch (e) {}
+    pintarBarra();
     // El mismo número, en el icono de la app instalada (donde el sistema lo deja)
     const n = avisos.mensajes + avisos.solicitudes;
     try { const r = n ? navigator.setAppBadge && navigator.setAppBadge(n) : navigator.clearAppBadge && navigator.clearAppBadge(); if (r && r.catch) r.catch(() => {}); } catch (e) {}

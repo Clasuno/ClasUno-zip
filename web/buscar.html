@@ -247,6 +247,7 @@ html:has(dialog.vista[open]:not(:modal)){overflow:auto}
 <script>
 D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s);
+  if (D.supaError && !window.MAQUETA) return U.falloCarga('#lista'); // sin conexión no se enseñan profes de ejemplo como si fueran la búsqueda
   // La barra, los paneles, los filtros y la tarjeta: assets/buscador.js (los mismos que en la portada)
   const { f, VACIO, TOPE, DIA, HORA, ordenTxt, sitio, FL, LUPA, juntar, quieto, esMovil, esc, profes, puesto, desde, cumple, cumpleTodo, enModo, conModo, cuantos, pintarCampos, pintarPie, ponerSitio, reanclar, buscar, apuntarBusqueda, semana, proximas, lejos, enlaceDe, vistos, tarjeta, direccion, moverDesde, dlg }
     = crearBuscador({ pintar: m => pintar(m), profe: id => abrirVista(id), ahora: () => ahora, casis: () => casis });
@@ -476,7 +477,10 @@ D.listo.then(() => {
 
   function pintar(moverMapa) {
     const res = ahora = D.PROFES.filter(cumple), r = desde(), d = p => !r ? 0 : p.zona ? D.distancia(r, p.zona) : 60; // sin sitio, por nota
+    // «Antes libre»: por la primera hora libre de cada uno; los que no tienen ninguna, al final
+    const pri = f.orden === 'antes' ? new Map(res.map(p => { const x = proximas(p)[0]; return [p.id, x ? +x.h.fecha : 9e15]; })) : null;
     res.sort(({
+      antes: (a, b) => pri.get(a.id) - pri.get(b.id) || d(a) - d(b) || b.nota - a.nota,
       cerca: (a, b) => d(a) - d(b) || b.nota - a.nota, // los de solo online, como si estuvieran a ~4,5 km
       nota: (a, b) => b.nota - a.nota || b.clases - a.clases, precio: (a, b) => a.precio - b.precio, clases: (a, b) => b.clases - a.clases })[f.orden]);
     casis = casiEncajan(res); const top = destacados(res);

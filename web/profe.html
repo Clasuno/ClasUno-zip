@@ -281,6 +281,7 @@ D.listo.then(() => {
   const D = window.D, $ = s => document.querySelector(s);
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const p = D.profe(U.param('id')) || (!U.param('id') && window.MAQUETA ? D.PROFES[0] : null);
+  if (!p && D.supaError && !window.MAQUETA) return U.falloCarga('#ficha'); // es la conexión, no el perfil
   // Enlace viejo, perfil en pausa o que ya no está publicado: no se enseña a otro profe en su lugar
   if (!p) {
     document.title = 'Perfil no disponible · ClasUno';
@@ -426,6 +427,7 @@ D.listo.then(() => {
     if (i >= 0 && /\/buscar(\.html)?$/.test(new URL(l[i].url).pathname)) { e.preventDefault(); navigation.traverseTo(l[i].key); }
   });
   // Y si no, a la misma búsqueda (filtros incluidos) si viene del buscador
+  try { const b = sessionStorage.getItem('busqueda'); if (/^buscar\.html\?/.test(b || '')) $('#volverBuscar').href = b; } catch (e) {}
   try { const r = new URL(document.referrer); if (r.origin === location.origin && /\/buscar\.html$/.test(r.pathname)) $('#volverBuscar').href = 'buscar.html' + r.search; } catch (e) {}
 
   // ---------- Al bajar: la pestaña del apartado que se ve y, en móvil y tableta, la barra con el siguiente paso ----------
@@ -716,6 +718,7 @@ D.listo.then(() => {
       const bh = r.hueco && ((r.f && buscaHora(r.hueco, r.f)) || botonHora(r.hueco)); if (bh) elegirHora(bh); else calc();
       if (bh) setTimeout(() => { bajar(r.repetir ? tarjetaR : $('#pedir'), r.repetir ? 'start' : 'center'); U.tostada(r.repetir ? 'Como la última vez. Cambia lo que quieras' : 'Tu elección sigue aquí: ya puedes pedir la clase'); }, 600);
       else if (r.repetir) setTimeout(() => { bajar(tarjetaR); U.tostada('Elige la hora: lo demás está como la última vez'); }, 600);
+      else if (r.hueco) setTimeout(() => { bajar(tarjetaR); U.tostada('Esa hora ya no está libre. Elige otra: lo demás sigue aquí'); }, 600);
     }
   } catch (e) {}
   // La hora que pulsó en el buscador, o la que eligió antes de abrir las reservas: si sigue libre y es esa misma fecha, ya elegida
@@ -723,7 +726,7 @@ D.listo.then(() => {
   if (previo) {
     const bh = previo.f > Date.now() && buscaHora(previo.hueco, previo.f);
     if (bh) { elegirHora(bh); olvidarPrevio(); if (previo.de) setTimeout(() => bajar(tarjetaR), 400); else U.tostada('La hora que elegiste sigue libre: ya puedes pedir la clase'); }
-    else if (previo.f <= Date.now()) olvidarPrevio();
+    else { olvidarPrevio(); setTimeout(() => { bajar(tarjetaR); U.tostada('Esa hora ya no está libre. Elige otra'); }, 600); }
   }
   // Pedir la clase: se guarda la solicitud (le llega al profe en Solicitudes), se le manda por el chat con el día, la hora, la modalidad y dónde, y se abre ese chat
   $('#pedir').onclick = async () => {

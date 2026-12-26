@@ -35,10 +35,17 @@ window.Corrector = (() => {
   function montar(raiz, op = {}) {
     const D = window.D, esc = Deberes.esc;
     const EJ = Deberes.ejemplos();
+    // Con cuenta de familia, los deberes son de un hijo: su curso, su progreso y su repaso (assets/repaso.js). Se recuerda el último elegido
+    const cuenta = U.sesion(), HIJOS = cuenta && cuenta.rol !== 'profe' ? (cuenta.hijos || []).filter(h => h && h.nombre) : [];
+    let quien = HIJOS.find(h => { try { return h.nombre === localStorage.getItem('clasuno-corrige-a'); } catch (e) { return false; } }) || HIJOS[0] || null;
+    const usarRepaso = h => { if (window.Repaso) Repaso.usar(h ? Repaso.claveDe(h.nombre) : ''); };
+    usarRepaso(quien);
+    if (quien) op.curso = CURSOS.includes(quien.curso) ? quien.curso : '';
     raiz.classList.add('cx');
     raiz.innerHTML = `
       <div class="cx-inicio" data-c="inicio">
         <form class="cx-subir" data-c="form" novalidate>
+          ${HIJOS.length > 1 ? `<div class="cx-quien" role="group" aria-label="¿De quién son los deberes?">${HIJOS.map((h, i) => `<button type="button" data-quien="${i}" aria-pressed="${h === quien}">${esc(h.nombre)}</button>`).join('')}</div>` : ''}
           <button type="button" class="cx-repasar-aviso" data-c="repAviso" data-repasar hidden></button>
           <div class="cx-zona" data-c="zona">
             <div class="cx-zona-icono" aria-hidden="true">${ICO_CAMARA}</div>
@@ -156,7 +163,7 @@ window.Corrector = (() => {
     const enTrabajo = () => { $('inicio').hidden = true; $('repaso').hidden = true; $('trabajo').hidden = false; };
 
     // Cada corrección (la suya o un ejemplo) lleva su turno: si mientras tanto se empieza otra o se vuelve atrás, la que llega tarde no se enseña
-    let turno = 0;
+    let turno = 0, pararFases = () => {};
     const limpiarFoto = () => { raiz.querySelectorAll('.corr-marca').forEach(m => m.remove()); };
 
     // ---------- Corregir lo suyo ----------
@@ -164,22 +171,26 @@ window.Corrector = (() => {
       e.preventDefault();
       const texto = $('texto').value.trim();
       if (!fotos.length && !texto) { U.tostada('Haz una foto o escribe el ejercicio'); return; }
-      const btn = $('corregir'), mio = ++turno; btn.disabled = true; limpiarFoto();
+      const btn = $('corregir'), mio = ++turno, de = quien; btn.disabled = true; limpiarFoto();
       // Mientras corrige se ve su foto (o su texto) con el barrido
       enTrabajo(); $('correccion').innerHTML = ''; $('vistas').innerHTML = ''; $('ayuda').hidden = true;
       if (fotos.length) { verSoloFoto(fotos[0].url, true); }
       else { hojaActual = { titulo: $('asig').value || 'Mis deberes', curso: $('curso').value, lineas: [{ numero: '1', texto: texto.slice(0, 160) + (texto.length > 160 ? '…' : '') }] }; libreta = Cuaderno.pintar($('libreta'), hojaActual); verLibreta(); libreta.raiz.classList.add('corrigiendo'); }
       raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      const parar = fases();
+      const parar = pararFases = fases();
       const enfoque = (raiz.querySelector('input[name="enfoque"]:checked') || {}).value || 'corregir';
       // Si algo falla por el camino, se avisa y se vuelve al principio (antes la pantalla se quedaba «corrigiendo» para siempre)
       let res;
       try { res = await Deberes.corregir({ imagenes: fotos, texto, curso: $('curso').value, asignatura: $('asig').value, enfoque }); }
       catch (x) { res = { ok: false, error: 'No se ha podido corregir. Vuelve a intentarlo.' }; }
+      if (mio !== turno) {
+        // Se fue a otra cosa mientras corregía: la pantalla no se toca, pero la corrección no se pierde
+        if (res.ok && res.ia && window.Repaso) { usarRepaso(de); const id = Repaso.guardar(res); usarRepaso(quien); if (id) { pintarMio(); U.tostada('Tu corrección ya está. La tienes en «Tus correcciones»'); } }
+        return;
+      }
       parar(); btn.disabled = false; $('barrido').classList.remove('on');
-      if (mio !== turno) return;
       // Si falla, las fotos se quedan puestas para volver a intentarlo sin repetirlas
-      if (!res.ok) { volver(true); $('estado').innerHTML = `<span class="cx-error">${esc(res.error)}</span>`; return; }
+      if (!res.ok) { volver(true); $('estado').innerHTML = `<span class="cx-error">${esc(res.error)}</span>`; U.tostada(res.error); return; }
       mostrar(res, res.ia ? fotos.map(f => f.url) : []);
     };
     // ---------- Probar un ejemplo ----------
@@ -188,7 +199,7 @@ window.Corrector = (() => {
       enTrabajo(); $('correccion').innerHTML = ''; $('vistas').innerHTML = ''; $('ayuda').hidden = true;
       hojaActual = res.hoja; libreta = Cuaderno.pintar($('libreta'), hojaActual); verLibreta();
       raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      const parar = fases(); libreta.raiz.classList.add('corrigiendo');
+      const parar = pararFases = fases(); libreta.raiz.classList.add('corrigiendo');
       await new Promise(r => setTimeout(r, 1500)); parar(); if (mio !== turno) return;
       mostrar(res, []);
     }
@@ -196,7 +207,7 @@ window.Corrector = (() => {
     raiz.querySelector('.cx-ej-chips').onclick = e => { const b = e.target.closest('[data-ejemplo]'); if (b) probarEjemplo(b.dataset.ejemplo); };
 
     function volver(conservarFotos) {
-      turno++; $('fases').hidden = true;
+      turno++; pararFases(); $('corregir').disabled = false; $('barrido').classList.remove('on');
       if (Deberes.callar) Deberes.callar();
       if (conservarFotos !== true) { fotos = []; $('texto').value = ''; }
       pintarMinis(); $('estado').textContent = '';
@@ -330,6 +341,12 @@ window.Corrector = (() => {
     });
     // Botones de la pantalla de inicio: repasar, abrir una corrección guardada, ver todas, borrar
     raiz.querySelector('[data-c="inicio"]').addEventListener('click', ev => {
+      const qn = ev.target.closest('[data-quien]');
+      if (qn) {
+        quien = HIJOS[+qn.dataset.quien]; usarRepaso(quien); try { localStorage.setItem('clasuno-corrige-a', quien.nombre); } catch (e) {}
+        raiz.querySelectorAll('[data-quien]').forEach(b => b.setAttribute('aria-pressed', b === qn));
+        $('curso').value = CURSOS.includes(quien.curso) ? quien.curso : ''; pintarMio(); return;
+      }
       if (ev.target.closest('[data-repasar]')) { empezarRepaso(); return; }
       const h = ev.target.closest('[data-hist]');
       if (h) { const res = Repaso.correccion(h.dataset.hist); if (res) { mostrar(res, []); raiz.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else pintarMio(); return; }

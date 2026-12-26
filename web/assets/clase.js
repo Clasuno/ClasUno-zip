@@ -111,8 +111,11 @@
     const id = Q.get('id');
     if (!id) return aviso('Falta la clase', 'Entra a la clase desde tu panel, con el botón «Entrar a la clase».');
     const ses = await SUPA.sesionLista;
-    if (!ses) return aviso('Entra en tu cuenta', 'Para unirte a la clase, primero entra en tu cuenta de ClasUno con este mismo dispositivo.', `<a class="boton" href="entrar.html">Entrar</a><a class="boton sec" href="index.html">Ir al inicio</a>`);
+    const sinRed = () => aviso('Sin conexión', 'No hemos podido abrir la clase. Revisa internet y vuelve a intentarlo: tu sitio en la sala sigue ahí.', '<button class="boton" onclick="location.reload()">Volver a intentarlo</button>');
+    if (!ses && SUPA.sinRed()) return sinRed();
+    if (!ses) return aviso('Entra en tu cuenta', 'Para unirte a la clase, primero entra en tu cuenta de ClasUno con este mismo dispositivo.', `<a class="boton" href="entrar.html?volver=${encodeURIComponent('clase.html?id=' + encodeURIComponent(id))}">Entrar</a><a class="boton sec" href="index.html">Ir al inicio</a>`);
     const { data: c, error } = await SUPA.sb.from('clases').select('*').eq('id', id).maybeSingle();
+    if (error && error.code !== '22P02') return sinRed(); // 22P02: el enlace está mal escrito
     if (error || !c) return aviso('No encontramos esta clase', 'Puede que el enlace no sea correcto o que la clase sea de otra cuenta. Entra desde tu panel.');
     if (c.modalidad && c.modalidad !== 'online') return aviso('Esta clase es en persona', 'La sala solo se usa en las clases online. Si queréis hacerla online, habladlo por el chat del panel.');
     if (['cancelada', 'rechazada'].includes(c.estado)) return aviso('Esta clase está cancelada', 'Si queréis recuperarla, pedid otra desde el panel.');
@@ -122,7 +125,7 @@
     try { await D.listo; } catch (e) {}
     const profe = (window.D && D.profe && D.profe(c.teacher_id)) || null;
     const nomProfe = profe ? profe.nombre : 'tu profe', alumno = c.alumno || 'tu alumno';
-    const asig = profe && profe.asig && profe.asig[0] && D.asig ? (D.asig(profe.asig[0]) || {}).nombre : '';
+    const asig = c.asignatura ? c.asignatura : profe && profe.asig && profe.asig[0] && D.asig ? (D.asig(profe.asig[0]) || {}).nombre : '';
     const d = new Date(c.empieza);
     CLASE = { titulo: YO.rol === 'profe' ? `Clase con ${alumno}` : `${asig ? asig + ' con ' : 'Clase con '}${nomProfe}`,
       sub: `${d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })} · ${d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} · ${c.minutos} min`,
@@ -143,18 +146,38 @@
     pinta(); return c.captureStream(15).getVideoTracks()[0];
   }
   function microFalso() { const a = audioCtx(); if (!a) return null; const d = a.createMediaStreamDestination(); const o = a.createOscillator(), g = a.createGain(); g.gain.value = 0.0005; o.connect(g).connect(d); o.start(); return d.stream.getAudioTracks()[0]; }
+  let lente = 'user'; // «user»: la de delante; «environment»: la de detrás (para enseñar el cuaderno)
+  // Por qué no hay cámara o micro, dicho para que se pueda arreglar
+  function textoMedios(e, que) {
+    const n = e && e.name;
+    if (n === 'NotAllowedError') return document.documentElement.classList.contains('app-nativa') ? `Falta el permiso para ${que}. Actívalo en los Ajustes del móvil → ClasUno.` : `Falta el permiso para ${que}. Actívalo en el navegador, junto a la dirección de la página.`;
+    if (n === 'NotReadableError' || n === 'AbortError') return `Otra aplicación está usando ${que}. Ciérrala y vuelve a probar.`;
+    return `No encontramos ${que}. Comprueba que está conectado.`;
+  }
+  // Si el aparato se desconecta a mitad de clase (unos auriculares, una cámara), se pide el que haya; y si no hay, se dice
+  function vigilar(t, tipo) {
+    if (!t) return;
+    t.onended = async () => {
+      if (t !== (tipo === 'mic' ? micTrack : camTrack)) return;
+      if (tipo === 'mic') micTrack = null; else camTrack = null;
+      if ($('#sala').hidden && $('#espera').hidden) return;
+      const e = await pedirMedios({ video: tipo === 'cam', audio: tipo === 'mic' });
+      ponerPistas(); pintarMedios(); enviar({ op: 'medios', ...estadoMedios() });
+      if (e) avisito(tipo === 'mic' ? 'Se ha desconectado el micrófono: no te oyen.' : 'Se ha desconectado la cámara: no te ven.');
+    };
+  }
   async function pedirMedios({ video = true, audio = true } = {}) {
     if (FALSA) { if (video && !camTrack) camTrack = camaraFalsa(); if (audio && !micTrack) micTrack = microFalso(); return; }
     const camId = $('#selCam').value, micId = $('#selMic').value;
-    const v = video ? { width: { ideal: 1280 }, height: { ideal: 720 }, ...(camId ? { deviceId: { exact: camId } } : { facingMode: 'user' }) } : false;
+    const v = video ? { width: { ideal: 1280 }, height: { ideal: 720 }, ...(camId ? { deviceId: { exact: camId } } : { facingMode: lente }) } : false;
     // La cámara de antes se suelta primero: muchos móviles no pueden tener abiertas dos a la vez
     if (video && camTrack) { camTrack.stop(); camTrack = null; }
     if (audio && micTrack) { micTrack.stop(); micTrack = null; }
     const a = audio ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(micId ? { deviceId: { exact: micId } } : {}) } : false;
     try {
       const s = await navigator.mediaDevices.getUserMedia({ video: v, audio: a });
-      if (video) { if (camTrack) camTrack.stop(); camTrack = s.getVideoTracks()[0] || null; }
-      if (audio) { if (micTrack) micTrack.stop(); micTrack = s.getAudioTracks()[0] || null; if (micTrack) micTrack.enabled = micOn; }
+      if (video) { if (camTrack) camTrack.stop(); camTrack = s.getVideoTracks()[0] || null; vigilar(camTrack, 'cam'); }
+      if (audio) { if (micTrack) micTrack.stop(); micTrack = s.getAudioTracks()[0] || null; if (micTrack) micTrack.enabled = micOn; vigilar(micTrack, 'mic'); }
       return null;
     } catch (e) {
       // El aparato elegido ya no está (se ha desenchufado): el que haya
@@ -193,14 +216,21 @@
     b.setAttribute('aria-label', txt); b.title = txt + (redondo ? '' : k === 'mic' ? ' (M)' : ' (V)');
   }
   async function alternarMic() {
-    if (!micTrack || micTrack.readyState === 'ended') { const e = await pedirMedios({ video: false, audio: true }); if (e || !micTrack) return avisito('No encontramos ningún micrófono. Revisa los permisos del navegador.'); micOn = true; ponerPistas(); }
+    if (!micTrack || micTrack.readyState === 'ended') { const e = await pedirMedios({ video: false, audio: true }); if (e || !micTrack) return avisito(textoMedios(e, 'el micrófono')); micOn = true; ponerPistas(); }
     else { micOn = !micOn; micTrack.enabled = micOn; }
     pintarMedios(); enviar({ op: 'medios', ...estadoMedios() });
   }
   async function alternarCam() {
     if (camOn && camTrack && camTrack.readyState !== 'ended') { camOn = false; if (camTrack && !FALSA) { camTrack.stop(); camTrack = null; } }
-    else { if (!camTrack || camTrack.readyState === 'ended') { const e = await pedirMedios({ video: true, audio: false }); if (e || !camTrack) return avisito('No encontramos ninguna cámara. Revisa los permisos del navegador.'); } camOn = true; }
+    else { if (!camTrack || camTrack.readyState === 'ended') { const e = await pedirMedios({ video: true, audio: false }); if (e || !camTrack) return avisito(textoMedios(e, 'la cámara')); } camOn = true; }
     ponerPistas(); pintarMedios(); enviar({ op: 'medios', ...estadoMedios() });
+  }
+  // La cámara de detrás, para enseñar el cuaderno; otra vez, la de delante
+  async function girarCamara() {
+    const antes = lente; lente = lente === 'user' ? 'environment' : 'user'; $('#selCam').value = '';
+    let e = await pedirMedios({ video: true, audio: false });
+    if (e || !camTrack) { lente = antes; await pedirMedios({ video: true, audio: false }); avisito('Este dispositivo no tiene otra cámara.'); }
+    camOn = !!camTrack; ponerPistas(); pintarMedios(); enviar({ op: 'medios', ...estadoMedios() });
   }
   const estadoMedios = () => ({ cam: camOn && !!camTrack, mic: micOn && !!micTrack, pantalla: !!pantallaTrack });
   function pintarMedios() {
@@ -208,7 +238,7 @@
       botonMedio($('#cMic'), 'mic', micOn && !!micTrack); botonMedio($('#cCam'), 'cam', camOn && !!camTrack);
       const vid = pantallaTrack || (camOn ? camTrack : null);
       $('#vYo').srcObject = streamDe(vid);
-      $('#tileYo').classList.toggle('sin-video', !vid); $('#tileYo').classList.toggle('espejo', !pantallaTrack); $('#tileYo').classList.toggle('pantalla', !!pantallaTrack);
+      $('#tileYo').classList.toggle('sin-video', !vid); $('#tileYo').classList.toggle('espejo', !pantallaTrack && lente === 'user'); $('#tileYo').classList.toggle('pantalla', !!pantallaTrack);
       $('#tileYo').classList.toggle('mudo', !(micOn && micTrack));
       $('#avYo').dataset.ini = iniciales(YO.nombre);
     } else pintarPrevia();
@@ -253,8 +283,9 @@
     canal.on('broadcast', { event: 'senal' }, ({ payload }) => { cola = cola.then(() => recibir(payload)).catch(e => console.warn('[clase]', e)); });
     canal.on('broadcast', { event: 'dato' }, ({ payload }) => { if (payload && otro && payload.de === otro.id && (!payload.para || payload.para === YO.id)) recibirDato(payload.t); });
     canal.subscribe(st => {
-      if (st === 'SUBSCRIBED') { senal(hola('hola')); if (!otro) estado('esperando'); }
-      else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') estado('problema', 'Sin conexión con ClasUno');
+      const enClase = pc && pc.connectionState === 'connected'; // el vídeo va directo entre los dos: puede seguir aunque se caiga esto
+      if (st === 'SUBSCRIBED') { senal(hola('hola')); if (!otro) estado('esperando'); else if (enClase) estado('conectado'); }
+      else if ((st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') && !enClase) estado('problema', 'Sin conexión con ClasUno');
     });
     // Por si el primer saludo se pierde, se repite mientras no haya nadie conectado
     setInterval(() => { if (!pc || pc.connectionState !== 'connected') senal(hola('hola')); }, 6000);
@@ -282,7 +313,7 @@
       const caida = pc && ['failed', 'closed'].includes(pc.connectionState);
       if (nuevo) intentos = 0;
       if (nuevo || !pc || (caida && (videoUnaVez || intentos < 2))) { if (caida) intentos++; crearPc(); if (!nuevo) sincronizar(); }
-      if (nuevo) { const primera = !conectadoUnaVez; conectadoUnaVez = true; dingEntra(); avisito(`${otro.nombre} ${primera ? 'ha entrado' : 'ha vuelto'} a la clase`); sincronizar(); pendChat.splice(0).forEach(texto => enviar({ op: 'chat', texto })); }
+      if (nuevo) { const primera = !conectadoUnaVez; conectadoUnaVez = true; dingEntra(); avisito(`${otro.nombre} ${primera ? 'ha entrado' : 'ha vuelto'} a la clase`); sincronizar(); soltarChat(); }
       return;
     }
     if (!otro || m.de !== otro.id) { if (m.t === 'llena') salaLlena(); return; }
@@ -322,7 +353,7 @@
     pc.onconnectionstatechange = () => {
       if (yoPc !== pc) return;
       const s = pc.connectionState;
-      if (s === 'connected') { clearTimeout(plazoVideo); videoFallo = false; videoUnaVez = true; estado('conectado'); pintarOtro(); }
+      if (s === 'connected') { clearTimeout(plazoVideo); videoFallo = false; videoUnaVez = true; estado('conectado'); pintarOtro(); soltarChat(); }
       else if (s === 'disconnected') estado('reconectando');
       else if (s === 'failed') { if (inicia) try { pc.restartIce(); } catch (e) {} sinVideo(); }
     };
@@ -395,11 +426,14 @@
   function abrirDc() {
     dc = pc.createDataChannel('clase', { negotiated: true, id: 0, ordered: true });
     const yoDc = dc;
-    dc.onopen = () => { if (yoDc !== dc) return; videoFallo = false; estado('conectado'); pintarOtro(); sincronizar(); };
+    dc.onopen = () => { if (yoDc !== dc) return; videoFallo = false; estado('conectado'); pintarOtro(); sincronizar(); soltarChat(); };
     dc.onclose = () => { if (yoDc === dc) pintarOtro(); };
     dc.onmessage = e => recibirDato(e.data);
   }
   // Envío: por la conexión directa si está abierta; si no, por Supabase (más lento: se reparte en trozos y se espacia)
+  // El chat no se manda por una conexión que se está cortando: espera y sale al volver
+  const cortada = () => dcAbierto() && pc.connectionState === 'disconnected';
+  function soltarChat() { if (otro && !cortada()) pendChat.splice(0).forEach(texto => enviar({ op: 'chat', texto })); }
   const lentos = []; let lentoTimer = null;
   function enviar(obj) {
     if (!otro) return;
@@ -507,7 +541,19 @@
     PZ.iniciar();
     if (CLASE.fila) { cargarGuardada(); setInterval(() => guardarPizarra(false), 15000); }
     conectarCanal(); pantallaDespierta();
+    try { history.pushState({ sala: 1 }, ''); } catch (e) {}
   }
+  // «Atrás» en la sala: primero cierra lo que esté abierto encima; para salir de la clase hay que pulsarlo dos veces seguidas
+  let atrasT = 0;
+  addEventListener('popstate', () => {
+    if ($('#sala').hidden) return;
+    const pops = [...document.querySelectorAll('.pop')].filter(p => !p.hidden);
+    if (pops.length) pops.forEach(p => { p.hidden = true; });
+    else if (!$('#lado').hidden) alternarChat(false);
+    else if (Date.now() - atrasT < 3000) return salir(true);
+    else { atrasT = Date.now(); avisito('Pulsa atrás otra vez para salir de la clase'); }
+    try { history.pushState({ sala: 1 }, ''); } catch (e) {}
+  });
   // Que el móvil no apague la pantalla en mitad de la clase (se suelta solo al salir o al cambiar de app)
   let vela = null;
   async function pantallaDespierta() { try { if (navigator.wakeLock && !$('#sala').hidden && document.visibilityState === 'visible') vela = await navigator.wakeLock.request('screen'); } catch (e) {} }
@@ -558,6 +604,8 @@
     $('#mReac').innerHTML = $('#popReac').innerHTML; $('#mMano').innerHTML = `${ico('mano')} Levantar o bajar la mano`; $('#mPantalla').innerHTML = `${ico('pantalla')} Compartir pantalla`;
     $('#mMano').onclick = () => { $('#popMas').hidden = true; alternarMano(); }; $('#mPantalla').onclick = () => { $('#popMas').hidden = true; alternarPantalla(); };
     $('#mPantalla').hidden = sinCompartir;
+    $('#mGirar').innerHTML = `${ico('cam')} Girar la cámara`; $('#mGirar').onclick = () => { $('#popMas').hidden = true; girarCamara(); };
+    $('#mGirar').hidden = FALSA || !/Android|iPhone|iPad/i.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1);
 
     $('#cMic').onclick = alternarMic; $('#cCam').onclick = alternarCam; $('#cPantalla').onclick = alternarPantalla;
     $('#cPizarra').onclick = () => ponerModo($('#escena').classList.contains('modo-pizarra') ? 'video' : 'pizarra');
@@ -572,7 +620,7 @@
     $('#mInvitar').onclick = () => { $('#popMas').hidden = true; copiarInvitacion(); }; $('#btnInvitar').onclick = copiarInvitacion;
     $('#cSalir').onclick = () => salir(true);
     $('#btnVolver').onclick = () => location.reload();
-    $('#chatForm').onsubmit = e => { e.preventDefault(); const t = $('#chatTxt').value.trim(); if (!t) return; $('#chatTxt').value = ''; chatPoner(t, true); if (otro) return enviar({ op: 'chat', texto: t }); pendChat.push(t); if (pendChat.length === 1) chatPoner('Todavía no ha entrado nadie. Se lo pasamos en cuanto entre.', false, 'ClasUno'); };
+    $('#chatForm').onsubmit = e => { e.preventDefault(); const t = $('#chatTxt').value.trim(); if (!t) return; $('#chatTxt').value = ''; chatPoner(t, true); if (otro && !cortada()) return enviar({ op: 'chat', texto: t }); pendChat.push(t); if (pendChat.length === 1) chatPoner(otro ? 'Se ha cortado la conexión. Se lo pasamos en cuanto vuelva.' : 'Todavía no ha entrado nadie. Se lo pasamos en cuanto entre.', false, 'ClasUno'); };
     document.addEventListener('keydown', e => {
       if ($('#sala').hidden || e.target.closest('input,textarea,select,[contenteditable]')) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -598,7 +646,8 @@
     if ($('#sala').hidden && $('#espera').hidden) { [camTrack, micTrack].forEach(t => t && t.stop()); camTrack = micTrack = null; return; } // ya se ha ido
     await listarDispositivos(); ponerPistas(); pintarMedios(); if (!$('#sala').hidden) enviar({ op: 'medios', ...estadoMedios() });
     const av = $('#mediosAviso');
-    if (e && e.name === 'NotAllowedError') { av.hidden = false; av.textContent = 'Has bloqueado la cámara y el micro. Para activarlos, toca el candado de la barra de direcciones y permite cámara y micrófono. También puedes entrar sin ellos y usar la pizarra y el chat.'; }
+    if (e && e.name === 'NotAllowedError') { av.hidden = false; av.textContent = textoMedios(e, 'la cámara y el micro') + ' También puedes entrar sin ellos y usar la pizarra y el chat.'; }
+    else if (e && e.name === 'NotReadableError') { av.hidden = false; av.textContent = textoMedios(e, 'la cámara o el micro') + ' También puedes entrar sin ellos.'; }
     else if (!camTrack && !micTrack) { av.hidden = false; av.textContent = 'No encontramos cámara ni micrófono. Puedes entrar igualmente y usar la pizarra y el chat.'; }
     else if (!camTrack) { av.hidden = false; av.textContent = 'No encontramos cámara: entrarás solo con el micro.'; }
     medirPrevia();
@@ -941,7 +990,12 @@
         case 'pz-permiso': if (YO.rol !== 'profe') { const antes = st.libre; st.libre = !!m.libre; pintarPermiso(); if (antes !== st.libre && conectadoUnaVez) avisito(st.libre ? 'Ya puedes dibujar en la pizarra' : 'El profe ha bloqueado la pizarra: puedes usar el puntero láser'); } return;
         // Al conectar: quien tenga la pizarra más reciente se la pasa al otro
         case 'pz-resumen': if (cuantos() > 0 && cambio > (m.t || 0)) enviar({ op: 'pz-estado', pz: { fondo: st.fondo, pag: st.pag, paginas: st.paginas }, t: cambio }); return;
-        case 'pz-estado': recibida = true; st.fondo = m.pz.fondo; st.paginas = m.pz.paginas.length ? m.pz.paginas : [[]]; st.pag = Math.min(m.pz.pag || 0, st.paginas.length - 1); imgs.clear(); cambio = m.t || Date.now(); mios = mios.filter(a => (st.paginas[a.pag] || []).some(x => x.id === a.id)); rehacer = []; break;
+        case 'pz-estado': {
+          // Tras un corte llega la pizarra del otro: lo que dibujaste mientras tanto y no está en ella se vuelve a poner y se le manda
+          const rescate = m.local || m.nueva ? [] : mios.filter(a => !((m.pz.paginas || [])[a.pag] || []).some(x => x.id === a.id)).map(a => ({ pag: a.pag, it: buscar(a.pag, a.id) })).filter(x => x.it);
+          recibida = true; st.fondo = m.pz.fondo; st.paginas = m.pz.paginas.length ? m.pz.paginas : [[]]; st.pag = Math.min(m.pz.pag || 0, st.paginas.length - 1); imgs.clear(); cambio = m.t || Date.now();
+          rescate.forEach(r => { while (st.paginas.length <= r.pag) st.paginas.push([]); st.paginas[r.pag].push(r.it); enviar({ op: 'pz-poner', pag: r.pag, it: r.it }); });
+          mios = mios.filter(a => (st.paginas[a.pag] || []).some(x => x.id === a.id)); rehacer = []; break; }
         default: return;
       }
       if (m.op !== 'pz-fin') tocar();
@@ -953,9 +1007,9 @@
     function cargar(pz, t, avisarOtro) {
       if (!pz || !Array.isArray(pz.paginas)) return;
       cerrarTexto(false);
-      recibir({ op: 'pz-estado', pz: { fondo: pz.fondo || 'cuadricula', pag: 0, paginas: pz.paginas }, t });
+      recibir({ op: 'pz-estado', pz: { fondo: pz.fondo || 'cuadricula', pag: 0, paginas: pz.paginas }, t, local: true });
       mios = []; rehacer = []; cambio = t || Date.now();
-      if (avisarOtro) enviar({ op: 'pz-estado', pz: { fondo: st.fondo, pag: st.pag, paginas: st.paginas }, t: cambio });
+      if (avisarOtro) enviar({ op: 'pz-estado', pz: { fondo: st.fondo, pag: st.pag, paginas: st.paginas }, t: cambio, nueva: true });
     }
     // Junta una pizarra guardada con lo que se haya dibujado mientras llegaba: página a página, sin repetir ni perder nada
     function juntar(pz, t, avisarOtro) {

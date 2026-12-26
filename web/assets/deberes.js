@@ -117,7 +117,8 @@ window.Deberes = (() => {
   // Devuelve {ok, ...} o {sinIA: true} si la función no está desplegada / no hay conexión.
   async function llamar(cuerpo) {
     const sb = window.SUPA && SUPA.sb;
-    if (!sb || !sb.functions) return { sinIA: true };
+    const SIN_RED = { ok: false, error: 'No hemos podido conectar. Lo que has puesto sigue aquí: vuelve a intentarlo.' };
+    if (!sb || !sb.functions) return navigator.onLine === false ? SIN_RED : { sinIA: true };
     try {
       // Tiempo máximo: si la conexión se queda colgada, se avisa (antes se quedaba «corrigiendo» para siempre).
       // Una hoja tarda 20–60 s; con margen, 150 s. Lo demás, 60 s.
@@ -129,13 +130,13 @@ window.Deberes = (() => {
       if (!error) return data;
       const r = error.context;
       if (r && typeof r.status === 'number') {
-        if (r.status === 404 || r.status === 503) return { sinIA: true }; // no desplegada o sin clave
-        try { const j = await r.json(); if (j && j.error) return { ok: false, error: j.error }; } catch (e) {}
+        if (r.status === 404) return { sinIA: true }; // no desplegada
+        try { const j = await r.json(); if (j && j.error) return r.status === 503 && /Falta configurar|no está bien configurado/.test(j.error) ? { sinIA: true } : { ok: false, error: j.error }; } catch (e) {}
         return { ok: false, error: 'El corrector ha fallado (' + r.status + '). Vuelve a intentarlo.' };
       }
       // Sin conexión no se enseña la hoja de ejemplo como si fuera la suya
-      return navigator.onLine === false ? { ok: false, error: 'No hay conexión a internet. Vuelve a intentarlo cuando tengas.' } : { sinIA: true };
-    } catch (e) { return navigator.onLine === false ? { ok: false, error: 'No hay conexión a internet. Vuelve a intentarlo cuando tengas.' } : { sinIA: true }; }
+      return SIN_RED;
+    } catch (e) { return SIN_RED; }
   }
 
   async function corregir({ imagenes = [], texto = '', curso = '', asignatura = '', enfoque = 'corregir' }) {

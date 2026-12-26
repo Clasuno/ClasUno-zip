@@ -66,7 +66,7 @@
   <header class="sl-cab">
     <a class="cl-logo peq" href="index.html" aria-label="ClasUno, inicio" target="_blank" rel="noopener"><img src="assets/marca/icono.svg" alt=""></a>
     <div class="sl-titulo"><b id="salaTit">Clase online</b><span id="salaSub"></span></div>
-    <span class="sl-estado" id="estado" data-e="esperando"><i aria-hidden="true"></i><span>Conectando…</span></span>
+    <span class="sl-estado" id="estado" role="status" data-e="esperando"><i aria-hidden="true"></i><span>Conectando…</span></span>
     <span class="sl-reloj" id="reloj" title="Tiempo de clase"></span>
     <button type="button" class="sl-cab-btn" id="btnInvitar" hidden></button>
   </header>
@@ -138,6 +138,7 @@
       <div class="pop pop-mas" id="popMas" hidden>
         <div class="pop-reac solo-movil" id="mReac" role="group" aria-label="Reacciones"></div>
         <button type="button" class="pop-item solo-movil" id="mMano"></button>
+        <button type="button" class="pop-item" id="mGirar" hidden></button>
         <button type="button" class="pop-item solo-movil" id="mPantalla"></button>
         <p class="pop-tit">Cuenta atrás para un ejercicio</p>
         <div class="pop-fila" id="cronoOps"></div>

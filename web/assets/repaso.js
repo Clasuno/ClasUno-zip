@@ -13,9 +13,19 @@
      Repaso.pendientes()            → lo que toca repasar hoy
      Repaso.responder(id, bien)     → apunta el resultado y decide cuándo vuelve
      Repaso.resumen()               → cifras para «Tu progreso»
-     Repaso.quitar(id) · Repaso.borrarTodo() */
+     Repaso.quitar(id) · Repaso.borrarTodo()
+     Repaso.usar(clave) · Repaso.claveDe(nombre) · Repaso.cuantosDe(clave) → cada hijo de la cuenta, con lo suyo */
 window.Repaso = (() => {
-  const CLAVE = 'clasuno-corrector-v1';
+  const BASE = 'clasuno-corrector-v1';
+  let CLAVE = BASE;
+  // Con cuenta, cada hijo tiene lo suyo (v28): usar(clave) cambia de alumno. Lo guardado antes de separarlo pasa al primero que se elija
+  const claveDe = nombre => { const s = window.U && U.sesion(); return s && nombre ? `${s.id || 'demo'}:${nombre}` : ''; };
+  function usar(quien) {
+    CLAVE = quien ? BASE + ':' + quien : BASE;
+    try { if (quien && !localStorage.getItem(CLAVE)) { const v = localStorage.getItem(BASE); if (v) { localStorage.setItem(CLAVE, v); localStorage.removeItem(BASE); } } } catch (e) {}
+  }
+  // Cuántos fallos tiene para repasar hoy, sin cambiar de alumno
+  const cuantosDe = quien => { try { const d = JSON.parse(localStorage.getItem(BASE + (quien ? ':' + quien : '')) || 'null'); return d && Array.isArray(d.rep) ? d.rep.filter(x => x.prox <= Date.now()).length : 0; } catch (e) { return 0; } };
   const MAX_CORR = 30, MAX_REP = 150, DIA = 864e5;
   const ESPERA = [1, 3, 7]; // días hasta que vuelve a salir, según cuántas veces seguidas ha salido bien
   const vacio = () => ({ corr: [], rep: [], dias: [], dominados: 0 });
@@ -114,5 +124,5 @@ window.Repaso = (() => {
   function quitar(id) { const d = leer(); d.corr = d.corr.filter(c => c.id !== id); d.rep = d.rep.filter(x => x.de !== id); escribir(d); }
   function borrarTodo() { try { localStorage.removeItem(CLAVE); } catch (e) {} }
 
-  return { guardar, correccion, lista, anadir, pendientes, responder, resumen, quitar, borrarTodo };
+  return { usar, claveDe, cuantosDe, guardar, correccion, lista, anadir, pendientes, responder, resumen, quitar, borrarTodo };
 })();

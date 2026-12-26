@@ -130,6 +130,8 @@ window.Plan = (() => {
       x.ses = x.ses.filter(s => s.tipo !== 'clase');
       x.ses.filter(s => s.fase === 'clase').forEach(s => { s.titulo = 'Estudio: repasar'; s.detalle = `Repasa ${s.tema || 'lo último que has estudiado'} sin mirar los apuntes y apunta las dudas.`; });
     });
+    // Los días que ya pasaron se quedan como estaban cuando se cambiaron los días o las horas: lo hecho sigue contando
+    if (o.pasado) antes.forEach(x => { if (x.f <= hoyF && Array.isArray(o.pasado[x.f])) x.ses = o.pasado[x.f]; });
     return Object.assign(plan, { resumen: resumen() });
   }
 
@@ -213,12 +215,12 @@ window.Plan = (() => {
     const linea = t => String(t).replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
     const dt = (f, h) => f.replace(/-/g, '') + (h ? 'T' + h.replace(':', '') + '00' : '');
     const sello = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-    const ev = plan.dias.filter(x => x.f >= plan.hoyF).flatMap(x => x.ses.filter(s => s.tipo !== 'reservada').flatMap(s => {
+    const ev = plan.dias.filter(x => x.f >= plan.hoyF).flatMap(x => x.ses.filter(s => s.tipo !== 'reservada' && s.tipo !== 'clase').flatMap(s => { // ni las reservadas (ya están) ni las recomendadas (aún no se han pedido)
       const sig = iso(mas(x.d, 1));
       const cuando = s.hora ? [`DTSTART:${dt(x.f, s.hora)}`, `DTEND:${dt(x.f, `${String(+s.hora.slice(0, 2) + Math.ceil((s.min || 60) / 60)).padStart(2, '0')}:${s.hora.slice(3)}`)}`]
         : [`DTSTART;VALUE=DATE:${dt(x.f)}`, `DTEND;VALUE=DATE:${dt(sig)}`];
       const tit = `${s.tipo === 'examen' ? '📝 ' : ''}${s.titulo}${s.min && !s.hora ? ' · ' + durTxt(s.min) : ''}${quien ? ' · ' + quien : ''}`;
-      return ['BEGIN:VEVENT', `UID:${s.id}-${plan.asig || 'plan'}-${plan.examen}@clasuno`, `DTSTAMP:${sello}`, ...cuando, `SUMMARY:${linea(tit)}`, `DESCRIPTION:${linea([s.tema, s.detalle].filter(Boolean).join('. '))}`, 'END:VEVENT'];
+      return ['BEGIN:VEVENT', `UID:${s.id}-${plan.asig || 'plan'}-${plan.examen}${quien ? '-' + encodeURIComponent(quien) : ''}@clasuno`, `DTSTAMP:${sello}`, ...cuando, `SUMMARY:${linea(tit)}`, `DESCRIPTION:${linea([s.tema, s.detalle].filter(Boolean).join('. '))}`, 'END:VEVENT'];
     }));
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ClasUno//Plan de estudio//ES', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${linea('Plan de ' + plan.asigNombre)}`, ...ev, 'END:VCALENDAR'].join('\r\n');
   }

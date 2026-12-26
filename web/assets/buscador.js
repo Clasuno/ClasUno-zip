@@ -25,7 +25,7 @@ window.crearBuscador = op => {
     dias: lista('dias').map(d => d.toUpperCase()).filter(d => 'LMXJVS'.includes(d) && d.length === 1), horas: lista('horas').filter(h => 'mtn'.includes(h) && h.length === 1),
     precio: +P('precio') >= 10 && +P('precio') < TOPE ? +P('precio') : TOPE,
     grupos: P('grupos') === '1', promo: P('promo') === '1', favs: P('favs') === '1',
-    orden: ['nota', 'precio', 'clases'].includes(P('orden')) ? P('orden') : 'cerca'
+    orden: ['antes', 'nota', 'precio', 'clases'].includes(P('orden')) ? P('orden') : 'cerca'
   };
   f.ciudad = f.zona ? D.zona(f.zona).ciudad : D.ciudad(P('ciudad')) && !op.guiado ? P('ciudad') : ''; // sin elegir sitio, toda España
   const VACIO = { texto: '', asigs: [], nivel: '', zona: '', ids: null, modo: '', dias: [], horas: [], precio: TOPE, grupos: false, promo: false, favs: false };
@@ -76,7 +76,7 @@ window.crearBuscador = op => {
     return `<button type="button" data-asig="${a.id}" class="${n || !num ? '' : 'cero'}" aria-pressed="${si}" aria-label="${esc(a.nombre)}${num ? ': ' + profes(n) : ''}${!si && f.asigs.length && !op.lista ? ' que también la dan' : ''}" style="--c:${esc(a.c)}">${U.iconoAsig(a.id)}<span>${esc(CORTA[a.id] || a.nombre)}</span>${num ? `<small>${n}</small>` : ''}</button>`; }).join('');
 
   // ---------- Los desplegables y los filtros: cada uno dice lo que hay puesto ----------
-  const DIA = { L: 'Lun', M: 'Mar', X: 'Mié', J: 'Jue', V: 'Vie', S: 'Sáb' }, ORDEN = { cerca: 'Más cerca', nota: 'Mejor nota', precio: 'Más barato', clases: 'Más clases dadas' };
+  const DIA = { L: 'Lun', M: 'Mar', X: 'Mié', J: 'Jue', V: 'Vie', S: 'Sáb' }, ORDEN = { cerca: 'Más cerca', antes: 'Antes libre', nota: 'Mejor nota', precio: 'Más barato', clases: 'Más clases dadas' };
   const HORA = { m: ['Mañana', 'hasta las 15 h'], t: ['Tarde', '15 a 20 h'], n: ['Noche', 'desde las 20 h'] };
   const FL = '<i class="fl" aria-hidden="true"></i>', LUPA = '<svg class="lupa" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>';
   const ordenTxt = k => k === 'cerca' && !desde() ? 'Recomendados' : ORDEN[k]; // sin saber dónde está, no hay «más cerca»
