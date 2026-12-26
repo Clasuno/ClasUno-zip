@@ -225,7 +225,7 @@ html:has(dialog.vista[open]:not(:modal)){overflow:auto}
         <h1 class="sin-degradado" id="titulo" aria-live="polite">Buscando profes…</h1>
         <span class="cl-botones"><button class="orden-btn" type="button" id="abrirComparar" hidden>Comparar</button><button class="orden-btn" type="button" data-panel="orden" aria-haspopup="dialog"><span id="ordenTxt">Más cerca</span><i class="fl" aria-hidden="true"></i></button></span>
       </div>
-      <p class="suave lista-sub">Todos comprobados por ClasUno. No se cobra nada hasta que el profe acepta la clase.</p>
+      <p class="suave lista-sub"><span id="todosComp">Todos comprobados por ClasUno. </span>No se cobra nada hasta que el profe acepta la clase.</p>
       <div class="lista" id="lista"><div class="hueso"></div><div class="hueso"></div><div class="hueso"></div></div>
     </div>
     <div class="pegado" id="pegado"><div id="mapa"></div><button class="buscar-aqui" type="button" id="buscarAqui" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Buscar en esta zona</button></div>
@@ -488,6 +488,7 @@ D.listo.then(() => {
     pintarTira();
     ponerTitulo(res.length); pintarBotones(); pintarPie(); pintarVerPlano(); seo(res.length); medirBusqueda(res.length);
     $('#abrirComparar').hidden = !(f.favs && res.length > 1);
+    $('#todosComp').hidden = res.some(p => p.real && !p.verificado); // p. ej., un profe que se ha cambiado el nombre y está por revisar
     // Dónde estaba cada tarjeta, para deslizarla a su sitio nuevo
     const antes = {}; document.querySelectorAll('#lista .pf').forEach(t => { antes[t.dataset.id] = t.getBoundingClientRect().top; });
     // En la web publicada sin profes de verdad, que quede claro que son de ejemplo. Antes de abrir, el aviso va al final

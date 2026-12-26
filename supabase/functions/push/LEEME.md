@@ -10,7 +10,7 @@ Mensajes nuevos, solicitudes, clases confirmadas, canceladas o cambiadas de hora
 > Las claves solo se pegan en Supabase (y el archivo de Firebase, en Codemagic). Nunca en el chat ni en GitHub.
 
 ## 1. Base de datos
-Supabase → **SQL Editor** → pega entero `supabase/todo-junto-28-y-29.sql` → **Run**. Tienen que salir 9 filas con «Hecho».
+Supabase → **SQL Editor** → pega entero `supabase/todo-junto-28-y-29.sql` → **Run**. Tienen que salir 10 filas con «Hecho».
 
 Después, en otra consulta, saca la clave que comparten la base de datos y la función:
 

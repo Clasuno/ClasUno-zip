@@ -3168,6 +3168,11 @@ D.listo.then(async () => {
     paused: { t: 'En pausa', c: 'gris', txt: 'No sales en el buscador hasta que vuelvas a publicarlo.' },
     rejected: { t: 'No aprobado', c: 'aviso', txt: 'Escríbenos desde Ayuda si crees que es un error.' }
   };
+  // Al cambiarse el nombre se pierde el «Comprobado» hasta que el equipo lo revise (supabase/28)
+  const sinComprobar = () => !!MI_PERFIL && !MI_PERFIL.verificado && ['approved', 'paused'].includes(MI_PERFIL.estado);
+  const NOMBRE_REVISION = 'Si cambias tu nombre, tu ficha sigue publicada, pero sin «Comprobado por ClasUno» hasta que lo revisemos.';
+  const avisoNombre = () => !REAL || !MI_PERFIL ? '' : sinComprobar() ? '<p class="suave" style="font-size:13.5px;margin-top:10px"><b>Estamos revisando tu nombre nuevo.</b> Hasta entonces tu ficha sale sin «Comprobado por ClasUno». Si hace falta algo, te escribimos.</p>'
+    : MI_PERFIL.verificado ? `<p class="suave" style="font-size:13.5px;margin-top:10px">${NOMBRE_REVISION}</p>` : '';
   const etiquetaEstado = e => `<span class="estado-perfil ${(ESTADO_PERFIL[e] || {}).c || ''}">${U.esc((ESTADO_PERFIL[e] || { t: e || '' }).t)}</span>`;
   const IDIOMAS = ['Español', 'Inglés', 'Francés', 'Alemán', 'Italiano', 'Portugués', 'Rumano', 'Chino', 'Árabe'];
   let PF = null, PF0 = '';   // copia que se edita y cómo estaba al abrirla
@@ -3219,7 +3224,7 @@ D.listo.then(async () => {
             <div><button type="button" class="boton sec peq" id="pfCambiarFoto2">Cambiar foto</button><p class="suave" style="font-size:13px;margin-top:6px">Que se te vea la cara. Hasta 3 MB.</p></div>
             <input type="file" accept="image/jpeg,image/png,image/webp" id="pfFoto" hidden></div>
           <div class="campos-2"><label class="campo"><span>Nombre</span><input class="entrada" name="nombrePila" value="${v(PF.nombrePila)}" maxlength="60" autocomplete="given-name"></label>
-            <label class="campo"><span>Apellidos</span><input class="entrada" name="apellidos" value="${v(PF.apellidos)}" maxlength="80" autocomplete="family-name"></label></div></section>
+            <label class="campo"><span>Apellidos</span><input class="entrada" name="apellidos" value="${v(PF.apellidos)}" maxlength="80" autocomplete="family-name"></label></div>${avisoNombre()}</section>
 
         <section class="hoja sec-pf"><h3>Estudios y experiencia</h3><p class="suave sub-pf">Lo que has estudiado y desde cuándo das clase.</p>
           <div class="campos-2"><label class="campo ancho"><span>Titulación</span><input class="entrada" name="titulacion" value="${v(PF.titulacion)}" maxlength="160" list="titulaciones" autocomplete="off"></label>
@@ -3282,7 +3287,7 @@ D.listo.then(async () => {
       return U.tostada(err);
     }
     btn.disabled = true; btn.textContent = 'Guardando…';
-    const antes = MI_PERFIL.estado;
+    const antes = MI_PERFIL.estado, eraVerificado = MI_PERFIL.verificado;
     try {
       if (REAL) {
         if (PF.nombrePila.trim() !== MI_PERFIL.nombrePila || PF.apellidos.trim() !== MI_PERFIL.apellidos) await guardarCuenta({ first_name: PF.nombrePila.trim(), last_name: PF.apellidos.trim() }); // en la cuenta y en la ficha: si no, la cuenta devolvía el nombre viejo
@@ -3298,7 +3303,7 @@ D.listo.then(async () => {
     // El nombre de la cabecera
     try { const ss = JSON.parse(localStorage.getItem('sesion') || 'null'); if (ss) { ss.nombre = MI_PERFIL.nombrePila || ss.nombre; localStorage.setItem('sesion', JSON.stringify(ss)); U.pintarCuenta(); } } catch (x) {}
     PF = null;
-    U.tostada(antes === 'approved' && MI_PERFIL.estado === 'pending' ? 'Guardado. Como has cambiado tus estudios, tu perfil vuelve a revisión.' : REAL ? 'Guardado: las familias ya ven tu perfil así' : 'Guardado (en la maqueta solo se guarda en esta página)');
+    U.tostada(antes === 'approved' && MI_PERFIL.estado === 'pending' ? 'Guardado. Como has cambiado tus estudios, tu perfil vuelve a revisión.' : REAL && eraVerificado && !MI_PERFIL.verificado ? 'Guardado. Revisamos tu nombre nuevo; hasta entonces sales sin «Comprobado».' : REAL ? 'Guardado: las familias ya ven tu perfil así' : 'Guardado (en la maqueta solo se guarda en esta página)');
     ir('perfil', true);
   }
 
@@ -3359,7 +3364,7 @@ D.listo.then(async () => {
           <label class="campo"><span>Nombre</span><input class="entrada" name="nombre" value="${v(c.first_name)}" maxlength="60" autocomplete="given-name" required></label>
           <label class="campo"><span>Apellidos</span><input class="entrada" name="apellidos" value="${v(c.last_name)}" maxlength="80" autocomplete="family-name"></label>
           ${esProfe ? '' : `<label class="campo"><span>Tu ciudad</span><select class="entrada" data-ciudad data-vacia="Sin barrio"></select></label><label class="campo"><span>Tu barrio <span class="opcional">opcional</span></span><select class="entrada" name="zona" data-valor="${v(c.zona || '')}"><option value="">Sin barrio</option></select><p class="ayuda">Para ver profes cerca.</p></label>`}
-          <p class="ancho"><button class="boton">Guardar</button></p></form>`, esProfe ? 'Tu nombre sale en tu ficha.' : 'Los profes nunca ven tu correo.')}
+          <p class="ancho"><button class="boton">Guardar</button></p></form>`, esProfe ? 'Tu nombre sale en tu ficha.' + (REAL && MI_PERFIL && MI_PERFIL.verificado ? ' ' + NOMBRE_REVISION : '') : 'Los profes nunca ven tu correo.')}
 
       ${esProfe ? sec('perfil', 'Perfil y cobros', `<p>Tu perfil está ${MI_PERFIL ? `<b>${(ESTADO_PERFIL[MI_PERFIL.estado] || { t: MI_PERFIL.estado }).t.toLowerCase()}</b>` : 'sin crear'}.</p>
           <p style="margin-top:12px"><button class="boton sec peq" type="button" data-ir="perfil">Ir a Mi perfil</button></p>
@@ -4171,7 +4176,9 @@ D.listo.then(async () => {
       // Índice: ir al apartado sin cambiar el #ajustes de la dirección
       document.querySelector('.indice-aj').onclick = e => { const a = e.target.closest('[data-ancla]'); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.ancla).scrollIntoView({ behavior: 'smooth', block: 'start' }); };
       $('#ajCuenta').onsubmit = e => { e.preventDefault(); const f = e.target; if (!f.nombre.value.trim()) return U.tostada('Escribe tu nombre');
-        conBoton(f, async () => { const d = { first_name: f.nombre.value.trim(), last_name: f.apellidos.value.trim() }; if (f.zona) d.zona = f.zona.value; await guardarCuenta(d); U.tostada('Cuenta guardada'); }); };
+        conBoton(f, async () => { const d = { first_name: f.nombre.value.trim(), last_name: f.apellidos.value.trim() }; if (f.zona) d.zona = f.zona.value; await guardarCuenta(d);
+          const era = REAL && rol === 'profe' && MI_PERFIL && MI_PERFIL.verificado; if (era) MI_PERFIL = (await SUPA.miPerfilProfe().catch(() => null)) || MI_PERFIL;
+          U.tostada(era && !MI_PERFIL.verificado ? 'Guardado. Revisamos tu nombre nuevo; hasta entonces sales sin «Comprobado».' : 'Cuenta guardada'); }); };
       const fa = $('#ajAlumnos');
       if (fa) {
         fa.addEventListener('change', e => { if (e.target.name === 'tipo') { const t = e.target.value, adulto = t === 'alumno'; $('#ajHijos').hidden = adulto; $('#ajAdulto').hidden = !adulto; $('#ajNotaKids').hidden = t !== 'kids';

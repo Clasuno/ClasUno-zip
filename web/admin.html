@@ -120,7 +120,7 @@
     const n = e => PROFES.filter(p => p.estado === e).length;
     const fam = LISTA.filter(l => l.tipo !== 'profe');
     $('#cifras').innerHTML = [[PROFES.length, 'profes dados de alta'], [n('pending'), 'pendientes de videollamada'], [n('approved'), 'publicados'],
-      [PROFES.filter(p => p.certificado).length, 'con certificado visto'], [fam.length, 'familias en la lista'], [LISTA.filter(l => l.avisado).length, 'ya avisadas']]
+      [PROFES.filter(porNombre).length, 'con el nombre por revisar'], [PROFES.filter(p => p.certificado).length, 'con certificado visto'], [fam.length, 'familias en la lista'], [LISTA.filter(l => l.avisado).length, 'ya avisadas']]
       .map(([v, t]) => `<div class="cifra"><b${cifrasVistas ? '' : ` data-contar="${+v || 0}" data-duracion="1200"`}>${v}</b><span>${t}</span></div>`).join('');
     cifrasVistas = true; // los números cuentan desde 0 solo la primera vez
     $('#nP').textContent = PROFES.length; $('#nL').textContent = LISTA.length;
@@ -128,11 +128,13 @@
   }
 
   // ---------- Profes ----------
+  // Verificado que se ha cambiado el nombre (supabase/28): sigue publicado, pero sin «Comprobado» hasta que se revise
+  function porNombre(p) { return !!p.nombre_antes && !p.verificado && ['approved', 'paused'].includes(p.estado); }
   function pintarProfes() {
     const q = filtro.q.toLowerCase();
-    const lista = PROFES.filter(p => (!filtro.estado || p.estado === filtro.estado) && (!q || [p.nombre, p.apellidos, p.email, p.zona, ...(p.asignaturas || [])].join(' ').toLowerCase().includes(q)));
+    const lista = PROFES.filter(p => (!filtro.estado || (filtro.estado === 'nombre' ? porNombre(p) : p.estado === filtro.estado || (filtro.estado === 'pending' && porNombre(p)))) && (!q || [p.nombre, p.apellidos, p.email, p.zona, ...(p.asignaturas || [])].join(' ').toLowerCase().includes(q)));
     $('#vProfes').innerHTML = `<div class="adm-filtros">
-        <select id="fEst" data-nativo aria-label="Filtrar por estado">${[['', 'Todos'], ...Object.entries(ESTADOS)].map(([v, t]) => `<option value="${v}" ${filtro.estado === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+        <select id="fEst" data-nativo aria-label="Filtrar por estado">${[['', 'Todos'], ['nombre', 'Nombre por revisar'], ...Object.entries(ESTADOS)].map(([v, t]) => `<option value="${v}" ${filtro.estado === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
         <input class="entrada" id="fQ" type="search" aria-label="Buscar profes" placeholder="Buscar nombre, correo, barrio…" value="${esc(filtro.q)}">
         <span class="suave">${lista.length} profes</span></div>
       ${lista.length ? lista.map(p => `<article class="hoja profe-adm" data-id="${esc(p.id)}">
@@ -144,9 +146,11 @@
           <p class="det">${esc(p.zona || 'Online')} · ${esc(p.modalidad)} · ${p.precio ? esc(p.precio) + ' €/h' : 'sin precio'} · ${p.huecos} huecos</p>
           <p class="det">Videollamada: <b>${esc(p.videollamada || '—')}</b> · Certificado: ${p.cert_como === 'tengo' ? 'dice que lo tiene' : p.cert_como === 'pedir' ? 'lo va a pedir' : '—'}${p.ref ? ` · invitado por <b>${esc(p.ref)}</b>` : ''}</p>
           ${p.frase ? `<p class="det">«${esc(p.frase)}»</p>` : ''}
+          ${p.nombre_antes && !p.verificado ? `<p class="det"><span class="hueco-rojo">Se ha cambiado el nombre</span>${p.nombre_cambiado ? ` el ${fecha(p.nombre_cambiado)}` : ''}. Verificasteis a <b>${esc(p.nombre_antes)}</b>. Comprueba el DNI, el título y el certificado con el nombre nuevo.</p>` : ''}
           ${p.certificado ? '' : `<p class="det">Documentos: busca en <b>gestion@clasuno.com</b> el correo «Verificación de profe · ${esc(p.nombre)} ${esc(p.apellidos)}» (certificado de delitos sexuales y título). Cuando estén bien, marca «Certificado visto» y borra el correo.</p>`}</div>
         <div class="acc">
           <label><input type="checkbox" data-cert ${p.certificado ? 'checked' : ''}> Certificado visto</label>
+          ${porNombre(p) ? '<button class="boton peq" type="button" data-nombre-ok>Verificar el nombre</button>' : ''}
           ${p.estado !== 'approved' ? '<button class="boton peq" type="button" data-estado="approved">Aprobar y publicar</button>' : '<button class="boton sec peq" type="button" data-estado="paused">Pausar</button>'}
           ${p.estado === 'pending' ? '<button class="boton sec peq" type="button" data-estado="rejected">Rechazar</button>' : ''}
           ${p.estado === 'approved' ? `<a class="boton sec peq" href="profe.html?id=${encodeURIComponent(p.id)}" target="_blank">Ver ficha</a>` : ''}
@@ -155,6 +159,14 @@
     $('#fQ').oninput = e => { filtro.q = e.target.value; clearTimeout(pintarProfes.t); pintarProfes.t = setTimeout(() => { pintarProfes(); const i = $('#fQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
   }
   $('#vProfes').addEventListener('click', async e => {
+    const n = e.target.closest('[data-nombre-ok]');
+    if (n) {
+      const p = PROFES.find(x => x.id === n.closest('[data-id]').dataset.id);
+      if (!confirm(`¿Has comprobado que ${p.nombre_antes} y ${p.nombre} ${p.apellidos} son la misma persona? Volverá a salir como «Comprobado por ClasUno».`)) return;
+      n.disabled = true;
+      try { await SUPA.adminNombre(p.id); p.verificado = true; p.nombre_antes = null; U.tostada(`${p.nombre}: verificado`); pintar(); } catch (x) { n.disabled = false; U.tostada(x.message); }
+      return;
+    }
     const b = e.target.closest('[data-estado]'); if (!b) return;
     const art = b.closest('[data-id]'), p = PROFES.find(x => x.id === art.dataset.id);
     if (b.dataset.estado === 'approved' && !p.certificado && !confirm('No está marcado «Certificado visto». ¿Publicar igualmente? Sin certificado no puede dar clase a menores.')) return;

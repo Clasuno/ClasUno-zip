@@ -1,7 +1,7 @@
 -- =====================================================================
 --  ClasUno · Todo junto: los SQL 28 (seguridad) y 29 (avisos en el móvil)
 --  Supabase → SQL Editor → pegar ENTERO → Run. No borra ningún dato y se puede ejecutar más de una vez.
---  Al terminar sale una tabla con 9 filas: todas tienen que decir «Hecho».
+--  Al terminar sale una tabla con 10 filas: todas tienen que decir «Hecho».
 --  Si sale un error, no se guarda nada a medias: se corrige y se vuelve a ejecutar entero.
 --
 --  Lo genera supabase/juntar.sh a partir de los archivos sueltos: los cambios se hacen en ellos, no aquí.
@@ -23,6 +23,7 @@ end $$;
 --
 -- Todo lo de aquí CIERRA cosas que se podían hacer llamando a la base de datos por fuera de la web; ninguna regla de antes se abre.
 --   1. Un profe que el equipo ha puesto en pausa no se puede volver a publicar él solo, ni aceptar clases nuevas.
+--      Y si un profe verificado se cambia el nombre, pierde el «verificado» hasta que el equipo lo revise (admin.html). Su ficha sigue publicada.
 --   2. La familia no puede cancelar una clase aceptada que ya ha empezado (antes, por fuera de la web, se quedaba sin pagar).
 --   3. Los correos de «grupo nuevo en tu zona»: sin enlaces en el nombre y como mucho 2 al día por persona que crea grupos.
 --   4. Un ajuste de avisos raro en una cuenta ya no deja sin recordatorios a todas las demás.
@@ -51,7 +52,9 @@ begin
   if tg_op = 'INSERT' then
     new.status := 'pending'; new.verified := false; new.certificado := false; new.classes_count := 0; new.positive_reviews := 0; new.pausa_equipo := false;
   else
-    new.verified := old.verified; new.certificado := old.certificado; new.classes_count := old.classes_count; new.positive_reviews := old.positive_reviews;
+    -- «clasuno.nombre» lo pone private.nombre_cambiado() y solo sirve para quitar el verificado, nunca para ponerlo
+    new.verified := old.verified and coalesce(current_setting('clasuno.nombre', true), '') <> '1';
+    new.certificado := old.certificado; new.classes_count := old.classes_count; new.positive_reviews := old.positive_reviews;
     new.pausa_equipo := old.pausa_equipo;
     if old.pausa_equipo and old.status = 'paused' and new.status = 'approved' then
       raise exception 'El equipo de ClasUno ha pausado tu ficha. Escríbenos a gestion@clasuno.com para volver a publicarla.';
@@ -64,6 +67,66 @@ begin
   new.updated_at := now();
   return new;
 end $$;
+
+-- Cambio de nombre de un profe verificado: se quita el «verificado» y se guarda, solo para el equipo, el nombre que se comprobó
+create table if not exists private.nombres_por_revisar (
+  teacher uuid primary key references auth.users (id) on delete cascade, antes text not null, creado timestamptz not null default now()
+);
+alter table private.nombres_por_revisar enable row level security;
+revoke all on private.nombres_por_revisar from public, anon, authenticated;
+-- Mayúsculas, tildes y espacios de más no cuentan como cambio
+create or replace function private.nombre_igual(a text, b text) returns boolean language sql immutable set search_path = '' as $$
+  select translate(lower(regexp_replace(trim(a), '\s+', ' ', 'g')), 'áéíóúàèìòùü', 'aeiouaeiouu') = translate(lower(regexp_replace(trim(b), '\s+', ' ', 'g')), 'áéíóúàèìòùü', 'aeiouaeiouu');
+$$;
+create or replace function private.nombre_cambiado() returns trigger language plpgsql security definer set search_path = '' as $$
+declare v_antes text := trim(coalesce(old.first_name, '') || ' ' || coalesce(old.last_name, ''));
+begin
+  -- Solo cuando se lo cambia el propio profe (no cuando lo corrige el equipo desde Supabase)
+  if auth.uid() is distinct from new.id or private.nombre_igual(v_antes, coalesce(new.first_name, '') || ' ' || coalesce(new.last_name, '')) then return new; end if;
+  if not exists (select 1 from public.teacher_profiles where user_id = new.id and verified) then return new; end if;
+  insert into private.nombres_por_revisar as n (teacher, antes) values (new.id, v_antes) on conflict (teacher) do update set antes = excluded.antes, creado = now();
+  perform set_config('clasuno.nombre', '1', true);
+  update public.teacher_profiles set verified = false where user_id = new.id;
+  perform set_config('clasuno.nombre', '', true);
+  return new;
+end $$;
+drop trigger if exists nombre_cambiado on public.profiles;
+create trigger nombre_cambiado after update of first_name, last_name on public.profiles for each row execute function private.nombre_cambiado();
+-- Al volver a verificarlo, el nombre de antes se borra
+create or replace function private.nombre_revisado() returns trigger language plpgsql security definer set search_path = '' as $$
+begin delete from private.nombres_por_revisar where teacher = new.user_id; return new; end $$;
+drop trigger if exists nombre_revisado on public.teacher_profiles;
+create trigger nombre_revisado after update on public.teacher_profiles for each row when (new.verified and not old.verified) execute function private.nombre_revisado();
+
+-- La lista del equipo (la del SQL 9, con el nombre que se verificó)
+create or replace function public.admin_profes() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not private.es_admin() then raise exception 'Solo administradores'; end if;
+  return coalesce((select jsonb_agg(x order by x->>'creado' desc) from (
+    select jsonb_build_object(
+      'id', t.user_id, 'nombre', p.first_name, 'apellidos', p.last_name, 'email', u.email, 'avatar', p.avatar_url,
+      'estado', t.status, 'verificado', t.verified, 'certificado', t.certificado, 'nombre_antes', n.antes, 'nombre_cambiado', n.creado,
+      'titulacion', t.degree, 'centro', t.center, 'zona', t.zone, 'modalidad', t.modality, 'precio', t.price_per_hour,
+      'frase', t.headline, 'huecos', coalesce(array_length(t.availability, 1), 0),
+      'asignaturas', (select coalesce(jsonb_agg(s.name), '[]') from public.teacher_subjects ts join public.subjects s on s.id = ts.subject_id where ts.teacher_id = t.user_id),
+      'niveles', (select coalesce(jsonb_agg(l.name order by l.sort_order), '[]') from public.teacher_levels tl join public.levels l on l.id = tl.level_id where tl.teacher_id = t.user_id),
+      'videollamada', u.raw_user_meta_data->>'videollamada', 'cert_como', u.raw_user_meta_data->>'certificado',
+      'nacimiento', u.raw_user_meta_data->>'nacimiento', 'ref', u.raw_user_meta_data->>'ref',
+      'confirmado', u.email_confirmed_at is not null, 'creado', t.created_at) as x
+    from public.teacher_profiles t join public.profiles p on p.id = t.user_id join auth.users u on u.id = t.user_id
+      left join private.nombres_por_revisar n on n.teacher = t.user_id
+  ) q), '[]'::jsonb);
+end $$;
+revoke all on function public.admin_profes() from public, anon;
+grant execute on function public.admin_profes() to authenticated;
+-- «Verificar el nombre» (admin.html): devuelve el verificado sin tocar si la ficha está publicada o en pausa
+create or replace function public.admin_nombre(teacher uuid) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.es_admin() then raise exception 'Solo administradores'; end if;
+  update public.teacher_profiles t set verified = true where t.user_id = admin_nombre.teacher and exists (select 1 from private.nombres_por_revisar n where n.teacher = t.user_id);
+end $$;
+revoke all on function public.admin_nombre(uuid) from public, anon;
+grant execute on function public.admin_nombre(uuid) to authenticated;
 
 -- Un profe rechazado no puede seguir escribiendo por los chats que tuviera (los de una cuenta normal no cambian)
 drop policy if exists "msj_profe_rechazado" on public.messages;
@@ -426,7 +489,7 @@ grant execute on function private.es_profe(uuid) to authenticated;
 -- select tgrelid::regclass, tgname from pg_trigger where tgname like 'push_%' order by 1;
 
 
--- Comprobación: tienen que salir 9 filas y todas «Hecho»
+-- Comprobación: tienen que salir 10 filas y todas «Hecho»
 with dis(n) as (select tgname::text from pg_trigger where not tgisinternal), pol(n) as (select policyname::text from pg_policies)
 select que, case when bien then 'Hecho' else 'FALTA' end as estado
 from (values
@@ -438,5 +501,6 @@ from (values
   (6, '29 · Dispositivos', to_regclass('public.dispositivos') is not null),
   (7, '29 · Clave de los avisos', exists (select 1 from vault.secrets where name = 'push_clave')),
   (8, '29 · Disparadores (5)', (select count(*) from dis where n in ('push_clase', 'push_informe', 'push_mensaje', 'push_grupo_mensaje', 'push_grupo_sesion')) = 5),
-  (9, '29 · Recordatorios programados', exists (select 1 from cron.job where jobname = 'clasuno-push-recordatorios'))
+  (9, '29 · Recordatorios programados', exists (select 1 from cron.job where jobname = 'clasuno-push-recordatorios')),
+  (10, '28 · Cambio de nombre de un profe verificado', exists (select 1 from dis where n = 'nombre_cambiado') and to_regprocedure('public.admin_nombre(uuid)') is not null)
 ) as v(n, que, bien) order by n;

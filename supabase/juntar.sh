@@ -70,7 +70,7 @@ cat <<'SQL'
 -- =====================================================================
 --  ClasUno · Todo junto: los SQL 28 (seguridad) y 29 (avisos en el móvil)
 --  Supabase → SQL Editor → pegar ENTERO → Run. No borra ningún dato y se puede ejecutar más de una vez.
---  Al terminar sale una tabla con 9 filas: todas tienen que decir «Hecho».
+--  Al terminar sale una tabla con 10 filas: todas tienen que decir «Hecho».
 --  Si sale un error, no se guarda nada a medias: se corrige y se vuelve a ejecutar entero.
 --
 --  Lo genera supabase/juntar.sh a partir de los archivos sueltos: los cambios se hacen en ellos, no aquí.
@@ -90,7 +90,7 @@ done
 cat <<'SQL'
 
 
--- Comprobación: tienen que salir 9 filas y todas «Hecho»
+-- Comprobación: tienen que salir 10 filas y todas «Hecho»
 with dis(n) as (select tgname::text from pg_trigger where not tgisinternal), pol(n) as (select policyname::text from pg_policies)
 select que, case when bien then 'Hecho' else 'FALTA' end as estado
 from (values
@@ -102,7 +102,8 @@ from (values
   (6, '29 · Dispositivos', to_regclass('public.dispositivos') is not null),
   (7, '29 · Clave de los avisos', exists (select 1 from vault.secrets where name = 'push_clave')),
   (8, '29 · Disparadores (5)', (select count(*) from dis where n in ('push_clase', 'push_informe', 'push_mensaje', 'push_grupo_mensaje', 'push_grupo_sesion')) = 5),
-  (9, '29 · Recordatorios programados', exists (select 1 from cron.job where jobname = 'clasuno-push-recordatorios'))
+  (9, '29 · Recordatorios programados', exists (select 1 from cron.job where jobname = 'clasuno-push-recordatorios')),
+  (10, '28 · Cambio de nombre de un profe verificado', exists (select 1 from dis where n = 'nombre_cambiado') and to_regprocedure('public.admin_nombre(uuid)') is not null)
 ) as v(n, que, bien) order by n;
 SQL
 } > "$sal"

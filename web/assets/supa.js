@@ -704,6 +704,7 @@ window.SUPA = (() => {
   const adminProfes = () => rpcAdmin('admin_profes');
   const adminLista = () => rpcAdmin('admin_lista_espera');
   const adminEstado = (teacher, nuevo) => rpcAdmin('set_teacher_status', { teacher, nuevo });
+  const adminNombre = teacher => rpcAdmin('admin_nombre', { teacher }); // vuelve a poner el «verificado» (supabase/28)
   const adminCertificado = (teacher, visto) => rpcAdmin('admin_certificado', { teacher, visto });
   const adminAvisados = ids => rpcAdmin('admin_avisados', { ids });
 
@@ -721,5 +722,5 @@ window.SUPA = (() => {
     contarVisita, misEstadisticas, ponerCompleto, misAvisos, pedirAviso, quitarAviso, avisoVisto, FALTA_8, datosCuenta, correo, cambiarCorreo, cambiarClave, salirDeTodo, misDatos,
     conversaciones, abrirConversacion, mensajes, enviar, escuchar, escucharMensajes, soporte, nombreZonaBD, errorBonito,
     confirmarEnlace, confirmarCodigo, reenviarConfirmacion, preferenciaNovedades, correosPrueba, correosEstado, sincronizarListaBrevo,
-    apuntarme, cifras, medir, adminMedicion, esAdmin, adminProfes, adminLista, adminEstado, adminCertificado, adminAvisados };
+    apuntarme, cifras, medir, adminMedicion, esAdmin, adminProfes, adminLista, adminEstado, adminNombre, adminCertificado, adminAvisados };
 })();
