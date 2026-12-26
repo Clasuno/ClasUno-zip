@@ -165,6 +165,16 @@ html.vt-panel::view-transition-group(vista){animation-duration:.32s;animation-ti
 .aviso-chat b{color:var(--tinta)}
 .aviso-chat .ico-txt{flex:none;width:14px;height:14px;margin-top:2px}
 .mensajes-vacio{align-self:center;margin:auto 0;max-width:340px;text-align:center;font-size:14px;color:var(--tinta-2)}
+/* Respuestas de un toque, encima de donde se escribe */
+.rapidas{display:flex;gap:8px;padding:8px 12px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;background:var(--hoja)}
+.rapidas[hidden]{display:none}.rapidas::-webkit-scrollbar{display:none}
+.rapidas button{flex:none;min-height:40px;padding:0 15px;border:1px solid var(--linea-2);border-radius:var(--r-pil);background:var(--hoja);color:var(--butano);font-size:14.5px;font-weight:600;white-space:nowrap;cursor:pointer}
+.rapidas button:active{background:var(--butano-claro)}
+.num-tit{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;margin-left:4px;border-radius:12px;background:var(--tomate);color:#fff;font-size:14px;font-weight:700;font-style:normal;vertical-align:.12em}
+.ini-urge{margin:0 0 22px}
+.sol-choque{display:flex;gap:7px;align-items:center;margin-top:8px;font-size:14px;font-weight:600;color:var(--tomate)}.sol-choque svg{width:17px;height:17px;flex:none}
+.cal-acc{display:flex;gap:8px;flex-wrap:wrap}.motivos{display:grid;gap:6px}.alum-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.dlg-en .horario-ed{gap:6px}.dlg-en .hueco-ed{min-height:38px}
 .escribe{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--linea);background:var(--hoja)}
 .escribe input{flex:1;min-width:0;height:44px;border-radius:var(--r-pil);padding:0 16px;font-size:16px}
 .escribe-ia,.escribe-enviar{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;border:0;padding:0;transition:transform .15s,background .2s}
@@ -1395,7 +1405,7 @@ D.listo.then(async () => {
   // Familia: cambios que le propone un profe a una clase que pidió (supabase/22-cambio-de-clase-propuesto.sql). En la maqueta, uno de ejemplo.
   const horaDia = (n, h) => { const d = dia(n); d.setHours(h, 0, 0, 0); return d; };
   let PROPUESTAS = [{ id: 'demo-prop', profe: 'laura', alumno: hijo.nombre, tipo: 'Clase suelta', minutos: 60, antes: horaDia(1, 18), d: horaDia(4, 19), modalidad: 'presencial', lugar: 'En casa del alumno', nota: 'A esa hora no llego a tiempo. ¿Os viene bien este otro día a las 19:00?' }];
-  let ALUMNOS = [['Familia García · Lucas', 14], ['Familia Pérez · Nora', 4], ['Familia Ruiz · Pablo', 27], ['Familia Soto · Alba', 8]];
+
   let PAGOS = [[-5, 'Grupo de estudio · Laura', 11.6], [-4, 'Clase suelta · Daniel', 15], [-30, 'Bono 10 clases · Laura', 171], [-34, 'Primera a prueba · Daniel', 15]];
   let GASTOS = [['Grupo de estudio · Laura', 11.6], ['Clase suelta · Daniel', 15]];
   // Invitar a otras familias: cupones ganados y familias invitadas (maqueta; con cuenta, de supabase/12-invitaciones-cupones.sql)
@@ -1410,6 +1420,12 @@ D.listo.then(async () => {
 
   // ---------- Datos de verdad, si has entrado con una cuenta ----------
   let REAL = false, CLASES = [], yo = null, cargarDatos = null;
+  // Lo que ha cobrado el profe cada mes: también al marcar una clase como hecha
+  function calcularStats() {
+    const hechas = CLASES.filter(c => c.teacher_id === yo && c.estado === 'hecha');
+    STATS.ingresos = Array.from({ length: 6 }, (_, i) => { const m = new Date(hoy.getFullYear(), hoy.getMonth() - 5 + i, 1); return Math.round(hechas.filter(c => { const d = new Date(c.empieza); return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); }).reduce((a, c) => a + c.precio * (1 - c.comision / 100), 0)); });
+    STATS.mes = STATS.ingresos[5].toLocaleString('es-ES') + ' €';
+  }
   // Exámenes y notas que apunta la familia, y avisos de «tiene hueco». En la maqueta, unos de ejemplo guardados en el navegador.
   const isoDia = n => { const d = dia(n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const lsLeer = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? def : v; } catch (e) { return def; } };
@@ -1419,6 +1435,7 @@ D.listo.then(async () => {
   // Marcadores propios del calendario (entregas, deberes, otros; y exámenes para los profes). En la maqueta, en el navegador.
   let MARCADORES = lsLeer('marcadores', []);
   const CONV = {}; let yaCargado = false;
+  const EXAMENES_REAL = () => yaCargado ? EXAMENES : [];
   // Las familias que han escrito o pedido clase al profe (nombre, hijos, zona…), para el chat y las solicitudes
   const FAMILIAS = {};
   const nombreFam = id => FAMILIAS[id] ? `${FAMILIAS[id].nombre || 'Familia'}${FAMILIAS[id].inicial ? ' ' + FAMILIAS[id].inicial + '.' : ''}` : (REAL ? 'Familia' : 'Familia García');
@@ -1433,8 +1450,12 @@ D.listo.then(async () => {
     Object.assign(s, U.sesion() || {}); // la copia de la sesión puede haberse puesto al día mientras tanto
     cargarDatos = async () => {
       await SUPA.cerrarClases(); // las clases aceptadas que acabaron hace más de 6 horas pasan a «hecha»
-      CLASES = await SUPA.misClases();
-      const CONVS = await SUPA.conversaciones();
+      // Las clases y los chats son imprescindibles; lo demás se pide a la vez y, si algo falla, se queda lo que había y se avisa
+      let fallos = 0;
+      const suave = (p, antes) => p.catch(e => { console.warn(e); fallos++; return antes; }), fam = rol === 'familia';
+      const pInf = suave(SUPA.misInformes(), null), pResto = Promise.all([suave(SUPA.misExamenes(), EXAMENES_REAL()), suave(SUPA.misNotas(), yaCargado ? NOTAS : []), fam ? suave(SUPA.misAvisos(), yaCargado ? HUECOS : []) : [],
+        suave(SUPA.misMarcadores(), yaCargado ? MARCADORES : []), fam ? suave(SUPA.misCupones(), yaCargado ? CUPONES : []) : [], fam ? suave(SUPA.misInvitaciones(), yaCargado ? INVITADOS : []) : [], suave(SUPA.misPizarras(), yaCargado ? PIZARRAS : [])]);
+      const [cls, CONVS] = await Promise.all([SUPA.misClases(), SUPA.conversaciones()]); CLASES = cls;
       // Los profes en pausa no están entre los publicados, pero tus clases y chats con ellos siguen aquí
       const sinPublicar = rol === 'profe' ? [] : [...new Set([...CLASES.map(c => c.teacher_id), ...CONVS.map(c => c.teacher_id)])].filter(id => id && !D.PROFES.some(p => p.id === id));
       if (sinPublicar.length) { const nom = await SUPA.misProfes(); sinPublicar.forEach(id => D.sinFicha(id, { ...(nom.find(p => p.id === id) || {}), asig: [...new Set(CLASES.filter(c => c.teacher_id === id).map(asigDeClase))] })); }
@@ -1442,35 +1463,32 @@ D.listo.then(async () => {
         const p = persona(c.teacher_id), d = new Date(c.empieza);
         return { profe: c.teacher_id, quien: c.alumno || hijo.nombre, asig: asigDeClase(c), d, hora: hora(d), tipo: `${asigTxt(c)}${tipoClase(c)} · ${c.minutos} min${c.estado === 'pedida' ? (c.propuesta_en ? ' · el profe propone otra hora' : ' · esperando respuesta') : ''}`, lugar: c.lugar || (p.zona ? D.zona(p.zona).nombre : 'Online') };
       });
-      INFORMES = (await SUPA.misInformes()).map(i => ({ clase: i.clase_id, asig: asigDeClase(CLASES.find(c => c.id === i.clase_id)), profe: i.teacher_id, familia: i.familia_id, alumno: i.alumno, d: new Date(i.creado), tema: i.tema, bien: i.bien, cuesta: i.cuesta, luego: i.luego, nivel: [i.seguridad || 3] }));
+      const inf = await pInf;
+      if (!inf) { if (!yaCargado) INFORMES = []; } else INFORMES = inf.map(i => ({ clase: i.clase_id, asig: asigDeClase(CLASES.find(c => c.id === i.clase_id)), profe: i.teacher_id, familia: i.familia_id, alumno: i.alumno, d: new Date(i.creado), tema: i.tema, bien: i.bien, cuesta: i.cuesta, luego: i.luego, nivel: [i.seguridad || 3] }));
       // Las que se pidieron para una hora que ya pasó no se pueden aceptar: no salen
       SOLICITUDES = CLASES.filter(c => c.teacher_id === yo && c.estado === 'pedida' && new Date(c.propuesta_en ? c.propuesta_empieza : c.empieza) > hoy).map(c => { const d = new Date(c.empieza); return { id: c.id, fam: c.familia_id, familia: 'Familia', alumno: c.alumno || 'Alumno', tipoSolo: tipoClase(c), tipo: asigTxt(c) + tipoClase(c), cuando: `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })} ${hora(d)}`, zona: c.minutos + ' min', modalidad: c.modalidad, lugar: c.lugar || '', d, minutos: c.minutos,
         propuesta: c.propuesta_en ? { d: new Date(c.propuesta_empieza), modalidad: c.propuesta_modalidad || c.modalidad, lugar: c.propuesta_lugar || '', nota: c.propuesta_nota || '' } : null }; });
       PROPUESTAS = CLASES.filter(c => c.familia_id === yo && c.estado === 'pedida' && c.propuesta_en && new Date(c.propuesta_empieza) > hoy).map(c => ({ id: c.id, profe: c.teacher_id, alumno: c.alumno || hijo.nombre, tipo: asigTxt(c) + tipoClase(c), minutos: c.minutos, antes: new Date(c.empieza), d: new Date(c.propuesta_empieza), modalidad: c.propuesta_modalidad || c.modalidad, lugar: c.propuesta_lugar || '', nota: c.propuesta_nota || '' }));
-      const porAlumno = {}; CLASES.filter(c => c.teacher_id === yo && c.estado === 'hecha').forEach(c => { const k = c.alumno || 'Alumno'; porAlumno[k] = (porAlumno[k] || 0) + 1; });
-      ALUMNOS = Object.entries(porAlumno).map(([n, c]) => ['Familia · ' + n, c]);
+
       const vivas = CLASES.filter(c => c.familia_id === yo && ['aceptada', 'hecha'].includes(c.estado)); // las que el profe aún no ha aceptado no se cobran
       const dia0 = d => { d = new Date(d); d.setHours(12, 0, 0, 0); return d; }; // por días del calendario, no por horas
       const aPagar = c => Math.max(0, +c.precio - (+c.descuento || 0)); // lo que paga la familia: el precio menos el cupón, si lo usó
       PAGOS = vivas.map(c => [Math.round((dia0(c.empieza) - dia0(hoy)) / 864e5), `${tipoClase(c)} · ${persona(c.teacher_id).nombre}`, aPagar(c)]);
       GASTOS = vivas.filter(c => { const d = new Date(c.empieza); return d.getMonth() === hoy.getMonth() && d.getFullYear() === hoy.getFullYear(); }).map(c => [`${tipoClase(c)} · ${persona(c.teacher_id).nombre.split(' ')[0]}`, aPagar(c)]);
-      const hechas = CLASES.filter(c => c.teacher_id === yo && c.estado === 'hecha');
-      STATS.ingresos = Array.from({ length: 6 }, (_, i) => { const m = new Date(hoy.getFullYear(), hoy.getMonth() - 5 + i, 1); return Math.round(hechas.filter(c => { const d = new Date(c.empieza); return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); }).reduce((a, c) => a + c.precio * (1 - c.comision / 100), 0)); });
-      STATS.mes = STATS.ingresos[5].toLocaleString('es-ES') + ' €';
+      calcularStats();
       const yoProfe = D.profe(yo); STATS.nota = yoProfe && yoProfe.nota ? '★ ' + U.coma(yoProfe.nota) : 'Nuevo';
       STATS.proximoPago = 'cuando esté activada la pasarela de pago';
-      [EXAMENES, NOTAS, HUECOS] = await Promise.all([SUPA.misExamenes(), SUPA.misNotas(), rol === 'familia' ? SUPA.misAvisos() : []]);
-      MARCADORES = await SUPA.misMarcadores();
-      [CUPONES, INVITADOS] = rol === 'familia' ? await Promise.all([SUPA.misCupones(), SUPA.misInvitaciones()]) : [[], []];
-      PIZARRAS = await SUPA.misPizarras();
+      [EXAMENES, NOTAS, HUECOS, MARCADORES, CUPONES, INVITADOS, PIZARRAS] = await pResto;
       const antes = CHATS, chats = {};
       await Promise.all(CONVS.map(async c => {
         const otro = c.student_id === yo ? c.teacher_id : c.student_id;
         CONV[otro] = c.id;
-        chats[otro] = (await SUPA.mensajes(c.id)).map(m => [m.sender_id === yo ? 'yo' : 'ella', m.body, m.created_at]);
+        const ms = await suave(SUPA.mensajes(c.id), null);
+        chats[otro] = !ms ? (yaCargado && antes[otro]) || [] : ms.map(m => [m.sender_id === yo ? 'yo' : 'ella', m.body, m.created_at]);
       }));
       if (yaCargado) Object.keys(antes).forEach(k => { if (!chats[k] && !antes[k].length) chats[k] = []; }); // un chat recién abierto, aún sin mensajes
       CHATS = chats; yaCargado = true;
+      if (fallos) U.tostada('No se ha podido cargar todo. Revisa la conexión y vuelve a abrir el panel.');
       // Profe: quién es cada familia (para las solicitudes, el chat y su perfil)
       if (rol === 'profe') {
         const ids = [...new Set([...CLASES.filter(c => c.teacher_id === yo).map(c => c.familia_id), ...Object.keys(CONV)])];
@@ -1619,8 +1637,8 @@ D.listo.then(async () => {
   }
   // Clases sueltas, a prueba y de bono
   const montarSueltas = () => (REAL
-    ? CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado)).map(c => { const d = new Date(c.empieza); return { id: c.id, d, hora: hora(d), profe: c.teacher_id, asig: asigDeClase(c), tipoTxt: `${asigTxt(c)}${tipoClase(c)} · ${c.minutos} min`, minutos: c.minutos, estado: c.estado === 'pedida' ? (c.propuesta_en && new Date(c.propuesta_empieza) > hoy ? 'propuestaFam' : d < hoy ? 'sinRespuesta' : 'pedida') : 'clase', lugar: c.modalidad === 'online' ? 'Online' : undefined, llegada: c.llegada, hecha: c.estado === 'hecha' }; })
-    : PROXIMAS.map(c => ({ id: c.id, d: conHora(c.d, c.hora), hora: c.hora, profe: c.profe, asig: c.asig, tipoTxt: c.tipo, estado: 'clase', lugar: c.lugar })))
+    ? CLASES.filter(c => c.familia_id === yo && !['cancelada', 'rechazada'].includes(c.estado)).map(c => { const d = new Date(c.empieza); return { id: c.id, d, hora: hora(d), profe: c.teacher_id, alumno: c.alumno || '', sitio: c.lugar || '', asig: asigDeClase(c), tipoTxt: `${asigTxt(c)}${tipoClase(c)} · ${c.minutos} min`, minutos: c.minutos, estado: c.estado === 'pedida' ? (c.propuesta_en && new Date(c.propuesta_empieza) > hoy ? 'propuestaFam' : d < hoy ? 'sinRespuesta' : 'pedida') : 'clase', lugar: c.modalidad === 'online' ? 'Online' : undefined, llegada: c.llegada, hecha: c.estado === 'hecha' }; })
+    : PROXIMAS.map(c => ({ id: c.id, d: conHora(c.d, c.hora), hora: c.hora, profe: c.profe, alumno: c.quien || '', asig: c.asig, tipoTxt: c.tipo, estado: 'clase', lugar: c.lugar })))
     .filter(c => D.profe(c.profe))
     .map(c => { const p = D.profe(c.profe), asig = c.asig && D.asig(c.asig) ? c.asig : p.asig[0], an = D.asig(asig).nombre + ' · ';
       // La asignatura ya va en el título: en el detalle, sin repetirla
@@ -1639,7 +1657,7 @@ D.listo.then(async () => {
         llegada: c.llegada, terminada: c.terminada, cerradaSola: c.cerrada_sola };
     });
     // Maqueta
-    return [[1, '18:00', 'Lucas · Grupo de estudio 4º ESO', 'En persona', 'clase'], [2, '17:00', 'Iker · Primera a prueba', 'En persona', 'sinAceptar'], [4, '19:00', 'Nora · Bono de 10', 'Online', 'clase'],
+    return [[1, '18:00', 'Lucas · Grupo de estudio 4º ESO', 'En persona', 'clase'], [2, '17:00', 'Iker · Primera a prueba', 'En persona', 'sinAceptar'], [4, '17:00', 'Nora · Bono de 10', 'Online', 'clase'],
       [8, '18:00', 'Lucas · Grupo de estudio 4º ESO', 'En persona', 'clase'], [-2, '18:00', 'Pablo · Clase suelta', 'En persona', 'hecha']].map(([n, h, t, l, e], i) => {
       const d = conHora(dia(n), h), [alumno, tipoNombre] = t.split(' · ');
       return Object.assign({ id: 'demo-' + i, d, f: isoD(d), hora: h, tipo: 'clase', vistaProfe: true, fam: null, titulo: t, tipoTxt: '60 min', alumno, tipoNombre, minutos: 60, precio: 18, lugar: l, estado: e }, DEMO_CL['demo-' + i]);
@@ -1695,8 +1713,11 @@ D.listo.then(async () => {
       const ahoraIso = new Date().toISOString();
       DEMO_CL[id] = Object.assign(DEMO_CL[id] || {}, que === 'llegue' ? { llegada: ahoraIso } : que === 'terminar' ? { estado: 'hecha', terminada: ahoraIso } : { estado: 'cancelada' });
     }
-    U.tostada(que === 'llegue' ? 'Anotado: has llegado. La familia lo ve en su panel.' : que === 'terminar' ? 'Clase hecha. Ahora toca el informe: cuéntalo en voz alta y lo escribimos.' : 'Clase marcada como no hecha');
+    U.tostada(que === 'llegue' ? 'Anotado: has llegado. La familia lo ve en su panel.' : que === 'terminar' ? 'Clase hecha. Cuéntale a la familia cómo ha ido' : 'Clase marcada como no hecha');
+    if (REAL) calcularStats();
     menu();
+    // Recién terminada, directo a contarlo: es el momento en que se acuerda
+    if (que === 'terminar' && !tieneInforme(id)) { infSel = id; return ir('informe', false, true); }
     if (actual === 'inicio') repintarInicio(); else ir(actual, true);
   }
 
@@ -1736,14 +1757,14 @@ D.listo.then(async () => {
     const datos = [
       hijo && hijo.curso ? ['Curso', U.esc(hijo.curso)] : null,
       fam ? ['Familia', U.esc(nombreFam(e.fam))] : null,
-      ['Dónde', e.lugar === 'Online' ? 'Online, por videollamada' : e.lugar ? 'En persona' + (fam && fam.zona && D.zona(fam.zona) ? `, por ${D.zona(fam.zona).nombre}` : '') : 'Por concretar'],
+      ['Dónde', /^Online/.test(e.lugar) ? 'Online, por videollamada' : e.estado === 'clase' && e.lugar && e.lugar !== 'En persona' ? sitioTxt(e.lugar) : e.lugar ? 'En persona' + (fam && fam.zona && D.zona(fam.zona) ? `, por ${D.zona(fam.zona).nombre}` : '') : 'Por concretar'],
       e.precio ? ['Precio', eurTxt(e.precio)] : null,
       inf ? ['Último informe', `${U.esc(inf.tema)}: le cuesta ${U.esc(inf.cuesta.replace(/\.$/, '').toLowerCase())}`] : null,
       ...datosExamenesFam(e.fam, e.alumno),
       e.llegada ? ['Llegada', `A las ${hora(new Date(e.llegada))}`] : null
     ].filter(Boolean);
     const b = (txt, attrs, pri) => `<button type="button" class="boton ${pri ? '' : 'sec'} peq" ${attrs}>${txt}</button>`;
-    const ahora = Date.now(), empezada = e.d.getTime() <= ahora, pronto = e.d.getTime() - 30 * 60e3 <= ahora, enPersona = e.lugar !== 'Online';
+    const ahora = Date.now(), empezada = e.d.getTime() <= ahora, pronto = e.d.getTime() - 30 * 60e3 <= ahora, enPersona = !/^Online/.test(e.lugar);
     const sinInforme = !tieneInforme(e.id), escribir = e.fam ? b('Escribir a la familia', `data-escribir-fam="${e.fam}"`) : '';
     let aviso = '', acciones;
     if (e.estado === 'sinAceptar') acciones = b('Aceptar', `data-clase-acepta="${e.id}"`, true) + b('Rechazar', `data-clase-rechaza="${e.id}"`);
@@ -1761,6 +1782,7 @@ D.listo.then(async () => {
       acciones = b('He llegado', `data-clase-llegue="${e.id}"`, true) + b('Preparar la clase', `data-ini-preparar="${e.id}"`) + escribir;
     } else acciones = b('Preparar la clase', `data-ini-preparar="${e.id}"`, true) + (e.fam ? escribir : b('Escribir', 'data-ir="mensajes"'));
     if (!pasada) acciones = botonSala(e) + acciones;
+    if (e.estado === 'clase' && !empezada) acciones += b('Añadir a mi móvil', `data-al-calendario="${e.id}"`) + `<button type="button" class="ag-accion" data-cancela-profe="${e.id}">Cancelar la clase</button>`;
     return `<dl class="ag-datos">${datos.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>${aviso}
       <p class="ag-botones">${acciones}${e.fam ? `<button type="button" class="ag-accion" data-perfil-fam="${e.fam}">Ver perfil del alumno</button>` : ''}</p>`;
   }
@@ -1803,8 +1825,11 @@ D.listo.then(async () => {
     const vacio = esHoy ? 'Hoy no tienes nada en la agenda.' : iniDia < hoyF ? 'Ese día no tuviste clases.' : 'Ese día no tienes clases.';
 
     // Por responder: se acepta o se rechaza aquí mismo
-    const pend = SOLICITUDES.map((r, i) => [r, i]).filter(([r]) => !r.propuesta).slice(0, 4).map(([r, i]) => `<li><span><b>${U.esc(r.alumno.split(' · ')[0])}</b> ${U.esc(r.tipo.toLowerCase())}<small>${U.esc(r.cuando)}${r.modalidad ? (r.modalidad === 'online' ? ' · online' : ' · en persona') : ''}</small></span>
-      <span class="sol-botones"><button type="button" class="sol-si" data-sol-acepta="${i}" aria-label="Aceptar">Aceptar</button><button type="button" class="sol-no" data-sol-rechaza="${i}" aria-label="Rechazar">✕</button></span></li>`).join('');
+    const pend = SOLICITUDES.filter(r => !r.propuesta).slice(0, 4).map(r => `<li><span><b>${U.esc(r.alumno.split(' · ')[0])}</b> ${U.esc(r.tipo.toLowerCase())}<small>${U.esc(r.cuando)}${r.modalidad ? (r.modalidad === 'online' ? ' · online' : ' · en persona') : ''}</small>${avisoChoque(r)}</span>
+      <span class="sol-botones"><button type="button" class="sol-si" data-sol-acepta="${U.esc(claveSol(r))}" aria-label="Aceptar a ${U.esc(r.alumno.split(' · ')[0])}">Aceptar</button><button type="button" class="sol-no" data-sol-rechaza="${U.esc(claveSol(r))}" aria-label="Rechazar a ${U.esc(r.alumno.split(' · ')[0])}">✕</button></span></li>`).join('');
+    // En el móvil, si hay algo por responder, sale lo primero (encima de la semana)
+    const secResponder = `<div class="ini-tit"><h2>Por responder${porResponder() ? ` <i class="num-tit">${porResponder()}</i>` : ''}</h2>${porResponder() ? `<button type="button" class="ag-accion" data-ir="solicitudes">Ver ${porResponder() > 1 ? 'todas' : 'más'}</button>` : ''}</div>
+            ${porResponder() ? `<ul class="ini-lista sol">${pend}</ul>` : '<p class="ini-vacio">Todo respondido. Las solicitudes nuevas salen aquí.</p>'}`;
     const infPend = informesPendientes();
     const estadoPerfil = MI_PERFIL ? ({ approved: 'publicada', pending: 'pendiente de revisión', paused: 'en pausa', rejected: 'sin aprobar' })[MI_PERFIL.estado] || MI_PERFIL.estado : null;
     // Clases de esta semana (de lunes a domingo): se cuentan igual que los puntos de la tira de días
@@ -1816,6 +1841,7 @@ D.listo.then(async () => {
 
     return `<div class="ini-profe">${cabApp()}
       <header class="ini-cab"><p>${may(fmt(ahora, { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>${saludo}, ${nombre}</h1>${sigHoy ? '' : `<p class="ini-frase" id="iniFrase">${fraseDelDia(ahora)}</p>`}</header>
+      ${porResponder() && matchMedia('(max-width:760px)').matches ? `<section class="ini-urge">${secResponder}</section>` : ''}
       <div class="semana-ini">
         <button type="button" class="sem-flecha" data-ini-sem="-1" aria-label="Semana anterior">‹</button>
         <div class="sem-dias">${chips}</div>
@@ -1828,14 +1854,13 @@ D.listo.then(async () => {
           ${delDia.length ? `<ol class="agenda">${filas}</ol>` : sigHoy ? `<button type="button" class="ini-sig" data-ini-dia="${sigHoy.f}"><span class="fecha grande"><span>${fmt(sigHoy.d, { weekday: 'short' })}</span><b>${sigHoy.d.getDate()}</b><small>${fmt(sigHoy.d, { month: 'short' })}</small></span><span class="is-txt"><small>Hoy libre. La siguiente, ${cuantoFalta(sigHoy.d)}</small><b>${U.esc(cuandoEv(sigHoy))} · ${U.esc(sigHoy.alumno || 'Tu alumno')}</b><small>${U.esc([sigHoy.tipoNombre, sigHoy.lugar].filter(Boolean).join(' · '))}</small></span><i class="ag-flecha" aria-hidden="true"></i></button>` : `<p class="ini-vacio">${vacio}</p>`}
         </section>
         <div class="ini-tareas">
-          <section><div class="ini-tit"><h2>Por responder</h2>${porResponder() > 4 ? `<button type="button" class="ag-accion" data-ir="solicitudes">Ver todas</button>` : ''}</div>
-            ${porResponder() ? `<ul class="ini-lista sol">${pend}</ul>` : '<p class="ini-vacio">Todo respondido. Las solicitudes nuevas salen aquí.</p>'}</section>
+          ${porResponder() && matchMedia('(max-width:760px)').matches ? '' : `<section>${secResponder}</section>`}
           ${infPend.length ? `<section><div class="ini-tit"><h2>Informes por escribir</h2></div>
             <ul class="ini-lista inf-pend">${infPend.slice(0, 4).map(e => `<li><span><b>¿Qué tal con ${U.esc(e.alumno)}?</b><small>${cuandoRel(e.d)} · ${U.esc(e.tipoNombre || 'Clase')}</small></span>
               <button type="button" class="boton peq" data-informe-de="${e.id}">${U.icono('micro')} Contarlo</button></li>`).join('')}</ul>
             <p class="ini-vacio" style="margin-top:8px">Cuéntalo en voz alta, 20 segundos.</p></section>` : ''}
           <section><div class="ini-tit"><h2>Este mes</h2><button type="button" class="ag-accion" data-ir="ingresos">Ingresos</button></div>
-            <dl class="ini-datos"><div><dt>Te llegan</dt><dd>${STATS.mes}</dd></div><div><dt>Clases esta semana</dt><dd>${numero(clasesSemana)}</dd></div><div><dt>Alumnos</dt><dd>${numero(ALUMNOS.length)}</dd></div><div><dt>Valoración</dt><dd>${STATS.nota === 'Nuevo' ? 'sin reseñas' : STATS.nota}</dd></div></dl></section>
+            <dl class="ini-datos"><div><dt>Te llegan</dt><dd>${STATS.mes}</dd></div><div><dt>Clases esta semana</dt><dd>${numero(clasesSemana)}</dd></div><div><dt>Alumnos</dt><dd>${numero(misAlumnos().length)}</dd></div><div><dt>Valoración</dt><dd>${STATS.nota === 'Nuevo' ? 'sin reseñas' : STATS.nota}</dd></div></dl></section>
           ${estadoPerfil ? `<p class="ini-perfil">Tu ficha está <b>${estadoPerfil}</b>. <button type="button" class="ag-accion" data-ir="perfil">Editarla</button></p>` : ''}
         </div>
         </div>
@@ -1850,7 +1875,7 @@ D.listo.then(async () => {
     const items = [
       [!!m.avatar, 'Foto en la que se te vea la cara', 'perfil'],
       [(m.bio || '').length >= 120, '«Sobre ti» de al menos 120 caracteres', 'perfil'],
-      [m.libre.length >= 4, `Al menos 4 huecos en tu horario${m.libre.length ? ` (tienes ${m.libre.length})` : ''}`, 'perfil'],
+      [m.libre.length >= 4, `Al menos 4 huecos en tu horario${m.libre.length ? ` (tienes ${m.libre.length})` : ''}`, 'huecos'],
       [publicado || !!m.verificado, publicado ? 'Videollamada hecha' : 'Videollamada de 15 minutos: te escribimos para fijarla', null],
       [!!m.certificado, m.certificado ? 'Certificado y título revisados' : 'Certificado de delitos sexuales y título: mándalos a gestion@clasuno.com', 'correo'],
       [publicado, publicado ? 'Ficha publicada' : 'Ficha publicada (después de la videollamada)', null]
@@ -1865,7 +1890,7 @@ D.listo.then(async () => {
     return `<section class="lz-lista" aria-label="Tu lista">
       <div class="ini-tit"><h2>${antes ? `Lista para el ${U.esc(LANZA.fechaCorta)}` : 'Tu ficha al 100 %'}</h2>${antes ? '<span class="sello-fundador">★ Fundador</span>' : ''}</div>
       <div class="lz-progreso" role="progressbar" aria-valuemin="0" aria-valuemax="${items.length}" aria-valuenow="${hechos}"><i style="width:${Math.round(hechos / items.length * 100)}%"></i></div>
-      <ul>${items.map(([ok, txt, accion]) => `<li class="${ok ? 'si' : ''}"><span>${txt}${!ok && accion === 'perfil' ? ' · <button type="button" class="ag-accion" data-ir="perfil">Completar</button>' : ''}${!ok && accion === 'invitar' ? ' · <button type="button" class="ag-accion" data-compartir-lz="profe">Invitar</button>' : ''}${!ok && accion === 'correo' ? `  · <a class="ag-accion" href="${U.esc(U.correoVerificacion({ nombre: [m.nombrePila, m.apellidos].filter(Boolean).join(' '), email: REAL && SUPA.correo ? SUPA.correo() : '' }))}">Enviar</a>` : ''}</span></li>`).join('')}</ul>
+      <ul>${items.map(([ok, txt, accion]) => `<li class="${ok ? 'si' : ''}"><span>${txt}${!ok && accion === 'perfil' ? ' · <button type="button" class="ag-accion" data-ir="perfil">Completar</button>' : ''}${!ok && accion === 'huecos' ? ' · <button type="button" class="ag-accion" data-mis-huecos>Marcarlos</button>' : ''}${!ok && accion === 'invitar' ? ' · <button type="button" class="ag-accion" data-compartir-lz="profe">Invitar</button>' : ''}${!ok && accion === 'correo' ? `  · <a class="ag-accion" href="${U.esc(U.correoVerificacion({ nombre: [m.nombrePila, m.apellidos].filter(Boolean).join(' '), email: REAL && SUPA.correo ? SUPA.correo() : '' }))}">Enviar</a>` : ''}</span></li>`).join('')}</ul>
       ${antes ? `<p class="suave" style="font-size:13px;margin-top:12px">Publicado el ${U.esc(LANZA.fecha)}, eres profe fundador. <a href="lanzamiento.html#profes">Más</a></p>` : ''}
     </section>`;
   }
@@ -1890,9 +1915,20 @@ D.listo.then(async () => {
   }, 60e3);
   // Recibe la posición en la lista o la propia solicitud. Una solicitud que ya se está guardando no se responde dos veces
   // (doble toque), y al terminar se quita buscándola, no por su posición, por si la lista ha cambiado mientras tanto
-  const solEnCurso = new Set();
-  async function responderSolicitudIni(i, ok) {
-    const r = typeof i === 'object' ? i : SOLICITUDES[i]; if (!r || solEnCurso.has(r)) return;
+  // Cada botón lleva la clave de su solicitud, no su posición: la lista se pone al día sola y las posiciones cambian
+  const solEnCurso = new Set(), claveSol = r => String(r.id || r.fam);
+  function buscaSol(k) {
+    const r = SOLICITUDES.find(x => claveSol(x) === String(k)); if (r) return r;
+    U.tostada('Esa solicitud ha cambiado'); if (actual === 'solicitudes') ir('solicitudes', true); else repintarInicio();
+    return null;
+  }
+  // ¿Se pisa con otra clase que ya tiene? Devuelve esa clase
+  const choque = (d, min, id) => clasesDelProfe().find(e => e.estado === 'clase' && String(e.id) !== String(id) && e.d.getTime() < +d + min * 60e3 && finEv(e) > +d);
+  const choqueSol = r => r.d ? choque(r.d, r.minutos || parseInt(r.zona) || 60, r.id) : null;
+  const avisoChoque = r => { const e = r.propuesta ? null : choqueSol(r); return e ? `<p class="sol-choque">${U.icono('reloj')}<span>Ya tienes a ${U.esc(e.alumno)} a las ${hora(e.d)}</span></p>` : ''; };
+  async function responderSolicitudIni(r, ok) {
+    if (!r || solEnCurso.has(r)) return;
+    const pisa = ok && choqueSol(r); if (pisa && !confirm(`Ya tienes clase con ${pisa.alumno} a las ${hora(pisa.d)}. ¿Aceptar esta también?`)) return;
     solEnCurso.add(r);
     try {
       if (REAL && r.id) {
@@ -1906,7 +1942,7 @@ D.listo.then(async () => {
   }
   async function cambiarClaseIni(id, ok) {
     const i = SOLICITUDES.findIndex(r => String(r.id) === String(id));
-    if (i >= 0) return responderSolicitudIni(i, ok);
+    if (i >= 0) return responderSolicitudIni(SOLICITUDES[i], ok);
     if (REAL) { try { await SUPA.cambiarClase(id, ok ? 'aceptada' : 'rechazada'); } catch (x) { return U.tostada(x.message); } const c = CLASES.find(x => x.id === id); if (c) c.estado = ok ? 'aceptada' : 'rechazada'; }
     repintarInicio(); U.tostada(ok ? 'Clase aceptada' : 'Clase rechazada');
   }
@@ -1931,10 +1967,68 @@ D.listo.then(async () => {
   // Cada clase del calendario se puede pulsar y lleva a ella: la del profe, a su agenda con la clase abierta;
   // la de un grupo, al calendario del grupo; la de la familia se despliega aquí mismo con sus datos
   let calAbierta = null; // clase desplegada en el calendario de la familia
+  // ---------- Repetir clase: la ficha del profe se abre con lo mismo de la última vez (asignatura, duración, sitio y hora) ----------
+  // Usa el mismo apunte que «pidió clase sin tener cuenta» (reservaPendiente, en profe.html)
+  function ultimaCon(profe, id) {
+    if (REAL) return CLASES.filter(c => c.familia_id === yo && c.teacher_id === profe && (id ? String(c.id) === String(id) : !['cancelada', 'rechazada'].includes(c.estado))).sort((a, b) => new Date(b.empieza) - new Date(a.empieza))[0] || null;
+    const e = SUELTAS.filter(x => x.profe === profe && (!id || String(x.id) === String(id))).sort((a, b) => b.d - a.d)[0];
+    return e ? { empieza: e.d, minutos: e.minutos || +(/(\d+) min/.exec(e.tipoTxt) || [])[1] || 60, asignatura: (D.asig(e.asig) || {}).nombre, modalidad: e.lugar === 'Online' ? 'online' : 'presencial', lugar: '' } : null;
+  }
+  function repetirClase(profe, id) {
+    const c = ultimaCon(profe, id), p = D.profe(profe); if (!c || !p) return void (location.href = 'profe.html?id=' + encodeURIComponent(profe));
+    const huso = U.husoDe ? U.husoDe(p) : 'Europe/Madrid', d = new Date(c.empieza), en = o => new Intl.DateTimeFormat('en-US', { timeZone: huso, ...o }).format(d);
+    const letra = { Sun: 'D', Mon: 'L', Tue: 'M', Wed: 'X', Thu: 'J', Fri: 'V', Sat: 'S' }[en({ weekday: 'short' })], h = +en({ hour: 'numeric', hourCycle: 'h23' }) % 24;
+    const m = /^(En casa del alumno|Otro sitio): (.+)$/.exec(c.lugar || ''), sitio = c.modalidad === 'online' ? 'online' : m ? (m[1] === 'Otro sitio' ? 'otro' : 'casa') : /^En casa del profe/.test(c.lugar || '') ? 'profe' : 'casa';
+    try { localStorage.setItem('reservaPendiente', JSON.stringify({ id: profe, repetir: true, asig: asigDeClase(c), tipo: ['rechazada', 'pedida', 'cancelada'].includes(c.estado) && c.tipo ? c.tipo : 'suelta', dur: +c.minutos || 60, hueco: d.getMinutes() || c.estado === 'rechazada' ? '' : letra + h, modalidad: c.modalidad, sitio, sitioTxt: m ? m[2] : '', alumno: c.alumno || '', t: Date.now() })); } catch (x) {}
+    location.href = 'profe.html?id=' + encodeURIComponent(profe);
+  }
+  // Pedir cambio de hora: el chat, con el mensaje ya escrito (se puede tocar antes de mandarlo)
+  const borradores = {};
+  function pedirOtraHora(id) {
+    const e = SUELTAS.find(x => String(x.id) === String(id)); if (!e) return;
+    if (!borradores[e.profe]) borradores[e.profe] = `Hola, ${D.profe(e.profe).nombre.split(' ')[0]}. ¿Podríamos cambiar la clase del ${cuandoProp(e.d)}? Me vendría bien `;
+    chatPedido = e.profe; ir('mensajes', false, true);
+    setTimeout(() => { const i = document.querySelector('#fMsj input'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); i.scrollLeft = i.scrollWidth; } }, 80);
+  }
+  // La clase, en el calendario del teléfono (con aviso una hora antes)
+  function claseAlCalendario(e, conQuien) {
+    const z = d => new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), t = x => String(x).replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
+    const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ClasUno//Clases//ES', 'BEGIN:VEVENT', `UID:clase-${e.id}@clasuno`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(e.d)}`, `DTEND:${z(finEv(e))}`, `SUMMARY:${t(conQuien)}`,
+      e.lugar ? `LOCATION:${t(e.lugar === 'Online' ? 'Online, en ClasUno' : e.lugar)}` : '', 'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', `DESCRIPTION:${t(conQuien)}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+    U.descargar(new Blob([txt], { type: 'text/calendar;charset=utf-8' }), 'clase-clasuno.ics');
+  }
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-repetir],[data-otra-hora],[data-al-calendario],[data-problema],[data-rech-vista],[data-chat-acepta]'); if (!b) return;
+    if (b.dataset.problema) return formProblema(b.dataset.problema);
+    if (b.dataset.rechVista) { ponerLS('rechVistas', [...leerLS('rechVistas', []).slice(-40), b.dataset.rechVista]); return ir('inicio', true); }
+    if (b.dataset.chatAcepta) { b.disabled = true; const h = document.querySelector('.hilo'); return cambiarClaseIni(b.dataset.chatAcepta, true).finally(() => { if (h && h.dataset.abierto) refrescarHilo(h.dataset.abierto); }); }
+    if (b.dataset.repetir) return repetirClase(b.dataset.repetir, b.dataset.clase);
+    if (b.dataset.otraHora) return pedirOtraHora(b.dataset.otraHora);
+    const e = (rol === 'profe' ? clasesDelProfe() : SUELTAS).find(x => String(x.id) === b.dataset.alCalendario); if (e) claseAlCalendario(e, e.titulo);
+  });
+  const yaTuvo = id => !!ultimaCon(id);
+  // La dirección, si el sitio la lleva («En casa del alumno: …», «Otro sitio: …»): con «Cómo llegar» en el mapa del teléfono
+  const sitioTxt = l => { const m = /^(?:En casa del alumno|Otro sitio): (.+)$/.exec(l || ''); return `${U.esc(l)}${m ? ` · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m[1])}" target="_blank" rel="noopener noreferrer">Cómo llegar</a>` : ''}`; };
+  // Familia: de qué hijo es la clase, si hay varios
+  const deQuien = e => rol !== 'profe' && e.alumno && variosHijos() ? ' · ' + e.alumno : '';
+  // Después de la clase: algo ha ido mal (no vino, no encajó…). Llega al equipo con la clase ya puesta
+  function formProblema(id) {
+    const e = SUELTAS.find(x => String(x.id) === String(id)); if (!e) return;
+    const nom = D.profe(e.profe).nombre.split(' ')[0], motivos = [`${nom} no vino o llegó muy tarde`, 'No ha encajado con el alumno', 'Un problema con la videollamada', 'Otra cosa'];
+    const d = abrirDialogo(`<h2>¿Qué ha pasado?</h2><p class="suave" style="margin-top:6px">Clase con ${U.esc(nom)} del ${U.esc(cuandoProp(e.d))}. Lo lee el equipo de ClasUno, no el profe.</p>
+      <form class="form-en" id="fProblema"><div class="motivos" role="radiogroup" aria-label="Motivo">${motivos.map((m, i) => `<label class="casilla-ed"><input type="radio" name="motivo" value="${U.esc(m)}" ${i ? '' : 'checked'}> ${U.esc(m)}</label>`).join('')}</div>
+        <label class="campo"><span>Cuéntanos algo más <small class="suave">(opcional)</small></span><textarea class="entrada" name="txt" rows="3" maxlength="800"></textarea></label>
+        <p class="dlg-botones"><button class="boton">Enviar</button></p></form>`);
+    const f = d.querySelector('#fProblema');
+    f.onsubmit = async ev => { ev.preventDefault();
+      const ok = await conEspera(f.querySelector('.boton'), async () => { if (REAL) await SUPA.soporte(SUPA.correo(), `Problema con una clase\nClase: ${e.id}\nProfe: ${D.profe(e.profe).nombre}\nCuándo: ${cuandoProp(e.d)}\nMotivo: ${f.motivo.value}\n${f.txt.value.trim()}`); });
+      if (ok) { d.close(); U.tostada(REAL ? 'Recibido. Te escribimos a tu correo.' : 'En la maqueta no se envía'); } };
+  }
   const claveEv = e => e.tipo === 'grupo' ? `g:${e.grupo.id}:${e.f}` : String(e.id);
   function detalleClaseFam(e) {
     const p = D.profe(e.profe), nom = p ? p.nombre.split(' ')[0] : 'tu profe';
-    const inf = INFORMES.filter(i => i.profe === e.profe && (!i.asig || !e.asig || i.asig === e.asig)).sort((a, b) => b.d - a.d)[0];
+    const inf = INFORMES.filter(i => i.profe === e.profe && (!i.asig || !e.asig || i.asig === e.asig) && (!i.alumno || !e.alumno || i.alumno === e.alumno)).sort((a, b) => b.d - a.d)[0];
+    const acabo = finEv(e) < Date.now() && ['clase'].includes(e.estado) && finEv(e) > Date.now() - 14 * 864e5;
     // Se puede cancelar mientras no haya empezado (la base de datos avisa al profe)
     const sePuedeCancelar = ['pedida', 'propuestaFam', 'clase'].includes(e.estado) && !e.hecha && !e.llegada && e.id && e.d > new Date();
     const estado = e.estado === 'sinRespuesta' ? 'El profe no contestó a tiempo. No se te ha cobrado nada: puedes pedir otra hora.' : e.estado === 'pedida' ? 'Esperando respuesta del profe. No se cobra hasta que acepta.'
@@ -1944,26 +2038,45 @@ D.listo.then(async () => {
       p ? ['Profe', p.sinFicha ? U.esc(p.nombre) : `<a href="profe.html?id=${encodeURIComponent(e.profe)}">${U.esc(p.nombre)}</a>`] : null,
       ['Cuándo', `${may(fmt(e.d, { weekday: 'long', day: 'numeric', month: 'long' }))} · ${U.esc(cuandoEv(e))}`],
       e.tipoTxt ? ['Clase', U.esc(e.tipoTxt)] : null,
-      ['Dónde', e.lugar === 'Online' ? 'Online, por videollamada (la sala se abre 15 min antes)' : `En persona${e.lugar ? ', por ' + U.esc(e.lugar) : ''}. El sitio exacto, por mensaje.`],
+      e.alumno && variosHijos() ? ['Para', U.esc(e.alumno)] : null,
+      ['Dónde', e.lugar === 'Online' ? 'Online, por videollamada (la sala se abre 15 min antes)' : e.sitio ? sitioTxt(e.sitio) : `En persona${e.lugar ? ', por ' + U.esc(e.lugar) : ''}. El sitio exacto, por mensaje.`],
       estado ? ['Estado', estado] : null,
       inf ? ['Último informe', `${U.esc(inf.tema)}: le cuesta ${U.esc(String(inf.cuesta || '').replace(/\.$/, '').toLowerCase())}`] : null
     ].filter(Boolean);
     return `<dl class="ag-datos">${datos.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <p class="ag-botones">${botonSala(e)}<button type="button" class="boton peq" data-chat="${e.profe}">Escribir a ${U.esc(nom)}</button>${INFORMES.some(i => i.profe === e.profe) ? '<button type="button" class="boton sec peq" data-ir="informes">Ver informes</button>' : ''}${sePuedeCancelar ? `<button type="button" class="boton sec peq" data-cancela-clase="${U.esc(e.id)}">Cancelar la clase</button>` : ''}</p>`;
+      <p class="ag-botones">${botonSala(e)}<button type="button" class="boton peq" data-chat="${e.profe}">Escribir a ${U.esc(nom)}</button>${sePuedeCancelar && e.estado === 'clase' ? `<button type="button" class="boton sec peq" data-otra-hora="${U.esc(e.id)}">Cambiar la hora</button><button type="button" class="boton sec peq" data-al-calendario="${U.esc(e.id)}">Añadir a mi móvil</button>` : ''}${p && !p.sinFicha && (e.hecha || e.estado === 'sinRespuesta' || e.d < new Date()) ? `<button type="button" class="boton sec peq" data-repetir="${e.profe}" data-clase="${U.esc(e.id)}">${e.estado === 'sinRespuesta' ? 'Pedir otra hora' : 'Repetir clase'}</button>` : ''}${INFORMES.some(i => i.profe === e.profe) ? '<button type="button" class="boton sec peq" data-ir="informes">Ver informes</button>' : ''}${sePuedeCancelar ? `<button type="button" class="ag-accion" data-cancela-clase="${U.esc(e.id)}">Cancelar la clase</button>` : ''}${acabo ? `<button type="button" class="ag-accion" data-problema="${U.esc(e.id)}">Tuve un problema</button>` : ''}</p>`;
   }
+  const cancelando = new Set();
   async function cancelarClaseFam(id) {
-    const e = SUELTAS.find(x => String(x.id) === String(id)); if (!e) return;
+    const e = SUELTAS.find(x => String(x.id) === String(id)); if (!e || cancelando.has(String(id))) return;
     const nom = (D.profe(e.profe) || { nombre: 'tu profe' }).nombre.split(' ')[0], tarde = e.estado === 'clase' && e.d - Date.now() < 864e5;
     if (!confirm(`¿Cancelar la clase con ${nom} del ${cuandoProp(e.d)}?${tarde ? ' Faltan menos de 24 horas: se paga la mitad, para el profe.' : ''}`)) return;
-    try { if (REAL) await SUPA.cambiarClase(id, 'cancelada'); } catch (x) { return U.tostada(x.message); }
+    cancelando.add(String(id));
+    try { if (REAL) await SUPA.cambiarClase(id, 'cancelada'); } catch (x) { return U.tostada(x.message); } finally { cancelando.delete(String(id)); }
     const c = CLASES.find(x => String(x.id) === String(id)); if (c) c.estado = 'cancelada';
     SUELTAS = SUELTAS.filter(x => x !== e); PROPUESTAS = PROPUESTAS.filter(r => String(r.id) !== String(id));
     if (REAL && CONV[e.profe]) { const txt = `He cancelado la clase del ${cuandoProp(e.d)}.`; try { await SUPA.enviar(CONV[e.profe], txt); CHATS[e.profe].push(['yo', txt, new Date().toISOString()]); } catch (x) { console.warn(x); } }
     calAbierta = null; U.tostada(`Clase cancelada. ${nom} ya lo sabe.`); ir(actual, true);
+    ponerAlDia(); // pagos y cupones, al momento
+  }
+  // Profe: cancelar una clase que ya había aceptado. La familia se entera por el chat
+  async function cancelarClaseProfe(id) {
+    const e = clasesDelProfe().find(x => String(x.id) === String(id)); if (!e || cancelando.has(String(id))) return;
+    if (!confirm(`¿Cancelar la clase con ${e.alumno} del ${cuandoProp(e.d)}? Se lo decimos a la familia por el chat y podéis buscar otra hora.`)) return;
+    cancelando.add(String(id));
+    const txt = `He tenido que cancelar la clase del ${cuandoProp(e.d)}. Lo siento. ¿Buscamos otra hora?`;
+    try {
+      if (REAL) {
+        await SUPA.cambiarClase(id, 'cancelada'); const c = CLASES.find(x => String(x.id) === String(id)); if (c) c.estado = 'cancelada';
+        try { if (!CONV[e.fam]) CONV[e.fam] = await SUPA.abrirChatFamilia(e.fam); await SUPA.enviar(CONV[e.fam], txt); (CHATS[e.fam] = CHATS[e.fam] || []).push(['yo', txt, new Date().toISOString()]); }
+        catch (x) { console.warn(x); iniAbierta = null; repintarInicio(); return U.tostada('Clase cancelada, pero el mensaje no ha salido: escribe tú a la familia'); }
+      } else DEMO_CL[id] = Object.assign(DEMO_CL[id] || {}, { estado: 'cancelada' });
+    } catch (x) { return U.tostada(x.message); } finally { cancelando.delete(String(id)); }
+    iniAbierta = null; menu(); U.tostada('Clase cancelada. La familia ya lo sabe.'); if (actual === 'inicio') repintarInicio(); else ir(actual, true);
   }
   // En la lista solo la primera clase lleva botones; las demás se pulsan y los enseñan (o llevan a la clase)
   const filaEvento = (e, i = 0) => {
-    const k = claveEv(e), info = `<b>${U.esc(e.titulo)}</b><p class="suave" style="font-size:14px">${U.esc(cuandoEv(e))} · ${e.tipo === 'grupo' ? 'Grupo de estudio' : U.esc(e.tipoTxt)}${e.lugar ? ' · ' + U.esc(e.lugar) : ''}${ESTADO_EV[e.estado] ? ` <span class="estado-ev ${e.estado}">${ESTADO_EV[e.estado]}</span>` : ''}</p>`;
+    const k = claveEv(e), info = `<b>${U.esc(e.titulo + deQuien(e))}</b><p class="suave" style="font-size:14px">${U.esc(cuandoEv(e))} · ${e.tipo === 'grupo' ? 'Grupo de estudio' : U.esc(e.tipoTxt)}${e.lugar ? ' · ' + U.esc(e.lugar) : ''}${ESTADO_EV[e.estado] ? ` <span class="estado-ev ${e.estado}">${ESTADO_EV[e.estado]}</span>` : ''}</p>`;
     const flecha = '<i class="ag-flecha" aria-hidden="true"></i>';
     const desplegable = !e.vistaProfe && e.tipo !== 'grupo' && e.estado !== 'cancelada', abierta = desplegable && calAbierta === k;
     const abrir = e.estado === 'cancelada' ? `<div class="fila-ev-abrir">${info}</div>`
@@ -2192,7 +2305,7 @@ D.listo.then(async () => {
         <div id="corrPanel" aria-label="Corrector de deberes"></div>`,
       asistente: () => `<h1>Seguimiento</h1><p class="suave" style="margin:-10px 0 20px">Responde con lo que han escrito sus profes.</p>
         <div class="hoja asis"><div class="asis-msjs" id="asisMsjs"></div>
-          <div class="sugerencias" id="asisSug">${[`¿Cómo va ${hijo.nombre}?`, '¿Qué le cuesta más?', '¿Cuándo es la próxima clase?', '¿Cuánto llevamos gastado este mes?', (() => { const x = EXAMENES.filter(y => y.fecha >= isoD(new Date())).sort((a, b) => a.fecha < b.fecha ? -1 : 1)[0];
+          <div class="sugerencias" id="asisSug">${[...(variosHijos() ? hijosLista().slice(0, 3) : [hijo]).map(h => `¿Cómo va ${h.nombre}?`), '¿Qué le cuesta más?', '¿Cuándo es la próxima clase?', '¿Cuánto llevamos gastado este mes?', (() => { const x = EXAMENES.filter(y => y.fecha >= isoD(new Date())).sort((a, b) => a.fecha < b.fecha ? -1 : 1)[0];
             return x ? `Hazme un plan para el examen de ${asigNom(x.asignatura).toLowerCase()} del día ${deIso(x.fecha).getDate()}` : 'Hazme un plan para su próximo examen'; })()].map(q => `<button type="button">${U.esc(q)}</button>`).join('')}</div>
           <form id="fAsis"><input class="entrada" placeholder="Escribe tu pregunta…" aria-label="Pregunta" autocomplete="off"><button class="boton">Preguntar</button></form></div>`,
       pagos: () => `<h1>Pagos y bonos</h1><p class="suave sub-vista">Cada clase pagada, con su fecha, y lo que queda de los bonos.</p>
@@ -2212,13 +2325,14 @@ D.listo.then(async () => {
         ${gestorAlumnos()}
         <div class="hoja" style="padding:24px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h3>Ejercicios de ecuaciones, para practicar</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="conSol"> Con soluciones</label><button class="boton sec peq" type="button" id="otrosEj">Otros ejercicios</button>
-            ${REAL ? '<button class="boton peq" type="button" id="copiarEj">Copiar para mandarlos</button>' : `<button class="boton peq" type="button" id="enviarEj" data-nombre="${U.esc(prepAlum ? prepAlum.nombre : 'tu alumno')}">Enviar a ${U.esc(prepAlum ? prepAlum.nombre : 'tu alumno')}</button>`}</div></div>
+            ${REAL ? `${prepAlum && prepAlum.fam ? `<button class="boton peq" type="button" id="mandarEj" data-fam="${U.esc(prepAlum.fam)}">Enviar a ${U.esc(prepAlum.nombre)}</button>` : ''}<button class="boton ${prepAlum && prepAlum.fam ? 'sec ' : ''}peq" type="button" id="copiarEj">Copiar</button>` : `<button class="boton peq" type="button" id="enviarEj" data-nombre="${U.esc(prepAlum ? prepAlum.nombre : 'tu alumno')}">Enviar a ${U.esc(prepAlum ? prepAlum.nombre : 'tu alumno')}</button>`}</div></div>
           <div class="ejercicios" id="ejercicios"></div></div>`,
       mensajes: vistaChat,
-      informe: () => { const lista = REAL ? clasesParaInforme() : [], sel = lista.find(c => c.id === infSel) || lista.find(c => !tieneInforme(c.id)) || lista[0];
+      informe: () => { const lista = REAL ? clasesParaInforme() : [], sel = lista.find(c => c.id === infSel) || lista[0];
+        if (REAL && !lista.length) return `<h1>Informe de la clase</h1>${cajaVacia('informes', 'No tienes informes por escribir', 'Al terminar cada clase podrás contar aquí cómo ha ido. A la familia le llega ordenado.', '<button class="boton sec" type="button" data-ir="calendario">Ver el calendario</button>')}`;
         const demo = !REAL ? informesPendientes().find(e => e.id === infSel) || informesPendientes()[0] : null;
         return `<h1>Informe de la clase</h1><p class="suave sub-vista">Cuéntalo en voz alta o escríbelo en dos minutos. A la familia le llega ordenado.</p><form class="hoja" style="padding:26px" id="fInforme">
-        ${REAL ? `<label class="campo" style="margin-top:6px"><span>Clase</span><select class="entrada" id="infClase">${lista.map(c => `<option value="${c.id}" ${c === sel ? 'selected' : ''}>${fmt(new Date(c.empieza), { weekday: 'short', day: 'numeric', month: 'short' })} · ${hora(new Date(c.empieza))} · ${U.esc(c.alumno || 'Alumno')}${tieneInforme(c.id) ? ' · ya tiene informe' : ' · falta el informe'}</option>`).join('') || '<option value="">Todavía no has dado ninguna clase</option>'}</select></label>`
+        ${REAL ? `<label class="campo" style="margin-top:6px"><span>Clase</span><select class="entrada" id="infClase">${lista.map(c => `<option value="${c.id}" ${c === sel ? 'selected' : ''}>${fmt(new Date(c.empieza), { weekday: 'short', day: 'numeric', month: 'short' })} · ${hora(new Date(c.empieza))} · ${U.esc(c.alumno || 'Alumno')}</option>`).join('')}</select></label>`
           : `<p class="suave" id="infDemo" data-id="${demo ? demo.id : ''}">${demo ? `${cuandoRel(demo.d)} · ${U.esc(demo.alumno)} · ${U.esc(demo.tipoNombre)}` : 'Clase de ayer · Lucas · 4º ESO · Matemáticas'}</p>`}
         <div class="grabadora">${Dictado ? '<button class="grabar" type="button" id="grabar" aria-label="Grabar nota de voz"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' : ''}
           <div style="flex:1;min-width:0"><b id="grabTxt">${Dictado ? 'Cuéntalo en voz alta y lo convertimos en el informe' : 'Escribe o dicta cómo ha ido y lo convertimos en el informe'}</b>
@@ -2234,11 +2348,11 @@ D.listo.then(async () => {
         <div style="display:flex;gap:8px;margin-top:8px" id="nivelInf">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="boton sec peq" aria-pressed="false">${n}</button>`).join('')}</div>
         <button class="boton" style="margin-top:22px">Enviar a la familia</button></form>`; },
       alumnos: () => `<h1>Mis alumnos</h1><p class="suave sub-vista">Cuántas clases lleváis juntos y qué comisión pagas con cada uno: baja según seguís.</p>
-        ${ALUMNOS.length ? '' : cajaVacia('grupos', 'Aquí saldrán tus familias', 'En cuanto aceptes la primera clase, con lo que lleváis hecho.')}<div class="alums">${ALUMNOS.map(([n, c]) => { const pct = D.comision(c + 1), sig = c < 5 ? 5 : c < 20 ? 20 : null, [fam, alu] = n.includes(' · ') ? n.split(' · ') : ['', n];
+        ${misAlumnos().length ? '' : cajaVacia('grupos', 'Aquí saldrán tus familias', 'En cuanto aceptes la primera clase, con lo que lleváis hecho.')}<div class="alums">${misAlumnos().map(a => { const c = a.hechasFam, pct = D.comision(c + 1), sig = c < 5 ? 5 : c < 20 ? 20 : null, fam = a.familia, alu = a.nombre; // la comisión va por familia
           const tramos = [[15, Math.min(c, 5) / 5], [10, Math.max(0, Math.min(c, 20) - 5) / 15], [5, c >= 20 ? 1 : 0]];
-          return `<article class="hoja alum"><div class="alum-cab"><span class="ges-cara" aria-hidden="true">${U.esc(alu.trim().charAt(0).toUpperCase())}</span><div><h2>${U.esc(alu)}</h2><p>${fam ? U.esc(fam) + ' · ' : ''}${c} ${c === 1 ? 'clase' : 'clases'}</p></div><p class="alum-pct"><b>${pct} %</b><small>comisión</small></p></div>
+          return `<article class="hoja alum"><div class="alum-cab"><span class="ges-cara" aria-hidden="true">${U.esc(alu.trim().charAt(0).toUpperCase())}</span><div><h2>${U.esc(alu)}</h2><p>${[a.curso, fam].filter(Boolean).map(U.esc).join(' · ')}${a.curso || fam ? ' · ' : ''}${a.hechas} ${a.hechas === 1 ? 'clase' : 'clases'}</p></div><p class="alum-pct"><b>${pct} %</b><small>comisión</small></p></div>
           <div class="alum-tr" role="img" aria-label="Comisión: ${tramos.map(([p]) => p + ' %').join(', ')}. Ahora, ${pct} %">${tramos.map(([p, v]) => `<span class="${p === pct ? 'ya' : ''}"><i style="--v:${v.toFixed(3)}"></i><small>${p} %</small></span>`).join('')}</div>
-          <p class="alum-sig">${sig ? `Baja en ${sig - c} ${sig - c === 1 ? 'clase' : 'clases'}` : 'Ya es la más baja'}</p></article>`; }).join('')}</div>`,
+          <p class="alum-sig">${sig ? `Baja en ${sig - c} ${sig - c === 1 ? 'clase' : 'clases'}` : 'Ya es la más baja'}</p><p class="alum-acc"><button type="button" class="boton sec peq" data-abre-alumno="${U.esc(a.k)}">Ver y preparar clase</button>${a.fam ? `<button type="button" class="boton sec peq" data-escribir-fam="${U.esc(a.fam)}">Escribir</button>` : ''}</p></article>`; }).join('')}</div>`,
       ajustes: vistaAjustes,
       calendario: vistaCalendario,
       ingresos: () => { const m = STATS.ingresos, tope = Math.max(1, ...m); const meses = Array.from({ length: 6 }, (_, i) => { const d = new Date(hoy.getFullYear(), hoy.getMonth() - 5 + i, 1); return fmt(d, { month: 'short' }); });
@@ -2283,7 +2397,7 @@ D.listo.then(async () => {
     const clases = deHoy.length
       ? deHoy.map(e => { const quien = e.profe && D.profe(e.profe) ? U.esc(D.profe(e.profe).nombre.split(' ')[0]) : 'Tu profe';
         const vivo = e.hecha ? `<em class="hoy-ok">✓ Clase hecha</em>` : e.llegada ? `<em class="hoy-ok">✓ ${quien} ha llegado a las ${hora(new Date(e.llegada))}</em>` : '';
-        return `<button type="button" class="hoy-c" data-ev-dia="${e.f}" data-ev-clave="${U.esc(claveEv(e))}">${icoHoy('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')}<span><b>${U.esc(e.titulo)}</b><small>Hoy a las ${U.esc(cuandoEv(e))}${e.lugar ? ' · ' + U.esc(e.lugar) : ''}${ESTADO_EV[e.estado] ? ' · ' + ESTADO_EV[e.estado] : ''}</small>${vivo}</span></button>`; }).join('')
+        return `<button type="button" class="hoy-c" data-ev-dia="${e.f}" data-ev-clave="${U.esc(claveEv(e))}">${icoHoy('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')}<span><b>${U.esc(e.titulo + deQuien(e))}</b><small>Hoy a las ${U.esc(cuandoEv(e))}${e.lugar ? ' · ' + U.esc(e.lugar) : ''}${ESTADO_EV[e.estado] ? ' · ' + ESTADO_EV[e.estado] : ''}</small>${vivo}</span></button>`; }).join('')
       : `<div class="hoy-c">${icoHoy('<path d="M3 15c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2M3 19c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2"/><circle cx="12" cy="8" r="3"/>')}<span><b>No tienes clases hoy</b></span></div>`;
     const quien = !esAlumno && s.hijos && s.hijos.length ? `los deberes de ${U.esc(hijo.nombre)}` : 'tus deberes';
     return `<h2 class="hoy-tit">Hoy</h2><div class="hoy-lista">${clases}${tarjetasPlanHoy()}${tarjetaFaltaCurso()}
@@ -2323,7 +2437,7 @@ D.listo.then(async () => {
     const tarjetasEx = prox.map(x => { const n = diasHasta(x.fecha), d = deIso(x.fecha);
       return `<article class="hoja ex-c ${n <= 3 ? 'cerca' : ''}"><div class="fecha"><span>${fmt(d, { weekday: 'short' }).replace('.', '')}</span><b>${d.getDate()}</b><small>${fmt(d, { month: 'short' }).replace('.', '')}</small></div>
         <div class="ex-txt"><b>${U.esc(asigNom(x.asignatura))}${quienEx(x)}</b><small>${x.tema ? U.esc(x.tema) : 'Examen'}</small><span class="ex-cuenta">${may(cuandoExamen(x.fecha))}</span></div>
-        <div class="ex-acc"><button type="button" class="boton sec peq" data-abrir-plan="${x.id}"><span class="punto-ia"></span>Plan de estudio</button><button type="button" class="ex-borrar" data-borrar-examen="${x.id}" aria-label="Borrar el examen de ${U.esc(asigNom(x.asignatura))}">✕</button></div></article>`; }).join('');
+        <div class="ex-acc"><button type="button" class="boton sec peq" data-abrir-plan="${x.id}"><span class="punto-ia"></span>Plan de estudio</button><button type="button" class="ag-accion" data-editar-examen="${x.id}">Cambiar</button><button type="button" class="ex-borrar" data-borrar-examen="${x.id}" aria-label="Borrar el examen de ${U.esc(asigNom(x.asignatura))}">✕</button></div></article>`; }).join('');
     const tarjetasNota = sinNota.slice(0, 2).map(x => `<article class="hoja ex-c pide-nota"><div class="ex-txt"><b>${hijosLista().length ? `¿Qué nota ha sacado ${quienTxt(x)}` : "¿Qué nota has sacado"} en ${U.esc(asigNom(x.asignatura))}?</b><small>Examen del ${fmt(deIso(x.fecha), { weekday: 'long', day: 'numeric' })}${x.tema ? ' · ' + U.esc(x.tema) : ''}</small></div>
       <div class="nota-rapida"><input class="entrada" type="text" inputmode="decimal" maxlength="5" placeholder="Nota" aria-label="Nota sobre 10" data-nota-de="${x.id}"><button type="button" class="boton peq" data-guardar-nota-ex="${x.id}">Guardar</button>
         <button type="button" class="boton sec peq" data-foto-nota-ex="${x.id}" title="Leer la nota de una foto del examen" aria-label="Leer la nota de una foto del examen">${U.icono('camara')}</button><button type="button" class="enlace-sec" data-sin-nota="${x.id}">Aún no la sabemos</button></div></article>`).join('');
@@ -2337,6 +2451,7 @@ D.listo.then(async () => {
   // Guardar y borrar exámenes y notas (en Supabase o, en la maqueta, en el navegador)
   const guardarLocalEN = () => { if (!REAL) { ponerLS('examenes', EXAMENES); ponerLS('notas', NOTAS); } };
   async function nuevoExamen(x) { EXAMENES.push(REAL ? await SUPA.guardarExamen(x) : { ...x, id: 'ex' + Date.now() }); guardarLocalEN(); }
+  async function cambiarExamen(x, v) { Object.assign(x, REAL ? await SUPA.guardarExamen({ ...v, id: x.id }) : v); guardarLocalEN(); } // el plan sigue: va con el mismo id
   async function nuevaNota(n) { const r = REAL ? await SUPA.guardarNota(n) : { ...n, id: 'n' + Date.now() }; r.nota = Number(r.nota); NOTAS.push(r); guardarLocalEN(); }
   async function borrarExamen(id) { if (REAL) await SUPA.borrarExamen(id); EXAMENES = EXAMENES.filter(x => x.id !== id); guardarLocalEN(); }
   async function borrarNota(id) { if (REAL) await SUPA.borrarNota(id); NOTAS = NOTAS.filter(x => x.id !== id); guardarLocalEN(); }
@@ -2479,17 +2594,17 @@ D.listo.then(async () => {
     dlgEN.showModal(); return dlgEN;
   }
   const conEspera = async (btn, fn) => { const t = btn.textContent; btn.disabled = true; btn.textContent = 'Guardando…'; try { await fn(); return true; } catch (x) { U.tostada(x.message); return false; } finally { btn.disabled = false; btn.textContent = t; } };
-  function formExamen() {
-    const d = abrirDialogo(`<h2>Apuntar un examen</h2>
-      <form class="form-en" id="fExamen">${campoAlumno()}<label class="campo"><span>Asignatura</span><select class="entrada" name="asig">${opcionesAsig()}</select></label>
-        <label class="campo"><span>Fecha</span><input class="entrada" type="date" name="fecha" min="${hoyIsoTxt()}" required></label>
-        <label class="campo"><span>Tema <small class="suave">(opcional)</small></span><input class="entrada" name="tema" maxlength="120" placeholder="Por ejemplo: ecuaciones de segundo grado"></label>
+  function formExamen(x) {
+    const d = abrirDialogo(`<h2>${x ? 'Cambiar el examen' : 'Apuntar un examen'}</h2>
+      <form class="form-en" id="fExamen">${campoAlumno(x && x.alumno)}<label class="campo"><span>Asignatura</span><select class="entrada" name="asig">${opcionesAsig(x && x.asignatura)}</select></label>
+        <label class="campo"><span>Fecha</span><input class="entrada" type="date" name="fecha" min="${hoyIsoTxt()}" value="${x ? x.fecha : ''}" required></label>
+        <label class="campo"><span>Tema <small class="suave">(opcional)</small></span><input class="entrada" name="tema" maxlength="120" value="${U.esc((x && x.tema) || '')}" placeholder="Por ejemplo: ecuaciones de segundo grado"></label>
         <p class="dlg-botones"><button class="boton">Guardar examen</button></p></form>`);
     const f = d.querySelector('#fExamen');
     f.onsubmit = async e => { e.preventDefault();
       if (!f.fecha.value) return U.tostada('Elige la fecha');
-      const ok = await conEspera(f.querySelector('.boton'), () => nuevoExamen({ alumno: alumnoDe(f), asignatura: f.asig.value, fecha: f.fecha.value, tema: f.tema.value.trim() }));
-      if (ok) { d.close(); U.tostada(`Examen de ${asigNom(f.asig.value)} apuntado`); ir(actual, true); } };
+      const ok = await conEspera(f.querySelector('.boton'), () => { const v = { alumno: alumnoDe(f), asignatura: f.asig.value, fecha: f.fecha.value, tema: f.tema.value.trim() }; return x ? cambiarExamen(x, v) : nuevoExamen(v); });
+      if (ok) { d.close(); U.tostada(`Examen de ${asigNom(f.asig.value)} ${x ? 'cambiado' : 'apuntado'}`); ir(actual, true); } };
   }
 
   // ---------- Marcadores del calendario: un examen, una entrega, unos deberes… apuntados en un día ----------
@@ -2597,12 +2712,13 @@ D.listo.then(async () => {
       if (ok) { d.close(); U.tostada('Nota guardada'); ir(actual, true); } };
     return d;
   }
+  const notaEnCurso = new Set();
   async function notaRapida(id, valor) {
-    const x = EXAMENES.find(e => e.id === id); if (!x) return;
+    const x = EXAMENES.find(e => e.id === id); if (!x || notaEnCurso.has(id)) return;
     const nota = Number(String(valor).replace(',', '.'));
     if (valor === '' || !(nota >= 0 && nota <= 10)) return U.tostada('Escribe una nota entre 0 y 10');
-    const ps = profesDeAsig(x.asignatura);
-    try { await nuevaNota({ alumno: x.alumno, asignatura: x.asignatura, nota, fecha: x.fecha, examen_id: x.id, teacher_id: ps.length === 1 ? ps[0].id : null }); } catch (e) { return U.tostada(e.message); }
+    const ps = profesDeAsig(x.asignatura); notaEnCurso.add(id);
+    try { await nuevaNota({ alumno: x.alumno, asignatura: x.asignatura, nota, fecha: x.fecha, examen_id: x.id, teacher_id: ps.length === 1 ? ps[0].id : null }); } catch (e) { return U.tostada(e.message); } finally { notaEnCurso.delete(id); }
     U.tostada(`Nota guardada: ${notaTxt(nota)} en ${asigNom(x.asignatura)}`); ir(actual, true);
   }
   function tiraNotas(ns) {
@@ -2697,12 +2813,16 @@ D.listo.then(async () => {
     const lunes = new Date(hoy); lunes.setHours(0, 0, 0, 0);
     const dias = Array.from({ length: 7 }, (_, i) => { const d = new Date(lunes); d.setDate(lunes.getDate() + i); return d; });
     const evSem = eventos(dias[0], dias[6]), nSem = evSem.filter(e => e.estado !== 'cancelada').length, convs = Object.keys(CHATS).length;
+    // Sin nada reservado pero con clases hechas: repetir con el último profe, antes que buscar otro
+    const repite = prox ? null : MIS_PROFES.map(id => [D.profe(id), ultimaCon(id)]).filter(([p, c]) => p && !p.sinFicha && c).sort((a, b) => new Date(b[1].empieza) - new Date(a[1].empieza)).map(x => x[0])[0];
     const hero = prox
       ? `<div class="hoja hero-clase borde-vivo bloque-verde">
           <div class="fecha grande"><span>${fmt(prox.d, { weekday: 'short' })}</span><b>${prox.d.getDate()}</b><small>${fmt(prox.d, { month: 'short' })}</small></div>
-          <div style="min-width:0"><p class="kicker">Tu próxima clase</p><p class="hero-falta">${faltaGrande(prox)}</p><h2>${U.esc(prox.titulo)}</h2>
+          <div style="min-width:0"><p class="kicker">Tu próxima clase</p><p class="hero-falta">${faltaGrande(prox)}</p><h2>${U.esc(prox.titulo + deQuien(prox))}</h2>
             <p class="suave">${U.esc(may(cuandoEv(prox)))}${prox.lugar ? ' · ' + U.esc(prox.lugar) : ''}${ESTADO_EV[prox.estado] ? ' · ' + ESTADO_EV[prox.estado] : ''}</p>
-            <p class="acciones-hero">${accionEv(prox, false)}${prox.tipo === 'grupo' ? `<a class="boton sec peq" href="grupo.html?id=${encodeURIComponent(prox.grupo.id)}#chat">Chat del grupo</a>` : (D.profe(prox.profe) || {}).sinFicha ? '' : `<a class="boton sec peq" href="profe.html?id=${prox.profe}">Ver ficha</a>`}</p></div></div>`
+            <p class="acciones-hero">${accionEv(prox, false)}${prox.tipo === 'grupo' ? `<a class="boton sec peq" href="grupo.html?id=${encodeURIComponent(prox.grupo.id)}#chat">Chat del grupo</a>` : `<button type="button" class="boton sec peq" data-ev-dia="${prox.f}" data-ev-clave="${U.esc(claveEv(prox))}">Ver la clase</button>`}</p></div></div>`
+      : repite ? `<div class="hoja hero-clase"><div><p class="kicker">No tienes clases reservadas</p><h2>¿Repetimos con ${U.esc(repite.nombre.split(' ')[0])}?</h2><p class="suave">Con lo mismo de la última vez. Solo eliges la hora.</p>
+          <p class="acciones-hero"><button class="boton peq" type="button" data-repetir="${repite.id}">Repetir clase</button><a class="boton sec peq" href="buscar.html${s.zona ? '?zona=' + s.zona : ''}">Buscar otro profe</a></p></div></div>`
       : `<div class="hoja hero-clase"><div><p class="kicker">Tu próxima clase</p><h2>Aún no tienes clases</h2><p class="suave">Busca profe cerca de casa u online, o comparte clase en un grupo.</p>
           <p class="acciones-hero"><a class="boton peq" href="buscar.html${s.zona ? '?zona=' + s.zona : ''}">Buscar profe</a><a class="boton sec peq" href="grupos.html">Grupos de estudio</a></p></div></div>`;
     const accesos = [['calendario', nSem, nSem === 1 ? 'clase' : 'clases', ' esta semana'], ['mensajes', convs, convs === 1 ? 'chat' : 'chats', ''],
@@ -2738,7 +2858,8 @@ D.listo.then(async () => {
         <b class="duo-dias">${faltan === 0 ? 'Hoy' : faltan}${faltan ? `<small>${faltan === 1 ? 'día' : 'días'}</small>` : ''}</b>${faltan && faltan <= 14 ? `<span class="duo-puntos" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i${i < 14 - faltan ? '' : ' class="q"'}></i>`).join('')}</span>` : ''}</button></div>` : '';
     // En el móvil, como en una app: arriba la próxima clase y los cuatro accesos; en el ordenador, como estaba
     const arriba = `<div class="inicio-f">${hero}<div class="accesos">${accesos}</div>${duo}</div>`, movil = matchMedia('(max-width:760px)').matches;
-    return `${cabApp()}<h1>Hola, ${U.esc(s.nombre)}.</h1>${movil ? arriba : ''}${bloquePropuestas()}${antes}${bloqueHoy()}${bloqueExamenes()}
+    // Lo que espera tu respuesta (el profe propone otra hora) va lo primero; en el móvil, por encima de la próxima clase
+    return `${cabApp()}<h1>Hola, ${U.esc(s.nombre)}.</h1>${bloquePropuestas()}${movil ? arriba : ''}${movil && prox ? '' : antes}${bloqueHoy()}${bloqueExamenes()}${movil && prox ? antes : ''}
       <div class="hoja aviso-ia" ${REAL ? 'hidden' : ''}><div><b><span class="punto-ia"></span>${U.esc(hijo.nombre)} repite el mismo fallo en dos clases seguidas</b><p>Los signos al despejar, en Matemáticas.</p></div>
         <button class="boton peq" type="button" data-pregunta="¿Qué le cuesta más a ${U.esc(hijo.nombre)}?">Ver detalles</button></div>
       ${movil ? '' : arriba}
@@ -2776,7 +2897,7 @@ D.listo.then(async () => {
       return `<article class="hoja mi-profe"><div class="mp-cab">${U.cara(p, 'p')}<div style="min-width:0"><h2>${U.esc(p.nombre)}</h2><p class="suave">${p.asig.map(x => D.asig(x).nombre).join(', ')}</p></div></div>
         ${sig ? `<button type="button" class="mp-sig" data-ir="calendario"><span class="fecha"><span>${fmt(sig.d, { weekday: 'short' })}</span><b>${sig.d.getDate()}</b></span><span class="mp-txt"><small>Próxima clase</small><b>${may(cuantoFalta(sig.d).replace('dentro de', 'en'))} · ${U.esc(cuandoEv(sig))}</b></span></button>` : '<p class="mp-sig suave">Sin clases reservadas</p>'}
         ${gr.length || MIS_RESENAS[id] ? `<p class="mp-mas">${[gr.length ? `Profe de tu grupo de ${gr.map(g => U.esc(g.curso)).join(', ')}` : '', MIS_RESENAS[id] ? `Tu valoración: <span class="estrellas" aria-label="${MIS_RESENAS[id].estrellas} de 5 estrellas">${U.estrellas(MIS_RESENAS[id].estrellas)}</span>` : ''].filter(Boolean).join(' · ')}</p>` : ''}
-        <p class="botonera" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="boton peq" type="button" data-chat="${id}">Escribir</button>${D.profe(id).sinFicha ? '' : `<a class="boton sec peq" href="profe.html?id=${id}">Pedir clase</a>`}${nInf ? '<button class="boton sec peq" type="button" data-ir="informes">' + nInf + (nInf === 1 ? ' informe' : ' informes') + '</button>' : ''}${yaHuboClase(id) ? `<button class="boton sec peq" type="button" data-valorar="${id}">${MIS_RESENAS[id] ? 'Cambiar valoración' : '★ Valorar'}</button>` : ''}</p></article>`;
+        <p class="botonera" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="boton peq" type="button" data-chat="${id}">Escribir</button>${D.profe(id).sinFicha ? '' : yaTuvo(id) ? `<button class="boton sec peq" type="button" data-repetir="${id}">Repetir clase</button>` : `<a class="boton sec peq" href="profe.html?id=${id}">Pedir clase</a>`}${nInf ? '<button class="boton sec peq" type="button" data-ir="informes">' + nInf + (nInf === 1 ? ' informe' : ' informes') + '</button>' : ''}${yaHuboClase(id) ? `<button class="boton sec peq" type="button" data-valorar="${id}">${MIS_RESENAS[id] ? 'Cambiar valoración' : '★ Valorar'}</button>` : ''}</p></article>`;
     };
     return `<h1>Mis profes</h1><p class="suave sub-vista">Con quién tenéis clase y los que has guardado para más adelante.</p>
       ${MIS_PROFES.length ? `<div class="profes-p">${MIS_PROFES.map(tarjeta).join('')}</div>` : cajaVacia('persona', 'Todavía no tienes profes', 'Escribe a un profe o reserva una primera clase y saldrá aquí.', '<a class="boton" href="buscar.html">Buscar profe</a>')}
@@ -2809,7 +2930,7 @@ D.listo.then(async () => {
     const filasPlan = planDelDia.map(y => `<div class="fila-clase fila-plan ${y.tipo}"><span class="pl-barra"></span>
         <div><b>${U.esc(y.titulo)}</b><p class="suave" style="font-size:14px">${[y.hora ? 'a las ' + y.hora : '', y.min ? Plan.durTxt(y.min) : '', y.tema, 'plan de ' + asigNom(y.ex.asignatura).toLowerCase()].filter(Boolean).map(U.esc).join(' · ')}</p></div>
         <div><button type="button" class="boton sec peq" data-abrir-plan="${y.ex.id}" data-pl-f="${calDia}">Ver en el plan</button></div></div>`).join('');
-    return `<div class="cal-tit"><h1>Calendario</h1><button type="button" class="boton peq" data-nuevo-marca>+ Añadir</button></div><p class="suave sub-vista sub-cal">${rol === 'profe' ? 'Todas tus clases, día a día.' : 'Clases, exámenes y estudio en el mismo sitio.'} Pulsa un día para ver qué toca.</p>
+    return `<div class="cal-tit"><h1>Calendario</h1><span class="cal-acc">${rol === 'profe' ? '<button type="button" class="boton sec peq" data-mis-huecos>Mis huecos</button>' : ''}<button type="button" class="boton peq" data-nuevo-marca>+ Añadir</button></span></div><p class="suave sub-vista sub-cal">${rol === 'profe' ? 'Todas tus clases, día a día.' : 'Clases, exámenes y estudio en el mismo sitio.'} Pulsa un día para ver qué toca.</p>
       <div class="cal-p">
         <div class="hoja cal-mes"><div class="cal-cab"><button type="button" data-cmes="-1" aria-label="Mes anterior">‹</button><h3>${may(fmt(m, { month: 'long', year: 'numeric' }))}</h3><button type="button" data-cmes="1" aria-label="Mes siguiente">›</button></div>
           <div class="cal-sem">${['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map(x => `<span>${x}</span>`).join('')}</div>
@@ -3112,7 +3233,12 @@ D.listo.then(async () => {
     const a = $('#pfPrecioAyuda'); if (a) a.textContent = `Te llegan ${(PF.precio * .85).toFixed(2).replace('.', ',')} € por hora al principio y ${(PF.precio * .95).toFixed(2).replace('.', ',')} € a partir de la clase 21 con cada familia.${PF.grupos ? ` En un grupo de 3, cada familia paga ${eurTxt(D.precioGrupo(+PF.precio, 3))} y tú cobras ${eurTxt(D.precioGrupo(+PF.precio, 3) * 3)} por hora.` : ''}`;
   }
   async function guardarPF(btn) {
-    const err = validarPF(); if (err) return U.tostada(err);
+    const err = validarPF();
+    if (err) { // y se va al apartado que falta: el formulario es largo
+      const s = [[/nombre/, '[name=nombrePila]'], [/titulación/, '[name=titulacion]'], [/asignatura/, '[data-pf-asig]'], [/curso/, '[data-pf-nivel]'], [/frase/, '[name=corta]'], [/sobre ti/, '[name=bio]'], [/barrio/, '#pfZonaCampo'], [/hueco/, '.horario-ed'], [/idioma/, '[data-pf-idioma]']].find(([r]) => r.test(err));
+      const el = s && document.querySelector('#fPerfil ' + s[1]); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (el.matches('input,textarea')) el.focus({ preventScroll: true }); }
+      return U.tostada(err);
+    }
     btn.disabled = true; btn.textContent = 'Guardando…';
     const antes = MI_PERFIL.estado;
     try {
@@ -3132,6 +3258,24 @@ D.listo.then(async () => {
     PF = null;
     U.tostada(antes === 'approved' && MI_PERFIL.estado === 'pending' ? 'Guardado. Como has cambiado tus estudios, tu perfil vuelve a revisión.' : REAL ? 'Guardado: las familias ya ven tu perfil así' : 'Guardado (en la maqueta solo se guarda en esta página)');
     ir('perfil', true);
+  }
+
+  // «Mis huecos»: las horas libres, sin pasar por todo el perfil (desde Calendario y la lista del Inicio)
+  function formHuecos() {
+    if (!MI_PERFIL) return void (location.href = 'alta-profe.html');
+    let libre = [...(MI_PERFIL.libre || [])];
+    const d = abrirDialogo(`<h2>Mis huecos</h2><p class="suave" style="margin:6px 0 16px">Marca las horas en las que puedes dar clase cada semana. Son las que verán las familias.</p>
+      <div class="horario-ed"><span></span>${D.DIAS.map(x => `<span class="d">${x}</span>`).join('')}${D.HORAS.map(h => `<span class="h">${h}h</span>` + D.DIAS.map(x => `<button type="button" class="hueco-ed" data-h="${x + h}" aria-pressed="${libre.includes(x + h)}" aria-label="${x} ${h}h"></button>`).join('')).join('')}</div>
+      <p class="suave" id="hNum" style="margin-top:12px" role="status"></p><p class="dlg-botones"><button class="boton" type="button" id="hGuardar">Guardar mis huecos</button></p>`);
+    const n = () => { d.querySelector('#hNum').textContent = libre.length ? `${libre.length} ${libre.length === 1 ? 'hora' : 'horas'} a la semana` : 'Marca al menos una hora'; d.querySelector('#hGuardar').disabled = !libre.length; }; n();
+    d.querySelector('.horario-ed').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; const si = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', si); libre = si ? [...libre, b.dataset.h] : libre.filter(x => x !== b.dataset.h); n(); };
+    d.querySelector('#hGuardar').onclick = async e => {
+      const ok = await conEspera(e.target, async () => {
+        if (REAL) { await SUPA.guardarPerfilProfe({ ...MI_PERFIL, foto: null, libre }); MI_PERFIL = await SUPA.miPerfilProfe(); } else MI_PERFIL.libre = libre;
+        if (PF) { PF.libre = [...libre]; try { PF0 = JSON.stringify({ ...JSON.parse(PF0), libre }); } catch (x) {} }
+      });
+      if (ok) { d.close(); U.tostada('Huecos guardados'); ir(actual, true); }
+    };
   }
 
   // ---------- Ajustes (familia y profe) ----------
@@ -3258,24 +3402,25 @@ D.listo.then(async () => {
 
   function vistaSolicitudes(corta) {
     if (!SOLICITUDES.length) return `<div id="solicitudes">${cajaVacia('solicitudes', 'No tienes solicitudes pendientes', 'Cuando una familia te pida una clase, te llegará aquí para aceptarla o proponer otra hora.', '<button class="boton sec" type="button" data-ir="perfil">Revisar mi perfil</button>', 'izq')}</div>`;
-    return `<div id="solicitudes">${(corta ? SOLICITUDES.slice(0, 2) : SOLICITUDES).map((r, i) => `<div class="hoja sol-caja"><div class="fila-clase sol-c" data-i="${i}">
+    return `<div id="solicitudes">${(corta ? SOLICITUDES.slice(0, 2) : SOLICITUDES).map(r => `<div class="hoja sol-caja"><div class="fila-clase sol-c" data-sol="${U.esc(claveSol(r))}">
       <div class="sol-cab">${r.d ? `<div class="fecha grande"><span>${fmt(r.d, { weekday: 'short' })}</span><b>${r.d.getDate()}</b><small>${fmt(r.d, { month: 'short' })}</small></div>` : ''}
         <div><h2>${r.d ? hora(r.d) : U.esc(r.cuando)}<small>${U.esc(r.zona)}</small></h2><p class="sol-quien">${U.esc(r.alumno)}</p><p class="suave">${U.esc(r.tipo)}${r.familia && r.familia !== 'Familia' ? ' · ' + U.esc(r.familia) : ''}</p></div></div>
       ${r.lugar || r.modalidad ? `<p class="sol-lugar">${U.icono(r.modalidad === 'online' ? 'portatil' : 'pin')}<span>${U.esc(r.lugar || (r.modalidad === 'online' ? 'Online' : 'En persona'))}</span></p>` : ''}
+      ${avisoChoque(r)}
       ${r.propuesta ? `<div class="prop-hecha">${U.icono('reloj')}<span><b>Has propuesto otra hora:</b> ${U.esc(cuandoProp(r.propuesta.d))} · ${r.propuesta.modalidad === 'online' ? 'online' : 'en persona'}${r.propuesta.modalidad !== 'online' && r.propuesta.lugar ? ' · ' + U.esc(r.propuesta.lugar) : ''}.<br>Esperando a que la familia la acepte.</span></div>`
         : `<div class="sol-acc"><button class="boton" type="button" data-acepta>Aceptar</button><button class="boton sec" type="button" data-otra>Otra hora</button><button class="boton sec" type="button" data-rechaza-sol>Rechazar</button></div>`}
-      <p class="acciones-sol">${r.fam ? `<button class="enlace-sec" type="button" data-perfil-fam="${r.fam}">Ver perfil</button><button class="enlace-sec" type="button" data-escribir-fam="${r.fam}">Escribir</button>` : ''}${r.propuesta ? '' : `<button class="enlace-sec" type="button" data-sug="${i}">Respuesta sugerida</button>`}</p></div></div>`).join('')}</div>`;
+      <p class="acciones-sol">${r.fam ? `<button class="enlace-sec" type="button" data-perfil-fam="${r.fam}">Ver perfil</button><button class="enlace-sec" type="button" data-escribir-fam="${r.fam}">Escribir</button>` : ''}${r.propuesta ? '' : `<button class="enlace-sec" type="button" data-sug="${U.esc(claveSol(r))}">Respuesta sugerida</button>`}</p></div></div>`).join('')}</div>`;
   }
   // «miércoles 6 de enero a las 17:00»
-  const cuandoProp = d => `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })} a las ${hora(d)}`;
+  const cuandoProp = d => `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')} a las ${hora(d)}`;
   // Profe: «Proponer otra hora» abre debajo de la solicitud un formulario con el día, la hora, en persona u online, dónde y un mensaje
   const MODO_PROFE = () => (MI_PERFIL && MI_PERFIL.modo) || 'ambas';
-  function formCambio(r, i) {
+  function formCambio(r) {
     const base = r.d ? new Date(r.d) : (() => { const x = dia(1); const m = /(\d{1,2}):(\d{2})$/.exec(r.cuando || ''); x.setHours(m ? +m[1] : 18, 0, 0, 0); return x; })();
     const hoyIso = isoD(hoy), max = isoD(dia(90)), fechaIni = isoD(base < new Date() ? dia(1) : base);
     const horas = []; for (let h = 8; h <= 21; h++) for (const m of [0, 30]) horas.push(`${String(h).padStart(2, '0')}:${m ? '30' : '00'}`);
     const horaIni = hora(base), modo = MODO_PROFE(), mod = modo === 'ambas' ? (r.modalidad || 'presencial') : modo;
-    return `<form class="form-cambio" data-cambio="${i}" novalidate>
+    return `<form class="form-cambio" data-cambio="${U.esc(claveSol(r))}" novalidate>
       <p class="fc-tit">${U.icono('calendario')}<b>Propón otra hora a ${U.esc(r.familia.split(' ')[0])}</b></p>
       <p class="fc-sub">Si la acepta, queda confirmada.</p>
       <div class="fc-fila"><label>Día<input type="date" name="dia" min="${hoyIso}" max="${max}" value="${fechaIni}" required></label>
@@ -3290,7 +3435,8 @@ D.listo.then(async () => {
   // Mensaje del chat con el cambio (sale como tarjeta, igual que la solicitud)
   const esCambio = t => /^Cambio de clase propuesto\n/.test(t || '');
   async function enviarCambio(form) {
-    const r = SOLICITUDES[+form.dataset.cambio]; if (!r || form.dataset.enviando) return;
+    if (form.dataset.enviando) return;
+    const r = buscaSol(form.dataset.cambio); if (!r) return;
     const v = n => (form.elements[n].value || '').trim();
     const [hh, mm] = v('hora').split(':').map(Number), d = new Date(v('dia') + 'T00:00:00');
     if (!v('dia') || isNaN(d)) return U.tostada('Elige el día');
@@ -3299,6 +3445,7 @@ D.listo.then(async () => {
     const modalidad = v('modalidad'), lugar = modalidad === 'online' ? '' : v('lugar'), nota = v('nota');
     if (modalidad !== 'online' && lugar.length < 3) { form.elements.lugar.focus(); return U.tostada('Escribe dónde sería la clase'); }
     if (r.d && +d === +new Date(r.d) && modalidad === r.modalidad && lugar === (r.lugar || '')) return U.tostada('Es la misma hora que te pidieron: cambia el día, la hora o el sitio');
+    const pisa = choque(d, r.minutos || parseInt(r.zona) || 60, r.id); if (pisa && !confirm(`Ya tienes clase con ${pisa.alumno} a las ${hora(pisa.d)}. ¿Proponer esa hora igualmente?`)) return;
     const lugarTxt = modalidad === 'online' ? 'Online, por videollamada en ClasUno' : lugar;
     const msj = ['Cambio de clase propuesto', `${r.tipo} · ${r.zona}`, `Antes: ${r.cuando}`, `Día: ${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}`, `Hora: ${hora(d)}`,
       `Modalidad: ${modalidad === 'online' ? 'Online' : 'En persona'}`, `Dónde: ${lugarTxt}`, nota ? `Mensaje: ${nota}` : ''].filter(Boolean).join('\n');
@@ -3492,21 +3639,40 @@ D.listo.then(async () => {
       const sig = lista[i + 1];
       const cola = !sig || sig[0] !== q || (dia && sig[2] && new Date(sig[2]).toDateString() !== dia);
       const sol = esSolicitud(t) || esCambio(t);
-      out += `<div class="msj${q === 'yo' ? ' mio' : ''}${cola ? ' cola' : ''}${sol ? ' msj-sol' : ''}">${sol ? tarjetaSolicitud(t, (r => r && ultima[r.id] === i ? r : null)(esCambio(t) && deTarjeta(t))) : U.esc(t)}${w ? `<span class="msj-hora">${horaMsj(w)}</span>` : ''}</div>`;
+      out += `<div class="msj${q === 'yo' ? ' mio' : ''}${cola ? ' cola' : ''}${sol ? ' msj-sol' : ''}">${sol ? tarjetaSolicitud(t, (r => r && ultima[r.id] === i ? r : null)(esCambio(t) && deTarjeta(t)), id) : U.esc(t)}${w ? `<span class="msj-hora">${horaMsj(w)}</span>` : ''}</div>`;
     });
     return out;
   }
   // La solicitud de clase que se manda desde la ficha del profe llega al chat como tarjeta: día, hora, modalidad y dónde
   const esSolicitud = t => /^Solicitud de clase\n/.test(t || '');
   // El cambio que propone el profe llega igual, como «Cambio de clase propuesto»; la familia lo acepta o no desde la tarjeta (pend: el cambio pendiente)
-  function tarjetaSolicitud(t, pend) {
+  // La clase de la que habla una solicitud del chat (por el día y la hora), para decir cómo ha acabado
+  function claseDeTarjeta(id, t) {
+    if (!REAL) return null;
+    const dia = (/\nDía: (.+)/.exec(t) || [])[1], h = /\nHora: (\d{1,2}):(\d\d)/.exec(t); if (!dia || !h) return null;
+    const sin = x => x.replace(/,/g, '').trim().toLowerCase(), hh = h[1].padStart(2, '0') + ':' + h[2];
+    const l = CLASES.filter(c => (rol === 'profe' ? c.familia_id : c.teacher_id) === id && hora(new Date(c.empieza)) === hh && sin(fmt(new Date(c.empieza), { weekday: 'long', day: 'numeric', month: 'long' })) === sin(dia));
+    return l.find(c => !['cancelada', 'rechazada'].includes(c.estado)) || l[l.length - 1] || null;
+  }
+  function pieSolicitud(c) {
+    const pie = x => `<span class="sol-pie">${x}</span>`, pasada = c && new Date(c.empieza) < new Date();
+    if (c && c.estado === 'aceptada') return pie('✓ Aceptada');
+    if (c && c.estado === 'hecha') return pie('✓ Clase hecha');
+    if (c && c.estado === 'cancelada') return pie('Cancelada');
+    if (rol === 'profe') return c && c.estado === 'rechazada' ? pie('La rechazaste') : c && c.propuesta_en ? pie('Has propuesto otra hora') : c && pasada ? pie('Se pasó la hora sin respuesta')
+      : c ? `<span class="sol-botones-f"><button class="boton peq" type="button" data-chat-acepta="${U.esc(c.id)}">Aceptar</button><button class="boton sec peq" type="button" data-ver-solicitudes>Otra hora o rechazar</button></span>`
+      : '<button class="boton peq sol-ver" type="button" data-ver-solicitudes>Responder en Solicitudes</button>';
+    if (c && c.estado === 'rechazada') return pie('No puede a esa hora') + `<button class="boton peq sol-ver" type="button" data-repetir="${U.esc(c.teacher_id)}" data-clase="${U.esc(c.id)}">Elegir otra hora</button>`;
+    return pie(c && c.propuesta_en ? 'El profe propone otra hora' : c && pasada ? 'Se quedó sin respuesta. No se te ha cobrado nada.' : 'Enviada al profe. Te avisamos cuando responda.');
+  }
+  function tarjetaSolicitud(t, pend, id) {
     const [, tipo, ...resto] = t.split('\n'), cambio = esCambio(t);
     const filas = resto.map(l => { const i = l.indexOf(': '); return i > 0 ? [l.slice(0, i), l.slice(i + 2)] : ['', l]; });
     const pie = cambio
       ? (rol === 'profe' ? '<span class="sol-pie">Enviado a la familia. Te avisamos cuando responda.</span>'
         : pend ? `<span class="sol-botones-f"><button class="boton peq" type="button" data-prop-acepta="${U.esc(pend.id)}">Aceptar el cambio</button><button class="boton sec peq" type="button" data-prop-rechaza="${U.esc(pend.id)}">No me viene bien</button></span>`
         : '<span class="sol-pie">Ya respondido.</span>')
-      : rol === 'profe' ? '<button class="boton peq sol-ver" type="button" data-ver-solicitudes>Responder en Solicitudes</button>' : '<span class="sol-pie">Enviada al profe. Te avisamos cuando responda.</span>';
+      : pieSolicitud(claseDeTarjeta(id, t));
     return `<span class="sol-tit">${U.icono(cambio ? 'reloj' : 'calendario')}${cambio ? (rol === 'profe' ? 'Has propuesto otra hora' : 'El profe propone otra hora') : 'Solicitud de clase'}</span><span class="sol-tipo">${U.esc(tipo || '')}</span>
       <span class="sol-datos">${filas.map(([k, v]) => `<span><i>${U.esc(k)}</i><b>${U.esc(k === 'Día' ? v.replace(/^./, c => c.toUpperCase()) : v)}</b></span>`).join('')}</span>${pie}`;
   }
@@ -3515,9 +3681,17 @@ D.listo.then(async () => {
 
   // ---------- Familia: el cambio de hora que propone el profe (en Inicio y en la tarjeta del chat) ----------
   const fechaHora = (d, c = '') => `<div class="prop-f ${c}"><div class="fecha grande"><span>${fmt(d, { weekday: 'short' })}</span><b>${d.getDate()}</b><small>${fmt(d, { month: 'short' })}</small></div><b>${hora(d)}</b></div>`;
+  // Las que el profe no ha podido aceptar: se dice y se ofrece otra hora (si no, la solicitud desaparecía sin más)
+  function bloqueRechazadas() {
+    if (!REAL || rol === 'profe') return '';
+    const vistas = leerLS('rechVistas', []);
+    return CLASES.filter(c => c.familia_id === yo && c.estado === 'rechazada' && new Date(c.empieza) > hoy && !vistas.includes(String(c.id)) && D.profe(c.teacher_id)).slice(0, 2).map(c => { const p = D.profe(c.teacher_id), nom = p.nombre.split(' ')[0];
+      return `<div class="hoja prop-fam"><h2>${U.esc(nom)} no puede ese día</h2><p class="suave" style="margin-top:6px">Habías pedido el ${U.esc(cuandoProp(new Date(c.empieza)))}. No se te ha cobrado nada.</p>
+        <p class="acciones-hero botonera">${p.sinFicha ? '<a class="boton peq" href="buscar.html">Buscar otro profe</a>' : `<button class="boton peq" type="button" data-repetir="${U.esc(c.teacher_id)}" data-clase="${U.esc(c.id)}">Elegir otra hora</button>`}<button class="boton sec peq" type="button" data-rech-vista="${U.esc(c.id)}">Entendido</button></p></div>`; }).join('');
+  }
   function bloquePropuestas() {
-    if (rol === 'profe' || !PROPUESTAS.length) return '';
-    return PROPUESTAS.map(r => { const p = D.profe(r.profe), nom = p.nombre.split(' ')[0];
+    if (rol === 'profe') return '';
+    return bloqueRechazadas() + PROPUESTAS.map(r => { const p = D.profe(r.profe), nom = p.nombre.split(' ')[0];
       return `<div class="hoja prop-fam" data-prop="${U.esc(r.id)}">
         <h2>${U.esc(nom)} te propone otra hora</h2>
         <div class="prop-cambio" role="img" aria-label="Habías pedido el ${U.esc(cuandoProp(r.antes))}. Te propone el ${U.esc(cuandoProp(r.d))}">${fechaHora(r.antes, 'antes')}<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg>${fechaHora(r.d)}</div>
@@ -3545,12 +3719,13 @@ D.listo.then(async () => {
     PROPUESTAS.splice(PROPUESTAS.indexOf(r), 1);
     // El calendario: aceptada, pasa a la hora nueva; si no, se quita
     const ev = SUELTAS.find(x => String(x.id) === String(id)), p = D.profe(r.profe), lugarEv = r.modalidad === 'online' ? 'Online' : r.lugar || (p.zona ? D.zona(p.zona).nombre : 'En persona');
-    if (ok && ev) Object.assign(ev, { d: r.d, f: isoD(r.d), hora: hora(r.d), estado: 'clase', lugar: lugarEv });
+    if (ok && ev) Object.assign(ev, { d: r.d, f: isoD(r.d), hora: hora(r.d), estado: 'clase', lugar: lugarEv, sitio: r.modalidad === 'online' ? '' : r.lugar || ev.sitio });
     else if (ok) SUELTAS.push({ id, profe: r.profe, d: r.d, f: isoD(r.d), hora: hora(r.d), tipo: 'clase', tipoTxt: `${r.tipo} · ${r.minutos} min`, minutos: r.minutos, estado: 'clase', titulo: `${D.asig(r.asig && D.asig(r.asig) ? r.asig : p.asig[0]).nombre} con ${p.nombre}`, lugar: lugarEv });
     else if (ev) SUELTAS.splice(SUELTAS.indexOf(ev), 1);
     U.tostada(ok ? `Clase confirmada con ${nom}: ${cuandoProp(r.d)}` : `Solicitud cancelada. Puedes escribir a ${nom} por el chat.`);
     if (document.querySelector('.hilo')) refrescarHilo(r.profe);
     if (actual === 'inicio') ir('inicio', true);
+    ponerAlDia();
   }
   // Va en document: la tarjeta del chat puede estar fuera de #vista en el móvil
   document.addEventListener('click', e => {
@@ -3569,6 +3744,12 @@ D.listo.then(async () => {
   }
   const ICO_VOLVER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
   const ICO_ENVIAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>';
+  // Frases de un toque: se ponen en el campo para poder cambiarlas, no se mandan solas
+  function respuestasRapidas(id) {
+    if (!(CHATS[id] || []).length) return rol === 'profe' ? ['Hola, ¿en qué puedo ayudaros?', '¿Qué temas está viendo ahora?'] : ['Hola, ¿tienes hueco esta semana?', '¿Cómo es la primera clase?', '¿Das clase online?'];
+    return rol === 'profe' ? ['Perfecto, gracias', 'Confirmado, nos vemos en clase', 'Llego 5 minutos tarde', '¿Qué temas está viendo ahora?', '¿Podemos cambiar la hora?']
+      : ['Perfecto, gracias', '¿Podemos cambiar la hora?', 'Llegamos 5 minutos tarde', '¿Qué tiene que preparar?', '¿Cómo ha ido la clase?'];
+  }
   function pintarHilo(id) {
     const p = persona(id), h = document.querySelector('.hilo'); if (!h) return;
     h.dataset.abierto = id;
@@ -3577,13 +3758,21 @@ D.listo.then(async () => {
     h.innerHTML = `<div class="hilo-cab"><button type="button" class="hilo-volver" data-volver-chats aria-label="Volver a los chats">${ICO_VOLVER}</button>${caraChat(id)}<div class="hilo-quien"><b>${U.esc(nombreChat(id))}</b><small>${U.esc(sub)}</small></div>${rol === 'profe' && (FAMILIAS[id] || !REAL) ? `<button class="boton sec peq" type="button" data-perfil-fam="${id}">Ver perfil</button>` : ''}${rol === 'familia' && !p.sinFicha ? `<a class="boton peq" href="profe.html?id=${p.id}">Pedir clase</a>` : ''}</div>
       <div class="mensajes" id="msjs">${htmlMensajes(id)}</div>
       <div class="escribiendo" id="escribiendo"></div>
-      <form class="escribe" id="fMsj"><button class="escribe-ia" type="button" id="sugerir" title="Sugerir respuesta" aria-label="Sugerir respuesta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5z"/><path d="M8.500 9h7M8.500 12.300h4.500"/></svg></button><input class="entrada" placeholder="Escribe un mensaje" aria-label="Mensaje" autocomplete="off" enterkeyhint="send"><button class="escribe-enviar" aria-label="Enviar">${ICO_ENVIAR}</button></form>`;
+      <div class="rapidas" id="rapidas" role="group" aria-label="Respuestas rápidas">${respuestasRapidas(id).map(t => `<button type="button">${U.esc(t)}</button>`).join('')}</div>
+      <form class="escribe" id="fMsj"><button class="escribe-ia" type="button" ${(CHATS[id] || []).length ? 'hidden' : ''} id="sugerir" title="Sugerir respuesta" aria-label="Sugerir respuesta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5z"/><path d="M8.500 9h7M8.500 12.300h4.500"/></svg></button><input class="entrada" placeholder="Escribe un mensaje" aria-label="Mensaje" autocomplete="off" enterkeyhint="send"><button class="escribe-enviar" aria-label="Enviar">${ICO_ENVIAR}</button></form>`;
+    // Lo que estabas escribiendo sigue ahí al volver al chat; las respuestas rápidas se apartan en cuanto hay texto
+    const campo = $('#fMsj input'), rap = $('#rapidas'), verRapidas = () => { rap.hidden = !!campo.value.trim(); };
+    if (borradores[id]) campo.value = borradores[id];
+    campo.addEventListener('input', () => { borradores[id] = campo.value; verRapidas(); });
+    rap.onclick = e => { const b = e.target.closest('button'); if (!b) return; campo.value = borradores[id] = b.textContent; verRapidas(); campo.focus(); };
+    verRapidas();
     const m = $('#msjs'); m.scrollTop = m.scrollHeight;
     marcarLeido(id);
     const fila = document.querySelector(`.convs [data-conv="${CSS.escape(id)}"]`); if (fila) { fila.classList.remove('con-num'); const nn = fila.querySelector('.conv-num'); if (nn) nn.remove(); }
     h.querySelector('[data-volver-chats]').onclick = () => { if (history.state && history.state.chat) history.back(); else cerrarChat(); };
     const verPf = h.querySelector('[data-perfil-fam]'); if (verPf) verPf.onclick = e => { e.stopPropagation(); abrirPerfilFamilia(id); }; // también fuera del panel (chat a pantalla completa en el móvil)
     $('#sugerir').onclick = async () => {
+      if (campo.value.trim()) return U.tostada('Borra lo que has escrito para que te sugiramos un mensaje');
       const ult = [...CHATS[id]].reverse().find(x => x[0] !== 'yo');
       const d0 = p.libre[0] ? IA.DIA_TXT[p.libre[0][0]] : null;
       // Con cuentas de verdad, frases neutras (las de la maqueta hablan de Lucas y de ecuaciones)
@@ -3597,7 +3786,7 @@ D.listo.then(async () => {
           : `Hola, ${p.nombre.split(' ')[0]}. ${esAlumno ? (hijo.curso ? `Estoy en ${hijo.curso} y me cuesta` : 'Me cuesta') : (hijo.curso ? `Mi hijo está en ${hijo.curso} y le cuesta` : 'A mi hijo le cuesta')} ${D.asig(p.asig[0]).nombre.toLowerCase()}. ¿Tendrías hueco ${d0 ? 'el ' + d0 : 'esta semana'} por la tarde para una primera clase?`);
       const inp = $('#fMsj input'); inp.value = ''; inp.focus();
       for (let i = 1; i <= t.length; i += 2) { inp.value = t.slice(0, i); await IA.espera(8); }
-      inp.value = t;
+      inp.value = borradores[id] = t; verRapidas();
     };
     $('#fMsj').onsubmit = async e => {
       e.preventDefault(); const inp = e.target.querySelector('input'); const t = inp.value.trim(); if (!t) return;
@@ -3615,9 +3804,9 @@ D.listo.then(async () => {
         try { if (!CONV[id]) CONV[id] = await SUPA.abrirConversacion(id); await SUPA.enviar(CONV[id], texto); }
         catch (x) { bEnv.disabled = false; return U.tostada(x.message); }
         bEnv.disabled = false;
-        CHATS[id].push(['yo', texto, new Date().toISOString()]); inp.value = ''; inp.focus(); refrescarHilo(id); return;
+        CHATS[id].push(['yo', texto, new Date().toISOString()]); inp.value = ''; delete borradores[id]; verRapidas(); inp.focus(); refrescarHilo(id); return;
       }
-      CHATS[id].push(['yo', texto, new Date().toISOString()]); guardarChats(); inp.value = ''; inp.focus();
+      CHATS[id].push(['yo', texto, new Date().toISOString()]); guardarChats(); inp.value = ''; delete borradores[id]; verRapidas(); inp.focus();
       refrescarHilo(id);
       setTimeout(() => { const e2 = $('#escribiendo'); if (e2 && document.querySelector('.hilo')?.dataset.abierto === id) e2.textContent = `${rol === 'profe' ? 'La familia' : p.nombre.split(' ')[0]} está escribiendo…`; }, 600);
       setTimeout(() => {
@@ -3627,9 +3816,14 @@ D.listo.then(async () => {
     };
   }
   /* ---------- Asistente de la familia (responde con los datos del panel) ---------- */
+  const INFORMES_TODOS = () => INFORMES;
   const DIAS_L = d => fmt(d, { weekday: 'long', day: 'numeric', month: 'long' });
   function responder(q) {
     const t = IA.normal(q);
+    // Con varios hijos, los informes son los del que se nombra; si no se nombra a nadie, se pregunta
+    const el = variosHijos() ? hijosLista().find(h => t.includes(IA.normal(h.nombre))) : hijo, INFORMES = !variosHijos() ? INFORMES_TODOS() : el ? INFORMES_TODOS().filter(i => !i.alumno || i.alumno === el.nombre) : INFORMES_TODOS();
+    if (!el && INFORMES.length && !/plan|examen|gast|pagad|dinero|cuanto llevamos|proxima|cuando|a que hora|cambiar|otro profe/.test(t))
+      return { txt: '¿De quién?', extra: hijosLista().map(h => `<button type="button" class="boton sec peq" data-pregunta="${U.esc(`${q.replace(/\?\s*$/, '')} (${h.nombre})`)}">${U.esc(h.nombre)}</button>`).join(' ') };
     const asigDe = r => { const p = persona(r.profe); return D.asig(r.asig && D.asig(r.asig) ? r.asig : p.asig[0]).nombre; };
     if (/plan|examen/.test(t)) {
       // El examen apuntado del que habla (por asignatura o por día) o, si no dice cuál, el siguiente
@@ -3668,7 +3862,7 @@ D.listo.then(async () => {
     }
     if (/cambiar|otro profe/.test(t)) return { txt: 'Puedo buscarte otro profe con las mismas condiciones sin cancelar nada de lo que tienes.', extra: '<a class="boton peq" href="buscar.html">Ver alternativas</a>' };
     const porAsig = {}; INFORMES.slice().reverse().forEach(r => { const a = asigDe(r); (porAsig[a] = porAsig[a] || []).push(r); });
-    return { txt: `${hijo.nombre}: ` + Object.entries(porAsig).map(([a, l]) => { const ult = l[l.length - 1], ini = l[0].nivel[0], fin = ult.nivel[ult.nivel.length - 1];
+    return { txt: `${el.nombre}: ` + Object.entries(porAsig).map(([a, l]) => { const ult = l[l.length - 1], ini = l[0].nivel[0], fin = ult.nivel[ult.nivel.length - 1];
       return `en ${a}, ${ini !== fin ? `su seguridad ha pasado de ${ini} a ${fin} sobre 5` : `seguridad ${fin} sobre 5`}; lo último que destaca su profe: «${ult.bien.replace(/\.$/, '')}»`; }).join('. ') + '.' };
   }
   async function preguntar(q) {
@@ -3773,13 +3967,27 @@ D.listo.then(async () => {
       el.value = v;
     }
     const nb = document.querySelectorAll('#nivelInf button')[(inf.seguridad || 3) - 1]; if (nb) nb.click();
+    guardarBorradorInf();
     const sub = $('#grabSub'); if (sub) sub.textContent = aviso; // si el profe ya se ha ido de la página, no hay nada que cambiar
   }
   // La clase del informe (la elegida en la lista o la de la maqueta)
   let infSel = null;
+  const claveInf = () => `informe:${yo || 'demo'}:${REAL ? ($('#infClase') || {}).value : ($('#infDemo') || { dataset: {} }).dataset.id}`;
+  const CAMPOS_INF = ['dictado', 'infTema', 'infBien', 'infCuesta', 'infLuego'];
+  function guardarBorradorInf() {
+    if (!$('#fInforme')) return;
+    const v = {}; CAMPOS_INF.forEach(k => { v[k] = $('#' + k).value; }); const n = document.querySelector('#nivelInf [aria-pressed="true"]'); v.n = n ? n.textContent : '';
+    ponerLS(claveInf(), v);
+  }
+  function ponerBorradorInf(limpiar) {
+    const v = leerLS(claveInf(), null);
+    if (v || limpiar) CAMPOS_INF.forEach(k => { $('#' + k).value = (v && v[k]) || ''; });
+    if (v || limpiar) document.querySelectorAll('#nivelInf button').forEach(b => b.setAttribute('aria-pressed', !!v && b.textContent === v.n));
+    if (v && v.dictado) $('#dictadoCaja').hidden = false;
+  }
   const claseInforme = () => REAL ? CLASES.find(x => x.id === ($('#infClase') || {}).value) : null;
   function clasesParaInforme() {
-    return CLASES.filter(c => c.teacher_id === yo && ['aceptada', 'hecha'].includes(c.estado) && new Date(c.empieza) <= new Date())
+    return CLASES.filter(c => c.teacher_id === yo && ['aceptada', 'hecha'].includes(c.estado) && new Date(c.empieza) <= new Date() && !tieneInforme(c.id))
       .sort((a, b) => new Date(b.empieza) - new Date(a.empieza));
   }
 
@@ -3809,7 +4017,7 @@ D.listo.then(async () => {
       Corrector.montar(el, { curso: cursoHijo, compacto: false });
     },
     asistente: () => {
-      $('#asisMsjs').innerHTML = `<div class="burbuja ia">Hola, ${U.esc(s.nombre)}. Tengo ${esAlumno ? 'tus informes, tus clases y tus pagos' : `los informes, las clases y los pagos de ${U.esc(hijo.nombre)}`}${hijo.curso ? ` (${U.esc(hijo.curso)})` : ''}. ¿Qué quieres saber?</div>`;
+      $('#asisMsjs').innerHTML = `<div class="burbuja ia">Hola, ${U.esc(s.nombre)}. Tengo ${esAlumno ? 'tus informes, tus clases y tus pagos' : `los informes, las clases y los pagos de ${U.esc(variosHijos() ? hijosLista().map(h => h.nombre).join(' y ') : hijo.nombre)}`}${hijo.curso && !variosHijos() ? ` (${U.esc(hijo.curso)})` : ''}. ¿Qué quieres saber?</div>`;
       $('#asisSug').onclick = e => { const b = e.target.closest('button'); if (b) preguntar(b.textContent); };
       $('#fAsis').onsubmit = e => { e.preventDefault(); const i = e.target.querySelector('input'); const q = i.value.trim(); if (q) { i.value = ''; preguntar(q); } };
       if (preguntaPendiente) { const q = preguntaPendiente; preguntaPendiente = null; preguntar(q); }
@@ -3870,20 +4078,31 @@ D.listo.then(async () => {
       const gl = document.querySelector('.ges-lista'), gs = gl && gl.querySelector('[aria-pressed="true"]');
       if (gs && gl.scrollWidth > gl.clientWidth + 4) gl.scrollLeft = gs.offsetLeft - gl.offsetLeft - 8;
       const ee = $('#enviarEj'); if (ee) ee.onclick = () => U.tostada(`Ejercicios enviados a ${ee.dataset.nombre} y a su familia`);
+      const txtEj = () => 'Ejercicios para practicar:\n' + [...document.querySelectorAll('#ejercicios .ejercicio')].map((e, i) => `${i + 1}. ${e.firstChild.textContent.trim()}${e.querySelector('small') ? '   (' + e.querySelector('small').textContent + ')' : ''}`).join('\n');
+      const me = $('#mandarEj'); if (me) me.onclick = async () => {
+        const f = me.dataset.fam, txt = txtEj(), t0 = me.textContent; me.disabled = true; me.textContent = 'Enviando…';
+        try { if (!CONV[f]) CONV[f] = await SUPA.abrirChatFamilia(f); await SUPA.enviar(CONV[f], txt); (CHATS[f] = CHATS[f] || []).push(['yo', txt, new Date().toISOString()]); U.tostada('Ejercicios enviados por el chat'); }
+        catch (x) { U.tostada(x.message); } finally { me.disabled = false; me.textContent = t0; }
+      };
       const ce = $('#copiarEj'); if (ce) ce.onclick = async () => {
-        const txt = 'Ejercicios para practicar:\n' + [...document.querySelectorAll('#ejercicios .ejercicio')].map((e, i) => `${i + 1}. ${e.firstChild.textContent.trim()}${e.querySelector('small') ? '   (' + e.querySelector('small').textContent + ')' : ''}`).join('\n');
+        const txt = txtEj();
         try { await navigator.clipboard.writeText(txt); U.tostada('Ejercicios copiados: pégalos en el chat con la familia'); } catch (x) { prompt('Copia los ejercicios:', txt); }
       };
     },
     mensajes: () => { const h = document.querySelector('.hilo'); if (!h) return; if (h.dataset.abierto) abrirChat(h.dataset.abierto, !chatAbiertoMovil); document.querySelector('.convs').onclick = e => { const b = e.target.closest('[data-conv]'); if (b) abrirChat(b.dataset.conv); }; },
     ingresos: () => setTimeout(() => document.querySelectorAll('.ingresos i').forEach(i => i.style.height = i.dataset.h + '%'), 60),
     informe: () => {
+      if (!$('#fInforme')) return;
       if ($('#grabar')) $('#grabar').onclick = grabarInforme;
+      // Lo escrito se guarda solo en este móvil, por clase, hasta que se envía
+      ponerBorradorInf();
+      $('#fInforme').addEventListener('input', e => { if (e.target.id !== 'infClase') guardarBorradorInf(); });
       $('#aInforme').onclick = () => { if (grabando) pararGrabar(false); convertirInforme(); };
-      if ($('#infClase')) $('#infClase').onchange = () => { infSel = $('#infClase').value; };
-      $('#nivelInf').onclick = e => { const b = e.target.closest('button'); if (b) $('#nivelInf').querySelectorAll('button').forEach(x => { x.setAttribute('aria-pressed', x === b); }); };
+      if ($('#infClase')) $('#infClase').onchange = () => { infSel = $('#infClase').value; ponerBorradorInf(true); };
+      $('#nivelInf').onclick = e => { const b = e.target.closest('button'); if (b) $('#nivelInf').querySelectorAll('button').forEach(x => { x.setAttribute('aria-pressed', x === b); }); if (b) guardarBorradorInf(); };
       $('#fInforme').onsubmit = async e => {
-        e.preventDefault(); if ([...e.target.querySelectorAll('textarea')].some(t => !t.value.trim())) return U.tostada('Rellena los tres apartados');
+        e.preventDefault(); const falta = ['infTema', 'infBien', 'infCuesta', 'infLuego'].map(k => $('#' + k)).find(t => !t.value.trim()); // lo dictado es opcional: antes, sin dictar no se podía enviar
+        if (falta) { falta.focus(); return U.tostada('Rellena el tema y los tres apartados'); }
         if (grabando) pararGrabar(false);
         const seg = document.querySelector('#nivelInf [aria-pressed="true"]');
         const datos = { tema: $('#infTema').value.trim(), bien: $('#infBien').value.trim(), cuesta: $('#infCuesta').value.trim(), luego: $('#infLuego').value.trim(), seguridad: seg ? +seg.textContent : null };
@@ -3894,8 +4113,11 @@ D.listo.then(async () => {
           try { await SUPA.enviarInforme({ clase_id: c.id, familia_id: c.familia_id, alumno: c.alumno, ...datos }); }
           catch (x) { if (bInf) bInf.disabled = false; return U.tostada(x.message); }
           INFORMES.unshift({ clase: c.id, profe: yo, familia: c.familia_id, alumno: c.alumno, d: new Date(), ...datos, nivel: [datos.seguridad || 3] });
+          // Si la clase acabó y nadie la había marcado, el informe ya dice que se hizo
+          if (c.estado === 'aceptada' && +new Date(c.empieza) + (c.minutos || 60) * 60e3 < Date.now()) { try { Object.assign(c, await SUPA.marcarHecha(c.id)); calcularStats(); } catch (x) { console.warn(x); } }
         } else { const dd = $('#infDemo'); if (dd && dd.dataset.id) DEMO_INFORMADAS.add(dd.dataset.id); }
-        infSel = null;
+        try { localStorage.removeItem(claveInf()); } catch (x) {}
+        infSel = null; menu();
         U.tostada('Informe enviado a la familia'); setTimeout(() => { if (actual === 'informe') ir('inicio'); }, 900);
       };
     },
@@ -4003,7 +4225,7 @@ D.listo.then(async () => {
     const c = e.target.closest('[data-chat]'); if (c) { chatPedido = c.dataset.chat; return ir('mensajes', false, true); }
     const cc = e.target.closest('[data-cancela-clase]'); if (cc) return cancelarClaseFam(cc.dataset.cancelaClase);
     const rs = e.target.closest('[data-rechaza-sol]');
-    if (rs) { const r = SOLICITUDES[+rs.closest('.fila-clase').dataset.i]; if (!r || !confirm(`¿Rechazar la solicitud de ${r.familia}?`)) return; rs.disabled = true; await responderSolicitudIni(r, false); if (rs.isConnected) rs.disabled = false; if (actual === 'solicitudes') ir('solicitudes', true); return; }
+    if (rs) { const r = buscaSol(rs.closest('.sol-c').dataset.sol); if (!r || !confirm(`¿Rechazar la solicitud de ${r.familia}?`)) return; rs.disabled = true; await responderSolicitudIni(r, false); if (rs.isConnected) rs.disabled = false; if (actual === 'solicitudes') ir('solicitudes', true); return; }
     const inv = e.target.closest('[data-invitar]');
     if (inv) {
       if (inv.dataset.invitar === 'compartir') { try { await navigator.share({ title: 'ClasUno', text: textoInvitar() }); } catch (x) { /* cancelado */ } return; }
@@ -4022,8 +4244,12 @@ D.listo.then(async () => {
       return;
     }
     const iprep = e.target.closest('[data-ini-preparar]'); if (iprep) { claseSel = iprep.dataset.iniPreparar; return ir('preparar', false, true); }
-    const sa = e.target.closest('[data-sol-acepta]'); if (sa) { sa.disabled = true; return responderSolicitudIni(+sa.dataset.solAcepta, true).finally(() => { if (sa.isConnected) sa.disabled = false; }); }
-    const sr = e.target.closest('[data-sol-rechaza]'); if (sr) { if (!confirm('¿Rechazar esta solicitud?')) return; return responderSolicitudIni(+sr.dataset.solRechaza, false); }
+    const sa = e.target.closest('[data-sol-acepta]'); if (sa) { const r = buscaSol(sa.dataset.solAcepta); if (!r) return; sa.disabled = true; return responderSolicitudIni(r, true).finally(() => { if (sa.isConnected) sa.disabled = false; }); }
+    const sr = e.target.closest('[data-sol-rechaza]'); if (sr) { const r = buscaSol(sr.dataset.solRechaza); if (!r || !confirm(`¿Rechazar la solicitud de ${r.alumno.split(' · ')[0]}?`)) return; return responderSolicitudIni(r, false); }
+    const cp = e.target.closest('[data-cancela-profe]'); if (cp) return cancelarClaseProfe(cp.dataset.cancelaProfe);
+    if (e.target.closest('[data-mis-huecos]')) return formHuecos();
+    const ae = e.target.closest('[data-abre-alumno]'); if (ae) { alumSel = ae.dataset.abreAlumno; claseSel = null; return ir('preparar', false, true); }
+    const ee = e.target.closest('[data-editar-examen]'); if (ee) return formExamen(EXAMENES.find(x => String(x.id) === ee.dataset.editarExamen));
     const ca = e.target.closest('[data-clase-acepta]'); if (ca) return cambiarClaseIni(ca.dataset.claseAcepta, true);
     const cr = e.target.closest('[data-clase-rechaza]'); if (cr) { if (!confirm('¿Rechazar esta clase?')) return; return cambiarClaseIni(cr.dataset.claseRechaza, false); }
     // Clase hecha e informe
@@ -4035,17 +4261,16 @@ D.listo.then(async () => {
     const pf = e.target.closest('[data-perfil-fam]'); if (pf) return abrirPerfilFamilia(pf.dataset.perfilFam);
     const ef = e.target.closest('[data-escribir-fam]'); if (ef) {
       const sug = ef.hasAttribute('data-con-texto') && ef.closest('.sugerida').dataset.txt;
-      await escribirFamilia(ef.dataset.escribirFam);
-      if (sug) { const inp = document.querySelector('#fMsj input'); if (inp) { inp.value = sug; inp.focus(); } }
-      return;
+      if (sug) borradores[ef.dataset.escribirFam] = sug; // el chat se pinta con una transición: el texto espera como borrador
+      return escribirFamilia(ef.dataset.escribirFam);
     }
     // Calendario
     const cm = e.target.closest('[data-cmes]'); if (cm) { calMes.setMonth(calMes.getMonth() + Number(cm.dataset.cmes)); return ir('calendario', true); }
-    const cd = e.target.closest('[data-cdia]'); if (cd) { calDia = cd.dataset.cdia; return ir('calendario', true); }
+    const cd = e.target.closest('[data-cdia]'); if (cd) { calDia = cd.dataset.cdia; ir('calendario', true); return bajarAlDia(); }
     const nmk = e.target.closest('[data-nuevo-marca]'); if (nmk) return formMarcador(nmk.dataset.nuevoMarca || calDia || isoD(new Date()));
     const mkh = e.target.closest('[data-marca-hecho]'); if (mkh) return hechoMarcador(mkh.dataset.marcaHecho);
     const mkq = e.target.closest('[data-marca-quitar]'); if (mkq) return quitarMarcador(mkq.dataset.marcaQuitar);
-    const ed = e.target.closest('[data-ev-dia]'); if (ed) { calDia = ed.dataset.evDia; calMes = deIso(calDia); calMes.setDate(1); calAbierta = ed.dataset.evClave || null; return ir('calendario', false, true); }
+    const ed = e.target.closest('[data-ev-dia]'); if (ed) { calDia = ed.dataset.evDia; calMes = deIso(calDia); calMes.setDate(1); calAbierta = ed.dataset.evClave || null; ir('calendario', false, true); return bajarAlDia(); }
     // Pulsar una clase del calendario: la de la familia se despliega; la del profe se abre en su agenda
     const ea = e.target.closest('[data-ev-abrir]');
     if (ea) {
@@ -4111,7 +4336,7 @@ D.listo.then(async () => {
     const fx = e.target.closest('[data-fc-cerrar]'); if (fx) return fx.closest('.form-cambio').remove();
     const sg = e.target.closest('[data-sug]');
     if (sg) {
-      const fila = sg.closest('.fila-clase'); const r = SOLICITUDES[+sg.dataset.sug];
+      const fila = sg.closest('.fila-clase'); const r = buscaSol(sg.dataset.sug); if (!r) return;
       if (fila.nextElementSibling && fila.nextElementSibling.classList.contains('sugerida')) return fila.nextElementSibling.remove();
       const nombre = r.alumno.split(' · ')[0], fam = r.familia.split(' ')[0], cuando = r.cuando.toLowerCase().replace(/ (\d{1,2}:\d{2})$/, ' a las $1');
       const txt = (r.tipoSolo || r.tipo) === 'Grupo de estudio' ? `Hola, ${fam}. ¡Bienvenidos al grupo! Nos vemos el ${cuando}. En la primera clase hago un repaso para ver el nivel de todos y a partir de ahí preparo las siguientes.`
@@ -4119,7 +4344,7 @@ D.listo.then(async () => {
         : /^Primera a prueba/.test(r.tipoSolo || r.tipo) ? `Hola, ${fam}. Me viene bien el ${cuando}. En esta primera clase a prueba veo cómo va ${nombre} y os cuento qué plan le propongo. Si no os convence, no la pagáis.`
         : /^Primera/.test(r.tipoSolo || r.tipo) ? `Hola, ${fam}. Me viene bien el ${cuando}. En esta primera clase veo cómo va ${nombre} y os cuento qué plan le propongo.`
         : `Hola, ${fam}. Me viene bien el ${cuando}. Nos vemos entonces: preparo la clase con lo que me habéis contado.`;
-      fila.insertAdjacentHTML('afterend', `<div class="sugerida"><p></p><button class="boton peq" type="button" data-sug-enviar="${+sg.dataset.sug}">Enviar y aceptar</button> <button class="boton sec peq" type="button" data-escribir-fam="${U.esc(r.fam || '')}" data-con-texto>Cambiarla en el chat</button></div>`);
+      fila.insertAdjacentHTML('afterend', `<div class="sugerida"><p></p><button class="boton peq" type="button" data-sug-enviar="${U.esc(sg.dataset.sug)}">Enviar y aceptar</button> <button class="boton sec peq" type="button" data-escribir-fam="${U.esc(r.fam || '')}" data-con-texto>Cambiarla en el chat</button></div>`);
       fila.nextElementSibling.dataset.txt = txt; // entero, aunque aún se esté escribiendo en pantalla
       IA.escribir(fila.nextElementSibling.querySelector('p'), txt, 8);
       return;
@@ -4127,7 +4352,7 @@ D.listo.then(async () => {
     // Solicitudes: «Aceptar» la acepta de verdad (y la quita de la lista); «Proponer otra hora» abre el chat con la familia sin cambiar nada
     const sv = e.target.closest('[data-sug-enviar]');
     if (sv) {
-      const i = +sv.dataset.sugEnviar, r = SOLICITUDES[i], txt = sv.closest('.sugerida').dataset.txt;
+      const r = buscaSol(sv.dataset.sugEnviar), txt = sv.closest('.sugerida').dataset.txt;
       if (!r) return;
       sv.disabled = true;
       if (REAL && r.fam) {
@@ -4139,22 +4364,27 @@ D.listo.then(async () => {
     }
     const a = e.target.closest('[data-acepta],[data-otra]');
     if (a) {
-      const fila = a.closest('.fila-clase'), i = +fila.dataset.i, r0 = SOLICITUDES[i];
+      const fila = a.closest('.sol-c'), r0 = buscaSol(fila.dataset.sol);
       if (!r0) return;
       if (a.hasAttribute('data-otra')) {
         const sig = fila.nextElementSibling;
         if (sig && sig.matches('.form-cambio')) return sig.remove();
         document.querySelectorAll('#solicitudes .form-cambio').forEach(x => x.remove());
-        fila.insertAdjacentHTML('afterend', formCambio(r0, i));
+        fila.insertAdjacentHTML('afterend', formCambio(r0));
         const f = fila.nextElementSibling;
         f.onsubmit = ev => { ev.preventDefault(); enviarCambio(f); };
         f.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
         return;
       }
       a.disabled = true;
-      await responderSolicitudIni(i, true); if (actual === 'solicitudes') ir('solicitudes', true);
+      await responderSolicitudIni(r0, true); if (actual === 'solicitudes') ir('solicitudes', true);
     }
   });
+  // En el móvil el día elegido queda debajo del mes: se baja hasta él
+  function bajarAlDia() {
+    if (!matchMedia('(max-width:900px)').matches) return;
+    setTimeout(() => { const t = document.querySelector('#vista .tit-dia'); if (t && t.getBoundingClientRect().bottom > innerHeight * .62) t.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 420);
+  }
   // Los enlaces de la cabecera (p. ej. «Solicitudes» → panel.html#solicitudes) cambian de sección sin recargar
   window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v && v !== actual && VISTAS[rol][v]) ir(v); });
   ir(actual, true);
@@ -4166,7 +4396,7 @@ D.listo.then(async () => {
     return !!grabando || !!document.querySelector('dialog[open], .form-cambio, .sugerida') || [...document.querySelectorAll('#vista textarea, #vista input:not([type=checkbox]):not([type=radio]):not([type=search]), .valora textarea')].some(x => x.value !== x.defaultValue);
   }
   const SE_REPINTAN = ['inicio', 'calendario', 'profes', 'grupos', 'informes', 'pagos', 'cupones', 'solicitudes', 'alumnos', 'ingresos'];
-  let poniendo = false, ocultoEn = 0;
+  let poniendo = false, ocultoEn = 0, tDia = 0;
   async function ponerAlDia() {
     if (!REAL || poniendo || navigator.onLine === false) return;
     poniendo = true;
@@ -4197,6 +4427,8 @@ D.listo.then(async () => {
     CHATS[id].push(['ella', m.body, m.created_at || new Date().toISOString()]);
     if (document.querySelector('.hilo')) refrescarHilo(id);
     menu();
+    // Si el mensaje trae novedades de una clase (la piden, la aceptan o la cancelan), se ponen al día las clases
+    if (/^(Solicitud de clase|Cambio de clase propuesto)\n|^He (aceptado|cancelado|tenido que cancelar)|cancelo esta solicitud/.test(m.body)) { clearTimeout(tDia); tDia = setTimeout(ponerAlDia, 1200); }
     if (actual !== 'mensajes') U.tostada(`${nombreChat(id)}: ${m.body.length > 70 ? m.body.slice(0, 70) + '…' : m.body}`);
   });
 }).catch(e => { console.error(e); U.falloCarga('#vista'); });

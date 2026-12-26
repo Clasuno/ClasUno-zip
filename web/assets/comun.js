@@ -640,8 +640,8 @@
   const BARRA = {
     // Sin cuenta, como la familia y el alumno: Mensajes en el centro (lleva a entrar y luego a tus mensajes); los grupos de estudio, en «Más»
     visita: [['index.html', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['entrar.html?volver=panel.html%23mensajes', 'Mensajes', 'mensajes'], ['deberes.html', 'Deberes', 'ia'], ['#mas', 'Más', 'mas']],
-    // Familia y alumno: Mensajes justo en el centro; Calendario y los grupos de estudio, en «Más»
-    familia: [['panel.html#inicio', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['panel.html#mensajes', 'Mensajes', 'mensajes'], ['panel.html#corrector', 'Deberes', 'ia'], ['#mas', 'Más', 'mas']],
+    // Familia y alumno, con cuenta: Mensajes en el centro y el Calendario (sus clases) a un toque; Corregir deberes está en el Inicio y el primero de «Más»
+    familia: [['panel.html#inicio', 'Inicio', 'inicio'], ['buscar.html', 'Buscar', 'buscar'], ['panel.html#mensajes', 'Mensajes', 'mensajes'], ['panel.html#calendario', 'Calendario', 'calendario'], ['#mas', 'Más', 'mas']],
     profe: [['panel.html#inicio', 'Inicio', 'inicio'], ['panel.html#mensajes', 'Mensajes', 'mensajes'], ['panel.html#calendario', 'Calendario', 'calendario'], ['panel.html#solicitudes', 'Solicitudes', 'solicitudes'], ['#mas', 'Más', 'mas']]
   };
   // La hoja «Más», por grupos: cada texto suelto es el título del grupo que le sigue
@@ -650,8 +650,8 @@
       'Familias', ['grupos.html', 'Grupos de estudio', 'grupos'], ['kids.html', 'ClasUno Kids', 'persona'], ['como-se-paga.html', 'Cómo se paga', 'pagos'], ['index.html#plan', 'Plan de estudio · gratis', 'calendario'], ['juegos.html', 'Juegos de Uno · gratis', 'clases'],
       'Profes', ['dar-clases.html', 'Quiero dar clases', 'clases'],
       'Ayuda', ['ayuda.html', 'Ayuda', 'ayuda']],
-    familia: ['Tus clases', ['panel.html#calendario', 'Calendario', 'calendario'], ['panel.html#profes', 'Mis profes', 'persona'], ['panel.html#grupos', 'Mis grupos de estudio', 'grupos'], ['panel.html#informes', 'Informes de clase', 'informes'], ['panel.html#asistente', 'Seguimiento', 'seguimiento'],
-      'Gratis', ['grupos.html', 'Buscar grupos de estudio', 'buscar'], ['panel.html#plan', 'Plan de estudio', 'calendario'],
+    familia: ['Para estudiar, gratis', ['panel.html#corrector', 'Corregir deberes', 'ia'], ['panel.html#plan', 'Plan de estudio', 'calendario'],
+      'Tus clases', ['panel.html#profes', 'Mis profes', 'persona'], ['panel.html#informes', 'Informes de clase', 'informes'], ['panel.html#asistente', 'Seguimiento', 'seguimiento'], ['panel.html#grupos', 'Mis grupos de estudio', 'grupos'], ['grupos.html', 'Buscar grupos de estudio', 'buscar'],
       'Tu cuenta', ['panel.html#pagos', 'Pagos y bonos', 'pagos'], ['panel.html#cupones', 'Cupones', 'regalo'], ['panel.html#ajustes', 'Ajustes', 'ajustes'], ['ayuda.html', 'Ayuda', 'ayuda']],
     profe: ['Tus clases', ['panel.html#preparar', 'Preparar clase', 'preparar'], ['panel.html#informe', 'Escribir informe', 'escribir'], ['panel.html#alumnos', 'Mis alumnos', 'grupos'], ['panel.html#estadisticas', 'Estadísticas', 'informes'],
       'Tu cuenta', ['panel.html#perfil', 'Mi perfil', 'persona'], ['panel.html#ingresos', 'Ingresos', 'ingresos'], ['panel.html#ajustes', 'Ajustes', 'ajustes'], ['ayuda.html', 'Ayuda', 'ayuda']]

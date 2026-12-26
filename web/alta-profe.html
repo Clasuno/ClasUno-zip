@@ -469,7 +469,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       const nac = new Date(v('nacimiento')); const edad = (Date.now() - nac) / 31557600000;
       if (!v('nacimiento') || isNaN(edad)) return 'Indica tu fecha de nacimiento.';
       if (edad < 18) return 'Para dar clases en la web tienes que ser mayor de edad.';
-      if (form.clave.value.length < 8) return 'La contraseña necesita al menos 8 caracteres.';
+      if (!(window.SUPA && SUPA.usuario()) && form.clave.value.length < 8) return 'La contraseña necesita al menos 8 caracteres.';
     }
     if (n === 2 && est.foto && !form.cara.checked) return 'Confirma que en la foto se te ve la cara.';
     if (n === 3 && !v('titulacion')) return 'Indica tu titulación.';
@@ -499,7 +499,8 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     if (paso < TOTAL) return ir(paso + 1);
     if (U.sesion() && U.sesion().rol !== 'profe') { avisar('Ya tienes la sesión abierta con otra cuenta: cierra sesión antes de crear la de profe.'); return; }
     if (!window.SUPA) { avisar('No hay conexión con el servidor. Inténtalo en un rato.'); return; }
-    const borrador = { titulacion: tit.value.trim(), centro: form.centro.value.trim(), corta: form.corta.value.trim(), bio: form.bio.value.trim(),
+    const estudios = tit.value.trim();
+    const borrador = { titulacion: form.cursando.checked && !/estudiante|cursando/i.test(estudios) ? estudios + ' (cursando)' : estudios, // quien aún estudia no sale como titulado centro: form.centro.value.trim(), corta: form.corta.value.trim(), bio: form.bio.value.trim(),
       modo: est.modo, zona: est.zona, precio: +form.precio.value, grupos: form.grupos.checked, primera: est.primera, primeraPct: est.primeraPct, libre: est.libre, asig: est.asig, niveles: est.niveles, foto: est.foto,
       cert: form.cert.value, video: form.video.value };
     const btn = $('#sigue'); btn.disabled = true; btn.textContent = 'Enviando…';
@@ -541,7 +542,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
   $('#atras').onclick = () => paso > 1 && ir(paso - 1);
   ['nombre', 'apellidos'].forEach(k => form[k].addEventListener('input', previa));
   // Viene de ClasUno Kids: la casilla Kids marcada y un precio de Primaria
-  if (U.param('kids')) { $('#kids').checked = true; $('#kids').onchange(); form.precio.value = 12; $('.alta .kicker').innerHTML = 'Crear perfil de profe · ClasUno <span class="etiqueta kids">Kids</span>'; }
+  if (U.param('kids')) { $('#kids').checked = true; $('#kids').onchange(); form.precio.value = 12; $('.alta-tit').insertAdjacentHTML('afterend', '<p style="margin-bottom:14px"><span class="etiqueta kids">ClasUno Kids</span></p>'); }
   precioTxt(); ir(1);
 
   // ---------- Borrador: lo rellenado se guarda en este navegador mientras escribes ----------
@@ -609,6 +610,13 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       // Sin poder comprobarlo no se enseña el formulario vacío: al enviarlo taparía la ficha que ya tuviera
       const m = $("main.alta"); if (m) U.falloCarga(m); return;
     } }
+    // La cuenta ya está creada y falta la ficha: sin volver a pedir correo ni contraseña
+    if (!ficha && window.SUPA && SUPA.usuario()) {
+      const d = SUPA.datosCuenta(); if (!form.nombre.value) form.nombre.value = d.first_name || ""; if (!form.apellidos.value) form.apellidos.value = d.last_name || "";
+      if (!form.nacimiento.value && d.nacimiento) form.nacimiento.value = d.nacimiento;
+      form.correo.value = SUPA.correo(); form.correo.readOnly = true; const cc = form.clave.closest(".campo") || form.clave; cc.hidden = true; form.clave.required = false;
+      previa(); if (paso === 1 && !valida(1)) ir(2);
+    }
     if (ficha) tapar("Tu ficha de profe ya existe y se cambia desde tu panel. Para crear otra cuenta, primero cierra sesión en esta.");
   };
   if (window.SUPA) SUPA.sesionLista.then(revisarSesion); else revisarSesion();

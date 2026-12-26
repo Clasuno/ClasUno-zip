@@ -199,7 +199,7 @@ window.SUPA = (() => {
   const rolActual = () => usuario && (usuario.user_metadata || {}).role === 'teacher' ? 'profe' : 'familia';
   // Sin cobertura y con la sesión por renovar, Supabase responde «sin sesión» con un error de red: no es que hayas salido,
   // así que no se borra nada y las páginas lo saben (SUPA.sinRed) para decir «sin conexión» en vez de mandarte a entrar.
-  let sinRed = false;
+  let sinRed = false, borradorListo = Promise.resolve(); // confirmar.html espera a que la ficha a medias esté guardada
   const haySesionGuardada = () => { try { const s = JSON.parse(localStorage.getItem('sesion') || 'null'); return !!(s && s.real); } catch (e) { return false; } };
   const sesionLista = Promise.race([sb.auth.getSession(), new Promise(si => setTimeout(() => si({ data: { session: null }, error: { name: 'AuthRetryableFetchError' } }), 8000))])
     .then(({ data, error }) => {
@@ -209,7 +209,7 @@ window.SUPA = (() => {
   sb.auth.onAuthStateChange((ev, session) => {
     if (!session && ev !== 'SIGNED_OUT' && haySesionGuardada() && (sinRed || navigator.onLine === false)) return;
     sincronizar(session);
-    if (ev === 'SIGNED_IN') terminarBorradorProfe();
+    if (ev === 'SIGNED_IN') borradorListo = terminarBorradorProfe();
     // Enlace de «He olvidado la contraseña»: se entra con sesión y se pide la nueva en Ajustes
     if (ev === 'PASSWORD_RECOVERY') { try { sessionStorage.setItem('cambiarClave', '1'); } catch (e) {} if (!/panel\.html/.test(location.pathname)) location.href = 'panel.html#ajustes'; }
   });
@@ -655,7 +655,7 @@ window.SUPA = (() => {
   pedirClase = guardia(pedirClase); unirseGrupo = guardia(unirseGrupo); crearGrupo = guardia(crearGrupo);
   unirseConCodigo = guardia(unirseConCodigo); proponerGrupo = guardia(proponerGrupo); abrirConversacion = guardia(abrirConversacion);
 
-  return { sb, sesionLista, sinRed: () => sinRed, misProfes, usuario: () => usuario, rol: rolActual, registrar, entrar, salir, borrarCuenta, recuperar, guardarPerfilProfe, miPerfilProfe, cambiarNombre, estadoPerfilProfe, sincronizarFavs, fav,
+  return { sb, sesionLista, sinRed: () => sinRed, esperarBorrador: () => borradorListo, misProfes, usuario: () => usuario, rol: rolActual, registrar, entrar, salir, borrarCuenta, recuperar, guardarPerfilProfe, miPerfilProfe, cambiarNombre, estadoPerfilProfe, sincronizarFavs, fav,
     pedirClase, misClases, proponerCambio, responderPropuesta, codigoInvitar, enlaceInvitar, misCupones, misInvitaciones, guardarPizarra, pizarraDe, ultimaPizarra, misPizarras, imagenesPizarra, cambiarClase, misInformes, enviarInforme, unirseGrupo, salirGrupo, proponerGrupo, crearGrupo, grupoPorCodigo, unirseConCodigo,
     misMarcadores, guardarMarcador, marcadorHecho, borrarMarcador,
     grupoDetalle, mensajesGrupo, enviarGrupo, escucharGrupo, ajustarGrupo, ponerCuandoGrupo, nuevoEnlaceGrupo, borrarGrupo, marcarSesion, quitarSesion,

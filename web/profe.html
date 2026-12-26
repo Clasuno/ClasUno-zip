@@ -138,6 +138,10 @@ main{overflow-x:clip}
 .pre-dia-cab b{display:block;font-size:17px;color:var(--tinta)}
 .pre-dia i{font-style:normal;line-height:44px;color:var(--tinta-2)}
 .pre-h{min-height:44px;padding:0;border:0;border-radius:var(--r-bot);background:color-mix(in srgb,var(--ok) 13%,var(--hoja));color:var(--ok);font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .15s,color .15s}
+.pre-ya{display:grid;place-content:center;min-height:44px;border-radius:var(--r-bot);background:var(--papel);color:var(--tinta-2);font-size:13px;font-weight:650;text-align:center;line-height:1.15}.pre-ya small{font-size:10.5px;font-weight:500}
+.sem-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-top:12px;text-align:center;font-weight:650;font-size:15px}
+.sem-nav button{height:44px;border:1px solid var(--linea-2);border-radius:50%;background:var(--hoja);color:var(--tinta);font-size:22px;line-height:1;cursor:pointer}
+.sem-nav button:disabled{opacity:.35;cursor:default}
 .pre-h:hover,.pre-h:focus-visible{background:var(--butano);color:var(--butano-t)}
 /* Paso 2: la cita arriba, siempre con «Cambiar» */
 .paso2{display:flex;flex-direction:column;gap:18px;animation:pasoEntra .3s var(--sal)}
@@ -375,7 +379,7 @@ D.listo.then(() => {
         <div id="avisameZona" style="margin-top:14px"><button class="boton" type="button" id="avisame" style="width:100%">Avísame cuando tenga hueco</button></div>
         <p style="margin-top:12px"><a href="buscar.html?asig=${p.asig[0]}${p.zona ? '&zona=' + p.zona : ''}">Ver profes parecidos</a></p></div>`
       : `<div class="paso1" id="paso1"></div><div class="paso2" id="paso2" hidden></div>`}
-      ${suFicha ? '' : `<a class="boton sec" href="${chat}">Escribir a ${nom}</a>`}
+      ${suFicha || cerrado ? '' : `<a class="boton sec" href="${chat}">Escribir a ${nom}</a>`}
     </aside>
     </div>
     <div class="ficha-cuerpo">
@@ -475,17 +479,26 @@ D.listo.then(() => {
   const horaDe = d => d.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit', timeZone: huso });
   const paso1 = $('#paso1'), paso2 = $('#paso2');
   let hueco = null, fecha = null;
-  // Devuelve cuántas horas libres hay
+  // Devuelve cuántas horas libres hay. Con las flechas se miran las semanas siguientes (hasta un mes)
+  let semana = 0, base = null, misHoras = new Set(); // misHoras: las que ya le has pedido a este profe
   function pintarHoras(desde, titulo, nota) {
+    base = { desde, titulo, nota };
+    if (semana) { desde = new Date(+desde + semana * 7 * 864e5); desde.setHours(0, 0, 0, 0); }
     const dias = U.semanaHuecos(p, desde), libres = dias.reduce((n, x) => n + x.horas.filter(h => h.libre).length, 0);
     const mes = d => d.toLocaleDateString('es-ES', { month: 'long', timeZone: huso }), a = dias[0], b = dias[dias.length - 1], ma = mes(a.horas[0].fecha), mb = mes(b.horas[0].fecha);
     paso1.innerHTML = `<h2 class="sin-degradado">${titulo}<small>${ma === mb ? `${a.num} al ${b.num} de ${mb}` : `${a.num} de ${ma} al ${b.num} de ${mb}`}</small></h2>
+      ${p.libre.length ? `<div class="sem-nav" role="group" aria-label="Semana"><button type="button" data-sem="-1" ${semana ? '' : 'disabled'} aria-label="Semana anterior">‹</button><span aria-live="polite">${['Próximos 7 días', 'La semana siguiente', 'En dos semanas', 'En tres semanas'][semana]}</span><button type="button" data-sem="1" ${semana < 3 ? '' : 'disabled'} aria-label="Semana siguiente">›</button></div>` : ''}
       ${libres ? `<div class="semana-l" style="--n:${dias.length}">${dias.map(x => { const l = x.horas.filter(h => h.libre);
-        return `<div class="pre-dia"><p class="pre-dia-cab">${x.nombre}<b>${x.num}</b></p>${l.map(h => `<button type="button" class="pre-h" data-h="${x.letra + h.h}" data-f="${+h.fecha}" aria-label="${U.esc(largoDe(h.fecha))} a las ${h.h}:00">${h.h}:00</button>`).join('') || '<i aria-label="Sin huecos">–</i>'}</div>`; }).join('')}</div>`
+        return `<div class="pre-dia"><p class="pre-dia-cab">${x.nombre}<b>${x.num}</b></p>${l.map(h => misHoras.has(+h.fecha) ? `<span class="pre-ya" title="Ya la has pedido">${h.h}:00<small>pedida</small></span>` : `<button type="button" class="pre-h" data-h="${x.letra + h.h}" data-f="${+h.fecha}" aria-label="${U.esc(largoDe(h.fecha))} a las ${h.h}:00">${h.h}:00</button>`).join('') || '<i aria-label="Sin huecos">–</i>'}</div>`; }).join('')}</div>`
       : `<p class="suave" style="margin-top:10px">Sin huecos esta semana. Escríbele y acordáis el día y la hora.</p>`}
       ${nota || (libres && otraHora) ? `<p class="r-nota-p" style="margin-top:12px">${[libres && otraHora ? mayus(otraHora) + '.' : '', nota].filter(Boolean).join(' ')}</p>` : ''}`;
     return libres;
   }
+  tarjetaR.addEventListener('click', e => {
+    const b = e.target.closest('[data-sem]'); if (!b || !base) return; e.stopPropagation();
+    semana = Math.max(0, Math.min(3, semana + +b.dataset.sem)); pintarHoras(base.desde, base.titulo, base.nota);
+    const f = paso1.querySelector(`[data-sem="${b.dataset.sem}"]:not(:disabled)`) || paso1.querySelector('[data-sem]:not(:disabled)'); if (f) f.focus({ preventScroll: true });
+  });
   const cita = () => `<div class="r-cita" tabindex="-1">${U.icono('calendario')}<p>${U.esc(mayus(largoDe(fecha)))}<span>A las ${horaDe(fecha)}${otraHora ? ` (${otraHora})` : ''}</span></p><button type="button" data-cambiar>Cambiar</button></div>`;
   // Al cambiar de paso, si la tarjeta no se ve desde arriba, se sube hasta ella
   function irAPaso(n, mover) {
@@ -493,6 +506,11 @@ D.listo.then(() => {
     if (mover) { const y = tarjetaR.getBoundingClientRect().top; if (y < (cab ? cab.offsetHeight : 64) || y > innerHeight * .4) bajar(tarjetaR); const f = n === 2 ? paso2.querySelector('.r-cita') : paso1.querySelector('.pre-h'); if (f) f.focus({ preventScroll: true }); }
   }
   const botonHora = (h, f) => paso1.querySelector(`.pre-h[data-h="${h}"]${f ? `[data-f="${f}"]` : ''}`);
+  // La hora de una fecha concreta puede estar en otra semana: se va pasando hasta encontrarla
+  function buscaHora(h, f) {
+    for (let i = 0; i < 4; i++) { semana = i; pintarHoras(base.desde, base.titulo, base.nota); const b = botonHora(h, f); if (b) return b; }
+    semana = 0; pintarHoras(base.desde, base.titulo, base.nota); return null;
+  }
   const ponerHora = b => { hueco = b.dataset.h; fecha = new Date(+b.dataset.f); };
   const leerPrevio = () => { try { const r = JSON.parse(localStorage.getItem('huecoPrevio') || 'null'); return r && r.id === p.id ? r : null; } catch (e) { return null; } };
   const olvidarPrevio = () => { try { localStorage.removeItem('huecoPrevio'); } catch (e) {} };
@@ -522,7 +540,7 @@ D.listo.then(() => {
       const b = e.target.closest('.pre-h'); if (b) return elegir(b, true);
       if (e.target.closest('[data-cambiar]')) { olvidarPrevio(); irAPaso(1, true); pintarBarra({ ...barraDe, t: 'Elegir hora' }); }
     });
-    const r = leerPrevio(), b = r && botonHora(r.hueco); if (b) { elegir(b); if (r.de) setTimeout(() => bajar(tarjetaR), 400); }
+    const r = leerPrevio(), b = r && ((r.f && buscaHora(r.hueco, r.f)) || botonHora(r.hueco)); if (b) { elegir(b); if (r.de) setTimeout(() => bajar(tarjetaR), 400); }
     return;
   }
   // «Avísame cuando tenga hueco»
@@ -641,7 +659,19 @@ D.listo.then(() => {
   };
   if (p.real && window.SUPA) SUPA.sesionLista.then(async () => {
     if (!SUPA.usuario() || SUPA.rol() === 'profe') return;
-    try { if ((await SUPA.misClases()).some(c => c.teacher_id === p.id && !['cancelada', 'rechazada'].includes(c.estado))) quitarPrimera(); } catch (e) {}
+    try {
+      const mias = (await SUPA.misClases()).filter(c => c.teacher_id === p.id && !['cancelada', 'rechazada'].includes(c.estado));
+      if (mias.length) {
+        quitarPrimera();
+        misHoras = new Set(mias.map(c => +new Date(c.empieza)));
+        if (!hueco) pintarHoras(base.desde, base.titulo, base.nota);
+        // La hora elegida ya la tiene pedida (al repetir la clase de cada semana): se pone la primera semana que esté libre
+        else if (misHoras.has(+fecha)) { const b = buscaHora(hueco); if (b) { elegirHora(b); U.tostada('Esa ya la tienes: te ponemos la siguiente libre'); } else { hueco = fecha = null; irAPaso(1); calc(); } }
+        // La dirección de la última vez, ya escrita
+        const m = /^En casa del alumno: (.+)$/.exec((mias.filter(c => /^En casa del alumno: /.test(c.lugar || '')).pop() || {}).lugar || '');
+        if (m && !$('#sitioTxt').value && sitio === 'casa') { $('#sitioTxt').value = m[1]; calc(); }
+      }
+    } catch (e) {}
     const libres = (await SUPA.misCupones()).filter(c => !c.usado && new Date(c.caduca) > new Date()).sort((a, b) => new Date(a.caduca) - new Date(b.caduca));
     if (libres.length) { cupon = libres[0]; calc(); }
   });
@@ -674,21 +704,23 @@ D.listo.then(() => {
   // Si pidió clase sin tener cuenta, al volver de crearla se encuentra la misma elección (asignatura, tipo, duración, sitio y hora)
   try {
     const r = JSON.parse(localStorage.getItem('reservaPendiente') || 'null');
-    localStorage.removeItem('reservaPendiente');
+    if (r && (r.id === p.id || Date.now() - r.t >= 2 * 864e5)) localStorage.removeItem('reservaPendiente'); // si es de otro profe, espera a su ficha
     if (r && r.id === p.id && Date.now() - r.t < 2 * 864e5) {
       const ba = r.asig && $(`#asigRes [data-a="${r.asig}"]`); if (ba) ba.click();
       const bt = $(`#tipos .tipo[data-t="${r.tipo}"]`); if (bt) bt.click();
       if (tipo !== 'prueba' && [60, 90, 120].includes(r.dur)) marcarDur(r.dur);
       const s = r.modalidad === 'online' ? 'online' : r.sitio; if (SITIOS.some(x => x[0] === s)) { sitio = s; $('#sitioTxt').value = r.sitioTxt || ''; ponerDonde(); }
       if (r.nota) { $('#notaSol').value = r.nota; $('#notaCaja').open = true; }
-      const bh = r.hueco && botonHora(r.hueco); if (bh) elegirHora(bh); else calc();
-      if (bh) setTimeout(() => { bajar($('#pedir'), 'center'); U.tostada('Tu elección sigue aquí: ya puedes pedir la clase'); }, 600);
+      if (r.alumno) { const l = hijosCuenta(), i = l.findIndex(h => h.nombre === r.alumno); if (l.length > 1 && i >= 0) { $('#quienSel').value = String(i); ponerNivel(); } }
+      const bh = r.hueco && ((r.f && buscaHora(r.hueco, r.f)) || botonHora(r.hueco)); if (bh) elegirHora(bh); else calc();
+      if (bh) setTimeout(() => { bajar(r.repetir ? tarjetaR : $('#pedir'), r.repetir ? 'start' : 'center'); U.tostada(r.repetir ? 'Como la última vez. Cambia lo que quieras' : 'Tu elección sigue aquí: ya puedes pedir la clase'); }, 600);
+      else if (r.repetir) setTimeout(() => { bajar(tarjetaR); U.tostada('Elige la hora: lo demás está como la última vez'); }, 600);
     }
   } catch (e) {}
   // La hora que pulsó en el buscador, o la que eligió antes de abrir las reservas: si sigue libre y es esa misma fecha, ya elegida
   const previo = !hueco && leerPrevio();
   if (previo) {
-    const bh = previo.f > Date.now() && botonHora(previo.hueco, previo.f);
+    const bh = previo.f > Date.now() && buscaHora(previo.hueco, previo.f);
     if (bh) { elegirHora(bh); olvidarPrevio(); if (previo.de) setTimeout(() => bajar(tarjetaR), 400); else U.tostada('La hora que elegiste sigue libre: ya puedes pedir la clase'); }
     else if (previo.f <= Date.now()) olvidarPrevio();
   }
@@ -709,7 +741,7 @@ D.listo.then(() => {
       hijo ? `Alumno: ${hijo.nombre}${hijo.curso ? ' · ' + hijo.curso : ''}` : '', nota ? `Mensaje: ${nota}` : ''].filter(Boolean).join('\n');
     if (p.real && window.SUPA) {
       const u = SUPA.usuario();
-      if (!u) { try { localStorage.setItem('reservaPendiente', JSON.stringify({ id: p.id, asig: asigRes, tipo, dur, hueco, modalidad: modalidad(), sitio, sitioTxt: sitioEscrito(), nota: $('#notaSol').value, t: Date.now() })); } catch (e) {} return U.pideCuenta('pedir la clase', location.pathname.split('/').pop() + location.search); }
+      if (!u) { try { localStorage.setItem('reservaPendiente', JSON.stringify({ id: p.id, asig: asigRes, tipo, dur, hueco, f: +fecha, modalidad: modalidad(), sitio, sitioTxt: sitioEscrito(), nota: $('#notaSol').value, t: Date.now() })); } catch (e) {} return U.pideCuenta('pedir la clase', location.pathname.split('/').pop() + location.search); }
       if (SUPA.rol() === 'profe') return U.tostada('Las clases las piden las familias desde su cuenta');
       const btn = $('#pedir'); btn.disabled = true; btn.textContent = 'Enviando…'; barra.querySelector('button').disabled = true;
       try { await SUPA.pedirClase({ teacherId: p.id, tipo, empieza: fecha.toISOString(), minutos, alumno, modalidad: modalidad(), lugar, asignatura, cuponId: cuponVale() ? cupon.id : undefined }); }
