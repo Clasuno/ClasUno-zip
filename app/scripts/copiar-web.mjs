@@ -23,4 +23,7 @@ cpSync(origen, destino, {
   }
 });
 writeFileSync(join(destino, 'version-app.txt'), new Date().toISOString() + '\n');
+// Si está el google-services.json de Firebase, la app de Android puede recibir avisos (lo mira web/assets/avisos.js)
+const avisosAndroid = existsSync(join(aqui, '..', 'android', 'app', 'google-services.json'));
+writeFileSync(join(destino, 'app-nativa.json'), JSON.stringify({ avisosAndroid }) + '\n');
 console.log(`Web copiada a www/ (${n} archivos y carpetas).`);

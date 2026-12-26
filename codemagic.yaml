@@ -62,6 +62,9 @@ workflows:
     scripts:
       - name: Paquetes
         script: cd app && npm ci
+      - name: Avisos (Firebase), si está puesta la variable GOOGLE_SERVICES_JSON
+        script: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then echo "$GOOGLE_SERVICES_JSON" | base64 --decode > app/android/app/google-services.json; else echo "Sin google-services.json: la app se compila sin avisos push"; fi
       - name: Copiar la web y sincronizar Android
         script: cd app && npm run web && npx cap sync android
       - name: Compilar .aab firmado

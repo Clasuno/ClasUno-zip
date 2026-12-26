@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Junta los SQL 11 a 27 en supabase/todo-junto-11-a-27.sql. Si se cambia alguno de ellos, volver a ejecutar:  bash supabase/juntar.sh
+# Junta los SQL 11 a 27 en supabase/todo-junto-11-a-27.sql y el 28 y el 29 en todo-junto-28-y-29.sql. Si se cambia alguno de ellos, volver a ejecutar:  bash supabase/juntar.sh
 cd "$(dirname "$0")" || exit 1
 sal=todo-junto-11-a-27.sql
 {
@@ -60,6 +60,50 @@ from (values
   (26, 'Arreglos de seguridad', exists (select 1 from dis where n = 'clases_a_cambio_valido')),
   (27, 'Borrar mi cuenta', to_regprocedure('public.borrar_mi_cuenta(text)') is not null)
 ) as v(paso, que, bien) order by paso;
+SQL
+} > "$sal"
+echo "$sal: $(wc -c < "$sal") bytes"
+
+sal=todo-junto-28-y-29.sql
+{
+cat <<'SQL'
+-- =====================================================================
+--  ClasUno · Todo junto: los SQL 28 (seguridad) y 29 (avisos en el móvil)
+--  Supabase → SQL Editor → pegar ENTERO → Run. No borra ningún dato y se puede ejecutar más de una vez.
+--  Al terminar sale una tabla con 9 filas: todas tienen que decir «Hecho».
+--  Si sale un error, no se guarda nada a medias: se corrige y se vuelve a ejecutar entero.
+--
+--  Lo genera supabase/juntar.sh a partir de los archivos sueltos: los cambios se hacen en ellos, no aquí.
+--  Los avisos no se mandan hasta desplegar la función «push» con sus claves: supabase/functions/push/LEEME.md
+-- =====================================================================
+do $$ begin
+  if to_regprocedure('public.borrar_mi_cuenta(text)') is null or to_regclass('public.correos_enviados') is null then
+    raise exception 'Faltan los SQL anteriores: ejecuta antes supabase/todo-junto-11-a-27.sql';
+  end if;
+end $$;
+SQL
+for n in 28 29; do
+  f=$(ls "$n"-*.sql) || exit 1
+  printf '\n\n-- #####################################################################\n-- ##  %s\n-- #####################################################################\n' "$f"
+  tr -d '\r' < "$f"
+done
+cat <<'SQL'
+
+
+-- Comprobación: tienen que salir 9 filas y todas «Hecho»
+with dis(n) as (select tgname::text from pg_trigger where not tgisinternal), pol(n) as (select policyname::text from pg_policies)
+select que, case when bien then 'Hecho' else 'FALTA' end as estado
+from (values
+  (1, '28 · Profes en pausa', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'teacher_profiles' and column_name = 'pausa_equipo')),
+  (2, '28 · Un profe rechazado no escribe', exists (select 1 from pol where n = 'msj_profe_rechazado')),
+  (3, '28 · Al borrar la cuenta se borra el rastro del correo', exists (select 1 from dis where n = 'olvidar_correo')),
+  (4, '28 · Límite del corrector', to_regclass('public.corrector_usos') is not null),
+  (5, '28 · Las piezas internas no se pueden llamar desde fuera', not has_function_privilege('anon', 'private.sin_enlaces(text, int)', 'execute')),
+  (6, '29 · Dispositivos', to_regclass('public.dispositivos') is not null),
+  (7, '29 · Clave de los avisos', exists (select 1 from vault.secrets where name = 'push_clave')),
+  (8, '29 · Disparadores (5)', (select count(*) from dis where n in ('push_clase', 'push_informe', 'push_mensaje', 'push_grupo_mensaje', 'push_grupo_sesion')) = 5),
+  (9, '29 · Recordatorios programados', exists (select 1 from cron.job where jobname = 'clasuno-push-recordatorios'))
+) as v(n, que, bien) order by n;
 SQL
 } > "$sal"
 echo "$sal: $(wc -c < "$sal") bytes"

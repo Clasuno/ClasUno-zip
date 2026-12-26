@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Claves de los avisos web · ClasUno</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 20px;color:#101A15}button{font:inherit;font-weight:600;padding:12px 20px;border:0;border-radius:12px;background:#0B6B4C;color:#fff;cursor:pointer}input{font:14px/1.4 ui-monospace,monospace;width:100%;box-sizing:border-box;padding:12px;border:1px solid #cfd8d3;border-radius:10px;margin:6px 0 4px}label{display:block;margin-top:20px;font-weight:600}.b{background:#E2F1E9;color:#0B6B4C;padding:8px 14px;font-size:14px}</style>
+<h1>Claves de los avisos web</h1>
+<p>Se crean aquí, en tu navegador, y no se mandan a ningún sitio. Hazlo una sola vez y pégalas en Supabase → Edge Functions → Secrets.</p>
+<p><button id="crear">Crear las claves</button></p>
+<div id="sale" hidden>
+  <label>VAPID_PUBLICA<input id="pub" readonly></label><button class="b" data-c="pub">Copiar</button>
+  <label>VAPID_PRIVADA (secreta)<input id="pri" readonly></label><button class="b" data-c="pri">Copiar</button>
+  <p>Cuando estén en Supabase, cierra esta página. Si las pierdes, se crean otras y todos vuelven a activar los avisos.</p>
+</div>
+<script>
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), $ = id => document.getElementById(id);
+$('crear').onclick = async () => {
+  const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  $('pub').value = b64u(await crypto.subtle.exportKey('raw', k.publicKey)); $('pri').value = (await crypto.subtle.exportKey('jwk', k.privateKey)).d;
+  $('sale').hidden = false; $('crear').hidden = true;
+};
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => { const i = $(b.dataset.c); i.select(); try { await navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } b.textContent = 'Copiada'; });
+</script>
+</html>

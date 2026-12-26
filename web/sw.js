@@ -5,15 +5,15 @@
    - Letra, librerías de fuera y fotos: la copia guardada al instante y se actualiza por detrás.
    - Supabase (datos, cuentas, chat) y cualquier envío (POST…) no se tocan nunca: siempre van a la red.
    Al cambiar algo importante de este archivo, sube VERSION para que los móviles tiren la caché vieja. */
-const VERSION = 'clasuno-app-159';
+const VERSION = 'clasuno-app-160';
 const BASE = VERSION + '-base', PAGINAS = VERSION + '-paginas', RECURSOS = VERSION + '-recursos', FOTOS = VERSION + '-fotos';
 
 const PRECARGA = [
   './', 'index.html', 'buscar.html', 'panel.html', 'deberes.html', 'grupos.html', 'entrar.html', 'profe.html', 'grupo.html',
   'ayuda.html', 'como-se-paga.html', 'dar-clases.html', 'kids.html', 'juegos.html', 'lanzamiento.html', 'legal.html', 'alta-profe.html', 'sin-conexion.html', 'clase.html', 'cartel.html',
   'assets/estilo.css', 'assets/barrio-claro.svg', 'assets/barrio-oscuro.svg', 'assets/comun.js', 'assets/movimiento.js', 'assets/objetos.js', 'assets/datos.js', 'assets/supa.js', 'assets/buscador.css', 'assets/buscador.js', 'assets/mapa.js', 'assets/ia.js', 'assets/plan.js',
-  'assets/deberes.js', 'assets/corrector.js', 'assets/foto-editor.js', 'assets/app.js', 'assets/bienvenida.js', 'assets/uno.js', 'assets/juegos.js', 'assets/juegos-datos.js', 'assets/juegos-combate.js', 'assets/juegos.css', 'assets/fotos/clase-en-casa.webp', 'assets/lanzamiento.js', 'assets/difundir.js', 'assets/cuaderno.js', 'assets/repaso.js', 'assets/clase.js', 'assets/clase.css', 'assets/ejemplos/deberes-ejemplos.js', 'assets/ejemplos/deberes-ejemplo.jpg',
-  'assets/marca/icono.svg', 'assets/marca/icono-32.png', 'assets/marca/icono-192.png', 'assets/marca/icono-512.png', 'assets/marca/icono-apple.png', 'assets/marca/icono-maskable-192.png', 'assets/marca/icono-maskable-512.png', 'confirmar.html',
+  'assets/deberes.js', 'assets/corrector.js', 'assets/foto-editor.js', 'assets/app.js', 'assets/avisos.js', 'assets/bienvenida.js', 'assets/uno.js', 'assets/juegos.js', 'assets/juegos-datos.js', 'assets/juegos-combate.js', 'assets/juegos.css', 'assets/fotos/clase-en-casa.webp', 'assets/lanzamiento.js', 'assets/difundir.js', 'assets/cuaderno.js', 'assets/repaso.js', 'assets/clase.js', 'assets/clase.css', 'assets/ejemplos/deberes-ejemplos.js', 'assets/ejemplos/deberes-ejemplo.jpg',
+  'assets/marca/icono.svg', 'assets/marca/icono-32.png', 'assets/marca/icono-192.png', 'assets/marca/icono-512.png', 'assets/marca/icono-apple.png', 'assets/marca/aviso.png', 'assets/marca/icono-maskable-192.png', 'assets/marca/icono-maskable-512.png', 'confirmar.html',
   'assets/letra/letra.css', 'assets/letra/figtree.woff2', 'assets/letra/figtree-ext.woff2', 'assets/letra/gabarito.woff2', 'assets/letra/gabarito-ext.woff2', 'assets/letra/caveat.woff2',
   'assets/libs/supabase.js', 'assets/libs/qrcode.js', 'assets/libs/leaflet.js', 'assets/libs/leaflet.css',
   'manifest.webmanifest'
@@ -37,6 +37,26 @@ self.addEventListener('activate', e => {
     await Promise.all(claves.filter(k => k.startsWith('clasuno-app-') && !k.startsWith(VERSION)).map(k => caches.delete(k)));
     if (self.registration.navigationPreload) await self.registration.navigationPreload.enable().catch(() => {});
     await self.clients.claim();
+  })());
+});
+
+// ---------- Avisos (push): los manda la función «push» de Supabase ----------
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch (x) {}
+  e.waitUntil((async () => {
+    // Con ClasUno delante, sin sonido (algunos navegadores obligan a enseñar siempre el aviso)
+    const delante = (await self.clients.matchAll({ type: 'window' })).some(c => c.visibilityState === 'visible');
+    await self.registration.showNotification(d.titulo || 'ClasUno', { body: d.texto || '', tag: d.tag || undefined, renotify: !!d.tag && !delante, silent: delante, lang: 'es',
+      icon: 'assets/marca/icono-192.png', badge: 'assets/marca/aviso.png', data: { ir: /^[\w-]+\.html([?#].*)?$/.test(d.ir || '') ? d.ir : 'panel.html' } });
+  })());
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.ir) || 'panel.html', self.registration.scope).href;
+  e.waitUntil((async () => {
+    const c = (await self.clients.matchAll({ type: 'window' }))[0];
+    if (c) { try { await c.focus(); await c.navigate(url); return; } catch (x) {} }
+    await self.clients.openWindow(url);
   })());
 });
 

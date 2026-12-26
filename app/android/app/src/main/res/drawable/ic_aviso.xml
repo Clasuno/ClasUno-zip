@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono de los avisos: el dibujo del logo en blanco (Android solo usa la silueta) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="20" android:pathData="M64.84,28.42 A30,30 0 1,0 64.84,71.58" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M67,50 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0" />
+</vector>

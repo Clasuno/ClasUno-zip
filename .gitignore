@@ -39,3 +39,8 @@ app/android/.idea/
 
 # Zips para subir a mano (no van al repositorio)
 *.zip
+
+# Lo pone Codemagic al compilar (supabase/functions/push/LEEME.md)
+google-services.json
+GoogleService-Info.plist
+*.p8

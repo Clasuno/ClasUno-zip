@@ -2,7 +2,7 @@
   "appId": "com.clasuno.app",
   "appName": "ClasUno",
   "webDir": "www",
-  "backgroundColor": "#0B0C0E",
+  "backgroundColor": "#FFFFFF",
   "loggingBehavior": "production",
   "server": {
     "androidScheme": "https",
@@ -11,11 +11,11 @@
   "ios": {
     "contentInset": "never",
     "scheme": "ClasUno",
-    "backgroundColor": "#0B0C0E",
+    "backgroundColor": "#FFFFFF",
     "limitsNavigationsToAppBoundDomains": false
   },
   "android": {
-    "backgroundColor": "#0B0C0E",
+    "backgroundColor": "#FFFFFF",
     "allowMixedContent": false
   },
   "plugins": {
@@ -34,7 +34,15 @@
     },
     "StatusBar": {
       "overlaysWebView": false,
-      "style": "DEFAULT"
+      "style": "DEFAULT",
+      "backgroundColor": "#FFFFFF"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_aviso",
+      "iconColor": "#0B6B4C"
+    },
+    "PushNotifications": {
+      "presentationOptions": []
     }
   }
 }

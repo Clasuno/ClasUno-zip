@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TEAMID.com.clasuno.app"],
+        "components": [
+          { "/": "/grupo.html" },
+          { "/": "/panel.html" },
+          { "/": "/profe.html" },
+          { "/": "/confirmar.html" }
+        ]
+      }
+    ]
+  }
+}

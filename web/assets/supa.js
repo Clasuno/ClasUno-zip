@@ -291,8 +291,21 @@ window.SUPA = (() => {
     if (error) throw new Error(errorBonito(error));
     return data;
   }
+  // Quita este dispositivo de los avisos (assets/avisos.js); con «todos», los de toda la cuenta. También se da de baja en el propio móvil:
+  // así, aunque no haya conexión, no siguen llegando los de una cuenta que ya no está abierta aquí.
+  async function soltarAvisos(todos) {
+    let token = null; try { token = localStorage.getItem('avisos-token'); localStorage.removeItem('avisos-token'); localStorage.removeItem('avisos-dia'); } catch (e) {}
+    if (!token && !todos) return;
+    const plazo = p => Promise.race([Promise.resolve(p).catch(() => {}), new Promise(ok => setTimeout(ok, 4000))]);
+    await plazo(sb.rpc('quitar_dispositivo', { p_token: todos ? null : token }).then(() => {}, () => {}));
+    if (!token) return;
+    const push = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins.PushNotifications;
+    if (push) await plazo(push.unregister());
+    else if (navigator.serviceWorker) await plazo(navigator.serviceWorker.getRegistration().then(r => r && r.pushManager && r.pushManager.getSubscription()).then(s => s && s.unsubscribe()));
+  }
   // Solo en este dispositivo (en todos: salirDeTodo). Sin conexión también sale: se borra la sesión guardada aquí.
   async function salir() {
+    await soltarAvisos();
     let e1 = null; try { e1 = (await sb.auth.signOut({ scope: 'local' })).error; } catch (e) { e1 = e; }
     try { if (e1) localStorage.removeItem(sb.auth.storageKey || 'sb-zlugjjcoatjdvvepilhx-auth-token'); } catch (e) {}
     limpiarCuenta();
@@ -617,7 +630,7 @@ window.SUPA = (() => {
     if (error) throw new Error(errorBonito(error));
   }
   async function cambiarClave(nueva) { const { error } = await sb.auth.updateUser({ password: nueva }); if (error) throw new Error(errorBonito(error)); }
-  async function salirDeTodo() { await sb.auth.signOut({ scope: 'global' }); limpiarCuenta(); }
+  async function salirDeTodo() { await soltarAvisos(true); await sb.auth.signOut({ scope: 'global' }); limpiarCuenta(); }
   // Todo lo que la web guarda de ti, para descargarlo (las reglas RLS solo devuelven lo tuyo)
   async function misDatos() {
     const u = (await sb.auth.getUser()).data.user;
@@ -699,7 +712,7 @@ window.SUPA = (() => {
   pedirClase = guardia(pedirClase); unirseGrupo = guardia(unirseGrupo); crearGrupo = guardia(crearGrupo);
   unirseConCodigo = guardia(unirseConCodigo); proponerGrupo = guardia(proponerGrupo); abrirConversacion = guardia(abrirConversacion);
 
-  return { sb, funcion, sesionLista, sinRed: () => sinRed, esperarBorrador: () => borradorListo, misProfes, usuario: () => usuario, rol: rolActual, registrar, entrar, salir, borrarCuenta, recuperar, guardarPerfilProfe, miPerfilProfe, cambiarNombre, estadoPerfilProfe, sincronizarFavs, fav,
+  return { sb, funcion, soltarAvisos, sesionLista, sinRed: () => sinRed, esperarBorrador: () => borradorListo, misProfes, usuario: () => usuario, rol: rolActual, registrar, entrar, salir, borrarCuenta, recuperar, guardarPerfilProfe, miPerfilProfe, cambiarNombre, estadoPerfilProfe, sincronizarFavs, fav,
     pedirClase, misClases, proponerCambio, responderPropuesta, codigoInvitar, enlaceInvitar, misCupones, misInvitaciones, guardarPizarra, pizarraDe, ultimaPizarra, misPizarras, imagenesPizarra, cambiarClase, misInformes, enviarInforme, unirseGrupo, salirGrupo, proponerGrupo, crearGrupo, grupoPorCodigo, unirseConCodigo,
     misMarcadores, guardarMarcador, marcadorHecho, borrarMarcador,
     grupoDetalle, mensajesGrupo, enviarGrupo, escucharGrupo, ajustarGrupo, ponerCuandoGrupo, nuevoEnlaceGrupo, borrarGrupo, marcarSesion, quitarSesion,

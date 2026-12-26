@@ -10,3 +10,6 @@
   Cache-Control: public, max-age=31536000
 /assets/libs/*
   Cache-Control: public, max-age=31536000
+# Para que los enlaces se abran en la app del iPhone (app/enlaces/LEEME.md)
+/.well-known/apple-app-site-association
+  Content-Type: application/json

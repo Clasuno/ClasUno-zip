@@ -7,6 +7,8 @@
      https://clasuno.com/… que abren la app (invitaciones a grupos) llevan a su página.
    - Share: compartir con la hoja del sistema (window.ClasNativo.compartir), p. ej. el enlace de un grupo.
    - Filesystem: guardar o mandar un archivo (window.ClasNativo.guardar), porque dentro de la app no hay descargas.
+   - Camera: la cámara y la galería del móvil en los botones de foto (corrector, notas, foto de perfil, pizarra).
+   - PushNotifications: qué pasa al tocar un aviso (el interruptor y el registro están en assets/avisos.js).
    - LocalNotifications: recordatorio en el móvil antes de cada clase (window.ClasNativo.recordatorios), si se activa en Ajustes. */
 (() => {
   const C = window.Capacitor; if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
@@ -26,12 +28,10 @@
     P.StatusBar.show().catch(() => {});
     const oscuro = getComputedStyle(html).colorScheme === 'dark';
     P.StatusBar.setStyle({ style: oscuro ? 'DARK' : 'LIGHT' }).catch(() => {}); // DARK = letras claras sobre fondo oscuro
-    // En Android la web no recibe el hueco de la barra (safe-area), así que la barra va aparte, del color del fondo
-    if (plataforma === 'android') {
-      P.StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
-      const m = getComputedStyle(document.body).backgroundColor.match(/\d+/g);
-      if (m) P.StatusBar.setBackgroundColor({ color: '#' + m.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('') }).catch(() => {});
-    }
+    // La web no se mete debajo de la barra: va aparte, del color del fondo de la página (sin esto, en el iPhone salía negra con las letras negras)
+    P.StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
+    const m = getComputedStyle(document.body).backgroundColor.match(/\d+/g);
+    if (m) P.StatusBar.setBackgroundColor({ color: '#' + m.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('') }).catch(() => {});
   }
   barraEstado();
   new MutationObserver(barraEstado).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
@@ -49,12 +49,20 @@
     P.App.addListener('backButton', ({ canGoBack }) => {
       // De lo que está más encima a lo de abajo: una ventana, la hoja «Más», la bienvenida, el juego y, al final, la página
       const ventana = [...document.querySelectorAll('dialog[open]')].pop();
+      const seguir = document.querySelector('.jg-seguro [data-s="no"]'); if (seguir) return seguir.click(); // «¿Seguro que quieres salir?»: atrás es que no
       if (ventana) { if (ventana.dispatchEvent(new Event('cancel', { cancelable: true }))) ventana.close(); return; }
       if (document.querySelector('.hoja-app:not([hidden])')) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return; }
       const bv = document.querySelector('.bienvenida:not(.fuera) .bv-saltar'); if (bv) return bv.click();
       const visible = s => [...document.querySelectorAll(s)].find(n => n.offsetParent !== null);
       const juego = document.body.dataset.jugando ? visible('#jgSalir') : visible('.jg-atras'); if (juego) return juego.click();
-      if (canGoBack) history.back(); else P.App.exitApp();
+      if (!(history.state && history.state.cx)) { // la corrección o el repaso, dentro de Mi panel
+        const cx = visible('[data-rep="salir"]') || visible('[data-c="otra"]'); if (cx) return cx.click();
+      }
+      const paso = document.querySelector('.alta #atras'); if (paso && paso.offsetParent && getComputedStyle(paso).visibility !== 'hidden') return paso.click(); // alta de profe: al paso anterior
+      // En la pantalla de inicio, «atrás» deja la app en segundo plano (no vuelve a entrar.html ni a lo de ayer)
+      const enInicio = /panel\.html$/.test(location.pathname) && /^(#inicio)?$/.test(location.hash) && !(history.state && history.state.chat);
+      if (enInicio || !canGoBack) return P.App.minimizeApp ? P.App.minimizeApp() : P.App.exitApp();
+      history.back();
     });
     // Enlaces de la web que abren la app (Universal Links / App Links): https://clasuno.com/grupos.html?invitacion=…
     P.App.addListener('appUrlOpen', ({ url }) => {
@@ -91,6 +99,57 @@
     ultimaLista = '-'; return true;
   }
   if (P.LocalNotifications) P.LocalNotifications.addListener('localNotificationActionPerformed', a => { const ir = a.notification && a.notification.extra && a.notification.extra.ir; if (/^[\w-]+\.html([?#].*)?$/.test(ir || '')) location.href = ir; });
+
+  // ---------- Cámara y galería ----------
+  // Los botones de foto de la web (<input type="file" accept="image/…">) abren aquí la cámara o la galería del móvil, con los textos en español y
+  // un aviso claro si no hay permiso. La foto vuelve al mismo input, así que cada página sigue igual. Si algo falla, se abre el selector de siempre.
+  const errorPermiso = m => /denied|permission/i.test(m || '');
+  async function aFichero(ruta, i) {
+    const b = await (await fetch(ruta)).blob(), tipo = /^image\//.test(b.type) ? b.type : 'image/jpeg';
+    return new File([b], `foto-${Date.now()}-${i}.${tipo.split('/')[1].replace('jpeg', 'jpg')}`, { type: tipo });
+  }
+  async function conCamara(input) {
+    // 3000 px sobra para leer una hoja y no llena la memoria de un móvil sencillo (la web la vuelve a reducir)
+    const op = { quality: 90, width: 3000, height: 3000, correctOrientation: true };
+    let rutas;
+    if (input.multiple) rutas = (await P.Camera.pickImages({ ...op, limit: 3 })).photos.map(f => f.webPath);
+    else rutas = [(await P.Camera.getPhoto({ ...op, resultType: 'uri', source: input.hasAttribute('capture') ? 'CAMERA' : 'PROMPT', saveToGallery: false,
+      promptLabelHeader: 'Foto', promptLabelPhoto: 'Elegir de la galería', promptLabelPicture: 'Hacer una foto', promptLabelCancel: 'Cancelar' })).webPath];
+    await ponerFotos(input, rutas);
+  }
+  async function ponerFotos(input, rutas) {
+    const dt = new DataTransfer(); (await Promise.all(rutas.filter(Boolean).map(aFichero))).forEach(f => dt.items.add(f));
+    if (!dt.files.length) return input.dispatchEvent(new Event('cancel'));
+    input.files = dt.files; input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  if (P.Camera) {
+    document.addEventListener('click', e => {
+      const i = e.target; if (!(i instanceof HTMLInputElement) || i.type !== 'file' || !/^image\//.test(i.accept) || i.dataset.directo) return;
+      e.preventDefault();
+      conCamara(i).catch(x => {
+        const m = (x && x.message) || '';
+        if (/cancel|no image picked/i.test(m)) return i.dispatchEvent(new Event('cancel'));
+        if (errorPermiso(m)) { i.dispatchEvent(new Event('cancel')); return window.U ? U.tostada('ClasUno no tiene permiso para la cámara o las fotos. Actívalo en los ajustes del móvil.') : 0; }
+        console.warn('cámara', m); i.dataset.directo = '1'; i.click(); delete i.dataset.directo;
+      });
+    }, true);
+    // Android puede cerrar la app mientras está abierta la cámara (poca memoria): al volver, la foto llega por aquí
+    P.App && P.App.addListener('appRestoredResult', r => {
+      if (r.pluginId !== 'Camera' || !r.success || !r.data) return;
+      const i = document.querySelector('[data-c="camara"]'), rutas = (r.data.photos || [r.data]).map(f => f.webPath); if (i) ponerFotos(i, rutas).catch(() => {});
+    });
+  }
+
+  // ---------- Avisos (push) ----------
+  // Al tocar un aviso se abre lo suyo; con la app abierta, sale como aviso de la web. El interruptor y el registro: assets/avisos.js
+  const aPagina = ir => { if (/^[\w-]+\.html([?#].*)?$/.test(ir || '')) location.href = ir; };
+  if (P.PushNotifications) {
+    P.PushNotifications.addListener('pushNotificationActionPerformed', a => aPagina(a.notification && a.notification.data && a.notification.data.ir));
+    P.PushNotifications.addListener('pushNotificationReceived', n => {
+      const ir = (n.data && n.data.ir) || '', aqui = location.pathname.split('/').pop() + location.hash;
+      if (window.U && ir !== aqui && !document.documentElement.classList.contains('chat-abierto')) U.tostada([n.title, n.body].filter(Boolean).join(' · '), ir ? { texto: 'Ver', al: () => aPagina(ir) } : undefined);
+    });
+  }
 
   // ---------- Enlaces ----------
   // target="_blank" a una página nuestra: dentro de la app no hay pestañas, se abre aquí mismo

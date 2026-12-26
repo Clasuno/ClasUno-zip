@@ -1331,6 +1331,7 @@ button.mp-sig{cursor:pointer}
 <script src="assets/libs/supabase.js"></script>
 <script src="assets/supa.js"></script>
 <script src="assets/comun.js"></script>
+<script src="assets/avisos.js"></script>
 <script src="assets/ia.js"></script>
 <script src="assets/objetos.js"></script>
 <script src="assets/plan.js"></script>
@@ -1493,6 +1494,7 @@ D.listo.then(async () => {
         chats[otro] = !ms ? (yaCargado && antes[otro]) || [] : ms.map(m => [m.sender_id === yo ? 'yo' : 'ella', m.body, m.created_at]);
       }));
       if (yaCargado) Object.keys(antes).forEach(k => { if (!chats[k] && !antes[k].length) chats[k] = []; }); // un chat recién abierto, aún sin mensajes
+      if (!yaCargado && window.AVISOS_PUSH) { AVISOS_PUSH.alDia(); if (Object.keys(chats).length) setTimeout(() => { if (!document.querySelector('dialog[open]')) AVISOS_PUSH.ofrecer(); }, 4000); }
       CHATS = chats; yaCargado = true;
       if (fallos && !deCopia) U.tostada('No se ha podido cargar todo. Revisa la conexión y vuelve a abrir el panel.');
       // Profe: quién es cada familia (para las solicitudes, el chat y su perfil)
@@ -3362,7 +3364,7 @@ D.listo.then(async () => {
             <p class="ancho"><button class="boton sec">Cambiar contraseña</button> <span class="suave" style="font-size:13px">Mínimo 8 caracteres.</span></p></form>`
         : '<p class="suave">En la maqueta no hay cuenta de verdad. Con tu cuenta, aquí cambias el correo y la contraseña.</p>')}
 
-      ${sec('avisos', 'Avisos', `<div class="avisos-aj">${window.ClasNativo && ClasNativo.conRecordatorios ? `<label class="interruptor-aj"><input type="checkbox" id="ajRecordar" ${ClasNativo.quiereRecordar() ? 'checked' : ''}><span>En este móvil: antes de cada clase${esProfe ? '' : ' y cuando toque estudiar'}</span></label>` : ''}${AVISOS[rol].map(([k, t]) => `<label class="interruptor-aj"><input type="checkbox" data-aviso="${k}" ${av[k] ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`,
+      ${sec('avisos', 'Avisos', `<div class="avisos-aj"><span id="ajPushHueco"></span>${window.ClasNativo && ClasNativo.conRecordatorios ? `<label class="interruptor-aj"><input type="checkbox" id="ajRecordar" ${ClasNativo.quiereRecordar() ? 'checked' : ''}><span>Recordatorio en este móvil antes de cada clase${esProfe ? '' : ' y cuando toque estudiar'}</span></label>` : ''}${AVISOS[rol].map(([k, t]) => `<label class="interruptor-aj"><input type="checkbox" data-aviso="${k}" ${av[k] ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`,
         'A tu correo. Los de tus clases y tu cuenta llegan siempre; las ofertas, solo si las marcas.')}
 
       ${sec('aspecto', 'Apariencia', `<div class="seg-tema" role="radiogroup" aria-label="Tema">${[['auto', 'Claro (predeterminado)'], ['dark', 'Negro']].map(([k, t]) => `<button type="button" data-tema="${k}" aria-pressed="${tema === k}"><span class="muestra ${k}" aria-hidden="true"></span>${t}</button>`).join('')}</div>`,
@@ -4232,6 +4234,24 @@ D.listo.then(async () => {
           } catch (x) { b.disabled = false; b.textContent = 'Borrar mi cuenta'; U.tostada(x.message); }
         };
       };
+      // Avisos al momento en este dispositivo (assets/avisos.js): solo sale si están configurados de verdad en el servidor
+      if (REAL && window.AVISOS_PUSH) AVISOS_PUSH.estado().then(e => {
+        const h = $('#ajPushHueco'); if (!h) return;
+        if (!e.puede) { if (e.motivo === 'instalar') h.outerHTML = '<p class="suave" style="margin:0 0 10px">Para recibir avisos en el iPhone, añade ClasUno a la pantalla de inicio: Compartir → Añadir a pantalla de inicio.</p>'; return; }
+        h.outerHTML = `<label class="interruptor-aj"><input type="checkbox" id="ajPush" ${e.activo ? 'checked' : ''}><span>Avisos al momento en este dispositivo: mensajes${rol === 'profe' ? ', solicitudes' : ''} y cambios de clase</span></label><p id="ajPushMas" ${e.activo ? '' : 'hidden'}><button type="button" class="enlace-btn" id="ajPushProbar">Mandarme un aviso de prueba</button></p>`;
+        const p = $('#ajPush'), mas = $('#ajPushMas');
+        p.onchange = async () => {
+          const si = p.checked; p.disabled = true;
+          try { if (si) await AVISOS_PUSH.activar(); else await AVISOS_PUSH.desactivar(); U.tostada(si ? 'Avisos activados' : 'Avisos quitados de este dispositivo'); }
+          catch (x) { p.checked = !si; U.tostada(x.message); }
+          p.disabled = false; mas.hidden = !p.checked;
+        };
+        $('#ajPushProbar').onclick = async ev => {
+          const b = ev.currentTarget; b.disabled = true;
+          try { const r = await (await SUPA.funcion('push', { tipo: 'prueba' })).json(); U.tostada(r.ok ? 'Enviado: te llega en unos segundos' : r.error || 'No se ha podido mandar'); } catch (x) { U.tostada('Sin conexión. Prueba otra vez.'); }
+          b.disabled = false;
+        };
+      }).catch(() => {});
       const rec = $('#ajRecordar');
       if (rec) rec.onchange = async () => {
         const si = rec.checked, ok = await ClasNativo.activarRecordatorios(si).catch(() => false);
