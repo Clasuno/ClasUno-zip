@@ -223,3 +223,46 @@
 .dos.barra-busca .campo:nth-child(n+3)::after{content:"";position:absolute;top:0;left:14px;right:14px;height:1px;background:var(--linea-2)}
 .dos.barra-busca .campo+.campo::before{top:12px;bottom:12px}
 @media (max-width:640px){.dos.barra-busca .campo{min-height:60px;padding:0 12px}}
+
+/* ---------- Móvil v24 (26-dic-2026): filtros en una hoja, voz y «Sigue donde lo dejaste» ---------- */
+.dias-f.dos-f{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dias-f.dos-f button{min-height:52px}
+.panel-b[data-p="filtros"] h3{margin:22px 0 10px;font-size:16px}
+.panel-b[data-p="filtros"] h3:first-child{margin-top:4px}
+.panel-b[data-p="filtros"] .pr-txt{font-size:23px}
+.panel-b[data-p="filtros"] .pr-barras{height:52px;margin-top:8px}
+/* De sí o no: la fila entera se toca y la llave dice cómo está */
+.llaves button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:58px;padding:8px 0;border:0;border-bottom:1px solid var(--linea);background:none;color:var(--tinta);font-size:16px;font-weight:600;text-align:left;cursor:pointer}
+.llaves button:last-child{border-bottom:0}
+.llaves small{display:block;margin-top:1px;font-size:14px;font-weight:450;color:var(--tinta-2)}
+.llaves .cero{color:var(--tinta-2)}
+.llave{position:relative;flex:none;width:50px;height:30px;border-radius:var(--r-pil);background:color-mix(in srgb,var(--tinta) 26%,var(--hoja));transition:background .2s}
+.llave::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .22s var(--sal)}
+.llaves [aria-checked="true"] .llave{background:var(--butano)}
+.llaves [aria-checked="true"] .llave::after{transform:translateX(20px)}
+/* Decirlo con la voz */
+.dicta{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-right:-10px;border:0;border-radius:50%;background:none;color:var(--butano);cursor:pointer}
+.donde-busca .dicta svg{width:23px;height:23px;color:inherit}
+.dicta.oye{background:var(--tomate);color:#fff;animation:oye 1.3s ease-in-out infinite}
+@keyframes oye{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--tomate) 22%,transparent)}}
+@media (min-width:641px){.dicta{display:none}}
+/* Lo último que miró */
+.sigue{margin-top:10px;padding:16px;border-radius:var(--r-gran);background:var(--hoja);color:var(--tinta)}
+.sigue[hidden]{display:none}
+.sigue h2{font-size:18px;letter-spacing:-.02em}
+.sg-busq a{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--linea);color:var(--tinta);font-size:15.5px;font-weight:600;text-decoration:none}
+.sg-busq a:last-child{border-bottom:0}
+.sg-busq svg{width:20px;height:20px;flex:none;color:var(--tinta-2)}
+.sg-busq span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-profes{display:flex;gap:8px;margin:8px -16px 0;padding:0 16px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.sg-profes::-webkit-scrollbar{display:none}
+.sg-profes a{flex:0 0 116px;display:grid;justify-items:start;gap:2px;padding:10px;border:1px solid var(--linea);border-radius:var(--r-med);color:var(--tinta-2);font-size:13.5px;line-height:1.3;text-decoration:none;scroll-snap-align:start}
+.sg-profes .cara{width:48px;height:48px;margin-bottom:5px;font-size:17px}
+.sg-profes b{font-size:15.5px;color:var(--tinta)}
+.sg-profes a>*{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-profes a>.cara{overflow:visible}
+.sg-profes strong{color:var(--tinta)}
+.sg-profes i svg{width:14px;height:14px;vertical-align:-2px;color:var(--corazon)}
+@media (prefers-reduced-motion:reduce){.dicta.oye{animation:none}.llave,.llave::after{transition:none}}
+@media (min-width:360px) and (max-width:400px){.asigs button{gap:8px;padding-inline:10px;font-size:14.5px;letter-spacing:-.01em}.asigs svg{width:20px;height:20px}.asigs small{font-size:13px}}
+.inicio-app .ia-sigue{margin:14px 0 0;padding:16px}.inicio-app .ia-sigue h2{margin:0}

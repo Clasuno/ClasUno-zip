@@ -57,6 +57,9 @@ main{overflow-x:clip}
 .past svg.lupa{width:17px;height:17px}
 .past.arriba{display:none;max-width:230px;background:var(--placa);border-color:var(--placa);color:var(--placa-t)}
 .past.arriba span{overflow:hidden;text-overflow:ellipsis}
+/* En el móvil y la tableta, todos los filtros juntos en una hoja; los más usados siguen a un toque a su lado */
+.past.filtros{display:none}
+.past.filtros b{display:grid;place-items:center;min-width:21px;height:21px;border-radius:50%;background:var(--butano);color:var(--butano-t);font-size:13px;font-weight:700}
 .pegada .past.arriba{display:inline-flex}
 /* La línea de debajo del título */
 .lista-sub{margin:-4px 0 14px;font-size:15px;line-height:1.45}
@@ -146,12 +149,18 @@ html:has(dialog.vista[open]:not(:modal)){overflow:auto}
   @keyframes vistaSube{from{transform:translateY(60px);opacity:0}}
 }
 @media (max-width:400px){.v-cuerpo{padding-inline:14px}.v-semana,.v-dia{gap:5px}.v-h{font-size:13.5px}.v-cab{grid-template-columns:64px minmax(0,1fr) auto;gap:12px}.v-cab .cara{width:64px;height:64px;font-size:22px}.v-cab h2{font-size:20px}}
-@media (prefers-reduced-motion:reduce){:root dialog.vista[open]{animation:none}}
+/* Pasar de profe con el dedo: la ficha acompaña y la siguiente entra por su lado */
+.v-cuerpo.va-sig{animation:vaSig .26s var(--sal)}.v-cuerpo.va-ant{animation:vaAnt .26s var(--sal)}
+@keyframes vaSig{from{opacity:0;transform:translateX(56px)}}
+@keyframes vaAnt{from{opacity:0;transform:translateX(-56px)}}
+@media (prefers-reduced-motion:reduce){:root dialog.vista[open],.v-cuerpo.va-sig,.v-cuerpo.va-ant{animation:none}}
 
 /* ---------- Tableta y móvil ---------- */
 .ver-plano,.tira-mapa{display:none}
 @media (max-width:860px){
   .zona-busqueda{grid-template-columns:minmax(0,1fr)}
+  .past.filtros{display:inline-flex}
+  .pegada .past.filtros span{display:none}
   .pasts{overflow-x:auto;scrollbar-width:none}
   .pasts::-webkit-scrollbar{display:none}
   .pegado{position:relative;top:0;display:none}
@@ -160,7 +169,7 @@ html:has(dialog.vista[open]:not(:modal)){overflow:auto}
   .ver-plano{display:inline-flex;align-items:center;gap:8px;position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;min-height:46px;padding:0 20px;border:0;border-radius:var(--r-pil);background:var(--placa);color:var(--placa-t);font-size:15px;font-weight:650;box-shadow:var(--sombra-alta);cursor:pointer}
   .ver-plano svg{width:19px;height:19px}
   .ver-mapa .pegado{display:block}
-  .ver-mapa .lista,.ver-mapa .cabeza-lista,.ver-mapa .aviso-ej{display:none}
+  .ver-mapa .lista,.ver-mapa .lista-sub,.ver-mapa .cabeza-lista,.ver-mapa .aviso-ej{display:none}
   .ver-mapa .zona-busqueda{padding:0!important;max-width:none;gap:0}
   .ver-mapa #mapa.mapa-caja{height:calc(100svh - var(--alto-cab,64px) - 60px - 66px - env(safe-area-inset-bottom));min-height:340px;border-radius:0;border-width:0}
   .ver-mapa .pie{display:none}
@@ -251,7 +260,8 @@ D.listo.then(() => {
     const toque = (k, t, si, cambio) => { const n = si ? 1 : cuantos(cambio); return `<button type="button" class="past${si ? ' puesto' : n ? '' : ' cero'}" data-toque="${k}" aria-pressed="${si}">${t}${si || !n ? '' : `<small>${n}</small>`}</button>`; };
     const act = document.activeElement, foco = act && act.closest && act.closest('#pasts') ? (act.dataset.panel ? `[data-panel="${act.dataset.panel}"]` : act.dataset.toque ? `[data-toque="${act.dataset.toque}"]` : '') : '', izq = $('#pasts').scrollLeft;
     const precio = f.precio < TOPE ? `Hasta ${f.precio} €` : 'Precio', resumen = ([que, f.nivel, f.zona && D.zona(f.zona).nombre].filter(Boolean).slice(0, 2).join(" · ") || c);
-    $('#pasts').innerHTML = `<button type="button" class="past arriba" data-panel="que" data-pasos aria-haspopup="dialog" aria-label="Cambiar la búsqueda: ${esc(resumen)}">${LUPA}<span>${esc(resumen)}</span></button>`
+    const puestos = (f.modo === 'ambas' ? 2 : f.modo ? 1 : 0) + ['promo', 'grupos', 'favs'].filter(k => f[k]).length + (f.precio < TOPE);
+    $('#pasts').innerHTML = `<button type="button" class="past filtros${puestos ? ' puesto' : ''}" data-panel="filtros" aria-haspopup="dialog" aria-label="Filtros${puestos ? `: ${puestos} ${puestos === 1 ? 'puesto' : 'puestos'}` : ''}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M4 7.5h9M18.5 7.5H20M4 16.5h1.5M11 16.5h9"/><circle cx="15.8" cy="7.5" r="2.6"/><circle cx="8.2" cy="16.5" r="2.6"/></svg><span>Filtros</span>${puestos ? `<b>${puestos}</b>` : ''}</button><button type="button" class="past arriba" data-panel="que" data-pasos aria-haspopup="dialog" aria-label="Cambiar la búsqueda: ${esc(resumen)}">${LUPA}<span>${esc(resumen)}</span></button>`
       + toque('presencial', 'En persona', enModo('presencial'), { modo: conModo('presencial') }) + toque('online', 'Online', enModo('online'), { modo: conModo('online') })
       + `<button type="button" class="past${f.precio < TOPE ? ' puesto' : ''}${precioAntes && f.precio < TOPE && precio !== precioAntes ? ' nueva' : ''}" data-panel="precio" aria-haspopup="dialog">${precio}${FL}</button>`
       + toque('promo', 'Primera clase rebajada', f.promo, { promo: true }) + toque('grupos', 'En grupo', f.grupos, { grupos: true })
@@ -337,7 +347,7 @@ D.listo.then(() => {
   // Con entrada en el historial: «atrás» la cierra, y al volver de la ficha completa sigue abierta
   function abrirVista(id, sinHistorial) {
     if (!D.profe(id)) return; const abierta = vista.open, foco = document.activeElement; vId = id; vHora = null; pintarVista(true);
-    vistos.add(id); try { sessionStorage.setItem('vistos', JSON.stringify([...vistos])); } catch (e) {} const v = $(`#lista .pf[data-id="${id}"] .pf-visto`); if (v) v.hidden = false;
+    vistos.add(id); U.apuntarVisto(id); try { sessionStorage.setItem('vistos', JSON.stringify([...vistos])); } catch (e) {} const v = $(`#lista .pf[data-id="${id}"] .pf-visto`); if (v) v.hidden = false;
    
     if (!abierta) { if (esMovil()) { document.body.append(vista); vista.showModal(); } else { $('#pegado').append(vista); vista.show(); if (foco && foco.closest && foco.closest('#lista')) foco.focus({ preventScroll: true }); } }
     medirVista();
@@ -365,6 +375,24 @@ D.listo.then(() => {
   function irA(n) {
     const l = enLista(), o = l[l.findIndex(x => x.id === vId) + n]; if (!o) return; abrirVista(o.id);
     const t = $(`#lista .pf[data-id="${o.id}"]`); if (t && !esMovil()) t.scrollIntoView({ block: 'nearest', behavior: quieto ? 'auto' : 'smooth' });
+    if (t && esMovil()) t.scrollIntoView({ block: 'center' }); // al cerrarla, la lista está donde ibas
+    if (esMovil()) vista.querySelector('.v-cuerpo').classList.add(n > 0 ? 'va-sig' : 'va-ant');
+  }
+  // Con el dedo: a la izquierda, el siguiente; a la derecha, el anterior (desde el borde no, que es «atrás» en el teléfono)
+  {
+    let x0 = 0, y0 = 0, c = null, va = false;
+    const suelta = () => { if (c) { c.style.transition = 'transform .2s'; c.style.transform = ''; } c = null; };
+    vista.addEventListener('touchstart', e => { const t = e.touches[0]; c = null; va = false; if (e.touches.length > 1 || !esMovil() || t.clientX < 24 || t.clientX > innerWidth - 24) return; c = e.target.closest('.v-cuerpo'); x0 = t.clientX; y0 = t.clientY; }, { passive: true });
+    vista.addEventListener('touchmove', e => {
+      if (!c) return; const t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      if (!va) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { c = null; return; } if (Math.abs(dx) < 12) return; va = true; c.style.transition = 'none'; }
+      e.preventDefault(); const b = vista.querySelector(`[data-ir="${dx < 0 ? 1 : -1}"]`); c.style.transform = `translateX(${dx * (b.disabled ? .15 : .55)}px)`; // en la punta de la lista, cede poco
+    }, { passive: false });
+    vista.addEventListener('touchend', e => {
+      if (!c || !va) return c = null; const n = e.changedTouches[0].clientX - x0 < 0 ? 1 : -1, b = vista.querySelector(`[data-ir="${n}"]`);
+      if (Math.abs(e.changedTouches[0].clientX - x0) < 64 || b.disabled) return suelta(); c = null; irA(n);
+    });
+    vista.addEventListener('touchcancel', suelta);
   }
   document.addEventListener('keydown', e => {
     if (!vista.open || dlg.open || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
@@ -473,7 +501,8 @@ D.listo.then(() => {
     });
     ponerDireccion(); reanclar();
   }
-  const ponerDireccion = () => history.replaceState(history.state, '', direccion());
+  // La búsqueda se recuerda mientras dure la visita: «Buscar», en la barra del móvil, vuelve a ella tal como estaba (comun.js)
+  const ponerDireccion = () => { history.replaceState(history.state, '', direccion()); try { sessionStorage.setItem('busqueda', direccion()); } catch (e) {} };
   // Al pasar por una tarjeta, su precio se resalta en el plano
   $('#lista').addEventListener('mouseover', e => { const t = e.target.closest('.pf'); mapa.foco(t ? t.dataset.id : null); });
   $('#lista').addEventListener('mouseleave', () => mapa.foco(null));

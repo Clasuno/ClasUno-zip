@@ -960,6 +960,7 @@ main .seccion h2+p:not(.suave){margin-top:14px;max-width:58ch;font-size:clamp(17
           </form>
           <button class="bus-modo" type="button" id="busModo" aria-controls="fIA" aria-expanded="false">O cuéntalo con tus palabras</button>
         </div>
+        <div class="sigue caja-clara" id="sigue" hidden></div>
         <!-- Qué puede hacer ya cada uno, en dos líneas discretas (el único botón lleno es «Buscar profe»):
              familias sin sesión (antes de abrir: con cuenta reservan antes) y profes (fundador hasta abrir). Lo completa el script con LANZA -->
         <div class="portada-lz" id="portadaLz">
@@ -1406,7 +1407,7 @@ D.listo.then(() => {
   const colocarVivo = () => estrecha.matches ? $('.portada .buscador').after(vivo) : media.prepend(vivo);
   estrecha.addEventListener('change', () => { colocarVivo(); pintarVivo(); }); colocarVivo();
   function pintarVivo() {
-    const tope = estrecha.matches ? 3 : 5, si = B.hayAlgo() && !$('#fBus').hidden; vivo.hidden = !si; media.classList.toggle('con-vivo', si); if (!si) { vivo.innerHTML = ''; return; }
+    const tope = estrecha.matches ? 3 : 5, si = B.hayAlgo() && !$('#fBus').hidden; vivo.hidden = !si; pintarSigue(); media.classList.toggle('con-vivo', si); if (!si) { vivo.innerHTML = ''; return; }
     const de = B.desde(), lejos = p => !de ? 0 : p.zona ? D.distancia(de, p.zona) : 60, l = D.PROFES.filter(B.cumple).sort((a, b) => lejos(a) - lejos(b) || b.nota - a.nota);
     const antes = new Set([...vivo.querySelectorAll('[data-id]')].map(x => x.dataset.id));
     const fila = p => { const h = B.proximas(p)[0], z = p.zona && D.zona(p.zona);
@@ -1416,6 +1417,13 @@ D.listo.then(() => {
       + (l.length ? `<ul>${l.slice(0, tope).map(fila).join('')}</ul>` + (l.length > tope ? `<a class="boton sec vivo-mas" href="${B.direccion()}">Ver ${l.length - tope} más</a>` : '')
         : `<p class="suave">Quita algún filtro o te avisamos en cuanto haya.</p><button class="boton sec vivo-mas" type="button" data-apuntarme data-asig="${B.f.asigs[0] || ''}" data-zona="${B.f.zona}" data-origen="portada · sin resultados">Avisadme cuando haya</button>`);
   }
+  // Quien vuelve, en el móvil: sus últimas búsquedas y los profes que miró, justo debajo del buscador (y en el inicio de la app)
+  function pintarSigue() {
+    const html = B.sigueHtml(), web = $('#sigue'), app = $('.ia-sigue');
+    web.hidden = !html || !estrecha.matches || !vivo.hidden; web.innerHTML = web.hidden ? '' : html;
+    if (app) { app.hidden = !html; app.innerHTML = html; }
+  }
+  window.pintarSigue = pintarSigue; addEventListener('pageshow', e => { if (e.persisted) pintarSigue(); });
   vivo.addEventListener('click', e => { if (e.target.closest('[data-quitar-todo]')) $('#campos .campo').focus({ preventScroll: true }); });
   pintarBuscador();
   $('#irBuscar').addEventListener('click', () => { if (window.medir) medir('clic_buscar', 'buscador de la portada'); });

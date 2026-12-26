@@ -22,6 +22,7 @@
       ${U.icono('buscar', 'ico-app')}<input name="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="Busca un profe con tus palabras" placeholder="Mates de 3º ESO en Chamberí">
     </form>
     <div class="ia-asigs" role="list" aria-label="Asignaturas">${D.ASIG.map(a => `<a role="listitem" href="buscar.html?asig=${a.id}" style="--c:${U.esc(a.c)}"><i>${U.iconoAsig(a.id, 'ico-app')}</i><span>${U.esc(a.nombre)}</span></a>`).join('')}</div>
+    <div class="sigue hoja ia-sigue" hidden></div>
     <div class="ia-dos">
       <a class="hoja" href="deberes.html">${window.OBJ ? OBJ('camara') : ''}<b>Corregir deberes</b><small>Con una foto</small></a>
       <a class="hoja" href="index.html#plan" data-ver-plan>${window.OBJ ? OBJ('calendario') : ''}<b>Plan de estudio</b><small>Para cada examen</small></a>
@@ -46,6 +47,7 @@
   s.querySelector('.ia-busca').addEventListener('submit', e => { if (!e.target.q.value.trim()) { e.preventDefault(); location.href = 'buscar.html'; } });
 
   // El plan de estudio vive en la portada: se enseña solo ese apartado
+  if (window.pintarSigue) window.pintarSigue(); // sus últimas búsquedas y profes (index.html)
   const segunAncla = () => {
     const ver = /^#(plan|corrector)$/.test(location.hash);
     html.classList.toggle('ver-herramienta', ver);

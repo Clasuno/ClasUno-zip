@@ -92,7 +92,18 @@ window.crearBuscador = op => {
   const quitarTodo = () => { Object.assign(f, VACIO, { asigs: [], dias: [], horas: [] }); f.ciudad = ''; pintar(true); };
 
   // ---------- El panel de cada botón ----------
-  const dlg = $('#panelF'), cuerpo = $('#panelCuerpo');
+  const dlg = $('#panelF'), cuerpo = $('#panelCuerpo'), VOZ = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // Decirlo en vez de escribirlo («mates de tercero de la ESO en Chamberí»): se va viendo lo que entiende y, al callar, se busca
+  let oyendo = null;
+  function dictar(b) {
+    if (oyendo) return oyendo.stop();
+    const r = oyendo = new VOZ(), i = $('#textoIA'), antes = i.placeholder; r.lang = 'es-ES'; r.interimResults = true;
+    b.classList.add('oye'); b.setAttribute('aria-label', 'Parar'); i.placeholder = 'Te escucho…';
+    r.onresult = ev => { i.value = [...ev.results].map(x => x[0].transcript).join(' '); sugerir(i.value); };
+    r.onerror = ev => { if (ev.error !== 'aborted') U.tostada(/not-allowed/.test(ev.error) ? 'Para dictar, permite el micrófono en los ajustes del navegador' : ev.error === 'no-speech' ? 'No te hemos oído. Prueba otra vez.' : 'Ahora no se puede dictar. Escríbelo.'); };
+    r.onend = () => { oyendo = null; b.classList.remove('oye'); b.setAttribute('aria-label', 'Decirlo con la voz'); i.placeholder = antes; const t = i.value.trim(); if (dlg.open && i.isConnected && t && t !== f.texto) buscar(t); };
+    try { r.start(); } catch (e) { r.onend(); }
+  }
   let panel = '', ancla = null, desdeBarra = false, seguido = false; // seguido: va paso a paso, así que al elegir se pasa al siguiente
   const PASOS = { que: 'Asignatura', curso: 'Curso', donde: 'Dónde', cuando: 'Cuándo' }, ORDEN_P = Object.keys(PASOS), hojaAbajo = () => innerWidth <= 640;
   const siguiente = () => ORDEN_P[ORDEN_P.indexOf(panel) + 1], conPasos = () => panel in PASOS && (hojaAbajo() || desdeBarra);
@@ -103,7 +114,7 @@ window.crearBuscador = op => {
   const fila = (k, v, si, txt, n, sub) => { if (!conNumeros()) n = null; return `<button type="button" data-${k}="${esc(v)}" aria-pressed="${si}"${n === 0 && !si ? ' class="cero"' : ''}><span>${esc(txt)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${n == null ? '' : `<small>${n}</small>`}</button>`; };
   const pie = () => `<div class="pf-pie">${(panel in campos ? campos[panel][1] : PANEL[panel].claves.some(puesto)) ? '<button type="button" class="pf-quita" data-quita-esto>Quitar</button>' : ''}${panel in PASOS && siguiente() ? `<button type="button" class="boton sec sig" data-paso="${siguiente()}" aria-label="Siguiente: ${PASOS[siguiente()]}">Siguiente</button>` : ''}<button type="button" class="boton" data-ver>${(n => !conNumeros() ? 'Buscar ' + UNO : n ? `Ver ${profes(n)}` : op.casis && op.casis().length ? 'Ver parecidos' : op.lista ? 'Ningún grupo así' : op.guiado ? 'Buscar profe' : 'Ningún profe así')(cuantos({}))}</button></div>`;
   const PANEL = {
-    que: { tit: '¿Qué asignatura?', claves: ['asigs', 'texto'], alto: () => `<div class="donde-busca" style="margin-top:0">${U.icono('buscar')}<input id="textoIA" type="search" autocomplete="off" enterkeyhint="search" placeholder="${op.lista ? 'Mates 3º ESO' : 'Mates 3º ESO, PAU o un nombre'}" aria-label="${op.lista ? 'Escribe una asignatura o un curso' : 'Escribe una asignatura, un curso, un tema o el nombre de un profe'}" role="combobox" aria-expanded="false" aria-controls="sugiere" aria-autocomplete="list" value="${esc(f.texto)}"></div>`,
+    que: { tit: '¿Qué asignatura?', claves: ['asigs', 'texto'], alto: () => `<div class="donde-busca" style="margin-top:0">${U.icono('buscar')}<input id="textoIA" type="search" autocomplete="off" enterkeyhint="search" placeholder="${op.lista ? 'Mates 3º ESO' : hojaAbajo() ? 'Mates 3º ESO o un nombre' : 'Mates 3º ESO, PAU o un nombre'}" aria-label="${op.lista ? 'Escribe una asignatura o un curso' : 'Escribe una asignatura, un curso, un tema o el nombre de un profe'}" role="combobox" aria-expanded="false" aria-controls="sugiere" aria-autocomplete="list" value="${esc(f.texto)}">${VOZ ? '<button type="button" class="dicta" data-dictar aria-label="Decirlo con la voz"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>' : ''}</div>`,
       html: () => `<ul class="sugiere" id="sugiere" role="listbox" aria-label="Sugerencias" hidden></ul>
         <div id="queAsigs">${recientesHtml()}<div class="asigs" role="group" aria-label="Asignaturas (puedes elegir varias)">${asigsHtml()}</div></div>` },
     curso: { tit: '¿Qué curso?', claves: ['nivel'], html: () => `<div class="ops">${fila('nivel', '', !f.nivel, 'Todos los cursos', cuantos({ nivel: '' }))}${D.NIVELES.map(n => fila('nivel', n, f.nivel === n, n, cuantos({ nivel: n }))).join('')}</div>` },
@@ -117,6 +128,13 @@ window.crearBuscador = op => {
       return `<p class="pr-txt" id="precioTxt"></p><div class="pr-barras" aria-hidden="true">${n.map((x, i) => `<i data-e="${i + 10}" style="height:${x ? 14 + x / max * 86 : 3}%"></i>`).join('')}</div>
         <input type="range" id="precio" min="10" max="${TOPE}" value="${f.precio}" aria-label="Precio máximo por hora"><p class="pr-pie"><span>10 €</span><span>${TOPE} € o más</span></p>
         <div class="dias-f tres pr-rap" role="group" aria-label="Precios a un toque">${[15, 20, 25].map(t => `<button type="button" data-tope="${t}" aria-pressed="${f.precio === t}">Hasta ${t} €<small>${profes(ps.filter(x => x <= t).length)}</small></button>`).join('')}</div>`; }, al: pintarPrecio },
+    // Móvil: todo lo que no está en los cuatro campos, junto y de un vistazo. Se queda abierto mientras se toca; «Ver N profes» lo cierra
+    filtros: { tit: 'Filtros', claves: ['modo', 'precio', 'promo', 'grupos', 'favs'], html: () => {
+      const si = (k, t, on, cambio, sub) => { const n = on ? null : cuantos(cambio); return `<button type="button" role="switch" data-toque="${k}" aria-checked="${on}"${n === 0 ? ' class="cero"' : ''}><span>${t}${sub ? `<small>${sub}</small>` : ''}</span><i class="llave" aria-hidden="true"></i></button>`; }, nF = U.favs().filter(id => D.profe(id)).length;
+      return `<h3>Cómo es la clase</h3><div class="dias-f dos-f" role="group" aria-label="Cómo es la clase">${[['presencial', 'En persona'], ['online', 'Online']].map(([k, t]) => `<button type="button" data-toque="${k}" aria-pressed="${enModo(k)}">${t}<small>${profes(cuantos({ modo: enModo(k) ? f.modo : conModo(k) }))}</small></button>`).join('')}</div>
+        <h3>Precio por hora</h3>${PANEL.precio.html()}
+        <h3>Solo quiero ver</h3><div class="llaves">${si('promo', 'Primera clase rebajada', f.promo, { promo: true }, 'Gratis o con descuento')}${si('grupos', 'Clases en grupo', f.grupos, { grupos: true }, 'Con amigos sale más barato')}${nF || f.favs ? si('favs', 'Mis guardados', f.favs, { favs: true }, nF === 1 ? '1 profe' : nF + ' profes') : ''}</div>
+        <h3>Ordenar por</h3><div class="dias-f dos-f" role="group" aria-label="Ordenar por">${Object.keys(ORDEN).map(k => `<button type="button" data-orden="${k}" aria-pressed="${f.orden === k}">${ordenTxt(k)}</button>`).join('')}</div>`; }, al: pintarPrecio },
     orden: { tit: 'Ordenar', claves: [], html: () => `<div class="ops">${Object.entries(ORDEN).map(([k, t]) => fila('orden', k, f.orden === k, ordenTxt(k), null, op.ahora().length > 1 ? { nota: (x => x ? 'Hasta ' + U.coma(x) : '')(Math.max(...op.ahora().map(p => p.nResenas ? p.nota : 0))), precio: `Desde ${Math.min(...op.ahora().map(p => p.precio))} €` }[k] : '')).join('')}</div>` },
     donde: { tit: '¿Dónde?', claves: ['zona'], alto: () => `<div class="donde-busca" style="margin-top:0">${U.icono('buscar')}<input type="search" id="dondeTxt" autocomplete="off" placeholder="Barrio, municipio o ciudad" aria-label="Escribe tu barrio, municipio o ciudad"></div>
         <button type="button" class="donde-aqui" data-aqui title="La ubicación no sale de este navegador">${U.icono('pin')}<span>Usar mi ubicación</span></button>`,
@@ -191,7 +209,7 @@ window.crearBuscador = op => {
   const irPaso = k => abrirPanel(k, desdeBarra ? ancla : $(`#campos [data-panel="${k}"]`), true);
   // Al elegir una opción: si va paso a paso, al siguiente; si solo cambiaba esto, se cierra
   const elegido = () => { const s = siguiente(); if (seguido && s) irPaso(s); else dlg.close(); };
-  dlg.addEventListener('close', () => { if (dlg.open) return; panel = ''; ops = []; marcarCampo(); const b = ancla && (ancla.isConnected ? ancla : $(`[data-panel="${ancla.dataset.panel}"]`)); ancla = null; if (b && !$('dialog.vista[open]')) b.focus({ preventScroll: true }); });
+  dlg.addEventListener('close', () => { if (oyendo) oyendo.abort(); if (dlg.open) return; panel = ''; ops = []; marcarCampo(); const b = ancla && (ancla.isConnected ? ancla : $(`[data-panel="${ancla.dataset.panel}"]`)); ancla = null; if (b && !$('dialog.vista[open]')) b.focus({ preventScroll: true }); });
   // Pulsar fuera lo cierra; si se pulsa otro desplegable, se abre ese directamente
   dlg.addEventListener('click', e => {
     if (e.target !== dlg) return; const r = dlg.getBoundingClientRect();
@@ -207,8 +225,10 @@ window.crearBuscador = op => {
     const x = e.target.closest('[data-limpia]'); if (x) { limpiar(x.dataset.limpia); return $(`#campos [data-panel="${x.dataset.limpia}"]`).focus({ preventScroll: true }); }
     const t = e.target.closest('[data-toque]'); if (!t) return; const k = t.dataset.toque;
     if (k === 'presencial' || k === 'online') f.modo = conModo(k); else f[k] = !f[k];
-    pintar();
+    pintar(); if (panel === 'filtros' && dlg.contains(t)) repasar(`[data-toque="${k}"]`);
   });
+  // Tras tocar algo dentro de «Filtros»: se repinta en el sitio, sin cerrarlo ni perder el foco
+  const repasar = foco => { rellenar(); const b = cuerpo.querySelector(foco); if (b) b.focus({ preventScroll: true }); };
   cuerpo.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if ('ver' in d) { dlg.close(); if (op.ver) op.ver(); return; }
@@ -216,14 +236,15 @@ window.crearBuscador = op => {
     if ('reciente' in d) return aplicar({ ...VACIO, ...recientes()[+d.reciente].c });
     if ('olvidar' in d) { try { localStorage.removeItem(REC); } catch (x) {} return b.closest('.recientes').remove(); }
     if ('tope' in d) { f.precio = +d.tope; $('#precio').value = f.precio; pintarPrecio(); return pintar(); }
-    if ('quitaEsto' in d) { limpiar(panel); return dlg.close(); }
+    if ('quitaEsto' in d) { limpiar(panel); if (panel === 'filtros') return repasar('#panelTit') || $('#panelTit').focus({ preventScroll: true }); return dlg.close(); }
+    if ('dictar' in d) return dictar(b);
     if ('asig' in d) {
       const id = d.asig; if (!f.asigs.includes(id) && f.asigs.length >= MAX_ASIG) return U.tostada(`Puedes elegir hasta ${MAX_ASIG} asignaturas: quita una para añadir otra`);
       f.texto = ''; f.asigs = f.asigs.includes(id) ? f.asigs.filter(a => a !== id) : [...f.asigs, id]; pintar();
       cuerpo.querySelector('.asigs').innerHTML = asigsHtml(); return cuerpo.querySelector(`[data-asig="${id}"]`).focus({ preventScroll: true });
     }
     if ('nivel' in d) { f.nivel = d.nivel; pintar(); return elegido(); }
-    if ('orden' in d) { f.orden = d.orden; pintar(); return dlg.close(); }
+    if ('orden' in d) { f.orden = d.orden; pintar(); return panel === 'filtros' ? repasar(`[data-orden="${d.orden}"]`) : dlg.close(); }
     if ('zona' in d) { ponerSitio(d.zona); if (f.modo === 'online') f.modo = ''; pintar(true); return elegido(); }
     if ('ciudad' in d) { ponerSitio('', d.ciudad); pintar(true); return elegido(); }
     // Una ciudad de la lista: se queda puesta y salen sus barrios, por si quiere afinar
@@ -272,6 +293,15 @@ window.crearBuscador = op => {
     // La misma asignatura y curso (o antes de poner el curso) es la misma búsqueda, afinada: se cambia por la nueva
     const igual = o => (o.asigs || []).join() === f.asigs.join() && (o.texto || '') === f.texto && (!o.nivel || o.nivel === f.nivel);
     try { localStorage.setItem(REC, JSON.stringify([{ t: textoDe(), c }, ...recientes().filter(x => !igual(x.c))].slice(0, 3))); } catch (e) {}
+  }
+  // «Sigue donde lo dejaste» (portada del móvil e inicio de la app): sus últimas búsquedas y los profes que ha mirado o guardado
+  function sigueHtml() {
+    const r = recientes().slice(0, 2), a = { ...f }, favs = U.favs();
+    const ps = [...new Set([...U.ultimosVistos(), ...favs])].map(id => D.PROFES.find(p => p.id === id)).filter(Boolean).slice(0, 8);
+    if (!r.length && !ps.length) return '';
+    const ir = c => { Object.assign(f, VACIO, { asigs: [], dias: [], horas: [], ciudad: '' }, c); const d = direccion(); Object.assign(f, a); return d; };
+    return `<h2>Sigue donde lo dejaste</h2>${r.length ? `<div class="sg-busq">${r.map(x => `<a href="${esc(ir(x.c))}">${U.icono('reloj')}<span>${esc(x.t)}</span>${U.icono('flecha', 'ico-app chev')}</a>`).join('')}</div>` : ''}
+      ${ps.length ? `<div class="sg-profes">${ps.map(p => `<a href="profe.html?id=${p.id}">${U.cara(p)}<b>${p.nombre.split(' ')[0]}</b><span>${esc((D.asig(p.asig[0]) || { nombre: '' }).nombre)}</span><span><strong>${p.precio} €</strong> la hora${favs.includes(p.id) ? ` <i role="img" aria-label="Guardado">${U.icoCorazon(true)}</i>` : ''}</span></a>`).join('')}</div>` : ''}`;
   }
   const recientesHtml = () => { const l = f.asigs.length || f.texto ? [] : recientes(); return l.length ? `<div class="recientes"><p>Recientes<button type="button" data-olvidar>Borrar</button></p>${l.map((x, i) => `<button type="button" data-reciente="${i}">${U.icono('reloj')}<span>${esc(x.t)}</span>${conNumeros() ? `<small>${profes(cuantos({ ...VACIO, ...x.c }))}</small>` : ''}</button>`).join('')}</div>` : ''; };
 
@@ -376,5 +406,5 @@ window.crearBuscador = op => {
   // La misma dirección con otros filtros, sin tocar los puestos (las respuestas de «con tus palabras»)
   function direccionCon(n) { const a = { ...f }; Object.assign(f, VACIO, { ciudad: '' }, cambioDe(n).cambio); const d = direccion(); Object.assign(f, a); return d; }
 
-  return { f, VACIO, TOPE, quitarTodo, DIA, HORA, ordenTxt, sitio, hayAlgo, FL, LUPA, juntar, quieto, esMovil, esc, profes, puesto, desde, lejos, cumple, cumpleTodo, enModo, conModo, cuantos, pintarCampos, pintarPie, ponerSitio, reanclar, buscar, apuntarBusqueda, semana, proximas, enlaceDe, vistos, tarjeta, direccion, direccionCon, moverDesde, dlg };
+  return { f, VACIO, TOPE, quitarTodo, DIA, HORA, ordenTxt, sitio, hayAlgo, FL, LUPA, juntar, quieto, esMovil, esc, profes, puesto, desde, lejos, cumple, cumpleTodo, enModo, conModo, cuantos, pintarCampos, pintarPie, ponerSitio, reanclar, buscar, apuntarBusqueda, semana, proximas, enlaceDe, vistos, tarjeta, direccion, direccionCon, moverDesde, dlg, sigueHtml };
 };

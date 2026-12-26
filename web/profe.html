@@ -296,6 +296,7 @@ D.listo.then(() => {
   document.title = p.nombre + ' · clases de ' + p.asig.map(a => D.asig(a).nombre).join(' y ');
   const z = p.zona && D.zona(p.zona);
   if (window.medir) medir('ver_perfil', p.real ? p.id : 'ejemplo');
+  if (!cuentaProfe) U.apuntarVisto(p.id);
   // Buscadores y vista previa al compartir: lo que de verdad pone la ficha (sin notas ni reseñas añadidas). Los de ejemplo, que no se indexen.
   (() => {
     const pon = (sel, v) => { const m = document.querySelector(sel); if (m) m.setAttribute('content', v); };

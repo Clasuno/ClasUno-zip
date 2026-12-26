@@ -1,6 +1,6 @@
 # ClasUno · Qué está hecho y qué falta
 
-Actualizado el 25-dic-2026. Fechas clave: **altas de profes el miércoles 2 de diciembre a las 12:00** · **familias con cuenta reservan desde el domingo 3 de enero** · **abrimos a todos el miércoles 6 de enero de 2027**.
+Actualizado el 26-dic-2026. Fechas clave: **altas de profes el miércoles 2 de diciembre a las 12:00** · **familias con cuenta reservan desde el domingo 3 de enero** · **abrimos a todos el miércoles 6 de enero de 2027**.
 
 Supabase: los SQL del 1 al 27 están ejecutados (el 9 y el 10, el 1 de diciembre; del 11 al 27, el 26 de diciembre). Comprobado: la lista de espera y las cifras funcionan, y las funciones del equipo solo las puede usar un admin. La función `corregir-deberes` está desplegada, pero sin clave de Claude.
 
@@ -46,6 +46,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] Probar en un iPhone antiguo (iOS 15 o 16) el panel, los deberes y el chat de grupo: se han quitado las expresiones que esos iPhone no entendían, pero no se ha podido probar en un aparato de verdad.
 
 ### Buscador nuevo y ficha nueva (25-dic-2026)
+- [x] Móvil más a mano (v24, 26-dic-2026): filtros juntos en una hoja, búsqueda por voz, pasar de profe con el dedo, «Sigue donde lo dejaste», barra de abajo que no pierde la búsqueda, cabecera que se aparta y botones más grandes. Probado en local a 320, 360, 375, 390 y 768 px, claro y oscuro. **Falta** probarlo en un iPhone y un Android de verdad (sobre todo la voz y el gesto de atrás) y con una cuenta real.
 - [x] Paneles de profe y de familia: cada columna se desliza por su cuenta con el ratón encima (menú de la izquierda, lista de alumnos, Mi perfil, plan, hoja corregida), y con una ventana abierta no se mueve la página de detrás (26-dic-2026). Falta probarlo con una cuenta real.
 - [x] Fotos en la portada, Dar clases, Grupos y Kids (v23), en el sitio de los dibujos y sin cambiar la estructura; en el móvil solo sale la de Grupos. Cuando haya fotos de profes de verdad, con su permiso, cambiarlas.
 - [x] Diseño más vestido (v22): se quita el encuadre a pantalla completa de la v21 y se mejoran recuadros, titulares y dibujos en las páginas de presentación, sin cambiar el orden ni los textos (solo se añade el nombre del apartado encima de los títulos). Probado en local de 320 a 1440 px, en claro y oscuro. No probado en un móvil de verdad.

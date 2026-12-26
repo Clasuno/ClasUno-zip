@@ -252,7 +252,7 @@ window.SUPA = (() => {
   // Solo en este dispositivo (en todos: salirDeTodo). Sin conexión también sale: se borra la sesión guardada aquí.
   async function salir() {
     let e1 = null; try { e1 = (await sb.auth.signOut({ scope: 'local' })).error; } catch (e) { e1 = e; }
-    try { if (e1) localStorage.removeItem(sb.auth.storageKey || 'sb-zlugjjcoatjdvvepilhx-auth-token'); localStorage.removeItem('sesion'); localStorage.removeItem('favs'); } catch (e) {}
+    try { if (e1) localStorage.removeItem(sb.auth.storageKey || 'sb-zlugjjcoatjdvvepilhx-auth-token'); localStorage.removeItem('sesion'); localStorage.removeItem('favs'); localStorage.removeItem('profes-vistos'); } catch (e) {}
   }
   // Borrar la cuenta propia (supabase/27). Devuelve 'borrada' o, si aún no está ese SQL, 'pedida' (la petición le llega al equipo)
   async function borrarCuenta() {

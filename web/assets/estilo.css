@@ -216,7 +216,7 @@ body:not([class]):not(:has(>.cab))::before{content:"";display:block;height:calc(
   .barra-app{display:block;position:fixed;left:0;right:0;bottom:0;z-index:1002;padding:0 8px env(safe-area-inset-bottom);background:var(--hoja);border-top:1px solid var(--linea)}
   .barra-app-caja{max-width:560px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:5px 0 4px}
   .item-app{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:7px 2px 6px;border:0;border-radius:var(--r-med);background:transparent;text-decoration:none;
-    color:var(--tinta-2);font-size:11.5px;font-weight:600;line-height:1.1;letter-spacing:-.01em;transition:background .2s,color .2s;-webkit-tap-highlight-color:transparent}
+    color:var(--tinta-2);font-size:12px;font-weight:600;line-height:1.1;letter-spacing:-.015em;transition:background .2s,color .2s;-webkit-tap-highlight-color:transparent}
   .item-app>span:last-child{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .item-app .ico-caja{position:relative;display:block;transition:transform .15s}
   .item-app .ico-app{width:25px;height:25px}
@@ -1967,6 +1967,15 @@ html.ligero .halo::before{animation:none}
 /* El iPhone hace zoom solo al tocar un campo con letra de menos de 16 px */
 @media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:max(16px,1em)!important}}
 .barra-app{transition:transform .28s var(--sal),opacity .2s}
+/* Móvil: al bajar, la cabecera se aparta y lo que va pegado debajo sube a su sitio; al subir un poco, vuelve (comun.js) */
+@media (max-width:860px){
+  .cab{transition:transform .26s var(--sal),background .3s,border-color .3s}
+  html.cab-fuera{--alto-cab:0px!important}
+  html.cab-fuera .cab{transform:translateY(-101%)}
+  :is(.barra-past,.ficha-nav,.indice-aj,.legal .indice,.jg-guia){transition:top .26s var(--sal)}
+  html.cab-fuera :is(.indice-aj,.legal .indice,.jg-guia){top:0}
+}
+@media (prefers-reduced-motion:reduce){.cab,.barra-past,.ficha-nav,.indice-aj{transition:none}}
 html.con-teclado .barra-app{transform:translateY(120%);opacity:0;pointer-events:none}
 
 /* «‹ Atrás» en lugar del logo, solo abierta como app y fuera de las secciones de la barra (comun.js → pintarAtras) */
@@ -2097,6 +2106,23 @@ html:has(dialog[open]){overflow:hidden}
   /* --- Zonas de toque de 44px sin cambiar cómo se ve --- */
   :is(.enlace-sec,.ag-accion,.enlace-btn,.enlace-lz,.compartir-ficha,.sem-flecha,.sol-no,.pl-tema button){position:relative}
   :is(.enlace-sec,.ag-accion,.enlace-btn,.enlace-lz,.compartir-ficha,.sem-flecha,.sol-no,.pl-tema button)::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+}
+@media (max-width:640px){
+  /* --- v24: ningún botón de menos de 44px de alto y ninguna letra de menos de 12px --- */
+  main .boton.peq,dialog .boton.peq{min-height:44px}
+  main{--sec-pad:44px}
+  main :is(.pl-flecha,.ex-borrar,.cal-cab button){width:44px;height:44px}
+  main :is(.ges-chip,.chip-ed,.sol-si,.sugerencias button,.indice-aj a){min-height:44px;padding-inline:15px}
+  main .indice-aj a{display:inline-flex;align-items:center;font-size:14.5px}
+  main :is(.ges-chip,.sol-si){font-size:14px}
+  main .ges-chips{gap:8px}
+  main .sol-botones{gap:10px}
+  main .hueco-ed{height:42px}
+  main .interruptor-aj{min-height:52px}
+  main :is(.dia-chip span,.nota-chip small,.cal-sem span,.fecha span,.fecha small,.ges-marca,.tablon .escalon){font-size:12px}
+  main .dia-chip span{letter-spacing:0}
+  main.panel,main .panel{align-content:start} /* con poco contenido, arriba del todo y sin hueco en medio */
+  main :is(.conv-hora,.convs-tit,.horario-ed .d,.horario-ed .h,.pl-cab){font-size:13px}
 }
 @media (max-width:640px){
   /* --- Buscar: la lupa redonda deja sitio para escribir, y el dato de arriba va en una línea de texto --- */

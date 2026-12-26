@@ -523,7 +523,7 @@ D.listo.then(async () => {
     const orden = g => (g.id === invitado ? 2 : 0) + (estoy(g) ? 1 : 0);
     const gs = D.GRUPOS.filter(g => g.id === invitado || B.cumple(g)).sort((x, y) => orden(y) - orden(x) || lejos(x) - lejos(y));
     // Como en la portada: hasta que se filtra no se dice cuántos hay
-    const algo = B.hayAlgo(), n = B.cuantos({}), ver = todos ? gs : gs.slice(0, TOPE_G);
+    const algo = B.hayAlgo(), n = B.cuantos({}), ver = todos ? gs : gs.slice(0, innerWidth <= 640 ? 4 : TOPE_G);
     $('#irGrupos span').textContent = algo && n ? 'Ver ' + B.profes(n) : 'Buscar grupo';
     $('#tabTit').textContent = !algo ? 'Grupos abiertos' : n ? B.profes(n) + deQue() : 'Aún no hay ninguno así';
     $('#tabSub').hidden = algo; $('#tabQuitar').hidden = !algo;

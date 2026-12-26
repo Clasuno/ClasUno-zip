@@ -216,6 +216,10 @@
 
   const favs = () => { try { return JSON.parse(localStorage.getItem('favs') || '[]'); } catch (e) { return []; } };
   const alternarFav = id => { const f = favs(); const i = f.indexOf(id); i < 0 ? f.push(id) : f.splice(i, 1); try { localStorage.setItem('favs', JSON.stringify(f)); } catch (e) {} if (window.SUPA) SUPA.fav(id, i < 0).catch(() => {}); contarFavs(); return i < 0; };
+  // Los últimos profes que ha mirado (solo en este navegador, 30 días): para «Sigue donde lo dejaste»
+  const leerVistos = () => { try { return (JSON.parse(localStorage.getItem('profes-vistos')) || []).filter(x => x && x.id && Date.now() - x.t < 30 * 864e5); } catch (e) { return []; } };
+  const ultimosVistos = () => leerVistos().map(x => x.id);
+  const apuntarVisto = id => { try { localStorage.setItem('profes-vistos', JSON.stringify([{ id, t: Date.now() }, ...leerVistos().filter(x => x.id !== id)].slice(0, 8))); } catch (e) {} };
   // Los profes guardados se ven en Mi panel → Mis profes (ya no hay pestaña «Guardados» en la cabecera)
   const contarFavs = () => {};
 
@@ -740,7 +744,7 @@
           ${window.ClasApp && ClasApp.puedeInstalar() ? `<button type="button" data-instalar-app><span class="ico-fila instalar">${ico(ICO.instalar)}</span><span>Instalar la app<small>Con su icono, a pantalla completa</small></span></button>` : ''}</div>
       </div>`;
   }
-  let ultimoFoco = null, inertes = [], tCerrarMas = null;
+  let ultimoFoco = null, inertes = [], tCerrarMas = null, vigia = null;
   function abrirMas() {
     clearTimeout(tCerrarMas); // si se reabre antes de que acabe de cerrarse, que no se esconda sola
     pintarMas(); ultimoFoco = document.activeElement;
@@ -750,16 +754,45 @@
     requestAnimationFrame(() => requestAnimationFrame(() => hojaMas.classList.add('abierta')));
     barra.querySelector('[data-mas]')?.setAttribute('aria-expanded', 'true');
     setTimeout(() => hojaMas.querySelector('.cerrar-app')?.focus(), 60);
+    // En Android, el gesto de «atrás» cierra la hoja en vez de salir de la página (las ventanas <dialog> ya lo hacen solas)
+    if (window.CloseWatcher && !vigia) try { vigia = new CloseWatcher(); vigia.onclose = () => { vigia = null; cerrarMas(); }; } catch (x) {}
   }
   function cerrarMas() {
-    if (hojaMas.hidden) return;
+    if (hojaMas.hidden || !hojaMas.classList.contains('abierta')) return;
     hojaMas.classList.remove('abierta'); document.documentElement.classList.remove('con-hoja');
     inertes.forEach(el => { el.inert = false; }); inertes = [];
     barra.querySelector('[data-mas]')?.setAttribute('aria-expanded', 'false');
+    if (vigia) { const v = vigia; vigia = null; v.destroy(); }
     tCerrarMas = setTimeout(() => { hojaMas.hidden = true; }, 320);
     if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
   }
-  barra.addEventListener('click', e => { if (e.target.closest('[data-mas]')) abrirMas(); });
+  barra.addEventListener('click', e => {
+    if (e.target.closest('[data-mas]')) return abrirMas();
+    const a = e.target.closest('a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const h = a.getAttribute('href'), [p, ancla = ''] = h.split('#');
+    // Como en las apps: tocar la pestaña en la que ya estás sube arriba del todo, sin recargar ni perder lo que tenías puesto.
+    // «Buscar», si ya estás arriba, abre el buscador
+    if (a.classList.contains('activo') && p.split('?')[0] === pagina && (!ancla || (location.hash.slice(1) || 'inicio') === ancla)) {
+      e.preventDefault(); const arriba = scrollY < 12;
+      if (arriba && pagina === 'buscar.html') { const c = document.querySelector('#campos [data-panel="que"]'); if (c) c.click(); return; }
+      return scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+    // «Buscar» desde otra pantalla: vuelve a la búsqueda de esta visita
+    if (h === 'buscar.html') { let b = ''; try { b = sessionStorage.getItem('busqueda') || ''; } catch (x) {} if (/^buscar\.html\?/.test(b)) { e.preventDefault(); location.href = b; } }
+  });
+  // En el móvil, la cabecera se aparta al bajar y vuelve en cuanto se sube un poco: se ve más de lo que importa
+  {
+    const html = document.documentElement, movil = matchMedia('(max-width:860px)'); let y = scrollY, giro = scrollY;
+    const ver = () => html.classList.remove('cab-fuera');
+    addEventListener('scroll', () => {
+      const n = Math.max(0, scrollY), bajaba = html.classList.contains('cab-fuera');
+      if (!movil.matches || html.classList.contains('app-instalada')) return ver();
+      if ((n > y) !== (y > giro)) giro = y; y = n; // giro: dónde cambió de sentido el dedo
+      if (n < 160 || document.body.classList.contains('ver-mapa') || cab.contains(document.activeElement) && document.activeElement.matches(':focus-visible') || nav.classList.contains('abierto')) return ver();
+      if (!bajaba && n - giro > 24) html.classList.add('cab-fuera'); else if (bajaba && giro - n > 24) ver();
+    }, { passive: true });
+    cab.addEventListener('focusin', ver);
+  }
   hojaMas.addEventListener('click', e => {
     if (e.target.closest('[data-cerrar]')) return cerrarMas();
     if (e.target.closest('[data-tema]')) { cab.querySelector('.tema-btn').click(); return; }
@@ -1007,7 +1040,7 @@
   // Teléfonos y correos en un mensaje (también «arroba» y «punto»): por los chats no se comparten contactos (panel.html y grupo.html)
   const RE_TEL = /(?:(?:\+|00)\s*34[\s.-]*|\b34[\s.-]?|(^|\D))[6789](?:[\s.-]?\d){8}(?!\d)/g;
   const RE_MAIL = /[\w.+-]+\s*(?:@|\(?\barroba\b\)?)\s*[\w-]+(?:\s*(?:\.|\bpunto\b)\s*[a-z]{2,})+/gi;
-  window.U = { cursosDe, opcionesCurso, esKids, revisarHijos, noEncaja, husoDe, semanaHuecos, avisoHuso, elegirHijo, descargar, conCuenta, vistaPrevia, pideCuenta, cuandoGrupo, selectorCuando, icoCorazon, textoFav, falloCarga, icono, iconoAsig, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), cajaOtraCuenta, RE_TEL, RE_MAIL, avisos: ponerAvisos };
+  window.U = { cursosDe, opcionesCurso, esKids, revisarHijos, noEncaja, husoDe, semanaHuecos, avisoHuso, elegirHijo, descargar, conCuenta, vistaPrevia, pideCuenta, cuandoGrupo, selectorCuando, icoCorazon, textoFav, falloCarga, icono, iconoAsig, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, ultimosVistos, apuntarVisto, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), cajaOtraCuenta, RE_TEL, RE_MAIL, avisos: ponerAvisos };
 
   // Llega alguien con el enlace para invitar de otra familia (?ref=…, lo guarda supa.js y va con el alta): bienvenida, una vez
   try {
