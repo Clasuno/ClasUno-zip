@@ -46,6 +46,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] Probar en un iPhone antiguo (iOS 15 o 16) el panel, los deberes y el chat de grupo: se han quitado las expresiones que esos iPhone no entendían, pero no se ha podido probar en un aparato de verdad.
 
 ### Buscador nuevo y ficha nueva (25-dic-2026)
+- [x] Con cuenta, en el móvil ya no sale la barra de arriba con el logo (v31, 26-dic-2026).
 - [x] Quien llega nuevo ve la presentación (portada; en la app, antes, tres pantallas) y al registrarse pasa a la app. Arreglada la pantalla en blanco que tapaba el panel justo después de crear la cuenta (v30, 26-dic-2026).
 - [x] Con la sesión iniciada, «Inicio» es siempre el panel y la portada de presentación ya no se ve (v29, 26-dic-2026).
 - [x] Como una app de las grandes (v28, 26-dic-2026): abre al instante y sin conexión, «Deshacer», deberes y plan por hijo, orden «Antes libre», avisos al grupo y videoclase más segura (atrás, cortes, girar cámara). Detalle en `DISENO.md`.

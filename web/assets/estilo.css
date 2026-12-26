@@ -1989,6 +1989,14 @@ html.con-teclado .barra-app{transform:translateY(120%);opacity:0;pointer-events:
   .app-instalada.con-atras .cab .logo{display:none}
   .app-instalada .franja-lz{display:none!important}
 }
+/* Con cuenta no hay barra con el logo: cada pantalla empieza por su título, como en una app (v31, 26-dic-2026).
+   Queda solo la franja de la hora del iPhone (safe-area). La campana y tu foto están en el Inicio, y la cuenta, en «Más».
+   Excepción: abierta como app y con «‹ Atrás», la barra sale con ese botón (sin logo). */
+@media (max-width:1080px){
+  html:is([data-cuenta="familia"],[data-cuenta="profe"]):not(.app-instalada.con-atras) .cab{border:0;background:var(--papel);transform:none}
+  html:is([data-cuenta="familia"],[data-cuenta="profe"]):not(.app-instalada.con-atras) .cab .envoltura{height:0;overflow:hidden;visibility:hidden}
+  html:is([data-cuenta="familia"],[data-cuenta="profe"]):not(.app-instalada.con-atras) body:not([class]):not(:has(>.cab))::before{height:env(safe-area-inset-top)}
+}
 /* Lo que se toca responde al dedo */
 @media (pointer:coarse){
   .lista-app a,.lista-app button,.lista-caja a,.hoja.acceso{transition:background .15s}
