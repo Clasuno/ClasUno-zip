@@ -407,7 +407,7 @@ window.PanelGrupo = (() => {
       <div class="chat-cab"><b><span class="punto-vivo" aria-hidden="true"></span>Chat del grupo</b><small>${quien} ${quien === 1 ? 'persona' : 'personas'}: ${hayProfe() ? 'las familias y ' + esc(nombreProfe().split(' ')[0]) : 'las familias; el profe entrará cuando lo haya'}</small></div>
       <div class="mensajes-g" id="mensajes" aria-live="polite">${htmlMensajes()}</div>
       <p class="aviso-chat">${U.icono('candado')}<span><b>No se pueden compartir contactos por el chat.</b> Ni teléfonos, ni correos, ni redes sociales: todo se habla aquí, dentro de ClasUno.</span></p>
-      <form class="escribe-g" id="fChat"><textarea class="entrada" name="texto" rows="1" maxlength="2000" placeholder="Escribe al grupo…" aria-label="Mensaje" required>${esc(borrador)}</textarea><button class="boton">Enviar</button></form>
+      <form class="escribe-g" id="fChat"><textarea class="entrada" name="texto" rows="1" maxlength="2000" enterkeyhint="send" placeholder="Escribe al grupo…" aria-label="Mensaje" required>${esc(borrador)}</textarea><button class="boton">Enviar</button></form>
     </div></div>`;
   }
   function htmlMensajes() {
@@ -517,8 +517,10 @@ window.PanelGrupo = (() => {
     chatEstado = 'listo';
     refrescarChat();
   }
+  let cuantosHabia = 0;
   function refrescarChat() {
-    if (pestana === 'chat') { const m = $('#mensajes'); if (m) { m.innerHTML = htmlMensajes(); bajarChat(); } marcarVisto(); }
+    const u = MSJ[MSJ.length - 1], mas = MSJ.length > cuantosHabia; cuantosHabia = MSJ.length;
+    if (pestana === 'chat') { const m = $('#mensajes'); if (m) U.pintarChat(m, htmlMensajes(), mas && u && u.autor_id === G.yo, mas); marcarVisto(); }
     else { const b = document.querySelector('[data-pestana="chat"]'); if (b) b.innerHTML = 'Chat' + (noLeidos() ? `<span class="num">${noLeidos()}</span>` : ''); }
   }
   async function enviarMensaje(texto) {
@@ -653,7 +655,8 @@ window.PanelGrupo = (() => {
       if (e.target.classList.contains('enviando')) return;
       const ta = e.target.texto, t = ta.value; ta.value = ''; borrador = '';
       e.target.classList.add('enviando');
-      try { await enviarMensaje(t); } catch (x) { borrador = t; const v = document.querySelector('#fChat textarea'); if (v && !v.value) v.value = t; U.tostada(x.message); }
+      try { await enviarMensaje(t); } catch (x) { // no se ha enviado: vuelve al campo, delante de lo que haya escrito mientras tanto
+        const v = document.querySelector('#fChat textarea'); borrador = v && v.value.trim() ? t + '\n' + v.value : t; if (v) v.value = borrador; U.tostada(x.message); }
       finally { e.target.classList.remove('enviando'); }
       ta.focus();
     }

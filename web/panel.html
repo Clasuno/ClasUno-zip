@@ -2703,7 +2703,7 @@ D.listo.then(async () => {
   async function leerNotaFoto(archivo) {
     if (!window.Deberes) return null;
     let im; try { im = await Deberes.prepararFoto(archivo, 1600); } catch (x) { U.tostada(x.message); return null; }
-    const r = await Deberes.llamarIA({ modo: 'nota', imagen: { tipo: im.tipo, datos: im.datos } });
+    const r = await Deberes.llamarIA({ modo: 'nota', imagen: { tipo: im.tipo, datos: Deberes.soloDatos(im) } });
     if (r && r.sinIA) { U.tostada('Leer la nota de una foto todavía no está activado. De momento, escríbela.'); return null; }
     if (!r || !r.ok) { U.tostada((r && r.error) || 'No se ha podido leer la foto'); return null; }
     if (!r.resultado || r.resultado.nota == null) { U.tostada('No veo una nota clara en la foto. Escríbela a mano.'); return null; }
@@ -3606,9 +3606,10 @@ D.listo.then(async () => {
   // Con el teclado del móvil abierto, la conversación se ajusta a lo que queda de pantalla (la barra de escribir queda justo encima del teclado)
   function ajustarVisor() {
     const v = window.visualViewport; if (!v) return;
+    const m = document.getElementById('msjs'), abajo = m && U.alFondo(m); // al abrirse el teclado se sigue viendo el último mensaje
     document.documentElement.style.setProperty('--vv-alto', v.height + 'px');
     document.documentElement.style.setProperty('--vv-top', v.offsetTop + 'px');
-    const m = document.getElementById('msjs'); if (m) m.scrollTop = m.scrollHeight;
+    if (abajo) m.scrollTop = m.scrollHeight;
   }
   // «Atrás» del móvil (o del navegador) con un chat abierto: vuelve a la lista sin salir de Mensajes
   window.addEventListener('popstate', () => { if (chatAbiertoMovil && !(history.state && history.state.chat)) cerrarChat(); });
@@ -3760,7 +3761,8 @@ D.listo.then(async () => {
   function refrescarHilo(id) {
     const h = document.querySelector('.hilo');
     if (h && h.dataset.abierto === id) {
-      const m = $('#msjs'); if (m) { m.innerHTML = htmlMensajes(id); m.scrollTop = m.scrollHeight; }
+      const m = $('#msjs'), l = CHATS[id] || [], mas = l.length > (+m?.dataset.n || 0);
+      if (m) { U.pintarChat(m, htmlMensajes(id), mas && l.length && l[l.length - 1][0] === 'yo', mas); m.dataset.n = l.length; }
       const e2 = $('#escribiendo'); if (e2) e2.textContent = '';
       marcarLeido(id);
     }
@@ -3790,7 +3792,7 @@ D.listo.then(async () => {
     campo.addEventListener('input', () => { borradores[id] = campo.value; verRapidas(); });
     rap.onclick = e => { const b = e.target.closest('button'); if (!b) return; campo.value = borradores[id] = b.textContent; verRapidas(); campo.focus(); };
     verRapidas();
-    const m = $('#msjs'); m.scrollTop = m.scrollHeight;
+    const m = $('#msjs'); m.dataset.n = (CHATS[id] || []).length; m.scrollTop = m.scrollHeight;
     marcarLeido(id);
     const fila = document.querySelector(`.convs [data-conv="${CSS.escape(id)}"]`); if (fila) { fila.classList.remove('con-num'); const nn = fila.querySelector('.conv-num'); if (nn) nn.remove(); }
     h.querySelector('[data-volver-chats]').onclick = () => { if (history.state && history.state.chat) history.back(); else cerrarChat(); };
@@ -4236,9 +4238,9 @@ D.listo.then(async () => {
         if (!ok) { rec.checked = false; return U.tostada('Activa las notificaciones de ClasUno en los ajustes del móvil'); }
         await recordarClases(); U.tostada(si ? 'Te avisaremos en este móvil' : 'Recordatorios quitados');
       };
-      $('#salir').onclick = async () => { if (REAL) { try { await SUPA.salir(); } catch (e) {} } try { localStorage.removeItem('sesion'); } catch (e) {} location.href = 'index.html'; };
+      $('#salir').onclick = async () => { if (!(await U.antesDeSalir())) return; if (REAL) { try { await SUPA.salir(); } catch (e) {} } try { localStorage.removeItem('sesion'); } catch (e) {} location.href = 'index.html'; };
       const st = $('#salirTodo');
-      if (st) st.onclick = async () => { if (!confirm('Se cerrará tu sesión en este y en todos tus dispositivos. ¿Seguir?')) return; try { await SUPA.salirDeTodo(); } catch (e) {} location.href = 'index.html'; };
+      if (st) st.onclick = async () => { if (!confirm('Se cerrará tu sesión en este y en todos tus dispositivos. ¿Seguir?') || !(await U.antesDeSalir())) return; try { await SUPA.salirDeTodo(); } catch (e) {} location.href = 'index.html'; };
     }
   };
   // Enlace propio y cartel con QR del profe (assets/difundir.js)

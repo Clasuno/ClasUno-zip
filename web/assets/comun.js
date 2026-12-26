@@ -852,7 +852,7 @@
     let d = null, y = 0;
     document.addEventListener('touchstart', e => {
       d = null; if (!matchMedia('(max-width:640px)').matches) return;
-      const v = e.target.closest && e.target.closest('dialog[open]'); if (!v || e.target.closest('input,textarea,select,button,a')) return;
+      const v = e.target.closest && e.target.closest('dialog[open]:not(.fe)'); if (!v || e.target.closest('input,textarea,select,button,a')) return;
       if (e.touches[0].clientY - v.getBoundingClientRect().top < 64 && v.scrollTop <= 0) { d = v; y = e.touches[0].clientY; }
     }, { passive: true });
     document.addEventListener('touchmove', e => { if (d) { d.style.transition = 'none'; d.style.transform = `translateY(${Math.max(0, e.touches[0].clientY - y)}px)`; } }, { passive: true });
@@ -1044,17 +1044,48 @@
       <p>Estás dentro como <b>${esc(((s.nombre || "") + " " + (s.apellidos || "")).trim() || s.email || "tu cuenta")}</b> (cuenta ${cuenta}). ${texto || "Para crear otra cuenta, primero cierra sesión en esta."}</p>
       <p class="otra-cuenta-botones"><button class="boton" type="button" data-cerrar-sesion>Cerrar sesión</button><a class="boton sec" href="panel.html">Ir a mi panel</a></p></div>`;
   }
+  // Las correcciones de deberes y el repaso solo están en este dispositivo: al cerrar sesión se elige si se quedan (el móvil de casa)
+  // o se borran (uno prestado). Devuelve false si al final no se quiere salir.
+  function antesDeSalir() {
+    let claves = []; try { claves = Object.keys(localStorage).filter(k => /^clasuno-corrector-v1/.test(k) && JSON.parse(localStorage.getItem(k) || "{}").corr?.length); } catch (e) {}
+    if (!claves.length) return Promise.resolve(true);
+    return new Promise(ok => {
+      const d = document.createElement("dialog"); d.className = "dlg-cuenta"; d.setAttribute("aria-label", "Cerrar sesión");
+      d.innerHTML = `<div class="dlg-cuerpo"><button class="dlg-cerrar" type="button" data-s="" aria-label="Cerrar">×</button><h2>¿Guardar los deberes?</h2>
+        <p class="suave" style="margin:8px 0 20px">Las correcciones y el repaso solo están en este dispositivo. Si es de otra persona, mejor bórralos.</p>
+        <div style="display:grid;gap:10px"><button type="button" class="boton" data-s="guardar">Guardarlos y cerrar sesión</button><button type="button" class="boton sec" data-s="borrar">Borrarlos y cerrar sesión</button></div></div>`;
+      let r = "";
+      d.addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; r = b.dataset.s; d.close(); });
+      d.addEventListener("close", () => { d.remove(); if (r === "borrar") try { claves.forEach(k => localStorage.removeItem(k)); } catch (e) {} ok(!!r); });
+      document.body.append(d); d.showModal();
+    });
+  }
   document.addEventListener("click", async e => {
     const b = e.target.closest("[data-cerrar-sesion]"); if (!b) return;
+    if (!(await antesDeSalir())) return;
     b.disabled = true; b.textContent = "Cerrando sesión…";
     try { if (window.SUPA && SUPA.salir) await SUPA.salir(); } catch (x) {}
     try { localStorage.removeItem("sesion"); } catch (x) {}
     location.reload();
   });
+  // Repintar los mensajes de un chat (panel.html y grupo.html) sin mover a quien está leyendo lo de antes: solo baja solo si ya estaba
+  // abajo o si el mensaje es suyo; si no, sale el botón «Mensajes nuevos».
+  const alFondo = caja => caja.scrollHeight - caja.scrollTop - caja.clientHeight < 90;
+  function pintarChat(caja, html, suyo, hayNuevos = true) {
+    const baja = suyo || alFondo(caja), y = caja.scrollTop, fila = caja.parentElement;
+    caja.innerHTML = html; caja.scrollTo({ top: baja ? caja.scrollHeight : y, behavior: 'instant' });
+    let b = fila.querySelector('.chat-nuevos');
+    if (baja) { if (b) b.remove(); return; }
+    if (b || !hayNuevos) return;
+    b = document.createElement('button'); b.type = 'button'; b.className = 'chat-nuevos'; b.innerHTML = 'Mensajes nuevos <span aria-hidden="true">↓</span>';
+    b.onclick = () => caja.scrollTo({ top: caja.scrollHeight, behavior: 'smooth' });
+    const mira = () => { if (!alFondo(caja)) return; b.remove(); caja.removeEventListener('scroll', mira); };
+    caja.addEventListener('scroll', mira, { passive: true }); caja.after(b);
+  }
   // Teléfonos y correos en un mensaje (también «arroba» y «punto»): por los chats no se comparten contactos (panel.html y grupo.html)
   const RE_TEL = /(?:(?:\+|00)\s*34[\s.-]*|\b34[\s.-]?|(^|\D))[6789](?:[\s.-]?\d){8}(?!\d)/g;
   const RE_MAIL = /[\w.+-]+\s*(?:@|\(?\barroba\b\)?)\s*[\w-]+(?:\s*(?:\.|\bpunto\b)\s*[a-z]{2,})+/gi;
-  window.U = { cursosDe, opcionesCurso, esKids, revisarHijos, noEncaja, husoDe, semanaHuecos, avisoHuso, elegirHijo, descargar, conCuenta, vistaPrevia, pideCuenta, cuandoGrupo, selectorCuando, icoCorazon, textoFav, falloCarga, icono, iconoAsig, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, ultimosVistos, apuntarVisto, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), cajaOtraCuenta, RE_TEL, RE_MAIL, avisos: ponerAvisos };
+  window.U = { antesDeSalir, pintarChat, alFondo, cursosDe, opcionesCurso, esKids, revisarHijos, noEncaja, husoDe, semanaHuecos, avisoHuso, elegirHijo, descargar, conCuenta, vistaPrevia, pideCuenta, cuandoGrupo, selectorCuando, icoCorazon, textoFav, falloCarga, icono, iconoAsig, enlazarCiudad, usarUbicacion, miUbicacion, miZona, miCiudad, recordarZona, refKm, kmTxt, kmDeTi, ciudadDeRef, CORREO_GESTION, correoVerificacion, cara, estrellas, coma, modoTxt, placa, tarjetaProfe, elegirPrimera, ultimosVistos, apuntarVisto, favs, alternarFav, contarFavs, tostada, param, esc, contar, sesion, CURSOS, nivelDeCurso, cursoPerfil, iniciales, pintarCuenta, pintarNav: () => pintarCuenta(), cajaOtraCuenta, RE_TEL, RE_MAIL, avisos: ponerAvisos };
 
   // Llega alguien con el enlace para invitar de otra familia (?ref=…, lo guarda supa.js y va con el alta): bienvenida, una vez
   try {

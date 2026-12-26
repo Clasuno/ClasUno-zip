@@ -237,7 +237,7 @@
   const botonSonido = () => `<button type="button" class="jg-sonido" id="bSonido" aria-pressed="${EST.sonido}" title="${EST.sonido ? 'Quitar el sonido y la voz de Uno' : 'Poner el sonido y la voz de Uno'}">${EST.sonido ? '🔊' : '🔇'}<span class="oculto">Sonido</span></button>`;
   function pintarSonido() { const b = $('#bSonido'); if (b) b.onclick = () => { EST.sonido = !EST.sonido; guardar(); if (!EST.sonido) { callarBuho(); if (VOZ) speechSynthesis.cancel(); } b.outerHTML = botonSonido(); pintarSonido(); if (EST.sonido) decir('¡Ya te oigo! Y tú a mí.', { animo: 'salta' }); }; }
   const barraCon = (atras, txt) => `${atras ? `<button type="button" class="jg-atras" data-ir="${atras}">‹ <span>${atras === 'asignaturas' ? 'Asignaturas' : atras === 'inicio' ? 'Curso' : 'Mapa'}</span></button>` : '<span></span>'}<span class="jg-miga">${txt || ''}</span>${botonSonido()}`;
-  barra.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (!b) return; SON.clic(); const d = b.dataset.ir; d === 'inicio' ? inicio() : d === 'asignaturas' ? asignaturas() : mapa(actual.asig); });
+  barra.addEventListener('click', async e => { const b = e.target.closest('[data-ir]'); if (!b || (document.body.dataset.jugando && !(await seguro()))) return; SON.clic(); const d = b.dataset.ir; d === 'inicio' ? inicio() : d === 'asignaturas' ? asignaturas() : mapa(actual.asig); });
   let actual = { asig: null, i: 0 };
 
   // 1. ¿Qué curso haces?

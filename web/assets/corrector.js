@@ -11,11 +11,12 @@
      · curso: curso que se elige de entrada (p. ej. el del hijo)
      · desdePortada: si hay una corrección guardada desde la portada, la enseña
      · ejemplo: true o el id de una hoja de ejemplo para abrirla directamente
+     · pagina: es la pantalla entera (deberes.html), así que «atrás» vuelve a las fotos en vez de salir
      · compacto: sin «Qué te devuelve» (para el panel) */
 window.Corrector = (() => {
   const CURSOS = ['1º Primaria', '2º Primaria', '3º Primaria', '4º Primaria', '5º Primaria', '6º Primaria', '1º ESO', '2º ESO', '3º ESO', '4º ESO', '1º Bachillerato', '2º Bachillerato', 'FP', 'Universidad'];
   const ICO_CAMARA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg>';
-  const ICO_GIRAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg>';
+  const ICO_AJUSTAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v14h14M3 7h14v14"/></svg>';
   const ICO_FOTOS ='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="m4 16 4.5-4.5 4 4 2.5-2.5 5 5"/><circle cx="15.5" cy="9" r="1.6"/></svg>';
   // Solo el movimiento que añade este archivo: la barra de las fases y la entrada en cascada de la corrección
   // (el resto del estilo del corrector está en estilo.css → .cx-*)
@@ -110,32 +111,76 @@ window.Corrector = (() => {
     let fotos = [], ultimo = null, imagenes = [], vista = 0, marcas = {}, libreta = null, panel = null, modoHoja = 'libreta', hojaActual = null;
 
     // ---------- Fotos: cámara, galería, arrastrar o pegar ----------
+    let preparando = 0, enSitioDe = null; // enSitioDe: la foto que se está cambiando por otra
     async function anadir(lista) {
-      for (const f of [...lista]) {
-        if (fotos.length >= 3) { U.tostada('Como mucho 3 fotos por corrección'); break; }
-        try { fotos.push(await Deberes.prepararFoto(f)); } catch (e) { U.tostada(e.message); }
+      const cambia = enSitioDe; enSitioDe = null;
+      for (const f of [...lista].slice(0, cambia ? 1 : undefined)) {
+        if (!cambia && fotos.length + preparando >= 3) { U.tostada('Como mucho 3 fotos por corrección'); break; }
+        preparando++; pintarMinis(); // una foto grande tarda un momento en un móvil sencillo: se ve que está en ello
+        try { const n = await Deberes.prepararFoto(f), j = cambia ? fotos.indexOf(cambia) : -1; if (j >= 0) fotos[j] = n; else if (fotos.length < 3) fotos.push(n); }
+        catch (e) { U.tostada(e.message); }
+        preparando--; pintarMinis();
       }
-      pintarMinis();
+      guardarBorrador();
     }
     function pintarMinis() {
       $('minis').innerHTML = fotos.map((f, i) => { const av = (f.avisos || [])[0];
-        return `<div class="cx-mini${av ? ' con-aviso' : ''}"><img src="${f.url}" alt="Foto ${i + 1}">
-          <button type="button" data-quitar="${i}" aria-label="Quitar la foto ${i + 1}">×</button>
-          <button type="button" class="cx-mini-girar" data-girar="${i}" aria-label="Girar la foto ${i + 1}" title="Girar">${ICO_GIRAR}</button>
-          ${av ? `<span class="cx-mini-aviso">${esc(av.corto)}</span>` : ''}</div>`; }).join('');
+        return `<div class="cx-mini${av ? ' con-aviso' : ''}"><button type="button" class="cx-mini-ver" data-ajustar="${i}" aria-label="Ajustar la foto ${i + 1}: girar, recortar o cambiar"><img src="${f.url}" alt="">
+          <span class="cx-mini-aj">${ICO_AJUSTAR}Ajustar</span>${av ? `<span class="cx-mini-aviso">${esc(av.corto)}</span>` : ''}</button>
+          <button type="button" class="cx-mini-x" data-quitar="${i}" aria-label="Quitar la foto ${i + 1}"><span aria-hidden="true">×</span></button></div>`; }).join('') + (preparando ? '<div class="cx-mini cx-mini-prep" role="status" aria-label="Preparando la foto"><span class="corr-cargando"></span></div>' : '');
+      $('corregir').disabled = !!preparando;
       // Fotos oscuras, movidas o lejanas: se dice por qué y cómo repetirla (se puede corregir igual)
       const avisos = fotos.flatMap((f, i) => (f.avisos || []).map(a => `${fotos.length > 1 ? 'La foto ' + (i + 1) : 'La foto'} ${a.txt}.`));
       $('fotoAvisos').innerHTML = avisos.length ? `${avisos.map(esc).join(' ')} <span>Si la repites, se leerá mejor; si no, se corrige igual.</span>` : '';
       $('zona').classList.toggle('con-fotos', fotos.length > 0);
       $('corregir').textContent = fotos.length ? `Corregir ${fotos.length > 1 ? 'las ' + fotos.length + ' fotos' : 'la foto'}` : 'Corregir';
     }
-    $('camara').onchange = e => { anadir(e.target.files); e.target.value = ''; };
-    $('archivos').onchange = e => { anadir(e.target.files); e.target.value = ''; };
+    ['camara', 'archivos'].forEach(k => {
+      $(k).onchange = e => { const l = [...e.target.files]; e.target.value = ''; anadir(l); };
+      $(k).addEventListener('cancel', () => { enSitioDe = null; });
+      $(k).closest('label').addEventListener('click', e => { if (e.isTrusted) enSitioDe = null; }); // pulsar «Hacer foto» añade una; «Cambiar» la pone en su sitio
+    });
+    function quitarFoto(f) {
+      const i = fotos.indexOf(f); if (i < 0) return;
+      fotos.splice(i, 1); pintarMinis(); guardarBorrador();
+      U.tostada('Foto quitada', { texto: 'Deshacer', al: () => { if (fotos.length < 3) { fotos.splice(i, 0, f); pintarMinis(); guardarBorrador(); } } });
+    }
+    // El editor de fotos (girar, recortar, cambiar) solo se descarga cuando se toca una
+    let editor = null;
+    const cargarEditor = () => editor = editor || new Promise((ok, no) => { if (window.FotoEditor) return ok(); const s = document.createElement('script'); s.src = 'assets/foto-editor.js'; s.onload = ok; s.onerror = () => { editor = null; no(new Error('Sin conexión. Vuelve a intentarlo.')); }; document.body.append(s); });
     $('minis').onclick = async e => {
-      const b = e.target.closest('[data-quitar]'); if (b) { fotos.splice(+b.dataset.quitar, 1); pintarMinis(); return; }
-      const g = e.target.closest('[data-girar]');
-      if (g && !g.disabled) { g.disabled = true; const i = +g.dataset.girar; try { fotos[i] = await Deberes.girarFoto(fotos[i]); } catch (x) {} pintarMinis(); }
+      const b = e.target.closest('[data-quitar]'); if (b) return quitarFoto(fotos[+b.dataset.quitar]);
+      const a = e.target.closest('[data-ajustar]'); if (!a || a.disabled) return;
+      const f = fotos[+a.dataset.ajustar]; a.disabled = true;
+      try {
+        await cargarEditor();
+        const r = await FotoEditor.abrir(f);
+        if (r && r.accion === 'quitar') return quitarFoto(f);
+        if (r && r.accion === 'cambiar') { enSitioDe = f; $('archivos').click(); }
+        if (r && r.accion === 'guardar') { const n = await Deberes.ajustarFoto(f, r.giro, r.recorte), j = fotos.indexOf(f); if (j >= 0) fotos[j] = n; guardarBorrador(); }
+      } catch (x) { U.tostada(x.message); }
+      pintarMinis();
     };
+    // Lo que se está preparando no se pierde si el móvil cierra la app (pasa al abrir la cámara en móviles con poca memoria): se guarda
+    // en este dispositivo como mucho 6 horas, y se borra al corregir, al empezar otra o al cerrar sesión.
+    const BD = 'clasuno-deberes', deBorrador = (modo, hacer) => new Promise((ok, no) => {
+      const p = indexedDB.open(BD, 1); p.onupgradeneeded = () => p.result.createObjectStore('borrador'); p.onerror = () => no(p.error);
+      p.onsuccess = () => { const bd = p.result, t = bd.transaction('borrador', modo), q = hacer(t.objectStore('borrador')); t.oncomplete = () => { bd.close(); ok(q && q.result); }; t.onerror = t.onabort = () => { bd.close(); no(t.error); }; };
+    });
+    const deQuien = () => (cuenta ? cuenta.id || cuenta.nombre : '') + '';
+    let tBorr = 0;
+    const guardarBorrador = () => { clearTimeout(tBorr); tBorr = setTimeout(() => {
+      const texto = $('texto').value.trim();
+      deBorrador('readwrite', a => fotos.length || texto ? a.put({ t: Date.now(), de: deQuien(), texto, fotos }, 'ahora') : a.delete('ahora')).catch(() => {});
+    }, 250); };
+    const olvidarBorrador = () => { clearTimeout(tBorr); deBorrador('readwrite', a => a.delete('ahora')).catch(() => {}); };
+    $('texto').addEventListener('input', guardarBorrador);
+    deBorrador('readonly', a => a.get('ahora')).then(b => {
+      if (!b) return; if (Date.now() - b.t > 6 * 36e5 || (b.de && b.de !== deQuien())) return olvidarBorrador();
+      if (fotos.length || preparando || $('texto').value || $('inicio').hidden) return;
+      fotos = b.fotos || []; $('texto').value = b.texto || ''; if (b.texto) $('escritoCaja').open = true;
+      pintarMinis(); $('estado').textContent = 'Aquí sigue lo que habías empezado.';
+    }).catch(() => {});
     const zona = $('zona');
     ['dragenter', 'dragover'].forEach(t => zona.addEventListener(t, e => { e.preventDefault(); zona.classList.add('encima'); }));
     ['dragleave', 'drop'].forEach(t => zona.addEventListener(t, e => { e.preventDefault(); zona.classList.remove('encima'); }));
@@ -160,7 +205,17 @@ window.Corrector = (() => {
       const b = setInterval(() => { f.querySelector('[data-t]').textContent = Math.round((Date.now() - t0) / 1000) + ' s'; }, 1000);
       return () => { clearInterval(a); clearInterval(b); f.hidden = true; };
     }
-    const enTrabajo = () => { $('inicio').hidden = true; $('repaso').hidden = true; $('trabajo').hidden = false; };
+    // En su propia página, «atrás» (el gesto del iPhone, el botón de Android o el del navegador) vuelve a las fotos en vez de salir
+    const enTrabajo = () => { $('inicio').hidden = true; $('repaso').hidden = true; $('trabajo').hidden = false; alHistorial(); };
+    const alHistorial = () => { if (op.pagina && !(history.state && history.state.cx)) try { history.pushState({ cx: 1 }, ''); } catch (e) {} };
+    if (op.pagina) addEventListener('popstate', () => { if ($('inicio').hidden && !(history.state && history.state.cx)) volver(!!corte || !$('repaso').hidden); });
+    const atras = () => { if (op.pagina && history.state && history.state.cx) history.back(); };
+    // Mientras corrige: la pantalla no se apaga (si se bloquea, el móvil corta la conexión) y el botón de arriba cancela
+    let corte = null, vela = null;
+    const despierta = async () => { try { if (corte && navigator.wakeLock && !document.hidden) vela = await navigator.wakeLock.request('screen'); } catch (e) {} };
+    document.addEventListener('visibilitychange', function v() { if (document.body.contains(raiz)) despierta(); else document.removeEventListener('visibilitychange', v); });
+    const empieza = () => { corte = new AbortController(); $('otra').textContent = 'Cancelar'; despierta(); return corte; };
+    const termina = c => { if (corte !== c) return; corte = null; $('otra').textContent = 'Corregir otra'; if (vela) { vela.release().catch(() => {}); vela = null; } };
 
     // Cada corrección (la suya o un ejemplo) lleva su turno: si mientras tanto se empieza otra o se vuelve atrás, la que llega tarde no se enseña
     let turno = 0, pararFases = () => {};
@@ -168,7 +223,7 @@ window.Corrector = (() => {
 
     // ---------- Corregir lo suyo ----------
     $('form').onsubmit = async e => {
-      e.preventDefault();
+      e.preventDefault(); if (preparando) return;
       const texto = $('texto').value.trim();
       if (!fotos.length && !texto) { U.tostada('Haz una foto o escribe el ejercicio'); return; }
       const btn = $('corregir'), mio = ++turno, de = quien; btn.disabled = true; limpiarFoto();
@@ -180,9 +235,10 @@ window.Corrector = (() => {
       const parar = pararFases = fases();
       const enfoque = (raiz.querySelector('input[name="enfoque"]:checked') || {}).value || 'corregir';
       // Si algo falla por el camino, se avisa y se vuelve al principio (antes la pantalla se quedaba «corrigiendo» para siempre)
-      let res;
-      try { res = await Deberes.corregir({ imagenes: fotos, texto, curso: $('curso').value, asignatura: $('asig').value, enfoque }); }
+      let res; const c = empieza();
+      try { res = await Deberes.corregir({ imagenes: fotos, texto, curso: $('curso').value, asignatura: $('asig').value, enfoque, senal: c.signal }); }
       catch (x) { res = { ok: false, error: 'No se ha podido corregir. Vuelve a intentarlo.' }; }
+      termina(c);
       if (mio !== turno) {
         // Se fue a otra cosa mientras corregía: la pantalla no se toca, pero la corrección no se pierde
         if (res.ok && res.ia && window.Repaso) { usarRepaso(de); const id = Repaso.guardar(res); usarRepaso(quien); if (id) { pintarMio(); U.tostada('Tu corrección ya está. La tienes en «Tus correcciones»'); } }
@@ -191,6 +247,7 @@ window.Corrector = (() => {
       parar(); btn.disabled = false; $('barrido').classList.remove('on');
       // Si falla, las fotos se quedan puestas para volver a intentarlo sin repetirlas
       if (!res.ok) { volver(true); $('estado').innerHTML = `<span class="cx-error">${esc(res.error)}</span>`; U.tostada(res.error); return; }
+      olvidarBorrador();
       mostrar(res, res.ia ? fotos.map(f => f.url) : []);
     };
     // ---------- Probar un ejemplo ----------
@@ -208,15 +265,17 @@ window.Corrector = (() => {
 
     function volver(conservarFotos) {
       turno++; pararFases(); $('corregir').disabled = false; $('barrido').classList.remove('on');
+      if (corte) { const c = corte; termina(c); c.abort(); }
       if (Deberes.callar) Deberes.callar();
-      if (conservarFotos !== true) { fotos = []; $('texto').value = ''; }
+      if (conservarFotos !== true) { fotos = []; $('texto').value = ''; olvidarBorrador(); }
       pintarMinis(); $('estado').textContent = '';
       $('trabajo').hidden = true; $('repaso').hidden = true; $('inicio').hidden = false; $('correccion').innerHTML = '';
       idActual = null; pintarMio();
       try { sessionStorage.removeItem('correccion'); } catch (e) {}
       raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-    $('otra').onclick = () => volver();
+    // «Cancelar» conserva las fotos; «Corregir otra» empieza de cero
+    $('otra').onclick = () => { const seguia = !!corte; volver(seguia); atras(); };
 
     // ---------- Tu progreso y tus correcciones (assets/repaso.js: solo en este dispositivo) ----------
     let idActual = null, verTodas = false;
@@ -270,7 +329,7 @@ window.Corrector = (() => {
       if (!items.length) { pintarMio(); return; }
       if (Deberes.callar) Deberes.callar();
       ses = { items, i: 0, bien: 0, dominados: 0 };
-      $('inicio').hidden = true; $('trabajo').hidden = true; $('repaso').hidden = false;
+      $('inicio').hidden = true; $('trabajo').hidden = true; $('repaso').hidden = false; alHistorial();
       pintarRepaso(); raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     function pintarRepaso() {
@@ -294,7 +353,7 @@ window.Corrector = (() => {
           <p class="cx-rep-origen">${it.origen === 'practica' ? 'Un ejercicio de práctica que fallaste' : `Lo fallaste ${fechaCorta(it.t) === 'hoy' || fechaCorta(it.t) === 'ayer' ? fechaCorta(it.t) : 'el ' + fechaCorta(it.t)}`}${it.tipo ? ' · ' + esc(it.tipo) : ''}</p>
           <p class="cx-rep-enun">${esc(it.enunciado)}</p>
           <label class="oculto" for="rep-resp">Tu respuesta</label>
-          <div class="cx-fila-resp"><input class="entrada" id="rep-resp" autocomplete="off" placeholder="Tu resultado" maxlength="200"><button class="boton">Comprobar</button></div>
+          <div class="cx-fila-resp"><input class="entrada" id="rep-resp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Tu resultado" maxlength="200"><button class="boton">Comprobar</button></div>
           <p class="cx-feedback" role="status"></p>
           <div class="cx-acciones">
             ${it.pista ? `<button type="button" class="cx-btn" data-rep="pista" aria-expanded="false">Pista</button>` : ''}
@@ -334,7 +393,7 @@ window.Corrector = (() => {
     $('repaso').addEventListener('click', ev => {
       const b = ev.target.closest('[data-rep]'); if (!b || !ses) return;
       const R = $('repaso'), que = b.dataset.rep;
-      if (que === 'salir') { ses = null; volver(true); return; }
+      if (que === 'salir') { ses = null; volver(true); atras(); return; }
       if (que === 'pista') { ses.ayuda = true; const x = R.querySelector('.cx-pista'); x.hidden = !x.hidden; b.setAttribute('aria-expanded', !x.hidden); }
       if (que === 'sol') { ses.ayuda = true; const x = R.querySelector('.cx-pasos'); x.hidden = false; b.setAttribute('aria-expanded', 'true'); apuntar(false); }
       if (que === 'siguiente') { apuntar(false); ses.i++; pintarRepaso(); R.scrollIntoView({ behavior: 'smooth', block: 'start' }); }

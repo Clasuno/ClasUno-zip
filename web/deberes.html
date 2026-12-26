@@ -68,7 +68,7 @@ main{--sube:clamp(56px,7vw,96px)}
   (() => {
     let curso = null; try { const s = U.sesion(); const h = s && s.hijos && s.hijos[0]; if (h && Corrector.CURSOS.includes(h.curso)) curso = h.curso; } catch (e) {}
     const ej = U.param('ejemplo');
-    Corrector.montar(document.getElementById('corrector'), { curso, desdePortada: true, ejemplo: ej ? (ej === '1' ? true : ej) : false });
+    Corrector.montar(document.getElementById('corrector'), { curso, pagina: true, desdePortada: true, ejemplo: ej ? (ej === '1' ? true : ej) : false });
   })();
 </script>
 </body>

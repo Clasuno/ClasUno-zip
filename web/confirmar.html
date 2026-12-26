@@ -192,7 +192,8 @@
   $('#seguir').onclick = async () => {
     const b = $('#seguir'); b.disabled = true; b.textContent = 'Un momento…';
     try { const r = await SUPA.confirmarEnlace(tokenHash, tipo); if (tipo === 'email_change' && !(r && r.session)) faltaElOtro(); else hecho(); }
-    catch (x) { pedirOtro(x.message); }
+    // Sin conexión el enlace sigue valiendo: se deja el botón para volver a probar (antes decía que el enlace no servía)
+    catch (x) { if (/^Sin conexión/.test(x.message)) { b.disabled = false; b.textContent = t[2]; caja.querySelector('.error').textContent = x.message; } else pedirOtro(x.message); }
   };
 })();
 </script>

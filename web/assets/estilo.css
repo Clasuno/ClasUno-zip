@@ -297,7 +297,7 @@ textarea.entrada{min-height:110px;resize:vertical}
 .cx-zona.con-fotos .cx-zona-icono,.cx-zona.con-fotos .cx-zona-txt{display:none}
 .cx-zona-icono{color:var(--butano);display:grid;place-items:center;margin:0 auto 12px}
 .cx-zona-icono svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
-.cx-zona-tit{font-family:var(--serif);font-size:clamp(25px,3.6cqi,34px);font-weight:450;letter-spacing:-.025em;line-height:1.1;color:var(--tinta)}
+.cx-zona-tit{font-family:var(--serif);padding-inline:10px;font-size:clamp(23px,3.6cqi,34px);font-weight:450;letter-spacing:-.025em;line-height:1.1;color:var(--tinta)}
 .cx-zona-txt{color:var(--tinta-2);margin:8px auto 0;font-size:15px;max-width:440px}
 @media (hover:none){.cx-solo-escritorio{display:none}}
 .cx-zona-botones{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
@@ -305,9 +305,41 @@ textarea.entrada{min-height:110px;resize:vertical}
 .cx-zona-botones .boton svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
 .cx-minis{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 .cx-minis:empty{display:none}
-.cx-mini{position:relative;width:96px;aspect-ratio:3/4;border-radius:var(--r-peq);overflow:hidden;box-shadow:var(--sombra);animation:sube .3s both}
-.cx-mini img{width:100%;height:100%;object-fit:cover}
-.cx-mini button{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.62);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+/* Cada foto es un botón («Ajustar») y la ✕ tiene 44 px de toque aunque se dibuje pequeña */
+.cx-mini{position:relative;flex:0 1 128px;min-width:92px;aspect-ratio:3/4;border-radius:var(--r-peq);background:var(--papel-2);box-shadow:var(--sombra);animation:sube .3s both}
+.cx-mini-ver{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:inherit;overflow:hidden;background:none;cursor:pointer}
+.cx-mini-ver:disabled{opacity:.6}
+.cx-mini img{width:100%;height:100%;object-fit:cover;display:block}
+.cx-mini-x{position:absolute;top:-6px;right:-6px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer}
+.cx-mini-x span{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.68);color:#fff;font-size:18px;line-height:1}
+.cx-mini-aj{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:center;gap:5px;padding:18px 4px 8px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-size:13px;font-weight:650}
+.cx-mini-aj svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cx-mini-prep{display:grid;place-items:center}
+/* Ajustar la foto (assets/foto-editor.js): a pantalla completa y en oscuro, para ver bien la hoja */
+dialog.fe{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;background:#0F1412;color:#fff;overflow:hidden}
+dialog.fe[open]{display:flex;flex-direction:column;animation:none}
+.fe-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
+.fe-cab b{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.fe button{min-width:44px;min-height:44px;border:0;background:none;color:#fff;font:inherit;font-weight:600;cursor:pointer;border-radius:var(--r-peq)}
+.fe button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.fe svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fe-cab [data-fe=cerrar]{display:grid;place-items:center;padding:0}
+.fe .fe-listo{padding:0 18px;border-radius:var(--r-pil);background:#3DD598;color:#08130E}
+.fe-mesa{position:relative;flex:1;min-height:0;display:grid;place-items:center;padding:22px;touch-action:none;user-select:none;-webkit-user-select:none}
+.fe-mesa canvas{display:block}
+.fe-marco{position:absolute;touch-action:none;cursor:move;outline:2px solid #fff;box-shadow:0 0 0 200vmax rgba(8,12,10,.62);background:linear-gradient(90deg,transparent 33.2%,rgba(255,255,255,.4) 33.2% 33.5%,transparent 33.5% 66.5%,rgba(255,255,255,.4) 66.5% 66.8%,transparent 66.8%),linear-gradient(transparent 33.2%,rgba(255,255,255,.4) 33.2% 33.5%,transparent 33.5% 66.5%,rgba(255,255,255,.4) 66.5% 66.8%,transparent 66.8%)}
+.fe-mesa{overflow:hidden}
+.fe-marco i{position:absolute;width:48px;height:48px;touch-action:none}
+.fe-marco i::after{content:"";position:absolute;width:24px;height:24px;border:solid #fff;border-width:0}
+.fe-marco [data-esq=no]{left:-22px;top:-22px;cursor:nwse-resize}.fe-marco [data-esq=no]::after{left:18px;top:18px;border-width:5px 0 0 5px}
+.fe-marco [data-esq=ne]{right:-22px;top:-22px;cursor:nesw-resize}.fe-marco [data-esq=ne]::after{right:18px;top:18px;border-width:5px 5px 0 0}
+.fe-marco [data-esq=so]{left:-22px;bottom:-22px;cursor:nesw-resize}.fe-marco [data-esq=so]::after{left:18px;bottom:18px;border-width:0 0 5px 5px}
+.fe-marco [data-esq=se]{right:-22px;bottom:-22px;cursor:nwse-resize}.fe-marco [data-esq=se]::after{right:18px;bottom:18px;border-width:0 5px 5px 0}
+.fe-ayuda{padding:6px 16px;text-align:center;font-size:14.5px;color:rgba(255,255,255,.78)}
+.fe-pie{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:min(100%,520px);margin:0 auto;padding:6px 10px calc(10px + env(safe-area-inset-bottom))}
+.fe-pie button{display:grid;justify-items:center;gap:4px;padding:9px 2px;font-size:13px}
+.fe-pie button:active{background:rgba(255,255,255,.12)}
+.fe-pie button:disabled{opacity:.38;cursor:default}
 .cx-escrito{margin-top:14px;border-top:1px solid var(--linea);padding-top:12px}
 .cx-escrito summary{cursor:pointer;font-weight:600;font-size:14.5px;color:var(--butano);list-style:none;display:inline-flex;gap:6px;align-items:center}
 .cx-escrito summary::before{content:"+";font-size:18px;line-height:1}
@@ -527,9 +559,7 @@ dialog.cx-chat[open]{animation:cxChat .35s var(--sal)}
 
 
 /* Corrector 14-dic-2026: fotos (girar y avisos), «Tu progreso», repaso de fallos, más práctica, escuchar, llévatelo */
-.cx-mini .cx-mini-girar{right:auto;left:6px;display:grid;place-items:center;padding:0}
-.cx-mini-girar svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.cx-mini-aviso{position:absolute;left:6px;right:6px;bottom:6px;font-size:11.5px;font-weight:700;text-align:center;border-radius:var(--r-pil);padding:3px 6px;background:var(--aviso);color:#1A1204}
+.cx-mini-aviso{position:absolute;left:6px;top:6px;font-size:11.5px;font-weight:700;text-align:center;border-radius:var(--r-pil);padding:3px 6px;background:var(--aviso);color:#1A1204}
 .cx-mini.con-aviso{outline:2px solid var(--aviso);outline-offset:2px}
 .cx-foto-avisos{font-size:13.5px;color:var(--aviso);font-weight:600;max-width:460px;margin:10px auto 0;line-height:1.45}
 .cx-foto-avisos:empty{display:none}
@@ -2012,10 +2042,10 @@ html.con-teclado .barra-app{transform:translateY(120%);opacity:0;pointer-events:
 /* Ventanas: en el móvil suben desde abajo, a todo el ancho y con el asa para arrastrarlas (comun.js) */
 html:has(dialog[open]){overflow:hidden}
 @media (max-width:640px){
-  :root dialog:not(.cx-chat){position:fixed;inset:auto 0 0 0;margin:0;width:100%!important;max-width:100%!important;max-height:min(92vh,92dvh)!important;overflow:auto;overscroll-behavior:contain;border:0;border-radius:28px 28px 0 0;padding-bottom:env(safe-area-inset-bottom);transition:transform .3s var(--sal)}
-  :root dialog:not(.cx-chat)[open]{animation:subeHoja .42s cubic-bezier(.2,.85,.25,1)}
-  :root dialog:not(.cx-chat)::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:5px;background:var(--linea-2);z-index:2}
-  :root dialog:not(.cx-chat) .dlg-cuerpo{padding:32px 20px 22px}
+  :root dialog:not(.cx-chat,.fe){position:fixed;inset:auto 0 0 0;margin:0;width:100%!important;max-width:100%!important;max-height:min(92vh,92dvh)!important;overflow:auto;overscroll-behavior:contain;border:0;border-radius:28px 28px 0 0;padding-bottom:env(safe-area-inset-bottom);transition:transform .3s var(--sal)}
+  :root dialog:not(.cx-chat,.fe)[open]{animation:subeHoja .42s cubic-bezier(.2,.85,.25,1)}
+  :root dialog:not(.cx-chat,.fe)::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:5px;background:var(--linea-2);z-index:2}
+  :root dialog:not(.cx-chat,.fe) .dlg-cuerpo{padding:32px 20px 22px}
   :root dialog .dlg-cerrar{top:16px;right:14px;z-index:3}
 }
 @keyframes subeHoja{from{transform:translateY(100%)}}
@@ -2071,7 +2101,7 @@ html:has(dialog[open]){overflow:hidden}
 .sin-dialog dialog[open]{display:block;position:fixed;inset:0;margin:auto;height:fit-content;max-height:92vh;overflow:auto;z-index:2000;box-shadow:0 0 0 100vmax color-mix(in srgb,var(--sombra-c) 62%,transparent),0 0 0 100vmax rgba(8,14,11,.6)}
 /* Donde ya está «‹ Atrás» en la cabecera de la app sobra el enlace de volver de la página */
 @media (max-width:1080px){.app-instalada.con-atras :is(.volver-plano,.grupo-cab>.volver,a.volver){display:none}}
-@media (max-width:640px){.sin-dialog dialog[open]:not(.cx-chat){margin:auto 0 0}}
+@media (max-width:640px){.sin-dialog dialog[open]:not(.cx-chat,.fe){margin:auto 0 0}}
 
 /* ==========================================================
    El móvil, pieza a pieza (22-dic-2026)
@@ -2155,3 +2185,11 @@ main .hoja:is(.final,.cierre-caja){border:var(--raya)}
 /* Dibujos: siempre con su fondo, valen en claro y en negro */
 .dibujo{display:block;width:100%;height:auto;aspect-ratio:640/420;object-fit:cover;border-radius:var(--r-gran);background:var(--butano-claro)}
 :root[data-theme="dark"] img.dibujo{filter:brightness(.86)}
+/* Corrector y juegos: nada que se toque por debajo de 44 px en el móvil */
+@media (max-width:640px){
+  .cx-btn,.cx-filtro button,.cx-chat-sug button{min-height:44px}
+  .cx-chat-x{width:44px;height:44px}
+  .cx-ir{position:relative}.cx-ir::after{content:"";position:absolute;inset:-9px}
+}
+/* Chats: llega algo mientras se lee lo de antes (U.pintarChat) */
+.chat-nuevos{align-self:center;position:relative;z-index:3;flex:none;min-height:44px;margin:-54px 0 10px;padding:0 18px;border:0;border-radius:var(--r-pil);background:var(--butano);color:var(--butano-t);font:inherit;font-size:14.5px;font-weight:650;box-shadow:var(--sombra-alta);cursor:pointer;animation:sube .25s both}

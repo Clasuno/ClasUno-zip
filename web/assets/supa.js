@@ -71,7 +71,21 @@ window.SUPA = (() => {
   const D = window.D;
   D.modo = 'ejemplo';
   if (!window.supabase || !window.supabase.createClient) { D.ejemplo = !window.MAQUETA; D.listo = Promise.resolve(); return null; }
-  const sb = window.supabase.createClient(URL_SB, KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  // Con la red colgada (metro, wifi que no va) una petición podía quedarse esperando sin fin, y el botón en «Enviando…»: a los 20 s se corta
+  // y sale el mismo aviso que sin conexión. Las funciones y los archivos, que tardan más, tienen su propio límite.
+  const conLimite = (url, op = {}) => {
+    const u = String((url && url.url) || url); if (/\/(functions|storage)\/v1\//.test(u)) return fetch(url, op);
+    const c = new AbortController(), otra = op.signal; let tarde = false;
+    if (otra) { if (otra.aborted) c.abort(); else otra.addEventListener('abort', () => c.abort(), { once: true }); }
+    const t = setTimeout(() => { tarde = true; c.abort(); }, 20e3);
+    return fetch(url, { ...op, signal: c.signal }).catch(e => { throw tarde ? new TypeError('Failed to fetch (sin respuesta)') : e; }).finally(() => clearTimeout(t));
+  };
+  const sb = window.supabase.createClient(URL_SB, KEY, { auth: { persistSession: true, autoRefreshToken: true }, global: { fetch: conLimite } });
+  // Llamar a una función de Supabase con la sesión puesta; «signal» la corta de verdad (sb.functions.invoke no deja)
+  async function funcion(nombre, cuerpo, signal) {
+    let token = KEY; try { const { data } = await sb.auth.getSession(); if (data.session) token = data.session.access_token; } catch (e) {}
+    return fetch(`${URL_SB}/functions/v1/${nombre}`, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: `Bearer ${token}` }, body: JSON.stringify(cuerpo) });
+  }
 
   const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   const lista = v => Array.isArray(v) ? v : (typeof v === 'string' && v ? (v.startsWith('[') || v.startsWith('{') ? (() => { try { return JSON.parse(v.replace(/^\{(.*)\}$/, '[$1]')); } catch (e) { return v.replace(/[{}"]/g, '').split(','); } })() : v.split(',')) : []);
@@ -198,7 +212,10 @@ window.SUPA = (() => {
   // Lo tuyo guardado en este dispositivo para abrir al instante: se borra al salir de la cuenta
   const olvidarCopias = () => { try { ['panel-copia', 'profes-copia'].forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('avisos'); } catch (e) {} };
   // Al salir de la cuenta a propósito, además, lo que pertenece a esa familia: favoritos, últimos vistos, búsquedas y la reserva a medias (con su dirección)
-  const limpiarCuenta = () => { olvidarCopias(); try { ['sesion', 'favs', 'profes-vistos', 'busquedas', 'huecoPrevio', 'reservaPendiente', 'volverTras'].forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('favs-de'); sessionStorage.removeItem('busqueda'); } catch (e) {} };
+  // Al salir no queda nada de la cuenta en el móvil: ni borradores de informes, ni nombres de los hijos, ni fotos a medias, ni avisos de clases
+  // (las correcciones de deberes, solo si se dice: U.antesDeSalir en comun.js)
+  const DE_LA_CUENTA = /^(clasuno-corrige-a$|informe:|plan:|chatVisto:|grupoVisto:|borradorProfe$|altaProfeBorrador$|altaFamiliaBorrador$|grupoPendiente$|avisame$)/;
+  const limpiarCuenta = () => { olvidarCopias(); if (window.ClasNativo) ClasNativo.recordatorios([]); try { indexedDB.deleteDatabase('clasuno-deberes'); } catch (e) {} try { Object.keys(localStorage).filter(k => DE_LA_CUENTA.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {} try { ['sesion', 'favs', 'profes-vistos', 'busquedas', 'huecoPrevio', 'reservaPendiente', 'volverTras'].forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('favs-de'); sessionStorage.removeItem('busqueda'); } catch (e) {} };
   function sincronizar(session) {
     usuario = session ? session.user : null;
     if (usuario) sinRed = false;
@@ -682,7 +699,7 @@ window.SUPA = (() => {
   pedirClase = guardia(pedirClase); unirseGrupo = guardia(unirseGrupo); crearGrupo = guardia(crearGrupo);
   unirseConCodigo = guardia(unirseConCodigo); proponerGrupo = guardia(proponerGrupo); abrirConversacion = guardia(abrirConversacion);
 
-  return { sb, sesionLista, sinRed: () => sinRed, esperarBorrador: () => borradorListo, misProfes, usuario: () => usuario, rol: rolActual, registrar, entrar, salir, borrarCuenta, recuperar, guardarPerfilProfe, miPerfilProfe, cambiarNombre, estadoPerfilProfe, sincronizarFavs, fav,
+  return { sb, funcion, sesionLista, sinRed: () => sinRed, esperarBorrador: () => borradorListo, misProfes, usuario: () => usuario, rol: rolActual, registrar, entrar, salir, borrarCuenta, recuperar, guardarPerfilProfe, miPerfilProfe, cambiarNombre, estadoPerfilProfe, sincronizarFavs, fav,
     pedirClase, misClases, proponerCambio, responderPropuesta, codigoInvitar, enlaceInvitar, misCupones, misInvitaciones, guardarPizarra, pizarraDe, ultimaPizarra, misPizarras, imagenesPizarra, cambiarClase, misInformes, enviarInforme, unirseGrupo, salirGrupo, proponerGrupo, crearGrupo, grupoPorCodigo, unirseConCodigo,
     misMarcadores, guardarMarcador, marcadorHecho, borrarMarcador,
     grupoDetalle, mensajesGrupo, enviarGrupo, escucharGrupo, ajustarGrupo, ponerCuandoGrupo, nuevoEnlaceGrupo, borrarGrupo, marcarSesion, quitarSesion,

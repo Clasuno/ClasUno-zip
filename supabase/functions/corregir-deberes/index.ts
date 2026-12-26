@@ -42,6 +42,36 @@ function dentroDelLimite(ip: string, modo: Modo): boolean {
   return true;
 }
 
+// El contador de memoria se pierde cada vez que la función se reinicia y la IP se puede falsear. El bueno está en la base de datos
+// (supabase/28-seguridad.sql): por cuenta o, sin cuenta, por conexión, y con un máximo al día para todos los que usan el corrector sin cuenta.
+// Si ese SQL aún no está, sigue valiendo el de memoria.
+const SB_URL = Deno.env.get("SUPABASE_URL") ?? "", SB_SERVICIO = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const MAX_DIA_SIN_CUENTA = Number(Deno.env.get("CORRECTOR_MAX_DIA") ?? 0) || 600; // secreto opcional
+async function cuentaDe(req: Request): Promise<string | null> {
+  const t = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  if (!SB_URL || !SB_SERVICIO || t.split(".").length !== 3) return null; // la clave pública no es una sesión
+  try {
+    const r = await fetch(`${SB_URL}/auth/v1/user`, { headers: { apikey: SB_SERVICIO, Authorization: `Bearer ${t}` } });
+    return r.ok ? String((await r.json()).id ?? "") || null : null;
+  } catch { return null; }
+}
+async function puedeUsar(cuenta: string | null, ip: string, modo: Modo): Promise<boolean> {
+  if (!dentroDelLimite(cuenta ?? ip, modo)) return false;
+  if (!SB_URL || !SB_SERVICIO) return true;
+  let quien = `c:${cuenta}`;
+  if (!cuenta) { // huella de la conexión, distinta cada día: la IP no se guarda
+    const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${ip}|${new Date().toISOString().slice(0, 10)}|${SB_SERVICIO}`));
+    quien = "x:" + [...new Uint8Array(h)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/corrector_usar`, {
+      method: "POST", headers: { apikey: SB_SERVICIO, Authorization: `Bearer ${SB_SERVICIO}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_quien: quien, p_modo: modo, p_max: LIMITE_HORA[modo], p_anonimo: !cuenta, p_max_dia: MAX_DIA_SIN_CUENTA }),
+    });
+    return r.ok ? (await r.json()) !== false : true;
+  } catch { return true; }
+}
+
 // Pruebas automáticas (pruebas/probar.mjs): si existe el secreto CLAVE_PRUEBAS (largo, inventado) y la petición trae
 // la misma clave en la cabecera «x-clave-pruebas», no cuenta para el límite por IP y la respuesta lleva los tokens gastados.
 const CLAVE_PRUEBAS = Deno.env.get("CLAVE_PRUEBAS") ?? "";
@@ -319,8 +349,13 @@ Deno.serve(async (req) => {
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "desconocida";
   const modo: Modo = (["pregunta", "practica", "informe", "nota"] as const).find((m) => m === cuerpo.modo) ?? "corregir";
   const prueba = esPrueba(req);
-  if (!prueba && !dentroDelLimite(ip, modo)) {
-    return responder({ ok: false, error: "Has hecho muchas consultas seguidas. Espera un rato y vuelve a probar." }, 429, origen);
+  if (!prueba) {
+    const cuenta = await cuentaDe(req);
+    // El informe del profe y leer la nota de un examen solo se usan dentro de Mi panel
+    if (!cuenta && (modo === "informe" || modo === "nota")) return responder({ ok: false, error: "Entra en tu cuenta para usar esto." }, 401, origen);
+    if (!(await puedeUsar(cuenta, ip, modo))) {
+      return responder({ ok: false, error: cuenta ? "Has hecho muchas consultas seguidas. Espera un rato y vuelve a probar." : "Hay mucha gente usando el corrector ahora mismo. Entra en tu cuenta (es gratis) o prueba más tarde." }, 429, origen);
+    }
   }
 
   try {

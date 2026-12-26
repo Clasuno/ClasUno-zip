@@ -62,12 +62,33 @@ window.Deberes = (() => {
   // 1568 px de lado: el tamaño que Claude lee entero sin volver a reducirla (más grande solo tarda más en subir)
   async function prepararFoto(archivo, lado = 1568) {
     if (!/^image\//.test(archivo.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(archivo.name)) throw new Error('Ese archivo no es una imagen.');
-    const url = URL.createObjectURL(archivo);
-    const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error('No se puede abrir esa foto. Prueba con una JPG o PNG.')); i.src = url; });
-    const foto = aJPEG(img, img.naturalWidth, img.naturalHeight, lado, 0);
-    foto.avisos = revisarFoto(img);
-    URL.revokeObjectURL(url);
-    return foto;
+    return conImagen(archivo, img => {
+      const foto = aJPEG(img, img.naturalWidth, img.naturalHeight, lado, 0);
+      foto.avisos = revisarFoto(img); foto.archivo = archivo; foto.giro = 0; foto.recorte = null;
+      return foto;
+    });
+  }
+  // Abre la imagen, hace algo con ella y suelta la memoria pase lo que pase (en un móvil, cada foto abierta ocupa decenas de MB)
+  async function conImagen(archivo, hacer) {
+    const url = URL.createObjectURL(archivo), img = new Image();
+    try {
+      await new Promise((ok, mal) => { img.onload = ok; img.onerror = () => mal(new Error('No se puede abrir esa foto. Prueba con una JPG o PNG.')); img.src = url; });
+      return hacer(img);
+    } finally { URL.revokeObjectURL(url); img.src = ''; }
+  }
+  // Girar y recortar desde la foto original (no desde la reducida): al recortar un ejercicio, sus letras llegan más grandes y nítidas.
+  // giro: 0, 90, 180 o 270 · recorte: { x, y, w, h } de 0 a 1, sobre la foto ya girada (null = entera)
+  function ajustarFoto(foto, giro, recorte, lado = 1568) {
+    return conImagen(foto.archivo, img => {
+      const an = img.naturalWidth, al = img.naturalHeight, deLado = giro % 180 !== 0, W = deLado ? al : an, H = deLado ? an : al;
+      const r = recorte || { x: 0, y: 0, w: 1, h: 1 }, rw = r.w * W, rh = r.h * H, k = Math.min(1, lado / Math.max(rw, rh));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(rw * k)); c.height = Math.max(1, Math.round(rh * k));
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.scale(k, k); g.translate(W / 2 - r.x * W, H / 2 - r.y * H); g.rotate(giro * Math.PI / 180); g.drawImage(img, -an / 2, -al / 2);
+      const out = { tipo: 'image/jpeg', url: c.toDataURL('image/jpeg', 0.85), ancho: c.width, alto: c.height, archivo: foto.archivo, giro, recorte: recorte || null, avisos: foto.avisos || [] };
+      c.width = c.height = 0;
+      return out;
+    });
   }
   // Dibuja la imagen (girada 0, 90, 180 o 270 grados) en JPEG con fondo blanco
   function aJPEG(img, an, al, lado, giro) {
@@ -75,14 +96,12 @@ window.Deberes = (() => {
     const c = document.createElement('canvas'); c.width = deLado ? h : w; c.height = deLado ? w : h;
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
     g.translate(c.width / 2, c.height / 2); g.rotate(giro * Math.PI / 180); g.drawImage(img, -w / 2, -h / 2, w, h);
-    const dataUrl = c.toDataURL('image/jpeg', 0.85);
-    return { tipo: 'image/jpeg', datos: dataUrl.split(',')[1], url: dataUrl, ancho: c.width, alto: c.height };
+    const out = { tipo: 'image/jpeg', url: c.toDataURL('image/jpeg', 0.85), ancho: c.width, alto: c.height };
+    c.width = c.height = 0; // el iPhone guarda la memoria de los lienzos hasta que se vacían
+    return out;
   }
-  // Girar una foto ya preparada 90° a la derecha (las fotos de lado se leen peor)
-  async function girarFoto(foto) {
-    const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = foto.url; });
-    return { ...aJPEG(img, img.naturalWidth, img.naturalHeight, 4000, 90), avisos: foto.avisos || [] };
-  }
+  // Lo que se manda a la IA: los datos salen de la propia miniatura (así no se guarda cada foto dos veces)
+  const soloDatos = foto => foto.url.slice(foto.url.indexOf(',') + 1);
   // Antes de mandarla: ¿está oscura, movida o muy lejos? Se avisa (no se impide): repetirla ahorra esperar para nada.
   // Nitidez = los bordes más marcados de la hoja (las letras): en una foto movida, ni las letras tienen bordes nítidos.
   function revisarFoto(img) {
@@ -115,32 +134,34 @@ window.Deberes = (() => {
 
   /* ---------- Llamada a la IA ---------- */
   // Devuelve {ok, ...} o {sinIA: true} si la función no está desplegada / no hay conexión.
-  async function llamar(cuerpo) {
+  // «senal» (AbortSignal) la corta: al pulsar «Cancelar», o sola al pasar el tiempo máximo, para no pagar dos correcciones a la vez.
+  async function llamar(cuerpo, senal) {
     const sb = window.SUPA && SUPA.sb;
     const SIN_RED = { ok: false, error: 'No hemos podido conectar. Lo que has puesto sigue aquí: vuelve a intentarlo.' };
-    if (!sb || !sb.functions) return navigator.onLine === false ? SIN_RED : { sinIA: true };
+    if (!sb || !SUPA.funcion) return navigator.onLine === false ? SIN_RED : { sinIA: true };
+    const corte = new AbortController(), cortar = () => corte.abort(); let tarde = false, reloj;
+    if (senal) { if (senal.aborted) return { ok: false, cancelado: true }; senal.addEventListener('abort', cortar, { once: true }); }
     try {
       // Tiempo máximo: si la conexión se queda colgada, se avisa (antes se quedaba «corrigiendo» para siempre).
       // Una hoja tarda 20–60 s; con margen, 150 s. Lo demás, 60 s.
       const max = cuerpo.modo === 'corregir' ? 150000 : 60000;
-      const tarde = new Promise(r => setTimeout(() => r({ tarde: true }), max));
-      const out = await Promise.race([sb.functions.invoke(FUNCION, { body: cuerpo }), tarde]);
-      if (out.tarde) return { ok: false, error: 'Está tardando demasiado. Revisa la conexión y vuelve a intentarlo.' };
-      const { data, error } = out;
-      if (!error) return data;
-      const r = error.context;
-      if (r && typeof r.status === 'number') {
-        if (r.status === 404) return { sinIA: true }; // no desplegada
-        try { const j = await r.json(); if (j && j.error) return r.status === 503 && /Falta configurar|no está bien configurado/.test(j.error) ? { sinIA: true } : { ok: false, error: j.error }; } catch (e) {}
-        return { ok: false, error: 'El corrector ha fallado (' + r.status + '). Vuelve a intentarlo.' };
-      }
-      // Sin conexión no se enseña la hoja de ejemplo como si fuera la suya
-      return SIN_RED;
-    } catch (e) { return SIN_RED; }
+      reloj = setTimeout(() => { tarde = true; cortar(); }, max);
+      const r = await SUPA.funcion(FUNCION, cuerpo, corte.signal);
+      if (r.ok) return await r.json();
+      if (r.status === 404) return { sinIA: true }; // no desplegada
+      let j = null; try { j = await r.json(); } catch (e) { if (corte.signal.aborted) throw e; }
+      if (j && j.error) return r.status === 503 && /Falta configurar|no está bien configurado/.test(j.error) ? { sinIA: true } : { ok: false, error: j.error };
+      return { ok: false, error: 'El corrector ha fallado (' + r.status + '). Vuelve a intentarlo.' };
+    } catch (e) {
+      if (tarde) return { ok: false, error: 'Está tardando demasiado. Revisa la conexión y vuelve a intentarlo.' };
+      if (senal && senal.aborted) return { ok: false, cancelado: true };
+      return SIN_RED; // sin conexión no se enseña la hoja de ejemplo como si fuera la suya
+    } finally { clearTimeout(reloj); if (senal) senal.removeEventListener('abort', cortar); }
   }
 
-  async function corregir({ imagenes = [], texto = '', curso = '', asignatura = '', enfoque = 'corregir' }) {
-    const r = await llamar({ modo: 'corregir', imagenes: imagenes.map(i => ({ tipo: i.tipo, datos: i.datos })), texto, curso, asignatura, enfoque });
+  async function corregir({ imagenes = [], texto = '', curso = '', asignatura = '', enfoque = 'corregir', senal }) {
+    const r = await llamar({ modo: 'corregir', imagenes: imagenes.map(i => ({ tipo: i.tipo, datos: soloDatos(i) })), texto, curso, asignatura, enfoque }, senal);
+    if (r.cancelado) return r;
     if (window.medir) medir('corrector', (asignatura || '-') + '|' + (r.sinIA ? 'hoja de ejemplo' : r.ok ? 'corregido' : 'error'));
     if (r.sinIA) return { ...ejemplo(null, asignatura), aviso: 'La corrección automática todavía no está activada en esta versión de la web. Mientras tanto, así es como corrige una hoja de ejemplo.' };
     if (r.ok && r.resultado) return { ok: true, resultado: normalizar(r.resultado), ia: true };
@@ -466,7 +487,7 @@ window.Deberes = (() => {
           ${hayVoz ? `<button type="button" class="cx-btn" data-accion="escuchar" aria-pressed="false">${ICO.voz}<span>Escúchalo</span></button>` : ''}
         </div>
         ${e.pista ? `<div class="cx-pista" hidden><b>Pista</b><p>${esc(e.pista)}</p></div>` : ''}
-        ${revisar && reintentable(e) ? `<form class="cx-reintento" hidden><label for="re-${n}">Tu nueva respuesta</label><div class="cx-fila-resp"><input class="entrada" id="re-${n}" autocomplete="off" placeholder="Escríbela aquí" maxlength="200"><button class="boton peq">Comprobar</button></div><p class="cx-feedback" role="status"></p></form>` : ''}
+        ${revisar && reintentable(e) ? `<form class="cx-reintento" hidden><label for="re-${n}">Tu nueva respuesta</label><div class="cx-fila-resp"><input class="entrada" id="re-${n}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Escríbela aquí" maxlength="200"><button class="boton peq">Comprobar</button></div><p class="cx-feedback" role="status"></p></form>` : ''}
         ${e.pasos.length ? `<div class="cx-pasos" hidden><ol>${e.pasos.map((p, i) => `<li${i ? ' hidden' : ''}>${esc(p)}</li>`).join('')}</ol>
           <div class="cx-pasos-pie">${e.pasos.length > 1 ? `<button type="button" class="boton sec peq" data-accion="siguiente">Siguiente paso</button><button type="button" class="enlace-btn" data-accion="todos">Verlos todos</button><span class="cx-cuantos">1 de ${e.pasos.length}</span>` : ''}</div>
           ${e.solucion ? `<p class="cx-sol"${e.pasos.length > 1 ? ' hidden' : ''}>Solución: <b>${esc(e.solucion)}</b></p>` : ''}</div>` : ''}
@@ -492,7 +513,7 @@ window.Deberes = (() => {
       <header class="cx-chat-cab"><div><small>Pregúntale · ejercicio ${esc(e.numero)}</small><b>${esc(e.enunciado || '')}</b></div><button type="button" class="cx-chat-x" aria-label="Cerrar">×</button></header>
       <div class="cx-chat-msjs" aria-live="polite">${burbuja('tutor', revisar ? `¿Qué no te cuadra del ejercicio ${e.numero}? Pregúntame lo que quieras: por qué está mal, otra pista o que te lo explique de otra forma. No te doy la solución a la primera: primero lo pensamos juntos.` : `Este lo tienes bien. Si quieres, te enseño otra forma de hacerlo o cómo comprobarlo.`)}${h.map(m => burbuja(m.rol === 'alumno' ? 'yo' : 'tutor', m.texto)).join('')}</div>
       <div class="cx-chat-sug">${sugerencias.map(s => `<button type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-      <form class="cx-chat-form"><input class="entrada" placeholder="Escribe tu duda…" aria-label="Tu duda" maxlength="500" autocomplete="off">${Dictado ? `<button type="button" class="cx-micro" data-micro aria-label="Preguntar hablando" aria-pressed="false">${ICO.micro}</button>` : ''}<button class="boton">Enviar</button></form>
+      <form class="cx-chat-form"><input class="entrada" placeholder="Escribe tu duda…" aria-label="Tu duda" maxlength="500" autocomplete="off" enterkeyhint="send">${Dictado ? `<button type="button" class="cx-micro" data-micro aria-label="Preguntar hablando" aria-pressed="false">${ICO.micro}</button>` : ''}<button class="boton">Enviar</button></form>
     </div>`;
     const msjs = chat.querySelector('.cx-chat-msjs'), inp = chat.querySelector('input'), btn = chat.querySelector('.cx-chat-form .boton');
     chat.querySelector('.cx-chat-x').onclick = () => chat.close();
@@ -552,7 +573,7 @@ window.Deberes = (() => {
     // Ejercicios para practicar: los de la corrección y los que se piden después («Dame 3 más», «Otro parecido»)
     const prac = r.practica.map(p => ({ ...p }));
     const htmlPrac = (p, i) => `<form class="cx-prac-item" data-p="${i}"><small>Ejercicio ${i + 1}${p.de ? ` · como el ${esc(p.de)}` : ''}</small><p class="cx-prac-enun">${esc(p.enunciado)}</p>
-          <div class="cx-fila-resp"><input class="entrada" placeholder="Tu resultado" aria-label="Tu resultado del ejercicio ${i + 1}" autocomplete="off" maxlength="200"><button class="boton sec peq">Comprobar</button></div>
+          <div class="cx-fila-resp"><input class="entrada" placeholder="Tu resultado" aria-label="Tu resultado del ejercicio ${i + 1}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="200"><button class="boton sec peq">Comprobar</button></div>
           <p class="cx-feedback" role="status"></p>
           <div class="cx-prac-pie">${p.pista ? '<button type="button" class="enlace-btn" data-prac-pista>Pista</button>' : ''}<button type="button" class="enlace-btn" data-sol>Ver solución</button></div>
           ${p.pista ? `<p class="cx-prac-pista" hidden>${esc(p.pista)}</p>` : ''}
@@ -700,5 +721,5 @@ window.Deberes = (() => {
   }
 
 
-  return { EJEMPLO, IMG_EJEMPLO, ejemplos, ejemplo, prepararFoto, girarFoto, corregir, masPractica, leer, callar, hayVoz, imprimir, htmlHojaPractica, preguntar, comprobar, pintarMarcas, htmlResumen, pintarCorreccion, abrirChat, progreso, ESTADO, cuenta, esc, llamarIA: llamar };
+  return { EJEMPLO, IMG_EJEMPLO, ejemplos, ejemplo, prepararFoto, ajustarFoto, soloDatos, corregir, masPractica, leer, callar, hayVoz, imprimir, htmlHojaPractica, preguntar, comprobar, pintarMarcas, htmlResumen, pintarCorreccion, abrirChat, progreso, ESTADO, cuenta, esc, llamarIA: llamar };
 })();

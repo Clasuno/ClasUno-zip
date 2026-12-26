@@ -451,7 +451,7 @@
 .jg-corona{position:absolute;top:8px;right:10px;font-size:22px}
 
 @media (max-width:560px){
-  .jg-super{height:26px;font-size:12px;margin-top:5px}
+  .jg-super{height:40px;margin-top:5px}
   .jg-perfil{grid-template-columns:1fr 1fr;gap:8px}
   .jg-perfil .jg-nivel{grid-column:1/-1}
   .jg-sube{flex-wrap:wrap}

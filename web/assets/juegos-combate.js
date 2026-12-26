@@ -126,6 +126,19 @@
       rayo.style.transition = `transform ${Math.round(ms * .8)}ms linear ${Math.round(ms * .2)}ms`; rayo.style.transform = 'scaleX(0)';
       clearTimeout(C.tLleno); C.tLleno = setTimeout(() => rayo.parentNode.classList.remove('lleno'), ms * .45);
     }
+    // Si se sale de la app en mitad de la partida (una llamada, otra app), el reloj y el rayo se paran y siguen al volver
+    let fuera = 0;
+    const alOcultar = () => {
+      if (!document.body.contains(el)) return document.removeEventListener('visibilitychange', alOcultar);
+      if (document.hidden) { fuera = performance.now(); return; }
+      if (!fuera) return; const d = performance.now() - fuera; fuera = 0;
+      if (C.t0) C.t0 += d; if (!C.marcaT) return; C.marcaT += d;
+      const t = performance.now() - C.marcaT, W = C.ventana, queda = W - t, f = Math.max(0, Math.min(1, 1 - (t - .2 * W) / (.8 * W)));
+      if (queda <= 0 || C.parado) return;
+      rayo.style.transition = 'none'; rayo.style.transform = `scaleX(${f})`; void rayo.offsetWidth;
+      rayo.style.transition = `transform ${Math.round(Math.min(queda, W * .8))}ms linear`; rayo.style.transform = 'scaleX(0)';
+    };
+    document.addEventListener('visibilitychange', alOcultar);
     function congelarRayo(frac) { rayo.style.transition = 'none'; rayo.style.transform = `scaleX(${frac})`; }
 
     // ---------- Efectos ----------

@@ -171,6 +171,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
   .navegacion .boton{padding:11px 18px}
 }
 @media (max-width:640px){
+  .hueco{height:44px}.semana{gap:4px}
   .parada-r small{display:none}
   .parada-r.actual small{display:block;position:absolute;left:50%;transform:translateX(-50%)}
   .parada-r:first-of-type.actual small{left:0;transform:none}.parada-r:last-of-type.actual small{left:auto;right:0;transform:none}
@@ -278,7 +279,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
       <div class="navegacion">
         <button class="boton sec" type="button" id="atras">← Atrás</button>
         <span class="mono suave" id="pasoTxt">Paso 1 de 7</span>
-        <button class="boton" type="button" id="sigue">Siguiente →</button>
+        <button class="boton" type="submit" id="sigue">Siguiente →</button>
       </div>
     </form>
     <section class="hoja hecho" id="hecho" hidden>
@@ -493,6 +494,9 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     if (n === 5) asegurarMapa();
     scrollTo({ top: 0, behavior: 'smooth' });
   }
+  // Intro (o «Siguiente» en el teclado del móvil) pasa de paso, igual que el botón
+  form.onsubmit = e => e.preventDefault();
+  form.querySelectorAll('input:not([type=checkbox],[type=radio],[type=file],[type=range])').forEach(i => { if (!i.enterKeyHint) i.enterKeyHint = 'next'; });
   $('#sigue').onclick = async () => {
     const err = valida(paso);
     if (err) { avisar(err); document.querySelector('.paso-alta.ver').animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], { duration: 260 }); return; }
@@ -500,7 +504,7 @@ input[type=range]#precio{-webkit-appearance:none;appearance:none;width:100%;heig
     if (U.sesion() && U.sesion().rol !== 'profe') { avisar('Ya tienes la sesión abierta con otra cuenta: cierra sesión antes de crear la de profe.'); return; }
     if (!window.SUPA) { avisar('No hay conexión con el servidor. Inténtalo en un rato.'); return; }
     const estudios = tit.value.trim();
-    const borrador = { titulacion: form.cursando.checked && !/estudiante|cursando/i.test(estudios) ? estudios + ' (cursando)' : estudios, // quien aún estudia no sale como titulado centro: form.centro.value.trim(), corta: form.corta.value.trim(), bio: form.bio.value.trim(),
+    const borrador = { titulacion: form.cursando.checked && !/estudiante|cursando/i.test(estudios) ? estudios + ' (cursando)' : estudios, /* quien aún estudia no sale como titulado */ centro: form.centro.value.trim(), corta: form.corta.value.trim(), bio: form.bio.value.trim(),
       modo: est.modo, zona: est.zona, precio: +form.precio.value, grupos: form.grupos.checked, primera: est.primera, primeraPct: est.primeraPct, libre: est.libre, asig: est.asig, niveles: est.niveles, foto: est.foto,
       cert: form.cert.value, video: form.video.value };
     const btn = $('#sigue'); btn.disabled = true; btn.textContent = 'Enviando…';
