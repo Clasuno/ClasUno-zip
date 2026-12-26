@@ -210,6 +210,9 @@ input[type=range].rango:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px
 @media (max-width:860px){.k-juegos{grid-template-columns:1fr;padding:24px;gap:24px}}
 @media (max-width:420px){.k-juegos-asig{grid-template-columns:1fr}}
 main h2 .clave{color:#D9402B;display:inline}:root[data-theme="dark"] main h2 .clave{color:var(--k-sol)} /* Kids conserva sus colores */
+/* Foto en el hueco de la derecha del título, solo en el ordenador */
+.k-con-foto>.dibujo{display:none}
+@media (min-width:1000px){.k-con-foto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:end;max-width:none}.k-con-foto>:is(h2,p){grid-column:1}.k-con-foto>h2{align-self:end}.k-con-foto>p{align-self:start;margin-bottom:0}.k-con-foto>.dibujo{display:block;grid-column:2;grid-row:1/span 2;aspect-ratio:2/1;object-position:50% 30%}}
 </style>
 </head>
 <body>
@@ -247,9 +250,10 @@ main h2 .clave{color:#D9402B;display:inline}:root[data-theme="dark"] main h2 .cl
 
   <section class="seccion">
     <div class="envoltura">
-      <div class="k-titulo">
+      <div class="k-titulo k-con-foto">
         <h2>Lo que más ayuda <span class="clave">a esa edad</span>.</h2>
         <p>Una hora tranquila al salir del cole, a su ritmo y con lo que toque ese día.</p>
+        <img class="dibujo" src="assets/fotos/leyendo-juntos.webp" width="1080" height="720" alt="Una mujer y un niño leen juntos en una biblioteca" loading="lazy">
       </div>
       <div class="k-que" data-escalonado="90">
         <div class="k-caja" style="--c:var(--k-cielo)"><span class="k-ico"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg></span><h3>Deberes del día</h3><p>Se hacen juntos, paso a paso, hasta que los entiende.</p></div>

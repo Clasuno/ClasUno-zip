@@ -2123,7 +2123,7 @@ html:has(dialog[open]){overflow:hidden}
    · .etiqueta-sec: punto y nombre del apartado encima del título, solo en las páginas de presentación.
    · En el ordenador, la línea de debajo del título pasa a su derecha y llena el hueco.
    · Recuadros con línea fina, fondo blanco y una sombra muy suave (--raya, --sombra-r).
-   · El verde de marca lleva el plano del barrio muy suave. Dibujos propios en assets/dibujos (.dibujo). */
+   · El verde de marca lleva el plano del barrio muy suave. Fotos en assets/fotos (.dibujo). */
 :root{--raya:1px solid var(--linea);--sombra-r:none}
 :root:not([data-theme="dark"]){--sombra-r:0 1px 2px rgba(16,26,21,.04),0 14px 30px -22px rgba(16,26,21,.28)}
 main h2 .clave,main h3 .clave{color:var(--butano);display:inline-block}
@@ -2147,3 +2147,4 @@ main .hoja:is(.final,.cierre-caja){border:var(--raya)}
 }
 /* Dibujos: siempre con su fondo, valen en claro y en negro */
 .dibujo{display:block;width:100%;height:auto;aspect-ratio:640/420;object-fit:cover;border-radius:var(--r-gran);background:var(--butano-claro)}
+:root[data-theme="dark"] img.dibujo{filter:brightness(.86)}
