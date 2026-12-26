@@ -118,7 +118,7 @@
       <p class="sub" style="margin-top:14px"><a href="${esc(ir)}">Si no pasa nada, entra aquí</a></p>`;
     // Un profe con la ficha a medias: se espera a que se guarde (la foto puede tardar), como mucho 20 segundos
     const espera = ms => new Promise(si => setTimeout(si, ms));
-    Promise.all([espera(1200), Promise.race([SUPA.esperarBorrador().catch(() => {}), espera(20000)])]).then(() => { location.href = ir; });
+    Promise.all([espera(1200), Promise.race([SUPA.esperarBorrador().catch(() => {}), espera(20000)])]).then(() => { location.replace(ir); });
   }
   // Pedir otro correo de confirmación o escribir el código
   function pedirOtro(motivo) {

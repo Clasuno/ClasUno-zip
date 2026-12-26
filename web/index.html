@@ -27,13 +27,22 @@
 <link rel="stylesheet" href="assets/estilo.css">
 <link rel="stylesheet" href="assets/buscador.css">
 <script>
-/* Abierta como app (instalada o nativa): con sesión, directa a Mi panel; sin sesión, el inicio de la app (assets/inicio-app.js) en vez de esta portada.
+/* Con la sesión iniciada no hay portada: «Inicio» es siempre el de tu panel, en la web y en la app.
+   Sin sesión y abierta como app (instalada o nativa), el inicio de la app (assets/inicio-app.js) en vez de esta portada.
    Va aquí arriba para que la portada no llegue a verse ni un momento. */
 (() => {
+  // También si la sesión llega después (otra pestaña, o al volver «atrás» a esta página): comun.js la llama al pintar la cuenta
+  window.irAlPanel = () => {
+    let s = null; try { s = JSON.parse(localStorage.getItem('sesion') || 'null'); } catch (e) {}
+    if (!s) return false;
+    const h = s.rol !== 'profe' && /^#(plan|corrector)$/.test(location.hash) ? location.hash : '#inicio';
+    location.replace('panel.html' + location.search + h); return true;
+  };
+  if (irAlPanel()) return;
+  addEventListener('pageshow', e => { if (e.persisted) irAlPanel(); });
+  addEventListener('storage', e => { if (e.key === 'sesion') irAlPanel(); });
   const app = (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   if (!app) return;
-  let s = null; try { s = JSON.parse(localStorage.getItem('sesion') || 'null'); } catch (e) {}
-  if (s) { location.replace('panel.html' + (location.hash === '#plan' ? '#plan' : location.hash === '#corrector' ? '#corrector' : '')); return; }
   document.documentElement.classList.add('app-instalada', 'portada-app');
 })();
 </script>
@@ -1834,22 +1843,10 @@ if (window.LANZA && !LANZA.abierto()) {
   // El fundador va encima de la tabla; la tabla es lo de después (o si no eres fundador)
   id('ppCaption').textContent = 'Después te llega esto, según las clases con cada familia:';
 } else document.getElementById('ppFundador')?.remove();
-// Con sesión, el cierre y los botones de alta no hablan como a un visitante
-{
-  if (U.sesion()) document.getElementById('portadaAcc').hidden = true;
-  else if (window.LANZA && !LANZA.abierto()) document.getElementById('accFamilia').textContent = `Reservas el ${LANZA.anticipadoCorto}`;
-  const s = U.sesion(), id = x => document.getElementById(x);
-  if (s && s.rol === 'profe') {
-    document.querySelectorAll('#portadaLz a[href="alta-profe.html"], .pp-acc a[href="alta-profe.html"], #cierreProfeAcc a[href="alta-profe.html"]').forEach(a => { a.href = 'panel.html?rol=profe'; a.textContent = 'Ir a mi panel'; });
-  } else if (s) {
-    id('cierreFam').textContent = window.LANZA && !LANZA.abierto() ? `Con tu cuenta reservas desde el ${LANZA.anticipadoCorto}. ` : 'Busca, escribe y reserva con tu cuenta.';
-    id('cierreFamAcc').innerHTML = '<a class="boton" href="buscar.html">Buscar profe</a><a class="enlace-btn" href="panel.html">Ir a mi panel</a>';
-  }
-}
+if (window.LANZA && !LANZA.abierto()) document.getElementById('accFamilia').textContent = `Reservas el ${LANZA.anticipadoCorto}`;
 // Medición: la primera vez que se toca el plan de estudio
 ['input', 'change'].forEach(t => document.querySelector('.controles-plan')?.addEventListener(t, () => window.medirUnaVez && medirUnaVez('herramienta', 'plan de estudio')));
-// Plan de estudio: con sesión, el enlace lleva a su plan del panel
-if (window.SUPA && SUPA.usuario && SUPA.usuario()) document.getElementById('planCuenta').innerHTML = 'Tu plan, con exámenes y clases, está en <a href="panel.html#plan">Mi panel → Plan de estudio</a>.';
+
 // Precios: ejemplo con un profe de 18 €/h
 // Con céntimos, como la escalera de grupos.html: 70 %, 58 % y 50 % del precio por alumno
 // Empieza en 18 €/h y se mueve con el dedo, igual que lo que le llega al profe (comisión: D.TRAMOS)

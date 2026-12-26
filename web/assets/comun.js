@@ -574,6 +574,12 @@
     pintarNav();
     pintarBarra();
     const s = sesion(), b = cab.querySelector('.boton-entrar'), dc = cab.querySelector('.nav a[href="dar-clases.html"]'), atajo = cab.querySelector('.atajo-panel');
+    // Con cuenta, «Inicio» es el de tu panel: la portada de presentación es solo para quien no ha entrado (index.html, en su cabecera)
+    if (s && window.irAlPanel && irAlPanel()) return;
+    document.querySelectorAll('a[href="index.html"],a[href="/index.html"],a[href="index.html#plan"],a[data-portada]').forEach(a => {
+      const h = a.dataset.portada || a.getAttribute('href'); a.dataset.portada = h;
+      a.setAttribute('href', !s ? h : /#plan$/.test(h) && s.rol !== 'profe' ? 'panel.html#plan' : 'panel.html#inicio');
+    });
     if (!b) return;
     if (dc) dc.hidden = !!s;
     // En el móvil, «Mi panel» sale fuera del menú, siempre a la vista
@@ -589,7 +595,6 @@
     b.innerHTML = ava + (profe ? 'Perfil' : 'Mi panel');
     if (profe && pagina === 'panel.html' && location.hash === '#perfil') b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     if (atajo) { atajo.href = b.href; atajo.innerHTML = b.innerHTML; atajo.classList.add('con-cuenta'); }
-    franjaPanel(s);
   }
 
   // ---------- En el móvil y la tableta, la web funciona como una app ----------
@@ -874,15 +879,6 @@
     };
     document.addEventListener('pointerup', soltar); document.addEventListener('pointercancel', soltar);
     document.addEventListener('dragstart', e => { if (c) e.preventDefault(); }); // si no, el navegador arrastra el enlace
-  }
-  // En la portada, quien ya tiene cuenta ve primero el camino a su panel
-  function franjaPanel(s) {
-    let f = document.querySelector('.franja-panel');
-    if (pagina !== 'index.html' || !s) { if (f) f.remove(); return; }
-    if (!f) { f = document.createElement('div'); f.className = 'franja-panel'; cab.after(f); }
-    f.innerHTML = s.rol === 'profe'
-      ? `<div class="envoltura"><p><b>Hola, ${esc(s.nombre || '')}.</b> <span>Tus solicitudes, los mensajes de las familias y tu perfil están en tu panel.</span></p><a class="boton peq" href="panel.html#solicitudes">Ver mis solicitudes →</a></div>`
-      : `<div class="envoltura"><p><b>Hola, ${esc(s.nombre || '')}.</b> <span>Tus clases, tus profes, los mensajes y tus grupos de estudio están en tu panel.</span></p><a class="boton peq" href="panel.html">Ir a mi panel →</a></div>`;
   }
   pintarCuenta();
 

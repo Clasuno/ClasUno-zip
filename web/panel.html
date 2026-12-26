@@ -1515,7 +1515,9 @@ D.listo.then(async () => {
   } else if (window.SUPA && SUPA.sinRed()) {
     return U.falloCarga('#vista'); // sin conexión, pero la sesión sigue guardada
   } else if (D.modo === 'real' || !window.MAQUETA) {
-    // Con profes de verdad (o en la web publicada), el panel es de tu cuenta: hay que entrar
+    // Con profes de verdad (o en la web publicada), el panel es de tu cuenta: hay que entrar.
+    // Una sesión de ejemplo que se hubiera quedado guardada se borra: si no, la portada mandaría aquí una y otra vez
+    if (window.SUPA) try { if (!(U.sesion() || {}).real) localStorage.removeItem('sesion'); } catch (e) {}
     location.href = 'entrar.html?volver=' + encodeURIComponent('panel.html' + location.search + location.hash);
     return;
   }

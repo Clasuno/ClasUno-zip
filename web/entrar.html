@@ -204,6 +204,13 @@
     // La dirección dice en qué pestaña estás: al recargar, sigues en ella
     try { const u = new URL(location.href); if (b.dataset.t === 'alta') { if (!u.searchParams.get('alta')) u.searchParams.set('alta', '1'); } else u.searchParams.delete('alta'); history.replaceState(history.state, '', u); } catch (x) {} };
   if (U.param('alta')) pestana('alta');
+  // Con la sesión ya iniciada no se vuelve a pedir la contraseña: a su panel, o a donde iba. (Para usar otra cuenta: Ajustes → Cerrar sesión)
+  if (window.SUPA && !U.param('alta')) SUPA.sesionLista.then(ses => {
+    if (ses) setTimeout(() => { // el momento es para el enlace de la contraseña olvidada, que va a Ajustes (supa.js)
+      const v = U.param('volver'); let clave = null; try { clave = sessionStorage.getItem('cambiarClave'); } catch (e) {}
+      location.replace(clave ? 'panel.html#ajustes' : v && /^[a-z-]+\.html/.test(v) ? v : 'panel.html');
+    }, 150);
+  });
   // Si venía de pedir clase o de un grupo, se le dice que vuelve justo allí
   if (/^[a-z-]+\.html/.test(U.param('volver') || '') && !/^panel\.html/.test(U.param('volver'))) document.querySelectorAll('.sub-acceso').forEach(p => p.insertAdjacentHTML('beforeend', ' <span class="vuelves">Después vuelves justo donde estabas.</span>'));
 
@@ -279,7 +286,7 @@
     if (!/^\S+@\S+\.\S+$/.test(fE.correo.value.trim()) || !fE.clave.value) return err(fE, 'Escribe tu correo y tu contraseña.');
     if (!window.SUPA) return err(fE, 'No hay conexión con el servidor. Inténtalo en un rato.');
     ocupado(fE, true, 'Entrando…');
-    try { await SUPA.entrar(fE.correo.value.trim().toLowerCase(), fE.clave.value); borrarB(); location.href = U.param('volver') && /^[a-z-]+\.html/.test(U.param('volver')) ? U.param('volver') : (SUPA.rol() === 'profe' ? 'panel.html?rol=profe' : 'panel.html'); }
+    try { await SUPA.entrar(fE.correo.value.trim().toLowerCase(), fE.clave.value); borrarB(); location.replace(U.param('volver') && /^[a-z-]+\.html/.test(U.param('volver')) ? U.param('volver') : (SUPA.rol() === 'profe' ? 'panel.html?rol=profe' : 'panel.html')); }
     catch (x) {
       err(fE, x.message); ocupado(fE, false, 'Entrar');
       // Sin confirmar: se le deja a mano pedir otro correo o escribir el código
@@ -322,7 +329,7 @@
       // Si venía de pedir clase, de un grupo o de «Avísame», vuelve allí; si no, a su panel
       const volver = U.param('volver');
       borrarB();
-      if (r.session) { location.href = volver && /^[a-z-]+\.html/.test(volver) ? volver : 'panel.html?nuevo=1'; return; }
+      if (r.session) { location.replace(volver && /^[a-z-]+\.html/.test(volver) ? volver : 'panel.html?nuevo=1'); return; }
       if (volver && /^[a-z-]+\.html/.test(volver)) { try { localStorage.setItem('volverTras', JSON.stringify({ url: volver, t: Date.now() })); } catch (x) {} }
       // Hecho: fuera las pestañas y un sobre que llega
       document.querySelector('.pestanas').hidden = true;

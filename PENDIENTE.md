@@ -46,6 +46,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] Probar en un iPhone antiguo (iOS 15 o 16) el panel, los deberes y el chat de grupo: se han quitado las expresiones que esos iPhone no entendían, pero no se ha podido probar en un aparato de verdad.
 
 ### Buscador nuevo y ficha nueva (25-dic-2026)
+- [x] Con la sesión iniciada, «Inicio» es siempre el panel y la portada de presentación ya no se ve (v29, 26-dic-2026).
 - [x] Como una app de las grandes (v28, 26-dic-2026): abre al instante y sin conexión, «Deshacer», deberes y plan por hijo, orden «Antes libre», avisos al grupo y videoclase más segura (atrás, cortes, girar cámara). Detalle en `DISENO.md`.
 - [ ] Probar la v28 con dos móviles de verdad: videoclase con un corte de red, girar la cámara y los permisos en iPhone y Android. Solo se ha probado en el ordenador.
 - [x] La app por dentro, más fácil (v27, 26-dic-2026): lo pendiente arriba, repetir clase, cambiar la hora, respuestas rápidas, más semanas para reservar, «Mis huecos», cancelar desde el lado del profe y avisos de clases que se pisan. Arreglados, entre otros: el informe escrito a mano no se podía enviar, «Dar clases Kids» rompía el alta y se podía responder a la solicitud equivocada. Probado en local con datos de ejemplo y con una cuenta simulada. **Falta** probarlo con cuentas de verdad y en un teléfono.

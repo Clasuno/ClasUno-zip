@@ -467,7 +467,7 @@
    Sin cabecera, pie, barra de abajo ni franja: solo el juego. En la web, además, se pide la pantalla completa
    del navegador al primer toque; en la app se esconde la barra de estado. El botón ✕ sale (ver juegos.js).
    ========================================================== */
-.jg-inmersivo :is(.cab,.pie,.barra-app,.acciones-app,.franja-lz,.franja-panel,.tarjeta-instalar,.hoja-app){display:none!important}
+.jg-inmersivo :is(.cab,.pie,.barra-app,.acciones-app,.franja-lz,.tarjeta-instalar,.hoja-app){display:none!important}
 .jg-inmersivo body{padding-bottom:0!important}
 .jg-inmersivo .jg{min-height:100vh;min-height:100dvh;padding:max(64px,calc(env(safe-area-inset-top) + 58px)) 0 max(40px,env(safe-area-inset-bottom))}
 .jg-inmersivo .jg-guia{top:24px}
