@@ -916,53 +916,25 @@ main .seccion h2+p:not(.suave){margin-top:14px;max-width:58ch;font-size:clamp(17
 }
 
 /* ---------- v25 · La primera pantalla del móvil (26-dic-2026) ----------
-   Foto arriba con el titular encima, y el buscador como protagonista: la asignatura manda (campo grande y botones con su color)
-   y curso, sitio y días van debajo, pequeños. El ordenador y la tableta siguen igual. */
-.portada-foto,.bus-asigs,.portada-acc{display:none}
+   Foto arriba con el titular encima; el buscador es el mismo de siempre (cuatro desplegables). El ordenador y la tableta siguen igual. */
+.portada-foto,.portada-acc{display:none}
 @media (max-width:640px){
-  .portada{padding:0 0 32px}
-  .portada-foto{display:block;position:absolute;inset:0 0 auto;height:296px;overflow:hidden}
-  .portada-foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:72% 0;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
-  .portada-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 34%,color-mix(in srgb,var(--bloque) 82%,transparent) 66%,var(--bloque) 96%)}
+  .portada{--foto:206px;--foto:clamp(120px,40svh - 130px,206px);padding:0 0 32px} /* lo que se ve de la foto: menos en móviles bajitos, para que el buscador salga al entrar */
+  .portada-foto{display:block;position:absolute;inset:0 0 auto;height:calc(var(--foto) + 166px);overflow:hidden;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
+  .portada-foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:62% 0}
+  .portada-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 38%,color-mix(in srgb,var(--bloque) 72%,transparent) 62%,var(--bloque) 90%)}
   .portada-rejilla{position:relative}
-  .portada-txt{padding-top:166px}
-  .portada-pildora,.portada .sub-mas,.portada-lz{display:none}
-  .portada h1{font-size:clamp(27px,8.5vw,36px);line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
-  .portada-sub{margin-top:8px;font-size:clamp(14.5px,4.1vw,17px);line-height:1.35;color:#fff}
-  .portada .buscador{margin-top:16px;padding:12px;border-radius:26px;box-shadow:0 22px 44px -18px rgba(4,28,19,.6)}
-  /* La asignatura, a lo ancho y con su lupa: es lo primero que se toca */
-  #campos.dos{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:0;border-radius:0;background:none}
-  #campos.dos .campo::before,#campos.dos .campo::after{display:none}
-  #campos.dos :is(.campo,.campo-x)[data-panel="que"],#campos.dos .campo-x[data-limpia="que"]{grid-area:1/1/2/4}
-  #campos.dos .campo[data-panel="que"]{min-height:62px;gap:12px;padding:0 16px;border:2px solid var(--butano);border-radius:18px;background:var(--hoja)}
-  #campos.dos .campo[data-panel="que"]>svg{display:block;width:25px;height:25px;stroke-width:2.3}
-  #campos.dos .campo[data-panel="que"] b{font-size:18px;letter-spacing:-.01em}
-  #campos.dos .campo[data-panel="que"] small{font-size:13px}
-  .bus-asigs{grid-area:2/1/3/4;display:flex;gap:2px;margin:2px -12px 0;padding:0 8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
-  .bus-asigs::-webkit-scrollbar{display:none}
-  .bus-asigs button{flex:none;width:74px;display:grid;justify-items:center;gap:5px;padding:4px 0;border:0;background:none;color:var(--tinta);font-size:12.5px;font-weight:600;line-height:1.15;cursor:pointer}
-  .bus-asigs i{display:grid;place-items:center;width:52px;height:52px;border-radius:18px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--hoja));transition:background .18s,color .18s,transform .18s var(--sal)}
-  :root[data-theme="dark"] .bus-asigs i{color:color-mix(in srgb,var(--c) 50%,#fff);background:color-mix(in srgb,var(--c) 32%,var(--hoja))}
-  .bus-asigs button:active i{transform:scale(.92)}
-  .bus-asigs svg{width:25px;height:25px}
-  .bus-asigs [aria-pressed="true"]{color:var(--butano);font-weight:700}
-  .bus-asigs [aria-pressed="true"] i,:root[data-theme="dark"] .bus-asigs [aria-pressed="true"] i{background:var(--butano);color:var(--butano-t)}
-  /* Curso, dónde y cuándo: tres botones pequeños */
-  #campos.dos .campo[data-panel="curso"]{grid-area:3/1}#campos.dos .campo[data-panel="donde"]{grid-area:3/2}#campos.dos .campo[data-panel="cuando"]{grid-area:3/3}
-  #campos.dos .campo:not([data-panel="que"]){min-height:58px;padding:0 11px;border-radius:16px;background:var(--papel-2)}
-  :root[data-theme="dark"] #campos.dos .campo:not([data-panel="que"]){background:color-mix(in srgb,var(--tinta) 9%,var(--hoja))}
-  #campos.dos .campo:not([data-panel="que"]).puesto,:root[data-theme="dark"] #campos.dos .campo:not([data-panel="que"]).puesto{background:var(--butano-claro)}
-  #campos.dos .campo:not([data-panel="que"]) .fl{display:none}
-  #campos.dos .campo:not([data-panel="que"]) b{font-size:15px}
-  #campos.dos .campo:not([data-panel="que"]) small{font-size:12.5px}
-  #campos.dos .campo-x:not([data-limpia="que"]){display:none}
-  .portada .bus-ir{min-height:58px;margin-top:10px;border-radius:18px;font-size:18px;font-weight:700}
-  .portada .bus-ir .ico{width:21px;height:21px}
-  .portada .bus-modo{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;color:var(--butano);text-decoration:none}
-  .portada .bus-modo::before{content:"";width:19px;height:19px;background:currentColor;--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5.5h16v11H11l-4.5 3.5v-3.5H4z'/%3E%3Cpath d='M8 9.5h8M8 12.7h5'/%3E%3C/svg%3E") center/contain no-repeat;-webkit-mask:var(--g);mask:var(--g)}
+  .portada-txt{padding-top:var(--foto)}
+  .portada-pildora{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;padding:7px 13px 7px 10px;border-radius:99px;background:#fff;color:#14532F;font-size:13.5px;font-weight:650;line-height:1.2}
+  .portada-pildora::before{content:"";flex:none;width:16px;height:16px;background:currentColor;--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.4'/%3E%3C/svg%3E") center/contain no-repeat;-webkit-mask:var(--g);mask:var(--g)}
+  .portada .sub-mas,.portada-lz{display:none}
+  .portada h1{font-size:clamp(30px,9.4vw,42px);line-height:1.04;letter-spacing:-.035em;text-wrap:balance}
+  .portada h1 .h1-clave{color:#A9E8CB}
+  .portada-sub{margin-top:10px;font-size:clamp(15px,4.2vw,17.5px);line-height:1.4;color:#fff}
+  .portada .buscador{margin-top:20px;box-shadow:0 22px 44px -18px rgba(4,28,19,.6)}
   /* Lo demás que se puede hacer, en dos botones en vez de dos párrafos */
   .portada-acc:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-  .portada-acc a{display:grid;gap:2px;align-content:center;min-height:66px;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.11);color:#fff;font-size:13.5px;line-height:1.3;text-decoration:none}
+  .portada-acc a{display:grid;gap:2px;align-content:center;min-height:66px;padding:10px 14px;border-radius:var(--r-gran);background:rgba(255,255,255,.12);color:#fff;font-size:13.5px;line-height:1.3;text-decoration:none}
   .portada-acc a:active{background:rgba(255,255,255,.2)}
   .portada-acc b{font-size:16px;font-weight:700;letter-spacing:-.01em}
   .portada-puntos{margin-top:22px}
@@ -978,7 +950,7 @@ main .seccion h2+p:not(.suave){margin-top:14px;max-width:58ch;font-size:clamp(17
     <div class="envoltura portada-rejilla">
       <div class="portada-txt">
         <p class="portada-pildora">Clases particulares en toda España</p>
-        <h1>Profes particulares de confianza, cerca de <span class="nw">casa<i class="punto-marca" aria-hidden="true"></i></span></h1>
+        <h1>Profes particulares <span class="h1-clave">de confianza,</span> cerca de <span class="nw">casa<i class="punto-marca" aria-hidden="true"></i></span></h1>
         <p class="portada-sub">De Primaria a la universidad, en casa u online.<span class="sub-mas"> Ves el precio y los huecos de cada profe antes de escribirle.</span></p>
         <div class="buscador caja-clara">
           <!-- Los mismos cuatro desplegables que en buscar.html (assets/buscador.js y buscador.css) -->
@@ -1455,23 +1427,8 @@ D.listo.then(() => {
   // Los desplegables son los de buscar.html (assets/buscador.js). Aquí van siempre paso a paso y, al terminar, se pasa a la lista
   const B = crearBuscador({ guiado: true, pintar: pintarBuscador, ahora: () => [], ver: verProfes, profe: id => { location.href = 'profe.html?id=' + id; } });
   function verProfes() { if (window.medir) medir('clic_buscar', 'buscador de la portada'); location.href = B.direccion(); }
-  // Móvil: las asignaturas a un toque, debajo de su campo. Se marcan y se quitan sin abrir nada
-  const tel = matchMedia('(max-width:640px)'), asigs = document.createElement('div');
-  asigs.className = 'bus-asigs'; asigs.setAttribute('role', 'group'); asigs.setAttribute('aria-label', 'Asignaturas más buscadas');
-  asigs.innerHTML = D.ASIG.map(a => `<button type="button" data-a="${a.id}" aria-pressed="false" style="--c:${U.esc(a.c)}"><i>${U.iconoAsig(a.id)}</i>${U.esc({ mat: 'Mates', fyq: 'Física', pro: 'Programar', eco: 'Economía' }[a.id] || a.nombre)}</button>`).join('');
-  $('#campos').append(asigs);
-  asigs.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return; const id = b.dataset.a, si = B.f.asigs.includes(id);
-    if (!si && B.f.asigs.length >= 4) return U.tostada('Puedes elegir hasta 4 asignaturas');
-    B.f.texto = ''; B.f.asigs = si ? B.f.asigs.filter(x => x !== id) : [...B.f.asigs, id]; pintarBuscador();
-  });
-  tel.addEventListener('change', () => pintarBuscador());
   function pintarBuscador() {
     B.pintarCampos(); B.pintarPie();
-    asigs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', B.f.asigs.includes(b.dataset.a)));
-    // En los tres botones pequeños del móvil, la forma corta de lo que aún no se ha elegido
-    if (tel.matches) [['que', 'Elige una'], ['donde', 'España'], ['cuando', 'Da igual']].forEach(([k, t]) => { const c = $(`#campos [data-panel="${k}"]`); if (!c.classList.contains('puesto')) c.querySelector('b').textContent = t; });
-    if (tel.matches) { const c = $('#campos [data-panel="curso"] b'), corto = { Bachillerato: 'Bach.', Universidad: 'Uni' }[c.textContent.trim()]; if (corto) c.textContent = corto; }
     // Al empezar no hay nada puesto ni se dice cuántos hay; con algo elegido, sí
     const n = B.cuantos({}), algo = B.hayAlgo();
     $('#irBuscar span').textContent = algo && n ? 'Ver ' + B.profes(n) : 'Buscar profe'; $('#irBuscar').href = B.direccion();
