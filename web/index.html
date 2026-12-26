@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="assets/buscador.css">
 <script>
 /* Con la sesión iniciada no hay portada: «Inicio» es siempre el de tu panel, en la web y en la app.
-   Sin sesión y abierta como app (instalada o nativa), el inicio de la app (assets/inicio-app.js) en vez de esta portada.
+   Sin sesión, esta portada; y la primera vez que se abre como app (instalada o nativa), antes, la bienvenida (assets/bienvenida.js).
    Va aquí arriba para que la portada no llegue a verse ni un momento. */
 (() => {
   // También si la sesión llega después (otra pestaña, o al volver «atrás» a esta página): comun.js la llama al pintar la cuenta
@@ -41,9 +41,12 @@
   if (irAlPanel()) return;
   addEventListener('pageshow', e => { if (e.persisted) irAlPanel(); });
   addEventListener('storage', e => { if (e.key === 'sesion') irAlPanel(); });
-  const app = (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const app = (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || /[?&]app\b/.test(location.search);
   if (!app) return;
-  document.documentElement.classList.add('app-instalada', 'portada-app');
+  const raiz = document.documentElement; raiz.classList.add('app-instalada');
+  let vista = '1'; try { vista = localStorage.getItem('app-bienvenida'); } catch (e) {}
+  if (vista || location.hash) return;
+  raiz.classList.add('con-bienvenida'); setTimeout(() => raiz.classList.remove('con-bienvenida'), 5000); // si no llegara a cargar, la portada
 })();
 </script>
 <style>
@@ -1458,11 +1461,10 @@ D.listo.then(() => {
       + (l.length ? `<ul>${l.slice(0, tope).map(fila).join('')}</ul>` + (l.length > tope ? `<a class="boton sec vivo-mas" href="${B.direccion()}">Ver ${l.length - tope} más</a>` : '')
         : `<p class="suave">Quita algún filtro o te avisamos en cuanto haya.</p><button class="boton sec vivo-mas" type="button" data-apuntarme data-asig="${B.f.asigs[0] || ''}" data-zona="${B.f.zona}" data-origen="portada · sin resultados">Avisadme cuando haya</button>`);
   }
-  // Quien vuelve, en el móvil: sus últimas búsquedas y los profes que miró, justo debajo del buscador (y en el inicio de la app)
+  // Quien vuelve, en el móvil: sus últimas búsquedas y los profes que miró, justo debajo del buscador
   function pintarSigue() {
-    const html = B.sigueHtml(), web = $('#sigue'), app = $('.ia-sigue');
+    const html = B.sigueHtml(), web = $('#sigue');
     web.hidden = !html || !estrecha.matches || !vivo.hidden; web.innerHTML = web.hidden ? '' : html;
-    if (app) { app.hidden = !html; app.innerHTML = html; }
   }
   window.pintarSigue = pintarSigue; addEventListener('pageshow', e => { if (e.persisted) pintarSigue(); });
   vivo.addEventListener('click', e => { if (e.target.closest('[data-quitar-todo]')) $('#campos .campo').focus({ preventScroll: true }); });

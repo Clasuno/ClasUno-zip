@@ -23,11 +23,8 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   if (enApp()) html.classList.add('app-instalada');
-  // El inicio de la app sin cuenta (con sesión, index.html ya ha ido a Mi panel desde su cabecera)
-  if (html.classList.contains('portada-app')) ['objetos', 'inicio-app'].forEach(n => { const s = document.createElement('script'); s.src = `assets/${n}.js`; s.async = false; document.body.append(s); });
-
-  // Abierta desde el icono con la sesión iniciada: directa a Mi panel
-  if (desdeIcono && pagina === 'index.html' && window.U && U.sesion()) { location.replace('panel.html?app=1' + location.hash); return; }
+  // Primera vez en la app y sin cuenta: la bienvenida (con sesión, index.html ya ha ido al panel desde su cabecera)
+  if (html.classList.contains('con-bienvenida')) { const s = document.createElement('script'); s.src = 'assets/bienvenida.js'; s.onerror = () => html.classList.remove('con-bienvenida'); document.body.append(s); }
 
   // ---------- Tirar hacia abajo para actualizar ----------
   // Dentro de la app no hay botón de recargar. Solo desde arriba del todo, con el dedo y sin nada abierto encima.

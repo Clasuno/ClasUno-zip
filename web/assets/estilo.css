@@ -2019,44 +2019,14 @@ html:has(dialog[open]){overflow:hidden}
 .lista-caja a>span:nth-child(2){flex:1;min-width:0;line-height:1.3}
 .lista-caja small{display:block;margin-top:2px;font-size:13.5px;font-weight:450;color:var(--tinta-2);letter-spacing:0}
 
-/* ---------- Inicio de la app (assets/inicio-app.js): sin cuenta, en vez de la portada de la web ---------- */
-.inicio-app{display:none}
-.portada-app main>*{display:none!important}
-.portada-app main>.inicio-app{display:block!important}
-.portada-app .indice,.portada-app .pie,.portada-app .tarjeta-instalar{display:none!important}
-.portada-app.ver-herramienta main>.inicio-app{display:none!important}
-.portada-app.ver-herramienta main>#gratis{display:block!important;padding-top:20px}
-.inicio-app{padding-top:14px;padding-bottom:28px;max-width:620px!important}
-.inicio-app h1{font-size:34px;line-height:1.05;letter-spacing:-.02em}
-.inicio-app h2{font-size:22px;line-height:1.15;letter-spacing:-.02em;margin:30px 0 12px}
-.ia-busca{position:relative;margin-top:18px}
-.ia-busca .ico-app{position:absolute;left:16px;top:50%;width:22px;height:22px;margin-top:-11px;color:var(--tinta-2);pointer-events:none}
-.ia-busca input{width:100%;height:54px;padding:0 16px 0 48px;border:1px solid var(--linea);border-radius:18px;background:var(--hoja);font-size:17px;box-shadow:var(--sombra);-webkit-appearance:none;appearance:none}
-.ia-busca input::placeholder{color:var(--tinta-2);opacity:1}
-.ia-busca input:focus{outline:2px solid var(--butano);outline-offset:0}
-.ia-asigs{display:flex;gap:6px;margin:20px -18px 0;padding:0 14px 4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 18px}
-.ia-asigs::-webkit-scrollbar{display:none}
-.ia-asigs a{flex:none;width:80px;display:grid;justify-items:center;gap:8px;text-align:center;text-decoration:none;font-size:12.5px;font-weight:550;line-height:1.2;color:var(--tinta);scroll-snap-align:start}
-.ia-asigs i{width:62px;height:62px;border-radius:21px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--hoja));transition:transform .2s var(--sal)}
-:root[data-theme="dark"] .ia-asigs i{color:color-mix(in srgb,var(--c) 55%,#fff);background:color-mix(in srgb,var(--c) 30%,var(--hoja))}
-.ia-asigs a:active i{transform:scale(.92)}
-.ia-asigs svg{width:28px;height:28px}
-.ia-dos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
-.ia-dos .hoja{display:flex;flex-direction:column;align-items:flex-start;min-height:158px;padding:16px;border-radius:var(--r-gran);text-decoration:none;color:var(--tinta);transition:transform .2s var(--sal)}
-.ia-dos .hoja:active{transform:scale(.97)}
-.ia-dos .obj{width:72px;height:70px;margin:-2px 0 auto -4px}
-.ia-dos b{margin-top:14px;font-size:17px;line-height:1.2;letter-spacing:-.02em}
-.ia-dos small{margin-top:4px;font-size:13.5px;line-height:1.35;color:var(--tinta-2)}
-.ia-cuenta{margin-top:12px;padding:20px;border-radius:var(--r-gran)}
-.ia-cuenta b{display:block;font-size:20px;letter-spacing:-.025em;line-height:1.2}
-.ia-cuenta p{margin-top:6px;font-size:15px;line-height:1.45;color:var(--tinta-2)}
-.ia-cuenta div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
-.ia-cuenta .boton{min-height:48px;padding-inline:10px}
-
 /* ---------- Bienvenida: la primera vez que se abre la app ---------- */
 .bienvenida{position:fixed;inset:0;z-index:2500;display:flex;flex-direction:column;background:var(--papel);padding:env(safe-area-inset-top) 0 calc(18px + env(safe-area-inset-bottom));transition:opacity .35s,transform .45s var(--sal)}
 .bienvenida.fuera{opacity:0;transform:scale(1.03);pointer-events:none}
-.bv-saltar{align-self:flex-end;min-height:44px;margin:8px 10px 0;padding:0 14px;border:0;background:transparent;font-size:16px;font-weight:550;color:var(--tinta-2)}
+.con-bienvenida body>*{visibility:hidden}
+.bv-cab{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 0 20px}
+.bv-logo{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:700;letter-spacing:-.04em}
+.bv-logo img{border-radius:7px}.bv-logo i{margin-left:-8px;font-style:normal;color:var(--tomate)}
+.bv-saltar{min-height:44px;padding:0 14px;border:0;background:transparent;font-size:16px;font-weight:550;color:var(--tinta-2)}
 .bv-pista{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}
 .bv-pista::-webkit-scrollbar{display:none}
 .bv-pista section{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;padding:0 28px;text-align:center}
@@ -2087,7 +2057,7 @@ html:has(dialog[open]){overflow:hidden}
 .bv-sigue{width:100%;max-width:420px;min-height:54px;margin:0 auto;font-size:17px}
 .bv-entrar{font-size:15.5px;color:var(--tinta-2)}
 .bv-entrar a{display:inline-block;padding:8px 4px;color:var(--butano);font-weight:600;text-decoration:none}
-@media (max-height:640px){.bv-pista h2{font-size:27px}.bv-pista p{font-size:15.5px}.bv-inf div{height:84px}.bv-profe+.bv-profe{display:none}}
+@media (max-height:640px){.bv-pista h2{font-size:27px}.bv-pista p{font-size:15.5px}.bv-inf{padding:14px 18px}.bv-inf div{height:58px;margin:10px 0}.bv-inf small{font-size:13px}.bv-profe+.bv-profe{display:none}}
 /* iPhone con iOS anterior al 15.4: no conoce <dialog> (ver datos.js) */
 .sin-dialog dialog:not([open]){display:none}
 .sin-dialog dialog[open]{display:block;position:fixed;inset:0;margin:auto;height:fit-content;max-height:92vh;overflow:auto;z-index:2000;box-shadow:0 0 0 100vmax color-mix(in srgb,var(--sombra-c) 62%,transparent),0 0 0 100vmax rgba(8,14,11,.6)}
