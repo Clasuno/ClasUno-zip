@@ -22,6 +22,7 @@ Plataforma de clases particulares (profes y familias, Madrid). Web estática en 
 - `soon/` — página «próximamente».
 - `supabase/` — SQL de la base de datos (`0-base-clasuno.sql`, `1-conectar-web.sql`…). Cualquier cambio que se haga en Supabase se anota aquí también.
 - `supabase/functions/` — funciones de Supabase (Deno). `corregir-deberes` llama a Claude para el corrector de deberes; la clave `ANTHROPIC_API_KEY` va solo en los *Secrets* de Supabase, nunca en el código.
+- `supabase/functions/push` manda los avisos al móvil (Apple, Google y navegadores); claves solo en los *Secrets*. El interruptor y el registro están en `web/assets/avisos.js`. En los avisos nunca van el texto de los mensajes ni nombres de menores.
 - `marca/` — iconos del logo.
 
 ## Ver en local

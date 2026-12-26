@@ -1023,6 +1023,14 @@ button.fila-ev-abrir:hover,a.fila-ev-abrir:hover{background:color-mix(in srgb,va
   .botonera{display:grid!important;grid-template-columns:1fr 1fr}
   .botonera .boton{justify-content:center;text-align:center;white-space:nowrap;padding-inline:6px}
   .botonera .boton:last-child:nth-child(odd){grid-column:1/-1}
+  .ini-corr{grid-column:1/-1;display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;text-align:left;color:var(--tinta);cursor:pointer}
+  .ini-corr>span:nth-child(2){flex:1;min-width:0;display:grid;gap:2px}
+  .ini-corr b{font-size:17px;letter-spacing:-.01em}.ini-corr small{font-size:14px;color:var(--tinta-2)}
+  .ini-corr-i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--butano);color:var(--butano-t)}
+  .ini-corr-i svg{width:24px;height:24px}
+  .ini-corr::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border-right:1.8px solid var(--tinta-2);border-top:1.8px solid var(--tinta-2);transform:rotate(45deg)}
+  .ini-corr:active{transform:scale(.985)}
+  .hoy-corr{display:none!important}
   .accesos{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-radius:var(--r);background:var(--caja);overflow:hidden}
   .acceso{padding:12px 2px 11px;align-items:center;justify-content:flex-start;text-align:center;gap:3px;border:0;border-radius:0;background:transparent!important}
   .acceso+.acceso::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:1px;background:var(--linea)}
@@ -1169,6 +1177,11 @@ button.fila-ev-abrir:hover,a.fila-ev-abrir:hover{background:color-mix(in srgb,va
 .prop-f:not(.antes) .fecha{background:var(--bloque);color:#fff;--tomate:rgba(255,255,255,.9);--tinta-2:rgba(255,255,255,.9)}
 .prop-f.antes>b{font-size:18px;font-weight:600;color:var(--tinta-2);text-decoration:line-through}
 .prop-f.antes .fecha b{color:var(--tinta-2);text-decoration:line-through;text-decoration-thickness:2px}
+@media (max-width:374px){ /* móviles estrechos: la hora, debajo de cada día */
+  .prop-cambio{justify-content:flex-start;gap:18px}
+  .prop-f{flex-direction:column;gap:4px}
+  .seg-tema button{font-size:13px}
+}
 /* Mis profes: la cara grande y la próxima clase en su fila */
 .mi-profe{display:flex;flex-direction:column;padding:20px}
 .mp-cab{display:flex;gap:14px;align-items:center}
@@ -2412,7 +2425,7 @@ D.listo.then(async () => {
       : `<div class="hoy-c">${icoHoy('<path d="M3 15c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2M3 19c1.5 0 1.5-1.2 3-1.2s1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2"/><circle cx="12" cy="8" r="3"/>')}<span><b>No tienes clases hoy</b></span></div>`;
     const quien = !esAlumno && s.hijos && s.hijos.length ? `los deberes de ${U.esc(hijo.nombre)}` : 'tus deberes';
     return `<h2 class="hoy-tit">Hoy</h2><div class="hoy-lista">${clases}${tarjetasPlanHoy()}${tarjetaFaltaCurso()}
-      <button type="button" class="hoy-c blanca" data-ir="corrector">${icoHoy('<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/>')}<span><b>Corrige ${quien}</b><small>Con una foto</small></span></button>
+      <button type="button" class="hoy-c blanca hoy-corr" data-ir="corrector">${icoHoy('<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/>')}<span><b>Corrige ${quien}</b><small>Con una foto</small></span></button>
       ${tarjetaJuegos()}${porValorar()[0] ? tarjetaValora(porValorar()[0]) : ''}${tarjetasHueco()}</div>`;
   }
   // Juegos de Uno (juegos.html): solo si hay un hijo en Primaria; abre ya con su curso
@@ -2883,7 +2896,10 @@ D.listo.then(async () => {
       <button type="button" class="hoja duo-c" data-ir="plan" aria-label="Examen de ${U.esc(asigNom(exP.asignatura))}: ${faltan === 0 ? 'es hoy' : faltan === 1 ? 'mañana' : 'en ' + faltan + ' días'}"><span>Examen de ${U.esc(asigNom(exP.asignatura))}</span>
         <b class="duo-dias">${faltan === 0 ? 'Hoy' : faltan}${faltan ? `<small>${faltan === 1 ? 'día' : 'días'}</small>` : ''}</b>${faltan && faltan <= 14 ? `<span class="duo-puntos" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i${i < 14 - faltan ? '' : ' class="q"'}></i>`).join('')}</span>` : ''}</button></div>` : '';
     // En el móvil, como en una app: arriba la próxima clase y los cuatro accesos; en el ordenador, como estaba
-    const arriba = `<div class="inicio-f">${hero}<div class="accesos">${accesos}</div>${duo}</div>`, movil = matchMedia('(max-width:760px)').matches;
+    const movil = matchMedia('(max-width:760px)').matches;
+    // El corrector es lo que se usa cualquier tarde: en el móvil, a un toque desde arriba (en el ordenador sigue en «Hoy»)
+    const corregir = movil ? `<button type="button" class="hoja ini-corr" data-ir="corrector"><span class="ini-corr-i">${U.icono('camara')}</span><span><b>Corregir deberes</b><small>Con una foto ves dónde ${esAlumno ? 'fallas' : 'falla'}</small></span></button>` : '';
+    const arriba = `<div class="inicio-f">${hero}${corregir}<div class="accesos">${accesos}</div>${duo}</div>`;
     // Lo que espera tu respuesta (el profe propone otra hora) va lo primero; en el móvil, por encima de la próxima clase
     return `${cabApp()}<h1>Hola, ${U.esc(s.nombre)}.</h1>${bloquePropuestas()}${movil ? arriba : ''}${movil && prox ? '' : antes}${bloqueHoy()}${bloqueExamenes()}${movil && prox ? antes : ''}
       <div class="hoja aviso-ia" ${REAL ? 'hidden' : ''}><div><b><span class="punto-ia"></span>${U.esc(hijo.nombre)} repite el mismo fallo en dos clases seguidas</b><p>Los signos al despejar, en Matemáticas.</p></div>
@@ -3367,7 +3383,7 @@ D.listo.then(async () => {
       ${sec('avisos', 'Avisos', `<div class="avisos-aj"><span id="ajPushHueco"></span>${window.ClasNativo && ClasNativo.conRecordatorios ? `<label class="interruptor-aj"><input type="checkbox" id="ajRecordar" ${ClasNativo.quiereRecordar() ? 'checked' : ''}><span>Recordatorio en este móvil antes de cada clase${esProfe ? '' : ' y cuando toque estudiar'}</span></label>` : ''}${AVISOS[rol].map(([k, t]) => `<label class="interruptor-aj"><input type="checkbox" data-aviso="${k}" ${av[k] ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`,
         'A tu correo. Los de tus clases y tu cuenta llegan siempre; las ofertas, solo si las marcas.')}
 
-      ${sec('aspecto', 'Apariencia', `<div class="seg-tema" role="radiogroup" aria-label="Tema">${[['auto', 'Claro (predeterminado)'], ['dark', 'Negro']].map(([k, t]) => `<button type="button" data-tema="${k}" aria-pressed="${tema === k}"><span class="muestra ${k}" aria-hidden="true"></span>${t}</button>`).join('')}</div>`,
+      ${sec('aspecto', 'Apariencia', `<div class="seg-tema" role="radiogroup" aria-label="Tema">${[['auto', 'Claro'], ['dark', 'Negro']].map(([k, t]) => `<button type="button" data-tema="${k}" aria-pressed="${tema === k}"><span class="muestra ${k}" aria-hidden="true"></span>${t}</button>`).join('')}</div>`,
         'Elige cómo se ve ClasUno en este dispositivo.')}
 
       ${sec('datos', 'Privacidad y datos', `<div class="acciones-aj">
@@ -4190,7 +4206,8 @@ D.listo.then(async () => {
       if (fk && recuperando) { fk.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => fk.clave.focus(), 400); U.tostada('Escribe tu contraseña nueva'); }
       // Avisos: se guardan solos
       let tAvisos = null;
-      document.querySelector('.avisos-aj').onchange = () => {
+      document.querySelector('.avisos-aj').onchange = ev => {
+        if (!ev.target.dataset.aviso) return; // los de este dispositivo se guardan aparte
         clearTimeout(tAvisos);
         // Se leen ahora: al guardar puede que ya se haya cambiado de sección
         const avisos = Object.fromEntries([...document.querySelectorAll('[data-aviso]')].map(i => [i.dataset.aviso, i.checked]));
