@@ -1309,8 +1309,7 @@ button.mp-sig{cursor:pointer}
 @media (min-width:981px){.mensajes{overscroll-behavior:auto}}
 @media (min-width:1101px){.previa-pf{max-height:var(--alto-col);overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--raya-col);padding:4px 8px 16px;margin:-4px -8px 0}}
 @container vista (min-width:760.1px){
-  .ini-cols>*{position:sticky;top:88px;align-self:start}
-  .ini-lado,.ges-lista{max-height:var(--alto-col);overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--raya-col);padding:4px 8px 16px;margin:-4px -8px 0}
+  .ges-lista{max-height:var(--alto-col);overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--raya-col);padding:4px 8px 16px;margin:-4px -8px 0}
   .ges-lista::-webkit-scrollbar{display:block}
 }
 @media (min-height:620px){@container vista (min-width:860.1px){.cal-p>.cal-mes{position:sticky;top:88px}}}
@@ -1872,7 +1871,7 @@ D.listo.then(async () => {
   }
   // Vuelve a pintar el inicio sin la animación de entrada (al cambiar de día, cada minuto…)
   // Al repintar lo mismo, cada columna se queda por donde iba
-  const COLUMNAS = ['.ini-lado', '.pl-detalle', '.ges-lista', '.previa-pf', '.cx-hoja-col'];
+  const COLUMNAS = ['.pl-detalle', '.ges-lista', '.previa-pf', '.cx-hoja-col'];
   function conColumnas(pinta) {
     const y = COLUMNAS.map(s => { const c = document.querySelector('#vista ' + s); return c ? c.scrollTop : 0; });
     pinta();
@@ -1881,7 +1880,7 @@ D.listo.then(async () => {
   function repintarInicio() {
     if (rol !== 'profe' || actual !== 'inicio') return;
     const v = document.querySelector('#vista .vista'); if (!v) return;
-    conColumnas(() => { v.innerHTML = vistaInicioProfe(); });
+    v.innerHTML = vistaInicioProfe();
   }
   // La hora de «ahora» y la frase del día se actualizan solas
   setInterval(() => {
