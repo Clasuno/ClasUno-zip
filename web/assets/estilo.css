@@ -2117,46 +2117,33 @@ html:has(dialog[open]){overflow:hidden}
 .ficha>p{padding:0 24px 24px;margin-top:-6px;font-size:15.5px;line-height:1.5}
 @media (max-width:560px){.ficha>summary{min-height:132px;padding:18px}.ficha>summary::after{top:14px;right:14px}.ficha>summary b{font-size:17px}.ficha>p{padding:0 18px 18px}}
 
-/* ---------- v21 · Cabeceras enteras al abrir (26-dic-2026) ----------
-   La primera pantalla de cada página se ve completa: título, botones y dibujo se miden también por el alto (svh).
-   --alto-cab: lo que se ve debajo de la franja y la cabecera y, en móvil y tablet, encima de la barra de abajo.
-   En el móvil el dibujo es la pantalla siguiente. La portada tiene lo suyo en index.html. */
-:root{--alto-cab:calc(100svh - 107px);--t-cabecera:clamp(36px,min(4.75vw,7.8svh),72px)}
-@media (max-width:1080px){:root{--alto-cab:calc(100svh - 166px - env(safe-area-inset-bottom))}}
-main .cab-pagina:not(.cab-wrap){padding-block:clamp(24px,min(4.5vw,5svh),64px)}
-main .cab-pagina .entra,main .k-cab .entra{margin-top:clamp(10px,2.2svh,22px)}
-main .cab-pagina .ctas,main .k-cab .k-botones{margin-top:clamp(16px,3.2svh,32px)}
-@media (min-width:901px){
-  main :is(.cab-pagina:has(>.cab-grupos),.cab-profes,.cab-wrap,.lz-hero){min-height:min(var(--alto-cab),820px);display:grid;grid-template-columns:minmax(0,1fr);align-content:center}
-  main :is(.cab-pagina,.cab-wrap)>.envoltura{width:100%}
-  main .cab-pago{padding-block:clamp(20px,3.6svh,64px)}
-  main .cab-lado .iphone{--w:clamp(200px,calc((var(--alto-cab) - 2*clamp(24px,5svh,64px))*.485),320px)}
-  main .cab-lado .cobros{position:absolute;right:calc(50% + clamp(76px,12svh,130px));bottom:26px;margin:0;width:340px}
-  @media (max-width:1140px){main .cab-lado .cobros{display:none}}
-  main .cab-grupos h1{font-size:clamp(34px,min(4.3vw,7.4svh),64px)}
-  main .cab-grupos .buscador{margin-top:clamp(14px,2.6svh,28px)}
-  main .escalera-cab{height:clamp(300px,54svh,460px)}
-  main .recibo{padding-top:clamp(18px,3svh,32px);padding-bottom:30px}main .recibo .total{margin:clamp(12px,2.4svh,26px) 0 clamp(12px,2svh,22px)}main .recibo .l{padding:clamp(8px,1.5svh,13px) 0}
-  main .lz-hero .lz-sub{margin-top:clamp(10px,2.2svh,26px)}main .lz-hero .lz-cuenta{margin-top:clamp(18px,4svh,46px)}main .lz-hero .lz-ctas{margin-top:clamp(18px,3.6svh,38px)}main .lz-hero .lz-cifras{margin-top:clamp(18px,3.6svh,44px)}
-  main .lz-hero h1{max-width:none}
-  main .lz-hero{--alto-cab:calc(100svh - 67px)}
-  @media (max-height:859px){main .bajar{display:none}}
+/* ---------- v22 · Más vestida (26-dic-2026) ----------
+   Mismo orden y mismos textos; cambia el acabado para que no se vea vacía. Piezas:
+   · Titulares en dos tonos: lo que importa, en <span class="clave"> (verde de marca).
+   · .etiqueta-sec: punto y nombre del apartado encima del título, solo en las páginas de presentación.
+   · En el ordenador, la línea de debajo del título pasa a su derecha y llena el hueco.
+   · Recuadros con línea fina, fondo blanco y una sombra muy suave (--raya, --sombra-r).
+   · El verde de marca lleva el plano del barrio muy suave. Dibujos propios en assets/dibujos (.dibujo). */
+:root{--raya:1px solid var(--linea);--sombra-r:none}
+:root:not([data-theme="dark"]){--sombra-r:0 1px 2px rgba(16,26,21,.04),0 14px 30px -22px rgba(16,26,21,.28)}
+main h2 .clave,main h3 .clave{color:var(--butano);display:inline-block}
+.bloque-verde h2 .clave{color:#A9E8CB}
+main p.etiqueta-sec{display:flex;align-items:center;gap:9px;margin:0 0 14px;font:650 13px/1.2 var(--f);letter-spacing:.07em;text-transform:uppercase;color:var(--tinta-2)}
+.etiqueta-sec::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--tomate)}
+.bloque-verde .etiqueta-sec::before{background:#FF7A5E}
+main .bloque-verde:is(section,.cab-pagina){background:linear-gradient(color-mix(in srgb,var(--bloque) 88%,transparent),color-mix(in srgb,var(--bloque) 88%,transparent)),var(--bloque) url(barrio-oscuro.svg) 50% 38%/max(100%,1100px)}
+/* Recuadros */
+:root:not(.gris) main .hoja:not(.final,.cierre-caja,.caja-clara){background:var(--hoja);border:var(--raya);box-shadow:var(--sombra-r)}
+:root:not(.gris):not([data-theme="dark"]) main .hoja:not(.final,.cierre-caja,.caja-clara){--papel-2:#F1F4F2}
+main .hoja:is(.final,.cierre-caja){border:var(--raya)}
+/* La línea, a la derecha del título */
+@media (min-width:1000px){
+  main .sec-cab:has(>h2),main .sec-cab.dos:has(h2),main :is(.cab-sec,.cab-sec-g):has(>h2+p):not(.dudas-rej>*,.lz-preg>*){max-width:none;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);column-gap:clamp(40px,6vw,96px);row-gap:0;align-items:end}
+  main .sec-cab.dos:has(h2)>div{display:contents}
+  main :is(.sec-cab,.cab-sec,.cab-sec-g)>.etiqueta-sec,main .sec-cab.dos .etiqueta-sec{grid-column:1/-1}
+  main .sec-cab:has(h2) h2,main :is(.cab-sec,.cab-sec-g):has(>h2+p):not(.dudas-rej>*,.lz-preg>*)>h2{grid-column:1;max-width:24ch;margin:0}
+  main .sec-cab:has(h2) h2+p,main :is(.cab-sec,.cab-sec-g):has(>h2+p):not(.dudas-rej>*,.lz-preg>*)>h2+p{grid-column:2;margin:0 0 .35em;max-width:46ch}
+  main .sec-cab.dos:has(h2) .sec-acc{grid-column:2;margin-top:12px}
 }
-@media (min-width:1141px){
-  main .k-cab{min-height:min(var(--alto-cab),860px);display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding-block:clamp(16px,4svh,96px)}
-  main .k-cab>.envoltura{width:100%}
-  main .k-cab .k-cursos{margin-top:clamp(12px,2.6svh,28px)}main .k-cab .k-logo{margin-bottom:clamp(8px,2svh,22px)}
-  @media (max-height:759px){main .k-escena{zoom:.88}}
-}
-@media (max-width:900px){
-  main :is(.cab-pagina:has(>.cab-grupos),.cab-profes){padding-block:0}
-  main .cab-pago{padding-top:0;row-gap:0}
-  main .k-cab{padding-top:0}
-  main .lz-hero{--alto-cab:calc(100svh - 126px - env(safe-area-inset-bottom));min-height:min(var(--alto-cab),760px);display:grid;grid-template-columns:minmax(0,1fr);align-content:center}
-  main :is(.cab-grupos,.cab-profes>.envoltura,.k-cab>.envoltura){row-gap:0}
-  main :is(.cab-grupos,.cab-pago,.cab-profes>.envoltura,.k-cab>.envoltura)>:first-child{padding-block:28px}
-  @media (max-width:760px){main :is(.cab-grupos,.cab-profes>.envoltura,.k-cab>.envoltura)>:first-child{min-height:var(--alto-cab);display:flex;flex-direction:column;justify-content:center;padding-block:14px}
-    main .cab-grupos .buscador{margin-top:14px}main .cab-grupos .cab-crear{margin-top:10px}main .cab-grupos .entra{font-size:16.5px;line-height:1.4}main .cab-grupos h1{font-size:clamp(30px,min(9.2vw,5.2svh),40px)}}
-  main .cab-grupos>.escalera-cab{margin-bottom:28px}main .cab-lado{margin:18px 0 28px}
-  main .cab-lado .iphone{--w:min(68vw,320px,calc((var(--alto-cab) - 24px)*.485))}
-}
+/* Dibujos: siempre con su fondo, valen en claro y en negro */
+.dibujo{display:block;width:100%;height:auto;aspect-ratio:640/420;object-fit:cover;border-radius:var(--r-gran);background:var(--butano-claro)}

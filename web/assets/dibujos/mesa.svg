@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+<path fill="#D6E9E0" d="M0 0h640v420H0z"/>
+<!-- ventana con el barrio -->
+<rect x="56" y="40" width="236" height="206" rx="12" fill="#fff"/>
+<clipPath id="v"><rect x="68" y="52" width="212" height="182" rx="5"/></clipPath>
+<g clip-path="url(#v)"><path fill="#BCE0D3" d="M68 52h212v182H68z"/><circle cx="226" cy="98" r="22" fill="#F5CE52"/>
+<path fill="#8FC7B0" d="M68 160h38v-26h34v44h30v-60h40v52h28v-30h42v94H68z"/>
+<path fill="#4F9C80" d="M68 190h30v-18h46v24h34v-34h36v28h24v-14h42v58H68z"/>
+<path fill="#E6F4EE" d="M80 144h8v10h-8zM116 146h8v10h-8zM182 130h8v10h-8zM196 130h8v10h-8zM182 150h8v10h-8zM250 152h8v10h-8zM264 152h8v10h-8z"/>
+<path fill="#F9E9AE" d="M106 184h9v10h-9zM124 184h9v10h-9zM188 174h9v10h-9zM246 188h9v10h-9z"/></g>
+<path fill="#fff" d="M169 52h10v182h-10zM68 138h212v9H68z"/><rect x="44" y="240" width="260" height="13" rx="4" fill="#fff"/>
+<!-- balda -->
+<rect x="396" y="122" width="196" height="11" rx="3" fill="#0E4A36"/>
+<rect x="410" y="60" width="20" height="62" rx="3" fill="#C9543C"/><rect x="432" y="48" width="24" height="74" rx="3" fill="#0B6B4C"/><rect x="458" y="66" width="17" height="56" rx="3" fill="#F2C84B"/><rect x="480" y="54" width="22" height="70" rx="3" fill="#2F5AA8" transform="rotate(9 491 122)"/>
+<path fill="#fff" opacity=".55" d="M436 62h16v4h-16zM414 74h12v4h-12z"/>
+<path fill="#4F9C80" d="M556 92c-22-4-28-24-22-38 14 4 24 16 22 38zM558 92c18-6 24-22 18-34-14 4-22 16-18 34zM556 94c-4-22 0-40 4-48 8 12 8 32-1 48z"/><path fill="#fff" d="M538 90h38l-5 32h-28z"/>
+<!-- mesa -->
+<path fill="#0B6B4C" d="M0 326h640v94H0z"/><path fill="#0E7C59" d="M0 326h640v12H0z"/>
+<!-- luz y flexo -->
+<path fill="#FBE9A6" opacity=".6" d="M404 190l-150 136h232z"/>
+<path fill="none" stroke="#101A15" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M536 320l-34-92-86-54"/>
+<circle cx="502" cy="228" r="9" fill="#F2C84B"/><path fill="#101A15" d="M436 158l-22-14-34 34 50 32z"/><rect x="494" y="314" width="86" height="14" rx="7" fill="#101A15"/>
+<!-- libros -->
+<rect x="60" y="300" width="128" height="26" rx="4" fill="#2F5AA8"/><rect x="72" y="276" width="108" height="24" rx="4" fill="#F2C84B"/><rect x="64" y="254" width="112" height="22" rx="4" fill="#C9543C"/>
+<path fill="#fff" d="M66 306h12v14H66zM168 281h8v14h-8zM70 259h10v12H70z"/>
+<path fill="#D93A2B" d="M118 254c-18 0-26-12-24-24 2-11 14-14 24-9 10-5 22-2 24 9 2 12-6 24-24 24z"/><path fill="none" stroke="#5A3A22" stroke-width="4" stroke-linecap="round" d="M118 222c0-6 2-10 6-13"/><path fill="#4F9C80" d="M122 212c6-9 15-9 20-7-3 8-11 11-20 7z"/>
+<!-- cuaderno abierto -->
+<path fill="#fff" d="M340 330c-34-16-84-16-124-4l-22 56c50-12 104-10 146 8z"/><path fill="#F1F4F2" d="M340 330c34-16 84-16 124-4l22 56c-50-12-104-10-146 8z"/>
+<path fill="none" stroke="#C9D1CC" stroke-width="2" d="M340 330v60"/>
+<g fill="none" stroke="#2F5AA8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M232 344c22-4 44-4 64-1M226 358c30-5 58-4 86 2M222 372c18-3 36-4 52-3"/><path stroke="#0B6B4C" d="M372 356l10 10 20-24"/><path stroke="#C9D1CC" d="M420 346c14 0 26 1 38 4M416 360c16 0 32 2 48 5"/></g>
+<!-- taza con lápices -->
+<path stroke="#F2C84B" stroke-width="9" d="M548 280l-10-58"/><path stroke="#C9543C" stroke-width="9" d="M566 280l2-66"/><path stroke="#2F5AA8" stroke-width="9" d="M584 280l14-52"/><path fill="#fff" d="M534 272h64l-5 58h-54z"/><path fill="#D6E9E0" d="M536 290h60l-1 9h-58z"/>
+</svg>

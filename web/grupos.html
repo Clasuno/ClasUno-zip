@@ -209,6 +209,9 @@ main{overflow-x:clip}
   .tablon .escalon b{font-size:12px}
   .tablon .baja{margin-top:10px;padding:0;border:0;background:none;font-size:13.5px}
 }
+/* v22: crear un grupo, los pasos a un lado y los apuntes al otro */
+@media (min-width:1000px){.crea-rej{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:clamp(40px,6vw,96px);align-items:start}.crea-rej>*{grid-column:1}.crea-rej>.dibujo{grid-column:2;grid-row:1/span 6;align-self:center}.crea-rej .pasos-crear{grid-template-columns:minmax(0,1fr)}.crea-rej .pasos-crear li:not(:last-child)::after{display:block}}
+@media (max-width:999px){.crea-rej>.dibujo{margin-top:28px}}
 </style>
 </head>
 <body>
@@ -251,7 +254,7 @@ main{overflow-x:clip}
     <!-- Invitar a otra familia: así se ve el mensaje en WhatsApp, con la tarjeta del enlace -->
     <div class="hoja invita aparece" id="invita">
       <div>
-        <h2 style="font-size:var(--t-seccion)">Más alumnos, menos paga cada uno.</h2>
+        <h2 style="font-size:var(--t-seccion)">Más alumnos, <span class="clave">menos paga cada uno.</span></h2>
         <p class="suave" style="margin-top:12px;font-size:17px" id="invitaDesc"></p>
         <div class="invitar" style="margin-top:20px;flex-wrap:wrap">
           <button class="boton" type="button" id="invitaWa"></button>
@@ -276,7 +279,7 @@ main{overflow-x:clip}
   <section class="seccion" id="academia">
     <div class="envoltura">
       <div class="cab-sec-g">
-        <h2>Como una academia, pero de 4 como mucho.</h2>
+        <p class="etiqueta-sec">Cómo son</p><h2>Como una academia, <span class="clave">pero de 4 como mucho.</span></h2>
         <p class="suave">Más atención para cada uno, sin matrícula y sin cambiar de barrio.</p>
       </div>
       <div class="hoja comparativa aparece" role="table" aria-label="Academia de barrio frente a grupo de estudio de ClasUno">
@@ -297,8 +300,8 @@ main{overflow-x:clip}
   </section>
 
   <section class="seccion" id="como-crear">
-    <div class="envoltura">
-        <h2>Crea tu grupo y pagad todos menos.</h2>
+    <div class="envoltura crea-rej">
+        <p class="etiqueta-sec">Tu grupo</p><h2>Crea tu grupo <span class="clave">y pagad todos menos.</span></h2>
         <p class="suave aparece" style="margin-top:16px;font-size:18px">Se tarda un minuto y no pagas nada hasta la primera clase.</p>
         <ol class="pasos-crear" data-escalonado="140">
           <li><b>Creas el grupo</b><span>Sin fijar día: marcáis cuándo os viene bien.</span></li>
@@ -306,6 +309,7 @@ main{overflow-x:clip}
           <li><b>Siendo dos, os proponemos profe</b><span>Y la hora, para que solo tengáis que decir que sí.</span></li>
         </ol>
         <p><button class="boton" type="button" data-crear aria-haspopup="dialog">Crear mi grupo</button></p>
+        <img class="dibujo" src="assets/dibujos/apuntes.svg" width="640" height="420" alt="" loading="lazy">
     </div>
   </section>
 </main>

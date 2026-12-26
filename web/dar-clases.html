@@ -229,6 +229,10 @@
 }
 
 /* ---------- Final ---------- */
+/* v22: recuadros con línea y un dibujo donde quedaba hueco */
+.paso,.dibujos li{border:var(--raya);background:var(--hoja);box-shadow:var(--sombra-r)}
+.pide-lado .dibujo{margin-top:22px;max-width:380px}
+@media (max-width:900px){.pide-lado .dibujo{display:none}}
 </style>
 </head>
 <body>
@@ -271,7 +275,7 @@
   <section class="seccion" id="condiciones">
     <div class="envoltura">
       <div class="cab-sec">
-        <h2>Lo que cuesta,<br>sin letra pequeña.</h2>
+        <p class="etiqueta-sec">Comisión</p><h2>Lo que cuesta, <span class="clave">sin letra pequeña.</span></h2>
         <p>Estar aquí es gratis. Solo hay comisión cuando das una clase, y baja con cada familia que sigue contigo.</p>
       </div>
       <div class="hoja fundador-banda aparece" id="bandaFundador" hidden>
@@ -302,7 +306,7 @@
   <section class="seccion" id="calculadora">
     <div class="envoltura">
       <div class="cab-sec">
-        <h2>Echa cuentas.</h2>
+        <p class="etiqueta-sec">Calculadora</p><h2>Echa <span class="clave">cuentas.</span></h2>
         <p>Mueve los mandos y mira cuánto te llega al mes, ya sin la comisión.</p>
       </div>
       <div class="calc">
@@ -329,7 +333,7 @@
   <section class="seccion" style="padding-top:0">
     <div class="envoltura">
       <div class="cab-sec">
-        <h2>Cuatro pasos y sales en el plano.</h2>
+        <p class="etiqueta-sec">Cómo empezar</p><h2>Cuatro pasos <span class="clave">y sales en el plano.</span></h2>
         <p>Empieza hoy y deja para luego lo que no tengas a mano.</p>
       </div>
       <div class="pasos" data-escalonado="120">
@@ -339,7 +343,7 @@
         <div class="paso"><span class="paso-num" aria-hidden="true">4</span><h3>Publicado</h3><p class="suave">Las familias de tu zona ya te ven y pueden escribirte. Lo pausas cuando quieras.</p></div>
       </div>
       <div class="pide">
-        <h3>Qué necesitas</h3>
+        <div class="pide-lado"><h3>Qué necesitas</h3><img class="dibujo" src="assets/dibujos/mesa.svg" width="640" height="420" alt="" loading="lazy"></div>
         <div class="hoja requisitos" data-escalonado="90">
           <div class="req"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Foto en la que se te vea la cara</b><p class="suave">De frente y con buena luz.</p></div>
           <div class="req"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Estudios de lo que enseñas</b><p class="suave">Acabados o en curso. Para <a href="kids.html">Kids</a>, la ESO.</p></div>
@@ -353,7 +357,7 @@
   <section class="seccion" id="alumnos" style="padding-top:0">
     <div class="envoltura">
       <div class="cab-sec">
-        <h2>Tú das la clase.<br>Lo demás, desde ClasUno.</h2>
+        <p class="etiqueta-sec">Tu día a día</p><h2>Tú das la clase. <span class="clave">Lo demás, desde ClasUno.</span></h2>
         <p>Agenda, mensajes, informes y cobros en el mismo sitio.</p>
       </div>
       <ul class="dibujos" data-escalonado="110">

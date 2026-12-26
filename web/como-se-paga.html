@@ -126,12 +126,6 @@
   .linea-tiempo.visto::before{transform:none}
   .tabla th:nth-child(2),.tabla td:nth-child(2){display:none}.tabla th,.tabla td{padding:14px}.tabla td{line-height:1.35}.tabla td:last-child{padding-left:42px}.tabla td:last-child::before{left:14px;top:16px}}
 @media (prefers-reduced-motion:reduce){.tabla td:last-child::before{transform:none}.linea-tiempo::before{transform:none!important}}
-/* v21: en el móvil, el título y el recibo caben juntos en la primera pantalla */
-@media (max-width:760px){main .cab-wrap{padding-block:0}main .cab-pago{min-height:var(--alto-cab);align-content:center;padding-block:14px;row-gap:14px}main .cab-pago>:first-child{padding-block:0}
-  .cab-pago h1{max-width:none;font-size:clamp(27px,min(8vw,5svh),36px)}main .cab-pago .entra{margin-top:8px;font-size:15.5px;line-height:1.4}
-  .recibo{padding:14px 18px 24px}.total{margin:10px 0 8px;gap:3px}.total b{font-size:clamp(40px,7.4svh,56px)}.total span{font-size:14.5px}.recibo label.campo{padding-bottom:8px}.recibo .l{padding:clamp(5px,1.1svh,12px) 0;font-size:15px}}
-
-@media (max-width:760px) and (max-height:760px){main .cab-pago .entra{display:none}main .cab-pago{padding-block:12px;row-gap:12px}.total{display:flex;align-items:center;gap:14px}.total span{line-height:1.25}}
 </style>
 </head>
 <body>
@@ -160,7 +154,7 @@
     <div class="cinco aparece">
       <div class="cinco-num"><b aria-hidden="true">5<i>%</i></b><span>de comisión,<br>desde la clase 21</span></div>
       <div class="cinco-txt">
-        <h2>Cuanto más seguís, más le llega.</h2>
+        <h2>Cuanto más seguís, <span class="clave">más le llega.</span></h2>
         <p class="suave cinco-nota">Nuestra comisión sale del precio del profe, no se suma. Y baja según dais clases juntos.</p>
         <label class="mando-tit" for="n">Clases con el mismo profe <b id="nTxt">1ª clase</b></label>
         <div class="escalera" id="escalera" aria-hidden="true">
@@ -175,7 +169,7 @@
     </div>
     <div class="principios">
       <div class="hoja principio aparece">
-        <div><h2>En grupo, hasta la mitad por familia.</h2><p class="suave">De 2 a 4 alumnos del mismo curso comparten profe y precio. Con uno de 20 € la hora, siendo cuatro sale a 10 € cada uno.</p></div>
+        <div><h2>En grupo, <span class="clave">hasta la mitad por familia.</span></h2><p class="suave">De 2 a 4 alumnos del mismo curso comparten profe y precio. Con uno de 20 € la hora, siendo cuatro sale a 10 € cada uno.</p></div>
         <ul class="gr-barras" id="grBarras"><li style="--n:1;--i:0"><b>20 €</b><i></i><span>Solo</span></li><li style="--n:.7;--i:1"><b>14 €</b><i></i><span>2 alumnos</span></li><li style="--n:.58;--i:2"><b>11,60 €</b><i></i><span>3 alumnos</span></li><li style="--n:.5;--i:3"><b>10 €</b><i></i><span>4 alumnos</span></li></ul>
       </div>
       <div class="principio primera bloque-verde aparece" style="--retraso:.09s">
@@ -188,7 +182,7 @@
   <section class="seccion" style="background:var(--papel-2);border-block:1px solid var(--linea)">
     <div class="envoltura">
       <div class="cab-sec">
-        <h2>Mejor para las dos partes.</h2>
+        <p class="etiqueta-sec">Comparativa</p><h2>Mejor <span class="clave">para las dos partes.</span></h2>
         <p>Qué cambia para la familia y para el profe frente a lo habitual en otras webs.</p>
       </div>
       <div class="tabla-caja aparece">
@@ -210,7 +204,7 @@
   <section class="seccion">
     <div class="envoltura">
       <div class="cab-sec">
-        <h2>Si hay que cancelar.</h2>
+        <p class="etiqueta-sec">Cancelaciones</p><h2>Si hay <span class="clave">que cancelar.</span></h2>
         <p>Se cancela desde tu panel. Lo que pagas depende de cuánto falte para la clase.</p>
       </div>
       <div class="linea-tiempo aparece" data-escalonado="160">
@@ -224,7 +218,7 @@
   <section class="seccion" style="padding-top:0">
     <div class="envoltura">
       <div class="cab-sec">
-        <h2>Dudas sobre el dinero.</h2>
+        <p class="etiqueta-sec">Dudas</p><h2>Dudas <span class="clave">sobre el dinero.</span></h2>
         <p>Qué se paga, cuándo cobra el profe y qué pasa si hay que cancelar.</p>
       </div>
       <div class="acordeon" id="faq"></div>
