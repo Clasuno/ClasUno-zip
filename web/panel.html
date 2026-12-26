@@ -1198,16 +1198,7 @@ button.mp-sig{cursor:pointer}
 .fila-clase.fila-ev>.fila-ev-abrir:last-child,.fila-clase.fila-ev>.fila-ev-abrir{grid-column:2}
 .fila-clase.fila-ev{align-items:center}
 .fila-ev:not(.abierta)>.fila-ev-det{margin-top:-10px;height:0}
-/* Bono: las clases que quedan, una casilla por clase */
-.bono{padding:22px 24px 24px;margin-bottom:18px}
-.bono-n{display:flex;align-items:baseline;gap:10px;margin:4px 0 16px}
-.bono-n b{font-family:var(--serif);font-size:72px;font-weight:700;line-height:.9;letter-spacing:-.03em}
-.bono-n>span{font-size:17px;color:var(--tinta-2)}
-.bono-c{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-bottom:20px}
-.bono-c i{height:28px;border-radius:7px;background:color-mix(in srgb,var(--butano) 15%,var(--hoja))}
-.bono-c i.si{background:var(--butano)}
-.bono .boton{width:100%;justify-content:center}
-@media (min-width:761px){.bono .boton{width:auto}}
+
 /* Mis alumnos: cara, nombre y comisión; debajo, los tres tramos */
 .alums{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}
 .alum{padding:20px}
@@ -1369,7 +1360,7 @@ D.listo.then(async () => {
   // Las clases de los grupos de estudio no van aquí: salen del calendario de cada grupo (MIS_GRUPOS)
   let PROXIMAS = [
     { id: 'demo-f0', profe: 'daniel', quien: hijo.nombre, d: dia(3), hora: '17:00', tipo: 'Inglés · Clase suelta · 60 min', lugar: 'Online', asig: 'ing' },
-    { id: 'demo-f1', profe: 'daniel', quien: hijo.nombre, d: dia(10), hora: '17:00', tipo: 'Inglés · Bono de 10 · 60 min', lugar: 'Online', asig: 'ing' },
+    { id: 'demo-f1', profe: 'daniel', quien: hijo.nombre, d: dia(10), hora: '17:00', tipo: 'Inglés · Clase suelta · 60 min', lugar: 'Online', asig: 'ing' },
     // El mismo profe, dos asignaturas distintas en días distintos: cada clase sale con la suya
     { id: 'demo-f2', profe: 'laura', quien: hijo.nombre, d: dia(5), hora: '18:00', tipo: 'Matemáticas · Clase suelta · 60 min', lugar: 'Chamberí', asig: 'mat' },
     { id: 'demo-f3', profe: 'laura', quien: hijo.nombre, d: dia(8), hora: '17:00', tipo: 'Física y Química · Clase suelta · 60 min', lugar: 'Chamberí', asig: 'fyq' }
@@ -1397,7 +1388,7 @@ D.listo.then(async () => {
   const proxDia = (dow, h) => { const d = new Date(); d.setDate(d.getDate() + ((dow - d.getDay() + 6) % 7) + 1); d.setHours(h, 0, 0, 0); return d; };
   let SOLICITUDES = [
     { fam: 'demo-rosa', familia: 'Rosa T.', alumno: 'Iker · 2º ESO', tipo: 'Primera a prueba', cuando: 'Lunes 18:00', d: proxDia(1, 18), zona: '60 min', modalidad: 'presencial', lugar: 'En casa del alumno: calle Ponzano, Chamberí' },
-    { fam: 'demo-andres', familia: 'Andrés M.', alumno: 'Nora · 1º Bachillerato', tipo: 'Bono de 10', cuando: 'Miércoles 19:00', d: proxDia(3, 19), zona: '90 min', modalidad: 'online', lugar: 'Online, por videollamada en ClasUno' },
+    { fam: 'demo-andres', familia: 'Andrés M.', alumno: 'Nora · 1º Bachillerato', tipo: 'Clase suelta', cuando: 'Miércoles 19:00', d: proxDia(3, 19), zona: '90 min', modalidad: 'online', lugar: 'Online, por videollamada en ClasUno' },
     { fam: 'demo-lucia', familia: 'Lucía R.', alumno: 'Plaza en grupo 4º ESO', tipo: 'Grupo de estudio', cuando: 'Martes 18:00', d: proxDia(2, 18), zona: '60 min', modalidad: 'presencial', lugar: 'Otro sitio: Biblioteca Eugenio Trías, Retiro' }
   ];
   // Profe: solicitudes que tiene que responder (las que tienen un cambio propuesto esperan a la familia)
@@ -1406,7 +1397,7 @@ D.listo.then(async () => {
   const horaDia = (n, h) => { const d = dia(n); d.setHours(h, 0, 0, 0); return d; };
   let PROPUESTAS = [{ id: 'demo-prop', profe: 'laura', alumno: hijo.nombre, tipo: 'Clase suelta', minutos: 60, antes: horaDia(1, 18), d: horaDia(4, 19), modalidad: 'presencial', lugar: 'En casa del alumno', nota: 'A esa hora no llego a tiempo. ¿Os viene bien este otro día a las 19:00?' }];
 
-  let PAGOS = [[-5, 'Grupo de estudio · Laura', 11.6], [-4, 'Clase suelta · Daniel', 15], [-30, 'Bono 10 clases · Laura', 171], [-34, 'Primera a prueba · Daniel', 15]];
+  let PAGOS = [[-5, 'Grupo de estudio · Laura', 11.6], [-4, 'Clase suelta · Daniel', 15], [-30, 'Clase suelta · Laura', 18], [-34, 'Primera a prueba · Daniel', 15]];
   let GASTOS = [['Grupo de estudio · Laura', 11.6], ['Clase suelta · Daniel', 15]];
   // Invitar a otras familias: cupones ganados y familias invitadas (maqueta; con cuenta, de supabase/12-invitaciones-cupones.sql)
   const anyo = new Date(hoy); anyo.setFullYear(hoy.getFullYear() + 1);
@@ -1657,7 +1648,7 @@ D.listo.then(async () => {
         llegada: c.llegada, terminada: c.terminada, cerradaSola: c.cerrada_sola };
     });
     // Maqueta
-    return [[1, '18:00', 'Lucas · Grupo de estudio 4º ESO', 'En persona', 'clase'], [2, '17:00', 'Iker · Primera a prueba', 'En persona', 'sinAceptar'], [4, '17:00', 'Nora · Bono de 10', 'Online', 'clase'],
+    return [[1, '18:00', 'Lucas · Grupo de estudio 4º ESO', 'En persona', 'clase'], [2, '17:00', 'Iker · Primera a prueba', 'En persona', 'sinAceptar'], [4, '17:00', 'Nora · Clase suelta', 'Online', 'clase'],
       [8, '18:00', 'Lucas · Grupo de estudio 4º ESO', 'En persona', 'clase'], [-2, '18:00', 'Pablo · Clase suelta', 'En persona', 'hecha']].map(([n, h, t, l, e], i) => {
       const d = conHora(dia(n), h), [alumno, tipoNombre] = t.split(' · ');
       return Object.assign({ id: 'demo-' + i, d, f: isoD(d), hora: h, tipo: 'clase', vistaProfe: true, fam: null, titulo: t, tipoTxt: '60 min', alumno, tipoNombre, minutos: 60, precio: 18, lugar: l, estado: e }, DEMO_CL['demo-' + i]);
@@ -2178,7 +2169,7 @@ D.listo.then(async () => {
   // Por grupos, como la hoja «Más» del móvil: cada texto suelto es el título del grupo que le sigue
   const MENUS = {
     familia: [['inicio', 'Inicio'], 'Tus clases', ['calendario', 'Calendario'], ['profes', 'Mis profes', MIS_PROFES.length], ['grupos', 'Mis grupos', MIS_GRUPOS.length], ['mensajes', 'Mensajes', REAL ? 0 : 1], ['informes', 'Informes', INFORMES.length], ['asistente', 'Seguimiento'],
-      'Gratis', ['corrector', 'Corregir deberes'], ['plan', 'Plan de estudio'], 'Tu cuenta', ['pagos', 'Pagos y bonos'], ['cupones', 'Cupones', cuponesLibres().length], ['ajustes', 'Ajustes']],
+      'Gratis', ['corrector', 'Corregir deberes'], ['plan', 'Plan de estudio'], 'Tu cuenta', ['pagos', 'Pagos'], ['cupones', 'Cupones', cuponesLibres().length], ['ajustes', 'Ajustes']],
     // Con cuenta de profe, Inicio, Calendario, Mensajes y Perfil van en la cabecera y se ven solos;
     // el menú lateral («Mi panel») tiene el resto. En la maqueta se deja todo en el lateral.
     profe: REAL
@@ -2308,10 +2299,7 @@ D.listo.then(async () => {
           <div class="sugerencias" id="asisSug">${[...(variosHijos() ? hijosLista().slice(0, 3) : [hijo]).map(h => `¿Cómo va ${h.nombre}?`), '¿Qué le cuesta más?', '¿Cuándo es la próxima clase?', '¿Cuánto llevamos gastado este mes?', (() => { const x = EXAMENES.filter(y => y.fecha >= isoD(new Date())).sort((a, b) => a.fecha < b.fecha ? -1 : 1)[0];
             return x ? `Hazme un plan para el examen de ${asigNom(x.asignatura).toLowerCase()} del día ${deIso(x.fecha).getDate()}` : 'Hazme un plan para su próximo examen'; })()].map(q => `<button type="button">${U.esc(q)}</button>`).join('')}</div>
           <form id="fAsis"><input class="entrada" placeholder="Escribe tu pregunta…" aria-label="Pregunta" autocomplete="off"><button class="boton">Preguntar</button></form></div>`,
-      pagos: () => `<h1>Pagos y bonos</h1><p class="suave sub-vista">Cada clase pagada, con su fecha, y lo que queda de los bonos.</p>
-        <div class="hoja bono" ${REAL ? 'hidden' : ''}><p class="suave">Bono de 10 · Laura Martín</p><p class="bono-n"><b>${numero(6)}</b><span>clases te quedan</span></p>
-          <div class="bono-c" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < 6 ? 'si' : ''}"></i>`).join('')}</div>
-          <a class="boton" href="profe.html?id=laura">Renovar el bono</a></div>
+      pagos: () => `<h1>Pagos</h1><p class="suave sub-vista">Lo que cuesta cada clase, con su fecha.</p>
         ${PAGOS.length ? '' : cajaVacia('pagos', 'Aún no hay pagos', 'Aquí verás cada pago con su fecha. No se cobra nada hasta que el profe acepta.', '<a class="boton sec" href="como-se-paga.html">Cómo se paga</a>')}<div class="hoja" ${PAGOS.length ? '' : 'hidden'}>${PAGOS.slice().sort((a, b) => b[0] - a[0]).map(([d, t, e]) => `<div class="fila-clase" style="grid-template-columns:1fr auto"><div><b>${U.esc(t)}</b><p class="suave" style="font-size:14px">${fmt(dia(d), { day: 'numeric', month: 'long' })} · ${REAL ? 'pendiente de pago' : 'tarjeta ···· 4242'}</p></div><b>${e.toFixed(2).replace('.', ',')} €</b></div>`).join('')}</div>`,
       cupones: vistaCupones,
       ajustes: vistaAjustes
@@ -3359,7 +3347,7 @@ D.listo.then(async () => {
   if (!REAL) SOLICITUDES.forEach((r, i) => { const [hijo, curso] = r.alumno.split(' · ');
     FAMILIAS[r.fam] = { id: r.fam, nombre: r.familia.split(' ')[0], inicial: (r.familia.split(' ')[1] || '').replace('.', ''), avatar: null, desde: new Date(hoy.getTime() - (40 + i * 25) * 864e5).toISOString(),
       tipo: 'familia', zona: ['chamberi', 'centro', 'chamberi'][i], hijos: [{ nombre: /grupo/i.test(hijo) ? 'Martín' : hijo, curso: curso || '4º ESO' }],
-      clases: [{ id: 'x' + i, empieza: dia(2 + i).toISOString(), tipo: ['prueba', 'bono', 'grupo'][i], minutos: +r.zona || 60, estado: 'pedida', modalidad: r.modalidad }], informes: 0 }; });
+      clases: [{ id: 'x' + i, empieza: dia(2 + i).toISOString(), tipo: ['prueba', 'suelta', 'grupo'][i], minutos: +r.zona || 60, estado: 'pedida', modalidad: r.modalidad }], informes: 0 }; });
   let dlgFam = null;
   function verPerfilFamilia(f) {
     if (!dlgFam) {

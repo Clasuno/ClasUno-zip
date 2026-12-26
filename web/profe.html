@@ -155,6 +155,7 @@ main{overflow-x:clip}
 .r-cita p span{display:block;font-size:14.5px;font-weight:500}
 .r-cita button{min-height:44px;padding:0 12px;border:0;background:none;color:var(--butano);font-size:15px;font-weight:650;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .r-grupo>p:first-child{margin-bottom:8px;font-size:15px;font-weight:650}
+.r-grupo:has(#tipos .tipo:only-child){display:none}
 .r-dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .r-dos .eleccion{display:flex;flex-direction:column;justify-content:flex-start;min-height:48px}
 .r-grupo .entrada{margin-top:8px}
@@ -583,7 +584,7 @@ D.listo.then(() => {
   const opcion = (k, v, si, t, sub) => `<button class="${k === 't' ? 'tipo ' : ''}eleccion peq" type="button" aria-pressed="${si}" data-${k}="${v}"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
   paso2.innerHTML = `<div id="cita"></div>
     ${p.asig.length > 1 ? `<div class="r-grupo"><p>Asignatura</p><div class="asig-res" id="asigRes" role="group" aria-label="Asignatura de esta clase">${p.asig.map(a => `<button type="button" data-a="${a}" aria-pressed="${a === asigIni}" style="--c:${U.esc(D.asig(a).c)}"><span class="ar-ico" aria-hidden="true">${U.iconoAsig(a)}</span>${U.esc(D.asig(a).nombre)}</button>`).join('')}</div></div>` : ''}
-    <div class="r-grupo"><p>Clase</p><div class="r-dos" id="tipos" role="group" aria-label="Tipo de clase">${PRIMERA ? opcion('t', 'prueba', true, ...PRIMERA) : ''}${opcion('t', 'suelta', !PRIMERA, 'Clase suelta', `${p.precio} € la hora`)}${opcion('t', 'bono', false, 'Bono de 10', '5 % menos')}${p.grupos ? opcion('t', 'grupo', false, 'Grupo de estudio', `${D.precioGrupo(p.precio, 3).toFixed(2).replace('.', ',').replace(',00', '')} € por alumno`) : ''}</div></div>
+    <div class="r-grupo"><p>Clase</p><div class="r-dos" id="tipos" role="group" aria-label="Tipo de clase">${PRIMERA ? opcion('t', 'prueba', true, ...PRIMERA) : ''}${opcion('t', 'suelta', !PRIMERA, 'Clase suelta', `${p.precio} € la hora`)}${p.grupos ? opcion('t', 'grupo', false, 'Grupo de estudio', `${D.precioGrupo(p.precio, 3).toFixed(2).replace('.', ',').replace(',00', '')} € por alumno`) : ''}</div></div>
     <div class="r-grupo" id="durCampo"><p>Duración</p><div class="selector" id="durSel" role="group" aria-label="Duración">${[60, 90, 120].map((d, i) => `<button type="button" data-d="${d}" aria-pressed="${i === 0}">${d} min</button>`).join('')}</div></div>
     <div class="r-grupo"><p>Dónde</p>${SITIOS.length > 1 ? `<div class="r-dos" id="sitioSel" role="group" aria-label="Dónde sería la clase">${SITIOS.map(([k, t], i) => opcion('s', k, i === 0, t)).join('')}</div>` : ''}
       <label id="sitioCampo"><span class="oculto">Dirección o sitio</span><input class="entrada" id="sitioTxt" maxlength="140" autocomplete="street-address"></label>
@@ -598,6 +599,7 @@ D.listo.then(() => {
         <li>${nom} acepta o te propone otra hora. Lo ves en tu panel.</li>
         <li>${p.modo === 'online' ? 'El día de la clase te sale «Entrar a la clase» en tu panel: vídeo y pizarra, sin instalar nada.' : p.modo === 'ambas' ? 'En persona, en el sitio que elijas. Online, el día de la clase te sale «Entrar a la clase» en tu panel.' : 'El sitio solo lo ve el profe. Tu dirección no se publica nunca.'}</li>
         <li>Al acabar, te llega el resumen: qué ha ido bien, qué cuesta y qué toca después.</li></ol><a href="como-se-paga.html">Precios, pagos y cancelaciones</a></details>`;
+  // El «Bono de 10» no se ofrece (26-dic-2026): se cobraban 10 clases y solo se creaba una. Vuelve cuando la base de datos lleve el saldo
   let tipo = PRIMERA ? 'prueba' : 'suelta', dur = 60, asigRes = asigIni, sitio = SITIOS[0][0];
   const marcar = (caja, b) => $(caja).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
   const elegirHora = (b, mover) => { ponerHora(b); $('#cita').innerHTML = cita(); irAPaso(2, mover); calc(); };
@@ -680,8 +682,7 @@ D.listo.then(() => {
   function calc() {
     const h = dur / 60;
     let filas = [], total;
-    if (tipo === 'bono') { const bruto = p.precio * h * 10; total = bruto * .95; filas = [[`10 clases de ${dur} min`, eur(bruto)], ['Descuento bono (5 %)', '−' + eur(bruto * .05)]]; }
-    else if (tipo === 'grupo') { total = D.precioGrupo(p.precio, 3) * h; filas = [[`Tu parte · grupo de 3 · ${dur} min`, eur(total)], ['Clase individual equivalente', `<s>${eur(p.precio * h)}</s>`]]; }
+    if (tipo === 'grupo') { total = D.precioGrupo(p.precio, 3) * h; filas = [[`Tu parte · grupo de 3 · ${dur} min`, eur(total)], ['Clase individual equivalente', `<s>${eur(p.precio * h)}</s>`]]; }
     else {
       total = p.precio * h; filas = [[`Clase de ${dur} min`, eur(total)]];
       // La primera clase, como la ha elegido el profe
@@ -733,7 +734,7 @@ D.listo.then(() => {
     const minutos = tipo === 'prueba' ? 60 : dur, lugar = lugarTxt(), nota = ($('#notaSol').value || '').trim();
     // Con varios hijos, el elegido en «¿Para quién?»
     const hijo = quienDa(), alumno = hijo ? hijo.nombre : null;
-    const TIPO = { prueba: pr.titulo || 'Primera clase', suelta: 'Clase suelta', bono: 'Bono de 10 clases', grupo: 'Plaza en grupo de estudio' }[tipo];
+    const TIPO = { prueba: pr.titulo || 'Primera clase', suelta: 'Clase suelta', grupo: 'Plaza en grupo de estudio' }[tipo];
     // El mensaje del chat. La primera línea, «Solicitud de clase», hace que el panel lo enseñe como tarjeta
     const asignatura = D.asig(asigRes).nombre;
     const mensaje = ['Solicitud de clase', `${TIPO} · ${minutos} min`, `Asignatura: ${asignatura}`, `Día: ${largoDe(fecha)}`, `Hora: ${hueco.slice(1)}:00${otraHora ? ` (${otraHora})` : ''}`,

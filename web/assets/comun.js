@@ -652,7 +652,7 @@
       'Ayuda', ['ayuda.html', 'Ayuda', 'ayuda']],
     familia: ['Para estudiar, gratis', ['panel.html#corrector', 'Corregir deberes', 'ia'], ['panel.html#plan', 'Plan de estudio', 'calendario'],
       'Tus clases', ['panel.html#profes', 'Mis profes', 'persona'], ['panel.html#informes', 'Informes de clase', 'informes'], ['panel.html#asistente', 'Seguimiento', 'seguimiento'], ['panel.html#grupos', 'Mis grupos de estudio', 'grupos'], ['grupos.html', 'Buscar grupos de estudio', 'buscar'],
-      'Tu cuenta', ['panel.html#pagos', 'Pagos y bonos', 'pagos'], ['panel.html#cupones', 'Cupones', 'regalo'], ['panel.html#ajustes', 'Ajustes', 'ajustes'], ['ayuda.html', 'Ayuda', 'ayuda']],
+      'Tu cuenta', ['panel.html#pagos', 'Pagos', 'pagos'], ['panel.html#cupones', 'Cupones', 'regalo'], ['panel.html#ajustes', 'Ajustes', 'ajustes'], ['ayuda.html', 'Ayuda', 'ayuda']],
     profe: ['Tus clases', ['panel.html#preparar', 'Preparar clase', 'preparar'], ['panel.html#informe', 'Escribir informe', 'escribir'], ['panel.html#alumnos', 'Mis alumnos', 'grupos'], ['panel.html#estadisticas', 'Estadísticas', 'informes'],
       'Tu cuenta', ['panel.html#perfil', 'Mi perfil', 'persona'], ['panel.html#ingresos', 'Ingresos', 'ingresos'], ['panel.html#ajustes', 'Ajustes', 'ajustes'], ['ayuda.html', 'Ayuda', 'ayuda']]
   };

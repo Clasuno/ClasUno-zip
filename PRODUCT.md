@@ -44,7 +44,7 @@ Lo que debe verse primero (elegido el 19-dic-2026):
 - Web estática en `web/` (HTML, CSS y JS sin framework ni paso de compilación) + Supabase (datos, cuentas, RLS, funciones). Se publica en Netlify (`https://clasuno.com/`).
 - Funciones: buscador con filtros, plano y comparar hasta 3 profes; ficha del profe con reserva y huecos; chat con aviso para no compartir contactos antes de la primera clase; grupos de estudio de 2–4 alumnos del mismo barrio y curso (con chat); panel de familia y de profe (inicio, calendario con marcadores, mensajes, solicitudes, informes, ingresos, cupones); corrector de deberes; plan de estudio; juegos; ClasUno Kids; tema claro (por defecto) y oscuro.
 - Confianza: videollamada con cada profe y certificado negativo de delitos sexuales para dar clase a menores. No se guarda el DNI.
-- Primera clase como la elige el profe (a prueba, con descuento, gratis o sin prueba). Bonos de 10 clases con un 5 % menos. Cancelación gratis hasta 24 h antes.
+- Primera clase como la elige el profe (a prueba, con descuento, gratis o sin prueba). (El bono de 10 está retirado de momento.) Cancelación gratis hasta 24 h antes.
 - **Sin decidir o sin hacer:** pagos (Stripe Connect, aún no montado); datos de la empresa en `legal.html`; parte del asistente con IA es todavía reglas en el navegador (`assets/ia.js`).
 - Los datos de ejemplo solo valen en `localhost` o con `?demo=1`; en la web publicada salen marcados como ejemplo.
 
