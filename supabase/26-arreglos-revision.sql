@@ -87,6 +87,10 @@ begin
   return new;
 end $$;
 
+-- En una base montada con 0-base-clasuno.sql el disparador llamaba a otra función con el mismo nombre (private): que use esta
+drop trigger if exists grupo_con_sitio on public.grupo_miembros;
+create trigger grupo_con_sitio before insert on public.grupo_miembros for each row execute function public.grupo_con_sitio();
+
 -- El código de invitación no se puede leer de la tabla: solo lo dan las funciones, a quien ya está dentro o tiene el enlace.
 do $$ declare cols text; begin
   select string_agg(quote_ident(column_name), ', ') into cols from information_schema.columns where table_schema = 'public' and table_name = 'grupos' and column_name <> 'codigo';

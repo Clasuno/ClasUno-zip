@@ -133,6 +133,8 @@ Proyecto `zlugjjcoatjdvvepilhx` (organización Clasuno). La web usa la clave pú
 **Qué hay conectado:** registro y entrada de familias (`entrar.html`), alta de profes con foto al bucket `avatars` (`alta-profe.html`), profes aprobados en portada, buscador y fichas, favoritos, petición de clases con precio y comisión calculados en la base de datos, grupos de estudio (unirse y proponer), soporte, y en el panel: clases, solicitudes (aceptar/rechazar), informes, ingresos y chat en tiempo real.
 **Sin datos o sin conexión** la web sigue con los datos de ejemplo (el pie dice «Datos de ejemplo» o «Datos en directo»).
 
+**Atajo (26-dic-2026):** `supabase/todo-junto-11-a-27.sql` lleva juntos todos los SQL pendientes, del 11 al 27. Se pega entero, una vez, y al final dice si cada paso está hecho. Lo genera `supabase/juntar.sh`.
+
 **Pasos pendientes en Supabase (los hace el dueño, en el panel web):**
 1. SQL Editor → pegar `supabase/1-conectar-web.sql` → Run. Crea: coordenadas de barrios, Francés/Economía/Adultos, `profes_publicos()`, `guardar_perfil_profe()`, tablas `clases`, `informes`, `grupos`, `grupo_miembros`, `grupo_propuestas` con RLS, y tiempo real en `clases`.
 2. Authentication → URL Configuration: añadir `http://localhost:8130/**` (y luego el dominio real) en Redirect URLs.
