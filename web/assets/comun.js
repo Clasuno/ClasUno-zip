@@ -809,7 +809,7 @@
   }
   // Las filas que siguen hacia un lado (tarjetas, filtros, pestañas) se mueven también con el ratón, arrastrando. Con el dedo ya iba.
   {
-    const FILAS = '.carrusel-movil,.pasts,.tira-mapa,.conmutador,.ch-asig,.indice .envoltura,.ia-asigs,.tabla-caja', sobra = c => c.scrollWidth > c.clientWidth + 2;
+    const FILAS = '.carrusel-movil,.fila-profes,.lateral nav,.indice-aj,.pasts,.tira-mapa,.conmutador,.ch-asig,.indice .envoltura,.ia-asigs,.tabla-caja', sobra = c => c.scrollWidth > c.clientWidth + 2;
     const deFila = e => e.pointerType === 'mouse' && e.target.closest && !e.target.closest('input,textarea,select') ? e.target.closest(FILAS) : null;
     let c = null, x0 = 0, s0 = 0, movida = false;
     document.addEventListener('pointerover', e => { const f = deFila(e); if (f) f.classList.toggle('se-mueve', sobra(f)); });

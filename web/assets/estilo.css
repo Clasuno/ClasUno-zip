@@ -364,7 +364,7 @@ textarea.entrada{min-height:110px;resize:vertical}
 
 /* Trabajo: la hoja a la izquierda (fija al bajar) y la explicación a la derecha */
 .cx-trabajo{display:grid;gap:22px}
-@container (min-width:900px){.cx-trabajo{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:start}.cx-hoja-col{position:sticky;top:84px}}
+@container (min-width:900px){.cx-trabajo{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:start}.cx-hoja-col{position:sticky;top:84px;max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);overflow:hidden auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--tinta) 30%,transparent) transparent;padding:10px 12px 16px;margin:-10px -12px 0}}
 .cx-hoja-barra{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .cx-vistas{display:flex;gap:6px;flex-wrap:wrap}
 .cx-vistas button{border:1px solid var(--linea-2);background:var(--hoja);color:var(--tinta);border-radius:var(--r-pil);padding:6px 13px;font-size:13.5px;font-weight:600;cursor:pointer}
@@ -1076,6 +1076,7 @@ html.mapa-abierto,html.mapa-abierto body{overflow:hidden}
 
 /* ---------- Diálogo y avisos ---------- */
 dialog{border:1px solid var(--linea-2);border-radius:var(--r-gran);background:var(--hoja);color:var(--tinta);padding:0;max-width:min(540px,calc(100vw - 32px));width:100%;box-shadow:0 40px 100px -20px color-mix(in srgb,var(--sombra-c) 80%,transparent)}
+dialog:modal{overscroll-behavior:contain} /* con una ventana abierta, la rueda no mueve la página de detrás */
 dialog::backdrop{background:color-mix(in srgb,var(--sombra-c) 62%,transparent);animation:fondoAbre .35s ease}
 dialog[open]{animation:abre .5s var(--sal)}
 @keyframes abre{from{opacity:0;transform:translateY(30px) scale(.94)}}

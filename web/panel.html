@@ -26,8 +26,9 @@
 #vista{min-width:0;container:vista / inline-size}
 
 /* ---------- Menú lateral ---------- */
-/* El menú lateral se desliza por su cuenta (con el ratón encima) si no cabe en la ventana; al llegar a su final no arrastra la página */
-.lateral{position:sticky;top:88px;max-height:calc(100vh - 104px);max-height:calc(100dvh - 104px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--linea) transparent;padding:2px 6px 16px 3px;margin:-2px -6px 0 -3px}
+/* El menú lateral se desliza por su cuenta (con el ratón encima) si no cabe en la ventana; al llegar a su final, o si cabe entero, sigue la página.
+   Nunca overscroll-behavior:contain aquí: desde Chrome 144 deja la rueda muerta cuando la columna no tiene nada que deslizar. */
+.lateral{position:sticky;top:88px;max-height:calc(100vh - 104px);max-height:calc(100dvh - 104px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--linea) transparent;padding:2px 6px 16px 3px;margin:-2px -6px 0 -3px}
 .tit-lateral{font-size:12px;font-weight:600;color:var(--tinta-2);padding:0 12px;margin-top:4px}
 .lateral nav{display:grid;gap:2px;margin-top:14px}
 .tit-menu{font-size:12.5px;font-weight:600;color:var(--tinta-2);padding:0 12px;margin:14px 0 4px}
@@ -119,7 +120,7 @@ html.vt-panel::view-transition-group(vista){animation-duration:.32s;animation-ti
 /* ---------- Mensajes, como WhatsApp: lista de chats a la izquierda y la conversación a la derecha.
    En el móvil (hasta 760 px) primero se ve la lista y, al tocar un chat, la conversación ocupa toda la pantalla (con «‹» para volver) ---------- */
 .chat{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);height:min(760px,calc(100vh - 190px));height:min(760px,calc(100dvh - 190px));min-height:480px;overflow:hidden;padding:0}
-.convs{border-right:1px solid var(--linea);overflow:auto;display:flex;flex-direction:column;background:var(--hoja);overscroll-behavior:contain}
+.convs{border-right:1px solid var(--linea);overflow:auto;display:flex;flex-direction:column;background:var(--hoja)}
 .convs button{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;width:100%;border:0;background:transparent;padding:11px 16px;text-align:left;transition:background .15s;color:var(--tinta)}
 .convs button .cara{grid-row:1/3;width:50px;height:50px;font-size:17px}
 .convs button+button::before{content:"";position:absolute;left:78px;right:0;top:0;border-top:1px solid var(--linea)}
@@ -559,7 +560,7 @@ button.hoy-c:active{transform:scale(.985)}
 .ev[data-asig] b{color:color-mix(in srgb,var(--ac) 78%,var(--tinta))}
 [data-theme="dark"] .ev[data-asig] b{color:color-mix(in srgb,var(--ac) 40%,var(--tinta))}
 .ev.cancelada{opacity:.55;text-decoration:line-through}
-.fila-profes{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.fila-profes{display:flex;gap:12px;overflow:auto hidden;padding:2px 2px 6px;scrollbar-width:thin;scroll-snap-type:x proximity}
 .chip-profe{display:flex;gap:11px;align-items:center;padding:12px 16px 12px 12px;min-width:230px;text-align:left;cursor:pointer;color:var(--tinta);text-decoration:none;flex:none;scroll-snap-align:start;transition:border-color .2s,transform .35s var(--sal)}
 .chip-profe:hover{box-shadow:var(--sombra-alta)}
 .chip-profe small{display:block;color:var(--tinta-2);font-size:13px}
@@ -1302,6 +1303,18 @@ button.mp-sig{cursor:pointer}
   .cupon-invitar>div>input,.cupon-invitar>div>.boton:last-child:nth-child(even),.df-botones:not(.df-abajo)>.boton:last-child:nth-child(odd){grid-column:1/-1}
 }
 @media (prefers-reduced-motion:reduce){.vista.recien .duo-anillo .rato,.vista.recien .niv i.si{animation:none}}
+/* Columnas que se deslizan cada una por su cuenta (26-dic-2026): donde está el ratón, se mueve esa; al llegar a su final, sigue la página */
+:root{--alto-col:calc(100vh - 104px);--raya-col:color-mix(in srgb,var(--tinta) 30%,transparent) transparent}
+@supports (height:1dvh){:root{--alto-col:calc(100dvh - 104px)}}
+@media (min-width:981px){.mensajes{overscroll-behavior:auto}}
+@media (min-width:1101px){.previa-pf{max-height:var(--alto-col);overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--raya-col);padding:4px 8px 16px;margin:-4px -8px 0}}
+@container vista (min-width:760.1px){
+  .ini-cols>*{position:sticky;top:88px;align-self:start}
+  .ini-lado,.ges-lista{max-height:var(--alto-col);overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--raya-col);padding:4px 8px 16px;margin:-4px -8px 0}
+  .ges-lista::-webkit-scrollbar{display:block}
+}
+@media (min-height:620px){@container vista (min-width:860.1px){.cal-p>.cal-mes{position:sticky;top:88px}}}
+@container (min-width:1180px){.pl-detalle{max-height:var(--alto-col);overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--raya-col)}}
 </style>
 </head>
 <body>
@@ -1858,10 +1871,17 @@ D.listo.then(async () => {
     </section>`;
   }
   // Vuelve a pintar el inicio sin la animación de entrada (al cambiar de día, cada minuto…)
+  // Al repintar lo mismo, cada columna se queda por donde iba
+  const COLUMNAS = ['.ini-lado', '.pl-detalle', '.ges-lista', '.previa-pf', '.cx-hoja-col'];
+  function conColumnas(pinta) {
+    const y = COLUMNAS.map(s => { const c = document.querySelector('#vista ' + s); return c ? c.scrollTop : 0; });
+    pinta();
+    COLUMNAS.forEach((s, i) => { const c = y[i] && document.querySelector('#vista ' + s); if (c) c.scrollTop = y[i]; });
+  }
   function repintarInicio() {
     if (rol !== 'profe' || actual !== 'inicio') return;
     const v = document.querySelector('#vista .vista'); if (!v) return;
-    v.innerHTML = vistaInicioProfe();
+    conColumnas(() => { v.innerHTML = vistaInicioProfe(); });
   }
   // La hora de «ahora» y la frase del día se actualizan solas
   setInterval(() => {
@@ -2115,7 +2135,8 @@ D.listo.then(async () => {
     const entra = !sinAnim || !yaPintado; yaPintado = true;
     const pintar = () => {
       animar = entra;
-      $('#vista').innerHTML = `<div class="vista${entra ? ' recien' : ''}">${VISTAS[rol][v]()}</div>`; animar = false;
+      const pon = () => { $('#vista').innerHTML = `<div class="vista${entra ? ' recien' : ''}">${VISTAS[rol][v]()}</div>`; };
+      if (entra) pon(); else conColumnas(pon); animar = false;
       // Al abrir otra sección se empieza por arriba (si no, desde abajo de Ajustes, «Mis grupos» se abría enseñando solo el pie)
       if (entra && !sinAnim && scrollY > 0) scrollTo(0, 0);
       DESPUES[v] && DESPUES[v]();
@@ -2409,7 +2430,9 @@ D.listo.then(async () => {
   // Repinta el plan sin perder el sitio (y devuelve el foco al botón pulsado)
   function repintarPlan(foco) {
     const v = $('#vista .vista'); if (!v || actual !== 'plan') return;
-    v.innerHTML = vistaPlan(); DESPUES.plan();
+    const pon = () => { v.innerHTML = vistaPlan(); };
+    if (/pl-/.test(foco || '')) pon(); else conColumnas(pon); // otro día: su detalle empieza por arriba
+    DESPUES.plan();
     if (foco) { const el = v.querySelector(foco); if (el) el.focus({ preventScroll: true }); }
   }
   function marcarPlan(exId, sId, btn) {
