@@ -107,6 +107,9 @@
 @media (prefers-reduced-motion:reduce){.sobre svg :is(path,rect){stroke-dashoffset:0}}
 .borrador-aviso{margin:14px 0 0;padding:10px 14px;font-size:14px}
 .pestanas{margin-bottom:28px}
+/* v21: el formulario de entrar, entero en la primera pantalla (aunque sea baja) */
+@media (min-width:1000px) and (max-height:800px){.acceso-col{padding-block:18px}.tarjeta-acceso{padding-block:24px}.campos{margin-top:16px;gap:13px}}
+@media (max-width:480px) and (max-height:760px){.acceso{padding-top:10px}.tarjeta-acceso{padding-top:12px}.pestanas.pestanas{margin-bottom:14px}.sub-acceso{margin-top:6px;font-size:14.5px}.campos{margin-top:14px;gap:11px}.olvido{margin-top:8px}.tarjeta-acceso .entrada{padding-block:10px}.boton-acceso{margin-top:12px}}
 </style>
 </head>
 <body>

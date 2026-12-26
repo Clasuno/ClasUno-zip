@@ -2116,3 +2116,47 @@ html:has(dialog[open]){overflow:hidden}
 .ficha>summary b{font-size:19px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
 .ficha>p{padding:0 24px 24px;margin-top:-6px;font-size:15.5px;line-height:1.5}
 @media (max-width:560px){.ficha>summary{min-height:132px;padding:18px}.ficha>summary::after{top:14px;right:14px}.ficha>summary b{font-size:17px}.ficha>p{padding:0 18px 18px}}
+
+/* ---------- v21 · Cabeceras enteras al abrir (26-dic-2026) ----------
+   La primera pantalla de cada página se ve completa: título, botones y dibujo se miden también por el alto (svh).
+   --alto-cab: lo que se ve debajo de la franja y la cabecera y, en móvil y tablet, encima de la barra de abajo.
+   En el móvil el dibujo es la pantalla siguiente. La portada tiene lo suyo en index.html. */
+:root{--alto-cab:calc(100svh - 107px);--t-cabecera:clamp(36px,min(4.75vw,7.8svh),72px)}
+@media (max-width:1080px){:root{--alto-cab:calc(100svh - 166px - env(safe-area-inset-bottom))}}
+main .cab-pagina:not(.cab-wrap){padding-block:clamp(24px,min(4.5vw,5svh),64px)}
+main .cab-pagina .entra,main .k-cab .entra{margin-top:clamp(10px,2.2svh,22px)}
+main .cab-pagina .ctas,main .k-cab .k-botones{margin-top:clamp(16px,3.2svh,32px)}
+@media (min-width:901px){
+  main :is(.cab-pagina:has(>.cab-grupos),.cab-profes,.cab-wrap,.lz-hero){min-height:min(var(--alto-cab),820px);display:grid;grid-template-columns:minmax(0,1fr);align-content:center}
+  main :is(.cab-pagina,.cab-wrap)>.envoltura{width:100%}
+  main .cab-pago{padding-block:clamp(20px,3.6svh,64px)}
+  main .cab-lado .iphone{--w:clamp(200px,calc((var(--alto-cab) - 2*clamp(24px,5svh,64px))*.485),320px)}
+  main .cab-lado .cobros{position:absolute;right:calc(50% + clamp(76px,12svh,130px));bottom:26px;margin:0;width:340px}
+  @media (max-width:1140px){main .cab-lado .cobros{display:none}}
+  main .cab-grupos h1{font-size:clamp(34px,min(4.3vw,7.4svh),64px)}
+  main .cab-grupos .buscador{margin-top:clamp(14px,2.6svh,28px)}
+  main .escalera-cab{height:clamp(300px,54svh,460px)}
+  main .recibo{padding-top:clamp(18px,3svh,32px);padding-bottom:30px}main .recibo .total{margin:clamp(12px,2.4svh,26px) 0 clamp(12px,2svh,22px)}main .recibo .l{padding:clamp(8px,1.5svh,13px) 0}
+  main .lz-hero .lz-sub{margin-top:clamp(10px,2.2svh,26px)}main .lz-hero .lz-cuenta{margin-top:clamp(18px,4svh,46px)}main .lz-hero .lz-ctas{margin-top:clamp(18px,3.6svh,38px)}main .lz-hero .lz-cifras{margin-top:clamp(18px,3.6svh,44px)}
+  main .lz-hero h1{max-width:none}
+  main .lz-hero{--alto-cab:calc(100svh - 67px)}
+  @media (max-height:859px){main .bajar{display:none}}
+}
+@media (min-width:1141px){
+  main .k-cab{min-height:min(var(--alto-cab),860px);display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding-block:clamp(16px,4svh,96px)}
+  main .k-cab>.envoltura{width:100%}
+  main .k-cab .k-cursos{margin-top:clamp(12px,2.6svh,28px)}main .k-cab .k-logo{margin-bottom:clamp(8px,2svh,22px)}
+  @media (max-height:759px){main .k-escena{zoom:.88}}
+}
+@media (max-width:900px){
+  main :is(.cab-pagina:has(>.cab-grupos),.cab-profes){padding-block:0}
+  main .cab-pago{padding-top:0;row-gap:0}
+  main .k-cab{padding-top:0}
+  main .lz-hero{--alto-cab:calc(100svh - 126px - env(safe-area-inset-bottom));min-height:min(var(--alto-cab),760px);display:grid;grid-template-columns:minmax(0,1fr);align-content:center}
+  main :is(.cab-grupos,.cab-profes>.envoltura,.k-cab>.envoltura){row-gap:0}
+  main :is(.cab-grupos,.cab-pago,.cab-profes>.envoltura,.k-cab>.envoltura)>:first-child{padding-block:28px}
+  @media (max-width:760px){main :is(.cab-grupos,.cab-profes>.envoltura,.k-cab>.envoltura)>:first-child{min-height:var(--alto-cab);display:flex;flex-direction:column;justify-content:center;padding-block:14px}
+    main .cab-grupos .buscador{margin-top:14px}main .cab-grupos .cab-crear{margin-top:10px}main .cab-grupos .entra{font-size:16.5px;line-height:1.4}main .cab-grupos h1{font-size:clamp(30px,min(9.2vw,5.2svh),40px)}}
+  main .cab-grupos>.escalera-cab{margin-bottom:28px}main .cab-lado{margin:18px 0 28px}
+  main .cab-lado .iphone{--w:min(68vw,320px,calc((var(--alto-cab) - 24px)*.485))}
+}

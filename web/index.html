@@ -874,6 +874,267 @@ main .seccion h2+p:not(.suave){margin-top:14px;max-width:58ch;font-size:clamp(17
 #faqPortada:empty{min-height:340px}
 @media (max-width:900px){.dudas-rej{grid-template-columns:1fr}}
 @media (max-width:760px){.precio-claves li,.precio-claves li:is(*){row-gap:2px}.precio-claves strong{grid-row:1/span 2}.precio-claves span:not(.pc-ico){font-size:15px}}
+/* ===== v21 · Pantalla a pantalla (26-dic-2026) =====
+   Cada apartado de la portada ocupa justo lo que se ve (--v: la pantalla menos la cabecera y, en móvil y tablet, la barra de abajo)
+   y su contenido se mide también por el alto (svh), para que se vea entero y encuadrado. Si algo no cabe (letra ampliada,
+   pantallas muy bajas, una lista abierta), el apartado crece: nunca se corta. En el móvil, los apartados largos son dos pantallas. */
+:root{--cab-alto:65px;--barra-alto:0px;--v:calc(100svh - var(--cab-alto) - var(--barra-alto));--aire:clamp(16px,3.4svh,56px)}
+@media (max-width:1080px){:root{--cab-alto:61px;--barra-alto:calc(64px + env(safe-area-inset-bottom))}}
+html{scroll-snap-type:y proximity;scroll-padding-top:var(--cab-alto);scroll-padding-bottom:var(--barra-alto)}
+@media (prefers-reduced-motion:reduce){html{scroll-snap-type:none}}
+/* Con tus palabras en el móvil: igual de alto que los desplegables; los ejemplos, en una fila que se desliza */
+@media (max-width:760px){.caja-ia .pie-ia small,.caja-ia .ejemplos-tit{display:none}.caja-ia .pie-ia{padding:4px}.caja-ia .pie-ia-bot{width:100%}.caja-ia .pie-ia-bot .boton{flex:1}
+  .caja-ia .ejemplos{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding:10px 4px 4px}.caja-ia .ejemplos::-webkit-scrollbar{display:none}.caja-ia .ejemplos button{flex:none;white-space:nowrap}}
+html.portada-app,html:has(.portada-app){scroll-snap-type:none} /* en la app instalada la portada es otra (Inicio) */
+main>:is(.seccion,.portada),.pantalla-doble{min-height:var(--v);display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding-block:var(--aire);scroll-snap-align:start}
+main>.seccion{contain-intrinsic-size:auto calc(var(--v) - 2*var(--aire))} /* sin los márgenes: así los saltos caen justos aunque el apartado aún no se haya dibujado */
+main>:is(.seccion,.portada)>.envoltura,.pantalla-doble .envoltura{width:100%}
+section[data-indice],#gratis{scroll-margin-top:0}
+main>.cierre{min-height:0;padding-block:var(--aire) clamp(32px,5svh,64px)}
+/* Letra y huecos, según el ancho y el alto */
+main .seccion h2,main .seccion .personas>h2,main .cierre-caja h2{font-size:clamp(30px,min(4.4vw,7.2svh),64px)}
+main .seccion>.envoltura>.sec-cab,main .seccion>.envoltura>.sec-cab.dos h2{max-width:none}
+main .seccion h2+p:not(.suave),main .sec-seguridad .seg-sub{font-size:clamp(16px,min(1.5vw,2.6svh),20px);margin-top:clamp(8px,1.6svh,14px)}
+/* Arriba del todo */
+.portada-pildora{margin-bottom:clamp(6px,1.8svh,18px)}
+.portada h1{font-size:clamp(34px,min(4.75vw,7.9svh),72px)}
+.portada-sub{font-size:clamp(16.5px,min(1.6vw,2.7svh),23px);line-height:1.45;margin-top:clamp(10px,2svh,20px);max-width:36em}
+.portada .buscador{margin-top:clamp(14px,2.6svh,26px)}
+.portada-lz{margin-top:clamp(10px,1.8svh,14px);font-size:clamp(15px,2.2svh,16px)}
+.portada-puntos{margin-top:clamp(16px,2.6svh,30px);padding-top:clamp(14px,2svh,20px)}
+.pm-tit{display:none}
+/* Garantías y cuenta atrás, en la misma pantalla */
+.pantalla-doble{gap:clamp(18px,4svh,48px)}
+.pantalla-doble:not(:has(#lzPortada:not([hidden]))){min-height:0;padding-block:clamp(32px,5svh,64px)}
+.pantalla-doble .franja-confianza{padding-block:0}
+main .pantalla-doble #lzPortada{margin-block:0!important}
+
+@media (min-width:981px){
+  .pm-movil .iphone{--w:min(24.5vw,352px,calc((var(--v) - 2*var(--aire) - 44px)*.485))}
+  .portada-puntos{display:none}
+  @media (min-height:1000px){.portada-puntos{display:grid}}
+  /* Cómo funciona */
+  .pasos-c{margin-top:clamp(16px,3.4svh,40px)}
+  .paso-vis{height:clamp(140px,26svh,236px)}
+  .paso-txt h3{flex-direction:row;align-items:center;gap:10px;font-size:clamp(18px,1.4vw,20px)}
+  .paso-txt p{font-size:clamp(15px,2.35svh,17px)}
+  /* Clases online: el texto a un lado y el ordenador al otro */
+  #clases-online>.envoltura{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);column-gap:clamp(36px,5vw,80px);align-content:center}
+  #clases-online>.envoltura>*{grid-column:1}
+  #clases-online .portatil{grid-column:2;grid-row:1/span 3;align-self:center;margin:0;width:1120px;max-width:none;zoom:.56}
+  #clases-online .portatil-base{margin:0 -3%}
+  .co-notas{grid-template-columns:1fr 1fr;margin-top:clamp(18px,3.6svh,36px);gap:clamp(12px,2.4svh,22px) 20px}
+  .co-notas li{gap:12px}.co-notas svg{width:28px;height:28px}
+  .co-notas b{font-size:17px}.co-notas small{font-size:15px}
+  .co-cta{margin-top:clamp(16px,3.4svh,32px)}
+  /* Resumen: título, nota y pasos a la izquierda; el iPhone, a la derecha */
+  #resumen>.envoltura{margin-top:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);column-gap:clamp(36px,5vw,80px);align-items:center}
+  #resumen .voz-tarjeta{margin-top:clamp(16px,3.2svh,36px)}
+  #resumen .voz-movil{gap:clamp(10px,2svh,18px)}
+  .voz-movil .iphone{--w:min(23vw,320px,calc((var(--v) - 2*var(--aire) - 58px)*.485))}
+  .voz-tarjeta{padding:clamp(16px,3svh,30px)}
+  .transcripcion{min-height:80px;margin-top:12px;font-size:16px;line-height:1.5}
+  .voz-pasos{margin-top:clamp(14px,2.6svh,28px)}
+  .voz-pasos b{font-size:16px}.voz-pasos small{font-size:14.5px}
+  /* Precios: las tres claves a la izquierda y el ejemplo a la derecha */
+  #precios .marco{display:contents}
+  #precios>.envoltura{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(28px,4vw,56px);align-items:center}
+  #precios .sec-cab{grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+  #precios .precio-claves{grid-template-columns:1fr;gap:clamp(8px,1.6svh,14px);margin-top:clamp(16px,3.4svh,40px);align-self:stretch}
+  #precios .precio-claves li{grid-template-columns:clamp(150px,13vw,190px) minmax(0,1fr);column-gap:18px;align-items:center;align-content:center;padding:clamp(12px,2svh,24px) 24px}
+  #precios .precio-claves strong{grid-row:1/span 2;font-size:clamp(34px,min(3.4vw,6.4svh),54px)}
+  #precios .precio-claves b{align-self:end}#precios .precio-claves span:not(.pc-ico){align-self:start;font-size:15px}
+  #precios .ejemplo-precio{margin-top:clamp(16px,3.4svh,40px);align-self:stretch;padding:clamp(18px,3svh,28px)}
+  .ep-filas{gap:14px;margin-top:clamp(12px,2svh,24px)}
+  .ep-filas i{height:calc(var(--n)*clamp(90px,22svh,230px))}
+  .ep-filas b{font-size:clamp(18px,1.7vw,26px)}
+  /* Comprobados */
+  .sec-seguridad .personas{gap:clamp(18px,3.4svh,40px)}
+  .sec-seguridad .personas>h2{max-width:none}
+  main .sec-seguridad .seg-sub{margin-top:calc(10px - clamp(18px,3.4svh,40px));max-width:74ch}
+  .seg-vis{height:clamp(130px,25svh,230px)}
+  /* Gratis: las pestañas, al lado del título */
+  #gratis>.envoltura{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+  #gratis .gratis-pest{margin:0}
+  #gratis .pestana-panel{grid-column:1/-1;margin-top:clamp(12px,2.6svh,32px)}
+}
+/* Índice: puntos a la derecha, uno por apartado (antes era una segunda barra arriba y se comía la pantalla) */
+#gratis{overflow-anchor:none}#chLibreta:empty{min-height:486px} /* la hoja se dibuja al llegar: su hueco ya está guardado y no mueve la pantalla */
+.indice{display:none}
+@media (min-width:1081px){
+  .indice{display:block;left:auto;right:clamp(4px,1vw,18px);top:calc(50% + var(--cab-alto)/2);background:none;border:0;transform:translate(12px,-50%)}
+  .indice.ver{transform:translate(0,-50%)}
+  .indice .envoltura{display:grid;gap:0;width:auto;height:auto;padding:5px 0!important;overflow:visible;-webkit-mask-image:none;mask-image:none;border-radius:99px;background:var(--hoja);box-shadow:0 2px 12px rgba(10,20,15,.12)}
+  .indice a{position:relative;width:26px;height:26px;padding:0;justify-content:center}
+  .indice a::before{content:"";width:8px;height:8px;border-radius:99px;background:color-mix(in srgb,var(--tinta) 30%,transparent);transition:height .3s var(--sal),background .2s}
+  .indice a:hover::before{background:var(--tinta)}
+  .indice a.activo{box-shadow:none}.indice a.activo::before{height:18px;background:var(--butano)}
+  .indice a span{position:absolute;right:calc(100% + 8px);top:50%;transform:translate(4px,-50%);padding:6px 11px;border-radius:99px;background:var(--tinta);color:var(--papel);font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .15s,transform .2s var(--sal)}
+  .indice a:is(:hover,:focus-visible) span{opacity:1;transform:translate(0,-50%)}
+}
+@media (min-width:981px){
+  #lzPortada .lz-portada-caja{padding:clamp(18px,3.4svh,44px) clamp(24px,3vw,44px)}
+  #lzPortada .lz-fila-acc{margin-top:clamp(8px,1.4svh,14px)}
+  #lzPortada h2{font-size:clamp(28px,min(3.4vw,5.6svh),40px)}
+  @media (max-height:720px){.confianza .c-ico .ico{width:30px;height:30px}.confianza b{font-size:16.5px}.confianza li>span:not(.c-ico){font-size:14.5px}#lzPortada .lz-filas>div:first-child{padding-bottom:14px}#lzPortada .lz-filas>div+div{padding-top:14px}
+    .voz-quien{margin-bottom:8px}.voz-tarjeta{padding:16px 20px}.voz-pasos li{padding-top:10px}.reproductor{padding-block:8px;margin-top:10px}.transcripcion{min-height:72px}}
+  /* Gratis */
+  #corrector{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(10px,2svh,18px) 24px;align-items:end}
+  #corrector[hidden]{display:none}
+  #corrector .ch-asig,#corrector .ch-mesa,#corrector .ch-cta{margin:0}
+  #corrector .ch-mesa,#corrector .ch-cta{grid-column:1/-1}
+  .gratis-tit{font-size:clamp(21px,min(2.4vw,3.7svh),36px)}.gratis-sub{font-size:16px;margin-top:4px}
+}
+@media (min-width:1290px){#clases-online .portatil{zoom:.58}}
+@media (max-width:1240px){#clases-online .portatil{zoom:.5}}
+@media (max-width:1120px){#clases-online .portatil{zoom:.44}}
+@media (min-width:981px){
+  #gratis>.envoltura>.sec-cab p{display:none}
+  #corrector{align-items:start}
+  #corrector>.sec-cab{align-self:center}
+  #corrector .ch-mesa{grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,2.4vw,32px)}
+  #corrector .ch-hoja{width:600px} /* la hoja se dibuja siempre a este ancho y se reduce entera: así no se le parten los renglones */
+  @media (max-width:1240px){#corrector .ch-hoja{zoom:.72!important}}
+  @media (max-height:859px){#corrector .ch-hoja{zoom:.85}}
+  @media (max-height:759px){#corrector .ch-hoja{zoom:.72}#corrector .ch-ayuda,.gratis-sub{display:none}}
+  .ch-ayuda{margin-top:10px}
+  #corrector .ch-panel{min-height:0;padding:clamp(16px,2.4svh,26px) clamp(18px,1.8vw,26px)}
+  .gratis-tit{font-size:clamp(20px,min(2vw,3.3svh),30px)}.gratis-sub{font-size:15.5px;margin-top:2px}
+  @media (max-height:899px){#chPanel .cx-res-cab{display:none}#chPanel .cx-res-cab+.ch-ej{margin-top:0;padding-top:0;border-top:0}#chPanel .ch-nav{margin-top:10px}}
+  /* Plan: los datos a la izquierda, el calendario en medio y el día a la derecha */
+  #plan .panel-f{display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(10px,1.8svh,18px) 26px;margin-top:clamp(10px,2svh,20px)!important;padding:clamp(16px,2.6svh,26px)}
+  #plan .controles-plan{grid-row:1/span 2;grid-template-columns:1fr;gap:clamp(8px,1.4svh,14px);align-content:start}
+  #plan .temas{grid-column:2;margin:0}
+  #plan .plan-demo{grid-column:2;margin:0;grid-template-columns:minmax(0,1fr) 300px}
+  #plan .pl-dia{min-height:clamp(70px,11.4svh,112px)}
+  #plan .plan-dia{max-height:clamp(300px,calc(var(--v) - 2*var(--aire) - 270px),560px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  #plan .panel-f>div:nth-last-child(2){grid-column:2;grid-row:3;margin:0!important}
+  #plan .plan-cuenta{grid-column:1;grid-row:3;margin:0;padding:0;border:0;align-self:center}
+}
+/* Móvil y tablet: una columna; lo que era de dos columnas son dos pantallas seguidas */
+main .voz-rej{margin-top:0}
+@media (max-width:980px){
+  main>:is(.portada,#resumen,#precios,.para-profes){padding-block:0}
+  main>:is(#resumen,#precios,.para-profes,#gratis){contain-intrinsic-size:auto calc(2*var(--v))}
+  .portada-rejilla,.pp-caja,#resumen>.envoltura{gap:0}
+  .portada-txt,.portada-media,.marco,.voz-movil,.pantalla-doble>section{min-height:var(--v);display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding-block:var(--aire);scroll-snap-align:start}
+  .pp-caja,#precios>.envoltura{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(var(--v),auto)}
+  .pp-cab,.pp-datos,#precios .ejemplo-precio{align-self:center;margin-block:var(--aire);scroll-snap-align:center}
+  .pantalla-doble{display:block;min-height:0;padding:0!important;scroll-snap-align:none}
+  .portada-pildora{font-size:14px}
+  .portada h1{font-size:clamp(31px,min(9.6vw,6.2svh),64px)}
+  .portada-puntos{display:none}
+  .portada-media{margin:0 auto;gap:clamp(8px,2svh,18px)}
+  .pm-tit{display:block;text-align:center;font-size:clamp(26px,min(7vw,4.8svh),48px)}
+  .pm-movil{padding:0}
+  .pm-movil .iphone{--w:min(80vw,352px,calc((var(--v) - 2*var(--aire) - 112px)*.485))}
+  .voz-movil .iphone{--w:min(76vw,330px,calc((var(--v) - 2*var(--aire) - 108px)*.485))}
+}
+@media (max-width:980px) and (max-height:779px){.portada-lz{display:none}}
+@media (max-width:760px){
+  main .seccion h2,main .seccion .personas>h2,main .cierre-caja h2{font-size:clamp(27px,min(8vw,5svh),40px);line-height:1.08}
+  main .seccion h2+p:not(.suave),main .sec-seguridad .seg-sub{font-size:clamp(15px,2.4svh,17px);line-height:1.42;margin-top:8px}
+  /* Cuenta atrás */
+  #lzPortada .lz-portada-caja{padding:clamp(16px,2.8svh,26px) 20px;gap:clamp(12px,2svh,22px)}
+  #lzPortada .lz-portada-cab .lz-cuenta{margin-top:clamp(10px,1.8svh,20px)}
+  #lzPortada .lz-flip>div>b{font-size:clamp(32px,5.4svh,42px)!important}
+  #lzPortada .lz-filas{padding-top:clamp(12px,2svh,22px)}
+  #lzPortada .lz-filas>div:first-child{padding-bottom:clamp(12px,2svh,22px)}#lzPortada .lz-filas>div+div{padding-top:clamp(12px,2svh,22px)}
+  .lz-filas h3{font-size:19px}.lz-filas .suave{font-size:15px;line-height:1.4}#lzPortada .lz-fila-acc{margin-top:10px}
+  /* Cómo funciona */
+  .pasos-c{margin-top:clamp(14px,2.6svh,26px)}
+  .paso-vis{height:clamp(140px,26svh,220px)}
+  .paso-txt h3{font-size:19px}.paso-txt p{font-size:15.5px;line-height:1.4}
+  /* Clases online */
+  .portatil{margin-top:clamp(14px,2.6svh,28px);zoom:.8}
+  .co-notas{margin-top:clamp(14px,2.6svh,28px);gap:clamp(10px,1.8svh,18px) 14px}
+  .co-notas li{flex-direction:row;align-items:center;gap:10px;font-size:15px}.co-notas b{font-size:15px}.co-notas svg{width:24px;height:24px}.co-notas small{display:none}
+  .co-cta{margin-top:clamp(14px,2.6svh,28px)}.co-cta .boton{flex:1}.co-cta .boton.sec,.co-cta .suave{display:none}
+  /* Resumen */
+  .voz-tarjeta{padding:14px 16px;margin-top:clamp(12px,2.2svh,24px)}
+  .reproductor{margin-top:10px;padding-block:8px}
+  .transcripcion{font-size:15px;line-height:1.45;margin-top:10px;min-height:88px}
+  .voz-pasos{margin-top:clamp(10px,1.8svh,20px)}.voz-pasos li{align-items:center;padding:clamp(7px,1.3svh,13px) 0}.voz-pasos small{display:none}.voz-pasos b{font-size:15.5px}
+  .voz-pasos li::before{width:25px;height:25px;font-size:13px}
+  /* Precios */
+  #precios .sec-acc{display:none}
+  #precios .precio-claves{margin-top:clamp(14px,2.4svh,26px)}
+  #precios .precio-claves li{padding:clamp(11px,1.9svh,20px) 16px;grid-template-columns:118px minmax(0,1fr)}
+  #precios .precio-claves strong{font-size:36px}#precios .precio-claves b{font-size:16.5px}#precios .precio-claves span:not(.pc-ico){font-size:14px;line-height:1.35}
+  #precios .ep-filas i{height:calc(var(--n)*clamp(110px,24svh,200px))}
+  /* Comprobados, profes, dudas y cierre */
+  .sec-seguridad .seg-tarj{margin-block:0}
+  .seg-vis{height:clamp(130px,25svh,220px)}
+  .acordeon summary{padding-block:clamp(10px,1.9svh,18px)}
+  .cierre-caja{padding:calc(clamp(90px,17svh,190px) + 18px) 20px 22px}.cierre-mapa{height:clamp(90px,17svh,190px)}
+  .cierre-dos{gap:16px;margin-top:14px}.cierre-dos>div{padding-top:12px}.cierre-acc{margin-top:10px}
+}
+@media (max-width:760px){
+  .paso-vis{height:clamp(118px,20svh,210px)}.paso-txt{padding-top:16px;padding-bottom:14px}
+  .portatil{zoom:.6}
+  .co-cuerpo{grid-template-columns:minmax(0,1fr) 150px}.co-videos{grid-template-columns:1fr}
+  @media (max-height:779px){.co-notas{display:none}}
+  .voz-idiomas>span{display:none}.voz-idiomas .idiomas{gap:4px;flex-wrap:nowrap}.voz-idiomas .idiomas button{padding-inline:9px}
+  .sec-seguridad .personas{gap:clamp(14px,2.4svh,24px)}main .sec-seguridad .seg-sub{margin-top:calc(8px - clamp(14px,2.4svh,24px))}
+  .seg-vis{height:clamp(110px,20svh,220px)}
+  .sec-seguridad p:has(>.enlace-btn){margin-top:6px!important}
+  /* Gratis: arriba la hoja; al bajar, la corrección */
+  #gratis>.envoltura>.sec-cab p,#gratis .gratis-sub{display:none}
+  #gratis .gratis-pest,#gratis .pestana-panel{margin-top:clamp(10px,1.9svh,20px)}
+  .gratis-tit{font-size:20px}
+  #corrector .ch-asig{margin-top:10px;flex-wrap:nowrap;gap:6px}#corrector .ch-asig button{flex:1;padding-inline:4px;font-size:13px;white-space:nowrap}
+  #corrector .ch-mesa{margin-top:12px;gap:16px}
+  .ch-ayuda{margin-top:10px}
+  #chPanel{scroll-snap-align:start;scroll-margin-top:14px;min-height:0}
+  .ch-cta{margin-top:14px}
+}
+@media (max-width:760px) and (max-height:700px){
+  #lzPortada .lz-portada-caja{padding-block:14px}
+  .voz-tarjeta{padding:12px 14px}.voz-pasos li{padding:5px 0}.voz-quien .ip-ava{width:38px;height:38px}
+  .cierre-dos{gap:12px;margin-top:10px}.cierre-dos>div{padding-top:10px}
+  .cierre-caja{padding-top:calc(74px + 16px)}.cierre-mapa{height:74px}
+}
+@media (max-width:760px){
+  #corrector .ch-hoja{zoom:.59} /* la hoja entera, reducida, sin partir los renglones */
+  #corrector .ch-ayuda{font-size:24px;margin-top:20px}
+  #chPanel .cx-res-cab{display:none}#chPanel .cx-res-cab+.ch-ej{margin-top:0;padding-top:0;border-top:0}
+  .ch-cta .boton{flex:1 1 auto;padding-inline:10px;font-size:15px;white-space:nowrap}
+  #plan .panel-f{padding:16px;margin-top:12px!important}#plan .controles-plan{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#plan .entrada{padding-inline:10px}
+  @media (max-height:779px){.voz-pasos{display:none}}
+}
+/* Entre medias: portátiles pequeños, tablets y móviles bajos */
+@media (min-width:981px) and (max-width:1160px){
+  .pasos-c{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(16px,3.4svh,40px)}
+  .paso-vis{padding-inline:12px}.paso-txt{padding-inline:16px}.paso-txt h3{font-size:17px}.paso-txt p{font-size:14.5px;line-height:1.4}
+  .voz-pasos small{display:none}
+  .ep-filas i{height:calc(var(--n)*clamp(80px,15svh,170px))}
+}
+@media (min-width:981px) and (max-height:779px){.caja-ia textarea{min-height:46px}}
+@media (min-width:981px) and (max-height:670px){
+  main .seccion h2,main .seccion .personas>h2{font-size:clamp(28px,min(4vw,6.4svh),42px)}
+  .voz-pasos small{display:none}
+  #lzPortada .lz-portada-cab .lz-cuenta{margin-top:18px}
+  .portada .buscador{margin-top:12px}.portada-lz{margin-top:8px}.portada-pildora{display:none}
+  @media (max-height:630px){#corrector .ch-hoja{zoom:.62!important}.confianza li>span:not(.c-ico){display:none}#precios .precio-claves li{padding-block:8px}}
+}
+@media (min-width:761px) and (max-width:980px){
+  .pasos-c{grid-template-columns:1fr 1fr;margin-top:clamp(16px,2.6svh,32px)}
+  .paso-vis{height:clamp(130px,16svh,220px)}.seg-vis{height:clamp(110px,15svh,200px)}
+}
+@media (max-width:760px) and (max-height:660px){
+  :root{--aire:14px}
+  .paso-vis{height:110px}
+  #precios .precio-claves{gap:8px;margin-top:12px}#precios .precio-claves li{padding-block:9px;grid-template-columns:94px minmax(0,1fr)}#precios .precio-claves strong{font-size:29px}
+  .seg-vis{height:104px}.acordeon summary{padding-block:8px}
+  .cierre-mapa{display:none}.cierre-caja{padding-top:22px}
+}
+@media (max-width:760px) and (max-height:600px){ /* pantallas muy bajas: título y lo que se toca; la línea de debajo se quita */
+  .portada-pildora,.portada-sub,.lz-filas .suave,main .seccion h2+p:not(.suave),main .sec-seguridad .seg-sub,.confianza li>span:not(.c-ico),#precios .precio-claves span:not(.pc-ico),.cierre-caja .suave{display:none}
+}
+@media (min-width:761px) and (max-width:1160px){.voz-idiomas>span{display:none}.voz-idiomas .idiomas{flex-wrap:nowrap}.voz-idiomas .idiomas button{padding-inline:10px}#precios .sec-cab h2{font-size:clamp(28px,min(4vw,6svh),44px)}#precios .ejemplo-precio .ep-t{font-size:17px}}
+@media (min-width:761px) and (max-width:980px){.paso-vis{height:clamp(120px,14svh,220px)}.paso-txt{padding-block:16px 14px}}
+@media (min-width:981px) and (max-height:630px){#precios .sec-cab{gap:8px}#precios .ejemplo-precio{padding-block:14px}#precios .ep-filas i{height:calc(var(--n)*80px)}}
+@media (max-width:760px) and (max-height:660px){#lzPortada .lz-portada-caja{padding-block:12px;gap:10px}}
 </style>
 </head>
 <body data-sin-franja>
@@ -934,6 +1195,7 @@ main .seccion h2+p:not(.suave){margin-top:14px;max-width:58ch;font-size:clamp(17
         </ul>
       </div>
       <div class="portada-media">
+        <h2 class="pm-tit">Así se ve por dentro.</h2>
         <!-- Al filtrar, aquí salen los profes que encajan, en vez del iPhone (en el móvil, justo debajo del buscador) -->
         <div class="vivo caja-clara" id="vivo" aria-live="polite" hidden></div>
         <div class="pm-movil"><div class="iphone ip-llega" data-pasa="4800" role="img" aria-label="Ejemplo de la app de ClasUno en un iPhone: buscar profe en el mapa del barrio, ver su ficha con precio y huecos, la próxima clase en el inicio, el resumen de la clase en el chat y los deberes corregidos con una pista"><div class="ip-pantalla"><div class="ip-estado"><b>9:41</b><span><svg viewBox="0 0 18 12"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.7 9.1a3.3 3.3 0 0 1 4.6 0zM3.6 7a6.3 6.3 0 0 1 8.8 0l1.4-1.4a8.3 8.3 0 0 0-11.6 0zM.8 4.2a10.3 10.3 0 0 1 14.4 0L16 3.4a11.5 11.5 0 0 0-16 0z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="18" height="8" rx="1.8"/><path d="M25 4.2v3.6c.8-.3 1.3-1 1.3-1.8s-.5-1.5-1.3-1.8z" opacity=".5"/></svg></span></div><i class="ip-isla"></i>
@@ -986,6 +1248,7 @@ main .seccion h2+p:not(.suave){margin-top:14px;max-width:58ch;font-size:clamp(17
   </section>
 
   <!-- Garantías: cuatro, fijas -->
+  <div class="pantalla-doble">
   <section class="franja-confianza" aria-label="Por qué ClasUno">
     <div class="envoltura">
       <ul class="confianza">
@@ -1011,6 +1274,7 @@ main .seccion h2+p:not(.suave){margin-top:14px;max-width:58ch;font-size:clamp(17
     </div>
   </section>
 
+  </div>
   <!-- 01. Cómo funciona: los 4 pasos, cada uno lleva a su apartado -->
   <section class="seccion" id="como-funciona" data-indice="Cómo funciona">
     <div class="envoltura">
@@ -1136,11 +1400,11 @@ main .seccion h2+p:not(.suave){margin-top:14px;max-width:58ch;font-size:clamp(17
 
   <!-- 05. Nota de voz → resumen -->
   <section class="seccion" id="resumen" data-indice="Resumen">
-    <div class="envoltura">
+    <div class="envoltura voz-rej">
+      <div class="marco">
       <div class="sec-cab dos">
         <div><h2>Después de cada clase, sabes cómo va.</h2><p>Qué habéis avanzado, qué le cuesta todavía y qué toca para el próximo día, sin tener que preguntar.</p></div>
       </div>
-      <div class="voz-rej">
         <div>
           <div class="hoja voz-tarjeta aparece">
             <div class="voz-quien"><i class="ip-ava" aria-hidden="true">LM</i><div><b>Laura, la profe de Lucas</b><small>Nota de voz · ejemplo sin sonido</small></div></div>
@@ -1153,6 +1417,7 @@ main .seccion h2+p:not(.suave){margin-top:14px;max-width:58ch;font-size:clamp(17
             <li><span><b>Lo lees en tu idioma</b><small>Y se queda guardado en tu panel.</small></span></li>
           </ol>
         </div>
+      </div>
         <div class="voz-movil" data-movil-vivo>
           <div class="iphone"><div class="ip-pantalla"><div class="ip-estado" aria-hidden="true"><b>18:04</b><span><svg viewBox="0 0 18 12"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.7 9.1a3.3 3.3 0 0 1 4.6 0zM3.6 7a6.3 6.3 0 0 1 8.8 0l1.4-1.4a8.3 8.3 0 0 0-11.6 0zM.8 4.2a10.3 10.3 0 0 1 14.4 0L16 3.4a11.5 11.5 0 0 0-16 0z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="18" height="8" rx="1.8"/><path d="M25 4.2v3.6c.8-.3 1.3-1 1.3-1.8s-.5-1.5-1.3-1.8z" opacity=".5"/></svg></span></div><i class="ip-isla" aria-hidden="true"></i>
             <div class="ip-notif" aria-hidden="true"><img class="logo-icono" src="assets/marca/icono-192.png" alt=""><div><b>ClasUno <span>ahora</span></b><small>Laura te ha mandado el resumen de la clase de Lucas</small></div></div>
@@ -1170,13 +1435,13 @@ main .seccion h2+p:not(.suave){margin-top:14px;max-width:58ch;font-size:clamp(17
             <div class="ip-barra" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>Inicio</span><span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Buscar</span><span class="on"><svg viewBox="0 0 24 24"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5z"/></svg>Mensajes</span><span><svg viewBox="0 0 24 24"><path d="M3.5 12.5l3 3 5.5-6.5"/><path d="M12.5 20.5l.7-3 6.4-6.4a1.7 1.7 0 0 1 2.4 2.4l-6.4 6.4z"/></svg>Deberes</span><span><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg>Más</span></div><i class="ip-raya" aria-hidden="true"></i></div></div>
           <div class="voz-idiomas"><span>Léelo en:</span><div class="idiomas" id="idiomas"></div></div>
         </div>
-      </div>
     </div>
   </section>
 
   <!-- 06. Precios -->
   <section class="seccion" id="precios" data-indice="Precios">
     <div class="envoltura">
+      <div class="marco">
       <div class="sec-cab dos">
         <div><h2>Sin cuotas. Solo pagas las clases.</h2><p>Cada profe pone su precio y eso es lo que pagas. Nuestra comisión sale de ahí, no se suma.</p></div>
         <div><p class="sec-acc aparece" style="--retraso:.3s"><a class="boton sec" href="como-se-paga.html">Ver cómo se paga</a></p></div>
@@ -1186,6 +1451,7 @@ main .seccion h2+p:not(.suave){margin-top:14px;max-width:58ch;font-size:clamp(17
         <li><strong><small>desde</small> 0 €</strong><b>Primera clase, según el profe</b><span>Sin compromiso: si no encajáis, pruebas con otro.</span></li>
         <li><strong class="con-signo">−50 %</strong><b>Cada alumno, en grupo de 4</b><span>Del mismo curso, con el mismo profe y cerca de casa.</span></li>
       </ul>
+      </div>
       <div class="hoja ejemplo-precio aparece">
         <div class="mueve"><h3 class="ep-t">Lo que paga cada alumno por hora con un profe de <output id="epPrecio" for="epRango">18&#8239;€</output></h3><input type="range" class="rango" id="epRango" min="10" max="40" value="18" aria-label="Precio del profe por hora"></div>
         <div class="ep-filas" id="epFilas"></div>
@@ -1202,7 +1468,7 @@ main .seccion h2+p:not(.suave){margin-top:14px;max-width:58ch;font-size:clamp(17
         <h2>Hablamos con cada profe antes de publicarlo.</h2>
         <p class="suave seg-sub">Una videollamada de 15 minutos para conocerlo y, después, revisamos sus papeles. Hasta que no está todo, no sale en la web.</p>
         <div>
-          <ul class="seg-tarj" data-escalonado="110">
+          <ul class="seg-tarj carrusel-movil" data-escalonado="110">
             <li><div class="seg-vis" aria-hidden="true"><span class="sg-papel"><i></i><i></i><i></i></span><span class="sg-ok"><svg class="ico" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div><b>Títulos comprobados</b><small>El título o, si aún estudia, la matrícula</small></li>
             <li><div class="seg-vis" aria-hidden="true"><svg class="sg-escudo" viewBox="0 0 64 72"><path d="M32 3 58 12v22c0 17-11 28-26 35C17 62 6 51 6 34V12z"/><path class="t" d="m21 36 8 8 15-16"/></svg></div><b>Certificado de delitos sexuales</b><small>Obligatorio para dar clase a menores</small></li>
             <li><div class="seg-vis con-plano" aria-hidden="true"><i class="mv-barrio barrio3d"></i><span class="sg-zona"></span></div><b>Solo se ve el barrio, nunca la dirección</b><small>El sitio se acuerda por mensaje al reservar</small></li>
@@ -1361,12 +1627,12 @@ D.listo.then(() => {
     $('#irBuscar span').textContent = algo && n ? 'Ver ' + B.profes(n) : 'Buscar profe'; $('#irBuscar').href = B.direccion();
     pintarVivo();
   }
-  // Los que mejor encajan, sin salir de la portada: cinco en el ordenador y tres en el móvil
+  // Los que mejor encajan, sin salir de la portada: cinco en el ordenador (tres o cuatro si la pantalla es baja) y tres en el móvil
   const vivo = $('#vivo'), media = vivo.parentElement, estrecha = matchMedia('(max-width:960px)');
   const colocarVivo = () => estrecha.matches ? $('.portada .buscador').after(vivo) : media.prepend(vivo);
   estrecha.addEventListener('change', () => { colocarVivo(); pintarVivo(); }); colocarVivo();
   function pintarVivo() {
-    const tope = estrecha.matches ? 3 : 5, si = B.hayAlgo() && !$('#fBus').hidden; vivo.hidden = !si; media.classList.toggle('con-vivo', si); if (!si) { vivo.innerHTML = ''; return; }
+    const tope = estrecha.matches || innerHeight < 620 ? 3 : innerHeight < 760 ? 4 : 5, /* los que caben sin bajar */ si = B.hayAlgo() && !$('#fBus').hidden; vivo.hidden = !si; media.classList.toggle('con-vivo', si); if (!si) { vivo.innerHTML = ''; return; }
     const de = B.desde(), lejos = p => !de ? 0 : p.zona ? D.distancia(de, p.zona) : 60, l = D.PROFES.filter(B.cumple).sort((a, b) => lejos(a) - lejos(b) || b.nota - a.nota);
     const antes = new Set([...vivo.querySelectorAll('[data-id]')].map(x => x.dataset.id));
     const fila = p => { const h = B.proximas(p)[0], z = p.zona && D.zona(p.zona);
@@ -1523,7 +1789,7 @@ D.listo.then(() => {
       $('#chAsig').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === h.id));
       libreta = Cuaderno.pintar($('#chLibreta'), h);
       $('#chPanel').innerHTML = `<div class="ch-espera"><span class="corr-cargando"></span> Corrigiendo la hoja de ${esc(h.etiqueta || h.asignatura)}…</div>`;
-      await libreta.corregir(h.resultado, { animar: true, alPulsar: elegir });
+      await libreta.corregir(h.resultado, { animar: true, alPulsar: n => { elegir(n); if (innerWidth <= 900) $('#chPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
       elegir((h.resultado.ejercicios.find(x => x.estado !== 'bien') || h.resultado.ejercicios[0]).numero);
       corrigiendo = false;
     }
@@ -1689,7 +1955,7 @@ D.listo.then(() => {
   const caja = document.createElement('div'); caja.className = 'envoltura'; nav.append(caja);
   secs.forEach((s, i) => {
     const a = document.createElement('a'); a.href = '#' + s.id;
-    a.textContent = s.dataset.indice;
+    const t = document.createElement('span'); t.textContent = s.dataset.indice; a.append(t);
     caja.append(a);
   });
   document.body.append(nav);

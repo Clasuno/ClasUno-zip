@@ -46,6 +46,7 @@ Bruno hace Supabase (SQL, funciones, *Secrets*, Authentication), Netlify y los d
 - [ ] Probar en un iPhone antiguo (iOS 15 o 16) el panel, los deberes y el chat de grupo: se han quitado las expresiones que esos iPhone no entendían, pero no se ha podido probar en un aparato de verdad.
 
 ### Buscador nuevo y ficha nueva (25-dic-2026)
+- [x] Portada pantalla a pantalla y primera pantalla entera en Grupos, Kids, Dar clases, Lanzamiento, Deberes, Entrar y Cómo se paga (v21, 26-dic-2026). Probado en local de 320 a 2560 px. No necesita SQL. Falta verlo en un móvil de verdad.
 - [x] Buscador v9, como una aplicación: cuatro desplegables (asignatura, curso, dónde y cuándo), filtros a un toque, vista rápida del profe sin salir de la lista y mapa que busca donde se mueve. Probado en local de 320 a 1440 px, en claro y oscuro. Detalle en `DISENO.md`. No necesita SQL.
 - [x] Buscador v10: búsqueda paso a paso en el móvil, ✕ en cada campo, búsquedas recientes, profes que casi encajan, precio más bajo y mejor nota, y mapa del móvil con tarjetas que se pasan. Probado en local de 320 a 1440 px con datos de ejemplo. No necesita SQL.
 - [x] La portada lleva el mismo buscador que `buscar.html` (v11, pieza común `assets/buscador.js` y `buscador.css`). Arreglado de paso el asistente «con tus palabras», que contestaba en blanco sobre blanco. Probado en local de 320 a 1440 px. No necesita SQL.

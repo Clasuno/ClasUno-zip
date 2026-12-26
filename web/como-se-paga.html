@@ -126,6 +126,12 @@
   .linea-tiempo.visto::before{transform:none}
   .tabla th:nth-child(2),.tabla td:nth-child(2){display:none}.tabla th,.tabla td{padding:14px}.tabla td{line-height:1.35}.tabla td:last-child{padding-left:42px}.tabla td:last-child::before{left:14px;top:16px}}
 @media (prefers-reduced-motion:reduce){.tabla td:last-child::before{transform:none}.linea-tiempo::before{transform:none!important}}
+/* v21: en el móvil, el título y el recibo caben juntos en la primera pantalla */
+@media (max-width:760px){main .cab-wrap{padding-block:0}main .cab-pago{min-height:var(--alto-cab);align-content:center;padding-block:14px;row-gap:14px}main .cab-pago>:first-child{padding-block:0}
+  .cab-pago h1{max-width:none;font-size:clamp(27px,min(8vw,5svh),36px)}main .cab-pago .entra{margin-top:8px;font-size:15.5px;line-height:1.4}
+  .recibo{padding:14px 18px 24px}.total{margin:10px 0 8px;gap:3px}.total b{font-size:clamp(40px,7.4svh,56px)}.total span{font-size:14.5px}.recibo label.campo{padding-bottom:8px}.recibo .l{padding:clamp(5px,1.1svh,12px) 0;font-size:15px}}
+
+@media (max-width:760px) and (max-height:760px){main .cab-pago .entra{display:none}main .cab-pago{padding-block:12px;row-gap:12px}.total{display:flex;align-items:center;gap:14px}.total span{line-height:1.25}}
 </style>
 </head>
 <body>
